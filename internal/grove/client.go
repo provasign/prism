@@ -875,6 +875,15 @@ func (c *Client) DeadCode(ctx context.Context, extraRoots []string) (*DeadCodeRe
 	}, nil
 }
 
+// ExportSCIP encodes the indexed graph as a SCIP index (MKT-10).
+func (c *Client) ExportSCIP(ctx context.Context, toolName, toolVersion string) ([]byte, error) {
+	e, err := c.requireEngine()
+	if err != nil {
+		return nil, err
+	}
+	return e.ExportSCIP(ctx, toolName, toolVersion)
+}
+
 // References returns code occurrences of a symbol name — the reference layer
 // ("where is X used"), near-complete for types/classes the call graph misses.
 func (c *Client) References(ctx context.Context, name string) (groveeng.ReferenceResult, error) {

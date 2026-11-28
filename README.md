@@ -154,7 +154,7 @@ while a resident MCP server is faster for repeated discovery, especially in a
 large repository. It does not change the default or claim a model-cost saving.
 A project that already has a `prism.yaml` without a recorded interface was set up when
 MCP was the default; init keeps it on MCP unless you pass `--interface cli`.
-Harness ids: `claude`, `codex`, `cursor`, `windsurf`, `vscode`, `gemini`, `opencode`.
+Harness ids: `claude`, `codex`, `cursor`, `windsurf`, `vscode`, `gemini`, `opencode`, `copilot` (GitHub Copilot CLI), `kiro`.
 For automation, pass a comma-separated list such as
 `prism init --harness claude,codex .`; a first-time non-interactive init never assumes
 all harnesses. Later runs can use `prism init --yes .` to reuse the selection recorded
@@ -323,7 +323,7 @@ Prism indexes Go, TypeScript/TSX, JavaScript/JSX, Python, Java, Rust, C/C++, C#,
 ## Interfaces
 
 - **CLI:** local interactive use and CI
-- **MCP over stdio:** Claude Code, Cursor, VS Code, Codex, Gemini, OpenCode, and other MCP clients
+- **MCP over stdio:** Claude Code, Cursor, VS Code, Codex, Gemini, OpenCode, GitHub Copilot CLI, Kiro, and other MCP clients
 - **Browser:** `prism graph` — interactive graph explorer on localhost
 - **HTTP:** `prism serve --port 8888`; see [docs/HTTP_API.md](docs/HTTP_API.md)
 - **Go library:** see [docs/GO_KIT.md](docs/GO_KIT.md)
