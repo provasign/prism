@@ -168,8 +168,10 @@ var commandTable = []*command{
                                   --format text|json  Output format (default: text)
 `},
 	{name: "read", flags: "--repo= --from= --to= --offset= --limit= --dir= --include-sensitive --format=", run: cmdRead, help: `  prism read <file> [dir]         Read file with compression
+                                  several files: prism read a.go b.go c.go
+                                  a range per file: prism read a.go:10-40 b.go:5 (inclusive)
                                   [--repo <id>]  read paths inside a linked repository
-                                  --from N --to M  Line range (inclusive);
+                                  --from N --to M  Line range (inclusive, one file);
                                   --offset N --limit N also work; --dir <path>
                                   [--include-sensitive]  read a .env, key or credential file
                                   --format text|json  Output format (default: text)

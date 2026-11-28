@@ -92,13 +92,28 @@ func (r CompactReadRequest) Args() map[string]any {
 
 // CompactReadFilesRequest reads several files from their first line, one
 // compact window each (the gateway's ranges form).
-type CompactReadFilesRequest struct{ Files []string }
+// From and To, when set, are each file's inclusive line range (0 = from its
+// first line / up to the read window): `prism read a.go:10-40 b.go:5`.
+type CompactReadFilesRequest struct {
+	Files    []string
+	From, To []int
+}
 
 func (CompactReadFilesRequest) Tool() string { return "prism_read" }
 func (r CompactReadFilesRequest) Args() map[string]any {
 	ranges := make([]any, 0, len(r.Files))
-	for _, f := range r.Files {
-		ranges = append(ranges, map[string]any{"file": f, "from": 1, "to": CompactReadLimit})
+	for i, f := range r.Files {
+		from, to := 1, 0
+		if i < len(r.From) && r.From[i] > 0 {
+			from = r.From[i]
+		}
+		if i < len(r.To) && r.To[i] > 0 {
+			to = r.To[i]
+		}
+		if to <= 0 {
+			to = from + CompactReadLimit - 1
+		}
+		ranges = append(ranges, map[string]any{"file": f, "from": from, "to": to})
 	}
 	return map[string]any{"ranges": ranges}
 }
