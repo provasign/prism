@@ -19,7 +19,7 @@ jobs:
       GOWORK: "off"
       # The research repository's commit holding the invariant suite and its
       # ground truth. Bump deliberately, like a dependency.
-      RESEARCH_SHA: "eea84d5da31c9dc6c54e998d4d70a7974d966985"
+      RESEARCH_SHA: "193af22a872b900ef242afae5bfc1586f25bf9eb"
       ASTKIT_DECOY_VERSION: "v0.16.9"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
