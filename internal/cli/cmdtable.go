@@ -35,7 +35,7 @@ Usage:
 const helpFooter = `
 prism init [dir] flags:
   --harness <ids>     harnesses to configure, comma-separated or repeated
-                      ids: claude, codex, cursor, windsurf, vscode, gemini, opencode
+                      ids: claude, codex, cursor, windsurf, vscode, gemini, opencode, copilot, kiro
                       interactive init recommends detected/existing harnesses;
                       non-interactive init requires this flag
   --workspace <auto|none>
@@ -67,7 +67,7 @@ prism init [dir] flags:
                       and .prism-read-tracker.json
   --refresh           rewrite ONLY agents already configured (never adds new ones)
   --print-config <id> print one project-local harness snippet and exit, writing nothing
-                      ids: claude, codex, cursor, windsurf, vscode, gemini, opencode
+                      ids: claude, codex, cursor, windsurf, vscode, gemini, opencode, copilot, kiro
 
 The Prism executable is installed globally; every harness registration and
 steering file is stored in the repository. Re-running updates in place and also
@@ -308,6 +308,11 @@ var commandTable = []*command{
 `},
 	{name: "dead-code", flags: "--roots= --format=", run: cmdDeadCode, help: `  prism dead-code [dir] [--roots a,b]  Unreachable production functions/methods
                                   --format text|json  Output format (default: text)
+`},
+	{name: "export", flags: "--format= --output= -o=", run: cmdExport, help: `  prism export --format scip [dir] [-o index.scip]  The indexed graph as a SCIP index
+                                  (definitions, resolved references, implementation
+                                  relationships) for Sourcegraph, Glean and other SCIP tools
+                                  [-o, --output <file>]  write here (default: index.scip)
 `},
 	{name: "assist", flags: "--model= --apply --apply-ambiguous --verify= --dir= --format=", run: cmdAssist, help: `  prism assist [--model <spec>] [--apply|--apply-ambiguous] [--verify "<cmd>"] "<task>"
                                   NL task -> deterministic ops via any model (ollama:/claude:/openai:)

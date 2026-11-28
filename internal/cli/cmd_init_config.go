@@ -344,6 +344,12 @@ func printAgentConfig(id, projectDir, prismBin string) int {
 	case "gemini", "gemini-cli":
 		path = filepath.Join(projectDir, ".gemini", "settings.json")
 		body = string(buildMCPConfig("prism", claudeEntry))
+	case "copilot", "copilot-cli":
+		path = filepath.Join(projectDir, ".github", "mcp.json")
+		body = string(buildCopilotConfig(claudeEntry))
+	case "kiro":
+		path = filepath.Join(projectDir, ".kiro", "settings", "mcp.json")
+		body = string(buildMCPConfig("prism", claudeEntry))
 	case "opencode":
 		path = filepath.Join(projectDir, "opencode.json")
 		body = string(buildOpencodeConfigForPath(prismBin, filepath.Join(projectDir, "opencode.json")))

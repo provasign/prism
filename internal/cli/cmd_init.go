@@ -508,7 +508,7 @@ Obligations:
 <!-- prism:end -->
 `
 
-var supportedHarnesses = []string{"claude", "codex", "cursor", "windsurf", "vscode", "gemini", "opencode"}
+var supportedHarnesses = []string{"claude", "codex", "cursor", "windsurf", "vscode", "gemini", "opencode", "copilot", "kiro"}
 
 var harnessAliases = map[string]string{
 	"claude":      "claude",
@@ -521,6 +521,9 @@ var harnessAliases = map[string]string{
 	"gemini":      "gemini",
 	"gemini-cli":  "gemini",
 	"opencode":    "opencode",
+	"copilot":     "copilot",
+	"copilot-cli": "copilot",
+	"kiro":        "kiro",
 }
 
 func parseHarnesses(values []string) ([]string, error) {
@@ -723,8 +726,8 @@ func writeSteeringBlock(projectDir string, harnesses []string, refresh bool, blo
 	}
 	targets := []instrFile{
 		{name: "Claude Code", relPath: "CLAUDE.md", harness: "claude"},
-		{name: "Codex/Cursor/Windsurf/OpenCode", relPath: "AGENTS.md", harness: "shared"},
-		{name: "GitHub Copilot", relPath: ".github/copilot-instructions.md", harness: "vscode"},
+		{name: "Codex/Cursor/Windsurf/OpenCode/Kiro/Copilot CLI", relPath: "AGENTS.md", harness: "shared"},
+		{name: "GitHub Copilot", relPath: ".github/copilot-instructions.md", harness: "copilot-instructions"},
 		{name: "Gemini CLI", relPath: "GEMINI.md", harness: "gemini"},
 		// Deprecated locations are migration-only: Prism sections are removed,
 		// never inserted. Current Cursor and Windsurf read AGENTS.md.
@@ -733,9 +736,15 @@ func writeSteeringBlock(projectDir string, harnesses []string, refresh bool, blo
 	}
 
 	selectedFor := func(t instrFile) bool {
-		if t.harness == "shared" {
+		switch t.harness {
+		case "shared":
+			// Kiro reads AGENTS.md as always-included steering; Copilot CLI
+			// reads it as agent instructions (2026-11-28 docs).
 			return harnessSelected(harnesses, "codex") || harnessSelected(harnesses, "cursor") ||
-				harnessSelected(harnesses, "windsurf") || harnessSelected(harnesses, "opencode")
+				harnessSelected(harnesses, "windsurf") || harnessSelected(harnesses, "opencode") ||
+				harnessSelected(harnesses, "kiro") || harnessSelected(harnesses, "copilot")
+		case "copilot-instructions":
+			return harnessSelected(harnesses, "vscode") || harnessSelected(harnesses, "copilot")
 		}
 		return harnessSelected(harnesses, t.harness)
 	}
@@ -891,6 +900,8 @@ func sharedConfigWarnings(root string) []string {
 		{".vscode/mcp.json", [][]string{{"servers"}}},
 		{".gemini/settings.json", [][]string{{"mcpServers"}}},
 		{"opencode.json", [][]string{{"mcp"}, {"mcp", "servers"}}},
+		{".github/mcp.json", [][]string{{"mcpServers"}}},
+		{".kiro/settings/mcp.json", [][]string{{"mcpServers"}}},
 	} {
 		cmd := existingPrismCommand(filepath.Join(root, c.rel), c.maps)
 		if cmd == "" || !filepath.IsAbs(cmd) {

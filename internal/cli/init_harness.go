@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"encoding/json"
 	"fmt"
 	"os"
 	"os/exec"
@@ -69,6 +70,36 @@ var harnessRegistry = []harness{
 	},
 	codexHarness{},
 	windsurfHarness{},
+	jsonHarness{
+		// Copilot CLI reads .github/mcp.json (shared, committed) and .mcp.json;
+		// the entry follows its documented local-server example.
+		status: harnessStatus{id: "copilot", label: "GitHub Copilot CLI", command: "copilot", configPaths: []string{".github/mcp.json"}, projectMCP: true},
+		name:   "GitHub Copilot CLI", rel: filepath.Join(".github", "mcp.json"), maps: [][]string{{"mcpServers"}},
+		build: func(r *mcpRegistration, _ string) []byte { return buildCopilotConfig(r.claudeEntry) },
+	},
+	jsonHarness{
+		// Kiro's workspace MCP file; it documents no cwd field or workspace
+		// variable, so the entry is the root-started form Gemini uses.
+		status: harnessStatus{id: "kiro", label: "Kiro", command: "kiro", configPaths: []string{".kiro/settings/mcp.json"}, projectMCP: true},
+		name:   "Kiro", rel: filepath.Join(".kiro", "settings", "mcp.json"), maps: [][]string{{"mcpServers"}},
+		build: func(r *mcpRegistration, _ string) []byte { return buildMCPConfig("prism", r.claudeEntry) },
+	},
+}
+
+// buildCopilotConfig is Copilot CLI's project MCP stanza: its documented
+// local server form, {"type":"local","command",...,"args",...,"tools":["*"]}.
+func buildCopilotConfig(e mcpEntry) []byte {
+	type copilotServer struct {
+		Type    string   `json:"type"`
+		Command string   `json:"command"`
+		Args    []string `json:"args"`
+		Tools   []string `json:"tools"`
+	}
+	cfg := map[string]map[string]copilotServer{"mcpServers": {
+		"prism": {Type: "local", Command: e.Command, Args: e.Args, Tools: []string{"*"}},
+	}}
+	out, _ := json.MarshalIndent(cfg, "", "  ")
+	return append(out, '\n')
 }
 
 var harnessStatuses = func() []harnessStatus {
