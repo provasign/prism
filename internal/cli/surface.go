@@ -206,7 +206,7 @@ repository, for the whole session, not only at the start:
   read one symbol's body          -> prism lookup Name [Name2 ...] --format text
   callers, implementations, tests -> prism query --terms Name,Other --format text
 Once you know the file and lines you need, read them directly with your Read tool
-(or prism read path --from N --to M --format text); no further search is needed for that.
+(or prism read a.go:10-40 b.go:5-20 --format text, several ranges in one call); no further search is needed for that.
 Before you change ` + core.ImpactRequiredFor + `, you MUST run
 prism change-impact Type.method --format text first.
 Known symbol: run change-impact or lookup on it directly, not a search for its name.
