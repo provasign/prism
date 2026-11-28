@@ -616,7 +616,7 @@ jobs:
       - uses: actions/setup-go@v5        # or setup-node / setup-java: what the build needs
         with: { go-version-file: go.mod }
       - run: go mod download
-      - run: curl -fsSL https://raw.githubusercontent.com/provasign/prism/v1.7.1/install.sh | VERSION=v1.7.1 bash
+      - run: curl -fsSL https://raw.githubusercontent.com/provasign/prism/v1.8.1/install.sh | VERSION=v1.8.1 bash
       - run: prism index .
       - run: prism workspace push --server "$PRISM_LINK_SERVER" --ref main
         env:
