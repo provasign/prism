@@ -341,7 +341,9 @@ func (a *changeImpactAnswer) finish(ctx context.Context, out map[string]any, que
 	applyCompilerBackedCompleteness(out, r)
 	h.addUnindexedNote(ctx, out, a.targetLeaf)
 	markNameMatchedSites(out, r)
-	h.attachEditSites(ctx, out, r, h.impactEditSites(r, a.callPositions, a.memberPositions), a.targetLeaf, nil)
+	sites := h.impactEditSites(r, a.callPositions, a.memberPositions)
+	h.typeReferenceSites(ctx, r, sites, a.targetLeaf)
+	h.attachEditSites(ctx, out, r, sites, a.targetLeaf, nil)
 	h.addWorkspaceConsumers(ctx, out, r)
 	if familyPickNote == "" {
 		familyPickNote = h.sameFileNamesakesNote(ctx, query, stringArg(a.args, "file", ""), r)

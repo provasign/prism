@@ -273,7 +273,9 @@ func (h *Handler) attachEditSites(ctx context.Context, out map[string]any, r *gr
 	// listed lines (rich highlight, 2 of 2 runs, 2026-10-16), so it is kept
 	// for answers partial for another reason (zod _zod.parse, TypeScript).
 	completeness, _ := out["completeness"].(string)
-	partial := completeness == "partial" && out["coverageNote"] != dynamicCallerNote
+	// A type-level answer ties dependents, not every line naming the type:
+	// a line it left out is not shown to be another symbol's.
+	partial := (completeness == "partial" || completeness == "type-level") && out["coverageNote"] != dynamicCallerNote
 	other := h.impactOtherMentions(ctx, r, leaf, keys, unsure, partial)
 	if len(other) == 0 {
 		return

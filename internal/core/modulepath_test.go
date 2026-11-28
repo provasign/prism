@@ -87,7 +87,8 @@ func TestChangeImpactResolvesGoPackageQualifiers(t *testing.T) {
 			t.Errorf("%s answered in JSON:\n%s", tc.name, out)
 		}
 	}
-	if out := callCompact(t, srv, "change_impact", map[string]any{"name": "expfmt.Format"}); strings.Contains(out, "promslog/slog.go:3:6") || !strings.Contains(out, "expfmt/expfmt.go:3:6") {
+	if out := callCompact(t, srv, "change_impact", map[string]any{"name": "expfmt.Format"}); strings.Contains(out, "promslog/slog.go:3:6") || strings.Contains(out, "promslog/slog.go (") ||
+		!(strings.Contains(out, "expfmt/expfmt.go:3:6") || strings.Contains(out, "expfmt/expfmt.go (2):\n   3:6:")) {
 		t.Errorf("expfmt.Format answered with promslog.Format:\n%s", out)
 	}
 	if out := callCompact(t, srv, "change_impact", map[string]any{"name": "model.Time"}); strings.Contains(out, "Time.Time — change-impact") {
