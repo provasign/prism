@@ -138,6 +138,11 @@ From the root of a repository:
 prism init .
 ```
 
+Prism indexes what git would track: it skips anything your `.gitignore` excludes. To keep
+other paths out of the index (recorded data, fixtures, generated files), list them in a
+`.groveignore` in the same syntax; nested `.groveignore` files apply to their directory.
+Prism's search skips them too, so exclude only what agents never need to find.
+
 `prism init --dry-run .` prints a diff of every file it would write and writes nothing.
 `prism uninstall .` later removes exactly what init added (recorded in
 `.grove/install-manifest.json`) and leaves every other byte of those files alone.
