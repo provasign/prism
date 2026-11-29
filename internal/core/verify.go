@@ -68,8 +68,8 @@ func gitPrefix(root string) string {
 
 // gitChangedRanges parses `git diff --unified=0 <base>` into after-side
 // changed line ranges per file (work-root-relative paths), then adds untracked
-// non-ignored files as whole-file ranges. A pure deletion is recorded as a
-// one-line touch marker at its after-side position.
+// non-ignored files as whole-file ranges. A pure deletion is recorded as an
+// empty range between the two after-side lines it sat between.
 // gitDiffError names why a git diff against base failed. Outside a
 // repository git diff falls back to --no-index and exits 129 with its
 // usage text; an unknown ref exits 128. Both used to surface as a bare
@@ -134,11 +134,18 @@ func gitChangedRanges(root, base string) (map[string][]lineRange, error) {
 				if len(nums) == 2 {
 					d, _ = strconv.Atoi(nums[1])
 				}
-				if d == 0 { // pure deletion: mark the position
-					if c < 1 {
-						c = 1
+				if d == 0 {
+					// Pure deletion after line c: an empty range between
+					// c and c+1. No line was edited, so lineTouched never
+					// matches it; a span that holds both c and c+1 (a
+					// deletion inside a body) still overlaps it. Marking
+					// line c itself hid an untouched caller on the line
+					// above a removed function (C# and Kotlin fixtures,
+					// GAP-11, 2026-11-28).
+					if c < 0 {
+						c = 0
 					}
-					changed[cur] = append(changed[cur], lineRange{c, c})
+					changed[cur] = append(changed[cur], lineRange{c + 1, c})
 				} else {
 					changed[cur] = append(changed[cur], lineRange{c, c + d - 1})
 				}

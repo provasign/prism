@@ -71,8 +71,10 @@ func (h *Handler) impactOtherMentions(ctx context.Context, r *grove.ChangeImpact
 	// is labelled with the symbol.
 	otherDecl := map[string]string{}
 	var otherDecls []string
+	resolved := false
 	if h.Grove != nil {
 		if cands, err := h.Grove.Resolve(ctx, leaf); err == nil {
+			resolved = true
 			for _, c := range cands {
 				// A declaration already in editSites (a TypeScript object
 				// literal implementing the method) is in this change; listing
@@ -165,8 +167,13 @@ func (h *Handler) impactOtherMentions(ctx context.Context, r *grove.ChangeImpact
 			editTests++
 		}
 	}
+	// With no other declaration of the name indexed, "naming something
+	// else" has nothing to name: the line is a use the graph missed or a
+	// call to an external namesake (Rust tests/report.rs calling the
+	// crate's only helper, GAP-11, 2026-11-28).
+	noNamesake := resolved && len(otherDecls) == 0 && len(code) > 0
 	codeKind := "naming something else"
-	if partial {
+	if partial || noNamesake {
 		codeKind = "not tied to this change"
 	}
 	var out []string
@@ -197,8 +204,11 @@ func (h *Handler) impactOtherMentions(ctx context.Context, r *grove.ChangeImpact
 	out = append(out, renderMentionGroup("related contract declarations naming "+leaf+" (supers of the queried symbol; edit them only if the contract itself changes)", related, relatedDecl)...)
 	out = append(out, renderMentionGroup("unconfirmed: names "+leaf+" but the receiver could not be typed (the ambiguousAccesses above; decide per line)", unconfirmed, nil)...)
 	codeTitle := "code naming another " + leaf + " (not in this change)"
-	if partial {
+	switch {
+	case partial:
 		codeTitle = "code naming " + leaf + " that the graph did not tie to this change (the answer above is partial, so some of these may be uses; decide per line)"
+	case noNamesake:
+		codeTitle = "code naming " + leaf + " that the graph did not tie to this change (no other " + leaf + " is indexed: a use the graph missed, or an external " + leaf + "; decide per line)"
 	}
 	out = append(out, renderMentionGroup(codeTitle, code, otherDecl)...)
 	out = append(out, renderMentionGroup("string literals naming "+leaf+" (a string may be a use the graph cannot see: generated code, getattr, reflection; decide per line)", strs, nil)...)

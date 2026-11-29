@@ -209,6 +209,7 @@ func (h *Handler) toolTestPlan(ctx context.Context, args map[string]any) (any, e
 		byFile[normalizePath(s.FilePath)] = append(byFile[normalizePath(s.FilePath)], s)
 	}
 	seeds := map[string]bool{}
+	var stale []staleCallTarget
 	addSeed := func(s grove.SymbolRecord) {
 		if s.Kind == "document" || s.Kind == "file" {
 			return
@@ -291,6 +292,9 @@ func (h *Handler) toolTestPlan(ctx context.Context, args map[string]any) (any, e
 		for _, c := range fd.Changed {
 			if c.After != nil {
 				addSeed(*c.After)
+				if c.SignatureChanged {
+					stale = append(stale, staleCallTarget{sym: *c.After})
+				}
 			}
 			record(c.Before, c.After)
 		}
@@ -306,6 +310,7 @@ func (h *Handler) toolTestPlan(ctx context.Context, args map[string]any) (any, e
 		}
 		for _, s := range fd.Removed {
 			record(&s, nil)
+			stale = append(stale, staleCallTarget{sym: s, removed: true})
 			r.ChangedSymbols = append(r.ChangedSymbols, planSymbol(s))
 			r.Gaps = append(r.Gaps, p+": removed "+displayQN(s)+"; old graph dependencies unavailable")
 		}
@@ -321,6 +326,7 @@ func (h *Handler) toolTestPlan(ctx context.Context, args map[string]any) (any, e
 			r.Gaps = append(r.Gaps, p+": change outside attributable symbols; review file-level dependencies")
 		}
 	}
+	syms, edges = planStaleCallers(syms, edges, stale, r.ChangedFiles, seeds)
 	planInventory(ctx, &r, syms, edges, seeds)
 	planSafety(&r, syms, edges, &testCodeClassifier{root: h.Root})
 	planApplyCoverage(&r, h.Root, stringsArg(args, "coverage"), syms)

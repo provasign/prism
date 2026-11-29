@@ -1,0 +1,7 @@
+{
+  "impl": "Square::area",
+  "caller": "total",
+  "test": "test_total_adds",
+  "helper": "helper",
+  "query": "Shape::area"
+}

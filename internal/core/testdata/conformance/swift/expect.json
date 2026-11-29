@@ -1,0 +1,7 @@
+{
+  "impl": "Square.area",
+  "caller": "total",
+  "test": "testTotalAdds",
+  "helper": "helper",
+  "query": "Shape.area"
+}

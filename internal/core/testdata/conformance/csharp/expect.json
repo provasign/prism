@@ -1,0 +1,7 @@
+{
+  "impl": "Square.Area",
+  "caller": "Report.Total",
+  "test": "TotalAdds",
+  "helper": "Helper",
+  "query": "IShape.Area"
+}
