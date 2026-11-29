@@ -1,7 +1,4 @@
 {
-  "enabledMcpjsonServers": [
-    "prism"
-  ],
   "hooks": {
     "PostToolUse": [
       {
@@ -53,11 +50,6 @@
           }
         ]
       }
-    ]
-  },
-  "permissions": {
-    "allow": [
-      "mcp__prism"
     ]
   }
 }

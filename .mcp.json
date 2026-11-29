@@ -5,13 +5,6 @@
         "mcp"
       ],
       "command": "/Users/tapabratapal/bin/fuse"
-    },
-    "prism": {
-      "args": [
-        "mcp",
-        "--compact"
-      ],
-      "command": "/opt/homebrew/bin/prism"
     }
   }
 }
