@@ -66,6 +66,18 @@ func tierOf(source string) string {
 	}
 }
 
+// edgeTier is an edge's evidence tier. An interface call reaching a type in
+// another component is runtime dispatch, not a dependency: the caller cannot
+// name that type. Native analysis marks it precise because the call may reach
+// it (linkserver's Audit.Write reached cli's io.Writers through VTA), so it is
+// gated as heuristic.
+func edgeTier(e grove.Edge) string {
+	if e.Reason == "dispatch" {
+		return "heuristic"
+	}
+	return tierOf(e.Source)
+}
+
 // TierOf is tierOf for other packages that present edge evidence.
 func TierOf(source string) string { return tierOf(source) }
 
@@ -404,7 +416,7 @@ func build(symbols []grove.SymbolRecord, edges []grove.Edge, opts Options, skip 
 				Kinds: map[string]int{}, Tiers: map[string]int{}}
 			induced[key] = ie
 		}
-		tier := tierOf(e.Source)
+		tier := edgeTier(e)
 		ie.Weight++
 		ie.Kinds[e.Type]++
 		ie.Tiers[tier]++

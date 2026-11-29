@@ -53,6 +53,8 @@ type Edge struct {
 	// Lines holds the reference positions an edge was recorded at
 	// ("line:col,..."), when the engine knows them.
 	Lines string `json:"lines,omitempty"`
+	// Reason is the resolver mechanism ("dispatch", "ast-narrowed", ...).
+	Reason string `json:"reason,omitempty"`
 }
 
 // StatusResult mirrors Grove's /status response.

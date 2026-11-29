@@ -69,24 +69,7 @@ func (h *Handler) impactOtherMentions(ctx context.Context, r *grove.ChangeImpact
 	}
 	// Other declarations sharing the name: a hit on one of their lines
 	// is labelled with the symbol.
-	otherDecl := map[string]string{}
-	var otherDecls []string
-	if h.Grove != nil {
-		if cands, err := h.Grove.Resolve(ctx, leaf); err == nil {
-			for _, c := range cands {
-				// A declaration already in editSites (a TypeScript object
-				// literal implementing the method) is in this change; listing
-				// it as "not in this change" contradicted editSites (BUG-21).
-				if leafName(c.Name) != leaf || inSet[normalizePath(c.File)+"\x00"+c.Name] ||
-					editKeys[fmt.Sprintf("%s:%d", normalizePath(c.File), c.Line)] {
-					continue
-				}
-				otherDecl[normalizePath(c.File)+":"+fmt.Sprint(c.Line)] = c.Name
-				otherDecls = append(otherDecls, fmt.Sprintf("%s (%s:%d)", c.Name, normalizePath(c.File), c.Line))
-			}
-		}
-	}
-	sort.Strings(otherDecls)
+	otherDecl, otherDecls, resolved := h.otherDeclarations(ctx, leaf, inSet, editKeys)
 	blocks := map[string]map[int]bool{}
 	read := 0
 	var code, comments, strs, unconfirmed, related []mentionLine
@@ -165,8 +148,13 @@ func (h *Handler) impactOtherMentions(ctx context.Context, r *grove.ChangeImpact
 			editTests++
 		}
 	}
+	// With no other declaration of the name indexed, "naming something
+	// else" has nothing to name: the line is a use the graph missed or a
+	// call to an external namesake (Rust tests/report.rs calling the
+	// crate's only helper, GAP-11, 2026-11-28).
+	noNamesake := resolved && len(otherDecls) == 0 && len(code) > 0
 	codeKind := "naming something else"
-	if partial {
+	if partial || noNamesake {
 		codeKind = "not tied to this change"
 	}
 	var out []string
@@ -197,8 +185,11 @@ func (h *Handler) impactOtherMentions(ctx context.Context, r *grove.ChangeImpact
 	out = append(out, renderMentionGroup("related contract declarations naming "+leaf+" (supers of the queried symbol; edit them only if the contract itself changes)", related, relatedDecl)...)
 	out = append(out, renderMentionGroup("unconfirmed: names "+leaf+" but the receiver could not be typed (the ambiguousAccesses above; decide per line)", unconfirmed, nil)...)
 	codeTitle := "code naming another " + leaf + " (not in this change)"
-	if partial {
+	switch {
+	case partial:
 		codeTitle = "code naming " + leaf + " that the graph did not tie to this change (the answer above is partial, so some of these may be uses; decide per line)"
+	case noNamesake:
+		codeTitle = "code naming " + leaf + " that the graph did not tie to this change (no other " + leaf + " is indexed: a use the graph missed, or an external " + leaf + "; decide per line)"
 	}
 	out = append(out, renderMentionGroup(codeTitle, code, otherDecl)...)
 	out = append(out, renderMentionGroup("string literals naming "+leaf+" (a string may be a use the graph cannot see: generated code, getattr, reflection; decide per line)", strs, nil)...)
@@ -435,4 +426,32 @@ func unsupportedMentionLine(leaf string, lines []mentionLine) string {
 	}
 	return unsupportedMentionPrefix + strings.Join(parts, ", ") + ": Prism has no graph for " +
 		strings.Join(langs, ", ") + ", so those lines are text matches only and the sites above may be incomplete"
+}
+
+// otherDeclarations lists the indexed declarations sharing leaf that are not
+// in this change, keyed by file:line for labelling. resolved is false when
+// the name lookup did not run (no index), so callers claim nothing.
+func (h *Handler) otherDeclarations(ctx context.Context, leaf string, inSet, editKeys map[string]bool) (map[string]string, []string, bool) {
+	otherDecl := map[string]string{}
+	var otherDecls []string
+	if h.Grove == nil {
+		return otherDecl, nil, false
+	}
+	cands, err := h.Grove.Resolve(ctx, leaf)
+	if err != nil {
+		return otherDecl, nil, false
+	}
+	for _, c := range cands {
+		// A declaration already in editSites (a TypeScript object
+		// literal implementing the method) is in this change; listing
+		// it as "not in this change" contradicted editSites (BUG-21).
+		if leafName(c.Name) != leaf || inSet[normalizePath(c.File)+"\x00"+c.Name] ||
+			editKeys[fmt.Sprintf("%s:%d", normalizePath(c.File), c.Line)] {
+			continue
+		}
+		otherDecl[normalizePath(c.File)+":"+fmt.Sprint(c.Line)] = c.Name
+		otherDecls = append(otherDecls, fmt.Sprintf("%s (%s:%d)", c.Name, normalizePath(c.File), c.Line))
+	}
+	sort.Strings(otherDecls)
+	return otherDecl, otherDecls, true
 }

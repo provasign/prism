@@ -496,22 +496,26 @@ func impactRelaySites(r *grove.ChangeImpactResult, limit int) []string {
 // inventory might be wrong when it was complete, and it re-grepped the
 // repository (hono Router.match: 13 of 14 callers compiler-resolved, the
 // 14th in a file outside every tsconfig).
-func markNameMatchedSites(out map[string]any, r *grove.ChangeImpactResult) {
+func markNameMatchedSites(out map[string]any, r *grove.ChangeImpactResult, reasons map[string]string) {
 	if safe, _ := out["safeToClaimComplete"].(bool); !safe || len(r.NameMatchedCallers) == 0 {
 		return
 	}
-	named := map[string]bool{}
+	named := map[string]string{} // relay key -> why
 	for _, c := range r.Callers {
 		for _, id := range r.NameMatchedCallers {
 			if c.ID == id {
-				named[fmt.Sprintf("%s:%d:%s", normalizePath(c.FilePath), c.Span.Start, c.Name)] = true
+				why := reasons[id]
+				if why == "" {
+					why = "in a file the compiler does not analyze"
+				}
+				named[fmt.Sprintf("%s:%d:%s", normalizePath(c.FilePath), c.Span.Start, c.Name)] = why
 			}
 		}
 	}
 	if relay, ok := out["relaySites"].([]string); ok {
 		for i, label := range relay {
-			if named[strings.SplitN(label, " [", 2)[0]] {
-				relay[i] = label + " [found by name in a file the compiler does not analyze]"
+			if why, ok := named[strings.SplitN(label, " [", 2)[0]]; ok {
+				relay[i] = label + " [found by name: " + why + "]"
 			}
 		}
 	}
@@ -519,6 +523,9 @@ func markNameMatchedSites(out map[string]any, r *grove.ChangeImpactResult) {
 	delete(out, "hasHeuristicRefs")
 	out["callerEvidence"] = fmt.Sprintf("Every caller is listed: %d resolved by the compiler or AST, %d found by name (marked in relaySites).",
 		len(r.Callers)-len(named), len(named))
+	if why := nameMatchSummary(reasons); why != "" {
+		out["callerEvidence"] = out["callerEvidence"].(string) + " " + why
+	}
 }
 
 // impactCallerEvidence says how many callers the compiler or the AST resolved

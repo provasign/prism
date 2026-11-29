@@ -27,7 +27,7 @@ func TestMarkNameMatchedSitesKeepsCompleteAnswer(t *testing.T) {
 			"src/hono-base.ts:408:dispatch [method]",
 		},
 	}
-	markNameMatchedSites(out, r)
+	markNameMatchedSites(out, r, nil)
 	if _, ok := out["callerCoverage"]; ok {
 		t.Fatal("whole-answer coverage label kept on a complete answer")
 	}
@@ -47,7 +47,7 @@ func TestMarkNameMatchedSitesKeepsCompleteAnswer(t *testing.T) {
 func TestMarkNameMatchedSitesLeavesUnprovenAnswers(t *testing.T) {
 	r := &grove.ChangeImpactResult{Callers: []grove.SymbolRecord{{ID: "b"}}, HasHeuristicRefs: true, NameMatchedCallers: []string{"b"}}
 	out := map[string]any{"safeToClaimComplete": false, "callerCoverage": "heuristic"}
-	markNameMatchedSites(out, r)
+	markNameMatchedSites(out, r, nil)
 	if out["callerCoverage"] != "heuristic" {
 		t.Fatal("unproven answer lost its coverage label")
 	}

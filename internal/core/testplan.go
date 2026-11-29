@@ -172,34 +172,7 @@ func (h *Handler) toolTestPlan(ctx context.Context, args map[string]any) (any, e
 	} else {
 		r.Gaps = append(r.Gaps, indexed.Errors...)
 	}
-	// Status retains the last analyzer diagnostics across no-op refreshes;
-	// the Index result alone can merely say "no file changes" on a repeat.
-	status, statusErr := h.Grove.Status(ctx)
-	if statusErr != nil {
-		r.Gaps = append(r.Gaps, "analysis status unavailable: "+statusErr.Error())
-	} else {
-		// Only the languages this diff touches: a C# analyzer note on a Go
-		// change is noise (BUG-15).
-		langs := planDiffLanguages(changes)
-		for _, issue := range status.Readiness {
-			if !planLanguageInDiff(langs, issue.Language) {
-				continue
-			}
-			r.Gaps = append(r.Gaps, fmt.Sprintf("analysis readiness (%s): %s; %s", issue.Language, issue.Problem, issue.Fix))
-		}
-		for _, note := range status.Native {
-			if name, _, ok := strings.Cut(note, ":"); ok && !planLanguageInDiff(langs, name) {
-				continue
-			}
-			lower := strings.ToLower(note)
-			if strings.Contains(lower, "no file changes") || strings.Contains(lower, "no changed files in its languages") || strings.Contains(lower, "not applicable") {
-				continue
-			}
-			if strings.Contains(lower, "skipped") || strings.Contains(lower, "failed") || strings.Contains(lower, "error") {
-				r.Gaps = append(r.Gaps, "native analysis: "+note)
-			}
-		}
-	}
+	h.planAnalysisGaps(ctx, &r, changes)
 	syms, edges, err := h.Grove.SnapshotGraph(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("test-plan graph snapshot: %w", err)
@@ -209,6 +182,7 @@ func (h *Handler) toolTestPlan(ctx context.Context, args map[string]any) (any, e
 		byFile[normalizePath(s.FilePath)] = append(byFile[normalizePath(s.FilePath)], s)
 	}
 	seeds := map[string]bool{}
+	var stale []staleCallTarget
 	addSeed := func(s grove.SymbolRecord) {
 		if s.Kind == "document" || s.Kind == "file" {
 			return
@@ -291,6 +265,9 @@ func (h *Handler) toolTestPlan(ctx context.Context, args map[string]any) (any, e
 		for _, c := range fd.Changed {
 			if c.After != nil {
 				addSeed(*c.After)
+				if c.SignatureChanged {
+					stale = append(stale, staleCallTarget{sym: *c.After})
+				}
 			}
 			record(c.Before, c.After)
 		}
@@ -306,6 +283,7 @@ func (h *Handler) toolTestPlan(ctx context.Context, args map[string]any) (any, e
 		}
 		for _, s := range fd.Removed {
 			record(&s, nil)
+			stale = append(stale, staleCallTarget{sym: s, removed: true})
 			r.ChangedSymbols = append(r.ChangedSymbols, planSymbol(s))
 			r.Gaps = append(r.Gaps, p+": removed "+displayQN(s)+"; old graph dependencies unavailable")
 		}
@@ -321,6 +299,7 @@ func (h *Handler) toolTestPlan(ctx context.Context, args map[string]any) (any, e
 			r.Gaps = append(r.Gaps, p+": change outside attributable symbols; review file-level dependencies")
 		}
 	}
+	syms, edges = planStaleCallers(syms, edges, stale, r.ChangedFiles, seeds)
 	planInventory(ctx, &r, syms, edges, seeds)
 	planSafety(&r, syms, edges, &testCodeClassifier{root: h.Root})
 	planApplyCoverage(&r, h.Root, stringsArg(args, "coverage"), syms)
@@ -877,4 +856,37 @@ func planIDName(id string) string {
 		return name + " (" + path + ")"
 	}
 	return id
+}
+
+// planAnalysisGaps adds the analyzer readiness and native-analysis notes for
+// the languages this diff touches.
+func (h *Handler) planAnalysisGaps(ctx context.Context, r *testPlanResult, changes map[string]string) {
+	// Status retains the last analyzer diagnostics across no-op refreshes;
+	// the Index result alone can merely say "no file changes" on a repeat.
+	status, statusErr := h.Grove.Status(ctx)
+	if statusErr != nil {
+		r.Gaps = append(r.Gaps, "analysis status unavailable: "+statusErr.Error())
+	} else {
+		// Only the languages this diff touches: a C# analyzer note on a Go
+		// change is noise (BUG-15).
+		langs := planDiffLanguages(changes)
+		for _, issue := range status.Readiness {
+			if !planLanguageInDiff(langs, issue.Language) {
+				continue
+			}
+			r.Gaps = append(r.Gaps, fmt.Sprintf("analysis readiness (%s): %s; %s", issue.Language, issue.Problem, issue.Fix))
+		}
+		for _, note := range status.Native {
+			if name, _, ok := strings.Cut(note, ":"); ok && !planLanguageInDiff(langs, name) {
+				continue
+			}
+			lower := strings.ToLower(note)
+			if strings.Contains(lower, "no file changes") || strings.Contains(lower, "no changed files in its languages") || strings.Contains(lower, "not applicable") {
+				continue
+			}
+			if strings.Contains(lower, "skipped") || strings.Contains(lower, "failed") || strings.Contains(lower, "error") {
+				r.Gaps = append(r.Gaps, "native analysis: "+note)
+			}
+		}
+	}
 }
