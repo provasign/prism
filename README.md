@@ -296,6 +296,8 @@ prism verify . --base main
 
 `prism arch` reports the concrete `file:line` evidence for each forbidden component edge. `prism verify` checks the current diff for missed impact sites, new component dependencies, and introduced architecture violations.
 
+`prism api-diff --base v1.2.0` lists the exported-API changes since that revision (removed, signature changed, no longer exported, renamed, an interface that gained a member, added), gives a verdict (`breaking`, `additions-only` or `compatible`) with semver advice, and names the in-repository callers of each breaking change. It exits 1 when the change is breaking. Tests, Go `internal/` packages and Go `main` packages are not counted as API.
+
 As a pull-request gate, `prism ci . --base origin/main --format github` fails on a missed site or a new architecture violation and annotates the lines; the composite action in [`.github/actions/prism-ci`](.github/actions/prism-ci/action.yml) runs it in GitHub Actions and can post one sticky comment (`ci_fail_on:` and `ci_comment:` in `prism.yaml`).
 
 ## Working across repositories
