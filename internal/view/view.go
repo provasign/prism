@@ -405,6 +405,14 @@ func build(symbols []grove.SymbolRecord, edges []grove.Edge, opts Options, skip 
 			induced[key] = ie
 		}
 		tier := tierOf(e.Source)
+		if e.Reason == "dispatch" {
+			// An interface call reaching a type in another component is
+			// runtime dispatch, not a dependency: the caller cannot name
+			// that type. Native analysis marks it precise because the
+			// call may reach it (linkserver's Audit.Write reached cli's
+			// io.Writers through VTA), so it is gated as heuristic.
+			tier = "heuristic"
+		}
 		ie.Weight++
 		ie.Kinds[e.Type]++
 		ie.Tiers[tier]++

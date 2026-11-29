@@ -912,6 +912,7 @@ func (c *Client) SnapshotGraph(ctx context.Context) ([]SymbolRecord, []Edge, err
 		out = append(out, Edge{
 			From: ed.From, To: ed.To, Type: string(ed.Type),
 			Confidence: ed.Confidence, Source: string(ed.Source), Lines: ed.Lines,
+			Reason: string(ed.Reason),
 		})
 	}
 	return convertSymbols(syms), out, nil

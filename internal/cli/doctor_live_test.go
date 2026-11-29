@@ -3,6 +3,7 @@ package cli
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -62,6 +63,9 @@ func TestDoctorHarnessCommands(t *testing.T) {
 }
 
 func TestDoctorSeveralPrismOnPath(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the stand-in executables are shell scripts")
+	}
 	a, b := t.TempDir(), t.TempDir()
 	writeFile(t, a, "prism", "#!/bin/sh\necho prism v1.5.2\n")
 	writeFile(t, b, "prism", "#!/bin/sh\necho prism v1.8.1\n")

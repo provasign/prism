@@ -9,6 +9,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strconv"
 	"strings"
 	"time"
@@ -67,10 +68,14 @@ func toolchainWarnings(root string) []string {
 func pathPrismWarnings() []string {
 	seen := map[string]bool{}
 	var found []string
+	name := "prism"
+	if runtime.GOOS == "windows" {
+		name = "prism.exe" // Windows has no exec bit; the extension marks it
+	}
 	for _, dir := range filepath.SplitList(os.Getenv("PATH")) {
-		p := filepath.Join(dir, "prism")
+		p := filepath.Join(dir, name)
 		fi, err := os.Stat(p)
-		if err != nil || fi.IsDir() || fi.Mode()&0o111 == 0 {
+		if err != nil || fi.IsDir() || (runtime.GOOS != "windows" && fi.Mode()&0o111 == 0) {
 			continue
 		}
 		real, err := filepath.EvalSymlinks(p)

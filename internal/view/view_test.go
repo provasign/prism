@@ -269,3 +269,22 @@ func TestComponentOf(t *testing.T) {
 		}
 	}
 }
+
+// An interface call into another component is dispatch, not a dependency:
+// even from native analysis it is gated as heuristic (linkserver Audit.Write
+// reaching cli's io.Writers, 2026-11-28).
+func TestDispatchEdgeIsHeuristic(t *testing.T) {
+	syms := []grove.SymbolRecord{
+		{ID: "a", Name: "finish", FilePath: "internal/linkserver/server.go", Kind: "method"},
+		{ID: "b", Name: "Write", FilePath: "internal/cli/w.go", Kind: "method"},
+	}
+	v := Build(syms, []grove.Edge{{From: "a", To: "b", Type: "calls", Source: "native", Reason: "dispatch"}}, Options{})
+	for _, e := range v.Edges {
+		if e.Tiers["precise"] > 0 || e.Tiers["heuristic"] != 1 {
+			t.Fatalf("dispatch edge tiers %v", e.Tiers)
+		}
+	}
+	if len(v.Edges) == 0 {
+		t.Fatal("no induced edge")
+	}
+}
