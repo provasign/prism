@@ -13,6 +13,8 @@ import (
 // changeImpactAnswer carries the state shared while toolChangeImpact turns a
 // resolved (non-member) change set into its answer map.
 type changeImpactAnswer struct {
+	reasons           map[string]string // name-matched caller ID -> why (GAP-08), computed once
+	reasonsDone       bool
 	h                 *Handler
 	r                 *grove.ChangeImpactResult
 	args              map[string]any
@@ -168,6 +170,9 @@ func (a *changeImpactAnswer) baseOutput() map[string]any {
 		"callerCoverage":     impactCallerCoverage(r),
 	}
 	if ev := impactCallerEvidence(r); ev != "" {
+		if why := nameMatchSummary(a.nameReasons(context.Background())); why != "" {
+			ev += " " + why
+		}
 		out["callerEvidence"] = ev
 	}
 	addIndexedCompletenessSafety(out)
@@ -340,7 +345,7 @@ func (a *changeImpactAnswer) finish(ctx context.Context, out map[string]any, que
 	h.addDegradedNote(ctx, out, r)
 	applyCompilerBackedCompleteness(out, r)
 	h.addUnindexedNote(ctx, out, a.targetLeaf)
-	markNameMatchedSites(out, r)
+	markNameMatchedSites(out, r, a.nameReasons(ctx))
 	sites := h.impactEditSites(r, a.callPositions, a.memberPositions)
 	h.typeReferenceSites(ctx, r, sites, a.targetLeaf)
 	h.attachEditSites(ctx, out, r, sites, a.targetLeaf, nil)
@@ -351,4 +356,12 @@ func (a *changeImpactAnswer) finish(ctx context.Context, out map[string]any, que
 	if familyPickNote != "" {
 		out["resolvedAmbiguity"] = familyPickNote
 	}
+}
+
+// nameReasons is h.nameMatchReasons for this answer, computed once.
+func (a *changeImpactAnswer) nameReasons(ctx context.Context) map[string]string {
+	if !a.reasonsDone {
+		a.reasons, a.reasonsDone = a.h.nameMatchReasons(ctx, a.r), true
+	}
+	return a.reasons
 }
