@@ -7,6 +7,8 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+
+	"github.com/provasign/prism/internal/core"
 )
 
 func TestInterfaceRecommendationCountsProjectSource(t *testing.T) {
@@ -103,8 +105,15 @@ func TestInitCLIInterfaceRegistersNoMCP(t *testing.T) {
 	dir := t.TempDir()
 	// An earlier MCP init left a server entry; CLI init must remove only Prism's.
 	os.WriteFile(filepath.Join(dir, ".mcp.json"), []byte(`{"mcpServers":{"prism":{"command":"prism","args":["mcp"]},"other":{"command":"x"}}}`), 0o644)
+	os.MkdirAll(filepath.Join(dir, ".claude"), 0o755)
+	os.WriteFile(filepath.Join(dir, ".claude", "settings.json"), []byte(`{"enabledMcpjsonServers":["prism","other"],"permissions":{"allow":["mcp__prism","Bash(go test:*)"]}}`), 0o644)
 	if rc := cmdInit([]string{"--harness", "claude", "--interface", "cli", dir}); rc != 0 {
 		t.Fatalf("rc=%d", rc)
+	}
+	shared, _ := os.ReadFile(filepath.Join(dir, ".claude", "settings.json"))
+	if strings.Contains(string(shared), `"prism"`) || strings.Contains(string(shared), "mcp__prism") ||
+		!strings.Contains(string(shared), `"other"`) || !strings.Contains(string(shared), "go test") {
+		t.Errorf("CLI init left Prism's MCP approval or dropped others: %s", shared)
 	}
 	mcpJSON, _ := os.ReadFile(filepath.Join(dir, ".mcp.json"))
 	if strings.Contains(string(mcpJSON), `"prism"`) || !strings.Contains(string(mcpJSON), `"other"`) {
@@ -113,6 +122,12 @@ func TestInitCLIInterfaceRegistersNoMCP(t *testing.T) {
 	claude, _ := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
 	if !strings.Contains(string(claude), "no MCP server is registered") || strings.Contains(string(claude), "mcp__prism__prism") {
 		t.Errorf("CLAUDE.md is not CLI steering:\n%s", claude)
+	}
+	if strings.Contains(string(claude), "Before you change") {
+		t.Errorf("CLAUDE.md impact line is ungrammatical:\n%s", claude)
+	}
+	if w := core.LegacyProjectWarning(dir); w != "" {
+		t.Errorf("a fresh CLI init reads as legacy: %q", w)
 	}
 	if strings.Contains(string(claude), "On macOS, use your host's Edit or patch tool") != (runtime.GOOS == "darwin") {
 		t.Errorf("CLAUDE.md has wrong OS guidance for %s:\n%s", runtime.GOOS, claude)

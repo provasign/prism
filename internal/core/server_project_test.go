@@ -58,3 +58,39 @@ func TestLegacyProjectWarning(t *testing.T) {
 		})
 	}
 }
+
+// A CLI-interface steering block names no MCP tool; it is current, not legacy.
+func TestLegacyProjectWarningAcceptsCLISteering(t *testing.T) {
+	root := t.TempDir()
+	files := map[string]string{
+		"prism.yaml": "version: 2\nmcp_surface: \"compact\"\ninterface: \"cli\"\n",
+		"CLAUDE.md":  "## Prism — context delivery\n\nPrism is installed as the `prism` command; " + CLISteeringMarker + ".\n<!-- prism:end -->\n",
+	}
+	for rel, content := range files {
+		if err := os.WriteFile(filepath.Join(root, rel), []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got := LegacyProjectWarning(root); got != "" {
+		t.Fatalf("CLI steering flagged as legacy: %q", got)
+	}
+}
+
+// repo is accepted without a schema entry; validating it must not panic.
+func TestValidateCompactArgumentsRepo(t *testing.T) {
+	for _, op := range []string{"search", "lookup"} {
+		args := map[string]any{"repo": "grove"}
+		if op == "search" {
+			args["terms"] = []any{"x"}
+		} else {
+			args["name"] = "X"
+		}
+		if err := validateCompactArguments(op, args); err != nil {
+			t.Errorf("%s with repo: %v", op, err)
+		}
+		args["repo"] = 3.0
+		if err := validateCompactArguments(op, args); err == nil {
+			t.Errorf("%s with non-string repo: want an error", op)
+		}
+	}
+}

@@ -197,7 +197,7 @@ func unregisterMCPTools(projectDir string, harnesses []string) {
 const cliSteeringInstructions = `
 ## Prism — context delivery
 
-Prism is installed as the ` + "`prism`" + ` command; no MCP server is registered.
+Prism is installed as the ` + "`prism`" + ` command; ` + core.CLISteeringMarker + `.
 You MUST use prism, not grep/rg/find, whenever you search for source code in this
 repository, for the whole session, not only at the start:
   search for a name or string     -> prism search term [term2 ...] --scope text --format text
@@ -207,7 +207,7 @@ repository, for the whole session, not only at the start:
   callers, implementations, tests -> prism query --terms Name,Other --format text
 Once you know the file and lines you need, read just those lines;
 no further search is needed for that.
-Before you change ` + core.ImpactRequiredFor + `, you MUST run
+Before ` + core.ImpactRequiredFor + `, you MUST run
 prism change-impact Type.method --format text first.
 Known symbol: run change-impact or lookup on it directly, not a search for its name.
 grep, head and tail stay fine for build, test and log output, never for source code.

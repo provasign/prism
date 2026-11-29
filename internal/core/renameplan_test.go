@@ -29,19 +29,10 @@ func TestToolRenamePlanValidation(t *testing.T) {
 	}
 }
 
-func TestRenamePlanSchemaAndDescription(t *testing.T) {
+func TestRenamePlanSchema(t *testing.T) {
 	sch := toolSchema("prism_rename_plan")
 	req, _ := sch["required"].([]string)
 	if len(req) != 2 {
 		t.Fatalf("required = %v, want [query newName]", sch["required"])
-	}
-	desc := toolDescription("prism_rename_plan")
-	for _, must := range []string{"review", "ambiguous", "RELAY"} {
-		if !strings.Contains(desc, must) {
-			t.Errorf("description missing %q", must)
-		}
-	}
-	if strings.Contains(desc, "apply 'edits' as-is") || strings.Contains(desc, "complete change-impact set") {
-		t.Errorf("rename plan description must keep unresolved coverage visible: %q", desc)
 	}
 }

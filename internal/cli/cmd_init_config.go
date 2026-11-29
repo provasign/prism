@@ -627,6 +627,14 @@ func removeLegacyGlobalMCPRegistrations() ([]string, error) {
 }
 
 func removeClaudeGlobalApproval(path string) (bool, error) {
+	return removeClaudeApproval(path, true)
+}
+
+// removeClaudeApproval takes Prism's MCP server trust and mcp__prism rules
+// out of one Claude Code settings file. dropLegacyDeny also removes the
+// built-in-search deny set; the CLI interface keeps it, since that deny is
+// what sends agents to the prism command.
+func removeClaudeApproval(path string, dropLegacyDeny bool) (bool, error) {
 	raw, err := os.ReadFile(path)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
@@ -648,11 +656,15 @@ func removeClaudeGlobalApproval(path string) (bool, error) {
 			}
 			kept = append(kept, value)
 		}
-		doc["enabledMcpjsonServers"] = kept
+		if len(kept) == 0 {
+			delete(doc, "enabledMcpjsonServers")
+		} else {
+			doc["enabledMcpjsonServers"] = kept
+		}
 	}
 	if permissions, ok := doc["permissions"].(map[string]any); ok {
 		denyValues, _ := permissions["deny"].([]any)
-		removeLegacyDeny := true
+		removeLegacyDeny := dropLegacyDeny
 		for _, rule := range prismDenyEntries {
 			removeLegacyDeny = removeLegacyDeny && containsString(denyValues, rule)
 		}
@@ -680,7 +692,11 @@ func removeClaudeGlobalApproval(path string) (bool, error) {
 				permissions[key] = kept
 			}
 		}
-		doc["permissions"] = permissions
+		if len(permissions) == 0 {
+			delete(doc, "permissions")
+		} else {
+			doc["permissions"] = permissions
+		}
 	}
 	if !changed {
 		return false, nil

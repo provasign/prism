@@ -820,13 +820,11 @@ func writeSteeringBlock(projectDir string, harnesses []string, refresh bool, blo
 	}
 }
 
-// steeringBlock returns the one steering block prism writes. There were
-// three (mcp / cli / both), chosen by a prompt at init — but they gated
-// nothing (every tool worked in every mode, and "cli" registered the MCP
-// servers regardless), so the choice only changed which documentation the
-// agent read, for a 317-token difference. Three copies of the same prose
-// also drifted: a steering edit landed in one of three variants before this
-// collapsed them.
+// steeringBlock returns the MCP-interface steering block. The CLI interface
+// writes cliSteeringInstructions instead (see steeringFor); the two differ
+// because the interface now gates something real: CLI registers no server.
+// Shared policy (when impact is required, what is optional) comes from the
+// core.Impact* constants so the two blocks cannot drift on it.
 func steeringBlock() string { return steeringInstructions }
 
 // injectPrismSection replaces the Prism steering section in content, or
