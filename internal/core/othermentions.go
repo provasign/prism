@@ -69,26 +69,7 @@ func (h *Handler) impactOtherMentions(ctx context.Context, r *grove.ChangeImpact
 	}
 	// Other declarations sharing the name: a hit on one of their lines
 	// is labelled with the symbol.
-	otherDecl := map[string]string{}
-	var otherDecls []string
-	resolved := false
-	if h.Grove != nil {
-		if cands, err := h.Grove.Resolve(ctx, leaf); err == nil {
-			resolved = true
-			for _, c := range cands {
-				// A declaration already in editSites (a TypeScript object
-				// literal implementing the method) is in this change; listing
-				// it as "not in this change" contradicted editSites (BUG-21).
-				if leafName(c.Name) != leaf || inSet[normalizePath(c.File)+"\x00"+c.Name] ||
-					editKeys[fmt.Sprintf("%s:%d", normalizePath(c.File), c.Line)] {
-					continue
-				}
-				otherDecl[normalizePath(c.File)+":"+fmt.Sprint(c.Line)] = c.Name
-				otherDecls = append(otherDecls, fmt.Sprintf("%s (%s:%d)", c.Name, normalizePath(c.File), c.Line))
-			}
-		}
-	}
-	sort.Strings(otherDecls)
+	otherDecl, otherDecls, resolved := h.otherDeclarations(ctx, leaf, inSet, editKeys)
 	blocks := map[string]map[int]bool{}
 	read := 0
 	var code, comments, strs, unconfirmed, related []mentionLine
@@ -445,4 +426,32 @@ func unsupportedMentionLine(leaf string, lines []mentionLine) string {
 	}
 	return unsupportedMentionPrefix + strings.Join(parts, ", ") + ": Prism has no graph for " +
 		strings.Join(langs, ", ") + ", so those lines are text matches only and the sites above may be incomplete"
+}
+
+// otherDeclarations lists the indexed declarations sharing leaf that are not
+// in this change, keyed by file:line for labelling. resolved is false when
+// the name lookup did not run (no index), so callers claim nothing.
+func (h *Handler) otherDeclarations(ctx context.Context, leaf string, inSet, editKeys map[string]bool) (map[string]string, []string, bool) {
+	otherDecl := map[string]string{}
+	var otherDecls []string
+	if h.Grove == nil {
+		return otherDecl, nil, false
+	}
+	cands, err := h.Grove.Resolve(ctx, leaf)
+	if err != nil {
+		return otherDecl, nil, false
+	}
+	for _, c := range cands {
+		// A declaration already in editSites (a TypeScript object
+		// literal implementing the method) is in this change; listing
+		// it as "not in this change" contradicted editSites (BUG-21).
+		if leafName(c.Name) != leaf || inSet[normalizePath(c.File)+"\x00"+c.Name] ||
+			editKeys[fmt.Sprintf("%s:%d", normalizePath(c.File), c.Line)] {
+			continue
+		}
+		otherDecl[normalizePath(c.File)+":"+fmt.Sprint(c.Line)] = c.Name
+		otherDecls = append(otherDecls, fmt.Sprintf("%s (%s:%d)", c.Name, normalizePath(c.File), c.Line))
+	}
+	sort.Strings(otherDecls)
+	return otherDecl, otherDecls, true
 }
