@@ -106,6 +106,11 @@ func cmdDoctor(args []string) int {
 	warnings = append(warnings, integrityWarnings...)
 	warnings = append(warnings, sharedConfigWarnings(root)...)
 	warnings = append(warnings, untracked...)
+	live := append(append(append(toolchainWarnings(root), harnessCommandWarnings(root)...), pathPrismWarnings()...), walWarnings(root)...)
+	if len(live) > 0 {
+		state = "warning"
+	}
+	warnings = append(warnings, live...)
 	if ng := noGraphSummary(root); ng != "" {
 		warnings = append(warnings, ng)
 	}
