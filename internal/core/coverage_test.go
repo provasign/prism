@@ -34,17 +34,6 @@ func TestInvoke_UnknownTool(t *testing.T) {
 	}
 }
 
-func TestInvoke_Savings(t *testing.T) {
-	h := newH(t)
-	out, err := h.Invoke("prism_savings", nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if out == nil {
-		t.Error("nil out")
-	}
-}
-
 func TestInvoke_DirMismatchRejected(t *testing.T) {
 	h := newH(t)
 	other := t.TempDir()

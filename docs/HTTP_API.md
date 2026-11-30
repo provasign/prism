@@ -38,38 +38,32 @@ leaves the machine. Tools read arbitrary files under the project root.
 
 ## Routes
 
-Two fixed GET routes:
+One fixed GET route:
 
 | Route | Returns |
 |---|---|
 | `GET /health` | `{"status":"ok","version":"vX.Y.Z"}` |
-| `GET /status` | The token-savings ledger (alias for `prism_savings`) |
 
-Every dispatchable tool is a POST route named after the tool — the route list
-derives from the same source of truth as MCP dispatch
-(`mcp.DispatchableTools()`), so the two surfaces cannot drift:
+Every dispatchable tool is a POST route named after the tool. The route list
+derives from `core.DispatchableTools()`, the same list `pkg/kit` dispatches,
+so the surfaces cannot drift:
 
 ```
 POST /prism_query        POST /prism_change_impact           POST /prism_index
 POST /prism_read         POST /prism_missing_implementations POST /prism_drift
 POST /prism_search       POST /prism_dead_code               POST /prism_compact
-POST /prism_lookup       POST /prism_rename_plan             POST /prism_savings
-POST /prism_node         POST /prism_map                     POST /prism_feedback
+POST /prism_lookup       POST /prism_rename_plan             POST /prism_feedback
+POST /prism_node         POST /prism_map                     POST /prism_test_plan
 POST /prism_references   POST /prism_cycles
 POST /prism_resolve      POST /prism_verify
 POST /prism_edges        POST /prism_arch_check
 ```
 
-Note this is the *dispatch* surface (21 tools) — wider than the 6-tool menu
-advertised to agents over MCP `tools/list` (`prism_query`, `prism_read`,
-`prism_search`, `prism_lookup`, `prism_change_impact`, `prism_verify`). The
-other 15 routes (`prism_node`, `prism_references`, `prism_resolve`,
-`prism_edges`, `prism_missing_implementations`, `prism_dead_code`,
-`prism_rename_plan`, `prism_map`, `prism_cycles`, `prism_arch_check`,
-`prism_index`, `prism_drift`, `prism_compact`, `prism_savings`,
-`prism_feedback`) are CLI/operator tools kept off the agent menu — a long
-menu measurably mis-routes the tools that matter — but callable by name
-here.
+This is the dispatch surface (21 tools). Agents see one MCP tool, `prism`,
+whose `op` covers search, query, read, lookup, change_impact, verify and
+missing_implementations; the other routes are CLI and operator tools kept off
+the agent's menu, callable by name here. `prism_savings` was removed in
+v2.0.0.
 
 ## Request / response contract
 
@@ -105,5 +99,5 @@ curl -s localhost:8888/prism_search \
 curl -s localhost:8888/prism_verify -d '{"base": "HEAD~1"}'
 
 # No-argument tools take an empty body
-curl -s -X POST localhost:8888/prism_savings
+curl -s -X POST localhost:8888/prism_drift
 ```

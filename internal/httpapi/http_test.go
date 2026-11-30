@@ -65,13 +65,13 @@ func TestCallTool_BadJSON(t *testing.T) {
 func TestCallTool_EmptyBody(t *testing.T) {
 	srv := newTestServer(t)
 	defer srv.Close()
-	resp, err := http.Post(srv.URL+"/prism_savings", "application/json", nil)
+	resp, err := http.Post(srv.URL+"/prism_drift", "application/json", nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer resp.Body.Close()
 	body, _ := io.ReadAll(resp.Body)
-	// savings should succeed with empty body
+	// drift should succeed with an empty body
 	var m map[string]any
 	_ = json.Unmarshal(body, &m)
 }

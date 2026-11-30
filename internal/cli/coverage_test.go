@@ -235,7 +235,7 @@ func TestCmdFeedback_Smoke(t *testing.T) {
 
 func TestInvokeTool_Smoke(t *testing.T) {
 	dir := setupCLIProject(t)
-	out, err := invokeTool(dir, rawRequest{"prism_savings", nil})
+	out, err := invokeTool(dir, rawRequest{"prism_drift", nil})
 	if err != nil {
 		t.Fatalf("invokeTool: %v", err)
 	}

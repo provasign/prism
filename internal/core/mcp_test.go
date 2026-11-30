@@ -82,33 +82,6 @@ func TestToolFeedbackAccumulatesEntries(t *testing.T) {
 	}
 }
 
-// ─── toolSavings ──────────────────────────────────────────────────────────
-
-func TestToolSavingsReflectsLedger(t *testing.T) {
-	h := newTestHandler(t)
-	h.Ledger.Record("prism_query", 1000, 250)
-	h.Ledger.Record("prism_read", 500, 500)
-
-	out, err := h.Invoke("prism_savings", nil)
-	if err != nil {
-		t.Fatalf("prism_savings: %v", err)
-	}
-	snap, ok := out.(session.Summary)
-	if !ok {
-		t.Fatalf("expected session.Summary, got %T", out)
-	}
-	if snap.TotalOriginal != 1500 {
-		t.Errorf("TotalOriginal: got %d want 1500", snap.TotalOriginal)
-	}
-	if snap.TotalDelivered != 750 {
-		t.Errorf("TotalDelivered: got %d want 750", snap.TotalDelivered)
-	}
-	wantSavings := 50.0
-	if snap.SavingsPercent != wantSavings {
-		t.Errorf("SavingsPercent: got %v want %v", snap.SavingsPercent, wantSavings)
-	}
-}
-
 // ─── toolCompact ──────────────────────────────────────────────────────────
 
 func TestToolCompactRequiresTurns(t *testing.T) {

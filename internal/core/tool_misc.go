@@ -92,10 +92,6 @@ func (h *Handler) toolCompact(_ context.Context, args map[string]any) (any, erro
 	}, nil
 }
 
-func (h *Handler) toolSavings(_ context.Context, _ map[string]any) (any, error) {
-	return h.Ledger.Snapshot(), nil
-}
-
 func (h *Handler) toolFeedback(_ context.Context, args map[string]any) (any, error) {
 	tool := stringArg(args, "tool", "")
 	queryID := stringArg(args, "queryId", "")

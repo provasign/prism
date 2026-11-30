@@ -22,8 +22,7 @@ const maxLines = 150
 // overLimit is each function already over maxLines, keyed by package
 // directory and name, with the most lines it may have.
 var overLimit = map[string]int{
-	"internal/cli.cmdSearch":                              163,
-	"internal/core.Handler.InvokeContext":                 152,
+	"internal/cli.cmdSearch":                              156,
 	"internal/core.Handler.compactSearchBodiesLegacyWith": 171,
 	"internal/core.Handler.impactOtherMentions":           156,
 	"internal/core.Handler.partitionLocalFamiliesCapped":  189,

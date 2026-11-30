@@ -240,7 +240,7 @@ func DispatchableTools() []string {
 		"prism_dead_code", "prism_rename_plan",
 		"prism_map", "prism_cycles", "prism_verify", "prism_arch_check",
 		"prism_index", "prism_drift", "prism_test_plan",
-		"prism_compact", "prism_savings", "prism_feedback",
+		"prism_compact", "prism_feedback",
 	}
 }
 
@@ -340,8 +340,6 @@ func (h *Handler) InvokeContext(parent context.Context, name string, args map[st
 		return h.toolIndex(ctx, args)
 	case "prism_compact":
 		return h.toolCompact(ctx, args)
-	case "prism_savings":
-		return h.toolSavings(ctx, args)
 	case "prism_feedback":
 		return h.toolFeedback(ctx, args)
 	case "prism_drift":
