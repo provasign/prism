@@ -20,7 +20,6 @@ func cmdRead(args []string) int {
 	dir := "."
 	includeSensitive := false
 	repo := ""
-	dirSet := false
 	var extra []string
 	format := formatText
 	offset, limit := 0, 0
@@ -51,7 +50,6 @@ func cmdRead(args []string) int {
 			i++
 		case "--dir":
 			dir, err = flagValue("read", args, i)
-			dirSet = true
 			i++
 		case "--offset", "--limit":
 			// Line-window parity with `sed -n A,Bp`, which is a quarter of
@@ -85,12 +83,11 @@ func cmdRead(args []string) int {
 	if from > 0 && to > 0 && to < from {
 		return usageError(fmt.Errorf("read: --to %d is before --from %d; the range is inclusive, so --to must be >= --from", to, from))
 	}
-	// `prism read <file> <dir>` is the legacy form; any other extra argument
-	// is another file. The last path used to be taken as the directory, so
-	// `prism read a.go b.go c.go` failed with "not a directory" (Codex, jackson).
-	if len(extra) == 1 && !dirSet {
-		if fi, err := os.Stat(extra[0]); err == nil && fi.IsDir() {
-			dir, extra = extra[0], nil
+	// Every extra argument is another file (v2.0.0); the directory is --dir.
+	for _, e := range extra {
+		if fi, err := os.Stat(e); err == nil && fi.IsDir() {
+			fmt.Fprintf(os.Stderr, "read: %q is a directory, not a file; pass the directory with --dir %s\n", e, e)
+			return 2
 		}
 	}
 	// path:N-M (or path:N) gives one file its own inclusive line range, so

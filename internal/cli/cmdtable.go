@@ -167,7 +167,7 @@ var commandTable = []*command{
                                   --profile <name>   compatibility name; all profiles rank alike
                                   --format text|json  Output format (default: text)
 `},
-	{name: "read", flags: "--repo= --from= --to= --offset= --limit= --dir= --include-sensitive --format=", run: cmdRead, help: `  prism read <file> [dir]         Read file with compression
+	{name: "read", flags: "--repo= --from= --to= --offset= --limit= --dir= --include-sensitive --format=", run: cmdRead, help: `  prism read <file>...            Read file with compression
                                   several files: prism read a.go b.go c.go
                                   a range per file: prism read a.go:10-40 b.go:5 (inclusive)
                                   [--repo <id>]  read paths inside a linked repository
@@ -176,7 +176,7 @@ var commandTable = []*command{
                                   [--include-sensitive]  read a .env, key or credential file
                                   --format text|json  Output format (default: text)
 `},
-	{name: "search", flags: "--case-sensitive -s --ignore-case -i --word -w --no-default-excludes --include-sensitive --scope= --regex --limit= --path= --paths= --glob= --include= --files-only -l --exhaustive --all --context= -C= --include-bodies --no-bodies --rollup-only --dir= --repo= --format=", run: cmdSearch, help: `  prism search <term>... [dir]    Search symbol names AND raw source text (a real
+	{name: "search", flags: "--case-sensitive -s --ignore-case -i --word -w --no-default-excludes --include-sensitive --scope= --regex --limit= --path= --paths= --glob= --include= --files-only -l --exhaustive --all --context= -C= --include-bodies --no-bodies --rollup-only --dir= --repo= --format=", run: cmdSearch, help: `  prism search <term>...          Search symbol names AND raw source text (a real
                                   rg/grep pass). Pass SEVERAL terms to search them
                                   in one call (up to 10), grouped by term.
                                   [-- term...]  arguments after -- are terms, never flags
@@ -199,7 +199,7 @@ var commandTable = []*command{
                                   [--repo <id>|all]  text matches in a linked repository
                                   --format text|json  Output format (default: text)
 `},
-	{name: "lookup", flags: "--repo= --dir= --file= --path= --fields= --format=", run: cmdLookup, help: `  prism lookup <name> [dir]       Show full source for a symbol
+	{name: "lookup", flags: "--repo= --dir= --file= --path= --fields= --format=", run: cmdLookup, help: `  prism lookup <name>...          Show full source for a symbol
                                   [--repo <id>|all]  answer from a linked repository
                                   [--file <path> | --path <path>]  disambiguate a symbol
                                   Multiple names: prism lookup <name>... [--dir <path>]

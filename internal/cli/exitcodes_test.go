@@ -19,8 +19,11 @@ func TestExitCodes(t *testing.T) {
 		args []string
 		want int
 	}{
-		{[]string{"lookup", "zzzNoSuch", dir}, exitNotFound},
-		{[]string{"lookup", "Main", dir}, exitOK},
+		{[]string{"lookup", "zzzNoSuch", "--dir", dir}, exitNotFound},
+		{[]string{"lookup", "Main", "--dir", dir}, exitOK},
+		{[]string{"lookup", "Main", dir}, exitUsage},
+		{[]string{"search", "Main", dir}, exitUsage},
+		{[]string{"read", "main.go", dir}, exitUsage},
 		{[]string{"node", "zzzNoSuch", dir}, exitNotFound},
 		{[]string{"resolve", "zzzNoSuch", dir}, exitNotFound},
 		{[]string{"edges", "zzzNoSuch", dir}, exitNotFound},
