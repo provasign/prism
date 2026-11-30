@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/provasign/prism/internal/config"
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/config"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 // GAP-03: transitive callers walk resolved incoming calls level by level,

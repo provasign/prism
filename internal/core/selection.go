@@ -10,9 +10,9 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/provasign/prism/internal/grove"
-	"github.com/provasign/prism/internal/ranking"
-	"github.com/provasign/prism/internal/textsearch"
+	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/ranking"
+	"github.com/provasign/prism/v2/internal/textsearch"
 )
 
 // selectParams are the inputs to the shared retrieve→expand→rank→budget

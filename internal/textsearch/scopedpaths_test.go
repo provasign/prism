@@ -1,7 +1,7 @@
 package textsearch
 
 import (
-	"github.com/provasign/prism/internal/testtool"
+	"github.com/provasign/prism/v2/internal/testtool"
 	"os"
 	"path/filepath"
 	"reflect"

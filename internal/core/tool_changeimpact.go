@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 // enrichNoMethodError turns grove's terminal "type X declares no method Y"

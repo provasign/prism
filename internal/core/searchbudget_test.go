@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/provasign/prism/internal/textsearch"
+	"github.com/provasign/prism/v2/internal/textsearch"
 )
 
 func TestCondensedCompleteSearchDoesNotClaimAllLinesDelivered(t *testing.T) {

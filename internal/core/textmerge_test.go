@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/provasign/prism/internal/compression"
-	"github.com/provasign/prism/internal/ranking"
-	"github.com/provasign/prism/internal/textsearch"
+	"github.com/provasign/prism/v2/internal/compression"
+	"github.com/provasign/prism/v2/internal/ranking"
+	"github.com/provasign/prism/v2/internal/textsearch"
 )
 
 // TestMergeTextSearchNoGroveDeliversRawHits: with no Grove client every hit

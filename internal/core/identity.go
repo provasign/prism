@@ -14,7 +14,7 @@ import (
 	"context"
 	"sort"
 
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 // identityIDs returns the graph IDs that stand for sym: sym itself plus

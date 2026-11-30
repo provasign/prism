@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/provasign/prism/internal/grove"
-	"github.com/provasign/prism/internal/linkserver"
+	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/linkserver"
 )
 
 // lookupLinked answers a name this repository does not define from the

@@ -82,22 +82,6 @@ func TestWriteSteeringInstructions_RefreshSkipsUnconfigured(t *testing.T) {
 	}
 }
 
-func TestWriteSteeringInstructionsRefreshMigratesLegacyCursorFile(t *testing.T) {
-	dir := t.TempDir()
-	legacy := filepath.Join(dir, ".cursorrules")
-	if err := os.WriteFile(legacy, []byte("## Prism — the task workflow (ALWAYS)\nold\n"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	writeSteeringInstructions(dir, []string{"cursor"}, true)
-	if !fileExists(filepath.Join(dir, "AGENTS.md")) {
-		t.Fatal("refresh did not migrate legacy Cursor steering to AGENTS.md")
-	}
-	raw, _ := os.ReadFile(legacy)
-	if strings.Contains(string(raw), "Prism") {
-		t.Fatalf("legacy Cursor Prism section survived: %s", raw)
-	}
-}
-
 // TestInitProjectLevelSkipsGlobalConfigs guards the multi-project footgun:
 // a project-level init must write Codex's project config without touching the
 // user-global Codex or Zed configs.

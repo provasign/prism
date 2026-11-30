@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/provasign/prism/internal/core"
+	"github.com/provasign/prism/v2/internal/core"
 )
 
 // A field rename plan used to print "1 site(s)" above 22 edits and list the

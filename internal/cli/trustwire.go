@@ -1,8 +1,8 @@
 package cli
 
 import (
-	"github.com/provasign/prism/internal/grove"
-	"github.com/provasign/prism/internal/trust"
+	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/trust"
 )
 
 // The engine wrapper takes the user's trust decision through a hook so it

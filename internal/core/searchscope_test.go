@@ -3,7 +3,7 @@ package core
 import (
 	"testing"
 
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 // path=/glob= must narrow the SYMBOL pass exactly as they narrow the text

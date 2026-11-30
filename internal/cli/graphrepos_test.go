@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/provasign/prism/internal/workspace"
+	"github.com/provasign/prism/v2/internal/workspace"
 )
 
 func TestRepoGraphsRefusesReposWithoutALocalCopy(t *testing.T) {

@@ -7,7 +7,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 // MKT-07: the exported-API difference between a git base and the working
@@ -167,7 +167,7 @@ func (h *Handler) apiDiffFile(ctx context.Context, base, f string, res *APIDiffR
 		switch {
 		case !c.After.Exports:
 			ch.Kind = "unexported"
-		case c.SignatureChanged:
+		case signatureChanged(c):
 			ch.Kind = "signature"
 		default:
 			continue

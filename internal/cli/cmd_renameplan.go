@@ -3,7 +3,7 @@ package cli
 import (
 	"strings"
 
-	"github.com/provasign/prism/internal/core"
+	"github.com/provasign/prism/v2/internal/core"
 )
 
 func cmdRenamePlan(args []string) int {

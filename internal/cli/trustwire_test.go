@@ -3,7 +3,7 @@ package cli
 import (
 	"testing"
 
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 // SEC-01 after the arch fix: the CLI installs the trust policy the engine

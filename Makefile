@@ -8,7 +8,7 @@ export GOWORK ?= off
 
 BIN := bin/prism
 VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
-LDFLAGS := -X github.com/provasign/prism/internal/version.Version=$(VERSION)
+LDFLAGS := -X github.com/provasign/prism/v2/internal/version.Version=$(VERSION)
 
 build:
 	@mkdir -p bin

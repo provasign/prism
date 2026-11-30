@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/provasign/prism/internal/grove"
-	"github.com/provasign/prism/internal/textsearch"
+	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/textsearch"
 )
 
 // The grep left after editSites (wide probes 2026-10-18) asked one thing:

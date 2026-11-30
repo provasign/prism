@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/provasign/prism/internal/textsearch"
+	"github.com/provasign/prism/v2/internal/textsearch"
 )
 
 // Matching-file inventory for sampled text searches.

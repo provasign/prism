@@ -125,7 +125,7 @@ instead). After changing installation methods, run `prism cleanup-global` and `p
 each project.
 
 The current release is v1.9.1. It embeds Grove v0.66.0 (Astkit v0.16.11).
-Upgrading from v1.2: see [Upgrading to v1.3](#upgrading-to-v13).
+Upgrading from 1.x: see [Upgrading to 2.0](#upgrading-to-20).
 
 Build from source with `make build`; run the full test suite with `make test`.
 
@@ -195,9 +195,6 @@ operations:
 - `verify` reviews a diff against indexed potential impact sites.
 - `missing_implementations` lists the types that do not yet implement an interface member,
   including one you are about to add.
-
-Run `prism mcp --legacy` only for compatibility testing with the former six-tool
-surface; normal and init-generated MCP launches use the compact gateway.
 
 More graph commands on the CLI:
 
@@ -282,7 +279,6 @@ Add boundary rules to `prism.yaml`:
 ```yaml
 version: 2
 harnesses: "claude,codex"
-mcp_surface: "compact"
 arch_deny: internal/cli -> internal/mcp    # one rule per line; repeat the key
 arch_deny: internal/config -> internal/*
 ```
@@ -347,19 +343,33 @@ Prism analyzes the local working tree and stores its index locally. The default 
 
 Indexing Java (Maven/Gradle), TypeScript and Rust runs the repository's own build tools. Prism prints a one-time notice when it does; for a repository you do not trust, run `prism untrust .` (or set `PRISM_UNTRUSTED=1`): its build tools never run, analysis for those languages is name-based, and it links no other repository. `prism trust .` records the opposite and silences the notice. Text search and `read` withhold the contents of `.env`, key and credential files unless you pass `--include-sensitive`; `sensitive_paths:` in `prism.yaml` adds patterns. See [SECURITY.md](SECURITY.md) and [THREAT_MODEL.md](THREAT_MODEL.md) for reporting and trust-boundary details.
 
-## Upgrading to v1.3
+## Upgrading to 2.0
 
-v1.3 keeps every answer a v1.2 index gives (verified on a v1.2-initialised repository: same change-impact sites, same lookups, the same MCP session from the v1.2 `.mcp.json`). What changes for scripts and setups:
+2.0 gives the same answers as 1.9.1 with two fixes: change-impact no longer rewrites `prism_*` names inside the source lines it quotes, and a renamed or dropped Go parameter name is no longer a signature change for `verify`, `test-plan` and `api-diff`. It removes compatibility paths and changes how a few commands read their arguments. Everything that changed for scripts and setups since 1.0:
+
+**In 2.0**
+
+- **The Go module is `github.com/provasign/prism/v2`.** Change `pkg/kit` imports to `github.com/provasign/prism/v2/pkg/kit`, and `go install github.com/provasign/prism/v2/cmd/prism@latest`. Homebrew and the installers are unaffected.
+- **`search`, `lookup` and `read` take the directory only from `--dir`.** Every positional argument is a term, a name or a file: `prism search alpha internal` searches for two terms even though `internal` is a directory. An argument that can only be a directory exits 2 and names `--dir`: for `lookup`, anything written as a path (`.`, `../app`, an absolute path); for `search`, such a path when the directory exists (so `/health` is still a term); for `read`, any directory. Other commands keep their `[dir]` argument.
+- **The MCP server has one tool, `prism` (op + args).** `prism mcp --legacy` and the six separate `prism_*` MCP tools are gone; `--legacy` now exits 2 as an unknown flag. `--compact` is accepted and ignored. The `prism_*` names stay routes of the HTTP API and names for `pkg/kit`.
+- **`prism_savings` is removed** from the HTTP API and `pkg/kit`'s `Invoke`. `Kit.Savings()` still reads the ledger.
+- **`PRISM_SEARCH_SHAPE` is removed.** Search answers are grep-shaped, the default since October 2026; `--context N` and `--include-bodies` bring the windows and bodies back.
+- **`mcp_surface` in `prism.yaml` is retired.** Old files load; `prism init` removes the key.
+- **`prism init` no longer migrates 0.x setups:** Prism sections in `.cursorrules` and `.windsurfrules`, a Prism entry in `.windsurf/mcp.json`, and read-guard files from v0.84 and v0.87.4. To upgrade from 0.x, run `prism init` with 1.9.1 first, or remove them by hand.
+
+**In 1.3**
 
 - **Text is the default output of every command.** A script that parsed JSON from a command whose default was JSON must pass `--format json`.
-- **Exit codes are one table.** A name that does not exist now exits 4 (it used to exit 0 on some commands), an ambiguous name 5, a failure 70.
-- **First index prints a trust notice** when the repository's build tools will run; `prism trust .` silences it.
-- **A query in a directory that is no project** (no `.git`, `prism.yaml`, `.grove` or build manifest) exits 2 instead of indexing it; `prism index <dir>` still builds there.
-- **Committed MCP configs name plain `prism`.** `prism doctor` flags a config that runs prism by an absolute path; `prism init --refresh` rewrites it.
+- **Exit codes are one table** (`prism help exit-codes`): 4 for a name that does not exist, 5 for an ambiguous name, 70 for a failure.
+- **The first index prints a trust notice** when the repository's build tools will run; `prism trust .` silences it.
+- **A query in a directory that is no project** (no `.git`, `prism.yaml`, `.grove` or build manifest) exits 2; `prism index <dir>` still builds there.
+- **Committed MCP configs name plain `prism`.** `prism doctor` flags one that names an absolute path; `prism init --refresh` rewrites it.
 - **`prism.yaml` typos are reported** with the nearest known key.
-- **Secret files are withheld** from search and read (`--include-sensitive` shows them).
+- **Secret files are withheld** from search and read; `--include-sensitive` shows them.
 
-The index is rebuilt once, automatically, on the first command after the upgrade.
+**In 1.2**
+
+- **New setups default to the CLI interface.** Existing setups keep MCP unless you pass `--interface cli`.
 
 ## Contributing
 

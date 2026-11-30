@@ -4,7 +4,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 // staleCallTarget is a symbol whose callers the post-edit graph no longer

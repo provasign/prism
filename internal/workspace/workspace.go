@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/provasign/prism/internal/config"
-	"github.com/provasign/prism/internal/trust"
+	"github.com/provasign/prism/v2/internal/config"
+	"github.com/provasign/prism/v2/internal/trust"
 )
 
 // Root is one linked repository.

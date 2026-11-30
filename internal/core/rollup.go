@@ -20,8 +20,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/provasign/prism/internal/grove"
-	"github.com/provasign/prism/internal/textsearch"
+	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/textsearch"
 )
 
 const (

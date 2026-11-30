@@ -23,7 +23,7 @@ func TestCLIOutputHasNoMCPVocabulary(t *testing.T) {
 		{"query", "--terms", "Main", dir, "--format", "text"},
 		{"map", dir},
 		{"change-impact", "Main", dir},
-		{"lookup", "Tools", dir, "--format", "text"},
+		{"lookup", "Tools", "--dir", dir, "--format", "text"},
 	}
 	for _, args := range runs {
 		var out string

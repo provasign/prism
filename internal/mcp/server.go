@@ -18,8 +18,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/provasign/prism/internal/core"
-	"github.com/provasign/prism/internal/version"
+	"github.com/provasign/prism/v2/internal/core"
+	"github.com/provasign/prism/v2/internal/version"
 )
 
 // Server is the JSON-RPC stdio server.
@@ -35,10 +35,6 @@ type Server struct {
 
 // NewServer wires a Handler into a stdio JSON-RPC server.
 func NewServer(h *core.Handler) *Server { return &Server{d: NewDispatcher(h)} }
-
-// NewCompactServer exposes one prism gateway instead of six separate MCP tool
-// schemas. The underlying handlers and result renderers remain identical.
-func NewCompactServer(h *core.Handler) *Server { return &Server{d: NewCompactDispatcher(h)} }
 
 type request struct {
 	JSONRPC string          `json:"jsonrpc"`

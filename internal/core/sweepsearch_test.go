@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/provasign/prism/internal/config"
-	"github.com/provasign/prism/internal/grove"
-	"github.com/provasign/prism/internal/ranking"
+	"github.com/provasign/prism/v2/internal/config"
+	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/ranking"
 )
 
 // Regression tests for search/query/output gaps seen in real benchmark runs
@@ -402,9 +402,10 @@ func TestCompactFootersUseOneToolWording(t *testing.T) {
 }
 
 func TestCompactToolWordingLeavesSourceAlone(t *testing.T) {
-	in := "3→// prism_lookup stays\n  12: x := prism_read()\na.go:4: prism_search\n… [lines 5–9 omitted — prism_read(file, offset=5, limit=5) if needed] …\n// locator result — use prism_lookup for known symbol bodies"
+	in := "3→// prism_lookup stays\n  12: x := prism_read()\na.go:4: prism_search\n  docs/GO_KIT.md:24: k.Invoke(\"prism_change_impact\")\n  pkg/kit/kit.go:80:15: x := \"prism_query\"\n… [lines 5–9 omitted — prism_read(file, offset=5, limit=5) if needed] …\n// locator result — use prism_lookup for known symbol bodies"
 	got := compactToolWording(in)
-	for _, keep := range []string{"3→// prism_lookup stays", "  12: x := prism_read()", "a.go:4: prism_search"} {
+	for _, keep := range []string{"3→// prism_lookup stays", "  12: x := prism_read()", "a.go:4: prism_search",
+		`  docs/GO_KIT.md:24: k.Invoke("prism_change_impact")`, `  pkg/kit/kit.go:80:15: x := "prism_query"`} {
 		if !strings.Contains(got, keep) {
 			t.Errorf("source line changed: %q missing in\n%s", keep, got)
 		}

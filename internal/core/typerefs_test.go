@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 // A type-level answer's edit sites are the type's code references in the

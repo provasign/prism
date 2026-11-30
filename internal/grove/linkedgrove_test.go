@@ -7,7 +7,7 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/provasign/prism/internal/version"
+	"github.com/provasign/prism/v2/internal/version"
 )
 
 // REL-02: tests must run against the Grove go.mod pins. A go.work in a

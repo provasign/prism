@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/provasign/prism/internal/core"
+	"github.com/provasign/prism/v2/internal/core"
 )
 
 func TestImpactTextPreservesCoverageAndWiderNote(t *testing.T) {

@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/provasign/prism/internal/config"
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/config"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 func TestGoAddedTrailingVariadic(t *testing.T) {
@@ -42,6 +42,56 @@ func TestVerifyOptionalGoVariadicDoesNotFlagValidCallers(t *testing.T) {
 	m := out.(map[string]any)
 	if m["verdict"] != "complete" || len(anySlice(m["missedSites"])) != 0 {
 		t.Fatalf("optional variadic parameter flagged existing callers: %v", m)
+	}
+}
+
+func TestSameGoSignatureTypes(t *testing.T) {
+	for _, tc := range []struct {
+		before, after string
+		want          bool
+	}{
+		{"func (windsurfHarness) Apply(r *mcpRegistration) (string, bool)", "func (windsurfHarness) Apply(*mcpRegistration) (string, bool)", true},
+		{"func f(a, b int) (n int, err error)", "func f(x int, y int) (int, error)", true},
+		{"func (s *S) f(x int)", "func (t *S) f(y int)", true},
+		{"func f(a, b int)", "func f(a int, b string)", false},
+		{"func f(a int)", "func f(a int, b int)", false},
+		{"func (s S) f(x int)", "func (s *S) f(x int)", false},
+		{"func f(x int) int", "func g(x int) int", false},
+		{"func f[T any](x T)", "func f[U any](x U)", false}, // type parameters stay strict
+		{"nonsense", "func f(x int)", false},
+	} {
+		if got := sameGoSignatureTypes(tc.before, tc.after); got != tc.want {
+			t.Errorf("sameGoSignatureTypes(%q, %q) = %v, want %v", tc.before, tc.after, got, tc.want)
+		}
+	}
+	// Other languages keep the text comparison: callers can pass arguments by name.
+	py := grove.SymbolChange{SignatureChanged: true,
+		Before: &grove.SymbolRecord{Language: "python", Signature: "def f(a)"},
+		After:  &grove.SymbolRecord{Language: "python", Signature: "def f(b)"}}
+	if !signatureChanged(py) {
+		t.Error("a Python parameter rename must stay a signature change")
+	}
+}
+
+// BUG-VERIFY-02: renaming or dropping a Go parameter name changes no caller,
+// so verify must not report the callers as missed.
+func TestVerifyGoParameterRenameIsNotASignatureChange(t *testing.T) {
+	for _, src := range []string{
+		"package core\n\ntype S struct{}\n\nfunc (S) Do(y string) string { return y }\n",
+		"package core\n\ntype S struct{}\n\nfunc (S) Do(string) string { return \"\" }\n",
+	} {
+		h, dir, _ := verifyFixture(t)
+		if err := os.WriteFile(filepath.Join(dir, "core", "core.go"), []byte(src), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		out, err := h.Invoke("prism_verify", map[string]any{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		m := out.(map[string]any)
+		if len(anySlice(m["missedSites"])) != 0 {
+			t.Fatalf("parameter-name edit flagged callers: %v", m)
+		}
 	}
 }
 

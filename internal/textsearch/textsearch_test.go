@@ -3,7 +3,7 @@ package textsearch
 import (
 	"context"
 	"fmt"
-	"github.com/provasign/prism/internal/testtool"
+	"github.com/provasign/prism/v2/internal/testtool"
 	"os"
 	"path/filepath"
 	"strings"

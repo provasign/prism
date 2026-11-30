@@ -2,7 +2,7 @@ package cli
 
 import (
 	"encoding/json"
-	"github.com/provasign/prism/internal/testtool"
+	"github.com/provasign/prism/v2/internal/testtool"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -12,10 +12,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/provasign/prism/internal/core"
-	"github.com/provasign/prism/internal/linkserver"
-	"github.com/provasign/prism/internal/trust"
-	"github.com/provasign/prism/internal/workspace"
+	"github.com/provasign/prism/v2/internal/core"
+	"github.com/provasign/prism/v2/internal/linkserver"
+	"github.com/provasign/prism/v2/internal/trust"
+	"github.com/provasign/prism/v2/internal/workspace"
 )
 
 // workspaceFixture lays out a parent folder holding three checkouts: app

@@ -1,6 +1,6 @@
 # Go library (`pkg/kit`)
 
-`github.com/provasign/prism/pkg/kit` embeds Prism's engine in a Go program —
+`github.com/provasign/prism/v2/pkg/kit` embeds Prism's engine in a Go program —
 the same internals the CLI and MCP server use, behind a four-method facade.
 Downstream agents (e.g. [mason](https://github.com/provasign/mason)) use it to
 invoke tools in-process instead of shelling out.
@@ -11,7 +11,7 @@ pointers within the session), and the persistent per-root savings ledger —
 shared with CLI invocations of the same repo.
 
 ```go
-import "github.com/provasign/prism/pkg/kit"
+import "github.com/provasign/prism/v2/pkg/kit"
 
 k, err := kit.Open("/path/to/repo") // loads prism.yaml, opens the embedded
 if err != nil {                     // engine, auto-indexes a never-indexed repo
@@ -56,5 +56,5 @@ s := k.Savings() // OriginalTokens, DeliveredTokens, SavedPercent
 - **One Kit per root.** Open a second Kit for a second repository.
 - **The ledger is shared** with CLI runs of the same repo (same per-root file
   under the user cache dir, retained ~30 days).
-- Full reference: [pkg.go.dev/github.com/provasign/prism/pkg/kit](https://pkg.go.dev/github.com/provasign/prism/pkg/kit)
+- Full reference: [pkg.go.dev/github.com/provasign/prism/v2/pkg/kit](https://pkg.go.dev/github.com/provasign/prism/v2/pkg/kit)
   (regenerates at each release tag).

@@ -14,7 +14,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 const testPlanBoundary = "Static graph candidates, not measured test coverage. Tests are identified by file-path conventions and by test attributes (Rust #[test], Python test_*, JUnit @Test); other framework tests may not be recognized. Run-first tiers follow resolved call paths and order tests; the run-for-safety tier is the package-level dependency closure and is the set to treat as complete over the indexed graph. Runtime dispatch, reflection, external consumers, and dependencies absent from the index may be missed. Choose test commands and broader validation using these gaps and repository requirements."
@@ -265,7 +265,7 @@ func (h *Handler) toolTestPlan(ctx context.Context, args map[string]any) (any, e
 		for _, c := range fd.Changed {
 			if c.After != nil {
 				addSeed(*c.After)
-				if c.SignatureChanged {
+				if signatureChanged(c) {
 					stale = append(stale, staleCallTarget{sym: *c.After})
 				}
 			}

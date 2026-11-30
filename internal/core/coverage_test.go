@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/provasign/prism/internal/config"
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/config"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 func newH(t *testing.T) *Handler {
@@ -31,17 +31,6 @@ func TestInvoke_UnknownTool(t *testing.T) {
 	h := newH(t)
 	if _, err := h.Invoke("nope", nil); err == nil {
 		t.Error("expected err")
-	}
-}
-
-func TestInvoke_Savings(t *testing.T) {
-	h := newH(t)
-	out, err := h.Invoke("prism_savings", nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if out == nil {
-		t.Error("nil out")
 	}
 }
 

@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/provasign/prism/internal/config"
-	"github.com/provasign/prism/internal/session"
-	"github.com/provasign/prism/internal/workspace"
+	"github.com/provasign/prism/v2/internal/config"
+	"github.com/provasign/prism/v2/internal/session"
+	"github.com/provasign/prism/v2/internal/workspace"
 )
 
 // The MCP search op takes repo=<id> without a schema entry and answers with

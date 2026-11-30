@@ -3,7 +3,7 @@ package core
 import (
 	"testing"
 
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 // GAP-11: callers still naming a removed or signature-changed symbol are

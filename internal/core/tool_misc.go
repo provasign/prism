@@ -9,8 +9,8 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/provasign/prism/internal/compression"
-	"github.com/provasign/prism/internal/ranking"
+	"github.com/provasign/prism/v2/internal/compression"
+	"github.com/provasign/prism/v2/internal/ranking"
 )
 
 func (h *Handler) toolIndex(_ context.Context, _ map[string]any) (any, error) {
@@ -90,10 +90,6 @@ func (h *Handler) toolCompact(_ context.Context, args map[string]any) (any, erro
 		"deliveredTokens": deliveredTokens,
 		"savingsPercent":  savings,
 	}, nil
-}
-
-func (h *Handler) toolSavings(_ context.Context, _ map[string]any) (any, error) {
-	return h.Ledger.Snapshot(), nil
 }
 
 func (h *Handler) toolFeedback(_ context.Context, args map[string]any) (any, error) {

@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/provasign/prism/internal/linkserver"
-	"github.com/provasign/prism/internal/testtool"
+	"github.com/provasign/prism/v2/internal/linkserver"
+	"github.com/provasign/prism/v2/internal/testtool"
 )
 
 // The link server across languages: a consumer that is not on this machine

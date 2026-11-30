@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 // TestSemanticDelta_StaleIndexCannotMaskEdit pins the fix for the stale-index

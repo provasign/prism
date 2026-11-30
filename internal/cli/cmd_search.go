@@ -6,7 +6,7 @@ import (
 	"os"
 	"strconv"
 
-	"github.com/provasign/prism/internal/core"
+	"github.com/provasign/prism/v2/internal/core"
 )
 
 func cmdSearch(args []string) int {
@@ -127,17 +127,10 @@ func cmdSearch(args []string) int {
 			}
 		}
 	}
-	// `prism search <keyword> <dir>` was the documented form for many
-	// releases, so the two-argument case still honours it when the second
-	// argument really is a directory — but says so, because the same two
-	// words are now also a legitimate two-term search.
-	if dir == "" && len(bare) == 2 {
-		if fi, err := os.Stat(bare[1]); err == nil && fi.IsDir() {
-			fmt.Fprintf(os.Stderr,
-				"search: reading %q as the directory, not a second term (legacy `prism search <term> <dir>` form); "+
-					"use --dir %s to be explicit, or --dir . to search for both words\n", bare[1], bare[1])
-			dir, bare = bare[1], bare[:1]
-		}
+	// Every positional argument is a term (v2.0.0). A path-shaped one is a
+	// directory passed the pre-2.0 way: fail instead of searching for it.
+	if rc := rejectPositionalDir("search", "term", bare, true); rc != 0 {
+		return rc
 	}
 	if dir == "" {
 		dir = "."

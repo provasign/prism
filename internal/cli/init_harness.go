@@ -266,16 +266,8 @@ func (windsurfHarness) Detect(projectDir string) bool {
 }
 func (windsurfHarness) Plan(string) []string { return nil }
 
-// Apply migrates a registration an older Prism wrote into .windsurf/mcp.json
-// away, and says why nothing is written.
+// Apply says why nothing is written.
 func (windsurfHarness) Apply(r *mcpRegistration) (string, bool) {
-	legacyPath := filepath.Join(r.projectDir, ".windsurf", "mcp.json")
-	removed, err := removeJSONMapEntry(legacyPath, []string{"mcpServers"}, "prism")
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "warning: could not migrate legacy Windsurf config %s: %v\n", legacyPath, err)
-	} else if removed {
-		fmt.Printf("removed unsupported project-local Windsurf Prism registration: %s\n", legacyPath)
-	}
 	fmt.Fprintln(os.Stderr, "warning: Windsurf does not document a project-local MCP config; Prism wrote project steering only and did not modify user-global Windsurf settings")
 	return "", false
 }

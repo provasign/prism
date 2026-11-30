@@ -1,7 +1,7 @@
 package core
 
 import (
-	"github.com/provasign/prism/internal/config"
+	"github.com/provasign/prism/v2/internal/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -53,7 +53,7 @@ func legacyPrismYAML(root string) bool {
 		return false
 	}
 	c := config.Parse(raw)
-	return c.Version != "2" || c.MCPSurface != "compact"
+	return c.Version != "2"
 }
 
 func legacyProjectMCP(root string) bool {

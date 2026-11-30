@@ -8,7 +8,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 // lookupQuery is a lookup name reduced to the index's dotted form.

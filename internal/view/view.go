@@ -26,7 +26,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 // dependencyKinds are the primitive edge kinds that express a directed

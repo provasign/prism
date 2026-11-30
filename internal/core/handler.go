@@ -8,12 +8,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/provasign/prism/internal/config"
-	"github.com/provasign/prism/internal/grove"
-	"github.com/provasign/prism/internal/lru"
-	"github.com/provasign/prism/internal/sensitive"
-	"github.com/provasign/prism/internal/session"
-	"github.com/provasign/prism/internal/workspace"
+	"github.com/provasign/prism/v2/internal/config"
+	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/lru"
+	"github.com/provasign/prism/v2/internal/sensitive"
+	"github.com/provasign/prism/v2/internal/session"
+	"github.com/provasign/prism/v2/internal/workspace"
 )
 
 // Handler holds the shared backend state used by the prism_* tools.
@@ -240,7 +240,7 @@ func DispatchableTools() []string {
 		"prism_dead_code", "prism_rename_plan",
 		"prism_map", "prism_cycles", "prism_verify", "prism_arch_check",
 		"prism_index", "prism_drift", "prism_test_plan",
-		"prism_compact", "prism_savings", "prism_feedback",
+		"prism_compact", "prism_feedback",
 	}
 }
 
@@ -340,8 +340,6 @@ func (h *Handler) InvokeContext(parent context.Context, name string, args map[st
 		return h.toolIndex(ctx, args)
 	case "prism_compact":
 		return h.toolCompact(ctx, args)
-	case "prism_savings":
-		return h.toolSavings(ctx, args)
 	case "prism_feedback":
 		return h.toolFeedback(ctx, args)
 	case "prism_drift":

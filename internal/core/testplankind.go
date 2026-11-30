@@ -6,7 +6,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 // testCodeKind says whether a symbol is test code: "test" for a runnable

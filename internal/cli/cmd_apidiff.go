@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/provasign/prism/internal/core"
+	"github.com/provasign/prism/v2/internal/core"
 )
 
 // cmdAPIDiff reports the exported-API difference between a git base and the

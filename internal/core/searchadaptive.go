@@ -4,7 +4,7 @@ import (
 	"context"
 	"strconv"
 
-	"github.com/provasign/prism/internal/textsearch"
+	"github.com/provasign/prism/v2/internal/textsearch"
 )
 
 // completeContextHitMax: complete result sets up to this many lines keep

@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 // pickAmbiguousByFamily resolves a short ambiguity when one candidate's change

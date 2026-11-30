@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 const cartPy = "class Cart:\n    def total(self):\n        return 1\n\n    def size(self):\n        return 2\n\n\ndef checkout(cart):\n    return cart.total() + 1\n"

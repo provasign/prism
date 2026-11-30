@@ -9,9 +9,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/provasign/prism/internal/config"
-	"github.com/provasign/prism/internal/core"
-	"github.com/provasign/prism/internal/version"
+	"github.com/provasign/prism/v2/internal/config"
+	"github.com/provasign/prism/v2/internal/core"
+	"github.com/provasign/prism/v2/internal/version"
 )
 
 // init state shared with the cmdInit wrapper (MKT-05).
@@ -203,7 +203,6 @@ func runInit(args []string) int {
 #               # call, which overrides this.
 profile: "%s"
 %s
-mcp_surface: "compact"
 `, cfg.Profile, harnessYAMLLine(harnesses))
 	// NEVER clobber an existing prism.yaml. It holds user content init knows
 	// nothing about — arch_deny rules above all, which are the CI gate for
@@ -380,7 +379,7 @@ func chooseInitInterface(abs, prismYAML string, opt initOptions) (string, int) {
 }
 
 // mergePrismYAML rewrites only the keys init manages (version, profile,
-// harnesses, mcp_surface), removes retired agent_mode, and preserves every other line — comments, arch_deny rules,
+// harnesses), removes retired agent_mode and mcp_surface, and preserves every other line — comments, arch_deny rules,
 // anything a user or a later prism version put there. Keys init manages but
 // the file lacks are appended.
 func mergePrismYAML(existing, profile string, harnesses []string) string {
@@ -388,7 +387,6 @@ func mergePrismYAML(existing, profile string, harnesses []string) string {
 		{"version", "2"},
 		{"profile", strconv.Quote(profile)},
 		{"harnesses", strconv.Quote(strings.Join(harnesses, ","))},
-		{"mcp_surface", strconv.Quote("compact")},
 	}
 	seen := map[string]bool{}
 	lines := strings.Split(existing, "\n")
@@ -397,9 +395,9 @@ func mergePrismYAML(existing, profile string, harnesses []string) string {
 		if trimmed == "" || strings.HasPrefix(trimmed, "#") {
 			continue
 		}
-		if line == trimmed && strings.HasPrefix(trimmed, "agent_mode:") {
-			// Retired init-owned v1 setting. Keeping it makes an upgraded project
-			// look as if it can still select a legacy steering mode.
+		if line == trimmed && (strings.HasPrefix(trimmed, "agent_mode:") || strings.HasPrefix(trimmed, "mcp_surface:")) {
+			// Retired init-owned settings. Keeping one makes an upgraded project
+			// look as if it can still select a steering mode or MCP surface.
 			lines[i] = ""
 			continue
 		}
@@ -729,10 +727,6 @@ func writeSteeringBlock(projectDir string, harnesses []string, refresh bool, blo
 		{name: "Codex/Cursor/Windsurf/OpenCode/Kiro/Copilot CLI", relPath: "AGENTS.md", harness: "shared"},
 		{name: "GitHub Copilot", relPath: ".github/copilot-instructions.md", harness: "copilot-instructions"},
 		{name: "Gemini CLI", relPath: "GEMINI.md", harness: "gemini"},
-		// Deprecated locations are migration-only: Prism sections are removed,
-		// never inserted. Current Cursor and Windsurf read AGENTS.md.
-		{name: "legacy Cursor", relPath: ".cursorrules", harness: ""},
-		{name: "legacy Windsurf", relPath: ".windsurfrules", harness: ""},
 	}
 
 	selectedFor := func(t instrFile) bool {

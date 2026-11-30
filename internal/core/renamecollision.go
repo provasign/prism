@@ -9,7 +9,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 // renameCollisions finds declarations that already use newName where the

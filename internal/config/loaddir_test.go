@@ -62,7 +62,7 @@ func TestLoadFromDir_ReadError(t *testing.T) {
 // the key it was probably meant to be; invalid values are reported.
 func TestParseInitKeysSourcesAndProblems(t *testing.T) {
 	c := Parse([]byte("version: 2\nharnesses: \"claude,codex\"\nmcp_surface: \"compact\"\ninterface: cli\nport: 9000\narch_dney: a -> b\nci_comment: maybe\nci_fail_on: arch, nope\n"))
-	if c.Version != "2" || c.Harnesses != "claude,codex" || c.MCPSurface != "compact" || c.Interface != "cli" || c.Port != 9000 {
+	if c.Version != "2" || c.Harnesses != "claude,codex" || c.Interface != "cli" || c.Port != 9000 {
 		t.Fatalf("init keys: %+v", c)
 	}
 	if c.Sources["harnesses"] != "prism.yaml:2" || c.Sources["port"] != "prism.yaml:5" {

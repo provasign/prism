@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/provasign/prism/internal/view"
+	"github.com/provasign/prism/v2/internal/view"
 )
 
 // Layer-3 view tools: component-level projections of the code graph.

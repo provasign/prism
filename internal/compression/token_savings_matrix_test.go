@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/provasign/prism/internal/grove"
-	"github.com/provasign/prism/internal/session"
+	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/session"
 )
 
 type turn struct {

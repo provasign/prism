@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/provasign/prism/internal/textsearch"
+	"github.com/provasign/prism/v2/internal/textsearch"
 )
 
 // A timeout with ripgrep in use must not blame a missing ripgrep, and names

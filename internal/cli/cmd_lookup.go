@@ -6,12 +6,12 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/provasign/prism/internal/core"
+	"github.com/provasign/prism/v2/internal/core"
 )
 
 func cmdLookup(args []string) int {
 	if len(args) < 1 {
-		fmt.Fprintln(os.Stderr, "usage: prism lookup <name>... [--dir <path>]  (two arguments use the second as a directory if it exists)")
+		fmt.Fprintln(os.Stderr, "usage: prism lookup <name>... [--dir <path>]")
 		return 2
 	}
 	explicitDir := ""
@@ -59,26 +59,16 @@ func cmdLookup(args []string) int {
 	}
 	bare := it.Pos
 	if len(bare) == 0 {
-		fmt.Fprintln(os.Stderr, "usage: prism lookup <name>... [--dir <path>]  (two arguments use the second as a directory if it exists)")
+		fmt.Fprintln(os.Stderr, "usage: prism lookup <name>... [--dir <path>]")
 		return 2
+	}
+	// Every positional argument is a name (v2.0.0); the directory is --dir.
+	if rc := rejectPositionalDir("lookup", "name", bare, false); rc != 0 {
+		return rc
 	}
 	dir := "."
 	if explicitDir != "" {
 		dir = explicitDir
-	} else if len(bare) == 2 {
-		// Preserve the positional directory form, while allowing the natural
-		// two-name batch when the second argument is not a directory. A
-		// path-shaped argument is always the directory, so a mistyped path
-		// still fails instead of becoming a lookup in the wrong tree; only a
-		// bare word that is also a directory is ambiguous enough to note.
-		if lookupArgIsPath(bare[1]) {
-			dir = bare[1]
-			bare = bare[:1]
-		} else if info, err := os.Stat(bare[1]); err == nil && info.IsDir() {
-			fmt.Fprintf(os.Stderr, "lookup: reading %q as the directory (legacy form); use --dir . to look up both names\n", bare[1])
-			dir = bare[1]
-			bare = bare[:1]
-		}
 	}
 	if len(bare) > 10 {
 		fmt.Fprintln(os.Stderr, "lookup: at most 10 names per call")
@@ -119,13 +109,33 @@ func cmdLookup(args []string) int {
 	return exitForAnswer("lookup", out)
 }
 
-// lookupArgIsPath reports whether a positional lookup argument can only be a
-// directory: no symbol name is ".", "..", or starts with "/", "./", "../" or "~".
+// rejectPositionalDir fails a command whose positional arguments include a
+// directory written as a path (".", "../app", an absolute path): before
+// v2.0.0 that was read as the directory. No symbol name has that shape, so
+// lookup rejects any of them, a mistyped directory included. A search term
+// can ("/health", "./config"), so search rejects only an existing directory.
+// A bare word stays a term or name even when a directory of that name exists.
+func rejectPositionalDir(cmd, what string, args []string, onlyExisting bool) int {
+	for _, a := range args {
+		if !lookupArgIsPath(a) {
+			continue
+		}
+		if fi, err := os.Stat(a); !onlyExisting || (err == nil && fi.IsDir()) {
+			fmt.Fprintf(os.Stderr, "%s: %q is a directory, not a %s; pass the directory with --dir %s\n", cmd, a, what, a)
+			return 2
+		}
+	}
+	return 0
+}
+
+// lookupArgIsPath reports whether an argument is written as a path: ".",
+// "..", an absolute path, or one starting with "./", "../" or "~/". No
+// symbol name has that shape.
 func lookupArgIsPath(a string) bool {
-	if a == "." || a == ".." || filepath.IsAbs(a) {
+	if a == "." || a == ".." || a == "~" || filepath.IsAbs(a) {
 		return true
 	}
-	for _, p := range []string{"./", "../", "~", ".\\", "..\\"} {
+	for _, p := range []string{"./", "../", "~/", ".\\", "..\\"} {
 		if strings.HasPrefix(a, p) {
 			return true
 		}

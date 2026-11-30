@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/provasign/prism/internal/ranking"
+	"github.com/provasign/prism/v2/internal/ranking"
 )
 
 func TestSearchBatchUsesBoundedIdentifierFallback(t *testing.T) {

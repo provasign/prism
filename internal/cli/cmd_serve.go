@@ -15,13 +15,13 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/provasign/prism/internal/config"
-	"github.com/provasign/prism/internal/core"
-	"github.com/provasign/prism/internal/grove"
-	"github.com/provasign/prism/internal/httpapi"
-	"github.com/provasign/prism/internal/httpguard"
-	"github.com/provasign/prism/internal/mcp"
-	"github.com/provasign/prism/internal/workspace"
+	"github.com/provasign/prism/v2/internal/config"
+	"github.com/provasign/prism/v2/internal/core"
+	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/httpapi"
+	"github.com/provasign/prism/v2/internal/httpguard"
+	"github.com/provasign/prism/v2/internal/mcp"
+	"github.com/provasign/prism/v2/internal/workspace"
 )
 
 func cmdServe(args []string) int {
@@ -164,14 +164,11 @@ func serveToken(root, tokenFile string) (token, path string, err error) {
 }
 
 func cmdMCP(args []string) int {
-	compact := true
 	positional := make([]string, 0, 1)
 	for _, arg := range args {
 		switch {
 		case arg == "--compact":
-			compact = true
-		case arg == "--legacy":
-			compact = false
+			// The only surface since v2.0.0; accepted so existing configs start.
 		case strings.HasPrefix(arg, "-"):
 			return rejectUnknownFlag("mcp", arg)
 		default:
@@ -179,7 +176,7 @@ func cmdMCP(args []string) int {
 		}
 	}
 	if len(positional) > 1 {
-		fmt.Fprintln(os.Stderr, "usage: prism mcp [--compact|--legacy] [dir]")
+		fmt.Fprintln(os.Stderr, "usage: prism mcp [dir]")
 		return 2
 	}
 	dir := "."
@@ -251,9 +248,6 @@ func cmdMCP(args []string) int {
 
 	h := core.NewHandlerWithReady(cfg, root, client, readyCh)
 	srv := mcp.NewServer(h)
-	if compact {
-		srv = mcp.NewCompactServer(h)
-	}
 	srv.OnHandoff = shutdown
 	serveErr := srv.Serve(os.Stdin, os.Stdout)
 	shutdown()

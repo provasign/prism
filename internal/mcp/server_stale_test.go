@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/provasign/prism/internal/core"
+	"github.com/provasign/prism/v2/internal/core"
 )
 
 // A current server must stay quiet; replacement behavior is covered below.

@@ -9,7 +9,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/provasign/prism/internal/textsearch"
+	"github.com/provasign/prism/v2/internal/textsearch"
 )
 
 // Filter-miss diagnosis for path=/glob= scoped search and query.

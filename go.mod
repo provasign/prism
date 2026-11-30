@@ -1,4 +1,4 @@
-module github.com/provasign/prism
+module github.com/provasign/prism/v2
 
 go 1.26
 

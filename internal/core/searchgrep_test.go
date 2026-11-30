@@ -98,32 +98,6 @@ func TestGrepShapeKeepsWarningsAndTheRootOfAnEmptyAnswer(t *testing.T) {
 	}
 }
 
-// End to end through the compact server: the same query in both modes returns
-// the same matched lines, and the grep shape is not larger.
-func TestGrepShapeEndToEndSameMatchesFewerBytes(t *testing.T) {
-	files := map[string]string{
-		"pkg/core.py": "class Group:\n    def get_thing(self, name):\n        return None\n\n\nclass Sub(Group):\n    def get_thing(self, name):\n        return super().get_thing(name)\n\n\ndef use(g: Group):\n    return g.get_thing('x')\n",
-		"pkg/more.py": "from pkg.core import Group\n\n\ndef other(g: Group):\n    a = 1\n    return g.get_thing('y')\n",
-	}
-	run := func(mode string) string {
-		old := searchShapeMode
-		searchShapeMode = mode
-		defer func() { searchShapeMode = old }()
-		srv := compactFixture(t, files)
-		return callCompact(t, srv, "search", map[string]any{"terms": []string{"get_thing"}, "scope": "text"})
-	}
-	base, grep := run("legacy"), run("")
-	if strings.Join(matchedLines(base), "\n") != strings.Join(matchedLines(grep), "\n") {
-		t.Fatalf("matched lines differ between modes:\nbase:\n%s\ngrep:\n%s", base, grep)
-	}
-	if len(matchedLines(grep)) == 0 {
-		t.Fatalf("fixture produced no matched lines:\n%s", grep)
-	}
-	if len(grep) >= len(base) {
-		t.Errorf("grep shape is not smaller: %d vs %d bytes\nbase:\n%s\ngrep:\n%s", len(grep), len(base), base, grep)
-	}
-}
-
 func TestGrepShapeKeepsWhatAnExplicitScopeAndUniqueBodiesAsked(t *testing.T) {
 	if got := grepShapeSearchText(grepShapeSample, map[string]any{"scope": "both"}); !strings.Contains(got, "symbols (2):") || !strings.Contains(got, "method A.findThing") {
 		t.Errorf("scope=both asked for the symbols block, it must stay:\n%s", got)

@@ -15,9 +15,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/provasign/prism/internal/compression"
-	"github.com/provasign/prism/internal/grove"
-	"github.com/provasign/prism/internal/ranking"
+	"github.com/provasign/prism/v2/internal/compression"
+	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/ranking"
 )
 
 const enclosingBodiesHeader = "// Exact source for bounded enclosing hits selected by evidence rank; other matches remain locators, and inventory completeness is reported above:"
@@ -35,7 +35,7 @@ var (
 	// compactSourceLine matches delivered source: numbered Read-style lines,
 	// grep context lines, and path:line: hits. Their text is verbatim code
 	// and is never reworded.
-	compactSourceLine  = regexp.MustCompile(`^(\s*\d+(?:\t|→)|\s+\d+[:-] |[^\s:]+:\d+[:-] )`)
+	compactSourceLine  = regexp.MustCompile(`^(\s*\d+(?:\t|→)|\s+\d+[:-] |\s*[^\s:]+:\d+(?::\d+)?[:-] )`)
 	compactReadOffset  = regexp.MustCompile(`prism_read\(file, offset=(\d+), limit=(\d+)\)`)
 	compactLegacyTools = regexp.MustCompile(`\bprism_(lookup|read|search|query|change_impact|verify)\b`)
 )
@@ -539,9 +539,7 @@ func (h *Handler) RenderCompactSearchText(ctx context.Context, out map[string]an
 	}
 
 	text = rewriteCompactGuidance(text)
-	if grepShapeEnabled() {
-		text = grepShapeSearchText(text, args)
-	}
+	text = grepShapeSearchText(text, args)
 	if bodies, _ := out["inlineBodies"].(string); bodies != "" {
 		// A flat result whose body IS the small complete result needs no
 		// "locator result" pointer: the source is right there.

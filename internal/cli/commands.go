@@ -7,7 +7,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/provasign/prism/internal/version"
+	"github.com/provasign/prism/v2/internal/version"
 )
 
 // outputFormat controls how CLI results are printed.

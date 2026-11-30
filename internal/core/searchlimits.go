@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 const scopedSymbolSearchTimeout = 5 * time.Second

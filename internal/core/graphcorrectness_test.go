@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 func commitGraphFixture(t *testing.T, h *Handler) {

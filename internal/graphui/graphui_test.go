@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/provasign/prism/internal/grove"
-	"github.com/provasign/prism/internal/httpguard"
+	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/httpguard"
 )
 
 func sym(file, name, kind string, line int) grove.SymbolRecord {

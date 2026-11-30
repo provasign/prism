@@ -10,7 +10,7 @@ import (
 	"os/exec"
 	"time"
 
-	"github.com/provasign/prism/internal/version"
+	"github.com/provasign/prism/v2/internal/version"
 )
 
 // A stdio MCP client such as Claude Code does not respawn a server that exits,

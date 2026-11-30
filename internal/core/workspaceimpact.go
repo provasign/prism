@@ -12,10 +12,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/provasign/prism/internal/grove"
-	"github.com/provasign/prism/internal/linkserver"
-	"github.com/provasign/prism/internal/textsearch"
-	"github.com/provasign/prism/internal/workspace"
+	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/linkserver"
+	"github.com/provasign/prism/v2/internal/textsearch"
+	"github.com/provasign/prism/v2/internal/workspace"
 )
 
 // A change to a symbol reaches other repositories in ways Prism can prove to

@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 // planChange is one changed symbol's line span on each side of the diff,

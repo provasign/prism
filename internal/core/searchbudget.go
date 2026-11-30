@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/provasign/prism/internal/ranking"
-	"github.com/provasign/prism/internal/textsearch"
+	"github.com/provasign/prism/v2/internal/ranking"
+	"github.com/provasign/prism/v2/internal/textsearch"
 )
 
 // Default search response budget.

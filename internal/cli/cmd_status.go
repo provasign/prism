@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/provasign/prism/internal/grove"
-	"github.com/provasign/prism/internal/trust"
-	"github.com/provasign/prism/internal/workspace"
+	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/trust"
+	"github.com/provasign/prism/v2/internal/workspace"
 )
 
 // cmdTrust records the user's trust decision for a repository (SEC-01).

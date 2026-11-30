@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/provasign/prism/internal/core"
+	"github.com/provasign/prism/v2/internal/core"
 )
 
 func writeCLIFile(t *testing.T, root, rel, content string) string {
@@ -76,11 +76,11 @@ func TestCmdQueryAndSearchAndLookup_Smoke(t *testing.T) {
 	if got := cmdQuery([]string{"--terms", "Main,init", dir}); got != 0 {
 		t.Fatalf("cmdQuery --terms=%d", got)
 	}
-	if got := cmdSearch([]string{"Main", "--limit", "5", dir}); got != 0 {
+	if got := cmdSearch([]string{"Main", "--limit", "5", "--dir", dir}); got != 0 {
 		t.Fatalf("cmdSearch=%d", got)
 	}
 	// Query one known symbol from search path.
-	if got := cmdLookup([]string{"Main", dir}); got != 0 {
+	if got := cmdLookup([]string{"Main", dir}); got != 2 {
 		t.Fatalf("cmdLookup=%d", got)
 	}
 	if got := cmdLookup([]string{"Main", "--dir", dir}); got != 0 {
@@ -126,7 +126,7 @@ func TestCmdQueryAndSearchAndLookup_Smoke(t *testing.T) {
 
 func TestCmdRead_Smoke(t *testing.T) {
 	dir := setupCLIProject(t)
-	if got := cmdRead([]string{"main.go", dir}); got != 0 {
+	if got := cmdRead([]string{"main.go", "--dir", dir}); got != 0 {
 		t.Fatalf("cmdRead=%d", got)
 	}
 }
@@ -135,7 +135,7 @@ func TestCmdReadTextUsesCompactMCPWindow(t *testing.T) {
 	dir := setupCLIProject(t)
 	writeCLIFile(t, dir, "large.go", "package main\n"+strings.Repeat("// source line\n", 799))
 	for _, args := range [][]string{
-		{"large.go", dir},
+		{"large.go", "--dir", dir},
 		{"large.go", "--from", "1", "--to", "560", "--dir", dir},
 	} {
 		out := captureStdout(func() {
@@ -235,7 +235,7 @@ func TestCmdFeedback_Smoke(t *testing.T) {
 
 func TestInvokeTool_Smoke(t *testing.T) {
 	dir := setupCLIProject(t)
-	out, err := invokeTool(dir, rawRequest{"prism_savings", nil})
+	out, err := invokeTool(dir, rawRequest{"prism_drift", nil})
 	if err != nil {
 		t.Fatalf("invokeTool: %v", err)
 	}

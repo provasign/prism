@@ -34,11 +34,6 @@ const (
 	// readGuardStateDir holds per-session tracker state; the tracker writes a
 	// "*" .gitignore inside it so the state never shows up in git.
 	readGuardStateDir = ".claude/prism-read-guard"
-
-	// readGuardLegacyState is where v0.84 and earlier kept the tracker
-	// state (project root, shared across sessions); install and uninstall
-	// both delete it.
-	readGuardLegacyState = ".prism-read-tracker.json"
 )
 
 // Hook commands name the script through $CLAUDE_PROJECT_DIR, not a path
@@ -58,23 +53,6 @@ func hookCmd(path string) string { return `python3 "$CLAUDE_PROJECT_DIR"/` + pat
 func readGuardTrackerCmd() string { return hookCmd(readGuardTrackerPath) }
 func readGuardGuardCmd() string   { return hookCmd(readGuardGuardPath) }
 func sedGuardCmd() string         { return hookCmd(sedGuardPath) }
-
-// legacyHookCmds are the cwd-relative commands v0.87.4 and earlier
-// registered; install replaces them and uninstall removes them.
-var legacyHookCmds = map[string][]string{
-	"PostToolUse": {"python3 " + readGuardTrackerPath},
-	"PreToolUse":  {"python3 " + readGuardGuardPath, "python3 " + sedGuardPath},
-}
-
-func removeLegacyHookEntries(hooks map[string]any) bool {
-	changed := false
-	for event, cmds := range legacyHookCmds {
-		for _, cmd := range cmds {
-			changed = removeHookEntry(hooks, event, cmd) || changed
-		}
-	}
-	return changed
-}
 
 // readGuardInstalled reports whether a read guard install is present, so a
 // later `prism init` can upgrade its scripts and settings in place.
@@ -108,9 +86,6 @@ func installReadGuard(projectDir string) error {
 			return fmt.Errorf("read-guard: %w", err)
 		}
 	}
-	// v0.84-and-earlier state had no session scoping and no invalidation; drop it.
-	_ = os.Remove(filepath.Join(projectDir, readGuardLegacyState))
-
 	settingsPath := filepath.Join(projectDir, ".claude", "settings.json")
 	doc, err := readJSONObject(settingsPath)
 	if err != nil {
@@ -122,8 +97,7 @@ func installReadGuard(projectDir string) error {
 	}
 	// Re-running install upgrades an older install in place: the scripts are
 	// rewritten above and addHookEntry only adds the entries that are missing.
-	changed := removeLegacyHookEntries(hooks)
-	changed = addHookEntry(hooks, "PostToolUse", "mcp__prism__prism", readGuardTrackerCmd()) || changed
+	changed := addHookEntry(hooks, "PostToolUse", "mcp__prism__prism", readGuardTrackerCmd())
 	changed = addHookEntry(hooks, "PostToolUse", readGuardInvalidateMatcher, readGuardTrackerCmd()) || changed
 	changed = addHookEntry(hooks, "PreToolUse", "Read", readGuardGuardCmd()) || changed
 	changed = removeHookEntry(hooks, "PreToolUse", sedGuardCmd()) || changed
@@ -184,7 +158,6 @@ func uninstallReadGuard(projectDir string) error {
 			return fmt.Errorf("read-guard: %w", err)
 		}
 	}
-	_ = os.Remove(filepath.Join(projectDir, readGuardLegacyState))
 	_ = os.RemoveAll(filepath.Join(projectDir, filepath.FromSlash(readGuardStateDir)))
 
 	settingsPath := filepath.Join(projectDir, ".claude", "settings.json")
@@ -198,7 +171,6 @@ func uninstallReadGuard(projectDir string) error {
 		changed = removeHookEntry(hooks, "PostToolUse", readGuardTrackerCmd())
 		changed = removeHookEntry(hooks, "PreToolUse", readGuardGuardCmd()) || changed
 		changed = removeHookEntry(hooks, "PreToolUse", sedGuardCmd()) || changed
-		changed = removeLegacyHookEntries(hooks) || changed
 		if len(hooks) == 0 {
 			delete(doc, "hooks")
 			changed = true

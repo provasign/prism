@@ -5,7 +5,7 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 // The gate must degrade to SILENCE, never to a false accusation.

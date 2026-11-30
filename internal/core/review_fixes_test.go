@@ -11,10 +11,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/provasign/prism/internal/grove"
-	"github.com/provasign/prism/internal/lru"
-	"github.com/provasign/prism/internal/ranking"
-	"github.com/provasign/prism/internal/session"
+	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/lru"
+	"github.com/provasign/prism/v2/internal/ranking"
+	"github.com/provasign/prism/v2/internal/session"
 )
 
 // A function rename after delivery must surface as one "renamed" drift entry

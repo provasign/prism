@@ -29,9 +29,9 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/provasign/prism/internal/grove"
-	"github.com/provasign/prism/internal/textsearch"
-	"github.com/provasign/prism/internal/view"
+	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/textsearch"
+	"github.com/provasign/prism/v2/internal/view"
 )
 
 type lineRange struct{ start, end int }
