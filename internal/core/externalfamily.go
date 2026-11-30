@@ -8,8 +8,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/provasign/prism/internal/grove"
-	"github.com/provasign/prism/internal/textsearch"
+	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/textsearch"
 )
 
 // inferExternalMethodImpact turns a wide same-name ambiguity into one

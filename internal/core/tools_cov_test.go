@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/provasign/prism/internal/config"
-	"github.com/provasign/prism/internal/grove"
-	"github.com/provasign/prism/internal/ranking"
+	"github.com/provasign/prism/v2/internal/config"
+	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/ranking"
 )
 
 func fakeGroveSrv(t *testing.T, payload map[string]any) *httptest.Server {
@@ -98,7 +98,7 @@ func TestToolLookup_QualifiedName(t *testing.T) {
 	for _, name := range []string{
 		"DoLookup",
 		"internal/cli.DoLookup",
-		"github.com/provasign/prism/internal/cli.DoLookup",
+		"github.com/provasign/prism/v2/internal/cli.DoLookup",
 	} {
 		out, err := h.Invoke("prism_lookup", map[string]any{"name": name})
 		if err != nil {

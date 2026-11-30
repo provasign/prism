@@ -15,13 +15,13 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/provasign/prism/internal/config"
-	"github.com/provasign/prism/internal/core"
-	"github.com/provasign/prism/internal/grove"
-	"github.com/provasign/prism/internal/httpapi"
-	"github.com/provasign/prism/internal/httpguard"
-	"github.com/provasign/prism/internal/mcp"
-	"github.com/provasign/prism/internal/workspace"
+	"github.com/provasign/prism/v2/internal/config"
+	"github.com/provasign/prism/v2/internal/core"
+	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/httpapi"
+	"github.com/provasign/prism/v2/internal/httpguard"
+	"github.com/provasign/prism/v2/internal/mcp"
+	"github.com/provasign/prism/v2/internal/workspace"
 )
 
 func cmdServe(args []string) int {

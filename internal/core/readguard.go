@@ -8,7 +8,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/provasign/prism/internal/sensitive"
+	"github.com/provasign/prism/v2/internal/sensitive"
 )
 
 // readWholeLimit is the size above which a file is not loaded whole: the

@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/provasign/prism/internal/config"
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/config"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 func apiDiffFixture(t *testing.T, base, edits map[string]string) *APIDiffResult {

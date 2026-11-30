@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/provasign/prism/internal/config"
-	"github.com/provasign/prism/internal/grove"
-	"github.com/provasign/prism/internal/ranking"
+	"github.com/provasign/prism/v2/internal/config"
+	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/ranking"
 )
 
 // Regression tests for search/query/output gaps seen in real benchmark runs

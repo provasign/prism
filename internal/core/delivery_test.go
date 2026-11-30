@@ -9,10 +9,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/provasign/prism/internal/compression"
-	"github.com/provasign/prism/internal/config"
-	"github.com/provasign/prism/internal/grove"
-	"github.com/provasign/prism/internal/ranking"
+	"github.com/provasign/prism/v2/internal/compression"
+	"github.com/provasign/prism/v2/internal/config"
+	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/ranking"
 )
 
 func TestSourceDeliveryCapsExpandedRelatedFile(t *testing.T) {

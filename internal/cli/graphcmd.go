@@ -15,12 +15,12 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/provasign/prism/internal/core"
-	"github.com/provasign/prism/internal/graphui"
-	"github.com/provasign/prism/internal/grove"
-	"github.com/provasign/prism/internal/httpguard"
-	"github.com/provasign/prism/internal/version"
-	"github.com/provasign/prism/internal/workspace"
+	"github.com/provasign/prism/v2/internal/core"
+	"github.com/provasign/prism/v2/internal/graphui"
+	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/httpguard"
+	"github.com/provasign/prism/v2/internal/version"
+	"github.com/provasign/prism/v2/internal/workspace"
 )
 
 // defaultGraphPort is tried first so the page's address is stable across

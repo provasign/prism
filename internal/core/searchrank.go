@@ -5,7 +5,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 type rankedSearchSymbol struct {

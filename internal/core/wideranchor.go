@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 // obligationSiteCount is the blast-radius size of a change_impact result:

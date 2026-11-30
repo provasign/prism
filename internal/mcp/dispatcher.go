@@ -11,8 +11,8 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/provasign/prism/internal/core"
-	"github.com/provasign/prism/internal/version"
+	"github.com/provasign/prism/v2/internal/core"
+	"github.com/provasign/prism/v2/internal/version"
 )
 
 // Dispatcher answers one MCP JSON-RPC method (initialize, tools/list,

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 func TestRankSearchSymbolsKeepsExactNamesAndDiversifiesPathMatches(t *testing.T) {

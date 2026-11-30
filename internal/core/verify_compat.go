@@ -11,7 +11,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 func isSyntheticAnonymousJavaSymbol(sym grove.SymbolRecord) bool {

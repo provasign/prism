@@ -3,14 +3,14 @@ package core
 import (
 	"context"
 	"fmt"
-	"github.com/provasign/prism/internal/config"
+	"github.com/provasign/prism/v2/internal/config"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 // A rename's callers list where each one calls the target: the compiler's

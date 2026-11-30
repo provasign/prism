@@ -10,9 +10,9 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/provasign/prism/internal/grove"
-	"github.com/provasign/prism/internal/sensitive"
-	"github.com/provasign/prism/internal/textsearch"
+	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/sensitive"
+	"github.com/provasign/prism/v2/internal/textsearch"
 )
 
 // searchTermCap bounds how many terms one prism_search call will run. The

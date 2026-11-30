@@ -3,7 +3,7 @@ package core
 import (
 	"testing"
 
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 func sym(raw string, start int, sites ...grove.CallSite) grove.SymbolRecord {

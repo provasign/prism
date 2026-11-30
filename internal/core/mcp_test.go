@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/provasign/prism/internal/config"
-	"github.com/provasign/prism/internal/session"
+	"github.com/provasign/prism/v2/internal/config"
+	"github.com/provasign/prism/v2/internal/session"
 )
 
 // newTestHandler builds a Handler with no Grove client — suitable for

@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/provasign/prism/internal/ranking"
+	"github.com/provasign/prism/v2/internal/ranking"
 )
 
 // deliveryWriter is the response under construction plus the token budget it

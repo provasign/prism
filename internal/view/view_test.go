@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 func sym(id, file, kind, name string, line int, exported bool) grove.SymbolRecord {

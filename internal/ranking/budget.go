@@ -5,7 +5,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 // DisclosureLevel controls how much of a symbol is rendered.

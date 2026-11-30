@@ -9,9 +9,9 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/provasign/prism/internal/grove"
-	"github.com/provasign/prism/internal/ranking"
-	"github.com/provasign/prism/internal/textsearch"
+	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/ranking"
+	"github.com/provasign/prism/v2/internal/textsearch"
 )
 
 // searchToolRequest is a decoded prism_search call: the terms, the scope and

@@ -5,7 +5,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 // impactCoverage returns the completeness to report and, when the engine's

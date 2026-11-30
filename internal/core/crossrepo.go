@@ -6,9 +6,9 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/provasign/prism/internal/grove"
-	"github.com/provasign/prism/internal/linkserver"
-	"github.com/provasign/prism/internal/view"
+	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/linkserver"
+	"github.com/provasign/prism/v2/internal/view"
 )
 
 // CrossRepo is the part of a component map that crosses the repository

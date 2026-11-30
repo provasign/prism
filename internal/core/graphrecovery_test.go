@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/provasign/prism/internal/config"
+	"github.com/provasign/prism/v2/internal/config"
 )
 
 // Audit 2026-10-20 #6: five identical graph requests produced one full result

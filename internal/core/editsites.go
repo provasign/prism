@@ -11,7 +11,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 // A rename is applied as a text edit (both bench arms used sed in 63 of 64

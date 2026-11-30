@@ -8,12 +8,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/provasign/prism/internal/config"
-	"github.com/provasign/prism/internal/grove"
-	"github.com/provasign/prism/internal/lru"
-	"github.com/provasign/prism/internal/sensitive"
-	"github.com/provasign/prism/internal/session"
-	"github.com/provasign/prism/internal/workspace"
+	"github.com/provasign/prism/v2/internal/config"
+	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/lru"
+	"github.com/provasign/prism/v2/internal/sensitive"
+	"github.com/provasign/prism/v2/internal/session"
+	"github.com/provasign/prism/v2/internal/workspace"
 )
 
 // Handler holds the shared backend state used by the prism_* tools.

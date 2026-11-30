@@ -8,7 +8,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 // searchEvidence is a bounded presentation of evidence already located by

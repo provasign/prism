@@ -3,15 +3,15 @@ package core
 import (
 	"context"
 	"fmt"
-	"github.com/provasign/prism/internal/lru"
+	"github.com/provasign/prism/v2/internal/lru"
 	"os"
 	"path/filepath"
 	"sort"
 	"strings"
 
-	"github.com/provasign/prism/internal/compression"
-	"github.com/provasign/prism/internal/grove"
-	"github.com/provasign/prism/internal/ranking"
+	"github.com/provasign/prism/v2/internal/compression"
+	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/ranking"
 )
 
 // Source delivery for prism_query: the same budgeted selection, delivered the

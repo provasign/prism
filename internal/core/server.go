@@ -15,9 +15,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/provasign/prism/internal/compression"
-	"github.com/provasign/prism/internal/grove"
-	"github.com/provasign/prism/internal/ranking"
+	"github.com/provasign/prism/v2/internal/compression"
+	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/ranking"
 )
 
 const enclosingBodiesHeader = "// Exact source for bounded enclosing hits selected by evidence rank; other matches remain locators, and inventory completeness is reported above:"

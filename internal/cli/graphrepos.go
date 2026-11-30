@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/provasign/prism/internal/workspace"
+	"github.com/provasign/prism/v2/internal/workspace"
 )
 
 // graphRepoStartTimeout bounds how long a linked repository's explorer may

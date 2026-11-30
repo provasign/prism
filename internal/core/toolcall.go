@@ -4,7 +4,7 @@ import (
 	"context"
 	"encoding/json"
 
-	"github.com/provasign/prism/internal/ranking"
+	"github.com/provasign/prism/v2/internal/ranking"
 )
 
 // ToolAnswer is one tool call's reply as the text blocks a client shows the

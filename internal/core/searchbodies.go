@@ -3,7 +3,7 @@ package core
 import (
 	"context"
 
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 // attachSearchBodies is the one place a search answer gets its source

@@ -7,7 +7,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 // Transitive callers and call paths (GAP-03). CLI-only, like test-plan:

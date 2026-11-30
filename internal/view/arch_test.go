@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 func TestParseRule(t *testing.T) {

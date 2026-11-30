@@ -6,12 +6,12 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/provasign/prism/internal/core"
+	"github.com/provasign/prism/v2/internal/core"
 )
 
 func cmdLookup(args []string) int {
 	if len(args) < 1 {
-		fmt.Fprintln(os.Stderr, "usage: prism lookup <name>... [--dir <path>]  (two arguments use the second as a directory if it exists)")
+		fmt.Fprintln(os.Stderr, "usage: prism lookup <name>... [--dir <path>]")
 		return 2
 	}
 	explicitDir := ""

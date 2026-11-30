@@ -12,7 +12,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/provasign/prism/internal/config"
+	"github.com/provasign/prism/v2/internal/config"
 )
 
 // A cache clone is a dependency's source fetched by Prism itself, for a

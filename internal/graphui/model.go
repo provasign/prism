@@ -15,8 +15,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/provasign/prism/internal/grove"
-	"github.com/provasign/prism/internal/view"
+	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/view"
 )
 
 // Limits on one rendered view. A cap is always reported in the response

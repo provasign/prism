@@ -7,7 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/provasign/prism/internal/lru"
+	"github.com/provasign/prism/v2/internal/lru"
 	"net/http"
 	"strconv"
 	"strings"
@@ -15,8 +15,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/provasign/prism/internal/grove"
-	"github.com/provasign/prism/internal/httpguard"
+	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/httpguard"
 )
 
 //go:embed index.html

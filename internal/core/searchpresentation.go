@@ -3,8 +3,8 @@ package core
 import (
 	"fmt"
 
-	"github.com/provasign/prism/internal/ranking"
-	"github.com/provasign/prism/internal/textsearch"
+	"github.com/provasign/prism/v2/internal/ranking"
+	"github.com/provasign/prism/v2/internal/textsearch"
 )
 
 // boundSearchPresentation limits the default discovery answer across every

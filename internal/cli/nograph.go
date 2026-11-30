@@ -8,7 +8,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/provasign/prism/internal/core"
+	"github.com/provasign/prism/v2/internal/core"
 )
 
 // noGraphSummary counts the code files in root whose language has no graph

@@ -5,7 +5,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/provasign/prism/internal/core"
+	"github.com/provasign/prism/v2/internal/core"
 )
 
 // cmdNode is the one-shot orientation view — a symbol's source + neighbours,

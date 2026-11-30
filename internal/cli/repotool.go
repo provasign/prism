@@ -7,10 +7,10 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/provasign/prism/internal/config"
-	"github.com/provasign/prism/internal/core"
-	"github.com/provasign/prism/internal/grove"
-	"github.com/provasign/prism/internal/workspace"
+	"github.com/provasign/prism/v2/internal/config"
+	"github.com/provasign/prism/v2/internal/core"
+	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/workspace"
 )
 
 // openRepoGraphClient is the graph-open boundary for a CLI session. Tests

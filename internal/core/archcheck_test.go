@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/provasign/prism/internal/config"
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/config"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 func TestToolArchCheck_E2E(t *testing.T) {

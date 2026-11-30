@@ -6,7 +6,7 @@ import (
 	"go/token"
 	"path/filepath"
 
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 // goUnexportedStringConstValueOnly identifies the narrow case where verify

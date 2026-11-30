@@ -9,7 +9,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 func (h *Handler) toolEdges(ctx context.Context, args map[string]any) (any, error) {

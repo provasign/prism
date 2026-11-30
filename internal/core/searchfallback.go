@@ -5,7 +5,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/provasign/prism/internal/ranking"
+	"github.com/provasign/prism/v2/internal/ranking"
 )
 
 var fallbackIdentifier = regexp.MustCompile(`[A-Za-z_][A-Za-z0-9_]*`)

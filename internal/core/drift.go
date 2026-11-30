@@ -19,9 +19,9 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/provasign/prism/internal/compression"
-	"github.com/provasign/prism/internal/grove"
-	"github.com/provasign/prism/internal/session"
+	"github.com/provasign/prism/v2/internal/compression"
+	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/session"
 )
 
 // maxDriftFiles bounds a full drift check to the hot working set.

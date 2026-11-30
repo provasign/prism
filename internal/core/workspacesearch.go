@@ -11,9 +11,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/provasign/prism/internal/textsearch"
-	"github.com/provasign/prism/internal/view"
-	"github.com/provasign/prism/internal/workspace"
+	"github.com/provasign/prism/v2/internal/textsearch"
+	"github.com/provasign/prism/v2/internal/view"
+	"github.com/provasign/prism/v2/internal/workspace"
 )
 
 // linkedSearchBudget bounds the count pass over one linked repository that

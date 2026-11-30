@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 // overloadCallerTags maps each caller of an overloaded declaration to the

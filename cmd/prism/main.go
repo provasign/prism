@@ -3,7 +3,7 @@ package main
 import (
 	"os"
 
-	"github.com/provasign/prism/internal/cli"
+	"github.com/provasign/prism/v2/internal/cli"
 )
 
 func main() {

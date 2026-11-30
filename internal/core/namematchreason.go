@@ -9,8 +9,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/provasign/prism/internal/grove"
-	"github.com/provasign/prism/internal/trust"
+	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/trust"
 )
 
 // GAP-08: a caller found only by name now says why the compiler did not

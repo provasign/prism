@@ -7,10 +7,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/provasign/prism/internal/config"
-	"github.com/provasign/prism/internal/grove"
-	"github.com/provasign/prism/internal/trust"
-	"github.com/provasign/prism/internal/workspace"
+	"github.com/provasign/prism/v2/internal/config"
+	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/trust"
+	"github.com/provasign/prism/v2/internal/workspace"
 )
 
 func cmdIndex(args []string) int {

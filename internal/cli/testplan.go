@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/provasign/prism/internal/core"
+	"github.com/provasign/prism/v2/internal/core"
 )
 
 func cmdTestPlan(args []string) int {

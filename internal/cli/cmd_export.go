@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/provasign/prism/internal/version"
+	"github.com/provasign/prism/v2/internal/version"
 )
 
 // cmdExport writes the indexed graph in an interchange format. SCIP is the

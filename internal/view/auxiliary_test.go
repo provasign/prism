@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 func langSym(id, file, lang string) grove.SymbolRecord {

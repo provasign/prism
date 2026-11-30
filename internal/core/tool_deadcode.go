@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 func (h *Handler) toolDeadCode(ctx context.Context, args map[string]any) (any, error) {

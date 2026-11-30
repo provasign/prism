@@ -6,12 +6,12 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/provasign/prism/internal/config"
-	"github.com/provasign/prism/internal/core"
-	"github.com/provasign/prism/internal/grove"
-	"github.com/provasign/prism/internal/textsearch"
-	"github.com/provasign/prism/internal/trust"
-	"github.com/provasign/prism/internal/version"
+	"github.com/provasign/prism/v2/internal/config"
+	"github.com/provasign/prism/v2/internal/core"
+	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/textsearch"
+	"github.com/provasign/prism/v2/internal/trust"
+	"github.com/provasign/prism/v2/internal/version"
 )
 
 // printDoctor prints doctor's answer: JSON with --format json, else a

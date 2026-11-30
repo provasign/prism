@@ -7,7 +7,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/provasign/prism/internal/core"
+	"github.com/provasign/prism/v2/internal/core"
 )
 
 // Layer-3 view commands: `prism map` renders the component-level projection

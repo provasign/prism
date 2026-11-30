@@ -6,7 +6,7 @@ import (
 	"os"
 	"strconv"
 
-	"github.com/provasign/prism/internal/core"
+	"github.com/provasign/prism/v2/internal/core"
 )
 
 func cmdSearch(args []string) int {

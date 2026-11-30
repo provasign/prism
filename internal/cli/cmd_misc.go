@@ -8,9 +8,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/provasign/prism/internal/assist"
-	"github.com/provasign/prism/internal/config"
-	"github.com/provasign/prism/internal/core"
+	"github.com/provasign/prism/v2/internal/assist"
+	"github.com/provasign/prism/v2/internal/config"
+	"github.com/provasign/prism/v2/internal/core"
 )
 
 func cmdCompact(args []string) int {

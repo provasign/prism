@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/provasign/prism/internal/core"
+	"github.com/provasign/prism/v2/internal/core"
 )
 
 // setHome points both HOME (unix) and USERPROFILE (what os.UserHomeDir reads

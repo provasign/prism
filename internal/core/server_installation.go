@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/provasign/prism/internal/version"
+	"github.com/provasign/prism/v2/internal/version"
 )
 
 type prismInstallation struct {

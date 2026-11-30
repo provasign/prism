@@ -3,7 +3,7 @@ package ranking
 import (
 	"testing"
 
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 func TestSelectProfile_FallbackToDefault(t *testing.T) {

@@ -16,7 +16,7 @@ import (
 	"text/tabwriter"
 	"time"
 
-	"github.com/provasign/prism/internal/linkserver"
+	"github.com/provasign/prism/v2/internal/linkserver"
 )
 
 const linkServerUsage = `usage:

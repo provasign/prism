@@ -26,7 +26,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/provasign/prism/internal/ranking"
+	"github.com/provasign/prism/v2/internal/ranking"
 )
 
 // Hit is one matching line. File is root-relative with forward slashes.

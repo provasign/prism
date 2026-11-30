@@ -6,8 +6,8 @@ import (
 	"encoding/json"
 	"net/http"
 
-	"github.com/provasign/prism/internal/core"
-	"github.com/provasign/prism/internal/version"
+	"github.com/provasign/prism/v2/internal/core"
+	"github.com/provasign/prism/v2/internal/version"
 )
 
 // Server wraps a Prism MCP handler with HTTP routes.

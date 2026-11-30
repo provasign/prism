@@ -8,9 +8,9 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/provasign/prism/internal/config"
-	"github.com/provasign/prism/internal/core"
-	"github.com/provasign/prism/internal/trust"
+	"github.com/provasign/prism/v2/internal/config"
+	"github.com/provasign/prism/v2/internal/core"
+	"github.com/provasign/prism/v2/internal/trust"
 )
 
 // ciSchemaVersion versions `prism ci --format json`.

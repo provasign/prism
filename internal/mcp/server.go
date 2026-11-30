@@ -18,8 +18,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/provasign/prism/internal/core"
-	"github.com/provasign/prism/internal/version"
+	"github.com/provasign/prism/v2/internal/core"
+	"github.com/provasign/prism/v2/internal/version"
 )
 
 // Server is the JSON-RPC stdio server.

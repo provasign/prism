@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/provasign/prism/internal/core"
+	"github.com/provasign/prism/v2/internal/core"
 )
 
 func cmdRead(args []string) int {

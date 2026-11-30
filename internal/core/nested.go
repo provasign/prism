@@ -3,7 +3,7 @@ package core
 import (
 	"strings"
 
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 // Grove attributes a call made inside a nested function or closure to the

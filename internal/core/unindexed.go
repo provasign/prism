@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/provasign/prism/internal/textsearch"
+	"github.com/provasign/prism/v2/internal/textsearch"
 )
 
 // Source in a language grove does not parse is not in the graph at all: a

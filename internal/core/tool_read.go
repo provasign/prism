@@ -9,9 +9,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/provasign/prism/internal/compression"
-	"github.com/provasign/prism/internal/ranking"
-	"github.com/provasign/prism/internal/session"
+	"github.com/provasign/prism/v2/internal/compression"
+	"github.com/provasign/prism/v2/internal/ranking"
+	"github.com/provasign/prism/v2/internal/session"
 )
 
 // ("file.go::Name@abc123"), leaving the stable "file.go::Name" identity.

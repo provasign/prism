@@ -3,7 +3,7 @@ package core
 import (
 	"testing"
 
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 // Symbols at one location come back in one order whatever grove returned.

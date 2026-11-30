@@ -7,10 +7,10 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/provasign/prism/internal/config"
-	"github.com/provasign/prism/internal/grove"
-	"github.com/provasign/prism/internal/ranking"
-	"github.com/provasign/prism/internal/session"
+	"github.com/provasign/prism/v2/internal/config"
+	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/ranking"
+	"github.com/provasign/prism/v2/internal/session"
 )
 
 // selectionState carries the locals that the selectContext stages (seed

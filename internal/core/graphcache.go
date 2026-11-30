@@ -32,9 +32,9 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/provasign/prism/internal/compression"
-	"github.com/provasign/prism/internal/ranking"
-	"github.com/provasign/prism/internal/session"
+	"github.com/provasign/prism/v2/internal/compression"
+	"github.com/provasign/prism/v2/internal/ranking"
+	"github.com/provasign/prism/v2/internal/session"
 )
 
 // The tools wired through this dedupe (see Invoke): change_impact,

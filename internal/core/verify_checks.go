@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 // verifySignatureChanges is the signatureChanges report for the seeds.

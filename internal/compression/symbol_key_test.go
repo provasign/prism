@@ -3,7 +3,7 @@ package compression
 import (
 	"testing"
 
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 func TestSymbolKey_PrefersQualifiedName(t *testing.T) {

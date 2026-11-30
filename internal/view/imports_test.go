@@ -3,7 +3,7 @@ package view
 import (
 	"testing"
 
-	"github.com/provasign/prism/internal/grove"
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 // prism cli -> version (2026-11-22): the only use was a package variable,

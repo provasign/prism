@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/provasign/prism/internal/grove"
-	"github.com/provasign/prism/internal/workspace"
+	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/workspace"
 )
 
 // linkedRefreshBudget bounds bringing a linked repository's index up to

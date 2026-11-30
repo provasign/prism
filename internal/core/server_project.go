@@ -1,7 +1,7 @@
 package core
 
 import (
-	"github.com/provasign/prism/internal/config"
+	"github.com/provasign/prism/v2/internal/config"
 	"os"
 	"path/filepath"
 	"strings"

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/provasign/prism/internal/core"
+	"github.com/provasign/prism/v2/internal/core"
 )
 
 // capture runs f with stdout redirected and returns what it printed. Drains
