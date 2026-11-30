@@ -338,8 +338,8 @@ var commandTable = []*command{
                                   Loopback only, bearer token printed and written to
                                   .grove/serve.token; [--listen <addr> --token-file <f>]
 `},
-	{name: "mcp", flags: "--compact --legacy", run: cmdMCP, help: `  prism mcp [--compact|--legacy] [dir]
-                                  Start MCP server on stdio (compact gateway is default)
+	{name: "mcp", flags: "--compact", run: cmdMCP, help: `  prism mcp [dir]                 Start the MCP server on stdio: one prism tool (op + args)
+                                  (--compact, the only surface, is accepted and ignored)
 `},
 	{name: "drift", run: cmdDrift, help: `  prism drift                     MCP only (prism_drift): it compares files with what the
                                   running server delivered this session; a CLI call has no session

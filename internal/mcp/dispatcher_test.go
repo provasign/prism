@@ -29,17 +29,16 @@ func TestDispatch_Initialize(t *testing.T) {
 	if !ok || !strings.Contains(instructions, "Use Prism for each repository-discovery step") {
 		t.Errorf("initialize must carry server routing instructions, got: %q", instructions)
 	}
-	for _, nativeTool := range []string{"Read", "Grep", "Glob", "find", "rg", "cat", "sed"} {
+	for _, nativeTool := range []string{"grep", "find", "rg", "cat", "sed"} {
 		if !strings.Contains(instructions, nativeTool) {
 			t.Errorf("initialize instructions must route before native %s", nativeTool)
 		}
 	}
 	for _, guidance := range []string{
-		"Choose by the information needed now",
-		"prism_search locates unknown code or text",
-		"prism_query gathers related implementations, callers, and tests",
-		"removed_symbols optionally checks exact identifier mentions",
-		"make the smallest local edit",
+		"Unknown location/text: op=search",
+		"Related context around explicit terms: op=query",
+		"Batch known identifiers or exact substrings in one search",
+		"Do not re-read unchanged source",
 	} {
 		if !strings.Contains(instructions, guidance) {
 			t.Errorf("initialize instructions missing cost guidance %q", guidance)
@@ -97,14 +96,14 @@ func TestDispatch_Unknown(t *testing.T) {
 // not a tool result.
 func TestDispatch_CompactBadOpIsInvalidParams(t *testing.T) {
 	params := json.RawMessage(`{"name":"prism","arguments":{"op":"nope","args":{}}}`)
-	_, e := dispatch(t, NewCompactDispatcher(newTestHandler(t)), "tools/call", params)
+	_, e := dispatch(t, NewDispatcher(newTestHandler(t)), "tools/call", params)
 	if e == nil || e.Code != -32602 {
 		t.Fatalf("expected -32602, got %#v", e)
 	}
 }
 
 func TestCompactServerRejectsLegacyToolName(t *testing.T) {
-	srv := NewCompactDispatcher(newTestHandler(t))
+	srv := NewDispatcher(newTestHandler(t))
 	_, rpcErr := dispatch(t, srv, "tools/call", json.RawMessage(`{"name":"prism_search","arguments":{"query":"x"}}`))
 	if rpcErr == nil || rpcErr.Code != -32601 {
 		t.Fatalf("hidden legacy tool was callable: %#v", rpcErr)
@@ -116,7 +115,7 @@ func TestCompactServerAdvertisesAndDispatchesGateway(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(h.Root, "hello.go"), []byte("package hello\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	srv := NewCompactDispatcher(h)
+	srv := NewDispatcher(h)
 
 	listed, rpcErr := dispatch(t, srv, "tools/list", nil)
 	if rpcErr != nil {
@@ -152,7 +151,7 @@ func TestCompactServerAdvertisesAndDispatchesGateway(t *testing.T) {
 
 // A tool failure reaches the model as an isError result, not an RPC error.
 func TestDispatch_ToolFailureIsErrorContent(t *testing.T) {
-	params := json.RawMessage(`{"name":"prism_read","arguments":{"file":"../outside.go"}}`)
+	params := json.RawMessage(`{"name":"prism","arguments":{"op":"read","args":{"file":"../outside.go"}}}`)
 	result, rpcErr := dispatch(t, NewDispatcher(newTestHandler(t)), "tools/call", params)
 	if rpcErr != nil {
 		t.Fatalf("a rejected path is an RPC error: %#v", rpcErr)
@@ -184,7 +183,7 @@ func TestCompactInstructionsBatchTermsAndKeepVerifyOptional(t *testing.T) {
 	}
 }
 
-// The full instructions route like the tool descriptions do (core tests the
+// The instructions route like the tool description does (core tests the
 // descriptions): no conflicting or unavailable routes, and verify optional
 // per language.
 func TestServerInstructionsRouteEfficiently(t *testing.T) {
@@ -194,13 +193,13 @@ func TestServerInstructionsRouteEfficiently(t *testing.T) {
 		"only for one known body",
 		"prism_references",
 	} {
-		if strings.Contains(serverInstructions, conflict) {
+		if strings.Contains(compactServerInstructions, conflict) {
 			t.Errorf("server instructions contain conflicting or unavailable route %q", conflict)
 		}
 	}
-	for _, want := range []string{"Python", "unchecked JavaScript", "PHP", "TypeScript", "checked JavaScript", "Go, Java, Rust, C/C++, and C#", "complete"} {
-		if !strings.Contains(serverInstructions, want) {
-			t.Errorf("verify guidance omits %q: %q", want, serverInstructions)
+	for _, want := range []string{"Python", "unchecked JavaScript", "PHP", "TypeScript", "checked JavaScript", "Go, Java, Rust, C/C++, or C#", "complete"} {
+		if !strings.Contains(compactServerInstructions, want) {
+			t.Errorf("verify guidance omits %q: %q", want, compactServerInstructions)
 		}
 	}
 }
@@ -210,7 +209,7 @@ func TestServerInstructionsRouteEfficiently(t *testing.T) {
 // blanket obligation (2026-10-17: steering demanded impact for any symbol
 // whose callers were not enumerated while these strings made it optional).
 func TestImpactPolicyIsStatedTheSameWayInBothInstructionStrings(t *testing.T) {
-	for name, text := range map[string]string{"full": serverInstructions, "compact": compactServerInstructions} {
+	for name, text := range map[string]string{"compact": compactServerInstructions} {
 		if !strings.Contains(text, core.ImpactRequiredFor) {
 			t.Errorf("%s instructions omit the impact triggers %q:\n%s", name, core.ImpactRequiredFor, text)
 		}
@@ -223,8 +222,8 @@ func TestImpactPolicyIsStatedTheSameWayInBothInstructionStrings(t *testing.T) {
 			}
 		}
 	}
-	if len(serverInstructions) > 2000 {
-		t.Errorf("server instructions exceed the 2 KB limit: %d", len(serverInstructions))
+	if len(compactServerInstructions) > 2000 {
+		t.Errorf("server instructions exceed the 2 KB limit: %d", len(compactServerInstructions))
 	}
 }
 
@@ -235,7 +234,7 @@ func TestTestPlanIsNotExposedByTheServer(t *testing.T) {
 	if out, err := dispatch(t, srv, "tools/call", json.RawMessage(`{"name":"prism_test_plan","arguments":{}}`)); err == nil {
 		t.Fatalf("MCP served prism_test_plan: %v", out)
 	}
-	for name, text := range map[string]string{"legacy": serverInstructions, "compact": compactServerInstructions} {
+	for name, text := range map[string]string{"compact": compactServerInstructions} {
 		if strings.Contains(text, "test_plan") || strings.Contains(text, "test-plan") {
 			t.Errorf("%s server instructions steer agents to test-plan", name)
 		}
@@ -252,7 +251,7 @@ func TestInitializeIncludesLegacyProjectWarning(t *testing.T) {
 		t.Fatal("fixture is not a legacy project")
 	}
 	h := core.NewHandler(config.Default(), root, nil)
-	res, rpcErr := dispatch(t, NewCompactDispatcher(h), "initialize", nil)
+	res, rpcErr := dispatch(t, NewDispatcher(h), "initialize", nil)
 	if rpcErr != nil {
 		t.Fatal(rpcErr)
 	}
@@ -264,11 +263,8 @@ func TestInitializeIncludesLegacyProjectWarning(t *testing.T) {
 
 func TestInitializeStatesProjectScope(t *testing.T) {
 	h := newTestHandler(t)
-	for _, compact := range []bool{false, true} {
+	for _, compact := range []bool{true} {
 		srv := NewDispatcher(h)
-		if compact {
-			srv = NewCompactDispatcher(h)
-		}
 		res, rpcErr := dispatch(t, srv, "initialize", json.RawMessage(`{}`))
 		if rpcErr != nil {
 			t.Fatal(rpcErr.Message)

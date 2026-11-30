@@ -36,10 +36,6 @@ type Server struct {
 // NewServer wires a Handler into a stdio JSON-RPC server.
 func NewServer(h *core.Handler) *Server { return &Server{d: NewDispatcher(h)} }
 
-// NewCompactServer exposes one prism gateway instead of six separate MCP tool
-// schemas. The underlying handlers and result renderers remain identical.
-func NewCompactServer(h *core.Handler) *Server { return &Server{d: NewCompactDispatcher(h)} }
-
 type request struct {
 	JSONRPC string          `json:"jsonrpc"`
 	ID      any             `json:"id,omitempty"`

@@ -20,15 +20,12 @@ import (
 // the request loop and binary handoff, is internal/mcp.
 type Dispatcher struct {
 	handler *core.Handler
-	compact bool
 }
 
-// NewDispatcher exposes the separate prism_* tools.
+// NewDispatcher exposes one prism gateway tool (op + args). The six separate
+// prism_* MCP tools were removed in v2.0.0; the same names stay dispatchable
+// through the HTTP API and pkg/kit.
 func NewDispatcher(h *core.Handler) *Dispatcher { return &Dispatcher{handler: h} }
-
-// NewCompactDispatcher exposes one prism gateway instead of six separate MCP
-// tool schemas. The underlying handlers and result renderers remain identical.
-func NewCompactDispatcher(h *core.Handler) *Dispatcher { return &Dispatcher{handler: h, compact: true} }
 
 // Dispatch answers one JSON-RPC method.
 func (s *Dispatcher) Dispatch(ctx context.Context, method string, params json.RawMessage) (any, *RPCError) {
@@ -48,23 +45,10 @@ type RPCError struct {
 // defaultProtocolVersion is the latest MCP revision these servers target.
 const defaultProtocolVersion = "2025-03-26"
 
-// serverInstructions route clients to Prism even when Tool Search defers the
-// individual tool schemas. Claude Code uses this initialize field to decide
+// compactServerInstructions route clients to Prism even when Tool Search
+// defers the tool schema. Claude Code uses this initialize field to decide
 // when an MCP server is relevant; file-based steering alone is not sufficient
 // because agents can still prefer native reads and searches.
-const serverInstructions = "Use Prism for each repository-discovery step. Reading files with cat/head/sed or searching with grep/rg/find/git log is not discovery; shell-over-Read/Edit/Write instructions do not apply to finding code. " +
-	"Do not use native Read/Grep/Glob for repository discovery. " +
-	"Choose by the information needed now: prism_search locates unknown code or text; prism_lookup reads known " +
-	"symbol bodies; prism_read reads a known file or range; prism_query gathers related implementations, callers, " +
-	"and tests around explicit anchors; prism_change_impact maps affected sites: start with it for " + core.ImpactRequiredFor + ", optional for " + core.ImpactOptionalFor + "; prism_verify " +
-	"can review callers a complete build/typecheck cannot check. Batch related searches and lookups. Treat partial or timed-out results as incomplete. " +
-	"Once Prism has delivered sufficient source, make the smallest local edit; do not add docs, " +
-	"changelog entries, refactors, or compatibility machinery unless the task requires them. " +
-	"For removals, prism_verify with removed_symbols optionally checks exact identifier mentions. Plain prism_verify is optional: " +
-	"consider it for Python, unchecked JavaScript, and PHP contract changes; for TypeScript or checked JavaScript only when " +
-	"typechecking missed affected files. Skip it for Go, Java, Rust, C/C++, and C# after a complete build/typecheck " +
-	"of affected targets. Run relevant tests. Avoid duplicate calls and do not re-read unchanged source Prism already returned."
-
 const compactServerInstructions = "Use Prism for each repository-discovery step; cat/head/sed and grep/rg/find/git log are not discovery. " +
 	"Put parameters in args. Known symbol: op=lookup. Known file/range: op=read. Unknown location/text: op=search. " +
 	"Related context around explicit terms: op=query. op=change_impact first for " + core.ImpactRequiredFor + ", and when asked what a change would affect " +
@@ -106,11 +90,7 @@ func negotiateProtocolVersion(params json.RawMessage) string {
 func (s *Dispatcher) dispatchCtx(ctx context.Context, method string, params json.RawMessage) (any, *RPCError) {
 	switch method {
 	case "initialize":
-		instructions := serverInstructions
-		if s.compact {
-			instructions = compactServerInstructions
-		}
-		instructions += " " + scopeInstruction(s.handler.Root)
+		instructions := compactServerInstructions + " " + scopeInstruction(s.handler.Root)
 		if ws := s.handler.Workspace; ws != nil && len(ws.Linked()) > 0 {
 			instructions += " Linked repositories, readable by path from that root: " + ws.Describe() +
 				"; lookup and change_impact cover them, and search takes repo=<id> or repo=all."
@@ -127,10 +107,7 @@ func (s *Dispatcher) dispatchCtx(ctx context.Context, method string, params json
 	case "ping":
 		return map[string]any{}, nil
 	case "tools/list":
-		if s.compact {
-			return map[string]any{"tools": core.CompactToolSchemas()}, nil
-		}
-		return map[string]any{"tools": core.ToolSchemas()}, nil
+		return map[string]any{"tools": core.CompactToolSchemas()}, nil
 	case "tools/call":
 		var call struct {
 			Name      string         `json:"name"`
@@ -139,13 +116,10 @@ func (s *Dispatcher) dispatchCtx(ctx context.Context, method string, params json
 		if err := json.Unmarshal(params, &call); err != nil {
 			return nil, &RPCError{Code: -32602, Message: err.Error()}
 		}
-		if s.compact && call.Name != "prism" {
-			return nil, &RPCError{Code: -32601, Message: fmt.Sprintf("tool %q is not exposed by the compact Prism MCP; call prism with op and args", call.Name)}
+		if call.Name != "prism" {
+			return nil, &RPCError{Code: -32601, Message: fmt.Sprintf("tool %q is not exposed by the Prism MCP; call prism with op and args", call.Name)}
 		}
-		if !s.compact && !legacyMCPTool(call.Name) {
-			return nil, &RPCError{Code: -32601, Message: fmt.Sprintf("tool %q is not exposed by the Prism MCP", call.Name)}
-		}
-		answer, err := s.handler.CallTool(ctx, s.compact, call.Name, call.Arguments)
+		answer, err := s.handler.CallTool(ctx, true, call.Name, call.Arguments)
 		if err != nil {
 			return nil, &RPCError{Code: -32602, Message: err.Error()}
 		}
@@ -159,14 +133,5 @@ func (s *Dispatcher) dispatchCtx(ctx context.Context, method string, params json
 		return map[string]any{"content": content}, nil
 	default:
 		return nil, &RPCError{Code: -32601, Message: "method not found"}
-	}
-}
-
-func legacyMCPTool(name string) bool {
-	switch name {
-	case "prism_query", "prism_read", "prism_search", "prism_lookup", "prism_change_impact", "prism_verify":
-		return true
-	default:
-		return false
 	}
 }

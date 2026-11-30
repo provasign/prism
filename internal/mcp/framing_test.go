@@ -6,8 +6,6 @@ import (
 	"encoding/json"
 	"strings"
 	"testing"
-
-	"github.com/provasign/prism/internal/core"
 )
 
 func TestReadMessage_LineDelimited(t *testing.T) {
@@ -116,8 +114,8 @@ func TestServerToolsList(t *testing.T) {
 	if !ok {
 		t.Fatalf("tools field missing or wrong type: %T", result["tools"])
 	}
-	if len(tools) != len(core.ToolSchemas()) {
-		t.Errorf("tools/list: got %d tools, want %d", len(tools), len(core.ToolSchemas()))
+	if len(tools) != 1 || tools[0].(map[string]any)["name"] != "prism" {
+		t.Errorf("tools/list: want the one prism gateway, got %v", tools)
 	}
 }
 
