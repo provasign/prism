@@ -63,7 +63,7 @@ func cmdLookup(args []string) int {
 		return 2
 	}
 	// Every positional argument is a name (v2.0.0); the directory is --dir.
-	if rc := rejectPositionalDir("lookup", "name", bare); rc != 0 {
+	if rc := rejectPositionalDir("lookup", "name", bare, false); rc != 0 {
 		return rc
 	}
 	dir := "."
@@ -109,15 +109,18 @@ func cmdLookup(args []string) int {
 	return exitForAnswer("lookup", out)
 }
 
-// lookupArgIsPath reports whether a positional lookup argument can only be a
-// directory: no symbol name is ".", "..", or starts with "/", "./", "../" or "~".
 // rejectPositionalDir fails a command whose positional arguments include a
-// path-shaped one (".", "../x", an absolute path): before v2.0.0 that was
-// read as the directory. A bare word stays a term or name even when a
-// directory of that name exists.
-func rejectPositionalDir(cmd, what string, args []string) int {
+// directory written as a path (".", "../app", an absolute path): before
+// v2.0.0 that was read as the directory. No symbol name has that shape, so
+// lookup rejects any of them, a mistyped directory included. A search term
+// can ("/health", "./config"), so search rejects only an existing directory.
+// A bare word stays a term or name even when a directory of that name exists.
+func rejectPositionalDir(cmd, what string, args []string, onlyExisting bool) int {
 	for _, a := range args {
-		if lookupArgIsPath(a) {
+		if !lookupArgIsPath(a) {
+			continue
+		}
+		if fi, err := os.Stat(a); !onlyExisting || (err == nil && fi.IsDir()) {
 			fmt.Fprintf(os.Stderr, "%s: %q is a directory, not a %s; pass the directory with --dir %s\n", cmd, a, what, a)
 			return 2
 		}
@@ -125,11 +128,14 @@ func rejectPositionalDir(cmd, what string, args []string) int {
 	return 0
 }
 
+// lookupArgIsPath reports whether an argument is written as a path: ".",
+// "..", an absolute path, or one starting with "./", "../" or "~/". No
+// symbol name has that shape.
 func lookupArgIsPath(a string) bool {
-	if a == "." || a == ".." || filepath.IsAbs(a) {
+	if a == "." || a == ".." || a == "~" || filepath.IsAbs(a) {
 		return true
 	}
-	for _, p := range []string{"./", "../", "~", ".\\", "..\\"} {
+	for _, p := range []string{"./", "../", "~/", ".\\", "..\\"} {
 		if strings.HasPrefix(a, p) {
 			return true
 		}

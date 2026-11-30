@@ -23,6 +23,8 @@ func TestExitCodes(t *testing.T) {
 		{[]string{"lookup", "Main", "--dir", dir}, exitOK},
 		{[]string{"lookup", "Main", dir}, exitUsage},
 		{[]string{"search", "Main", dir}, exitUsage},
+		{[]string{"search", "~addRoute", "/no/such/route", "--dir", dir}, exitOK},
+		{[]string{"lookup", "Main", "./no/such/dir", "--dir", dir}, exitUsage},
 		{[]string{"read", "main.go", dir}, exitUsage},
 		{[]string{"node", "zzzNoSuch", dir}, exitNotFound},
 		{[]string{"resolve", "zzzNoSuch", dir}, exitNotFound},

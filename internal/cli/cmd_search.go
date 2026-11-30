@@ -129,7 +129,7 @@ func cmdSearch(args []string) int {
 	}
 	// Every positional argument is a term (v2.0.0). A path-shaped one is a
 	// directory passed the pre-2.0 way: fail instead of searching for it.
-	if rc := rejectPositionalDir("search", "term", bare); rc != 0 {
+	if rc := rejectPositionalDir("search", "term", bare, true); rc != 0 {
 		return rc
 	}
 	if dir == "" {
