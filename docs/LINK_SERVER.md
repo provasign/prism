@@ -14,8 +14,8 @@ It is one of three ways to bring another repository into an answer
 | Cache clone (`prism workspace add https://host/org/app.git@ref`) | You can clone it, but don't work in it | Yes, read-only, at one commit |
 | Link server (`workspace_server:` in `prism.yaml`) | Many consumers, or ones you can't or shouldn't clone | No: one line per use, plus signatures |
 
-This guide describes v1.4.0. Differences from v1.3.x are marked; see also
-[Upgrading from v1.3](#upgrading-from-v13).
+The link server shipped in v1.4.0; this guide is current for Prism 2.0. Differences from
+v1.3.x are marked; see also [Upgrading from v1.3](#upgrading-from-v13).
 
 ## Contents
 
