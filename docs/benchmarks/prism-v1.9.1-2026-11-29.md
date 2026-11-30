@@ -2,7 +2,9 @@
 
 Date: 2026-11-29. Prism v1.9.1 (Grove v0.66.0, Astkit v0.16.11). This is the
 current reference benchmark. It replaces the v0.87.39 run of 2026-10-21, which
-stays in git history.
+stays in git history. Prism v2.0.0 gives the same answers as v1.9.1 apart from
+two fixes (quoted source lines in change-impact, Go parameter names in verify),
+so these results are expected to carry over; 2.0 itself was not re-benchmarked.
 
 ## Setup
 

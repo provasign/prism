@@ -5,6 +5,9 @@
 Prism is a local code-indexing and context-delivery tool. It reads repositories,
 stores a Grove graph and delivery metadata, exposes CLI/MCP/optional loopback
 HTTP surfaces, and may modify coding-tool configuration during `prism init`.
+Optionally it reads other repositories linked to this one (local checkouts or
+read-only clones) and asks a link server that the organization hosts; `prism
+link-server` is that server.
 
 ## Assets and boundaries
 
@@ -15,6 +18,11 @@ HTTP surfaces, and may modify coding-tool configuration during `prism init`.
   authentication boundary against other local processes.
 - Native analyzers, GitHub Actions, registries, and downloaded binaries cross
   dependency and supply-chain boundaries.
+- Linked repositories and link-server answers are content from other
+  repositories: untrusted input, like the local tree.
+- A link server holds each uploaded repository's uses of other repositories'
+  symbols (one source line per use) and its signatures; no bodies, secrets or
+  machine paths.
 
 ## Primary threats and controls
 
@@ -32,6 +40,11 @@ HTTP surfaces, and may modify coding-tool configuration during `prism init`.
 | Malformed or hostile MCP input | Frames over 16 MB or with a negative length are rejected (-32600), unparseable JSON gets -32700, a panic in one request answers -32603 instead of ending the session; `tools/call` runs concurrently (at most 4) and honours `notifications/cancelled` |
 | Binary handoff | When its binary changes on disk the MCP server re-executes the launch path only if that file is owned by the user (or root) and not group- or world-writable |
 | Repository code run during indexing | Compiler-backed analysis runs the repository's own build tools (Maven/Gradle, its typescript, rust-analyzer build scripts and proc macros, a pinned go toolchain). The user decides per repository: `prism untrust`, `--untrusted` or `PRISM_UNTRUSTED=1` turn all of it off. The decision lives in `~/.config/prism/trusted.json` and is never read from the repository. The default is trusted, with a one-time notice per repository naming `prism untrust`. The Python pass runs `python -I` so repository files cannot shadow the standard library. |
+| A cloned repository adds links | A link written in a committed `prism.yaml` takes effect only after it is confirmed on this machine; an untrusted repository links nothing |
+| Build tools of a fetched repository | `prism workspace add <git-url>` indexes the clone untrusted (no build tools) unless `--trusted` is passed; the choice is recorded for the clone |
+| Hostile text from a link server | Every uploaded line and signature is cleaned at upload and again before printing: control characters and bidirectional overrides removed, lines cut to 300 characters around the referenced name. Bundles with control characters in names, oversized fields or more than 20,000 references to one symbol are refused |
+| Link-server credentials | Clients take tokens from their environment, never from a repository. The server stores token hashes only, scopes each token to the repositories it may upload or read, audits every request, rate-limits failures, and serves TLS or mTLS ([LINK_SERVER.md, security model](docs/LINK_SERVER.md#security-model)) |
+| Graph explorer starting other explorers | `POST /api/open-repo` needs the per-run token and the `X-Prism-Graph` header, and opens only a linked repository with a local copy |
 | Installer substitution | Checksums are mandatory; releases publish provenance and SBOM artifacts |
 
 ## Retention

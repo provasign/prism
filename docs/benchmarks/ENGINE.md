@@ -5,8 +5,8 @@ committed ground truth: every site the merged upstream change had to touch. Reca
 required sites reported. Precision is the share of reported non-test sites that are required; sites in
 test files are neutral (harness/scoring/score.py).
 
-- prism commit: `3845bd3`
-- invariant suite: `provasign/research` at `8dfe92928048`, `harness/scoring/ci_invariants.py`
+- prism: v2.0.0 (commit `4390490`), run by the release workflow's gate on the tag
+- invariant suite: `provasign/research` at `193af22a872b`, `harness/scoring/ci_invariants.py`
 - result: all invariants held
 
 ## Per language
@@ -64,7 +64,9 @@ than one group (a declaration that is also a family member), which scoring count
 
 **Decoy invariant (comments must not change the graph)**
 
-- skipped: no --decoy-injector (go install github.com/provasign/astkit/cmd/decoy@<tag>): SKIPPED
+- gin: 99 files decoyed; symbols 2161/2161, edges 11590/11590: OK
+- commons-collections: 661 files decoyed; symbols 12489/12489, edges 71837/71837: OK
+- typeorm: 3159 files decoyed; symbols 18217/18217, edges 68539/68539: OK
 
 ## Corpus
 
@@ -83,10 +85,10 @@ than one group (a declaration that is also a family member), which scoring count
 ## Reproduce
 
 ```sh
-git -C research checkout 8dfe92928048
+git -C research checkout 193af22a872b
 python3 harness/scoring/ci_invariants.py --corpus-root /tmp/ci-corpus --prism ./prism \
   --decoy-injector $(go env GOPATH)/bin/decoy > ci.log
-python3 scripts/engine_benchmark.py ci.log --prism-commit 3845bd3 --research-commit 8dfe92928048
+python3 scripts/engine_benchmark.py ci.log --prism-commit 4390490 --research-commit 193af22a872b
 ```
 
 Use a fresh corpus root: the harness treats any existing corpus directory as already fetched.
