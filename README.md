@@ -4,7 +4,7 @@
 
 Prism embeds the [Grove](https://github.com/provasign/grove) code graph. It runs locally as one binary, exposes CLI and MCP interfaces, and requires no hosted service or API token. For organizations, the optional **link server**, which you host, extends every answer across all your repositories.
 
-## New in v1.4: the link server — change impact across your whole organization
+## Link server: change impact across your whole organization
 
 A change to a shared library reaches services you don't have checked out. The link server closes that gap:
 
@@ -51,51 +51,50 @@ Structural results report indexed coverage and known stale, partial, or heuristi
 
 ## Benchmark
 
-Reference benchmark: [docs/benchmarks/prism-v0.87.39-2026-10-21.md](docs/benchmarks/prism-v0.87.39-2026-10-21.md)
-(2026-10-21), measured on v0.87.39; v1.0.0 differs from it only in CLI help text. Claude Code with Sonnet 5.5, native tools vs Prism through the CLI
+Reference benchmark: [docs/benchmarks/prism-v1.9.1-2026-11-29.md](docs/benchmarks/prism-v1.9.1-2026-11-29.md)
+(2026-11-29), measured on v1.9.1. Claude Code with Sonnet 5.5, native tools vs Prism through the CLI
 interface (`prism init --interface cli`). Same tasks, checkouts and tests in both
 arms. Task cost is everything after the first request of a session, repriced at
 Sonnet 5.5's 5-minute-cache prices.
 
 **Change work.** 32 seeded tasks in Python, Java, TypeScript and Go: method
 renames where the name is shared with unrelated methods, property renames, and
-signature changes. Prism v0.87.39.
+signature changes.
 
 | | Native | Prism | Prism / native |
 |---|---:|---:|---:|
 | Solved | 31 / 32 | 32 / 32 | |
-| Task cost per task | $0.0646 | $0.0492 | 0.76× |
-| Tool calls per task | 6.8 | 4.4 | 0.65× |
-| Startup per session | $0.0607 | $0.0626 | 1.03× |
+| Task cost per task | $0.0924 | $0.0768 | 0.83× |
+| Tool calls per task | 9.5 | 6.8 | 0.72× |
+| Startup per session | $0.0649 | $0.0667 | 1.03× |
 
-**Bug fixes.** 40 GitHub issues filed after the model's training cutoff, in Go,
-Java, TypeScript and Python projects. Measured on Prism v0.87.37; v0.87.38 and
-v0.87.39 did not change the bug-fix path.
+**Bug fixes.** 41 GitHub issues filed after the model's training cutoff, in Go,
+Java, TypeScript and Python projects.
 
 | | Native | Prism | Prism / native |
 |---|---:|---:|---:|
-| Solved | 23 / 40 | 25 / 40 | |
-| Task cost per task | $0.0520 | $0.0477 | 0.92× |
-| Tool calls per task | 6.85 | 5.85 | 0.85× |
-| Startup per session | $0.0609 | $0.0626 | 1.03× |
+| Solved | 26 / 41 | 25 / 41 | |
+| Task cost per task | $0.0772 | $0.0747 | 0.97× |
+| Tool calls per task | 8.3 | 7.7 | 0.92× |
+| Startup per session | $0.0651 | $0.0668 | 1.03× |
 
-The 25 vs 23 solve difference is within run-to-run noise. Read it as the same
-result.
+Bug fixes are at parity: the one solve difference was ruled a task-level miss
+after reading both transcripts.
 
 **Over a session.** Startup is paid once per session, task cost once per task.
 Projected saving of Prism vs native for a session of N tasks of one kind:
 
 | Tasks in session | Change work | Bug fixes |
 |---:|---:|---:|
-| 1 | 11% | 2% |
-| 10 | 21% | 7% |
-| 20 | 22% | 8% |
-| 40 | 23% | 8% |
+| 1 | 9% | 1% |
+| 10 | 16% | 3% |
+| 40 | 16% | 3% |
 
 The projection does not model context growth within a session or count
 Prism's one-time indexing. Limits: one model, one agent, one run per cell.
-The fact sheet has per-language slices, engine accuracy per language, and links
-to raw records in [provasign/research](https://github.com/provasign/research).
+The fact sheet has per-language slices, the comparison with October's v0.87.39
+run, engine accuracy per language, and links to raw records in
+[provasign/research](https://github.com/provasign/research).
 
 ## Install
 
@@ -209,6 +208,7 @@ prism path cmdCI Handler.toolVerify          # shortest resolved call path
 prism lookup internal/config/config.go:16    # a path:line names the symbol declared there
 prism test-plan --format targets             # runner targets: Go -run patterns, pytest ids, Class#method
 prism change-impact --diff --base main       # what the working-tree diff reaches
+prism export --format scip -o index.scip     # the graph as a SCIP index (Sourcegraph, Glean, ...)
 ```
 
 Every command prints text by default; pass `--format json` for machine-readable output.
@@ -222,6 +222,10 @@ prism --help
 prism doctor .
 ```
 
+`prism doctor` also checks the machine: a missing or too-old toolchain for the repository's
+build files, more than one `prism` on PATH, and a harness MCP config whose `prism` cannot run.
+Each warning ends with its fix.
+
 ### Read-guard hook (Claude Code)
 
 ```sh
@@ -232,8 +236,8 @@ prism init --no-read-guard .   # uninstall
 Installs a hook that denies a native `Read` once prism has already delivered
 that exact line range earlier in the same session, pointing the agent back
 at what it already has instead of paying for it twice. Off by default.
-Claude Code only; hooks are a Claude Code mechanism. The v0.87.39 benchmark
-above did not use it.
+Claude Code only; hooks are a Claude Code mechanism. The benchmark above did
+not use it.
 
 A delivered range stops counting as soon as its file may have changed: an
 `Edit`/`Write`/`MultiEdit`/`NotebookEdit` of the file drops its ranges, a
@@ -312,7 +316,7 @@ prism lookup app.Handler --repo app    # answer from one linked repository
 prism workspace discover               # related checkouts found in go.mod, package.json, pom.xml, ...
 ```
 
-Each repository keeps its own index; links are followed when a question is asked. `prism map` and the `prism graph` explorer show the edges crossing into linked and uploaded repositories, and the explorer's change impact lists their sites. `lookup`, `read`, `search`, `change-impact`, `verify` and `test-plan` cover linked repositories, and every answer says which repositories it covered and how (compiler-resolved, or name-matched only). A link written in a cloned `prism.yaml` takes effect only after you confirm it on your machine, and an untrusted repository links nothing. Consumers that are not checked out are covered by the [link server](#new-in-v14-the-link-server--change-impact-across-your-whole-organization), which their CI uploads to. Guides: [docs/MULTI_REPO.md](docs/MULTI_REPO.md) for linking, and [docs/LINK_SERVER.md](docs/LINK_SERVER.md) for running a link server.
+Each repository keeps its own index; links are followed when a question is asked. `prism map` and the `prism graph` explorer show the edges crossing into linked and uploaded repositories, and the explorer's change impact lists their sites. `lookup`, `read`, `search`, `change-impact`, `verify` and `test-plan` cover linked repositories, and every answer says which repositories it covered and how (compiler-resolved, or name-matched only). A link written in a cloned `prism.yaml` takes effect only after you confirm it on your machine, and an untrusted repository links nothing. Consumers that are not checked out are covered by the [link server](#link-server-change-impact-across-your-whole-organization), which their CI uploads to. Guides: [docs/MULTI_REPO.md](docs/MULTI_REPO.md) for linking, and [docs/LINK_SERVER.md](docs/LINK_SERVER.md) for running a link server.
 
 ## Graph explorer
 

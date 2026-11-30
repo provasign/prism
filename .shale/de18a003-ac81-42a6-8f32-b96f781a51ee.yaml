@@ -1,0 +1,598 @@
+shale_version: "0"
+id: de18a003-ac81-42a6-8f32-b96f781a51ee
+created_at: 2026-11-29T12:12:26.897698Z
+finalized_at: 2026-11-30T12:39:29.432709Z
+agent:
+    tool: claude-code
+    model: claude-opus-5-5
+    adapter_version: 0.1.0
+repo:
+    root_hint: prism
+    branch: docs/cleanup-2026-11-30
+privacy: redacted
+files:
+    - path: internal/core/server.go
+      ops:
+        - edit
+      via: hook
+      first_touched: 2026-11-29T12:21:45.650659Z
+    - path: internal/core/server_project.go
+      ops:
+        - edit
+      via: hook
+      first_touched: 2026-11-29T12:21:45.701994Z
+    - path: internal/cli/surface.go
+      ops:
+        - edit
+      via: hook
+      first_touched: 2026-11-29T12:21:45.786296Z
+    - path: internal/cli/cmd_init.go
+      ops:
+        - edit
+      via: hook
+      first_touched: 2026-11-29T12:21:45.858008Z
+    - path: internal/core/renameplan_test.go
+      ops:
+        - edit
+      via: hook
+      first_touched: 2026-11-29T12:21:59.813788Z
+    - path: internal/cli/surface_test.go
+      ops:
+        - edit
+      via: hook
+      first_touched: 2026-11-29T12:22:18.379323Z
+commands:
+    - cmd: git diff --stat && git diff CLAUDE.md AGENTS.md .mcp.json .codex/config.toml prism.yaml | head -300; ls; cat ../CLAUDE.md | head -80; ls ../AGENTS.md ../.mcp.json 2>&1
+      at: 2026-11-29T12:13:39.770825Z
+      classified: other
+    - cmd: cd ~/Projects/provasign && cat .mcp.json; echo ---; cat prism/.mcp.json; echo ---; diff AGENTS.md CLAUDE.md && echo parent-same; ls -la .claude prism/.claude prism/.codex .codex 2>&1 | head -40; cat prism.yaml 2>/dev/nu…
+      at: 2026-11-29T12:13:44.913368Z
+      classified: other
+    - cmd: cat .claude/settings.json; echo ---; cat .codex/hooks.json; echo ---; cat ../.claude/settings.json; echo; cat ../.codex/config.toml; echo ---; sed -n 1,12p AGENTS.md; echo ---; sed -n 1,20p ../AGENTS.md | head -5; ls ~/…
+      at: 2026-11-29T12:13:52.388824Z
+      classified: other
+    - cmd: git log --oneline -S'read them directly with your Read tool' -- internal | head; echo ---; git log --oneline -S'read just those lines' -- internal | head; echo ---; git log --oneline -5 -- internal/cli/surface.go; echo…
+      at: 2026-11-29T12:14:13.717528Z
+      classified: other
+    - cmd: M=~/.claude/projects/-Users-tapabratapal-Projects-provasign-prism/memory; cat $M/project_tried_and_rejected.md $M/feedback_agent_facing_wording.md $M/feedback_prism_product_rules.md $M/project_mcp_config_convention.md;…
+      at: 2026-11-29T12:14:57.7Z
+      classified: other
+    - cmd: go build -o $S/prism-head ./cmd/prism
+      at: 2026-11-29T12:15:12.423763Z
+      classified: build
+    - cmd: S=<path> && $S/prism-head init --help 2>&1 | head -30; echo ---; grep -rn "compact" internal/mcp/*.go cmd/prism/*.go internal/cli/cmd_mcp*.go 2>/dev/null | grep -v _test | head -20; echo ---; grep -n "repo" internal/cor…
+      at: 2026-11-29T12:15:23.160584Z
+      classified: other
+    - cmd: S=<path> && $S/prism-head init --help 2>&1 | sed -n 30,60p; echo ---; grep -rn -- '--compact\|compact:\|\.compact\b\|Compact *=\|compact bool' internal/mcp internal/cli cmd --include=*.go | grep -v _test | head -20 pyth…
+      at: 2026-11-29T12:15:35.569366Z
+      classified: other
+    - cmd: S=<path> && python3 $S/call.py $S/prism-head $PWD '[{"op":"search","args":{"terms":["ImpactRequiredFor"],"repo":"grove"}},{"op":"search","args":{"terms":["ImpactRequiredFor"],"scope":"text","repo":"all"}},{"op":"search"…
+      at: 2026-11-29T12:15:47.499715Z
+      classified: other
+    - cmd: grep -rn '"internal error' internal --include='*.go' | grep -v _test | head -5; grep -n 'NewCompactDispatcher\|NewDispatcher' -r internal cmd --include='*.go' | grep -v _test | head -6; grep -n '\.(map\[string\]any)' in…
+      at: 2026-11-29T12:15:53.970323Z
+      classified: other
+    - cmd: grep -rn 'mcp\.NewServer(\|mcp\.NewCompactServer(\|NewDispatcher(\|ToolSchemas()' internal cmd pkg --include='*.go' | grep -v '_test.go' | head; sed -n 96,106p internal/core/server.go; grep -n "deny-builtin-search\|read…
+      at: 2026-11-29T12:16:00.822672Z
+      classified: other
+    - cmd: sed -n 240,257p internal/cli/cmd_serve.go
+      at: 2026-11-29T12:16:03.281003Z
+      classified: other
+    - cmd: M=~/.claude/projects/-Users-tapabratapal-Projects-provasign-prism/memory; cat $M/feedback_benchmark_rules.md $M/feedback_working_rules.md $M/feedback_release_rules.md $M/feedback_finish_then_release.md $M/project_handof…
+      at: 2026-11-29T12:20:17.159668Z
+      classified: other
+    - cmd: sed -n 1,40p internal/core/compactargs.go; echo; sed -n 80,130p internal/core/server.go; echo; sed -n 270,330p internal/core/server.go; grep -n -- '"--repo"\|repoFlag\|--repo' internal/cli/*.go | grep -v _test | head -20
+      at: 2026-11-29T12:21:06.087642Z
+      classified: other
+    - cmd: sed -n 20,70p internal/cli/cmd_query.go; echo ----; sed -n 30,60p internal/cli/cmd_impact.go; echo ----; sed -n 40,80p internal/cli/cmd_read.go; echo ---; sed -n 200,240p internal/core/tool_lookup.go
+      at: 2026-11-29T12:21:09.918857Z
+      classified: other
+    - cmd: grep -n 'toolDescription' internal/core/*_test.go; echo ---; grep -n 'Before you change\|read just those\|no MCP server is registered\|mcp__prism__prism' internal/cli/*_test.go internal/core/*_test.go | head -20; echo -…
+      at: 2026-11-29T12:21:23.967299Z
+      classified: other
+    - cmd: sed -n 118,160p internal/core/coverage_test.go; echo ----; sed -n 30,50p internal/core/renameplan_test.go; echo ---; sed -n 408,420p internal/core/tools_cov_test.go; grep -rn 'toolDescription\|ToolSchemas()' internal pk…
+      at: 2026-11-29T12:21:30.260569Z
+      classified: other
+    - cmd: grep -n '^import\|"github.com/provasign/prism/internal/core"' internal/cli/surface.go | head
+      at: 2026-11-29T12:21:45.905233Z
+      classified: other
+    - cmd: go vet ./internal/core ./internal/cli 2>&1
+      at: 2026-11-29T12:22:01.013993Z
+      classified: lint
+    - cmd: grep -n "CLISteeringMarker\|LegacyProjectWarning" internal/cli/surface_test.go | head -3; sed -n 100,120p internal/cli/surface_test.go
+      at: 2026-11-29T12:22:10.839175Z
+      classified: other
+    - cmd: sed -n 1,20p internal/cli/surface_test.go | grep -n core; sed -n 625,660p internal/cli/cmd_init_config.go; grep -n 'func.*Remove' internal/cli/cmd_init_config.go internal/cli/harness*.go 2>/dev/null | head
+      at: 2026-11-29T12:22:18.44183Z
+      classified: other
+    - cmd: grep -n 'removeClaudeGlobalApproval\|func unregisterMCPTools\|) Remove(' internal/cli/*.go | grep -v _test; sed -n 1,15p internal/cli/surface_test.go
+      at: 2026-11-29T12:22:21.898492Z
+      classified: other
+    - cmd: sed -i '' 's#^\t"testing"$#\t"testing"\n\n\t"github.com/provasign/prism/internal/core"#' internal/cli/surface_test.go && sed -n 190,235p internal/cli/init_harness.go; sed -n 600,627p internal/cli/cmd_init_config.go
+      at: 2026-11-29T12:22:27.316065Z
+      classified: other
+    - cmd: sed -n 660,700p internal/cli/cmd_init_config.go; sed -n 150,190p internal/cli/init_harness.go; grep -n 'claudeSettings' internal/cli/*.go | grep -v _test | head
+      at: 2026-11-29T12:22:34.262138Z
+      classified: other
+    - cmd: grep -n 'removeLegacyDeny' internal/cli/cmd_init_config.go
+      at: 2026-11-29T12:22:45.933245Z
+      classified: other
+    - cmd: go test ./internal/core ./internal/cli ./internal/mcp 2>&1
+      at: 2026-11-29T12:23:31.22438Z
+      classified: test
+    - cmd: sed -n 95,116p internal/core/coverage_test.go
+      at: 2026-11-29T12:23:35.994697Z
+      classified: other
+    - cmd: git diff --stat internal/core/schema.go && git diff internal/core/schema.go | grep '^[-+]\s*case'
+      at: 2026-11-29T12:23:40.372612Z
+      classified: other
+    - cmd: go test ./internal/core 2>&1
+      at: 2026-11-29T12:24:56.140337Z
+      classified: test
+    - cmd: go build -o $S/prism-cand ./cmd/prism
+      at: 2026-11-29T12:25:12.706309Z
+      classified: build
+    - cmd: S=<path> && python3 $S/call.py $S/prism-cand $PWD '[{"op":"search","args":{"terms":["phplocaltypes"],"scope":"text","repo":"grove","include_bodies":false}},{"op":"search","args":{"terms":["ImpactRequiredFor"],"scope":"t…
+      at: 2026-11-29T12:25:19.492299Z
+      classified: other
+    - cmd: S=<path> && $S/prism-cand init --refresh --yes --workspace none --dry-run . 2>&1 | head -80
+      at: 2026-11-29T12:25:24.795839Z
+      classified: other
+    - cmd: go build -o $S/prism-cand ./cmd/prism
+      at: 2026-11-29T12:25:38.012987Z
+      classified: build
+    - cmd: S=<path> && $S/prism-cand init --refresh --yes --dry-run . 2>&1 | grep -n 'prism.yaml\|workspace' | head; grep -n 'dryRun\|dry-run' internal/cli/cmd_init.go | head -20
+      at: 2026-11-29T12:25:44.984465Z
+      classified: other
+    - cmd: sed -n 20,60p internal/cli/cmd_init.go; sed -n 140,200p internal/cli/cmd_init.go; grep -n 'steeringFor(' internal/cli/*.go | grep -v _test
+      at: 2026-11-29T12:25:48.895204Z
+      classified: other
+    - cmd: S=<path> && cp .claude/settings.local.json $S/settings.local.json.bak && $S/prism-cand init --refresh --yes . 2>&1 | tail -8; git diff --stat; git diff prism.yaml; grep -n "Linked\|Before a\|read just" CLAUDE.md AGENTS.…
+      at: 2026-11-29T12:25:55.908357Z
+      classified: other
+    - cmd: git rm -q --cached .codex/config.toml && rm .codex/config.toml; S=<path>; cd .. && mkdir -p $S/parent-bak && cp CLAUDE.md AGENTS.md .mcp.json prism.yaml $S/parent-bak/ && cp -r .claude .codex $S/parent-bak/ 2>/dev/null;…
+      at: 2026-11-29T12:26:10.112661Z
+      classified: other
+    - cmd: cd ~/Projects/provasign && S=<path> && cp -r .cursor .vscode .github $S/parent-bak/ 2>/dev/null; $S/prism-cand init --refresh --yes . >/dev/null 2>&1; echo rc=$?; sed -n 1,10p CLAUDE.md; echo ----; sed -n 1,50p AGENTS.m…
+      at: 2026-11-29T12:26:18.132774Z
+      classified: other
+    - cmd: head -8 CLAUDE.md; head -4 AGENTS.md; grep -c provasign_ AGENTS.md .github/copilot-instructions.md CLAUDE.md; cat .mcp.json
+      at: 2026-11-29T12:26:25.872911Z
+      classified: other
+    - cmd: brew update >/dev/null 2>&1; brew upgrade provasign/tap/prism 2>&1 | tail -3; <path> --version
+      at: 2026-11-29T12:26:38.806331Z
+      classified: other
+    - cmd: go vet ./... 2>&1
+      at: 2026-11-29T12:27:53.553035Z
+      classified: lint
+    - cmd: ls ab-v190rc-2026-11-28; head -60 ab-v190rc-2026-11-28/README.md 2>/dev/null || head -60 ab-v190rc-2026-11-28/*.md | head -80
+      at: 2026-11-29T12:27:53.616251Z
+      classified: other
+    - cmd: GOWORK=off go test ./internal/grove 2>&1
+      at: 2026-11-29T12:28:02.936759Z
+      classified: test
+    - cmd: M=~/.claude/projects/-Users-tapabratapal-Projects-provasign-prism/memory; cat $M/project_v0837_bench_2026_10_20.md $M/project_overnight_2026_10_20.md $M/project_cost_rise_2026_11_27.md | head -120; cat ./docs/research/a…
+      at: 2026-11-29T12:28:11.116861Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/research/harness && ls results/ | tail -20; cat results/v0837-vs-native41-2026-10-20/run.sh; ls results/v0837-vs-native41-2026-10-20/; ls ~/prism-ab-bins | tail -5; df -h ~ | tail -1
+      at: 2026-11-29T12:28:21.581862Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/prism/docs/research/cli-issue42-2026-10-18 && ls; sed -n 1,80p run_cli_product.py; grep -n 'argparse\|add_argument\|THRIFTY\|COZY\|model\|SPEND_CAP\|stop\|1.25' run_cli_product.py | head -50
+      at: 2026-11-29T12:28:24.869428Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/prism/docs/research/cli-issue42-2026-10-18 && sed -n 80,260p run_cli_product.py; grep -n 'model\|resolve loss\|1.25\|STOP' ~/Projects/provasign/research/harness/runners/run_ttl.py | head -30
+      at: 2026-11-29T12:28:30.741057Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/prism/docs/research/ab-v190rc-2026-11-28 && sed -n 1,200p guard.py | head -150; head -3 probe.log; python3 -c "import json;m=json.load(open('$HOME/Projects/provasign/research/harness/results/issu…
+      at: 2026-11-29T12:28:36.525465Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/prism/docs/research/ab-v190rc-2026-11-28 && sed -n 150,260p guard.py; cat tasks.json | head -3; python3 -c "
+      at: 2026-11-29T12:28:44.814461Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/research/harness && ls results | grep -i 'change32\|archive'; ls results/archive-2026-10-22 2>/dev/null | grep change32; cat results/archive-2026-10-22/change32-cli-vs-native-2026-10-21/run.sh 2>…
+      at: 2026-11-29T12:28:57.279101Z
+      classified: other
+    - cmd: GOWORK=off go build -ldflags "-X github.com/provasign/prism/internal/version.Version=v1.9.1-rc" -o ~/prism-ab-bins/prism-v191rc ./cmd/prism
+      at: 2026-11-29T12:29:15.170977Z
+      classified: build
+    - cmd: S=<path>; GOBIN=$S/bin GOWORK=off go install github.com/provasign/astkit/cmd/decoy@v0.16.11 2>&1 | tail -2; ls $S/bin; tail -3 ~/.cache/prism-research/ci-corpus-2026-11-28f.log; ls ~/.cache/prism-research/ci-corpus-2026…
+      at: 2026-11-29T12:29:29.875005Z
+      classified: other
+    - cmd: S=<path>; cd ~/Projects/provasign/research && python3 harness/scoring/ci_invariants.py --help 2>&1 | grep -i 'decoy\|corpus' | head
+      at: 2026-11-29T12:29:34.663369Z
+      classified: other
+    - cmd: S=<path>; cd ~/Projects/provasign/research && python3 harness/scoring/ci_invariants.py --corpus-root ~/.cache/prism-research/ci-corpus-2026-11-29 --prism ~/prism-ab-bins/prism-v191rc --decoy-injector $S/bin/decoy > ~/.c…
+      at: 2026-11-29T12:29:41.443007Z
+      classified: other
+    - cmd: claude -p --model claude-sonnet-5-5 "reply ok" 2>&1 | head -2
+      at: 2026-11-29T12:30:13.069484Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/research/harness && BENCH_MANIFEST=results/seeded32-manifest.json BENCH_OUT=bench-v191rc-probe-2026-11-29 BENCH_CAP_USD=5 BENCH_PROBE=1 python3 ~/Projects/provasign/prism/docs/research/bench-v191…
+      at: 2026-11-29T12:30:20.873388Z
+      classified: other
+    - cmd: grep -n 'gvg-corpus' runners/run_e2e.py | head -5
+      at: 2026-11-29T12:30:26.684179Z
+      classified: other
+    - cmd: docker info >/dev/null 2>&1 && echo docker-up; cd ~/Projects/provasign/research/harness && rm -rf results/bench-v191rc-probe-2026-11-29 && BENCH_MANIFEST=results/seeded32-manifest.json BENCH_OUT=bench-v191rc-probe-2026-…
+      at: 2026-11-29T12:32:33.708228Z
+      classified: other
+    - cmd: r=$(python3 -c "import json;d=json.load(open('results.json'));c=d['seed__click__version_option_kwonly']['cells']['prism_cli/nocache'];print(c.get('worktree') or '')"); grep -rn "Before a rename" ~/Projects/provasign/res…
+      at: 2026-11-29T12:32:41.312849Z
+      classified: other
+    - cmd: chmod +x $D/chain.sh; nohup $D/chain.sh > $D/chain.out 2>&1 & echo started
+      at: 2026-11-29T12:32:54.593481Z
+      classified: other
+    - cmd: until grep -q "INVARIANTS rc=" ~/.cache/prism-research/ci-corpus-2026-11-29.log; do sleep 20; done; tail -6 ~/.cache/prism-research/ci-corpus-2026-11-29.log
+      at: 2026-11-29T12:33:13.702839Z
+      classified: other
+    - cmd: grep -iE 'held|fail|decoy|INVARIANTS|recall|precision' ~/.cache/prism-research/ci-corpus-2026-11-29.log | tail -15
+      at: 2026-11-29T12:34:53.180195Z
+      classified: other
+    - cmd: f=transcripts/wide__echo__HTTPStatusCoder_StatusCode.claude-sonnet-5-5.native.nocache.jsonl; python3 -c " import json r=json.load(open('results.json'))['wide__echo__HTTPStatusCoder_StatusCode']['cells']['native/nocache'…
+      at: 2026-11-29T14:10:21.393289Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/research/harness/results/bench-v191rc-change32-2026-11-29 && python3 -c " import json r=json.load(open('results.json'))['wide__echo__HTTPStatusCoder_StatusCode']['cells']['native/nocache'] print(…
+      at: 2026-11-29T14:10:25.506025Z
+      classified: other
+    - cmd: done
+      at: 2026-11-29T14:16:38.789481Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/research/harness/results/bench-v191rc-issue42-2026-11-29 && tail -30 run.log | cut -c1-300; ls transcripts | grep 6044; f=transcripts/FasterXML__jackson-databind__pr6044.claude-sonnet-5-5.native.…
+      at: 2026-11-29T14:21:21.904242Z
+      classified: other
+    - cmd: grep -n "pr6044" ~/Projects/provasign/prism/docs/research/*/RESULT.md ~/Projects/provasign/prism/docs/research/*/README.md 2>/dev/null | head -5
+      at: 2026-11-29T17:42:39.642125Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/research/harness/results/bench-v191rc-issue42-2026-11-29 && grep -c "hit your" transcripts/FasterXML__jackson-databind__pr6044.claude-sonnet-5-5.prism_cli.nocache.jsonl; TZ=America/New_York date…
+      at: 2026-11-29T17:42:49.755378Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/research/harness/results/bench-v191rc-issue42-2026-11-29 && cp results.json results.before-pr6044-removal.json && python3 -c " D=~/Projects/provasign/prism/docs/research/bench-v191rc-2026-11-29;…
+      at: 2026-11-29T17:43:01.972337Z
+      classified: other
+    - cmd: cat ~/.claude/projects/-Users-tapabratapal-Projects-provasign-prism/memory/reference_sonnet55_token_prices.md; ls ~/Projects/provasign/prism/docs/research/cost-rise-2026-11-27/; sed -n 1,60p ~/Projects/provasign/prism/d…
+      at: 2026-11-29T18:23:32.274141Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/prism/docs/research/cost-rise-2026-11-27 && sed -n 1,80p trace.py
+      at: 2026-11-29T18:23:37.154096Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/research/harness && python3 $D/costwhy.py bench-v191rc-issue42-2026-11-29
+      at: 2026-11-29T18:24:09.854648Z
+      classified: other
+    - cmd: S=<path>; W=$S/jdtest; rm -rf $W; base=$(python3 -c "import json;print(json.load(open('$HOME/Projects/provasign/research/harness/tasks/e2e/FasterXML__jackson-databind__pr6042.json'))['base_commit'])"); git clone -q --lo…
+      at: 2026-11-29T18:25:51.598625Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/research/harness && for d in bench-v191rc-change32-2026-11-29 v0837-vs-native41-2026-10-20; do echo "######## $d"; python3 ~/Projects/provasign/prism/docs/research/bench-v191rc-2026-11-29/costwhy…
+      at: 2026-11-29T18:26:07.91864Z
+      classified: other
+    - cmd: S=<path>; cd $S && grep -c "_deserializeFromArray" src/main/java/tools/jackson/databind/deser/jdk/StringCollectionDeserializer.java; grep -rln "_deserializeFromArray" src/main | head -3; ~/prism-ab-bins/prism-v191rc sea…
+      at: 2026-11-29T18:27:51.769773Z
+      classified: other
+    - cmd: echo ok
+      at: 2026-11-29T18:28:18.044713Z
+      classified: other
+    - cmd: grep -rln -i "search again after\|do not search\|don't search\|not need to search\|no need to search" ~/Projects/provasign/prism/docs/research --include=*.md 2>/dev/null | head; cd ~/Projects/provasign/prism && git log…
+      at: 2026-11-29T18:31:46.541308Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/prism && sed -n 100,240p internal/core/othermentions.go; git log --oneline -6 -- internal/core/othermentions.go
+      at: 2026-11-29T18:35:40.484365Z
+      classified: other
+    - cmd: pgrep -fl "bench-v191rc-2026-11-29/(chain.sh|guard.py|runner.py)" ; pkill -f "bench-v191rc-2026-11-29/chain.sh"; pkill -f "bench-v191rc-2026-11-29/guard.py"; pkill -f "bench-v191rc-2026-11-29/runner.py"; sleep 2; pgrep…
+      at: 2026-11-29T18:39:00.149629Z
+      classified: other
+    - cmd: pgrep -fl "e2e-run-|dangerously-skip-permissions" | grep -v pgrep | head; pkill -f "dangerously-skip-permissions.*e2e-run" 2>/dev/null; sleep 1; pgrep -fl "bench-v191rc-2026-11-29/(guard|runner|chain)" || echo "runner s…
+      at: 2026-11-29T18:39:08.359728Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/research/harness/results/bench-v191rc-change32-2026-11-29 && ls; grep -n '"diff"\|diffs' ~/Projects/provasign/research/harness/runners/run_e2e.py | head -8
+      at: 2026-11-29T18:39:24.25419Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/prism && sed -n 240,300p internal/core/tool_changeimpact.go; sed -n 580,625p internal/core/tool_changeimpact.go; sed -n 170,230p internal/core/graphtext.go; sed -n 20,100p internal/core/otherment…
+      at: 2026-11-29T18:41:40.400648Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/prism && grep -n "Every line naming\|partitionCount\|by file" internal/core/impactbudget.go internal/core/editsites.go | head; sed -n 140,200p internal/core/impactbudget.go; sed -n 25,60p interna…
+      at: 2026-11-29T18:42:18.623061Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/prism && grep -n "dynamicCallerNote *=" -A4 internal/core/*.go; grep -n "func displayQN" -A12 internal/core/*.go | head -20; grep -n "func (h \*Handler) otherDeclarations" -A5 internal/core/other…
+      at: 2026-11-29T18:42:27.257144Z
+      classified: other
+    - cmd: go build ./... 2>&1
+      at: 2026-11-29T18:43:33.319671Z
+      classified: build
+    - cmd: cd ~/Projects/provasign/prism && grep -n 'pL\|ReplaceAll(names' internal/core/othermentions.go | tail -6; grep -n "func anySlice" -A12 internal/core/*.go | head -16
+      at: 2026-11-29T18:43:41.687192Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/prism && sed -n 647,665p internal/core/searchtext.go; grep -n '"coverageNote"' internal/core/graphtext.go | head
+      at: 2026-11-29T18:43:46.247866Z
+      classified: other
+    - cmd: go test ./internal/core ./internal/cli 2>&1
+      at: 2026-11-29T18:45:28.927581Z
+      classified: test
+    - cmd: cd ~/Projects/provasign/prism && sed -n 100,125p internal/core/graphcorrectness_test.go; sed -n 35,60p internal/core/oncenotes_test.go
+      at: 2026-11-29T18:45:32.545053Z
+      classified: other
+    - cmd: sed -n 36,44p internal/core/editsites_test.go; sed -n 150,158p internal/core/editsites_test.go
+      at: 2026-11-29T18:45:41.967811Z
+      classified: other
+    - cmd: go test ./internal/core 2>&1
+      at: 2026-11-29T18:47:27.956666Z
+      classified: test
+    - cmd: go test ./internal/cli -run TestE2E 2>&1
+      at: 2026-11-29T18:47:37.401752Z
+      classified: test
+    - cmd: go test ./internal/cli -run TestE2E -update >/dev/null 2>&1
+      at: 2026-11-29T18:48:45.904953Z
+      classified: test
+    - cmd: ls ~/Library/pnpm/pnpm ~/.local/share/pnpm/pnpm <path> 2>/dev/null; grep -n "pnpm" ~/Projects/provasign/research/harness/runners/run_e2e.py | head -5
+      at: 2026-11-29T18:49:43.114635Z
+      classified: other
+    - cmd: cd <path> && wc -c *.txt
+      at: 2026-11-29T18:50:08.2549Z
+      classified: other
+    - cmd: cd <path> && for t in seed__click__version_option_kwonly wide__h3__EventStream_push wide__h3__H3Route_handler wide__jackson-databind__ResolvableDeserializer_resolve; do echo "######## $t"; diff $t.prism-v191rc.txt $t.pr…
+      at: 2026-11-29T18:50:13.140245Z
+      classified: other
+    - cmd: go vet ./internal/core
+      at: 2026-11-29T18:52:16.703498Z
+      classified: lint
+    - cmd: S=<path>; cd ~/Projects/provasign/research && nohup sh -c "python3 harness/scoring/ci_invariants.py --corpus-root ~/.cache/prism-research/ci-corpus-2026-11-29 --prism ~/prism-ab-bins/prism-v191rc2 --decoy-injector $S/bi…
+      at: 2026-11-29T18:52:53.567768Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/research/harness && AB_CAP_USD=10 AB_PROBE=1 python3 ~/Projects/provasign/prism/docs/research/ab-mentions-wording-2026-11-29/guard.py 2>&1 | tail -3; R=results/ab-mentions-wording-2026-11-29/tria…
+      at: 2026-11-29T18:55:35.833994Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/research/harness && nohup env AB_CAP_USD=10 python3 ~/Projects/provasign/prism/docs/research/ab-mentions-wording-2026-11-29/guard.py > ~/Projects/provasign/prism/docs/research/ab-mentions-wording…
+      at: 2026-11-29T18:55:46.346866Z
+      classified: other
+    - cmd: echo written
+      at: 2026-11-29T18:55:58.334707Z
+      classified: other
+    - cmd: tail -3 ~/.cache/prism-research/ci-corpus-2026-11-29-rc2.log
+      at: 2026-11-29T19:19:42.181861Z
+      classified: other
+    - cmd: echo ok
+      at: 2026-11-29T19:20:01.150295Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/research/harness && sed -n 235,260p runners/run_ttl.py
+      at: 2026-11-29T20:05:51.220875Z
+      classified: other
+    - cmd: D=~/Projects/provasign/prism/docs/research/bench-v191rc-2026-11-29; sed -i '' 's|^CAND_BIN = HOME / "prism-ab-bins/prism-v191rc"|CAND_BIN = Path(os.environ.get("BENCH_BIN", str(HOME / "prism-ab-bins/prism-v191rc")))|' $…
+      at: 2026-11-29T20:06:01.818126Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/research/harness && BENCH_BIN=$HOME/prism-ab-bins/prism-v191rc2 BENCH_MANIFEST=results/seeded32-manifest.json BENCH_OUT=bench-v191rc2-change32-2026-11-29 BENCH_CAP_USD=46 BENCH_PROBE=1 python3 ~/…
+      at: 2026-11-29T20:06:54.832473Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/research/harness && nohup env BENCH_BIN=$HOME/prism-ab-bins/prism-v191rc2 BENCH_MANIFEST=results/seeded32-manifest.json BENCH_OUT=bench-v191rc2-change32-2026-11-29 BENCH_CAP_USD=46 python3 ~/Proj…
+      at: 2026-11-29T20:07:03.57361Z
+      classified: other
+    - cmd: pkill -f "bench-v191rc-2026-11-29/guard.py"; pkill -f "bench-v191rc-2026-11-29/runner.py"; sleep 2; pkill -f "dangerously-skip-permissions.*e2e-run" 2>/dev/null; pgrep -fl "bench-v191rc-2026-11-29/(guard|runner)" || ech…
+      at: 2026-11-29T20:20:25.177642Z
+      classified: other
+    - cmd: go vet ./internal/core
+      at: 2026-11-29T20:24:45.539063Z
+      classified: lint
+    - cmd: cp bench-v191rc-change32-2026-11-29/transcripts/*.native.nocache.jsonl $O/transcripts/
+      at: 2026-11-29T20:24:57.525418Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/research/harness && BENCH_BIN=$HOME/prism-ab-bins/prism-v191rc3 BENCH_MANIFEST=results/seeded32-manifest.json BENCH_OUT=bench-v191rc3-change32-2026-11-29 BENCH_CAP_USD=46 BENCH_PROBE=1 python3 ~/…
+      at: 2026-11-29T20:25:48.543371Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/research/harness && nohup env BENCH_BIN=$HOME/prism-ab-bins/prism-v191rc3 BENCH_MANIFEST=results/seeded32-manifest.json BENCH_OUT=bench-v191rc3-change32-2026-11-29 BENCH_CAP_USD=46 python3 ~/Proj…
+      at: 2026-11-29T20:25:56.981027Z
+      classified: other
+    - cmd: pkill -f "bench-v191rc-2026-11-29/guard.py"; pkill -f "bench-v191rc-2026-11-29/runner.py"; sleep 2; pkill -f "dangerously-skip-permissions.*e2e-run" 2>/dev/null; pgrep -fl "bench-v191rc-2026-11-29/(guard|runner)" || ech…
+      at: 2026-11-29T20:34:33.215519Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/prism && W="internal/core/othermentions.go internal/core/impactbudget.go internal/core/tool_changeimpact.go internal/core/oncenotes.go internal/core/graphtext.go internal/core/editsites_test.go i…
+      at: 2026-11-29T20:34:42.130198Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/prism && W=(internal/core/othermentions.go internal/core/impactbudget.go internal/core/tool_changeimpact.go internal/core/oncenotes.go internal/core/graphtext.go internal/core/editsites_test.go i…
+      at: 2026-11-29T20:34:48.640726Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/prism && W=(internal/core/othermentions.go internal/core/impactbudget.go internal/core/tool_changeimpact.go internal/core/oncenotes.go internal/core/graphtext.go internal/core/editsites_test.go i…
+      at: 2026-11-29T20:34:58.097599Z
+      classified: other
+    - cmd: GOWORK=off go build -ldflags "-X github.com/provasign/prism/internal/version.Version=v1.9.1-rc" -o $S/prism-check ./cmd/prism
+      at: 2026-11-29T20:36:24.849602Z
+      classified: build
+    - cmd: echo ok
+      at: 2026-11-29T20:36:34.105384Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/prism && git branch --show-current && git diff --stat && git diff --cached --stat && git diff .mcp.json .claude/settings.json | head -60
+      at: 2026-11-29T20:37:27.702064Z
+      classified: other
+    - cmd: git log --oneline -3; git status --short | grep -v '^??'
+      at: 2026-11-29T20:37:39.560005Z
+      classified: other
+    - cmd: mkdir -p limit-cut && mv transcripts/apache__dubbo__pr16325.* limit-cut/ 2>/dev/null; ls limit-cut
+      at: 2026-11-29T20:37:55.337295Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/research/harness && nohup env BENCH_BIN=$HOME/prism-ab-bins/prism-v191rc BENCH_MANIFEST=results/issue42-manifest.json BENCH_OUT=bench-v191rc-issue42-2026-11-29 BENCH_CAP_USD=62 python3 ~/Projects…
+      at: 2026-11-29T20:38:04.864Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/research/harness/results/bench-v191rc-issue42-2026-11-29 && grep -oh "hit your[^\"]\{0,80\}" transcripts/apache__dubbo__pr16325.*prism_cli* | head -2; TZ=America/New_York date '+%H:%M %Z'; pgrep…
+      at: 2026-11-29T20:46:27.900623Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/research/harness/results/bench-v191rc-issue42-2026-11-29 && python3 -c " import json;d=json.load(open('results.json'));d.pop('apache__dubbo__pr16325',None);json.dump(d,open('results.json','w'),in…
+      at: 2026-11-29T20:46:35.08006Z
+      classified: other
+    - cmd: TZ=America/New_York date '+%H:%M %Z'; claude -p --model claude-sonnet-5-5 "reply ok" < <path> 2>&1 | head -2
+      at: 2026-11-29T23:12:06.051176Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/research/harness && nohup env BENCH_BIN=$HOME/prism-ab-bins/prism-v191rc BENCH_MANIFEST=results/issue42-manifest.json BENCH_OUT=bench-v191rc-issue42-2026-11-29 BENCH_CAP_USD=62 python3 ~/Projects…
+      at: 2026-11-29T23:12:12.793041Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/research/harness && nohup env BENCH_BIN=$HOME/prism-ab-bins/prism-v191rc BENCH_MANIFEST=results/issue42-manifest.json BENCH_OUT=bench-v191rc-issue42-2026-11-29 BENCH_CAP_USD=62 python3 ~/Projects…
+      at: 2026-11-30T00:29:14.36245Z
+      classified: other
+    - cmd: echo ok
+      at: 2026-11-30T00:43:44.520158Z
+      classified: other
+    - cmd: cat ~/.claude/projects/-Users-tapabratapal-Projects-provasign-prism/memory/feedback_release_rules.md ~/.claude/projects/-Users-tapabratapal-Projects-provasign-prism/memory/project_homebrew_tap.md; git log --oneline -12;…
+      at: 2026-11-30T01:58:27.888778Z
+      classified: other
+    - cmd: git rev-list -n1 v1.9.0; git log --oneline -1 v1.9.0; ls; git fetch -q && git status -sb | head -1; grep -rn "1\.9\.0" --include=*.md --include=*.go --include=*.yml . 2>/dev/null | grep -v docs/research | head
+      at: 2026-11-30T01:58:32.869612Z
+      classified: other
+    - cmd: go vet ./...
+      at: 2026-11-30T01:58:37.901665Z
+      classified: lint
+    - cmd: (~/go/bin/staticcheck ./...
+      at: 2026-11-30T01:58:45.267038Z
+      classified: lint
+    - cmd: grep -n staticcheck .github/workflows/*.yml
+      at: 2026-11-30T01:58:48.812319Z
+      classified: lint
+    - cmd: )"
+      at: 2026-11-30T01:59:00.433615Z
+      classified: other
+    - cmd: sleep 20; gh pr checks 83 --watch --interval 30 2>&1 | tail -20
+      at: 2026-11-30T02:07:02.023312Z
+      classified: other
+    - cmd: gh pr merge 83 --merge && git fetch -q origin && git checkout -q main && git merge -q --ff-only origin/main && git log --oneline -1 && git tag -a v1.9.1 -m "v1.9.1" && git push -q origin v1.9.1 && echo tagged
+      at: 2026-11-30T02:07:13.953132Z
+      classified: other
+    - cmd: gh run list --workflow release.yml --limit 2 --json databaseId,headBranch,status,event
+      at: 2026-11-30T02:07:20.130889Z
+      classified: other
+    - cmd: gh run watch 46338887686 --interval 30 --exit-status >/dev/null 2>&1; gh run view 46338887686 --json conclusion,status
+      at: 2026-11-30T02:07:22.837055Z
+      classified: other
+    - cmd: git show --stat 4d6653c | tail -5; git grep -n "1\.9\.0" -- ':!docs/research' | head -20
+      at: 2026-11-30T02:07:26.175005Z
+      classified: other
+    - cmd: gh release view v1.9.0 --json body -q .body | head -40
+      at: 2026-11-30T02:07:29.666935Z
+      classified: other
+    - cmd: echo ok
+      at: 2026-11-30T02:07:37.424309Z
+      classified: other
+    - cmd: cat <path>; gh run view 46338887686 --json jobs -q '.jobs[]|"\(.name) \(.conclusion)"'
+      at: 2026-11-30T03:54:28.444961Z
+      classified: other
+    - cmd: gh run view 46338887686 --json conclusion -q .conclusion; gh release view v1.9.1 --json isDraft,assets -q '"draft="+(.isDraft|tostring)+" assets="+(.assets|length|tostring)'; gh release edit v1.9.1 --notes-file <path> >…
+      at: 2026-11-30T03:54:35.120674Z
+      classified: other
+    - cmd: cd ~/Projects/provasign && ls -d homebrew-tap* 2>/dev/null; T=$(ls -d ~/Projects/provasign/homebrew-tap 2>/dev/null || echo); [ -n "$T" ] && cd $T && git pull -q --rebase && ls; ls scripts 2>/dev/null; grep -n 'version\…
+      at: 2026-11-30T03:54:39.236818Z
+      classified: other
+    - cmd: grep -rln "homebrew-tap" ~/.claude/projects/-Users-tapabratapal-Projects-provasign-prism/memory/ ; find ~/Projects ~/src -maxdepth 3 -type d -name "homebrew-*" 2>/dev/null; gh api repos/provasign/homebrew-tap/contents/F…
+      at: 2026-11-30T03:54:43.108141Z
+      classified: other
+    - cmd: gh api repos/provasign/homebrew-tap/contents/scripts -q '.[].name'; gh api repos/provasign/homebrew-tap/contents/.github/workflows -q '.[].name'; gh run list -R provasign/homebrew-tap --limit 5
+      at: 2026-11-30T03:54:46.622049Z
+      classified: other
+    - cmd: gh workflow run refresh-formulae.yml -R provasign/homebrew-tap && echo dispatched
+      at: 2026-11-30T03:54:53.854919Z
+      classified: other
+    - cmd: git checkout -q -b docs/pin-v1.9.1 && sed -i '' 's/v1\.9\.0/v1.9.1/g' README.md docs/LINK_SERVER.md && git diff --stat | cat && git add README.md docs/LINK_SERVER.md && git commit -q -m "README and link server guide pin…
+      at: 2026-11-30T03:55:04.983038Z
+      classified: other
+    - cmd: gh run watch 46349971773 -R provasign/homebrew-tap --exit-status >/dev/null 2>&1; gh run view 46349971773 -R provasign/homebrew-tap --json conclusion -q .conclusion; gh api repos/provasign/homebrew-tap/contents/Formula/…
+      at: 2026-11-30T04:03:50.843723Z
+      classified: other
+    - cmd: gh pr checks 84 --json name,bucket -q '.[]|"\(.bucket) \(.name)"' | sort | uniq -c | sort -rn | head;
+      at: 2026-11-30T04:03:55.036825Z
+      classified: other
+    - cmd: gh pr merge 84 --merge && git checkout -q main && git pull -q --ff-only && git branch -q -d docs/pin-v1.9.1 && git log --oneline -1; brew update -q >/dev/null 2>&1; brew upgrade provasign/tap/prism 2>&1 | tail -1; prism…
+      at: 2026-11-30T04:04:15.887477Z
+      classified: other
+    - cmd: for r in grove mason; do cd ~/Projects/provasign/$r && echo "== $r" && git status -s | head -5 && grep -m1 interface prism.yaml; done
+      at: 2026-11-30T04:04:20.146223Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/grove && git diff .mcp.json | cat; ls .codex; cat prism.yaml 2>/dev/null | head; cd ../mason && git diff --stat | cat; git diff .claude/settings.json | cat
+      at: 2026-11-30T04:04:24.187109Z
+      classified: other
+    - cmd: prism init --help 2>&1 | grep -iE 'dry|check|plan' | head
+      at: 2026-11-30T04:04:30.509818Z
+      classified: other
+    - cmd: for r in grove mason; do cd ~/Projects/provasign/$r && echo "======== $r" && prism init --dry-run 2>&1 | head -120; done
+      at: 2026-11-30T04:04:33.870111Z
+      classified: other
+    - cmd: for r in grove mason; do cd ~/Projects/provasign/$r && echo "======== $r" && prism init --yes --dry-run 2>&1 | head -150; done
+      at: 2026-11-30T04:04:37.47649Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/mason && grep -n -A3 workspace prism.yaml; cp CLAUDE.md AGENTS.md .claude/settings.json .claude/settings.local.json <path> 2>/dev/null; mkdir -p <path> && cp -R CLAUDE.md AGENTS.md prism.yaml .cl…
+      at: 2026-11-30T04:04:47.161993Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/mason && grep -n "Before\|read just" CLAUDE.md AGENTS.md; git status -s CLAUDE.md AGENTS.md; git check-ignore -v CLAUDE.md AGENTS.md .claude/settings.local.json
+      at: 2026-11-30T04:04:51.735794Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/grove && B=<path> && mkdir -p $B && cp -R CLAUDE.md AGENTS.md prism.yaml .mcp.json .claude .codex $B/ && prism init --yes 2>&1 | tail -2; git status -s | cat; grep -c "Linked repositories" CLAUDE…
+      at: 2026-11-30T04:05:01.5916Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/grove && git check-ignore -v CLAUDE.md AGENTS.md .codex/config.toml; git ls-files CLAUDE.md AGENTS.md .mcp.json .claude/settings.json
+      at: 2026-11-30T11:36:19.202673Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/grove && git log --oneline -3 -- prism.yaml .mcp.json | cat; prism init --help 2>&1 | grep -n -i interface | head -5
+      at: 2026-11-30T11:37:08.770702Z
+      classified: other
+    - cmd: cd ~/Projects/provasign && ls -d */ ; cat prism/prism.yaml; prism init --help 2>&1 | sed -n 1,60p
+      at: 2026-11-30T11:38:10.954893Z
+      classified: other
+    - cmd: prism help 2>&1 | grep -i -n "workspace\|link" | head; prism workspace --help 2>&1 | head -30
+      at: 2026-11-30T11:38:21.968912Z
+      classified: other
+    - cmd: cd ~/Projects/provasign && B=<path> && for r in prism grove astkit shale stele; do mkdir -p $B/$r; (cd $r && for f in prism.yaml CLAUDE.md AGENTS.md GEMINI.md .mcp.json .claude .codex .cursor .windsurf .vscode opencode.…
+      at: 2026-11-30T11:38:33.128637Z
+      classified: other
+    - cmd: cd ~/Projects/provasign && ls -A <path>; for r in grove astkit stele; do echo "== $r"; (cd $r && prism init --yes --interface cli --dry-run 2>&1 | awk '<path> --git a\/(\.mcp\.json|\.claude\/settings\.json|opencode\.jso…
+      at: 2026-11-30T11:38:40.111599Z
+      classified: other
+    - cmd: cd ~/Projects/provasign && for r in grove astkit stele; do (cd $r && prism init --yes --interface cli 2>&1 | tail -1; grep -E '^interface' prism.yaml); done
+      at: 2026-11-30T11:38:44.273046Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/prism && prism workspace add ../astkit ../shale ../stele 2>&1 | tail -15; grep workspace_repo prism.yaml ../astkit/prism.yaml ../shale/prism.yaml ../stele/prism.yaml ../grove/prism.yaml
+      at: 2026-11-30T11:38:46.825236Z
+      classified: other
+    - cmd: cd ~/Projects/provasign && grep -h "Linked repositories\|linked from\|Consumers\|consum" astkit/CLAUDE.md grove/CLAUDE.md | head; cd astkit && prism workspace 2>&1 | head -15
+      at: 2026-11-30T11:38:49.774094Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/grove && prism workspace add ../astkit ../shale ../stele 2>&1 | grep -E '^linked|rror'; cd ../astkit && prism workspace add ../shale ../stele 2>&1 | grep -E '^linked|rror'; cd ../shale && prism w…
+      at: 2026-11-30T11:38:55.089064Z
+      classified: other
+    - cmd: 'cd ~/Projects/provasign && for r in prism grove astkit shale stele; do (cd $r; printf "%-7s " $r; grep -h "^Linked repositories" CLAUDE.md | sed ''s/\. change-impact.*//; s/Linked repositories: <path>''; grep -h "^Linked…'
+      at: 2026-11-30T11:39:08.118382Z
+      classified: other
+    - cmd: cd ~/Projects/provasign && for r in prism grove astkit shale stele; do echo "== $r"; (cd $r && git status -s -- prism.yaml CLAUDE.md AGENTS.md GEMINI.md .mcp.json .claude .codex .cursor opencode.json .github | cat); done
+      at: 2026-11-30T11:39:11.61419Z
+      classified: other
+    - cmd: 'cd ~/Projects/provasign/astkit && B=<path>; diff -q GEMINI.md $B/GEMINI.md && echo "GEMINI.md: change predates today"; git diff --stat | cat'
+      at: 2026-11-30T11:39:17.672231Z
+      classified: other
+    - cmd: zsh <path>
+      at: 2026-11-30T11:42:42.45996Z
+      classified: other
+    - cmd: cd ~/Projects/provasign && cat prism/.cursor/mcp.json prism/.vscode/mcp.json grove/.vscode/mcp.json shale/.claude/settings.json; echo; ls -A mason/.codex prism/.cursor prism/.vscode grove/.vscode shale/.github grove/.gi…
+      at: 2026-11-30T11:42:52.478428Z
+      classified: other
+    - cmd: cd ~/Projects/provasign && rm -- prism/.github/copilot-instructions.md prism/.cursor/mcp.json prism/.vscode/mcp.json grove/.claude/settings.json grove/.codex/config.toml grove/GEMINI.md grove/.cursorrules grove/.windsur…
+      at: 2026-11-30T11:43:02.463587Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/grove && python3 -c " import json;p='.vscode/mcp.json';d=json.load(open(p));d['servers'].pop('prism');open(p,'w').write(json.dumps(d,indent=2)+'\n')" && cat .vscode/mcp.json | head -5
+      at: 2026-11-30T11:43:02.609271Z
+      classified: other
+    - cmd: cd ~/Projects/provasign && for r in prism grove astkit shale stele mason; do printf "%-7s " $r; (cd $r && prism init --yes --dry-run 2>&1 | grep -E "file\(s\) would change|nothing to|error" ; prism init --yes --dry-run…
+      at: 2026-11-30T11:43:07.914651Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/grove && prism init --yes --dry-run 2>&1 | grep -E '^[-+][^-+]'; cd ../shale && prism init --yes --dry-run 2>&1 | grep -E '^[-+][^-+]' | grep -v Linked
+      at: 2026-11-30T11:43:10.651078Z
+      classified: other
+    - cmd: gh release list --limit 20 | cat
+      at: 2026-11-30T12:29:13.782035Z
+      classified: other
+    - cmd: for v in v1.2.0 v1.3.0 v1.3.1 v1.3.2 v1.3.3 v1.3.4 v1.3.5 v1.4.0 v1.4.1 v1.5.0 v1.5.1 v1.5.2 v1.6.0 v1.7.0 v1.7.1 v1.8.1; do echo "=== $v"; gh release view $v --json body -q .body | grep -E '^(#|- \*\*|\*\*)' | cut -c1-…
+      at: 2026-11-30T12:29:23.782224Z
+      classified: other
+    - cmd: gh release view v1.3.0 --json body -q .body | sed -n 1,40p | cut -c1-260; gh release view v1.4.0 --json body -q .body | sed -n 1,12p | cut -c1-260; gh release view v1.8.1 --json body -q .body | grep -A5 "60% smaller" |…
+      at: 2026-11-30T12:29:27.249426Z
+      classified: other
+    - cmd: prism help ci 2>&1 | head -60; ls .github/actions/prism-ci; sed -n 1,80p .github/actions/prism-ci/action.yml; grep -rln "prism-ci\|prism ci" docs/*.md README.md | head
+      at: 2026-11-30T12:32:57.982016Z
+      classified: other
+    - cmd: sed -n 80,140p .github/actions/prism-ci/action.yml; prism help 2>&1 | grep -n -A14 "^ prism ci"; grep -n -B2 -A25 "prism ci" README.md | head -60; grep -n "prism ci\|prism-ci" .github/workflows/*.yml
+      at: 2026-11-30T12:33:00.174395Z
+      classified: other
+    - cmd: prism config 2>&1 | grep -i -A2 "ci_"; grep -rn "ci_fail_on\|ci_comment" internal/config/*.go | grep -v _test | head
+      at: 2026-11-30T12:33:02.129189Z
+      classified: other
+notes: []
+redactions: 0
