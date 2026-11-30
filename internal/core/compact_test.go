@@ -700,30 +700,6 @@ func TestCompactBatchedQualifiedSymbolShowsBodyAndSearchScope(t *testing.T) {
 	}
 }
 
-func TestCompactSearchDefaultsToTwoContextLines(t *testing.T) {
-	// The legacy shape keeps its two default context lines; the grep shape
-	// (the default since 2026-10-17) returns the matched line and leaves
-	// windows to context=N. TestCompactSearchGrepShapeDefaultHasNoContext.
-	old := searchShapeMode
-	searchShapeMode = "legacy"
-	defer func() { searchShapeMode = old }()
-	h := newTestHandler(t)
-	if err := os.WriteFile(filepath.Join(h.Root, "sample.txt"), []byte("before-two\nbefore-one\nUniqueNeedle\nafter-one\nafter-two\n"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	params := json.RawMessage(`{"name":"prism","arguments":{"op":"search","args":{"terms":"UniqueNeedle","scope":"text"}}}`)
-	result, rpcErr := newCompactCaller(h).dispatch("tools/call", params)
-	if rpcErr != nil {
-		t.Fatal(rpcErr.Message)
-	}
-	content := result.(map[string]any)["content"].([]map[string]string)[0]["text"]
-	for _, want := range []string{"before-two", "before-one", "after-one", "after-two"} {
-		if !strings.Contains(content, want) {
-			t.Errorf("default context omits %q:\n%s", want, content)
-		}
-	}
-}
-
 func TestCompactSearchGrepShapeDefaultHasNoContext(t *testing.T) {
 	h := newTestHandler(t)
 	if err := os.WriteFile(filepath.Join(h.Root, "sample.txt"), []byte("before-two\nbefore-one\nUniqueNeedle\nafter-one\nafter-two\n"), 0o644); err != nil {

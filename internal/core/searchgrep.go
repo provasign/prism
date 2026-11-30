@@ -1,40 +1,23 @@
 package core
 
 import (
-	"os"
 	"regexp"
 	"strconv"
 	"strings"
 )
 
-// searchShapeMode selects the shape of compact search answers. The default
-// ("") is the grep shape; "legacy" restores the previous, fuller answer. The
-// environment variable PRISM_SEARCH_SHAPE (legacy|grep) overrides it, and a
-// build can set it with -ldflags "-X .../internal/mcp.searchShapeMode=legacy".
-//
-// Why (2026-10-17, isolated issue42 runs, 41 pairs): a prism search call cost
-// about 3x a native grep call (median 5.5 KB vs 0.8 KB) at nearly equal call
-// counts, and that premium was the whole prism-vs-native task-cost gap on bug
-// fixes. The grep shape keeps what grep gives (every matched line, its file,
-// its enclosing symbol, the exact-match count, every warning) and drops what
-// the agent can ask for: ranked anchors, the root and scope echoes, the
-// symbol-signature block beside text hits, the default context lines, and
-// bodies on wide matches. Opt-ins are untouched: context=N brings the
-// windows back, include_bodies brings the bodies back. Measured against the
-// legacy shape on the same bed: task cost 1.107x -> 1.061x of native, solves
-// 23 -> 25 of 41 (inside run-to-run noise, direction consistent with a
-// 514-result replay that lost no matched line).
-var searchShapeMode = ""
-
-func grepShapeEnabled() bool {
-	switch strings.ToLower(os.Getenv("PRISM_SEARCH_SHAPE")) {
-	case "legacy":
-		return false
-	case "grep":
-		return true
-	}
-	return searchShapeMode != "legacy"
-}
+// Compact search answers are grep-shaped (2026-10-17, isolated issue42 runs,
+// 41 pairs): a prism search call cost about 3x a native grep call (median
+// 5.5 KB vs 0.8 KB) at nearly equal call counts, and that premium was the
+// whole prism-vs-native task-cost gap on bug fixes. The grep shape keeps what
+// grep gives (every matched line, its file, its enclosing symbol, the
+// exact-match count, every warning) and drops what the agent can ask for:
+// ranked anchors, the root and scope echoes, the symbol-signature block beside
+// text hits, the default context lines, and bodies on wide matches. Opt-ins
+// are untouched: context=N brings the windows back, include_bodies brings the
+// bodies back. Measured against the earlier, fuller shape on the same bed:
+// task cost 1.107x -> 1.061x of native, solves 23 -> 25 of 41. The fuller
+// shape and its PRISM_SEARCH_SHAPE=legacy switch were removed in v2.0.0.
 
 // grepShapeBodyMatchLimit: a broad body pick stays up to this many exact matches.
 // The replay of 106 recorded body deliveries found bodies unused in all 7 answers

@@ -8,43 +8,6 @@ import (
 	"testing"
 )
 
-func TestSearchCLIExplicitZeroContextAndMergedDefault(t *testing.T) {
-	// The merged two-line default context belongs to the legacy answer shape;
-	// the grep shape (the default since 2026-10-17) has none until context=N
-	// is asked for. TestSearchCLIGrepShapeDefaultReturnsMatchesOnly.
-	t.Setenv("PRISM_SEARCH_SHAPE", "legacy")
-	dir := t.TempDir()
-	dir, err := filepath.EvalSymlinks(dir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(dir, "sample.txt"), []byte("CONTEXT_BEFORE\nMATCH one\nMATCH two\nCONTEXT_AFTER\n"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	if rc := cmdIndex([]string{dir}); rc != 0 {
-		t.Fatalf("index exited %d", rc)
-	}
-	run := func(extra ...string) string {
-		t.Helper()
-		args := append([]string{"MATCH", "--dir", dir, "--scope", "text", "--format", "text"}, extra...)
-		return captureStdout(func() {
-			if rc := cmdSearch(args); rc != 0 {
-				t.Fatalf("search exited %d", rc)
-			}
-		})
-	}
-	plain := run("--context", "0", "--no-bodies")
-	if strings.Contains(plain, "CONTEXT_BEFORE") || strings.Contains(plain, "CONTEXT_AFTER") {
-		t.Fatalf("explicit context=0 was ignored: %s", plain)
-	}
-	contextual := run("--no-bodies")
-	for _, text := range []string{"CONTEXT_BEFORE", "CONTEXT_AFTER", "MATCH one", "MATCH two", "// root: " + dir} {
-		if strings.Count(contextual, text) != 1 {
-			t.Fatalf("expected exactly one %q in merged context: %s", text, contextual)
-		}
-	}
-}
-
 func TestSearchCLIGrepShapeDefaultReturnsMatchesOnly(t *testing.T) {
 	dir, err := filepath.EvalSymlinks(t.TempDir())
 	if err != nil {

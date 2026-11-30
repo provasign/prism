@@ -539,9 +539,7 @@ func (h *Handler) RenderCompactSearchText(ctx context.Context, out map[string]an
 	}
 
 	text = rewriteCompactGuidance(text)
-	if grepShapeEnabled() {
-		text = grepShapeSearchText(text, args)
-	}
+	text = grepShapeSearchText(text, args)
 	if bodies, _ := out["inlineBodies"].(string); bodies != "" {
 		// A flat result whose body IS the small complete result needs no
 		// "locator result" pointer: the source is right there.
