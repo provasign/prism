@@ -167,7 +167,7 @@ func (h *Handler) apiDiffFile(ctx context.Context, base, f string, res *APIDiffR
 		switch {
 		case !c.After.Exports:
 			ch.Kind = "unexported"
-		case c.SignatureChanged:
+		case signatureChanged(c):
 			ch.Kind = "signature"
 		default:
 			continue

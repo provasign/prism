@@ -265,7 +265,7 @@ func (h *Handler) toolTestPlan(ctx context.Context, args map[string]any) (any, e
 		for _, c := range fd.Changed {
 			if c.After != nil {
 				addSeed(*c.After)
-				if c.SignatureChanged {
+				if signatureChanged(c) {
 					stale = append(stale, staleCallTarget{sym: *c.After})
 				}
 			}

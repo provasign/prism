@@ -45,6 +45,64 @@ func goAddedTrailingVariadic(before, after string) bool {
 	return ok
 }
 
+// signatureChanged reports whether a change alters what callers depend on.
+// Grove compares signature text, so renaming or dropping a Go parameter
+// name reads as a change though no caller can see it. Go has no named
+// arguments: two Go signatures with the same name, receiver type, type
+// parameters, parameter types and result types are the same contract.
+// Other languages keep the text comparison: Python, Kotlin, Swift, C# and
+// PHP callers can pass arguments by name.
+func signatureChanged(c grove.SymbolChange) bool {
+	if !c.SignatureChanged || c.Before == nil || c.After == nil || c.After.Language != "go" {
+		return c.SignatureChanged
+	}
+	return !sameGoSignatureTypes(c.Before.Signature, c.After.Signature)
+}
+
+// sameGoSignatureTypes compares two Go function signatures by everything
+// but parameter, result and receiver names. Any parse failure counts as a
+// change, so verify stays conservative.
+func sameGoSignatureTypes(before, after string) bool {
+	old, now := parseGoSignature(before), parseGoSignature(after)
+	if old == nil || now == nil || old.Name.Name != now.Name.Name ||
+		!sameGoFields(old.Type.TypeParams, now.Type.TypeParams) {
+		return false
+	}
+	eq := func(a, b *ast.FieldList) bool {
+		x, y := goFieldTypes(a), goFieldTypes(b)
+		if len(x) != len(y) {
+			return false
+		}
+		for i := range x {
+			if x[i] != y[i] {
+				return false
+			}
+		}
+		return true
+	}
+	return eq(old.Recv, now.Recv) && eq(old.Type.Params, now.Type.Params) && eq(old.Type.Results, now.Type.Results)
+}
+
+// goFieldTypes lists one type per declared value: `a, b int` is two ints,
+// an unnamed `int` is one.
+func goFieldTypes(fl *ast.FieldList) []string {
+	if fl == nil {
+		return nil
+	}
+	var out []string
+	for _, f := range fl.List {
+		t := types.ExprString(f.Type)
+		n := len(f.Names)
+		if n == 0 {
+			n = 1
+		}
+		for i := 0; i < n; i++ {
+			out = append(out, t)
+		}
+	}
+	return out
+}
+
 func parseGoSignature(signature string) *ast.FuncDecl {
 	src := "package verifycompat\n" + strings.TrimSpace(signature) + " {}\n"
 	f, err := parser.ParseFile(token.NewFileSet(), "signature.go", src, 0)

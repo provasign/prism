@@ -170,7 +170,7 @@ func (s *verifyState) verifySeedChange(f string, c grove.SymbolChange) {
 				c.After.FilePath, c.After.Span.Start, displayQN(*c.After)))
 		return
 	}
-	if c.SignatureChanged && c.After != nil {
+	if signatureChanged(c) && c.After != nil {
 		s.verifySeedSignatureChange(f, c)
 		return
 	}
