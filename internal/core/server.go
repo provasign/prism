@@ -101,6 +101,15 @@ func validateCompactArguments(op string, args map[string]any) error {
 		if !allowedSet[field] {
 			return compactFieldError(op, field, args)
 		}
+		// repo is accepted without a schema entry (see argAliases): the
+		// schema is paid for in every session, the argument only matters
+		// where repositories are linked, and initialize names it there.
+		if field == "repo" {
+			if s, ok := value.(string); !ok || s == "" {
+				return fmt.Errorf("prism: %s args.repo needs a linked repository id or \"all\"", op)
+			}
+			continue
+		}
 		if !schemaAcceptsValue(properties[field].(map[string]any), value) {
 			return fmt.Errorf("prism: %s args.%s has the wrong type. Accepted fields: %s", op, field, strings.Join(allowed, ", "))
 		}

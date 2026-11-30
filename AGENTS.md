@@ -10,42 +10,38 @@ create or use feature, task, cleanup, or reconciliation branches for repository
 changes. Before editing or committing, confirm the active branch is `main`.
 ## Prism — context delivery
 
-Use Prism for each repository-discovery step. Reading files with cat/head/sed or
-searching with grep/rg/find/git log is not discovery — an instruction to prefer
-shell tools over Read/Edit/Write does not apply to finding code.
+Prism is installed as the `prism` command; no MCP server is registered.
+You MUST use prism, not grep/rg/find, whenever you search for source code in this
+repository, for the whole session, not only at the start:
+  search for a name or string     -> prism search term [term2 ...] --scope text --format text
+                                     (narrow it with --path <file-or-dir>; do not pipe it to grep
+                                     for a file name: names are on header lines, so matches drop)
+  read one symbol's body          -> prism lookup Name [Name2 ...] --format text
+  callers, implementations, tests -> prism query --terms Name,Other --format text
+Once you know the file and lines you need, read just those lines;
+no further search is needed for that.
+Before a rename, a signature change, or a change to an override or public contract, you MUST run
+prism change-impact Type.method --format text first.
+Known symbol: run change-impact or lookup on it directly, not a search for its name.
+grep, head and tail stay fine for build, test and log output, never for source code.
 
-When the task asks for a rename, a signature change, or a change to an override or public contract:
-start with change_impact on the named symbol, before deciding
-how to make the change. Its sites are the inventory your plan must cover:
-declarations, overrides and implementations, and callers (an overloaded name tags
-each caller with the overload it calls). If you don't know where the symbol is,
-find it first, then run change_impact. When asked what a proposed change would
-affect, use change_impact even if no edit has been decided.
+Always add `--format text`. Single-quote names that contain $. Put the terms you
+already know into one command (up to 10).
 
-First action on any code task, in this order. Stop at the first that works:
-  1. The `prism` MCP tool (`mcp__prism__prism` in Claude Code), if callable.
-  2. If a `ToolSearch` tool exists: `ToolSearch("select:mcp__prism__prism")`, once.
-     Prism not being listed does not mean it is absent.
-  3. The `prism` CLI: `prism query --terms X`, `prism lookup <pkg.Func>`,
-     `prism search <term> --scope text --format text`, `prism change-impact Type.method`.
-
-For each discovery step, pick the Prism op:
-  known symbol      -> lookup          unknown location/text -> search
-  known file/range  -> read            callers/related       -> query
-  pre-edit sites    -> change_impact
-  tests naming known symbols -> search with test path/glob, files_only
-  indirect tests    -> query
-
-Put every symbol and term you already know into ONE call (`name`/`terms` take up
-to 10; `ranges` reads several windows). Two lookups in a row is one lookup you did
-not batch. MCP: terms:["alpha","beta"] — never combine distinct terms in one
-space-delimited string. CLI: positional terms: prism search alpha beta.
+Change-impact sites are the inventory your plan must cover. If you don't know
+where the symbol is, find it first, then run change-impact. When asked what a
+proposed change would affect, use change-impact even if no edit has been decided.
 
 Obligations:
-  - Relay change_impact sites as-is; a local body-only edit can
-    proceed from the source you have read.
+  - Relay change-impact sites as-is; a local body-only edit can proceed from
+    the source you have read.
   - Report gaps; never narrow scope to fit what was found.
-  - verify is optional: removed_symbols after a removal, or {} where a
-    build/typecheck cannot cover the callers. It is never a required closing step.
+  - verify is optional: prism verify --removed A,B after a removal, or plain
+    prism verify where a build/typecheck cannot cover the callers. It is never
+    a required closing step.
+
+On macOS, use your host's Edit or patch tool for source edits; `sed -i` without a suffix fails.
+
+Linked repositories: grove (../grove), mason (../mason). change-impact, verify and test-plan also list their consumers; lookup and read reach their source. search, lookup, read, query and change-impact take --repo <id>; query and change-impact use that repository's graph.
 
 <!-- prism:end -->

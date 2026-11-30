@@ -205,6 +205,20 @@ func (h jsonHarness) Remove(projectDir string) {
 	} else if removed {
 		fmt.Printf("removed Prism MCP registration (CLI interface): %s\n", p)
 	}
+	if h.status.id != "claude" {
+		return
+	}
+	// With the server gone, a leftover enabledMcpjsonServers/mcp__prism
+	// entry still enables a prism server registered higher up (a parent
+	// folder's .mcp.json), against the CLI steering this repo carries.
+	for _, name := range []string{"settings.json", "settings.local.json"} {
+		sp := filepath.Join(projectDir, ".claude", name)
+		if removed, err := removeClaudeApproval(sp, false); err != nil {
+			fmt.Fprintf(os.Stderr, "warning: could not remove Prism MCP approval from %s: %v\n", sp, err)
+		} else if removed {
+			fmt.Printf("removed Prism MCP approval (CLI interface): %s\n", sp)
+		}
+	}
 }
 
 // codexHarness registers Prism in .codex/config.toml.

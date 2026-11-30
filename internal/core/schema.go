@@ -253,6 +253,8 @@ func toolSchema(name string) map[string]any {
 	}
 }
 
+// toolDescription covers the six tools ToolSchemas publishes. The other
+// handlers are reachable over HTTP and the CLI, which carry their own help.
 func toolDescription(name string) string {
 	switch name {
 	case "prism_query":
@@ -282,49 +284,6 @@ func toolDescription(name string) string {
 			"(up to 10); use name=[{\"name\":\"Type.method\",\"file\":\"path/to/file\"}] for exact per-item file scope. For a small local bug, " +
 			"read the relevant methods together; impact is for affected-site questions. " +
 			"fields=[...] narrows to signature/doc/body/...; omit for whole bodies."
-	case "prism_resolve":
-		return "Disambiguate a name you ALREADY HAVE into the symbol(s) it could be — each with kind and " +
-			"indexed file:line, test doubles tagged and last. Then prism_edges/prism_lookup the one you want. " +
-			"Inspect ambiguous or stale locations before editing. " +
-			"NOTE: resolve does not DISCOVER. If you don't yet know a symbol name (you only have a concept, " +
-			"like 'where a secret is read'), first FIND the anchor with grep/prism_search/prism_references, " +
-			"then resolve/traverse from it. Never guess names by trying resolve repeatedly."
-	case "prism_edges":
-		return "Walk the code graph one hop from a symbol. The graph has these edge kinds: " +
-			"calls (X calls Y), uses-type (X mentions a type), " +
-			"implements/extends/overrides, contains, defines, imports. direction=out gives edges FROM " +
-			"the seed (its callees, the types it uses); direction=in gives edges INTO it (its " +
-			"callers). Recipes: what does X call → (out, [calls]); who calls X → (in, [calls]); " +
-			"interface dispatch: (out, [calls]) reports indexed candidate implementors. " +
-			"Results are grouped by '<kind> <direction>' and capped with a reported total. " +
-			"Locations point to indexed source; inspect ambiguous or stale edges. " +
-			"This is the precise primitive — prefer it over prism_query when you know the anchor."
-	case "prism_references":
-		return "Find indexed syntactic occurrences of a symbol name (class/type/function/constant), " +
-			"grouped by file, excluding comments and strings. Check result completeness. " +
-			"Use for 'where is X used' and as evidence when considering a removal. " +
-			"Reports 'ambiguous' when several definitions share the name. " +
-			"Catches syntactic uses only — reflection/dynamic usage is not seen, so an empty " +
-			"result is best-effort, not proof of dead code."
-	case "prism_index":
-		return "Delta-index the workspace through Grove. Indexing is AUTOMATIC — " +
-			"the server indexes at startup, a never-indexed repo indexes itself on " +
-			"first query, and whole-repo graph ops delta-refresh before they run. " +
-			"Call this ONLY after a stale-context warning or an explicit " +
-			"empty-index failure, never routinely."
-	case "prism_compact":
-		return "Compress a conversation history JSON array. " +
-			"Call when the context window is near capacity to summarize older turns " +
-			"while preserving recent ones."
-	case "prism_drift":
-		return "Check whether the ground shifted under you: re-check up to 500 recent files " +
-			"delivered in this session against the working tree and report file changes, with symbol " +
-			"detail and Fuse merge provenance when available. Call this when a stale-" +
-			"context warning appears, before editing files you read a while ago, " +
-			"or after another agent's branch lands."
-	case "prism_feedback":
-		return "Record a 0–5 quality rating for the last prism_query result. " +
-			"0 = completely wrong context, 5 = perfect. Optional notes field."
 	case "prism_change_impact":
 		// Wording restored 2026-09-05: a trimmed version ("…— one call, before
 		// editing…") coincided with haiku opening on prism_search instead of
@@ -351,54 +310,6 @@ func toolDescription(name string) string {
 			"affected files lack a complete typecheck. Skip it for Go, Java, Rust, C/C++, and C# after a complete " +
 			"build/typecheck of affected targets. strict=true marks a review verdict as gateFailure without changing " +
 			"the verdict. It is not a required closing step; run relevant tests."
-	case "prism_missing_implementations":
-		return "The interface-evolution companion to prism_change_impact: pass 'Type.method' " +
-			"and get indexed subtype candidates that appear to lack the member. " +
-			"Some may fail a compiler or typecheck when the member becomes required. Use when adding " +
-			"a method to an interface/base class ('which implementors may need work?'), " +
-			"auditing a contract, or after change_impact to plan the implementation work. " +
-			"Result groups: missing (concrete types with no implementation, own or inherited " +
-			"— potential required edits), abstractMissing (abstract classes, informational), " +
-			"unverifiable (superclass chain leaves the index; an external base may provide " +
-			"it — verify before treating as broken), implementedCount (coverage evidence). " +
-			"defaultProvided=true means the indexed contract supplies a body; 'missing' may " +
-			"inherit that default until the member becomes required. safeToClaimComplete is false: check completeness and " +
-			"runtime/external behavior before treating a candidate as broken."
-	case "prism_node":
-		return "One-shot orientation on a single thing. Pass a SYMBOL name and get its source " +
-			"plus its immediate graph neighbours (callers, callees, implementors) in one call — " +
-			"the 'what is this and what touches it' view, without a lookup-then-edges round-trip. " +
-			"Pass a repo-relative FILE PATH instead and get the file's source, the symbols it " +
-			"defines, and indexed dependent files. Ambiguous symbol names return the candidate " +
-			"list unchanged rather than guessing. Use this to orient; use change_impact when you " +
-			"need indexed potential impact sites for a signature change."
-	case "prism_rename_plan":
-		return "Proposed rename plan: pass 'Type.method' and newName for concrete line edits " +
-			"(file, line, before, after) at indexed resolved sites. First review coverage, 'unresolved', " +
-			"and 'ambiguous' before applying edits; ambiguous lines may call a same-named method " +
-			"on an unrelated type, so check receiver types. 'project-local' may indicate an " +
-			"external contract requiring a coordinated rename. safeToClaimComplete is false. RELAY proposed sites and gaps, " +
-			"then validate the resulting code with the relevant build or tests."
-	case "prism_dead_code":
-		return "Static deletion candidates: production functions/methods unreachable from " +
-			"indexed roots (main/init, tests, exported symbols, plus optional roots=[...] for " +
-			"framework hooks). Non-exported candidates also have no indexed name occurrence. " +
-			"This is not proof that deletion is safe: callbacks, reflection, DI, serialization, " +
-			"and codegen can use symbols invisibly. exportedUnreferenced lists public APIs with " +
-			"no indexed project references; check external consumers. Relay the caveats and " +
-			"validate deletions with a build and relevant tests."
-	case "prism_map":
-		return "Architecture map in ONE call: the repository's components (directories) and " +
-			"reported indexed component dependencies, aggregated from call/import/type edges " +
-			"crossing between them — with weights, per-kind breakdown, dependency cycles, and " +
-			"the evidence tier of each reported claim. Use for: 'map/explain this repo', refactor and " +
-			"extraction planning, layering questions, 'what depends on X'. Every edge is " +
-			"evidence-backed within the indexed graph: pass from+to to expand one edge into the " +
-			"list of concrete crossing sites (file:line). depth=1 gives the top-level view of " +
-			"a large repo. The result covers indexed project edges at the reported " +
-			"tier; external dependencies are excluded — this is the project's internal shape. " +
-			"A repeat call whose recomputed result is IDENTICAL to one already delivered this " +
-			"session returns a one-line [prism:cached] pointer — use the prior delivery."
 	}
 	return "Prism tool: " + name
 }
