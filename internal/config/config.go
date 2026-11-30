@@ -11,14 +11,13 @@ import (
 )
 
 // Config holds the resolved Prism configuration. It is the one parser of
-// prism.yaml (CON-08): init's own keys (version, harnesses, mcp_surface,
-// interface) are read here too, not by ad hoc line scanners.
+// prism.yaml (CON-08): init's own keys (version, harnesses, interface) are
+// read here too, not by ad hoc line scanners.
 type Config struct {
-	// Version, Harnesses, MCPSurface and Interface are written by prism init.
-	Version    string
-	Harnesses  string
-	MCPSurface string
-	Interface  string
+	// Version, Harnesses and Interface are written by prism init.
+	Version   string
+	Harnesses string
+	Interface string
 	// Model is the active AI model identifier. There is NO auto-detection —
 	// the MCP initialize handshake does not carry the model — so it is set
 	// only via prism.yaml, PRISM_MODEL, or a per-call model= argument. When
@@ -59,13 +58,14 @@ type Config struct {
 
 // knownKeys are the keys prism.yaml may hold.
 var knownKeys = []string{
-	"version", "harnesses", "mcp_surface", "interface", "model", "profile", "port",
+	"version", "harnesses", "interface", "model", "profile", "port",
 	"arch_deny", "workspace_repo", "workspace_server", "ci_fail_on", "ci_comment", "sensitive_paths",
 }
 
 // retiredKeys are accepted and ignored, so old files load without a warning.
 var retiredKeys = map[string]string{
 	"agent_mode":   "init stopped writing it in v0.38.0",
+	"mcp_surface":  "the MCP server has one surface since v2.0.0",
 	"grove_url":    "Grove is embedded",
 	"grove_binary": "Grove is embedded",
 }
@@ -142,7 +142,7 @@ var warned = map[string]bool{}
 // ("default" when neither prism.yaml nor the environment set it).
 func (c *Config) Keys() [][3]string {
 	val := map[string]string{
-		"version": c.Version, "harnesses": c.Harnesses, "mcp_surface": c.MCPSurface,
+		"version": c.Version, "harnesses": c.Harnesses,
 		"interface": c.Interface, "model": c.Model, "profile": c.Profile,
 		"port": "", "arch_deny": strings.Join(c.ArchDeny, "; "),
 		"workspace_server": c.WorkspaceServer, "ci_comment": strconv.FormatBool(c.CIComment),
@@ -237,7 +237,7 @@ func parseInto(c *Config, data []byte) {
 		case "harnesses":
 			c.Harnesses = stripComment(v)
 		case "mcp_surface":
-			c.MCPSurface = stripComment(v)
+			// Retired in v2.0.0: the MCP server has one surface.
 		case "interface":
 			c.Interface = stripComment(v)
 		case "port":

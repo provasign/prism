@@ -53,7 +53,7 @@ func legacyPrismYAML(root string) bool {
 		return false
 	}
 	c := config.Parse(raw)
-	return c.Version != "2" || c.MCPSurface != "compact"
+	return c.Version != "2"
 }
 
 func legacyProjectMCP(root string) bool {

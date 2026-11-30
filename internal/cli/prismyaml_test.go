@@ -15,6 +15,7 @@ func TestMergePrismYAMLPreservesUserContent(t *testing.T) {
 # model: auto  # Prism detects the active model.
 profile: "default"
 agent_mode: "mcp"
+mcp_surface: "compact"
 
 # Declared architecture — enforced by ` + "`prism arch`" + ` (exit 1 on violation).
 arch_deny: internal/grove -> internal/*    # engine wrapper is a leaf
@@ -32,11 +33,11 @@ arch_deny: internal/* -> internal/cli      # nothing imports the CLI
 			t.Errorf("lost user content %q:\n%s", want, got)
 		}
 	}
-	if strings.Contains(got, "agent_mode") {
-		t.Errorf("retired agent_mode was not removed:\n%s", got)
+	if strings.Contains(got, "agent_mode") || strings.Contains(got, "mcp_surface") {
+		t.Errorf("retired agent_mode or mcp_surface was not removed:\n%s", got)
 	}
 	// Exactly one of each managed key — no duplicates appended.
-	for _, k := range []string{"version:", "profile:", "harnesses:", "mcp_surface:"} {
+	for _, k := range []string{"version:", "profile:", "harnesses:"} {
 		if n := strings.Count(got, "\n"+k) + boolToInt(strings.HasPrefix(got, k)); n != 1 {
 			t.Errorf("%s appears %d times, want 1:\n%s", k, n, got)
 		}
@@ -53,7 +54,7 @@ func boolToInt(b bool) int {
 // A file missing a managed key gets it appended, without disturbing the rest.
 func TestMergePrismYAMLAppendsMissingKeys(t *testing.T) {
 	got := mergePrismYAML("arch_deny: a -> b\n", "fast", []string{"claude", "codex"})
-	for _, want := range []string{"version: 2", `profile: "fast"`, `harnesses: "claude,codex"`, `mcp_surface: "compact"`, "arch_deny: a -> b"} {
+	for _, want := range []string{"version: 2", `profile: "fast"`, `harnesses: "claude,codex"`, "arch_deny: a -> b"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("missing %q in:\n%s", want, got)
 		}
