@@ -52,7 +52,7 @@ Structural results report indexed coverage and known stale, partial, or heuristi
 ## Benchmark
 
 Reference benchmark: [docs/benchmarks/prism-v1.9.1-2026-11-29.md](docs/benchmarks/prism-v1.9.1-2026-11-29.md)
-(2026-11-29), measured on v1.9.1. Claude Code with Sonnet 5.5, native tools vs Prism through the CLI
+(2026-11-29), measured on v1.9.1; v2.0.0 gives the same answers apart from two fixes (see [Upgrading to 2.0](#upgrading-to-20)). Claude Code with Sonnet 5.5, native tools vs Prism through the CLI
 interface (`prism init --interface cli`). Same tasks, checkouts and tests in both
 arms. Task cost is everything after the first request of a session, repriced at
 Sonnet 5.5's 5-minute-cache prices.
@@ -103,10 +103,10 @@ run, engine accuracy per language, and links to raw records in
 brew install provasign/tap/prism
 
 # macOS or Linux installer, pinned to a release
-curl -fsSL https://raw.githubusercontent.com/provasign/prism/v1.9.1/install.sh | VERSION=v1.9.1 bash
+curl -fsSL https://raw.githubusercontent.com/provasign/prism/v2.0.0/install.sh | VERSION=v2.0.0 bash
 
 # Windows PowerShell
-$env:VERSION="v1.9.1"; irm https://raw.githubusercontent.com/provasign/prism/v1.9.1/install.ps1 | iex
+$env:VERSION="v2.0.0"; irm https://raw.githubusercontent.com/provasign/prism/v2.0.0/install.ps1 | iex
 ```
 
 The installer verifies the SHA-256 checksum, and the release's signature or
@@ -124,7 +124,7 @@ upgrade: each switches to the new binary on its next request (`--stop-servers` s
 instead). After changing installation methods, run `prism cleanup-global` and `prism init` in
 each project.
 
-The current release is v1.9.1. It embeds Grove v0.66.0 (Astkit v0.16.11).
+The current release is v2.0.0. It embeds Grove v0.66.0 (Astkit v0.16.11).
 Upgrading from 1.x: see [Upgrading to 2.0](#upgrading-to-20).
 
 Build from source with `make build`; run the full test suite with `make test`.
