@@ -163,7 +163,7 @@ func (b *FSBlob) Delete(_ context.Context, key string) error {
 	if err != nil {
 		return err
 	}
-	if err := os.Remove(p); err != nil && !errors.Is(err, fs.ErrNotExist) {
+	if err := retryWhileLocked(func() error { return os.Remove(p) }); err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return err
 	}
 	// Drop the repository directory once it is empty.
@@ -198,14 +198,20 @@ func writeFileAtomic(path string, data []byte) error {
 		os.Remove(tmp)
 		return err
 	}
-	// On Windows a rename over a file another process has open fails with
-	// "Access is denied" until it is closed: retry briefly.
+	if err := retryWhileLocked(func() error { return os.Rename(tmp, path) }); err != nil {
+		os.Remove(tmp)
+		return err
+	}
+	return nil
+}
+
+// retryWhileLocked runs op, retrying briefly on Windows while it fails with
+// "Access is denied": a rename over, or a removal of, a file another process
+// (or another store on the same directory) has open fails until it is closed.
+func retryWhileLocked(op func() error) error {
 	for attempt := 0; ; attempt++ {
-		err := os.Rename(tmp, path)
+		err := op()
 		if err == nil || runtime.GOOS != "windows" || !errors.Is(err, fs.ErrPermission) || attempt >= 50 {
-			if err != nil {
-				os.Remove(tmp)
-			}
 			return err
 		}
 		time.Sleep(10 * time.Millisecond)
