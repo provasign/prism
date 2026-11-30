@@ -267,7 +267,7 @@ func (windsurfHarness) Detect(projectDir string) bool {
 func (windsurfHarness) Plan(string) []string { return nil }
 
 // Apply says why nothing is written.
-func (windsurfHarness) Apply(*mcpRegistration) (string, bool) {
+func (windsurfHarness) Apply(r *mcpRegistration) (string, bool) {
 	fmt.Fprintln(os.Stderr, "warning: Windsurf does not document a project-local MCP config; Prism wrote project steering only and did not modify user-global Windsurf settings")
 	return "", false
 }
