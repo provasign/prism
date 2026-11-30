@@ -345,7 +345,7 @@ Indexing Java (Maven/Gradle), TypeScript and Rust runs the repository's own buil
 
 ## Upgrading to 2.0
 
-2.0 gives the same answers as 1.9.1, except that change-impact no longer rewrites `prism_*` names inside the source lines it quotes. It removes compatibility paths and changes how a few commands read their arguments. Everything that changed for scripts and setups since 1.0:
+2.0 gives the same answers as 1.9.1 with two fixes: change-impact no longer rewrites `prism_*` names inside the source lines it quotes, and a renamed or dropped Go parameter name is no longer a signature change for `verify`, `test-plan` and `api-diff`. It removes compatibility paths and changes how a few commands read their arguments. Everything that changed for scripts and setups since 1.0:
 
 **In 2.0**
 
