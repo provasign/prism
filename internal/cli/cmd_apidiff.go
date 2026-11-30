@@ -13,6 +13,7 @@ import (
 func cmdAPIDiff(args []string) int {
 	dir, dirSet := ".", false
 	base, jsonOut := "HEAD", false
+	var opts core.APIDiffOptions
 	it := newArgIter("api-diff", args)
 	for it.next() {
 		switch it.Flag {
@@ -24,6 +25,8 @@ func cmdAPIDiff(args []string) int {
 			base = v
 		case "--json":
 			jsonOut = true
+		case "--include-untracked":
+			opts.IncludeUntracked = true
 		case "--format":
 			f, err := it.format()
 			if err != nil {
@@ -51,7 +54,7 @@ func cmdAPIDiff(args []string) int {
 		fmt.Fprintln(os.Stderr, "api-diff:", err)
 		return exitInternal
 	}
-	res, err := core.NewHandler(cfg, root, client).APIDiff(ctx, base)
+	res, err := core.NewHandler(cfg, root, client).APIDiffWith(ctx, base, opts)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "api-diff:", err)
 		return 2

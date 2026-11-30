@@ -13,6 +13,18 @@ import (
 
 func apiDiffFixture(t *testing.T, base, edits map[string]string) *APIDiffResult {
 	t.Helper()
+	h, _ := apiDiffSetup(t, base, edits)
+	res, err := h.APIDiff(t.Context(), "HEAD")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return res
+}
+
+// apiDiffSetup commits base in a fresh repository, then writes edits to the
+// working tree without staging them.
+func apiDiffSetup(t *testing.T, base, edits map[string]string) (*Handler, string) {
+	t.Helper()
 	dir := t.TempDir()
 	write := func(rel, content string) {
 		p := filepath.Join(dir, rel)
@@ -45,11 +57,68 @@ func apiDiffFixture(t *testing.T, base, edits map[string]string) *APIDiffResult 
 		}
 		write(rel, content)
 	}
-	res, err := NewHandler(config.Default(), dir, gc).APIDiff(t.Context(), "HEAD")
+	return NewHandler(config.Default(), dir, gc), dir
+}
+
+func TestAPIDiffIdentityParsers(t *testing.T) {
+	for _, tc := range []struct {
+		name, file, content, want string
+	}{
+		{"go", "go.mod", "module github.com/a/b/v2 // two\n\ngo 1.22\n", "github.com/a/b/v2"},
+		{"npm", "package.json", `{"name": "@acme/lib", "version": "1.0.0"}`, "@acme/lib"},
+		{"maven", "pom.xml", "<project><parent><groupId>org.acme</groupId><artifactId>p</artifactId></parent><artifactId>lib</artifactId></project>", "org.acme:lib"},
+		{"maven own group", "pom.xml", "<project><groupId>com.x</groupId><artifactId>lib</artifactId><dependencies><dependency><groupId>g</groupId><artifactId>d</artifactId></dependency></dependencies></project>", "com.x:lib"},
+		{"cargo", "Cargo.toml", "[package]\nname = \"mycrate\" # c\nversion = \"1.0.0\"\n[dependencies]\nname = \"no\"\n", "mycrate"},
+		{"pep 621", "pyproject.toml", "[build-system]\nrequires = []\n[project]\nname = 'pkg'\n", "pkg"},
+		{"poetry", "pyproject.toml", "[tool.poetry]\nname = \"pkg2\"\n", "pkg2"},
+		{"empty", "go.mod", "", ""},
+	} {
+		if got := apiIdentityManifests[tc.file].parse([]byte(tc.content)); got != tc.want {
+			t.Errorf("%s: got %q, want %q", tc.name, got, tc.want)
+		}
+	}
+}
+
+// A new major version's module path breaks every importer though no symbol
+// changed (Prism v2.0.0 was reported additions-only before this check).
+func TestAPIDiffModulePathChangeIsBreaking(t *testing.T) {
+	res := apiDiffFixture(t, map[string]string{"lib/lib.go": "package lib\n\nfunc Keep() {}\n"},
+		map[string]string{"go.mod": "module example.com/m/v2\n\ngo 1.22\n"})
+	if res.Verdict != "breaking" || len(res.Breaking) != 1 || res.Breaking[0].Kind != "identity" ||
+		res.Breaking[0].Before != "example.com/m" || res.Breaking[0].After != "example.com/m/v2" {
+		t.Fatalf("module path change: %+v", res)
+	}
+	if !strings.Contains(APIDiffText(res), "Go module path") {
+		t.Errorf("text does not name the change:\n%s", APIDiffText(res))
+	}
+}
+
+// Untracked files are not the published API: left out and counted, unless
+// asked for; a staged new file counts.
+func TestAPIDiffSkipsUntrackedFiles(t *testing.T) {
+	h, dir := apiDiffSetup(t, map[string]string{"lib/lib.go": "package lib\n\nfunc Keep() {}\n"},
+		map[string]string{"scratch/notes.go": "package scratch\n\nfunc Scratch() {}\n"})
+	res, err := h.APIDiff(t.Context(), "HEAD")
 	if err != nil {
 		t.Fatal(err)
 	}
-	return res
+	if len(res.Added) != 0 || res.SkippedUntracked != 1 || res.Verdict != "compatible" {
+		t.Fatalf("untracked file was compared: %+v", res)
+	}
+	if !strings.Contains(APIDiffText(res), "--include-untracked") {
+		t.Errorf("text does not say what was left out:\n%s", APIDiffText(res))
+	}
+	res, err = h.APIDiffWith(t.Context(), "HEAD", APIDiffOptions{IncludeUntracked: true})
+	if err != nil || len(res.Added) != 1 {
+		t.Fatalf("--include-untracked: %+v %v", res, err)
+	}
+	if out, err := exec.Command("git", "-C", dir, "add", "scratch/notes.go").CombinedOutput(); err != nil {
+		t.Fatalf("git add: %v\n%s", err, out)
+	}
+	res, err = h.APIDiff(t.Context(), "HEAD")
+	if err != nil || len(res.Added) != 1 || res.SkippedUntracked != 0 {
+		t.Fatalf("staged new file: %+v %v", res, err)
+	}
 }
 
 const apiLibBase = `package lib

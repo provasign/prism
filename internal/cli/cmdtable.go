@@ -311,11 +311,14 @@ var commandTable = []*command{
 	{name: "dead-code", flags: "--roots= --format=", run: cmdDeadCode, help: `  prism dead-code [dir] [--roots a,b]  Unreachable production functions/methods
                                   --format text|json  Output format (default: text)
 `},
-	{name: "api-diff", flags: "--base= --format= --json", run: cmdAPIDiff, help: `  prism api-diff [dir] [--base REF]  Exported-API changes since REF (default HEAD):
+	{name: "api-diff", flags: "--base= --format= --json --include-untracked", run: cmdAPIDiff, help: `  prism api-diff [dir] [--base REF]  Exported-API changes since REF (default HEAD):
                                   removed, signature changed, no longer exported,
-                                  renamed, interface gained a member, added; a
-                                  verdict (breaking | additions-only | compatible)
-                                  with in-repo callers. Exit 1 if breaking.
+                                  renamed, interface gained a member, added, and a
+                                  changed package identity (Go module path, npm
+                                  name, Maven coordinates, crate or Python project
+                                  name); a verdict (breaking | additions-only |
+                                  compatible) with in-repo callers. Exit 1 if breaking.
+                                  Untracked files are left out; [--include-untracked]
                                   [--format text|json] ([--json] = --format json)`},
 	{name: "export", flags: "--format= --output= -o=", run: cmdExport, help: `  prism export --format scip [dir] [-o index.scip]  The indexed graph as a SCIP index
                                   (definitions, resolved references, implementation
