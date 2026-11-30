@@ -35,7 +35,7 @@ var (
 	// compactSourceLine matches delivered source: numbered Read-style lines,
 	// grep context lines, and path:line: hits. Their text is verbatim code
 	// and is never reworded.
-	compactSourceLine  = regexp.MustCompile(`^(\s*\d+(?:\t|→)|\s+\d+[:-] |[^\s:]+:\d+[:-] )`)
+	compactSourceLine  = regexp.MustCompile(`^(\s*\d+(?:\t|→)|\s+\d+[:-] |\s*[^\s:]+:\d+(?::\d+)?[:-] )`)
 	compactReadOffset  = regexp.MustCompile(`prism_read\(file, offset=(\d+), limit=(\d+)\)`)
 	compactLegacyTools = regexp.MustCompile(`\bprism_(lookup|read|search|query|change_impact|verify)\b`)
 )
