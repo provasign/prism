@@ -33,7 +33,7 @@ res, err := k.Invoke("prism_query", map[string]any{
 // What symbols does one file define? (the "what did this task create" hook)
 syms, err := k.FileSymbols(ctx, "internal/cli/commands.go")
 
-// Persistent per-root token totals (shared with the CLI's `prism savings`)
+// Persistent per-root token totals
 s := k.Savings() // OriginalTokens, DeliveredTokens, SavedPercent
 ```
 
@@ -42,7 +42,7 @@ s := k.Savings() // OriginalTokens, DeliveredTokens, SavedPercent
 | Symbol | Purpose |
 |---|---|
 | `Open(dir) (*Kit, error)` | Open a session: load `prism.yaml`, start the embedded engine, auto-index if the repo has never been indexed, attach the per-root ledger |
-| `(*Kit).Invoke(tool, args) (any, error)` | Run one tool by MCP name (any of the 21 dispatchable tools); returns the raw result value |
+| `(*Kit).Invoke(tool, args) (any, error)` | Run one tool by its MCP name; returns the raw result value |
 | `(*Kit).FileSymbols(ctx, relPath)` | The engine's indexed symbols for one repo-relative file, as plain data (`Name`, `QualifiedName`, `Kind`, `Line`) |
 | `(*Kit).Savings()` | Ledger totals for this root as plain data |
 | `(*Kit).Root()` | The absolute repository root the Kit is bound to |
@@ -55,7 +55,6 @@ s := k.Savings() // OriginalTokens, DeliveredTokens, SavedPercent
   result structs at this layer.
 - **One Kit per root.** Open a second Kit for a second repository.
 - **The ledger is shared** with CLI runs of the same repo (same per-root file
-  under the user cache dir, retained ~30 days), so `prism savings .` reflects
-  Kit sessions too.
+  under the user cache dir, retained ~30 days).
 - Full reference: [pkg.go.dev/github.com/provasign/prism/pkg/kit](https://pkg.go.dev/github.com/provasign/prism/pkg/kit)
   (regenerates at each release tag).
