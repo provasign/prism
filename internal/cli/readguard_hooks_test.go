@@ -123,9 +123,6 @@ func TestReadGuardHook_UnchangedDeliveredRangeIsDenied(t *testing.T) {
 	if err != nil || !strings.Contains(string(ign), "*") {
 		t.Errorf("state dir has no self-ignoring .gitignore: %v %q", err, ign)
 	}
-	if _, err := os.Stat(filepath.Join(h.project, readGuardLegacyState)); !os.IsNotExist(err) {
-		t.Error("tracker wrote the legacy root-level state file")
-	}
 }
 
 func TestReadGuardHook_RangesOnlyReadIsTracked(t *testing.T) {
@@ -312,9 +309,8 @@ func TestReadGuardHook_StaleSessionFilesExpire(t *testing.T) {
 	}
 }
 
-// Re-running install over a v0.84 install (tracker on mcp__prism__prism
-// only, root-level state file) adds the invalidation wiring and drops the
-// legacy state, without duplicating the existing entries.
+// Re-running install over an install with the tracker on mcp__prism__prism
+// only adds the invalidation wiring without duplicating existing entries.
 func TestReadGuard_InstallUpgradesOldWiring(t *testing.T) {
 	project := t.TempDir()
 	settingsPath := filepath.Join(project, ".claude", "settings.json")
@@ -325,10 +321,6 @@ func TestReadGuard_InstallUpgradesOldWiring(t *testing.T) {
 			"hooks": []any{map[string]any{"type": "command", "command": readGuardGuardCmd()}}}},
 	}}
 	if err := writeJSONObject(settingsPath, old); err != nil {
-		t.Fatal(err)
-	}
-	legacy := filepath.Join(project, readGuardLegacyState)
-	if err := os.WriteFile(legacy, []byte(`[{"file":"a.go","from":1,"to":9}]`), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if err := installReadGuard(project); err != nil {
@@ -348,9 +340,6 @@ func TestReadGuard_InstallUpgradesOldWiring(t *testing.T) {
 	}
 	if n := len(hooks["PreToolUse"].([]any)); n != 1 { // Read guard
 		t.Errorf("PreToolUse entries after upgrade = %d, want 1", n)
-	}
-	if _, err := os.Stat(legacy); !os.IsNotExist(err) {
-		t.Error("legacy .prism-read-tracker.json survived the upgrade")
 	}
 
 	// Uninstall removes both tracker entries and the state dir.

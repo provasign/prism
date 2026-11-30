@@ -329,22 +329,6 @@ func TestMergeOrCreateIsByteStableAfterCreation(t *testing.T) {
 	}
 }
 
-func TestWindsurfSelectionRemovesUnsupportedLegacyProjectEntry(t *testing.T) {
-	project := t.TempDir()
-	path := filepath.Join(project, ".windsurf", "mcp.json")
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(path, []byte(`{"mcpServers":{"prism":{"command":"old"},"keep":{"command":"x"}}}`), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	initRegisterMCPTools(project, "prism", []string{"windsurf"}, false, false, false)
-	raw, _ := os.ReadFile(path)
-	if strings.Contains(string(raw), `"prism"`) || !strings.Contains(string(raw), `"keep"`) {
-		t.Fatalf("legacy Windsurf cleanup was not scoped:\n%s", raw)
-	}
-}
-
 func TestOpenCodeV2SchemaIsPreserved(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "opencode.json")
 	if err := os.WriteFile(path, []byte(`{"mcp":{"servers":{"other":{"type":"local","command":["x"]}}}}`), 0o644); err != nil {

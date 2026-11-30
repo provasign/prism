@@ -729,10 +729,6 @@ func writeSteeringBlock(projectDir string, harnesses []string, refresh bool, blo
 		{name: "Codex/Cursor/Windsurf/OpenCode/Kiro/Copilot CLI", relPath: "AGENTS.md", harness: "shared"},
 		{name: "GitHub Copilot", relPath: ".github/copilot-instructions.md", harness: "copilot-instructions"},
 		{name: "Gemini CLI", relPath: "GEMINI.md", harness: "gemini"},
-		// Deprecated locations are migration-only: Prism sections are removed,
-		// never inserted. Current Cursor and Windsurf read AGENTS.md.
-		{name: "legacy Cursor", relPath: ".cursorrules", harness: ""},
-		{name: "legacy Windsurf", relPath: ".windsurfrules", harness: ""},
 	}
 
 	selectedFor := func(t instrFile) bool {

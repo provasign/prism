@@ -60,42 +60,6 @@ func TestReadGuardHooksRunFromSubdirectory(t *testing.T) {
 	}
 }
 
-func TestReadGuardInstallReplacesLegacyRelativeCommands(t *testing.T) {
-	project := t.TempDir()
-	legacy := `{"hooks":{
-	  "PreToolUse":[{"matcher":"Read","hooks":[{"type":"command","command":"python3 .claude/hooks/prism_read_guard.py"}]},
-	                {"matcher":"Bash","hooks":[{"type":"command","command":"python3 .claude/hooks/prism_sed_guard.py"},
-	                                           {"type":"command","command":"./my-own-hook.sh"}]}],
-	  "PostToolUse":[{"matcher":"mcp__prism__prism","hooks":[{"type":"command","command":"python3 .claude/hooks/prism_read_tracker.py"}]}]}}`
-	if err := os.MkdirAll(filepath.Join(project, ".claude"), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(project, ".claude", "settings.json"), []byte(legacy), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	if err := installReadGuard(project); err != nil {
-		t.Fatal(err)
-	}
-	cmds := settingsHookCommands(t, project)
-	joined := strings.Join(cmds, "\n")
-	if strings.Contains(joined, "python3 .claude/") {
-		t.Errorf("legacy relative command left behind:\n%s", joined)
-	}
-	if !strings.Contains(joined, "./my-own-hook.sh") {
-		t.Errorf("user's own hook dropped:\n%s", joined)
-	}
-	if n := strings.Count(joined, "$CLAUDE_PROJECT_DIR"); n != 3 {
-		t.Errorf("want 3 prism hook entries (the old sed guard is dropped), got %d:\n%s", n, joined)
-	}
-
-	if err := uninstallReadGuard(project); err != nil {
-		t.Fatal(err)
-	}
-	if got := strings.Join(settingsHookCommands(t, project), "\n"); got != "./my-own-hook.sh" {
-		t.Errorf("uninstall should leave only the user's hook, got:\n%s", got)
-	}
-}
-
 // brew upgrades the binary, not the scripts copied into the project: any
 // init run upgrades an existing read guard.
 func TestInitUpgradesExistingReadGuard(t *testing.T) {
