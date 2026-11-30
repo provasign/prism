@@ -17,7 +17,7 @@ import (
 
 // APIChange is one exported symbol that changed.
 type APIChange struct {
-	Kind      string   `json:"kind"` // removed, signature, unexported, renamed, interface-member, added
+	Kind      string   `json:"kind"` // removed, signature, unexported, renamed, interface-member, identity, added
 	Symbol    string   `json:"symbol"`
 	File      string   `json:"file"`
 	Line      int      `json:"line,omitempty"`
@@ -35,6 +35,17 @@ type APIDiffResult struct {
 	Breaking   []APIChange `json:"breaking,omitempty"`
 	Added      []APIChange `json:"added,omitempty"`
 	Unverified []string    `json:"unverified,omitempty"`
+	// SkippedUntracked counts files git does not track that were left out
+	// (APIDiffOptions.IncludeUntracked brings them in).
+	SkippedUntracked int `json:"skippedUntracked,omitempty"`
+}
+
+// APIDiffOptions adjusts what APIDiff compares.
+type APIDiffOptions struct {
+	// IncludeUntracked compares files git does not track. Off by default:
+	// scratch scripts and local notes in the working tree are not the API a
+	// release publishes.
+	IncludeUntracked bool
 }
 
 const apiDiffConsumerCap = 5
@@ -52,8 +63,14 @@ func apiPublicFile(f string) bool {
 	return true
 }
 
-// APIDiff compares the exported symbols of every file changed since base.
+// APIDiff compares the exported symbols of every tracked file changed since
+// base, and the package identity its manifests declare.
 func (h *Handler) APIDiff(ctx context.Context, base string) (*APIDiffResult, error) {
+	return h.APIDiffWith(ctx, base, APIDiffOptions{})
+}
+
+// APIDiffWith is APIDiff with options.
+func (h *Handler) APIDiffWith(ctx context.Context, base string, opts APIDiffOptions) (*APIDiffResult, error) {
 	if base == "" {
 		base = "HEAD"
 	}
@@ -62,6 +79,14 @@ func (h *Handler) APIDiff(ctx context.Context, base string) (*APIDiffResult, err
 		return nil, err
 	}
 	res := &APIDiffResult{Base: base}
+	if !opts.IncludeUntracked {
+		for f := range gitUntrackedFiles(h.Root) {
+			if _, ok := changed[f]; ok {
+				delete(changed, f)
+				res.SkippedUntracked++
+			}
+		}
+	}
 	// Callers come from the index: bring it up to the working tree first.
 	if stale := h.refreshIndexBestEffort(ctx); stale != "" {
 		res.Unverified = append(res.Unverified, stale)
@@ -91,6 +116,7 @@ func (h *Handler) APIDiff(ctx context.Context, base string) (*APIDiffResult, err
 			}
 		}
 	}
+	res.Breaking = append(res.Breaking, apiIdentityChanges(h.Root, base, files)...)
 	for _, f := range files {
 		if apiPublicFile(f) {
 			h.apiDiffFile(ctx, base, f, res)
@@ -193,7 +219,7 @@ func (h *Handler) apiDiffFile(ctx context.Context, base, f string, res *APIDiffR
 // exists. A removed symbol is gone from the index; prism verify --removed
 // finds its remaining mentions.
 func (h *Handler) apiDiffConsumers(ctx context.Context, c *APIChange) {
-	if c.Kind == "removed" || c.Kind == "renamed" {
+	if c.Kind == "removed" || c.Kind == "renamed" || c.Kind == "identity" {
 		return
 	}
 	query := c.Symbol
@@ -241,6 +267,7 @@ func APIDiffText(r *APIDiffResult) string {
 	what := map[string]string{
 		"removed": "removed", "signature": "signature changed", "unexported": "no longer exported",
 		"renamed": "renamed", "interface-member": "interface gained a member", "added": "added",
+		"identity": "changed:",
 	}
 	line := func(c APIChange) {
 		loc := c.File
@@ -253,6 +280,9 @@ func APIDiffText(r *APIDiffResult) string {
 			fmt.Fprintf(&b, "    now %s\n", c.After)
 		case c.Before != "" && c.After != "" && c.Before != c.After:
 			fmt.Fprintf(&b, "    before: %s\n    after:  %s\n", oneLine(c.Before), oneLine(c.After))
+		}
+		if c.Kind == "identity" {
+			b.WriteString("    every importer must change how it names this package\n")
 		}
 		if c.Kind == "removed" || c.Kind == "renamed" || (c.Kind == "unexported" && c.Line > 0 && len(c.Consumers) == 0) {
 			fmt.Fprintf(&b, "    remaining references: prism verify --removed %s\n", c.Symbol[strings.LastIndexByte(c.Symbol, '.')+1:])
@@ -283,6 +313,9 @@ func APIDiffText(r *APIDiffResult) string {
 	}
 	for _, u := range r.Unverified {
 		fmt.Fprintf(&b, "not checked: %s\n", u)
+	}
+	if r.SkippedUntracked > 0 {
+		fmt.Fprintf(&b, "not compared: %d untracked file(s); git add them, or pass --include-untracked\n", r.SkippedUntracked)
 	}
 	return b.String()
 }
