@@ -109,94 +109,114 @@ curl -fsSL https://raw.githubusercontent.com/provasign/prism/v2.0.2/install.sh |
 $env:VERSION="v2.0.2"; irm https://raw.githubusercontent.com/provasign/prism/v2.0.2/install.ps1 | iex
 ```
 
-The installer verifies the SHA-256 checksum, and the release's signature or
-build attestation when `cosign` or a logged-in `gh` is installed
-(`PRISM_REQUIRE_PROVENANCE=1` makes that required). It does not edit your
-shell rc file unless you pass `--modify-path` (`… | bash -s -- --modify-path`),
-and `--dry-run` lists what it would write.
-
-The installer writes to `~/bin` by default. Set `INSTALL_DIR` to choose another directory.
-Use either Homebrew or the standalone installer as the authoritative installation. If both
-are present with different versions, `prism init` and the MCP server report their paths.
-The standalone installer verifies the installed version and removes Prism registrations left
-by the old global configuration model. Running Prism MCP servers keep working through an
-upgrade: each switches to the new binary on its next request (`--stop-servers` stops them
-instead). After changing installation methods, run `prism cleanup-global` and `prism init` in
-each project.
-
 The current release is v2.0.2. It embeds Grove v0.66.0 (Astkit v0.16.11).
 Upgrading from 1.x: see [Upgrading to 2.0](#upgrading-to-20).
 
-Build from source with `make build`; run the full test suite with `make test`.
+**About the standalone installer**
+
+- It verifies the SHA-256 checksum, and the release's signature or build attestation when
+  `cosign` or a logged-in `gh` is installed. `PRISM_REQUIRE_PROVENANCE=1` makes that check required.
+- It writes to `~/bin`. Set `INSTALL_DIR` to choose another directory.
+- It does not edit your shell rc file unless you pass `--modify-path` (`… | bash -s -- --modify-path`).
+- `--dry-run` lists what it would write.
+- It verifies the installed version and removes Prism registrations left by the old global
+  configuration model.
+
+**Upgrading and switching methods**
+
+- Use either Homebrew or the standalone installer, not both. If both are present with different
+  versions, `prism init` and the MCP server report their paths.
+- Running Prism MCP servers keep working through an upgrade: each switches to the new binary on
+  its next request. `--stop-servers` stops them instead.
+- After changing installation methods, run `prism cleanup-global`, then `prism init` in each project.
+
+**From source:** `make build` builds the binary and `make test` runs the full test suite.
 
 ## Quick start
 
 From the root of a repository:
 
-```sh
-prism init .
-```
+1. **Set up your coding agents.**
 
-Prism indexes what git would track: it skips anything your `.gitignore` excludes. To keep
-other paths out of the index (recorded data, fixtures, generated files), list them in a
-`.groveignore` in the same syntax; nested `.groveignore` files apply to their directory.
-Prism's search skips them too, so exclude only what agents never need to find.
+   ```sh
+   prism init .
+   ```
 
-`prism init --dry-run .` prints a diff of every file it would write and writes nothing.
-`prism uninstall .` later removes exactly what init added (recorded in
-`.grove/install-manifest.json`) and leaves every other byte of those files alone.
+   Init asks which agents to configure and how they should reach Prism (CLI or MCP; see below).
+2. **Build the index.**
 
-This detects installed and previously configured harnesses, recommends those as the
-default, and asks which to configure. It then asks how agents should reach Prism:
-**CLI** (the default, and the configuration the reference benchmark measured) registers
-no MCP server and steers agents to run the `prism` command in their shell; **MCP**
-registers the compact project-local server. Both
-choices write `prism.yaml` and current instruction files. CLI init removes Prism's
-own MCP registration from the selected harnesses' project configs if present.
-The interactive prompt gives a source-file-size hint: CLI suits occasional calls,
-while a resident MCP server is faster for repeated discovery, especially in a
-large repository. It does not change the default or claim a model-cost saving.
-A project that already has a `prism.yaml` without a recorded interface was set up when
-MCP was the default; init keeps it on MCP unless you pass `--interface cli`.
-Harness ids: `claude`, `codex`, `cursor`, `windsurf`, `vscode`, `gemini`, `opencode`, `copilot` (GitHub Copilot CLI), `kiro`.
-For automation, pass a comma-separated list such as
-`prism init --harness claude,codex .`; a first-time non-interactive init never assumes
-all harnesses. Later runs can use `prism init --yes .` to reuse the selection recorded
-in `prism.yaml`. Set the interface without a prompt with
-`prism init --harness claude,codex --interface cli .` (or `--interface mcp`).
-`--yes` and `--refresh` also reuse the recorded interface; a first-time
-non-interactive init defaults to CLI. CLI mode requires `prism` on the agent's PATH.
-Windsurf receives `AGENTS.md` steering only because its documented MCP
-configuration is user-global, which Prism does not modify.
-Codex loads the generated `.codex/config.toml` after the repository is trusted;
-accept Codex's project-trust prompt, then restart or reload the session.
+   ```sh
+   prism index .
+   ```
 
-Use search to find an anchor, then ask the graph for the relationship you need:
+   This is optional: the first query builds the index if it is missing.
+3. **Restart or reload your coding agent.** In Claude Code with MCP, approve the `.mcp.json`
+   servers if asked, then check with `claude mcp list`.
+4. **Commit the files init wrote.**
+
+Then try it yourself:
 
 ```sh
-prism search QueryData --scope text --exhaustive --files-only
-prism change-impact 'QueryDataHandler.QueryData' --format text
-
-prism query --terms ValidateRequest \
-  --include graph \
-  --format text
-
-prism verify --base main --format text
+prism search QueryData --scope text --exhaustive --files-only   # find an anchor
+prism change-impact 'QueryDataHandler.QueryData'                # every site a change reaches
+prism query --terms ValidateRequest --include graph             # source around anchors, callers, tests
+prism verify --base main                                        # review the current diff
 ```
 
-With the MCP interface, `prism init` exposes one compact `prism` gateway with seven
-operations:
+### What `prism init` does
 
-- `search` locates symbols and source text.
-- `query` returns budgeted source around named anchors, callers, and tests.
-- `read` reads a known file or range and deduplicates unchanged repeat reads.
-- `lookup` returns known symbol bodies, marking any omitted content.
-- `change_impact` returns indexed declarations, implementation families, and caller candidates.
-- `verify` reviews a diff against indexed potential impact sites.
-- `missing_implementations` lists the types that do not yet implement an interface member,
-  including one you are about to add.
+- Detects installed and previously configured agents, recommends those, and asks which to configure.
+- Asks how agents reach Prism, and writes `prism.yaml` and the agents' instruction files.
+- `prism init --dry-run .` prints a diff of every file it would write, and writes nothing.
+- `prism uninstall .` later removes exactly what init added (recorded in
+  `.grove/install-manifest.json`) and leaves every other byte of those files alone.
 
-More graph commands on the CLI:
+### CLI or MCP
+
+| | CLI (default) | MCP |
+|---|---|---|
+| How agents call Prism | Run the `prism` command in their shell | One compact `prism` tool, served by a project-local MCP server |
+| Suits | Occasional calls. The configuration the reference benchmark measured | Repeated discovery, especially in a large repository: the resident server stays warm |
+| Needs | `prism` on the agent's PATH | The agent's MCP support |
+
+- CLI init removes Prism's own MCP registration from the selected agents' project configs.
+- The interactive prompt shows a hint based on source size. It does not change the default or claim a cost saving.
+- A project whose `prism.yaml` records no interface was set up when MCP was the default. Init keeps it on MCP unless you pass `--interface cli`.
+
+With MCP, the `prism` tool has seven operations:
+
+| Operation | What it does |
+|---|---|
+| `search` | Locates symbols and source text |
+| `query` | Returns budgeted source around named anchors, callers, and tests |
+| `read` | Reads a known file or range, and deduplicates unchanged repeat reads |
+| `lookup` | Returns known symbol bodies, marking any omitted content |
+| `change_impact` | Returns indexed declarations, implementation families, and caller candidates |
+| `verify` | Reviews a diff against indexed potential impact sites |
+| `missing_implementations` | Lists the types that do not yet implement an interface member, including one you are about to add |
+
+### Setup without prompts
+
+| Command | Effect |
+|---|---|
+| `prism init --harness claude,codex .` | Configure these agents |
+| `prism init --harness claude,codex --interface cli .` | Also set the interface (`cli` or `mcp`) |
+| `prism init --yes .` | Reuse the agents and interface recorded in `prism.yaml` |
+| `prism init --refresh .` | Rewrite only the agents already configured, never adding new ones; reuses the recorded interface |
+
+- Agent ids: `claude`, `codex`, `cursor`, `windsurf`, `vscode`, `gemini`, `opencode`, `copilot` (GitHub Copilot CLI), `kiro`.
+- A first-time non-interactive init never assumes all agents, and defaults to CLI.
+- **Windsurf** gets `AGENTS.md` steering only: its MCP configuration is user-global, which Prism does not modify.
+- **Codex** loads the generated `.codex/config.toml` once the repository is trusted. Accept Codex's project-trust prompt, then restart or reload the session.
+
+### What gets indexed
+
+- What git would track: anything your `.gitignore` excludes is skipped.
+- To keep other paths out (recorded data, fixtures, generated files), list them in a `.groveignore`
+  in the same syntax. Nested `.groveignore` files apply to their directory.
+- Search skips those paths too, so exclude only what agents never need to find.
+
+### More commands
 
 ```sh
 prism references Config.Model --kind write   # resolved sites, tagged decl/call/read/write/type-use
@@ -208,20 +228,32 @@ prism change-impact --diff --base main       # what the working-tree diff reache
 prism export --format scip -o index.scip     # the graph as a SCIP index (Sourcegraph, Glean, ...)
 ```
 
-Every command prints text by default; pass `--format json` for machine-readable output.
-Exit codes are the same everywhere: 0 answered, 1 finding, 2 usage error, 3 degraded,
-4 not found, 5 ambiguous, 70 internal failure (`prism help exit-codes`).
+Every command prints text by default. Pass `--format json` for machine-readable output.
 
-CLI help is authoritative for the complete command and flag list:
+Exit codes are the same for every command (`prism help exit-codes`):
+
+| Code | Meaning |
+|---|---|
+| 0 | Answered |
+| 1 | Finding |
+| 2 | Usage error |
+| 3 | Degraded |
+| 4 | Not found |
+| 5 | Ambiguous |
+| 70 | Internal failure |
+
+### Help and diagnosis
 
 ```sh
-prism --help
-prism doctor .
+prism --help     # the complete, authoritative command and flag list
+prism doctor .   # index, engine and language status, plus machine checks
 ```
 
-`prism doctor` also checks the machine: a missing or too-old toolchain for the repository's
-build files, more than one `prism` on PATH, and a harness MCP config whose `prism` cannot run.
-Each warning ends with its fix.
+`prism doctor` checks the machine too, and each warning ends with its fix:
+
+- a missing or too-old toolchain for the repository's build files
+- more than one `prism` on PATH
+- an agent's MCP config whose `prism` cannot run
 
 ### Read-guard hook (Claude Code)
 
@@ -230,34 +262,35 @@ prism init --read-guard .      # install
 prism init --no-read-guard .   # uninstall
 ```
 
-Installs a hook that denies a native `Read` once prism has already delivered
-that exact line range earlier in the same session, pointing the agent back
-at what it already has instead of paying for it twice. Off by default.
-Claude Code only; hooks are a Claude Code mechanism. The benchmark above did
-not use it.
+The hook denies a native `Read` of a line range Prism already delivered earlier in the same
+session, and points the agent back at what it already has instead of paying for it twice.
 
-A delivered range stops counting as soon as its file may have changed: an
-`Edit`/`Write`/`MultiEdit`/`NotebookEdit` of the file drops its ranges, a
-Bash command that can rewrite files (git checkout/stash/reset/apply/...,
-`patch`, `sed -i`, `mv`/`cp`, formatters, codegen, redirects into files)
-drops all of them, and a file whose mtime or size differs from delivery time
-is never blocked. Ranges are scoped to the Claude Code session that received
-them.
+- Off by default. Claude Code only, because hooks are a Claude Code mechanism.
+- The benchmark above did not use it.
+- Both flags are standalone: neither runs the rest of `init` or asks which agents to configure.
 
-`--read-guard` writes `.claude/hooks/prism_read_tracker.py` and
-`.claude/hooks/prism_read_guard.py`, and adds two `PostToolUse` entries (on
-`mcp__prism__prism`, and on `Edit|Write|MultiEdit|NotebookEdit|Bash`) and
-one `PreToolUse` entry (on `Read`) to `.claude/settings.json`. Re-running it
-upgrades an older install in place. It only ever adds entries — an existing
-hook you already have on `Read` or elsewhere is never modified or replaced,
-prism's just runs alongside it. Session state lives in
-`.claude/prism-read-guard/`, which ignores itself in git. `--no-read-guard`
-removes exactly what `--read-guard` added: the two script files, only the
-settings.json entries whose command is prism's own (any other hook on the
-same matcher is left in place), and the state (including the
-`.prism-read-tracker.json` file older releases kept at the project root).
-Both are standalone actions — running either does not require selecting
-harnesses or otherwise running the rest of `init`.
+**When a delivered range stops counting.** As soon as its file may have changed:
+
+- an `Edit`, `Write`, `MultiEdit` or `NotebookEdit` of the file drops that file's ranges
+- a Bash command that can rewrite files drops all ranges: `git checkout`/`stash`/`reset`/`apply`
+  and similar, `patch`, `sed -i`, `mv`/`cp`, formatters, codegen, redirects into files
+- a file whose mtime or size differs from delivery time is never blocked
+- ranges belong to the Claude Code session that received them
+
+**What `--read-guard` writes**
+
+- `.claude/hooks/prism_read_tracker.py` and `.claude/hooks/prism_read_guard.py`
+- in `.claude/settings.json`: two `PostToolUse` entries (on `mcp__prism__prism`, and on
+  `Edit|Write|MultiEdit|NotebookEdit|Bash`) and one `PreToolUse` entry (on `Read`)
+- session state in `.claude/prism-read-guard/`, which ignores itself in git
+
+It only adds entries. A hook you already have on `Read` or elsewhere is never modified or
+replaced; Prism's runs alongside it. Re-running `--read-guard` upgrades an older install in place.
+
+**What `--no-read-guard` removes:** exactly what `--read-guard` added. That is the two scripts,
+only the `settings.json` entries whose command is Prism's own (other hooks on the same matcher
+stay), and the state, including the `.prism-read-tracker.json` file older releases kept at the
+project root.
 
 ## Workflow for coding agents
 
@@ -294,11 +327,39 @@ prism arch .
 prism verify . --base main
 ```
 
-`prism arch` reports the concrete `file:line` evidence for each forbidden component edge. `prism verify` checks the current diff for missed impact sites, new component dependencies, and introduced architecture violations.
+- `prism map` draws the component-level map: directories, the dependency edges between them
+  with weights and evidence, and cycles.
+- `prism arch` reports the concrete `file:line` evidence for each forbidden component edge.
+- `prism verify` checks the current diff for missed impact sites, new component dependencies,
+  and introduced architecture violations.
 
-`prism api-diff --base v1.2.0` lists the exported-API changes since that revision (removed, signature changed, no longer exported, renamed, an interface that gained a member, added), gives a verdict (`breaking`, `additions-only` or `compatible`) with semver advice, and names the in-repository callers of each breaking change. A changed package identity is breaking too: the Go module path, npm package name, Maven coordinates, or crate or Python project name, since every importer must change. It exits 1 when the change is breaking. Tests, Go `internal/` packages and Go `main` packages are not counted as API, and files git does not track are left out unless you pass `--include-untracked`. It compares code and manifests only: CLI flags, configuration keys and wire protocols are not API to it.
+### API changes between releases
 
-As a pull-request gate, `prism ci . --base origin/main --format github` fails on a missed site or a new architecture violation and annotates the lines; the composite action in [`.github/actions/prism-ci`](.github/actions/prism-ci/action.yml) runs it in GitHub Actions and can post one sticky comment (`ci_fail_on:` and `ci_comment:` in `prism.yaml`).
+```sh
+prism api-diff --base v1.2.0
+```
+
+- **Lists** the exported-API changes since that revision: removed, signature changed, no longer
+  exported, renamed, an interface that gained a member, added.
+- **Gives a verdict** (`breaking`, `additions-only` or `compatible`) with semver advice, and exits 1
+  when the change is breaking.
+- **Names the in-repository callers** of each breaking change.
+- **A changed package identity is breaking too:** the Go module path, npm package name, Maven
+  coordinates, or crate or Python project name, since every importer must change.
+- **Not counted as API:** tests, Go `internal/` packages and Go `main` packages. Files git does not
+  track are left out unless you pass `--include-untracked`.
+- **Code and manifests only:** CLI flags, configuration keys and wire protocols are not API to it.
+
+### Pull-request gate
+
+```sh
+prism ci . --base origin/main --format github
+```
+
+- Fails on a missed site or a new architecture violation, and annotates the lines.
+- The composite action in [`.github/actions/prism-ci`](.github/actions/prism-ci/action.yml) runs it
+  in GitHub Actions and can post one sticky comment. Configure it with `ci_fail_on:` and
+  `ci_comment:` in `prism.yaml`.
 
 ## Working across repositories
 
@@ -312,7 +373,18 @@ prism lookup app.Handler --repo app    # answer from one linked repository
 prism workspace discover               # related checkouts found in go.mod, package.json, pom.xml, ...
 ```
 
-Each repository keeps its own index; links are followed when a question is asked. `prism map` and the `prism graph` explorer show the edges crossing into linked and uploaded repositories, and the explorer's change impact lists their sites. `lookup`, `read`, `search`, `change-impact`, `verify` and `test-plan` cover linked repositories, and every answer says which repositories it covered and how (compiler-resolved, or name-matched only). A link written in a cloned `prism.yaml` takes effect only after you confirm it on your machine, and an untrusted repository links nothing. Consumers that are not checked out are covered by the [link server](#link-server-change-impact-across-your-whole-organization), which their CI uploads to. Guides: [docs/MULTI_REPO.md](docs/MULTI_REPO.md) for linking, and [docs/LINK_SERVER.md](docs/LINK_SERVER.md) for running a link server.
+- **Each repository keeps its own index.** Links are followed when a question is asked.
+- **Covered commands:** `lookup`, `read`, `search`, `change-impact`, `verify` and `test-plan`.
+  Every answer says which repositories it covered and how: compiler-resolved, or name-matched only.
+- **Seeing the links:** `prism map` and the `prism graph` explorer show the edges that cross into
+  linked and uploaded repositories, and the explorer's change impact lists their sites.
+- **Trust:** a link written in a cloned `prism.yaml` takes effect only after you confirm it on your
+  machine, and an untrusted repository links nothing.
+- **Repositories you don't have checked out** are covered by the
+  [link server](#link-server-change-impact-across-your-whole-organization), which their CI uploads to.
+
+Guides: [docs/MULTI_REPO.md](docs/MULTI_REPO.md) for linking, and
+[docs/LINK_SERVER.md](docs/LINK_SERVER.md) for running a link server.
 
 ## Graph explorer
 
@@ -321,11 +393,40 @@ prism graph            # opens http://127.0.0.1:8787/ in the browser
 prism graph --no-open --port 9000 path/to/repo
 ```
 
-`prism graph` serves an interactive view of the indexed graph on localhost until you press Ctrl+C. It opens on the repository's packages and the dependencies between them; double-click to drill down from a directory to its files, from a file to its symbols, and from a symbol to its callers, callees and members. Click a link to see the call and type-use sites behind it. Search (`⌘K` or `/`) finds symbols, files and directories across the whole index. **Change impact** (the `i` key, or Shift+Enter in search) lays a symbol's `prism change-impact` answer onto the graph: the declaration at the centre, the overrides and implementations that change with it, every edit site with its call line, and optionally the callers one or two hops further out (reached, not edit sites). It shows whether the answer is complete for the repository and can copy the site list; changes with more than 60 edit-site declarations are drawn one node per file. Test files are left out unless you turn on **Tests** (or pass `--tests`), and **Reload** re-indexes changed files. The page is self-contained: it loads nothing from the network, and the server answers loopback requests only.
+`prism graph` serves an interactive view of the indexed graph on localhost until you press Ctrl+C.
+It opens on the repository's packages and the dependencies between them.
+
+| To | Do |
+|---|---|
+| Drill down: directory → files → symbols → callers, callees and members | Double-click a node |
+| See the call and type-use sites behind a dependency | Click a link |
+| Find a symbol, file or directory anywhere in the index | `⌘K` or `/` |
+| Show a symbol's change impact | `i`, or Shift+Enter in search |
+| Include test files | Turn on **Tests**, or pass `--tests` |
+| Re-index changed files | **Re-index** |
+
+**Change impact** lays the symbol's `prism change-impact` answer onto the graph:
+
+- the declaration at the centre
+- the overrides and implementations that change with it
+- every edit site, with its call line
+- optionally, the callers one or two hops further out (reached, not edit sites)
+
+It shows whether the answer is complete for the repository, and can copy the site list. A change
+with more than 60 edit-site declarations is drawn one node per file.
+
+The page is self-contained: it loads nothing from the network, and the server answers loopback
+requests only.
 
 ## Language support
 
-Prism indexes Go, TypeScript/TSX, JavaScript/JSX, Python, Java, Rust, C/C++, C#, PHP, Swift, Kotlin, Objective-C, COBOL, and JCL (via the embedded Grove engine). Semantic depth varies by language and by the native toolchain available in the repository; COBOL and JCL are structural/heuristic only, with no published accuracy oracle yet. `prism doctor` reports the full per-language indexing/resolution tier and limitations breakdown (Grove's own capability manifest) under its `languages` key, alongside index/engine status.
+Prism indexes Go, TypeScript/TSX, JavaScript/JSX, Python, Java, Rust, C/C++, C#, PHP, Swift,
+Kotlin, Objective-C, COBOL, and JCL, through the embedded Grove engine.
+
+- Semantic depth varies by language, and by the native toolchain available in the repository.
+- COBOL and JCL are structural and heuristic only, with no published accuracy oracle yet.
+- `prism doctor` reports each language's indexing and resolution tier and its limitations
+  (Grove's own capability manifest) under its `languages` key, alongside index and engine status.
 
 ## Interfaces
 
