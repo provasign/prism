@@ -85,7 +85,7 @@ func Discover(primary string, ws *Workspace) []Candidate {
 		// Built in the same go.work, but not required here. It is related
 		// only if it requires this repository.
 		name := filepath.Base(req.LocalPath)
-		if back, ok := usedBy(groveeng.ScanManifests(req.LocalPath)); ok {
+		if back, ok := usedBy(rootManifests(groveeng.ScanManifests(req.LocalPath))); ok {
 			add(Candidate{Path: req.LocalPath, Explicit: true, Relation: "used by",
 				Package: back.Name, Version: back.Version, Evidence: requiredBy(name, back) + "; " + req.Evidence})
 		}
@@ -113,7 +113,7 @@ func Discover(primary string, ws *Workspace) []Candidate {
 		if r := resolve(dir); r == primary || isInside(primary, r) || isInside(r, primary) {
 			continue
 		}
-		theirs := groveeng.ScanManifests(dir)
+		theirs := rootManifests(groveeng.ScanManifests(dir))
 		if len(theirs.Packages) == 0 && len(theirs.Requires) == 0 {
 			continue
 		}
@@ -133,6 +133,25 @@ func Discover(primary string, ws *Workspace) []Candidate {
 		}
 	}
 	sort.SliceStable(out, func(i, j int) bool { return out[i].Explicit && !out[j].Explicit })
+	return out
+}
+
+// rootManifests keeps only what a directory declares in its own root
+// manifests. Scan also reads manifests nested below the directory, and those
+// belong to checkouts inside it: a parent folder that holds several
+// repositories must not be reported as one of them.
+func rootManifests(m groveeng.Manifests) groveeng.Manifests {
+	var out groveeng.Manifests
+	for _, p := range m.Packages {
+		if p.Dir == "" {
+			out.Packages = append(out.Packages, p)
+		}
+	}
+	for _, r := range m.Requires {
+		if !strings.Contains(r.Manifest, "/") {
+			out.Requires = append(out.Requires, r)
+		}
+	}
 	return out
 }
 
