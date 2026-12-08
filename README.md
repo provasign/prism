@@ -226,9 +226,32 @@ prism lookup internal/config/config.go:16    # a path:line names the symbol decl
 prism test-plan --format targets             # runner targets: Go -run patterns, pytest ids, Class#method
 prism change-impact --diff --base main       # what the working-tree diff reaches
 prism export --format scip -o index.scip     # the graph as a SCIP index (Sourcegraph, Glean, ...)
+prism sbom -o sbom.cdx.json                  # CycloneDX 1.6 software bill of materials
+prism cbom -o cbom.cdx.json                  # CycloneDX 1.6 cryptography bill of materials
 ```
 
 Every command prints text by default. Pass `--format json` for machine-readable output.
+`sbom` and `cbom` write CycloneDX JSON by default (`--format text` for a summary).
+
+### Bills of materials
+
+`prism sbom` lists the packages each build unit resolves, from its own build files: Go modules
+(`go.mod`; a `go.work` above the repository is not applied), npm, pnpm and yarn locks, the
+classpath the Java pass gave javac, and Cargo, Composer, NuGet and Python locks. Each component has
+a package URL, its version, how the version is known (`locked`, `declared`, `observed`,
+`unknown`), and the license its npm or Maven metadata states (as an SPDX id, an SPDX expression,
+or a name). Go module licenses are not read. Nothing runs a package manager or the network.
+
+`prism cbom` lists the cryptographic assets the repository's own Go, Java and
+JavaScript/TypeScript code names: algorithms (with primitive, mode, padding, curve and key size
+where the code fixes them), protocols, certificates and key material, each with every site as an
+evidence occurrence. A call whose algorithm is a constant argument (`Cipher.getInstance("AES/GCM/
+NoPadding")`, `createHash("sha256")`) is named by it; one chosen at run time is listed as an
+unresolved asset of its primitive. Third-party cryptography libraries (BouncyCastle, npm
+packages) are not read; Python and Kotlin are not covered.
+
+Both mark the document incomplete, in its `compositions` and a `prism:*:incomplete` property, when
+a language present is outside what they cover or a version is not pinned.
 
 Exit codes are the same for every command (`prism help exit-codes`):
 

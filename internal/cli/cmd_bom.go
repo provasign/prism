@@ -1,0 +1,155 @@
+package cli
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+
+	"github.com/provasign/prism/v2/internal/core"
+	"github.com/provasign/prism/v2/internal/version"
+)
+
+// bomArgs are the flags prism cbom and prism sbom share.
+type bomArgs struct {
+	root    string
+	format  string // cyclonedx | text | json
+	output  string
+	noTests bool
+}
+
+func parseBOMArgs(cmd string, args []string) (bomArgs, int) {
+	b := bomArgs{format: "cyclonedx"}
+	dir := "."
+	it := newArgIter(cmd, args)
+	for it.next() {
+		switch it.Flag {
+		case "--no-tests":
+			if cmd != "cbom" {
+				return b, it.unknown()
+			}
+			b.noTests = true
+		case "--format":
+			v, err := choiceFlag(cmd, it.args, it.i, "cyclonedx", "text", "json")
+			it.i++
+			if err != nil {
+				return b, usageError(err)
+			}
+			b.format = v
+		case "--json":
+			b.format = "json"
+		case "--output", "-o":
+			v, err := it.value()
+			if err != nil {
+				return b, usageError(err)
+			}
+			b.output = v
+		case "--dir":
+			v, err := it.value()
+			if err != nil {
+				return b, usageError(err)
+			}
+			dir = v
+		default:
+			return b, it.unknown()
+		}
+	}
+	if len(it.Pos) > 1 {
+		return b, usageError(fmt.Errorf("%s: one repository at a time", cmd))
+	}
+	if len(it.Pos) == 1 {
+		dir = it.Pos[0]
+	}
+	b.root, _ = cliRoot(dir)
+	return b, 0
+}
+
+// writeBOM writes v as indented JSON to the output file, or stdout.
+func writeBOM(cmd, output string, v any) int {
+	data, err := json.MarshalIndent(v, "", "  ")
+	if err != nil {
+		fmt.Fprintln(os.Stderr, cmd+":", err)
+		return exitInternal
+	}
+	data = append(data, '\n')
+	if output == "" {
+		_, _ = os.Stdout.Write(data)
+		return 0
+	}
+	if err := os.WriteFile(output, data, 0o644); err != nil {
+		fmt.Fprintln(os.Stderr, cmd+":", err)
+		return exitInternal
+	}
+	return 0
+}
+
+func writeBOMText(cmd, output, text string) int {
+	if output == "" {
+		fmt.Print(text)
+		return 0
+	}
+	if err := os.WriteFile(output, []byte(text), 0o644); err != nil {
+		fmt.Fprintln(os.Stderr, cmd+":", err)
+		return exitInternal
+	}
+	return 0
+}
+
+// cmdCBOM writes a CycloneDX cryptography bill of materials.
+func cmdCBOM(args []string) int {
+	b, rc := parseBOMArgs("cbom", args)
+	if rc != 0 {
+		return rc
+	}
+	ctx := context.Background()
+	if rc := bomIndexReady(ctx, "cbom", b.root); rc != 0 {
+		return rc
+	}
+	rep, err := core.CBOM(ctx, b.root, core.CBOMOptions{NoTests: b.noTests})
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "cbom:", err)
+		return exitInternal
+	}
+	name := filepath.Base(b.root)
+	switch b.format {
+	case "text":
+		return writeBOMText("cbom", b.output, core.FormatCBOMText(rep, name))
+	case "json":
+		return writeBOM("cbom", b.output, rep)
+	}
+	return writeBOM("cbom", b.output, core.CycloneDXCBOM(rep, name, version.Version))
+}
+
+func bomIndexReady(ctx context.Context, cmd, root string) int {
+	if _, err := os.Stat(filepath.Join(root, ".grove", "grove.db")); err != nil {
+		fmt.Fprintf(os.Stderr, "%s: no index in %s; run `prism index` there first (%s reads the index and does not build one)\n", cmd, root, cmd)
+		return exitUsage
+	}
+	return depsIndexReady(ctx, root)
+}
+
+// cmdSBOM writes a CycloneDX software bill of materials.
+func cmdSBOM(args []string) int {
+	b, rc := parseBOMArgs("sbom", args)
+	if rc != 0 {
+		return rc
+	}
+	ctx := context.Background()
+	if rc := bomIndexReady(ctx, "sbom", b.root); rc != 0 {
+		return rc
+	}
+	rep, err := core.SBOM(ctx, b.root)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "sbom:", err)
+		return exitInternal
+	}
+	name := filepath.Base(b.root)
+	switch b.format {
+	case "text":
+		return writeBOMText("sbom", b.output, core.FormatSBOMText(rep, name))
+	case "json":
+		return writeBOM("sbom", b.output, rep)
+	}
+	return writeBOM("sbom", b.output, core.CycloneDXSBOM(rep, name, version.Version))
+}

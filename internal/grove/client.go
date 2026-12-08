@@ -1110,10 +1110,24 @@ func ReadAllExternalRefs(ctx context.Context, root string) ([]ExternalRef, map[s
 // with how that version is known.
 type ResolvedDependency = groveeng.ResolvedDependency
 
+// How a ResolvedDependency's version is known.
+const (
+	EvidenceLocked   = groveeng.EvidenceLocked
+	EvidenceDeclared = groveeng.EvidenceDeclared
+	EvidenceObserved = groveeng.EvidenceObserved
+	EvidenceUnknown  = groveeng.EvidenceUnknown
+)
+
 // ResolvedDependencies reads the Go and npm versions each build unit of the
 // repository at root uses, from go.mod, go.work and package-lock.json.
 func ResolvedDependencies(root string) []ResolvedDependency {
 	return groveeng.ResolvedDependencies(root)
+}
+
+// RepositoryDependencies: the versions the repository's build files state
+// now, reading nothing outside root (no go.work above it).
+func RepositoryDependencies(root string) []ResolvedDependency {
+	return groveeng.RepositoryDependencies(root)
 }
 
 // DependencyOf names the dependency and version the reference at file to key

@@ -1,0 +1,294 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "group": "provasign",
+          "name": "prism",
+          "version": "test"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "repository",
+      "name": "cb"
+    },
+    "properties": [
+      {
+        "name": "prism:cbom:scope",
+        "value": "the repository's own references to Go's crypto packages and golang.org/x/crypto; the JDK's java.security, javax.crypto and javax.net.ssl; Node's crypto and tls modules and WebCrypto"
+      },
+      {
+        "name": "prism:cbom:operation-sites",
+        "value": "11"
+      },
+      {
+        "name": "prism:cbom:not-asset-sites",
+        "value": "0"
+      },
+      {
+        "name": "prism:cbom:incomplete",
+        "value": "java (partial)"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/AES",
+      "name": "AES",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/main/java/cb/Crypto.java",
+            "line": 16,
+            "offset": 37,
+            "symbol": "javax.crypto.spec.SecretKeySpec.SecretKeySpec",
+            "additionalContext": "Crypto.seal arguments: [\"\",\"AES\"]"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/AES-GCM",
+      "name": "AES-GCM",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "mode": "gcm"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/main/java/cb/Crypto.java",
+            "line": 15,
+            "offset": 27,
+            "symbol": "javax.crypto.Cipher.getInstance",
+            "additionalContext": "Crypto.seal arguments: [\"AES/GCM/NoPadding\"]"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/EC",
+      "name": "EC",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "other",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/main/java/cb/Crypto.java",
+            "line": 27,
+            "offset": 47,
+            "symbol": "java.security.KeyPairGenerator.getInstance",
+            "additionalContext": "Crypto.pair arguments: [\"EC\"]"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ECDSA-SHA-256",
+      "name": "ECDSA-SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/main/java/cb/Crypto.java",
+            "line": 33,
+            "offset": 33,
+            "symbol": "java.security.Signature.getInstance",
+            "additionalContext": "Crypto.ok arguments: [\"SHA256withECDSA\"]"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/GCM",
+      "name": "GCM",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "mode": "gcm"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/main/java/cb/Crypto.java",
+            "line": 16,
+            "offset": 66,
+            "symbol": "javax.crypto.spec.GCMParameterSpec.GCMParameterSpec",
+            "additionalContext": "Crypto.seal arguments: [\"128\",\"\"]"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "prism:algorithm",
+          "value": "not determined at these sites"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/SHA-256",
+      "name": "SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "cryptoFunctions": [
+            "digest"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/main/java/cb/Crypto.java",
+            "line": 11,
+            "offset": 30,
+            "symbol": "java.security.MessageDigest.getInstance",
+            "additionalContext": "Crypto.digest arguments: [\"SHA-256\"]"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/unspecified MAC",
+      "name": "unspecified MAC",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "mac",
+          "cryptoFunctions": [
+            "tag"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/main/java/cb/Crypto.java",
+            "line": 21,
+            "offset": 23,
+            "symbol": "javax.crypto.Mac.getInstance",
+            "additionalContext": "Crypto.mac"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "prism:algorithm",
+          "value": "not determined at these sites"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/unspecified algorithm",
+      "name": "unspecified algorithm",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "other"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/main/java/cb/Crypto.java",
+            "line": 22,
+            "offset": 18,
+            "symbol": "javax.crypto.spec.SecretKeySpec.SecretKeySpec",
+            "additionalContext": "Crypto.mac"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "prism:algorithm",
+          "value": "not determined at these sites"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "repository",
+      "dependsOn": [
+        "crypto/algorithm/AES",
+        "crypto/algorithm/AES-GCM",
+        "crypto/algorithm/EC",
+        "crypto/algorithm/ECDSA-SHA-256",
+        "crypto/algorithm/GCM",
+        "crypto/algorithm/SHA-256",
+        "crypto/algorithm/unspecified MAC",
+        "crypto/algorithm/unspecified algorithm"
+      ]
+    },
+    {
+      "ref": "crypto/algorithm/AES"
+    },
+    {
+      "ref": "crypto/algorithm/AES-GCM"
+    },
+    {
+      "ref": "crypto/algorithm/EC"
+    },
+    {
+      "ref": "crypto/algorithm/ECDSA-SHA-256"
+    },
+    {
+      "ref": "crypto/algorithm/GCM"
+    },
+    {
+      "ref": "crypto/algorithm/SHA-256"
+    },
+    {
+      "ref": "crypto/algorithm/unspecified MAC"
+    },
+    {
+      "ref": "crypto/algorithm/unspecified algorithm"
+    }
+  ],
+  "compositions": [
+    {
+      "aggregate": "incomplete",
+      "dependencies": [
+        "repository"
+      ]
+    }
+  ]
+}

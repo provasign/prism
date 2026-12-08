@@ -40,6 +40,12 @@ jobs:
         if: runner.os != 'Linux'
         run: go test ./... -count=1 -timeout 600s
       - run: go build ./...
+      # The SBOM and CBOM documents the tests pin are valid CycloneDX 1.6
+      # (its own module, so prism's go.mod carries no schema library).
+      - name: CycloneDX schema
+        if: runner.os == 'Linux'
+        working-directory: tools/bomschema
+        run: go test ./... -count=1
 
   lint:
     # REL-07: formatting, vet, static analysis, known vulnerabilities and

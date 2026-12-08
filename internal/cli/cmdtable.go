@@ -342,6 +342,27 @@ var commandTable = []*command{
                                   [--dir <path>]  repository, when a package name is also a directory
                                   [--format text|json] ([--json] = --format json)
 `},
+	{name: "cbom", flags: "--no-tests --format= --json --output= -o= --dir=", run: cmdCBOM, help: `  prism cbom [dir]                A CycloneDX 1.6 cryptography bill of materials: each
+                                  algorithm, protocol, certificate and key material the
+                                  repository's own Go, Java and JavaScript/TypeScript code
+                                  names, with every site as an occurrence. Reads the index.
+                                  [--no-tests] leave test files out
+                                  [-o|--output file] write there, not to stdout
+                                  [--dir dir] the repository (as [dir])
+                                  [--format cyclonedx|text|json] (json: each site's
+                                  classification; [--json] = --format json)
+`},
+	{name: "sbom", flags: "--format= --json --output= -o= --dir=", run: cmdSBOM, help: `  prism sbom [dir]                A CycloneDX 1.6 software bill of materials: the packages
+                                  the build units resolve (Go modules, npm locks, the Java
+                                  classpath; Cargo, Composer, NuGet, Python locks), with
+                                  package URLs, versions, how each version is known, and
+                                  licenses from npm and Maven metadata. Versions are the
+                                  build files' own; a go.work above the repository is not
+                                  applied. Needs an index (for the languages present).
+                                  [-o|--output file] write there, not to stdout
+                                  [--dir dir] the repository (as [dir])
+                                  [--format cyclonedx|text|json] ([--json] = --format json)
+`},
 	{name: "export", flags: "--format= --output= -o=", run: cmdExport, help: `  prism export --format scip [dir] [-o index.scip]  The indexed graph as a SCIP index
                                   (definitions, resolved references, implementation
                                   relationships) for Sourcegraph, Glean and other SCIP tools

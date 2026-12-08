@@ -1,0 +1,170 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "group": "provasign",
+          "name": "prism",
+          "version": "test"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "repository",
+      "name": "cbts"
+    },
+    "properties": [
+      {
+        "name": "prism:cbom:scope",
+        "value": "the repository's own references to Go's crypto packages and golang.org/x/crypto; the JDK's java.security, javax.crypto and javax.net.ssl; Node's crypto and tls modules and WebCrypto"
+      },
+      {
+        "name": "prism:cbom:operation-sites",
+        "value": "6"
+      },
+      {
+        "name": "prism:cbom:not-asset-sites",
+        "value": "0"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/AES-GCM",
+      "name": "AES-GCM",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "mode": "gcm",
+          "cryptoFunctions": [
+            "encrypt"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/a.ts",
+            "line": 14,
+            "offset": 24,
+            "symbol": "node:crypto.SubtleCrypto.encrypt",
+            "additionalContext": "seal arguments: [\"AES-GCM\",\"\",\"\"]"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/SHA-256",
+      "name": "SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "cryptoFunctions": [
+            "digest"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/a.ts",
+            "line": 6,
+            "offset": 10,
+            "symbol": "node:crypto.createHash",
+            "additionalContext": "digest arguments: [\"sha256\"]"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/SHA-384",
+      "name": "SHA-384",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "cryptoFunctions": [
+            "digest"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/a.ts",
+            "line": 18,
+            "offset": 24,
+            "symbol": "node:crypto.SubtleCrypto.digest",
+            "additionalContext": "sha arguments: [\"SHA-384\",\"\"]"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/system CSPRNG",
+      "name": "system CSPRNG",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "drbg",
+          "cryptoFunctions": [
+            "generate"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/a.ts",
+            "line": 10,
+            "offset": 10,
+            "symbol": "node:crypto.randomBytes",
+            "additionalContext": "nonce arguments: [\"12\"]"
+          }
+        ]
+      }
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "repository",
+      "dependsOn": [
+        "crypto/algorithm/AES-GCM",
+        "crypto/algorithm/SHA-256",
+        "crypto/algorithm/SHA-384",
+        "crypto/algorithm/system CSPRNG"
+      ]
+    },
+    {
+      "ref": "crypto/algorithm/AES-GCM"
+    },
+    {
+      "ref": "crypto/algorithm/SHA-256"
+    },
+    {
+      "ref": "crypto/algorithm/SHA-384"
+    },
+    {
+      "ref": "crypto/algorithm/system CSPRNG"
+    }
+  ],
+  "compositions": [
+    {
+      "aggregate": "incomplete_first_party_only",
+      "dependencies": [
+        "repository"
+      ]
+    }
+  ]
+}

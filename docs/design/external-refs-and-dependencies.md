@@ -429,6 +429,7 @@ values read through imports, and Java fields from other artifacts. The consumer-
 | `prism deps`, `status`, `doctor` additions | No. Not in steering, CLI only | Tests |
 | Bundle format 2 | No | Server accepts 1 and 2; tests |
 | `capability-ref` records | No | Determinism, `ci_invariants` |
+| `prism sbom`, `prism cbom` (CycloneDX 1.6) | No. CLI only, not in steering | Tests, oracles, schema validation |
 | change-impact pin line gains the resolved version: `requires lib v1.2.0, builds against v1.4.2 (go.mod)` | **Yes** | Fail-fast A/B; paid run needs approval |
 
 The pin line is the last step and can be dropped without affecting the rest.
@@ -529,6 +530,55 @@ Commits: grove `4a9cac9f`, `797990d6`; prism `ad736ff`. The label change is agen
 needs the A/B gate before release, as step 7 does. commons-lang still scores P 1.0000, R 1.0000
 against its committed truth.
 
+## Bills of materials (2026-12-08)
+
+`prism sbom` and `prism cbom` write CycloneDX 1.6 JSON. Neither runs a package manager or the
+network, and neither changes what an index records for queries.
+
+**SBOM.** Components come from `grove.RepositoryDependencies` (the build files as they are now,
+nothing outside the repository) and, for Java, the recorded classpath with each jar's
+coordinates; a build-output directory is left out. One component per package and version, with
+the build units, install paths and source files that give it. Package URLs follow the purl spec
+(`pkg:golang`, `pkg:npm/%40scope/name`, `pkg:maven/group/artifact`, cargo, composer, nuget, pypi).
+Licenses come from npm `package.json` (`license` string or object, legacy `licenses` array) and a
+jar's POM (inside the jar, else beside it in the Maven repository), written as an SPDX id, a
+validated SPDX expression, or a name; the SPDX list is CycloneDX's (`spdxids.go`, generated).
+The document is `complete` only when every version is pinned and every language present has its
+dependencies resolved.
+
+Tested against independent oracles, with no difference allowed: Go modules against
+`go list -deps -test` (every module the build uses must be listed at its version) and
+`go list -m all` (nothing listed beyond it), per module of the repository; npm against
+`npm ls --all --package-lock-only` (aliases resolved to the real package); Maven against each jar's
+own `pom.properties` (a shaded jar's own entry). Prism, grove, age, pion/srtp, pion/dtls,
+go-spiffe, paseto, jose, uuid, commons-codec, commons-net and commons-compress: 0 missing, 0 extra.
+
+**CBOM.** Sites are grove's capability and external-reference records in the cryptography scope.
+A catalog (`cryptocatalog.go`) gives each key one decision: an asset the key names, an asset an
+argument names (parsed from the recorded constant; a non-constant leaves an unresolved asset of
+the family's primitive), an operation on an object whose algorithm was chosen where it was made,
+or not an asset (exceptions, comparisons, encodings, providers). Names follow CycloneDX's
+cryptography registry. Assets are components of type `cryptographic-asset` with
+`cryptoProperties`; every asset site is an `evidence.occurrences` entry.
+
+Tests, all required to show no miss:
+
+- Every public name of the covered APIs is classified: 1,956 JDK, 2,383 Go (standard library and
+  x/crypto v0.58.0) and 742 Node and WebCrypto keys, listed by programs under
+  `internal/core/testdata/cbom/api`.
+- The 312 keys the corpora use have reviewed decisions (`corpus-keys.golden`).
+- Go, Java and TypeScript fixtures pin the exact CycloneDX output.
+- `TestCBOMCorpora` (with `PRISM_CBOM_CORPORA`) compares 13 indexed repositories, 3 held out, with
+  grove's compiler oracles: every oracle site reported and classified, nothing reported the
+  oracle lacks, every asset site an occurrence, every constant argument recognized.
+- `tools/bomschema` (its own module) validates the pinned documents against CycloneDX's
+  published JSON Schema with formats asserted, and rejects broken ones; every corpus's SBOM and
+  CBOM, prism's and grove's included, validated.
+
+Not covered: cryptography in third-party libraries (BouncyCastle, npm packages) and in Python
+and Kotlin; algorithm arguments computed at run time (commons-codec mostly calls
+`MessageDigest.getInstance(name)` with a parameter); Go module licenses.
+
 ## Risks
 
 | Risk | Effect | Handling |
@@ -558,6 +608,7 @@ against its committed truth.
 | Advisory matching ("the affected version is present") | Step 1 | Advisory data supplied as a file; no network call from Prism |
 | Reachability for Go advisories | Step 1 | OSV symbol lists; step 6 for standard-library advisories |
 | Upgrade impact | Step 1 | `api-diff` between two versions of a dependency's source |
-| Crypto inventory (CBOM) | Step 6 | On-demand argument parsing; CycloneDX output |
+| Crypto inventory (CBOM) | Step 6 | **Built 2026-12-08** (`prism cbom`); see "Bills of materials" |
+| Package inventory (SBOM) | Step 1 | **Built 2026-12-08** (`prism sbom`); see "Bills of materials" |
 | Capability drift between dependency versions | Step 6 | Indexing dependency source |
 | Source-to-sink candidate paths | Step 6 | Entry-point models (backlog MKT-04) |

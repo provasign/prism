@@ -1,0 +1,312 @@
+go:crypto#Hash.Available	operation: a method of an object whose algorithm was chosen where it was made
+go:crypto#Hash.New	operation: a method of an object whose algorithm was chosen where it was made
+go:crypto#MD5	asset MD5
+go:crypto#SHA1	asset SHA-1
+go:crypto#SHA224	asset SHA-224
+go:crypto#SHA256	asset SHA-256
+go:crypto#SHA384	asset SHA-384
+go:crypto#SHA512	asset SHA-512
+go:crypto#Signer.Public	operation: a method of an object whose algorithm was chosen where it was made
+go:crypto#Signer.Sign	operation: a method of an object whose algorithm was chosen where it was made
+go:crypto/aes#BlockSize	asset AES
+go:crypto/aes#NewCipher	asset AES
+go:crypto/cipher#AEAD.NonceSize	operation: a method of an object whose algorithm was chosen where it was made
+go:crypto/cipher#AEAD.Open	operation: a method of an object whose algorithm was chosen where it was made
+go:crypto/cipher#AEAD.Overhead	operation: a method of an object whose algorithm was chosen where it was made
+go:crypto/cipher#AEAD.Seal	operation: a method of an object whose algorithm was chosen where it was made
+go:crypto/cipher#Block.BlockSize	operation: a method of an object whose algorithm was chosen where it was made
+go:crypto/cipher#Block.Decrypt	operation: a method of an object whose algorithm was chosen where it was made
+go:crypto/cipher#Block.Encrypt	operation: a method of an object whose algorithm was chosen where it was made
+go:crypto/cipher#BlockMode.BlockSize	operation: a method of an object whose algorithm was chosen where it was made
+go:crypto/cipher#BlockMode.CryptBlocks	operation: a method of an object whose algorithm was chosen where it was made
+go:crypto/cipher#NewCBCDecrypter	asset CBC
+go:crypto/cipher#NewCBCEncrypter	asset CBC
+go:crypto/cipher#NewCTR	asset CTR
+go:crypto/cipher#NewGCM	asset GCM
+go:crypto/cipher#Stream.XORKeyStream	operation: a method of an object whose algorithm was chosen where it was made
+go:crypto/dsa#GenerateKey	asset DSA
+go:crypto/dsa#GenerateParameters	asset DSA
+go:crypto/dsa#L1024N160	asset DSA-1024
+go:crypto/ecdh#Curve.GenerateKey	asset ECDH
+go:crypto/ecdh#Curve.NewPrivateKey	asset ECDH
+go:crypto/ecdh#Curve.NewPublicKey	asset ECDH
+go:crypto/ecdh#P256	asset ECDH-P-256
+go:crypto/ecdh#P384	asset ECDH-P-384
+go:crypto/ecdh#PrivateKey.Bytes	asset ECDH
+go:crypto/ecdh#PrivateKey.ECDH	asset ECDH
+go:crypto/ecdh#PrivateKey.PublicKey	asset ECDH
+go:crypto/ecdh#PublicKey.Bytes	asset ECDH
+go:crypto/ecdh#X25519	asset x25519
+go:crypto/ecdsa#GenerateKey	asset ECDSA
+go:crypto/ecdsa#PrivateKey.Public	asset ECDSA
+go:crypto/ecdsa#Sign	asset ECDSA
+go:crypto/ecdsa#Verify	asset ECDSA
+go:crypto/ed25519#GenerateKey	asset Ed25519
+go:crypto/ed25519#NewKeyFromSeed	asset Ed25519
+go:crypto/ed25519#PrivateKey.Public	asset Ed25519
+go:crypto/ed25519#PrivateKey.Seed	asset Ed25519
+go:crypto/ed25519#PrivateKey.Sign	asset Ed25519
+go:crypto/ed25519#PrivateKeySize	asset Ed25519
+go:crypto/ed25519#PublicKeySize	asset Ed25519
+go:crypto/ed25519#SeedSize	asset Ed25519
+go:crypto/ed25519#Verify	asset Ed25519
+go:crypto/elliptic#Curve.IsOnCurve	operation: elliptic-curve arithmetic on a curve chosen elsewhere
+go:crypto/elliptic#Curve.Params	operation: elliptic-curve arithmetic on a curve chosen elsewhere
+go:crypto/elliptic#Curve.ScalarMult	operation: elliptic-curve arithmetic on a curve chosen elsewhere
+go:crypto/elliptic#P224	asset EC-P-224
+go:crypto/elliptic#P256	asset EC-P-256
+go:crypto/elliptic#P384	asset EC-P-384
+go:crypto/elliptic#P521	asset EC-P-521
+go:crypto/fips140#Enabled	not an asset: a FIPS 140 mode switch or query
+go:crypto/hkdf#Expand	asset HKDF
+go:crypto/hkdf#Extract	asset HKDF
+go:crypto/hmac#Equal	not an asset: a constant-time comparison
+go:crypto/hmac#New	asset HMAC
+go:crypto/md5#Sum	asset MD5
+go:crypto/pbkdf2#Key	asset PBKDF2
+go:crypto/rand#Int	asset system CSPRNG
+go:crypto/rand#Read	asset system CSPRNG
+go:crypto/rand#Reader	asset system CSPRNG
+go:crypto/rsa#DecryptOAEP	asset RSA-OAEP
+go:crypto/rsa#DecryptPKCS1v15SessionKey	asset RSA-PKCS1-1.5
+go:crypto/rsa#EncryptOAEP	asset RSA-OAEP
+go:crypto/rsa#EncryptPKCS1v15	asset RSA-PKCS1-1.5
+go:crypto/rsa#GenerateKey	asset from argument 1, else RSA
+go:crypto/rsa#PSSSaltLengthAuto	asset RSA-PSS
+go:crypto/rsa#PSSSaltLengthEqualsHash	asset RSA-PSS
+go:crypto/rsa#PrivateKey.Precompute	asset RSA
+go:crypto/rsa#PrivateKey.Public	asset RSA
+go:crypto/rsa#PrivateKey.Validate	asset RSA
+go:crypto/rsa#PublicKey.Size	asset RSA
+go:crypto/rsa#SignPKCS1v15	asset RSA-PKCS1-1.5
+go:crypto/rsa#SignPSS	asset RSA-PSS
+go:crypto/rsa#VerifyPKCS1v15	asset RSA-PKCS1-1.5
+go:crypto/rsa#VerifyPSS	asset RSA-PSS
+go:crypto/sha1#New	asset SHA-1
+go:crypto/sha1#Size	asset SHA-1
+go:crypto/sha1#Sum	asset SHA-1
+go:crypto/sha256#New	asset SHA-256
+go:crypto/sha256#Size	asset SHA-256
+go:crypto/sha256#Sum224	asset SHA-224
+go:crypto/sha256#Sum256	asset SHA-256
+go:crypto/sha512#New	asset SHA-512
+go:crypto/sha512#New384	asset SHA-384
+go:crypto/sha512#Sum384	asset SHA-384
+go:crypto/sha512#Sum512	asset SHA-512
+go:crypto/subtle#ConstantTimeCompare	not an asset: a constant-time comparison
+go:crypto/tls#Conn.Close	operation: a method of a TLS connection
+go:crypto/tls#Conn.ConnectionState	operation: a method of a TLS connection
+go:crypto/tls#Conn.Handshake	operation: a method of a TLS connection
+go:crypto/tls#Conn.Read	operation: a method of a TLS connection
+go:crypto/tls#Conn.Write	operation: a method of a TLS connection
+go:crypto/tls#CurveP256	asset ECDH-P-256
+go:crypto/tls#Dial	asset TLS
+go:crypto/tls#DialWithDialer	asset TLS
+go:crypto/tls#ECDSAWithP256AndSHA256	asset ECDSA-P-256-SHA-256
+go:crypto/tls#ECDSAWithP384AndSHA384	asset ECDSA-P-384-SHA-384
+go:crypto/tls#ECDSAWithP521AndSHA512	asset ECDSA-P-521-SHA-512
+go:crypto/tls#ECDSAWithSHA1	asset ECDSA-SHA-1
+go:crypto/tls#Ed25519	asset Ed25519
+go:crypto/tls#Listen	asset TLS
+go:crypto/tls#LoadX509KeyPair	asset X.509 certificate
+go:crypto/tls#NewLRUClientSessionCache	asset TLS
+go:crypto/tls#NewListener	asset TLS
+go:crypto/tls#NoClientCert	asset TLS
+go:crypto/tls#PKCS1WithSHA256	asset RSA-PKCS1-1.5-SHA-256
+go:crypto/tls#PKCS1WithSHA384	asset RSA-PKCS1-1.5-SHA-384
+go:crypto/tls#PKCS1WithSHA512	asset RSA-PKCS1-1.5-SHA-512
+go:crypto/tls#PSSWithSHA256	asset RSA-PSS-SHA-256
+go:crypto/tls#PSSWithSHA384	asset RSA-PSS-SHA-384
+go:crypto/tls#PSSWithSHA512	asset RSA-PSS-SHA-512
+go:crypto/tls#RequestClientCert	asset TLS
+go:crypto/tls#RequireAnyClientCert	asset TLS
+go:crypto/tls#VersionTLS12	asset TLS 1.2
+go:crypto/x509#CertPool.AddCert	asset X.509 certificate
+go:crypto/x509#CertPool.AppendCertsFromPEM	asset X.509 certificate
+go:crypto/x509#CertPool.Subjects	asset X.509 certificate
+go:crypto/x509#Certificate.Equal	asset X.509 certificate
+go:crypto/x509#Certificate.Verify	asset X.509 certificate
+go:crypto/x509#CreateCertificate	asset X.509 certificate
+go:crypto/x509#ECDSA	asset ECDSA
+go:crypto/x509#ECDSAWithSHA1	asset ECDSA-SHA-1
+go:crypto/x509#ECDSAWithSHA256	asset ECDSA-SHA-256
+go:crypto/x509#ECDSAWithSHA384	asset ECDSA-SHA-384
+go:crypto/x509#ECDSAWithSHA512	asset ECDSA-SHA-512
+go:crypto/x509#ExtKeyUsageAny	asset X.509 certificate
+go:crypto/x509#ExtKeyUsageClientAuth	asset X.509 certificate
+go:crypto/x509#ExtKeyUsageServerAuth	asset X.509 certificate
+go:crypto/x509#KeyUsageCRLSign	asset X.509 certificate
+go:crypto/x509#KeyUsageCertSign	asset X.509 certificate
+go:crypto/x509#KeyUsageDigitalSignature	asset X.509 certificate
+go:crypto/x509#KeyUsageKeyEncipherment	asset X.509 certificate
+go:crypto/x509#MD2WithRSA	asset RSA-PKCS1-1.5-MD2
+go:crypto/x509#MD5WithRSA	asset RSA-PKCS1-1.5-MD5
+go:crypto/x509#MarshalPKCS8PrivateKey	asset private key
+go:crypto/x509#NewCertPool	asset X.509 certificate
+go:crypto/x509#ParseCertificate	asset X.509 certificate
+go:crypto/x509#ParseCertificates	asset X.509 certificate
+go:crypto/x509#ParseECPrivateKey	asset EC private key
+go:crypto/x509#ParsePKCS1PrivateKey	asset RSA private key
+go:crypto/x509#ParsePKCS8PrivateKey	asset private key
+go:crypto/x509#ParsePKIXPublicKey	asset public key
+go:crypto/x509#PureEd25519	asset Ed25519
+go:crypto/x509#RSA	asset RSA
+go:crypto/x509#SHA1WithRSA	asset RSA-PKCS1-1.5-SHA-1
+go:crypto/x509#SHA256WithRSA	asset RSA-PKCS1-1.5-SHA-256
+go:crypto/x509#SHA256WithRSAPSS	asset RSA-PSS-SHA-256
+go:crypto/x509#SHA384WithRSA	asset RSA-PKCS1-1.5-SHA-384
+go:crypto/x509#SHA384WithRSAPSS	asset RSA-PSS-SHA-384
+go:crypto/x509#SHA512WithRSA	asset RSA-PKCS1-1.5-SHA-512
+go:crypto/x509#SHA512WithRSAPSS	asset RSA-PSS-SHA-512
+go:crypto/x509#UnknownSignatureAlgorithm	asset unspecified signature
+go:golang.org/x/crypto/chacha20poly1305#New	asset ChaCha20-Poly1305
+go:golang.org/x/crypto/cryptobyte#Builder.AddBytes	not an asset: a data-encoding helper, not cryptography
+go:golang.org/x/crypto/cryptobyte#Builder.AddUint16	not an asset: a data-encoding helper, not cryptography
+go:golang.org/x/crypto/cryptobyte#Builder.AddUint16LengthPrefixed	not an asset: a data-encoding helper, not cryptography
+go:golang.org/x/crypto/cryptobyte#Builder.AddUint32	not an asset: a data-encoding helper, not cryptography
+go:golang.org/x/crypto/cryptobyte#Builder.AddUint48	not an asset: a data-encoding helper, not cryptography
+go:golang.org/x/crypto/cryptobyte#Builder.AddUint64	not an asset: a data-encoding helper, not cryptography
+go:golang.org/x/crypto/cryptobyte#Builder.AddUint8	not an asset: a data-encoding helper, not cryptography
+go:golang.org/x/crypto/cryptobyte#Builder.AddUint8LengthPrefixed	not an asset: a data-encoding helper, not cryptography
+go:golang.org/x/crypto/cryptobyte#Builder.Bytes	not an asset: a data-encoding helper, not cryptography
+go:golang.org/x/crypto/cryptobyte#Builder.BytesOrPanic	not an asset: a data-encoding helper, not cryptography
+go:golang.org/x/crypto/cryptobyte#Builder.SetError	not an asset: a data-encoding helper, not cryptography
+go:golang.org/x/crypto/cryptobyte#String.CopyBytes	not an asset: a data-encoding helper, not cryptography
+go:golang.org/x/crypto/cryptobyte#String.Empty	not an asset: a data-encoding helper, not cryptography
+go:golang.org/x/crypto/cryptobyte#String.ReadUint16	not an asset: a data-encoding helper, not cryptography
+go:golang.org/x/crypto/cryptobyte#String.ReadUint16LengthPrefixed	not an asset: a data-encoding helper, not cryptography
+go:golang.org/x/crypto/cryptobyte#String.ReadUint24LengthPrefixed	not an asset: a data-encoding helper, not cryptography
+go:golang.org/x/crypto/cryptobyte#String.ReadUint32	not an asset: a data-encoding helper, not cryptography
+go:golang.org/x/crypto/cryptobyte#String.ReadUint8	not an asset: a data-encoding helper, not cryptography
+go:golang.org/x/crypto/cryptobyte#String.ReadUint8LengthPrefixed	not an asset: a data-encoding helper, not cryptography
+go:golang.org/x/crypto/cryptobyte#String.Skip	not an asset: a data-encoding helper, not cryptography
+jvm:java.security#AccessController.doPrivileged	not an asset: Java access control (permissions, protection domains), not cryptography
+jvm:java.security#CodeSource.getLocation	not an asset: Java access control (permissions, protection domains), not cryptography
+jvm:java.security#KeyStore.aliases	operation: a method of a key store, or one of its entries
+jvm:java.security#KeyStore.getCertificateChain	operation: a method of a key store, or one of its entries
+jvm:java.security#KeyStore.getDefaultType	asset key store
+jvm:java.security#KeyStore.getInstance	asset from argument 0, else key store
+jvm:java.security#KeyStore.getKey	operation: a method of a key store, or one of its entries
+jvm:java.security#KeyStore.isKeyEntry	operation: a method of a key store, or one of its entries
+jvm:java.security#KeyStore.load	operation: a method of a key store, or one of its entries
+jvm:java.security#KeyStoreException.KeyStoreException	not an asset: an error or exception type
+jvm:java.security#MessageDigest.digest	operation: a method of an object whose algorithm was chosen where it was made
+jvm:java.security#MessageDigest.getAlgorithm	operation: a method of an object whose algorithm was chosen where it was made
+jvm:java.security#MessageDigest.getInstance	asset from argument 0, else unspecified hash
+jvm:java.security#MessageDigest.reset	operation: a method of an object whose algorithm was chosen where it was made
+jvm:java.security#MessageDigest.update	operation: a method of an object whose algorithm was chosen where it was made
+jvm:java.security#Principal.getName	not an asset: Java access control (permissions, protection domains), not cryptography
+jvm:java.security#ProtectionDomain.getCodeSource	not an asset: Java access control (permissions, protection domains), not cryptography
+jvm:java.security#SecureRandom.SecureRandom	asset SecureRandom
+jvm:java.security#SecureRandom.getInstanceStrong	asset SecureRandom-strong
+jvm:java.security#SecureRandom.nextBytes	operation: a method of an object whose algorithm was chosen where it was made
+jvm:java.security.cert#X509Certificate.checkValidity	asset X.509 certificate
+jvm:javax.crypto#Cipher.getInstance	asset from argument 0, else unspecified algorithm
+jvm:javax.crypto#Cipher.getMaxAllowedKeyLength	not an asset: queries the key-length policy
+jvm:javax.crypto#Cipher.init	operation: a method of an object whose algorithm was chosen where it was made
+jvm:javax.crypto#CipherInputStream.CipherInputStream	operation: a method of an object whose algorithm was chosen where it was made
+jvm:javax.crypto#CipherInputStream.close	operation: a method of an object whose algorithm was chosen where it was made
+jvm:javax.crypto#CipherInputStream.read	operation: a method of an object whose algorithm was chosen where it was made
+jvm:javax.crypto#Mac.doFinal	operation: a method of an object whose algorithm was chosen where it was made
+jvm:javax.crypto#Mac.getInstance	asset from argument 0, else unspecified MAC
+jvm:javax.crypto#Mac.init	operation: a method of an object whose algorithm was chosen where it was made
+jvm:javax.crypto#Mac.reset	operation: a method of an object whose algorithm was chosen where it was made
+jvm:javax.crypto#Mac.update	operation: a method of an object whose algorithm was chosen where it was made
+jvm:javax.crypto.spec#IvParameterSpec.IvParameterSpec	asset initialization vector
+jvm:javax.crypto.spec#SecretKeySpec.SecretKeySpec	asset from argument 1, else unspecified algorithm
+jvm:javax.net.ssl#HostnameVerifier.verify	asset X.509 certificate
+jvm:javax.net.ssl#SSLContext.getInstance	asset from argument 0, else TLS
+jvm:javax.net.ssl#SSLContext.getServerSocketFactory	asset TLS
+jvm:javax.net.ssl#SSLContext.getSocketFactory	asset TLS
+jvm:javax.net.ssl#SSLContext.init	asset TLS
+jvm:javax.net.ssl#SSLException.SSLException	not an asset: an error or exception type
+jvm:javax.net.ssl#SSLHandshakeException.SSLHandshakeException	not an asset: an error or exception type
+jvm:javax.net.ssl#SSLServerSocket.setUseClientMode	asset TLS
+jvm:javax.net.ssl#SSLSocket.getEnableSessionCreation	asset TLS
+jvm:javax.net.ssl#SSLSocket.getEnabledCipherSuites	asset TLS
+jvm:javax.net.ssl#SSLSocket.getEnabledProtocols	asset TLS
+jvm:javax.net.ssl#SSLSocket.getNeedClientAuth	asset TLS
+jvm:javax.net.ssl#SSLSocket.getSession	asset TLS
+jvm:javax.net.ssl#SSLSocket.getUseClientMode	asset TLS
+jvm:javax.net.ssl#SSLSocket.getWantClientAuth	asset TLS
+jvm:javax.net.ssl#SSLSocket.setEnableSessionCreation	asset TLS
+jvm:javax.net.ssl#SSLSocket.setEnabledCipherSuites	asset TLS
+jvm:javax.net.ssl#SSLSocket.setEnabledProtocols	asset TLS
+jvm:javax.net.ssl#SSLSocket.setNeedClientAuth	asset TLS
+jvm:javax.net.ssl#SSLSocket.setUseClientMode	asset TLS
+jvm:javax.net.ssl#SSLSocket.setWantClientAuth	asset TLS
+jvm:javax.net.ssl#SSLSocket.startHandshake	asset TLS
+jvm:javax.net.ssl#SSLSocketFactory.createSocket	asset TLS
+jvm:javax.net.ssl#TrustManagerFactory.getDefaultAlgorithm	asset X.509 certificate
+jvm:javax.net.ssl#TrustManagerFactory.getInstance	asset X.509 certificate
+jvm:javax.net.ssl#TrustManagerFactory.getTrustManagers	asset X.509 certificate
+jvm:javax.net.ssl#TrustManagerFactory.init	asset X.509 certificate
+jvm:javax.net.ssl#X509ExtendedKeyManager.X509ExtendedKeyManager	asset TLS
+npm:node:crypto#AsymmetricKeyDetails.modulusLength	operation: a key or key detail whose algorithm was chosen where the key was made
+npm:node:crypto#AsymmetricKeyDetails.namedCurve	operation: a key or key detail whose algorithm was chosen where the key was made
+npm:node:crypto#Cipher.final	operation: a method of an object whose algorithm was chosen where it was made
+npm:node:crypto#Cipher.update	operation: a method of an object whose algorithm was chosen where it was made
+npm:node:crypto#CipherGCM.getAuthTag	operation: a method of an object whose algorithm was chosen where it was made
+npm:node:crypto#CipherGCM.setAAD	operation: a method of an object whose algorithm was chosen where it was made
+npm:node:crypto#Crypto.getRandomValues	asset system CSPRNG
+npm:node:crypto#Crypto.randomUUID	asset system CSPRNG
+npm:node:crypto#Crypto.subtle	operation: the WebCrypto entry point
+npm:node:crypto#CryptoKey.algorithm	operation: a key whose algorithm was chosen where the key was made
+npm:node:crypto#CryptoKey.extractable	operation: a key whose algorithm was chosen where the key was made
+npm:node:crypto#CryptoKey.type	operation: a key whose algorithm was chosen where the key was made
+npm:node:crypto#CryptoKey.usages	operation: a key whose algorithm was chosen where the key was made
+npm:node:crypto#CryptoKeyPair.privateKey	operation: a key pair whose algorithm was chosen where it was made
+npm:node:crypto#CryptoKeyPair.publicKey	operation: a key pair whose algorithm was chosen where it was made
+npm:node:crypto#Decipher.final	operation: a method of an object whose algorithm was chosen where it was made
+npm:node:crypto#Decipher.update	operation: a method of an object whose algorithm was chosen where it was made
+npm:node:crypto#DecipherGCM.setAAD	operation: a method of an object whose algorithm was chosen where it was made
+npm:node:crypto#DecipherGCM.setAuthTag	operation: a method of an object whose algorithm was chosen where it was made
+npm:node:crypto#Hash.digest	operation: a method of an object whose algorithm was chosen where it was made
+npm:node:crypto#Hash.update	operation: a method of an object whose algorithm was chosen where it was made
+npm:node:crypto#Hmac.digest	operation: a method of an object whose algorithm was chosen where it was made
+npm:node:crypto#Hmac.update	operation: a method of an object whose algorithm was chosen where it was made
+npm:node:crypto#KeyObject	operation: a key or key detail whose algorithm was chosen where the key was made
+npm:node:crypto#KeyObject.asymmetricKeyDetails	operation: a key or key detail whose algorithm was chosen where the key was made
+npm:node:crypto#KeyObject.asymmetricKeyType	operation: a key or key detail whose algorithm was chosen where the key was made
+npm:node:crypto#KeyObject.export	operation: a key or key detail whose algorithm was chosen where the key was made
+npm:node:crypto#KeyObject.from	operation: a key or key detail whose algorithm was chosen where the key was made
+npm:node:crypto#KeyObject.symmetricKeySize	operation: a key or key detail whose algorithm was chosen where the key was made
+npm:node:crypto#KeyObject.type	operation: a key or key detail whose algorithm was chosen where the key was made
+npm:node:crypto#KeyPairKeyObjectResult.privateKey	operation: a key or key detail whose algorithm was chosen where the key was made
+npm:node:crypto#KeyPairKeyObjectResult.publicKey	operation: a key or key detail whose algorithm was chosen where the key was made
+npm:node:crypto#RSA_PKCS1_OAEP_PADDING	asset RSA-OAEP
+npm:node:crypto#RSA_PKCS1_PADDING	asset RSA-PKCS1-1.5
+npm:node:crypto#RSA_PKCS1_PSS_PADDING	asset RSA-PSS
+npm:node:crypto#RSA_PSS_SALTLEN_DIGEST	asset RSA-PSS
+npm:node:crypto#SubtleCrypto.decrypt	asset from argument 0, else unspecified algorithm
+npm:node:crypto#SubtleCrypto.deriveBits	asset from argument 0, else unspecified key derivation
+npm:node:crypto#SubtleCrypto.deriveKey	asset from argument 0, else unspecified key derivation
+npm:node:crypto#SubtleCrypto.digest	asset from argument 0, else unspecified hash
+npm:node:crypto#SubtleCrypto.encrypt	asset from argument 0, else unspecified algorithm
+npm:node:crypto#SubtleCrypto.exportKey	operation: exports a key whose algorithm was chosen where the key was made
+npm:node:crypto#SubtleCrypto.generateKey	asset from argument 0, else unspecified algorithm
+npm:node:crypto#SubtleCrypto.importKey	asset from argument 2, else unspecified algorithm
+npm:node:crypto#SubtleCrypto.sign	asset from argument 0, else unspecified signature
+npm:node:crypto#SubtleCrypto.unwrapKey	asset from argument 3, else unspecified algorithm
+npm:node:crypto#SubtleCrypto.verify	asset from argument 0, else unspecified signature
+npm:node:crypto#SubtleCrypto.wrapKey	asset from argument 3, else unspecified algorithm
+npm:node:crypto#constants	operation: Node's crypto constants namespace; each constant read is classified on its own
+npm:node:crypto#createCipheriv	asset from argument 0, else unspecified algorithm
+npm:node:crypto#createDecipheriv	asset from argument 0, else unspecified algorithm
+npm:node:crypto#createHash	asset from argument 0, else unspecified hash
+npm:node:crypto#createHmac	asset from argument 0, else HMAC
+npm:node:crypto#createPrivateKey	asset private key
+npm:node:crypto#createPublicKey	asset public key
+npm:node:crypto#createSecretKey	asset secret key
+npm:node:crypto#crypto	operation: the WebCrypto entry point
+npm:node:crypto#diffieHellman	asset unspecified key agreement
+npm:node:crypto#generateKeyPair	asset from argument 0, else unspecified algorithm
+npm:node:crypto#getCiphers	not an asset: the provider registry or a list of supported algorithms
+npm:node:crypto#pbkdf2	asset from argument 4, else PBKDF2
+npm:node:crypto#privateDecrypt	asset RSA
+npm:node:crypto#publicEncrypt	asset RSA
+npm:node:crypto#randomFillSync	asset system CSPRNG
+npm:node:crypto#sign	asset from argument 0, else unspecified signature
+npm:node:crypto#timingSafeEqual	not an asset: a constant-time comparison
+npm:node:crypto#verify	asset from argument 0, else unspecified signature
+npm:node:crypto#webcrypto	operation: the WebCrypto entry point
