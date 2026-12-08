@@ -466,8 +466,9 @@ capability sites.
 
 **Capability sites on Prism's own source.** `grove.db` grew 0.5% (13,672,448 to 13,746,176 bytes):
 262 capability rows, 674 sites, next to 102 external-reference rows. After the catalog: crypto 38,
-tls 4, random 34 (math/rand flagged weak), exec 158, network 63, reflection 0 outside tests after
-narrowing, sql 13. 215 recorded calls are not capabilities by the catalog. The 2% gate was measured
+tls 4, random 34 (math/rand flagged weak), exec 158, network 63, reflection none (31 before
+narrowing, all `reflect.DeepEqual` and similar in tests), sql 13. 360 recorded calls are not
+capabilities by the catalog. The 2% gate was measured
 on prism only, not on django or grafana.
 
 The catalog was narrowed after the first run, which counted handling as use: `http.Header.Get`,
