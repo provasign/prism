@@ -401,6 +401,15 @@ Reported per language, separately:
 
 Added to `eval/baseline.json` so CI holds them.
 
+**Measured 2026-12-08** (`grove-eval extref`, hand-written fixtures; grove `910aed72`). Precision
+and version accuracy are 1.0000 for every language. Recall is 1.0000 for Go, Java, TypeScript,
+Python, Rust and PHP. It is 0.3333 for Kotlin (the import recorder misses a type annotation and a
+static field read) and 0.3333 for C# (two non-platform `using`s with packages not restored). Unknown
+share is 0 except Python (0.25: one import whose distribution cannot be identified, left unknown as
+expected). Writing the fixtures found three recorder gaps, now fixed: vendored Go modules, TypeScript
+values read through imports, and Java fields from other artifacts. The consumer-and-library oracle
+(steps 1 to 3 above) is not built; the fixtures are the primary measure.
+
 ## Agent-visible changes
 
 | Change | Visible to agents | Gate |
@@ -450,7 +459,7 @@ change-impact recall and precision unchanged; determinism OK).
 
 | Step | State | Commits |
 |---|---|---|
-| 0 | Both defects fixed; lookup measured; the five milestone fixtures pass. Open: section 7 per-language measurement | grove `c909653a`, `b44425e5`, `ff958d93`; prism `c11f479`, `c07c2e7`, `d012426` |
+| 0 | Done. Both defects fixed; lookup measured; the five milestone fixtures pass; section 7 measured per language and held in CI | grove `c909653a`, `b44425e5`, `ff958d93`, `910aed72`; prism `c11f479`, `c07c2e7`, `d012426` |
 | 1 | Built. Go (go.mod, go.work as the Go pass used it), npm copies, Java classpath origin; evidence labels; `prism deps` views; coverage in `doctor` | grove `aefbf5ac`, `7bf5562a`, `9a6471ba`; prism `518d6b0`, `8e21dce` |
 | 2 | Built. Bundle format 2 with index identity, coverage, dependencies and per-site attribution; `prism deps --symbol --server` | prism `7654b0c` |
 | 3 | Built for Maven reactors (main and test per module) and Gradle source sets, checked on a real Gradle 9.8 build; javac compiles each context against its own classpath | grove `ccf6986a`, `24fa77e2`, `4a9cac9f`; prism `351fc1d` |
