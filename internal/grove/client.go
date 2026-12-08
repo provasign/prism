@@ -1130,6 +1130,15 @@ func RepositoryDependencies(root string) []ResolvedDependency {
 	return groveeng.RepositoryDependencies(root)
 }
 
+// UnlockedManifest is a build file whose dependencies no lockfile pins.
+type UnlockedManifest = groveeng.UnlockedManifest
+
+// UnlockedManifests: the build files RepositoryDependencies cannot list
+// every package for.
+func UnlockedManifests(root string) []UnlockedManifest {
+	return groveeng.UnlockedManifests(root)
+}
+
 // DependencyOf names the dependency and version the reference at file to key
 // builds against (Go module, npm copy, or the Java classpath entry or linked
 // source of the key's type).

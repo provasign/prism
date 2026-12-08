@@ -48,7 +48,6 @@ func cbomDecisions(rep CBOMReport) []string {
 	return out
 }
 
-
 // checkCBOMGolden compares the CycloneDX document with
 // testdata/cbom/<name>.cdx.json, byte for byte (-update-cbom rewrites it).
 func checkCBOMGolden(t *testing.T, name string, bom CDXBOM) {
@@ -269,8 +268,8 @@ func TestCBOMTypeScript(t *testing.T) {
 		t.Skip("node not available")
 	}
 	dir := cbomFixture(t, map[string]string{
-		"package.json":  `{"name":"cbts","version":"1.0.0","devDependencies":{"typescript":"5","@types/node":"20.0.0"}}`,
-		"tsconfig.json": `{"compilerOptions":{"strict":true,"target":"es2022","module":"commonjs","moduleResolution":"node","lib":["es2022","dom"],"types":["node"]},"include":["src"]}`,
+		"package.json":                          `{"name":"cbts","version":"1.0.0","devDependencies":{"typescript":"5","@types/node":"20.0.0"}}`,
+		"tsconfig.json":                         `{"compilerOptions":{"strict":true,"target":"es2022","module":"commonjs","moduleResolution":"node","lib":["es2022","dom"],"types":["node"]},"include":["src"]}`,
 		"node_modules/@types/node/package.json": `{"name":"@types/node","version":"20.0.0","types":"index.d.ts"}`,
 		"node_modules/@types/node/index.d.ts": `declare module "crypto" {
     interface Hash {

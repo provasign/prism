@@ -119,7 +119,20 @@ func writeClasspath(t *testing.T, dir string) {
 	}
 }
 
+// isolateCaches points every package cache the license reader looks in at
+// an empty directory, so a test does not depend on this machine's caches.
+func isolateCaches(t *testing.T) string {
+	t.Helper()
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	for _, v := range []string{"GOMODCACHE", "GOPATH", "CARGO_HOME", "NUGET_PACKAGES", "GRADLE_USER_HOME"} {
+		t.Setenv(v, "")
+	}
+	return home
+}
+
 func TestSBOM(t *testing.T) {
+	isolateCaches(t)
 	dir := sbomFixture(t)
 	writeClasspath(t, dir)
 	rep, err := SBOM(context.Background(), dir)
@@ -132,7 +145,7 @@ func TestSBOM(t *testing.T) {
 	}
 	got := map[string]row{}
 	for _, c := range rep.Components {
-		got[c.Ref] = row{c.Ref, c.Evidence, c.License, c.Direct, c.Dev, c.Local}
+		got[c.Ref] = row{c.Ref, c.Evidence, strings.Join(c.Licenses, "|"), c.Direct, c.Dev, c.Local}
 	}
 	want := []row{
 		{ref: "pkg:golang/github.com/a/b@v1.2.3", evidence: "locked", direct: true},
@@ -145,7 +158,7 @@ func TestSBOM(t *testing.T) {
 		{ref: "pkg:npm/legal@2.0.0", evidence: "locked", license: "SEE LICENSE IN LICENSE.txt", direct: true},
 		{ref: "pkg:npm/typescript@5.0.0", evidence: "locked", license: "Apache-2.0", direct: true, dev: true},
 		{ref: "pkg:maven/org.example/codec@1.0", evidence: "locked", license: "Apache-2.0"},
-		{ref: "pkg:maven/org.example/util@2.1", evidence: "locked", license: "MIT OR Some Custom License"},
+		{ref: "pkg:maven/org.example/util@2.1", evidence: "locked", license: "MIT|Some Custom License"},
 	}
 	for _, w := range want {
 		g, ok := got[w.ref]

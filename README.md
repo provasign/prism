@@ -237,10 +237,24 @@ Every command prints text by default. Pass `--format json` for machine-readable 
 
 `prism sbom` lists the packages each build unit resolves, from its own build files: Go modules
 (`go.mod`; a `go.work` above the repository is not applied), npm, pnpm and yarn locks, the
-classpath the Java pass gave javac, and Cargo, Composer, NuGet and Python locks. Each component has
-a package URL, its version, how the version is known (`locked`, `declared`, `observed`,
-`unknown`), and the license its npm or Maven metadata states (as an SPDX id, an SPDX expression,
-or a name). Go module licenses are not read. Nothing runs a package manager or the network.
+classpath the Java pass gave javac, and Cargo, Composer, NuGet and Python locks. Every directory
+is read, however deep, except dependency, build output and test-fixture trees. Each component has
+a package URL, its version, and how the version is known (`locked`, `declared`, `observed`,
+`unknown`).
+
+Licenses come from each package's own metadata on this machine: `package-lock.json` and
+`composer.lock` where they record them, else the installed or cached copy (`node_modules`, the Go
+module cache, Cargo's registry, the NuGet cache, a `.venv`, a jar's POM and its parent POMs in the
+local Maven repository or Gradle cache). A license file is identified with
+[licensecheck](https://github.com/google/licensecheck). Each license is an SPDX id, an SPDX
+expression, or the name the package gives. When none can be read, a `prism:note` says why (not
+cached, a parent POM missing, a file not recognized). Nothing runs a package manager or the
+network.
+
+Checked against independent tools on 22 repositories: package lists match Syft's for Go, npm,
+pnpm, yarn, Cargo, Composer, NuGet and Python locks; licenses match Maven's effective POM or
+Syft's parent-POM resolver for every Maven package, `cargo metadata` for every crate Cargo reads,
+and Syft for Go modules, npm, Composer and Python packages, where both have one.
 
 `prism cbom` lists the cryptographic assets the repository's own Go, Java and
 JavaScript/TypeScript code names: algorithms (with primitive, mode, padding, curve and key size
@@ -251,7 +265,9 @@ unresolved asset of its primitive. Third-party cryptography libraries (BouncyCas
 packages) are not read; Python and Kotlin are not covered.
 
 Both mark the document incomplete, in its `compositions` and a `prism:*:incomplete` property, when
-a language present is outside what they cover or a version is not pinned.
+a language present is outside what they cover, a version is not pinned, or a build file declares
+dependencies no lockfile pins (a `Cargo.toml` without `Cargo.lock`, a C# project without
+`packages.lock.json`, a Python project with only `requirements.txt`, ...).
 
 Exit codes are the same for every command (`prism help exit-codes`):
 

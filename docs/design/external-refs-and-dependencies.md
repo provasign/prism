@@ -540,11 +540,25 @@ nothing outside the repository) and, for Java, the recorded classpath with each 
 coordinates; a build-output directory is left out. One component per package and version, with
 the build units, install paths and source files that give it. Package URLs follow the purl spec
 (`pkg:golang`, `pkg:npm/%40scope/name`, `pkg:maven/group/artifact`, cargo, composer, nuget, pypi).
-Licenses come from npm `package.json` (`license` string or object, legacy `licenses` array) and a
-jar's POM (inside the jar, else beside it in the Maven repository), written as an SPDX id, a
-validated SPDX expression, or a name; the SPDX list is CycloneDX's (`spdxids.go`, generated).
-The document is `complete` only when every version is pinned and every language present has its
-dependencies resolved.
+Every directory is read, however deep (the index's walk keeps its depth and count bounds);
+dependency, build output and test-fixture trees are skipped. A build file declaring dependencies
+no lockfile pins (`grove.UnlockedManifests`) makes the document incomplete, named in
+`prism:sbom:incomplete`.
+
+Licenses come from the package's own metadata on this machine (`sbomlicense.go`), never the
+network: `package-lock.json` and `composer.lock` where they record them (Composer's list is a
+choice, written as OR); else the installed copy's `package.json` (install path, hoisted, pnpm's
+store); the Go module cache's license files, at any depth (a subdirectory's license covers a
+vendored or forked part and is named in a note; one under `testdata` is named, not counted);
+Cargo's registry `Cargo.toml` (`license`, older `/` read as OR, or `license-file`); the NuGet
+cache's `.nuspec` (expression, file, or a license URL); a `.venv`'s dist-info (License-Expression,
+an SPDX License field, license files, then the field or classifiers as names); and a jar's POM,
+following `<parent>` through the local Maven repository and Gradle cache (a child's licenses
+replace its parent's, as Maven's model does; ISO-8859-1 POMs read). License files are identified
+with licensecheck at 75% coverage. Names and URLs map to SPDX ids only when unambiguous: a GPL-family
+link does not say "only" or "or later" and stays a name. When nothing is read, or a license file
+is not recognized, a `prism:note` says so. Several licenses with no stated relation are listed
+as separate entries.
 
 Tested against independent oracles, with no difference allowed: Go modules against
 `go list -deps -test` (every module the build uses must be listed at its version) and
@@ -552,6 +566,27 @@ Tested against independent oracles, with no difference allowed: Go modules again
 `npm ls --all --package-lock-only` (aliases resolved to the real package); Maven against each jar's
 own `pom.properties` (a shaded jar's own entry). Prism, grove, age, pion/srtp, pion/dtls,
 go-spiffe, paseto, jose, uuid, commons-codec, commons-net and commons-compress: 0 missing, 0 extra.
+
+Then against Syft 1.57.2 and the official CycloneDX CLI 0.33.1, on those and nine more
+(ripgrep, rage, composer, koel, bitwarden/server, poetry, pydantic, vue core, prettier):
+
+- Packages: Syft lists no package Prism misses. Its extras are GitHub Actions, test fixtures,
+  project-to-project references and workspace roots; Prism's are Composer dev packages (Syft
+  leaves them out) and local workspace links. The comparison found the yarn and pnpm alias and
+  patch names and NuGet's bracketed exact versions, fixed in grove.
+- Licenses: Maven, all 67 packages of the three Java repositories, against Maven's effective POM
+  (offline) or, where a parent POM's build extensions stop Maven offline, Syft's local-repository
+  parent resolver. Crates, all 434 Cargo reads, against `cargo metadata --all-features` (19 more
+  are in a fuzz lock Cargo itself refuses as stale). Go modules, npm, Composer and Python
+  (pydantic's locked wheels installed into a venv, no builds), against Syft: no package where
+  Syft has a license and Prism has none; the differences are spellings, Prism's SPDX id for a
+  name, and files Syft could not identify, which Prism notes. Found and fixed: Latin-1 parent
+  POMs unread, license files in subdirectories missed, an unrecognized second license file
+  dropped silently.
+- Structure: the 43 documents are valid under the official CLI, which rejects a broken one.
+
+Not checked on real repositories: pnpm and yarn licenses (no `node_modules` installed) and NuGet
+licenses beyond the five packages cached here; fixtures cover both.
 
 **CBOM.** Sites are grove's capability and external-reference records in the cryptography scope.
 A catalog (`cryptocatalog.go`) gives each key one decision: an asset the key names, an asset an
@@ -577,7 +612,7 @@ Tests, all required to show no miss:
 
 Not covered: cryptography in third-party libraries (BouncyCastle, npm packages) and in Python
 and Kotlin; algorithm arguments computed at run time (commons-codec mostly calls
-`MessageDigest.getInstance(name)` with a parameter); Go module licenses.
+`MessageDigest.getInstance(name)` with a parameter).
 
 ## Risks
 

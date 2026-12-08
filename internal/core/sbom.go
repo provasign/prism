@@ -1,13 +1,8 @@
 package core
 
 import (
-	"archive/zip"
 	"context"
-	"encoding/json"
-	"encoding/xml"
 	"fmt"
-	"io"
-	"os"
 	"path/filepath"
 	"regexp"
 	"sort"
@@ -47,10 +42,10 @@ type SBOMComponent struct {
 	Scopes  []string `json:"scopes,omitempty"`
 	Paths   []string `json:"paths,omitempty"`
 	Sources []string `json:"sources,omitempty"`
-	// License: as the package's own metadata states it (npm package.json,
-	// a jar's POM); empty when not read.
-	License string   `json:"license,omitempty"`
-	Notes   []string `json:"notes,omitempty"`
+	// Licenses: as the package's own metadata on this machine states them
+	// (see licenseReader); empty when not read, with a note saying why.
+	Licenses []string `json:"licenses,omitempty"`
+	Notes    []string `json:"notes,omitempty"`
 }
 
 // SBOMReport is what an SBOM is written from.
@@ -103,11 +98,12 @@ func SBOM(ctx context.Context, root string) (SBOMReport, error) {
 		e.Sources = appendUnique(e.Sources, source)
 		e.Notes = appendUnique(e.Notes, note)
 	}
+	lr := newLicenseReader(root)
 	for _, d := range grove.RepositoryDependencies(root) {
 		c := SBOMComponent{Ecosystem: d.Ecosystem, Name: d.Name, Version: d.Version, Evidence: d.Evidence, Local: d.Local}
-		if d.Ecosystem == "npm" {
-			c.License = npmLicense(filepath.Join(root, filepath.FromSlash(d.Scope), filepath.FromSlash(d.Path)))
-		}
+		var licNote string
+		c.Licenses, licNote = lr.licensesOf(d)
+		c.Notes = appendUnique(c.Notes, licNote)
 		if d.Ecosystem == "npm" && strings.HasPrefix(d.Name, "@") {
 			c.Group, c.Name, _ = strings.Cut(d.Name, "/")
 		}
@@ -129,18 +125,25 @@ func SBOM(ctx context.Context, root string) (SBOMReport, error) {
 			// machine-local and is never written).
 			c.Name, c.Group, c.Version = filepath.Base(e.Entry), "", ""
 		}
-		c.License = jarLicense(e.Entry, e.Group, e.Artifact)
+		var licNote string
+		c.Licenses, licNote = lr.jarLicenses(e.Entry, e.Group, e.Artifact, e.Version)
+		c.Notes = appendUnique(c.Notes, licNote)
 		if e.Classifier != "" {
 			c.Notes = append(c.Notes, "classifier "+e.Classifier)
 		}
 		add(c, "", "", ".grove/java-classpath-used.json", e.Note, false, false)
+	}
+	for _, u := range grove.UnlockedManifests(root) {
+		gaps = append(gaps, u.File+" ("+u.Reason+")")
 	}
 	for _, c := range rep.Coverage {
 		if c.Files == 0 {
 			continue
 		}
 		switch c.Language {
-		case "go", "typescript", "javascript":
+		// Packages come from these languages' lockfiles, checked against
+		// Syft; a build file no lockfile covers is a gap above.
+		case "go", "typescript", "javascript", "rust", "php", "csharp", "python":
 		case "java":
 			if !javaRecorded {
 				gaps = append(gaps, "java (no classpath recorded"+map[bool]string{true: ": " + javaNote, false: ""}[javaNote != ""]+")")
@@ -211,122 +214,6 @@ func purlOf(c SBOMComponent) string {
 		return "pkg:nuget/" + esc(c.Name) + ver
 	case "pypi":
 		return "pkg:pypi/" + esc(strings.ReplaceAll(strings.ToLower(c.Name), "_", "-")) + ver
-	}
-	return ""
-}
-
-// npmLicense reads an installed package's license from its package.json.
-func npmLicense(dir string) string {
-	b, err := os.ReadFile(filepath.Join(dir, "package.json"))
-	if err != nil {
-		return ""
-	}
-	var pkg struct {
-		License  json.RawMessage `json:"license"`
-		Licenses []struct {
-			Type string `json:"type"`
-		} `json:"licenses"`
-	}
-	if json.Unmarshal(b, &pkg) != nil {
-		return ""
-	}
-	var s string
-	if json.Unmarshal(pkg.License, &s) == nil && s != "" {
-		return s
-	}
-	var obj struct {
-		Type string `json:"type"`
-	}
-	if json.Unmarshal(pkg.License, &obj) == nil && obj.Type != "" {
-		return obj.Type
-	}
-	var types []string
-	for _, l := range pkg.Licenses {
-		if l.Type != "" {
-			types = append(types, l.Type)
-		}
-	}
-	if len(types) > 1 {
-		return "(" + strings.Join(types, " OR ") + ")"
-	}
-	return strings.Join(types, "")
-}
-
-// jarLicense reads the licenses a jar's own POM declares
-// (META-INF/maven/<group>/<artifact>/pom.xml), or the POM beside it in a
-// Maven repository.
-func jarLicense(jar, group, artifact string) string {
-	var data []byte
-	if group != "" && artifact != "" {
-		if zr, err := zip.OpenReader(jar); err == nil {
-			for _, f := range zr.File {
-				if f.Name == "META-INF/maven/"+group+"/"+artifact+"/pom.xml" {
-					if rc, err := f.Open(); err == nil {
-						data, _ = io.ReadAll(io.LimitReader(rc, 4<<20))
-						rc.Close()
-					}
-					break
-				}
-			}
-			zr.Close()
-		}
-	}
-	if data == nil {
-		data, _ = os.ReadFile(strings.TrimSuffix(jar, ".jar") + ".pom")
-	}
-	if data == nil {
-		return ""
-	}
-	var pom struct {
-		Licenses []struct {
-			Name string `xml:"name"`
-			URL  string `xml:"url"`
-		} `xml:"licenses>license"`
-	}
-	if xml.Unmarshal(data, &pom) != nil {
-		return ""
-	}
-	var names []string
-	for _, l := range pom.Licenses {
-		n := strings.TrimSpace(l.Name)
-		if id := spdxFromName(n, l.URL); id != "" {
-			n = id
-		}
-		if n != "" {
-			names = append(names, n)
-		}
-	}
-	return strings.Join(names, " OR ")
-}
-
-// spdxFromName maps the license names and URLs POMs commonly write to an
-// SPDX id; "" when it is not one of those.
-func spdxFromName(name, url string) string {
-	if spdxLicenseIDs[name] {
-		return name
-	}
-	n := strings.ToLower(strings.Join(strings.Fields(name), " "))
-	switch n {
-	case "apache license, version 2.0", "the apache software license, version 2.0", "apache license 2.0", "apache 2.0",
-		"apache 2", "apache-2.0", "apache license version 2.0", "the apache license, version 2.0", "asl 2.0", "apache software license - version 2.0":
-		return "Apache-2.0"
-	case "mit license", "the mit license", "mit":
-		return "MIT"
-	case "eclipse public license - v 2.0", "eclipse public license 2.0", "epl 2.0", "epl-2.0":
-		return "EPL-2.0"
-	case "eclipse public license - v 1.0", "eclipse public license 1.0", "epl 1.0":
-		return "EPL-1.0"
-	case "bsd 3-clause license", "the bsd 3-clause license", "bsd-3-clause", "new bsd license", "revised bsd license":
-		return "BSD-3-Clause"
-	case "bsd 2-clause license", "the bsd 2-clause license", "bsd-2-clause", "simplified bsd license":
-		return "BSD-2-Clause"
-	}
-	u := strings.ToLower(strings.TrimSpace(url))
-	switch {
-	case strings.Contains(u, "apache.org/licenses/license-2.0"):
-		return "Apache-2.0"
-	case strings.HasSuffix(strings.TrimSuffix(u, ".php"), "opensource.org/licenses/mit"):
-		return "MIT"
 	}
 	return ""
 }
@@ -408,8 +295,10 @@ func CycloneDXSBOM(rep SBOMReport, name, toolVersion string) CDXBOM {
 	bom := newCDXBOM(name, toolVersion)
 	var direct []string
 	for _, c := range rep.Components {
-		x := CDXComponent{Type: "library", BOMRef: c.Ref, Group: c.Group, Name: c.Name, Version: c.Version,
-			Licenses: cdxLicense(c.License), PURL: c.PURL}
+		x := CDXComponent{Type: "library", BOMRef: c.Ref, Group: c.Group, Name: c.Name, Version: c.Version, PURL: c.PURL}
+		for _, l := range c.Licenses {
+			x.Licenses = append(x.Licenses, cdxLicense(l)...)
+		}
 		if c.Dev {
 			x.Scope = "excluded"
 		}

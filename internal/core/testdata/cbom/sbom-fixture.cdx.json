@@ -41,6 +41,10 @@
         },
         {
           "name": "prism:note",
+          "value": "license: the jar has no POM"
+        },
+        {
+          "name": "prism:note",
           "value": "no Maven metadata in the jar and not in a Maven or Gradle cache"
         }
       ]
@@ -100,6 +104,10 @@
         {
           "name": "prism:source",
           "value": "go.mod"
+        },
+        {
+          "name": "prism:note",
+          "value": "license: the module is not in the Go module cache"
         }
       ]
     },
@@ -121,6 +129,10 @@
         {
           "name": "prism:source",
           "value": "go.mod"
+        },
+        {
+          "name": "prism:note",
+          "value": "license: the module is not in the Go module cache"
         }
       ]
     },
@@ -158,7 +170,12 @@
       "licenses": [
         {
           "license": {
-            "name": "MIT OR Some Custom License"
+            "id": "MIT"
+          }
+        },
+        {
+          "license": {
+            "name": "Some Custom License"
           }
         }
       ],
