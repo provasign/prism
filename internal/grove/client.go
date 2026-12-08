@@ -1118,3 +1118,14 @@ func JavaClasspath(root string) ([]JavaArtifact, string, bool) {
 	entries, used, ok := groveeng.JavaClasspath(root)
 	return entries, used.Note, ok
 }
+
+// ReadFileImports lists each indexed file's imports, from the existing
+// index under root. Nothing is written under root.
+func ReadFileImports(ctx context.Context, root string) (map[string][]string, error) {
+	r, err := groveeng.OpenReader(root)
+	if err != nil {
+		return nil, err
+	}
+	defer r.Close()
+	return r.FileImports(ctx)
+}

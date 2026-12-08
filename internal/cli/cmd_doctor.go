@@ -161,6 +161,21 @@ func cmdDoctor(args []string) int {
 	if integrity != nil {
 		report["integrity"] = integrity
 	}
+	// Per language: are reference sites into dependencies recorded (prism
+	// deps answers from them)?
+	if graph.FilesIndexed > 0 {
+		if cov, err := core.DepsCoverageFor(context.Background(), root); err == nil && len(cov) > 0 {
+			lines := make([]string, 0, len(cov))
+			for _, c := range cov {
+				line := c.Language + ": " + c.State
+				if c.State != "complete" && c.Detail != "" {
+					line += " (" + c.Detail + ")"
+				}
+				lines = append(lines, line)
+			}
+			report["referenceSites"] = lines
+		}
+	}
 	printDoctor(format, report)
 	return 0
 }

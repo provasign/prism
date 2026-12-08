@@ -84,6 +84,10 @@ type DepsReport struct {
 	UnusedNote   string           `json:"unusedNote,omitempty"`
 	// JavaClasspath: why the Java pass had no or a partial classpath.
 	JavaClasspath string `json:"javaClasspath,omitempty"`
+	// OwnUnresolved: Java reference sites into a package the repository
+	// itself has sources in, whose type javac did not find (most often a
+	// class generated at build time); not a dependency.
+	OwnUnresolved int    `json:"ownUnresolved,omitempty"`
 	Missing       string `json:"missing,omitempty"`
 }
 
@@ -126,6 +130,7 @@ func Deps(ctx context.Context, root string, opts DepsOptions) (DepsReport, error
 			Evidence: d.Evidence, Source: d.Source, Path: d.Path, Direct: d.Direct, Dev: d.Dev, Local: d.Local, Note: d.Note}
 	}
 	pyOwn := pythonOwnModules(imports)
+	javaOwn := javaOwnPackageDirs(imports)
 	symbols := map[string]*DepsSymbol{}
 	javaCache := map[string]grove.ResolvedDependency{}
 	javaFound := map[string]bool{}
@@ -152,6 +157,12 @@ func Deps(ctx context.Context, root string, opts DepsOptions) (DepsReport, error
 			d, ok = grove.DependencyOf(root, deps, r.File, r.Key)
 		}
 		var k instKey
+		if !ok && strings.HasPrefix(r.Key, "jvm:") {
+			if pkg, _, _ := strings.Cut(strings.TrimPrefix(r.Key, "jvm:"), "#"); javaOwn[strings.ReplaceAll(pkg, ".", "/")] {
+				rep.OwnUnresolved++
+				continue
+			}
+		}
 		if ok {
 			k = instKey{d.Scope, d.Ecosystem, d.Name, d.Version, d.Path}
 			if inst[k] == nil {
@@ -290,6 +301,28 @@ func pythonOwnModules(files map[string][]string) map[string]bool {
 		}
 		base := parts[len(parts)-1]
 		own[strings.TrimSuffix(strings.TrimSuffix(base, ".pyi"), ".py")] = true
+	}
+	return own
+}
+
+// javaOwnPackageDirs: every directory holding an indexed .java file, and
+// each of its suffixes ("src/main/java/com/acme" gives "com/acme" too), so
+// a package path can be looked up whatever the source root.
+func javaOwnPackageDirs(files map[string][]string) map[string]bool {
+	own := map[string]bool{}
+	for f := range files {
+		if !strings.HasSuffix(f, ".java") {
+			continue
+		}
+		dir := path.Dir(f)
+		for d := dir; d != "." && d != "/"; {
+			own[d] = true
+			_, rest, ok := strings.Cut(d, "/")
+			if !ok {
+				break
+			}
+			d = rest
+		}
 	}
 	return own
 }
@@ -505,6 +538,9 @@ func FormatDepsText(rep DepsReport, opts DepsOptions, repo string) string {
 	if rep.JavaClasspath != "" {
 		fmt.Fprintf(&b, "// java classpath: %s\n", rep.JavaClasspath)
 	}
+	if rep.OwnUnresolved > 0 {
+		fmt.Fprintf(&b, "// %d java reference sites into this repository's own packages were not resolved by javac (a class generated at build time, or a build that has not run); not counted as dependencies\n", rep.OwnUnresolved)
+	}
 	if opts.Unused {
 		fmt.Fprintf(&b, "// unused direct dependencies (%d): %s\n", len(rep.Unused), rep.UnusedNote)
 		for _, d := range rep.Unused {
@@ -533,4 +569,20 @@ func formatVersions(v map[string]int) string {
 		parts = append(parts, fmt.Sprintf("%s: %d", k, v[k]))
 	}
 	return "[" + strings.Join(parts, "; ") + "]"
+}
+
+// DepsCoverageFor says, per language in the index under root, whether its
+// reference sites into dependencies were recorded (prism doctor).
+func DepsCoverageFor(ctx context.Context, root string) ([]DepsCoverage, error) {
+	imports, err := grove.ReadFileImports(ctx, root)
+	if err != nil {
+		return nil, err
+	}
+	state, _ := grove.ReadIndexState(ctx, root)
+	complete := map[string]bool{}
+	for _, a := range state.NativeComplete {
+		complete[a] = true
+	}
+	_, javaNote, javaRecorded := grove.JavaClasspath(root)
+	return depsCoverage(imports, complete, javaNote, javaRecorded), nil
 }
