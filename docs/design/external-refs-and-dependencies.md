@@ -1,8 +1,13 @@
 # External references, dependency versions and capability sites (design and plan, 2026-12-07)
 
-**Status:** proposal. Nothing here is built. Revised 2026-12-07 after a Codex review: Java joins the
-first milestone, versions carry how they were established, bundle format 2 is frozen only after a
-round-trip test, and two defects in shipped code are listed separately.
+**Status (2026-12-07, end of day):** steps 1 to 6 are built and committed locally in grove and
+prism; nothing is pushed or released. Step 7 (agent-visible) is not started and waits for the A/B
+gate. Step 0's per-language measurement and the milestone fixtures are still open. See
+[Status and limits found](#status-and-limits-found-2026-12-07).
+
+Revised 2026-12-07 after a Codex review: Java joins the first milestone, versions carry how they
+were established, bundle format 2 is frozen only after a round-trip test, and two defects in
+shipped code are listed separately.
 
 Prism already records where a repository calls third-party code. It does not know which version of
 that code the repository builds against, it records this for four languages only, and the data can
@@ -42,14 +47,15 @@ decision and is listed at the end, not planned here.
 
 ## Defects in shipped code (fix independently)
 
-| Defect | Where | Effect | Status (2026-12-07, local, uncommitted) |
+| Defect | Where | Effect | Status (2026-12-07, committed locally: grove `c909653a`, prism `c11f479`) |
 |---|---|---|---|
 | Every `javax.*`, `com.sun.*`, `sun.*`, `jdk.*`, `org.w3c.dom`, `org.xml.sax` package was treated as JDK | grove `javaPlatformPackage`, `internal/native/javac.go` | References to third-party `javax.inject`, `javax.servlet`, `javax.persistence`, `com.sun.jersey` were never recorded, so linked consumers of those were missed | **Fixed.** The resolver reports `extPlatform` when the declaring type is in a named module (the JDK image); classpath jars and linked sources are in the unnamed module. Only `java.*` is still dropped by name. Test `TestExternalRefsJavaPlatformByModule` (fails on the old code). `ResolverVersion` v55: indexes rebuild once |
 | `requirePin` (local) and `pinFor` (link server) returned the first matching requirement | prism `internal/core/workspaceimpact.go`, `internal/linkserver/store.go` | A Go key under two required modules (`example.com/a`, `example.com/a/b`) showed the shorter module's version | **Fixed:** longest module path wins. Tests `TestRequirePinLongestModulePath`, `TestPinForLongestModulePath` (the first fails on the old code). The build unit of the site is still not taken into account (step 1) |
 
 ## What exists today
 
-Checked in the code on 2026-12-07.
+Checked in the code on 2026-12-07, before this plan was built. What was added is under
+[Status and limits found](#status-and-limits-found-2026-12-07).
 
 | Piece | Where | Notes |
 |---|---|---|
@@ -435,6 +441,54 @@ Steps 1 and 3 change what the Java pass records, and steps 5 and 6 add records: 
 | A class in two jars, overloaded methods, a type-only use, a declaration from linked source | Reversing the classpath changes the observed jar. Overload grouping and counts match the documented query. The linked source shows local origin |
 | npm re-export with two installed copies, Go workspace fallback, a lock-only edit | Each site keeps the indexed selection. A differing current lock or workspace is shown |
 | Mixed-version upload queried with the producer's jars and checkout unavailable | Local and remote answers give the same sites, versions, evidence and coverage for the exported snapshot. Older bundles report what they have |
+
+## Status and limits found (2026-12-07)
+
+All commits are local. Gates on the last commit of each repository: grove `go test ./...` with the
+TypeScript tests required, prism `go test ./...`, and `ci_invariants.py` (all invariants held;
+change-impact recall and precision unchanged; determinism OK).
+
+| Step | State | Commits |
+|---|---|---|
+| 0 | Both defects fixed; lookup measured. Open: section 7 per-language measurement, milestone fixtures | grove `c909653a`, `b44425e5`; prism `c11f479`, `c07c2e7` |
+| 1 | Built. Go (go.mod, go.work as the Go pass used it), npm copies, Java classpath origin; evidence labels; `prism deps` views; coverage in `doctor` | grove `aefbf5ac`, `7bf5562a`, `9a6471ba`; prism `518d6b0`, `8e21dce` |
+| 2 | Built. Bundle format 2 with index identity, coverage, dependencies and per-site attribution; `prism deps --symbol --server` | prism `7654b0c` |
+| 3 | Built for Maven reactors and Gradle main/test compile classpaths | grove `ccf6986a`; prism `351fc1d` |
+| 4 | Built: pnpm, yarn (classic, berry), Cargo, Composer, poetry, uv, Pipfile.lock, requirements pins, `.venv` | grove `9a67e6f7` |
+| 5 | Built, labelled import-scoped: Rust, Kotlin, PHP, C#, with `KeyFor` cases and NuGet | grove `eedcdc25`, `0070ebe4`; prism `4b92df8` |
+| 6 | Built. `capability-ref` for Go, Java, Python, and Node modules through `@types/node`; catalog and `prism deps --capabilities [category]` | grove `710e2ffe`; prism `0577c0e` |
+| 7 | Not started. Needs the A/B gate and approval for a paid run | |
+
+Checks on real repositories: jackson-databind (Maven, 11 dependencies); guava (per-module
+attribution, the failed guava-gwt context reported, `android/` reported as in no listed module); a
+Rust crate (serde_json, tiny_http, flate2 locked; 169 own sites); Prism's own source for
+capability sites.
+
+**Capability sites on Prism's own source.** `grove.db` grew 0.5% (13,672,448 to 13,746,176 bytes):
+262 capability rows, 674 sites, next to 102 external-reference rows. After the catalog: crypto 38,
+tls 4, random 34 (math/rand flagged weak), exec 158, network 63, reflection 0 outside tests after
+narrowing, sql 13. 215 recorded calls are not capabilities by the catalog. The 2% gate was measured
+on prism only, not on django or grafana.
+
+The catalog was narrowed after the first run, which counted handling as use: `http.Header.Get`,
+`httptest`, `exec.LookPath`, `reflect.DeepEqual` and `net.Listener.Close` are recorded but not
+classified. Network now means opening or accepting a connection; exec means naming or running a
+program; reflection means calling or reaching code by name.
+
+**Limits found while building.**
+
+| Limit | Effect |
+|---|---|
+| A Maven build outside the root reactor (guava `android/`) is not gathered | Its files are reported as in no listed module; no version |
+| Gradle is tested on parsed output only; no gradle binary was available | Real Gradle builds are unverified |
+| A Kotlin-only build records no classpath | Kotlin versions come from manifests and locks, not from the compiler |
+| Kotlin and PHP import aliases are not kept by the parser | Calls through an alias are not recorded (needs an astkit import-format change) |
+| C# `Type.Member` through a namespace `using` is recorded only when the file imports one non-platform namespace | Files with several usings record aliases only |
+| Capability records for TypeScript/JavaScript need `@types/node` installed | Without it no Node module call is recorded; coverage says so |
+| Capability records name the called API only | Calls through interfaces, wrappers or reflection are not seen; the output is not a full inventory |
+| Algorithm from a literal argument is read from the source line | A constant or variable argument gives no algorithm |
+| `KeyFor` now answers for Rust, Kotlin, PHP and C# | change-impact can list cross-repository consumers in those languages. That is agent-visible and must be named in the release notes |
+| A grove release must precede the prism one | Prism's pinned build with `GOWORK=off` needs the new grove API |
 
 ## Risks
 
