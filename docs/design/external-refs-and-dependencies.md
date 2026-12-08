@@ -1,0 +1,451 @@
+# External references, dependency versions and capability sites (design and plan, 2026-12-07)
+
+**Status:** proposal. Nothing here is built. Revised 2026-12-07 after a Codex review: Java joins the
+first milestone, versions carry how they were established, bundle format 2 is frozen only after a
+round-trip test, and two defects in shipped code are listed separately.
+
+Prism already records where a repository calls third-party code. It does not know which version of
+that code the repository builds against, it records this for four languages only, and the data can
+be reached only through linked repositories. This plan closes those three gaps. It also adds a small
+record of security-relevant standard-library calls.
+
+The plan stops at the data layer and the commands that read it. Vulnerability matching, upgrade
+impact, a crypto inventory and source-to-sink paths all build on it. Each of those is a separate
+decision and is listed at the end, not planned here.
+
+## Decisions
+
+1. **Versions are joined at query time, not stored on call sites.** A dependency bump changes a
+   lockfile and no source file. A version stored per site would go stale.
+2. **External references stay in their current storage.** A separate indexed table is built only if
+   a measurement shows lookups are slow. (This revises the earlier suggestion to build the table
+   first. The current rows already ride the incremental and determinism paths; a new table would
+   have to re-earn that.)
+3. **Standard-library calls are recorded for an allowlist of packages only**, as a separate record
+   type. They never enter link bundles unless the user opts in.
+4. **New commands are CLI only.** No MCP tool is added, and no existing answer changes, except one
+   line in change-impact that goes through the A/B gate.
+5. **Prism runs no resolver and makes no network call.** Versions come from lockfiles and from what
+   the compiler passes already resolved.
+6. **An accuracy measurement for external references comes first.** None exists today.
+7. **Every version carries its evidence:** `declared` (manifest), `locked` (lockfile, per
+   configuration where the lock has one), `observed` (the analyzer saw that copy or jar), or
+   `unknown`. Indexed evidence and the current lockfile are kept apart and shown apart when they
+   differ.
+8. **A wrong version stated with confidence is worse than none.** Where the build context cannot be
+   recovered, the answer says `unknown`, and coverage says why.
+9. **The existing data is called "reference sites", not "call sites".** Go and Java records include
+   functions passed as values, type uses and constants. Use kind is kept where the recorder knows it.
+10. **A key names an overload family.** `jvm:example.lib#Codec.parse` covers every `parse`. Exact
+    overloads would need a signature discriminator on both the recording and declaring sides; not
+    planned.
+
+## Defects in shipped code (fix independently)
+
+| Defect | Where | Effect | Status (2026-12-07, local, uncommitted) |
+|---|---|---|---|
+| Every `javax.*`, `com.sun.*`, `sun.*`, `jdk.*`, `org.w3c.dom`, `org.xml.sax` package was treated as JDK | grove `javaPlatformPackage`, `internal/native/javac.go` | References to third-party `javax.inject`, `javax.servlet`, `javax.persistence`, `com.sun.jersey` were never recorded, so linked consumers of those were missed | **Fixed.** The resolver reports `extPlatform` when the declaring type is in a named module (the JDK image); classpath jars and linked sources are in the unnamed module. Only `java.*` is still dropped by name. Test `TestExternalRefsJavaPlatformByModule` (fails on the old code). `ResolverVersion` v55: indexes rebuild once |
+| `requirePin` (local) and `pinFor` (link server) returned the first matching requirement | prism `internal/core/workspaceimpact.go`, `internal/linkserver/store.go` | A Go key under two required modules (`example.com/a`, `example.com/a/b`) showed the shorter module's version | **Fixed:** longest module path wins. Tests `TestRequirePinLongestModulePath`, `TestPinForLongestModulePath` (the first fails on the old code). The build unit of the site is still not taken into account (step 1) |
+
+## What exists today
+
+Checked in the code on 2026-12-07.
+
+| Piece | Where | Notes |
+|---|---|---|
+| External references | grove `core.EdgeExternalRef` (`internal/core/types.go:128`) | One marker row per calling symbol; `lines` holds `key@line:col,...` |
+| Recorders | `internal/native/go.go:1451`, `javac.go:1012`, `js_ts.go:913`, `internal/graph/pyexternalrefs.go` | Go, Java, JS/TS from the compiler; Python from the import table at confidence 0.6 |
+| Key format | `go:<import path>#Type.Method`, `jvm:<package>#Type.member`, `npm:<package>#name`, `py:<module>#name` | No version in the key |
+| Standard library | Dropped by each recorder | Go: no dot in the first path element. Java: `javaPlatformPackage`. TS: `@types/node`. Python: `pyStdlib` |
+| Lookup by key | grove `Store.ExternalRefRecords` (`internal/store/store.go:263`) | `instr(lines, key)` over every external-ref row |
+| Declared dependencies | grove `internal/manifest` (`Scan`, `Require`) | Version "as written"; no lockfile is read; cached in memory, not stored |
+| Consumer lookup | prism `internal/core/workspaceimpact.go` (`rootConsumers`) | Already skips a repo whose manifest does not name the package, and falls back when the compiler pass has not completed (`IndexState.NativeComplete`) |
+| Declared pin in answers | `requirePin` (`workspaceimpact.go:905`) | Prints `requires <pkg> <version as written>`, and "built against the local checkout" for go.work, replace and `file:` |
+| Link bundle | prism `internal/linkserver/bundle.go` | Format 1: `packages`, `requires`, `refs`, `defs`, with SHA, ref and dirty flag |
+| Readiness | prism `internal/grove/readiness.go`, `prism doctor`, `prism status` | Per-language problem and fix for each compiler pass |
+| Trust | prism `internal/trust` | An untrusted repository's build tools do not run. For Java this means no classpath, so external types are unresolved (`javac.go:145`) |
+| Unlinked references | `prism map` | Already counts "N references to K packages in repositories that are not linked" |
+
+Size on Prism's own index: 648 external-reference sites in 109 rows, 40 KB, next to 8,140 call
+edges.
+
+Not present: lockfile parsing, transitive dependencies, a version for any reference, recorders for
+C#, Rust, PHP, Kotlin, Swift, C, C++ and Objective-C, any standard-library record, any way to ask
+"who calls this third-party symbol" without linking the library, and any accuracy measurement of
+external references (`grove/eval` has none).
+
+## Goals
+
+- Answer, for one repository: which third-party packages it uses, at which resolved version, and
+  where it calls each one.
+- Answer, for one third-party symbol or package: every call site, with the version each site builds
+  against.
+- Say plainly, per language, whether that answer is complete on this machine.
+- Carry the same facts in link bundles so the question can be asked across uploaded repositories.
+
+## Non-goals
+
+- No vulnerability database, advisory matching or CBOM output in this plan.
+- No data-flow analysis.
+- No recording of the whole standard library.
+- No change to default `lookup`, `query`, `search` or `read` output.
+
+## Design
+
+### 1. Resolved versions
+
+**Data model** (grove `internal/manifest`, next to `Package` and `Require`):
+
+```go
+// Resolved is one dependency at the version a build unit actually uses.
+type Resolved struct {
+    Scope     string `json:"scope"`     // repo-relative directory of the build unit; "" is the root
+    Ecosystem string `json:"ecosystem"` // go | npm | cargo | pypi | maven | composer
+    Name      string `json:"name"`
+    Version   string `json:"version"`
+    Source    string `json:"source"`           // repo-relative file it was read from
+    Direct    bool   `json:"direct,omitempty"` // named by the build unit's own manifest
+    Path      string `json:"path,omitempty"`   // npm: node_modules path of this copy
+    Local     bool   `json:"local,omitempty"`  // built from a local directory; Version is not what was built
+}
+```
+
+`Result` gains `Resolved []Resolved`. `ScanManifests` keeps its in-memory cache. Nothing is written
+to the index, with one exception for Java below.
+
+**The build unit, not the repository, owns a version.** A monorepo holds several modules or
+`package.json` files with different pins. A call site belongs to the nearest enclosing build unit
+of its file.
+
+**Source per ecosystem:**
+
+| Ecosystem | Read from | Notes |
+|---|---|---|
+| Go | `go.mod` of the module, plus `go.work` | Grove's manifest scan skips `// indirect` requirements today; `Resolved` must keep them. Since Go 1.17 `go.mod` lists every module that provides a package, indirect ones included. `replace` gives `Local` or the replacing version. In a workspace the selected version is the highest across member modules |
+| npm | `package-lock.json` v2/v3, `pnpm-lock.yaml`, `yarn.lock` (v1 and Berry), `bun.lock` | The lockfile lists every installed copy with its path. Two versions of one package can coexist; node resolution from the calling file's directory picks the copy. `bun.lockb` is binary and not read |
+| Cargo | `Cargo.lock` | Two incompatible versions of a crate can coexist; the calling crate's dependency entry picks one |
+| Python | `poetry.lock`, `uv.lock`, `Pipfile.lock`, `pdm.lock`, pinned `requirements.txt` | See the module-to-distribution gap below |
+| Maven, Gradle | The classpath the Java pass resolves, per build context (see "Java" below); `gradle.lockfile` per configuration when present | No lockfile by default. Coordinates come from build-tool artifact metadata, or from the jar's place in the standard Maven or Gradle cache layout. A jar from anywhere else has unknown coordinates. Stored in the index at index time. Jar paths are machine-local and stay out of bundles |
+| Composer | `composer.lock` | |
+
+**From key to package.** A reference key names a code-level package. A version belongs to a
+distribution. The mapping differs by ecosystem:
+
+| Key | Mapping to the versioned package |
+|---|---|
+| `go:<import path>#…` | Longest module-path prefix among the build unit's modules (as `requirePin` does since step 0) |
+| `npm:<package>#…` | The package name itself; the copy is picked by node resolution |
+| `jvm:<java package>#…` | The jar on the stored classpath whose directory holds that package. Read from the jar's file list at query time |
+| `py:<module>#…` | Module name is not the distribution name (`yaml` is PyYAML). Use installed metadata (`top_level.txt`, `RECORD`) when an environment is found; else exact-name match. A module that maps to nothing is reported as "distribution not identified" |
+| Cargo (new recorder) | Crate name, with Cargo.toml renames applied |
+
+**How a call is attributed to a library.** Two steps. The compiler names the package that
+declares the called function: Go's type checker (`fn.Pkg().Path()`), the javac resolver (declaring
+package and class; needs the classpath), the TypeScript checker (the declaration's file, under
+`node_modules/<pkg>/` or the nearest `package.json`, re-exports followed). Python has no checker:
+the file's imports name the module, so a method called on an object a library returned is not
+attributed (inferred from `pyexternalrefs.go`, not tested). The table above then maps that package
+to a distribution and version.
+
+Known misattributions, to be covered by tests in steps 1 and 3:
+- Shaded or relocated jars: the call is attributed to the shading jar, so an advisory for the
+  shaded library does not match. Detect relocation prefixes in the jar and report both.
+- Split packages: two jars declare one Java package. Map by class, not by package.
+- Vendored copies (Go `vendor/`, checked-in JS): indexed as own code, no external reference.
+  Report the vendored directory as a dependency with the version from `vendor/modules.txt`.
+- Calls through an interface the repository declares and a library implements never name the
+  library.
+- Dependencies not installed: TS and Java produce no key. Readiness reports "absent".
+
+**Java.** Today one classpath serves every Java file. Maven is asked for the test-scope
+classpath with module outputs appended; the Gradle task merges compile and runtime, main and test,
+across projects, and swallows a configuration's resolution failure. A production file can therefore
+appear to use a test-only jar. Required changes:
+- Identify the project, source set and compile configuration for each file, and give javac that
+  context's ordered classpath.
+- Keep resolution failures per configuration, even when sibling configurations succeeded, and show
+  them in coverage.
+- Record the declaring origin while javac holds the element. `Elements.getFileObjectOf` (JDK 18+)
+  returns the class file javac selected; a Codex experiment with a duplicate class in two jars
+  showed it follows classpath order (not reproduced here). It can return null. On JDK 17, look the
+  class up along the ordered classpath and mark the result `inferred`.
+- Join the origin to artifact metadata collected for the same context: Gradle exposes file,
+  component and variant per resolved artifact; for Maven, the scoped artifact list from the
+  effective build.
+- A declaration supplied by linked-repository source is `local`, not a jar.
+- Shaded jars: report the containing artifact; an embedded upstream version needs separate metadata.
+- JPMS builds: Grove analyzes in classpath mode with module descriptors hidden. State this limit.
+- Classpath cache: add `gradle.lockfile` and other lock inputs to its key.
+- When the contexts cannot be recovered, fall back to declared or locked versions, labelled so.
+
+**npm and Go details.**
+- The TS recorder keeps the package name and drops the declaring file's path. Keep the path, so the
+  copy (and its `package.json` version) is known when two copies are installed, including a
+  wrapper that re-exports from its private copy.
+- Yarn Plug'n'Play has no `node_modules` tree. Read `.pnp.cjs` package locations, or report
+  `unknown`.
+- Grove's Go pass can retry with `GOWORK=off`. Record which workspace mode the successful pass used,
+  since it changes which module versions are selected.
+
+**Indexed against current.** Store the dependency instances seen in each index snapshot. A query
+shows the indexed selection; if the current lockfile differs, it says so on one line.
+
+**Lockfile against what the compiler saw.** The index is resolved against whatever is installed.
+If the lockfile changed and dependencies were not reinstalled, the two differ. Where it is cheap to
+detect (npm: `node_modules/<pkg>/package.json`; Java: the stored classpath against
+`gradle.lockfile`), readiness reports the mismatch.
+
+**Bundle.** The server has none of the producer's jars, environments or TypeScript install, so
+format 2 must be self-contained: index snapshot identity (the commit the index was built from, not
+only the checkout's HEAD at export), per-build-unit coverage, portable dependency instances with
+their evidence, and the site-to-instance mapping. A stale or dirty snapshot is shown as such. The
+format is frozen only after the round-trip fixture in the first milestone passes. The server keeps
+accepting formats 0 and 1, which answer with the declared requirement only, as today.
+
+### 2. Queries: `prism deps`
+
+One new command. CLI only.
+
+```
+prism deps [dir]                       inventory
+prism deps <package>                   symbols used from one package, with site counts
+prism deps <package> --sites           every call site
+prism deps --symbol '<key>'            call sites of one third-party symbol
+prism deps --unused                    declared, never imported and never referenced
+  --repo <id>   --format text|json   --tests / --no-tests
+```
+
+Inventory, illustrative shape:
+
+```
+// dependencies of <repo>  (2 build units)
+// external call sites: go complete; typescript complete; python import-scoped
+.            go   github.com/example/lib      v1.4.2   direct     41 sites  12 symbols
+.            go   golang.org/x/sync           v0.8.0   indirect    0 sites
+web/         npm  left-pad                    1.3.0    direct      3 sites   1 symbol
+web/         npm  left-pad                    1.1.0    transitive  0 sites   (second copy, under web/node_modules/foo)
+```
+
+One symbol, illustrative shape:
+
+```
+// go:github.com/example/lib#Client.Do   3 sites in 2 repositories
+// repo .       builds against v1.4.2 (go.mod)
+internal/api/client.go:88    resp, err := c.Do(req)
+// repo billing  ../billing   builds against v1.2.0 (go.mod), index at 4f2a9c1
+internal/sync/push.go:40     if _, err := cl.Do(r); err != nil {
+```
+
+Rules:
+- Sites come from `ExternalRefs`. Versions come from `Resolved` for the site's build unit.
+- With a link server configured, uploaded repositories are included, each at its uploaded commit
+  and with its uploaded resolved version. A repository that cannot be read is named.
+- Zero has two meanings, shown apart: a build unit that was analysed and has no reference sites,
+  and one that could not be analysed.
+- `--unused` means "no observed source use" in the selected scope (production, test or both). It
+  requires both no reference and no import edge. It still lists side-effect imports,
+  build-only tools and plugins as used only when an import exists; the output says a dependency
+  used only by build scripts cannot be seen.
+- Size is limited where the data enters: `--sites` on a package requires the package to be named;
+  the inventory prints counts, not sites.
+- Default `lookup`, `callers` and `references` are unchanged. External keys are reachable through
+  this command only.
+
+### 3. Readiness
+
+One state per language, for external call sites:
+
+| State | Meaning | Source |
+|---|---|---|
+| complete | The compiler pass completed for the language | `IndexState.NativeComplete` |
+| partial | The pass ran with type errors, or resolved some modules only | Pass diagnostics (Go "type-checked partially", "Maven classpath resolved for some modules only") |
+| import-scoped | Sites come from the import table, not a compiler (Python) | Recorder |
+| absent | The pass did not run: untrusted, toolchain missing, dependencies not installed | `Readiness` problem and fix, reused as is |
+| not recorded | The language has no recorder | Static list |
+
+Shown in three places:
+- `prism status` and `prism doctor`: the full table.
+- The header of `prism deps` output: one line, as in the example above.
+- Consumer answers in change-impact: unchanged. They already say "the X compiler pass has not
+  completed there".
+
+Version readiness is a second line when it applies: no lockfile found for a build unit, or the
+lockfile and the installed copy differ.
+
+### 4. More languages
+
+Ordered by how well the existing pass supports a correct key.
+
+| Language | What the pass gives today | Plan | Expected quality |
+|---|---|---|---|
+| Kotlin | No analyzer; `KeyFor` has no Kotlin case | `jvm:` keys from imports, as Python does | Import-scoped |
+| Rust | rust-analyzer SCIP pass, run only where item-level macros need it; SCIP symbols name crate and version | Where SCIP ran: compiler keys. Elsewhere: `use` paths with Cargo.toml renames | Mixed; stated per repository |
+| PHP | In-process resolver with PSR-4 maps from Composer | Namespace to package through `vendor/composer/installed.json` | Import-scoped |
+| C# | In-process resolver over project files; not Roslyn | Namespace to NuGet package needs `obj/project.assets.json`; a namespace is not a package name | Import-scoped, weakest mapping |
+| Swift | No pass | Deferred | |
+| C, C++, Objective-C | clang-family pass; no package ecosystem | No keys. Capability sites only (section 5), matched by function name | |
+
+Each new recorder also needs the declaring side: `KeyFor` must derive the same key in the library's
+own repository, or cross-repository matching fails silently. Recorder and `KeyFor` case ship
+together, with a round-trip test.
+
+### 5. Capability sites
+
+A second marker record, `capability-ref`, in the same row shape as `external-ref`. It holds calls
+into an allowlist of standard-library packages.
+
+**Why a separate type.** `AllExternalRefs` feeds link bundles and cross-repository matching. Both
+assume standard-library keys never appear. A separate type keeps them out without touching those
+readers.
+
+**Recording allowlist** (grove, coarse, by package or type prefix):
+
+| Category | Go | Java | Node | Python |
+|---|---|---|---|---|
+| Crypto, TLS, random | `crypto/*`, `math/rand` | `java.security`, `javax.crypto`, `javax.net.ssl` | `crypto`, `tls` | `hashlib`, `hmac`, `ssl`, `secrets`, `random` |
+| Process execution | `os/exec`, `syscall` | `java.lang#Runtime`, `java.lang#ProcessBuilder` | `child_process` | `subprocess`, `os#system` |
+| Network | `net`, `net/http` | `java.net`, `java.net.http` | `http`, `https`, `net` | `socket`, `urllib`, `http.client` |
+| Deserialization, eval, reflection | `encoding/gob`, `reflect`, `plugin` | `java.io#ObjectInputStream`, `java.lang.reflect` | `vm` | `pickle`, `marshal`, `builtins#eval`, `builtins#exec` |
+| SQL | `database/sql` | `java.sql` | | `sqlite3` |
+
+Filesystem calls are left out of the first version. They are too common.
+
+Measured on Prism's own Go source (text count of package-level calls, a lower bound: method calls
+on these packages' types are not counted):
+
+| Category | Sites |
+|---|---|
+| Crypto, TLS, random | 28 |
+| Process execution | 52 |
+| Network | 37 |
+| Deserialization, reflection | 0 |
+| SQL | 1 |
+| Total | 118, against 648 external-reference sites today (about 18% more marker entries) |
+
+**Classification accuracy is its own gate**, not only index growth: package-level recording is
+coarse (`syscall.Close` is in a process-execution package but executes nothing), so the catalog
+classifies by symbol and is tested on fixtures.
+
+**Classification** lives in Prism, as a catalog from key to category and attributes (algorithm,
+which argument carries a key size). Changing the catalog needs no re-index. Extending the recording
+allowlist bumps `ResolverVersion` and rebuilds.
+
+**Reading arguments.** astkit's `CallSite.Args` keeps an argument only when it is a bare identifier
+(`astkit/symbol.go:40`). Literals such as `"MD5"` or `2048` are not kept. A consumer that needs
+them parses the one file at the recorded line and column. The index is not widened.
+
+**Reach.** `prism deps --capabilities [category]` lists sites. Local only. A bundle carries them
+only when `workspace push --capabilities` is given.
+
+### 6. Storage
+
+Keep marker rows. The allowlist adds about a fifth to the marker entries on Prism (section 5),
+which is a few kilobytes in a 20 MB index. Marker rows already have:
+- carry-over for unchanged files in the incremental path (`internal/graph/incremental.go`);
+- a place in the edge fingerprint that the determinism check reads;
+- a partial index (`idx_e3_extref`).
+
+Add the matching partial index for `capability-ref`.
+
+A dedicated table `(key, caller, file, line, col)` with an index on `key` is built only if step 0
+measures a key lookup above 50 ms on the largest corpus index. It would need its own per-file
+delete, its own place in the determinism check, and a schema bump with rebuild on open.
+
+### 7. Accuracy measurement
+
+There is no oracle for external references today. Proposed oracle, reusing one that is already
+scored:
+
+1. Take a consumer and a library that the corpus already holds.
+2. Index them together as one tree. Calls from consumer to library are then internal call edges,
+   which the existing per-language oracles already score.
+3. Index them apart. Compare the consumer's external references, matched through `KeyFor` on the
+   library, with the edges from step 2.
+
+This measures recorder and key together, which is what a cross-repository answer depends on.
+It stays as a regression test, but it is not enough on its own: both runs can share an attribution
+error, and internal call edges do not count external type uses, so the marker kinds must be scored
+apart. Fixtures with independently written expectations (sites, use kinds, selected artifact,
+version) are the primary measure.
+
+Reported per language, separately:
+- reference-site precision and recall;
+- version attribution accuracy;
+- the share of sites with unknown origin.
+
+Added to `eval/baseline.json` so CI holds them.
+
+## Agent-visible changes
+
+| Change | Visible to agents | Gate |
+|---|---|---|
+| `prism deps`, `status`, `doctor` additions | No. Not in steering, CLI only | Tests |
+| Bundle format 2 | No | Server accepts 1 and 2; tests |
+| `capability-ref` records | No | Determinism, `ci_invariants` |
+| change-impact pin line gains the resolved version: `requires lib v1.2.0, builds against v1.4.2 (go.mod)` | **Yes** | Fail-fast A/B; paid run needs approval |
+
+The pin line is the last step and can be dropped without affecting the rest.
+
+## Plan
+
+Release order for every step that touches more than one repository: astkit, then grove, then prism.
+Gates: `go test ./...` in each, grove's baselines, and `ci_invariants.py` against a fresh corpus
+root. No tag with either red.
+
+| Step | Work | Repositories | Done when |
+|---|---|---|---|
+| 0 | Fix the two shipped defects (`javax.*` filter, `requirePin`). Measure package inventory, high-fanout site listing, and cold and warm symbol lookup on the largest corpus index. Write the fixtures below and the per-language measurement (section 7) | grove, prism | Defects fixed with tests; numbers recorded; storage decision confirmed |
+| 1 | **First milestone, local only.** Go (`go.mod`, `go.work`, workspace mode recorded), npm with `package-lock.json` (declaring copy kept), Java with a trusted single-module Maven compile classpath and declaring origin recorded. Evidence labels. `prism deps` inventory, package and symbol views, `--unused`, coverage per build unit; readiness in `status` and `doctor`. Multi-module Maven and Gradle main/test ship with explicit partial coverage | grove, prism | The first four milestone fixtures pass. A confident wrong version fails the gate |
+| 2 | Bundle format 2, self-contained; server stores and returns it; `prism deps --symbol` across uploaded repositories | prism | The round-trip fixture passes; formats 0 and 1 still upload and answer with declared versions. Format 2 is frozen here |
+| 3 | Java per-context classpaths: per project, source set and configuration, for multi-module Maven and Gradle | grove | Maven and Gradle fixtures pass without partial labels |
+| 4 | More lockfiles: pnpm, yarn (including PnP), Cargo, Composer, Python locks | grove | Each parser tested on real lockfiles from the corpus |
+| 5 | Recorders and `KeyFor` cases: Kotlin, Rust, PHP, then C# | grove | Each passes section 7 at a stated score, or ships labelled import-scoped |
+| 6 | `capability-ref` recording for Go, Java, JS/TS, Python; catalog and `prism deps --capabilities` | grove, prism | Separate decision. Classification fixtures pass (for example `syscall.Close` gives no process-execution finding); `grove.db` grows under 2% on prism, django and grafana; determinism unchanged |
+| 7 | Resolved version on the change-impact pin line, grouped by the versions evidenced for the affected sites (local and server pin paths both) | prism | A/B gate passes |
+
+Steps 1 and 3 change what the Java pass records, and steps 5 and 6 add records: each bumps
+`ResolverVersion`, so existing indexes rebuild on open.
+
+**Milestone fixtures** (from the Codex review):
+
+| Fixture | Required result |
+|---|---|
+| Maven modules A and B call the same library method against v1 and v2 | Each site reports its module's version, or says it has none. Swapping module order changes nothing |
+| Gradle test-only library, plus a second project with a failed configuration | Test sites keep their dependency. Production sites gain nothing from the test classpath. The failed configuration appears in coverage |
+| A class in two jars, overloaded methods, a type-only use, a declaration from linked source | Reversing the classpath changes the observed jar. Overload grouping and counts match the documented query. The linked source shows local origin |
+| npm re-export with two installed copies, Go workspace fallback, a lock-only edit | Each site keeps the indexed selection. A differing current lock or workspace is shown |
+| Mixed-version upload queried with the producer's jars and checkout unavailable | Local and remote answers give the same sites, versions, evidence and coverage for the exported snapshot. Older bundles report what they have |
+
+## Risks
+
+| Risk | Effect | Handling |
+|---|---|---|
+| A new recorder derives a key the declaring side does not | Sites silently missing; reads as "no callers" | Recorder and `KeyFor` ship together; section 7 measures the pair |
+| Completeness differs by machine (toolchain, trust, installed dependencies) | Same repository, different inventory on a laptop and in CI | Readiness states it; bundles record which passes completed |
+| Python module to distribution mapping is incomplete | Sites without a version | Reported as "distribution not identified", never guessed |
+| Bundles become more sensitive (resolved versions, capability sites) | A server leak shows which repositories run which versions | Capability sites are opt-in per push; existing per-token scopes apply; document it in `LINK_SERVER.md` |
+| A dependency used only by build scripts or loaded reflectively looks unused | Wrong `--unused` entry | Output states the limit; never suggests removal |
+| Calls through interfaces or reflection never name the allowlisted package | Capability list is incomplete | Stated in the output header; not presented as a full inventory |
+| Catalog upkeep across languages and versions | Ongoing cost | Start with two categories (crypto, process execution) in four languages |
+
+## Not verified
+
+- Key lookup time on a large index (step 0 measures it).
+- Whether `go list` output cached by the Go pass carries module versions for every package. If so,
+  it can cross-check `go.mod`.
+- How much of a typical Rust repository the SCIP pass covers.
+- What Go and Python record in an untrusted repository. Java is confirmed to lose its classpath.
+- `Elements.getFileObjectOf` reporting javac's selected jar: shown by the Codex experiment on JDK 27
+  with ordinary classpath jars; not reproduced here. Maven reactor and Gradle configuration
+  selection, JDK 17 fallback and corpus performance are untested.
+
+## What this enables (separate decisions)
+
+| Feature | Needs from this plan | Needs in addition |
+|---|---|---|
+| Advisory matching ("the affected version is present") | Step 1 | Advisory data supplied as a file; no network call from Prism |
+| Reachability for Go advisories | Step 1 | OSV symbol lists; step 6 for standard-library advisories |
+| Upgrade impact | Step 1 | `api-diff` between two versions of a dependency's source |
+| Crypto inventory (CBOM) | Step 6 | On-demand argument parsing; CycloneDX output |
+| Capability drift between dependency versions | Step 6 | Indexing dependency source |
+| Source-to-sink candidate paths | Step 6 | Entry-point models (backlog MKT-04) |

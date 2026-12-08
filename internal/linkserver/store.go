@@ -799,7 +799,10 @@ func pinFor(b Bundle, keys, askerPackages []string) string {
 	for _, p := range askerPackages {
 		own[p] = true
 	}
-	for _, req := range b.Requires {
+	// The longest matching module path provides a Go package
+	// (example.com/a/b over example.com/a), whichever is listed first.
+	best := -1
+	for i, req := range b.Requires {
 		match := own[req.Ecosystem+":"+req.Name]
 		for _, k := range keys {
 			eco, rest, _ := strings.Cut(k, ":")
@@ -808,15 +811,19 @@ func pinFor(b Bundle, keys, askerPackages []string) string {
 				match = true
 			}
 		}
-		if match {
-			pin := strings.TrimSpace(req.Name + " " + req.Version)
-			if req.Local {
-				pin += ", built against a local checkout when uploaded"
-			}
-			return pin
+		if match && (best < 0 || len(req.Name) > len(b.Requires[best].Name)) {
+			best = i
 		}
 	}
-	return ""
+	if best < 0 {
+		return ""
+	}
+	req := b.Requires[best]
+	pin := strings.TrimSpace(req.Name + " " + req.Version)
+	if req.Local {
+		pin += ", built against a local checkout when uploaded"
+	}
+	return pin
 }
 
 // RepoDefs is where one repository declares a key.

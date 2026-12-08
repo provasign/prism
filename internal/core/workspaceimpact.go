@@ -901,8 +901,12 @@ func rootPaths(roots []workspace.Root) []string {
 
 // requirePin says which version of the changed package a repository's
 // manifests require, when they require it: the checkout searched may be
-// ahead of or behind that pin.
+// ahead of or behind that pin. A Go key can fall under more than one
+// required module (example.com/a and example.com/a/b): the longest module
+// path provides the package, as the go command selects it.
 func requirePin(root string, keys []string) string {
+	var best = struct{ Name, Version, LocalPath string }{}
+	bestLen := -1
 	for _, req := range grove.ManifestRequires(root) {
 		if req.CoMember {
 			continue
@@ -913,17 +917,22 @@ func requirePin(root string, keys []string) string {
 			if eco != req.Ecosystem || !(pkg == req.Name || (eco == "go" && strings.HasPrefix(pkg, req.Name+"/"))) {
 				continue
 			}
-			pin := "requires " + req.Name
-			if req.Version != "" {
-				pin += " " + req.Version
+			if len(req.Name) > bestLen {
+				best.Name, best.Version, best.LocalPath, bestLen = req.Name, req.Version, req.LocalPath, len(req.Name)
 			}
-			if req.LocalPath != "" {
-				// go.work, a replace directive, file: — the version is
-				// not what it is built against.
-				pin += ", built against the local checkout"
-			}
-			return pin
 		}
 	}
-	return ""
+	if bestLen < 0 {
+		return ""
+	}
+	pin := "requires " + best.Name
+	if best.Version != "" {
+		pin += " " + best.Version
+	}
+	if best.LocalPath != "" {
+		// go.work, a replace directive, file: — the version is
+		// not what it is built against.
+		pin += ", built against the local checkout"
+	}
+	return pin
 }

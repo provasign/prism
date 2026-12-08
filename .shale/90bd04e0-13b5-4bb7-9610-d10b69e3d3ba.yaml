@@ -1,0 +1,529 @@
+shale_version: "0"
+id: 90bd04e0-13b5-4bb7-9610-d10b69e3d3ba
+created_at: 2026-12-01T23:37:46.862491Z
+finalized_at: 2026-12-08T02:37:52.338099Z
+agent:
+    tool: claude-code
+    model: claude-opus-5-5
+    adapter_version: 0.1.0
+repo:
+    root_hint: prism
+    branch: main
+privacy: redacted
+files:
+    - path: internal/workspace/discover.go
+      ops:
+        - edit
+      via: hook
+      first_touched: 2026-12-01T23:39:34.545078Z
+    - path: internal/workspace/discover_test.go
+      ops:
+        - write
+      via: hook
+      first_touched: 2026-12-01T23:39:52.090266Z
+    - path: README.md
+      ops:
+        - edit
+      via: hook
+      first_touched: 2026-12-02T21:56:52.23756Z
+commands:
+    - cmd: prism search init autodetect detect --scope text --format text 2>&1 | head -80
+      at: 2026-12-01T23:38:11.711282Z
+      classified: other
+    - cmd: prism search detectRepo autodetect discover linked repos --scope text --format text 2>&1 | head -60; echo ---; prism query --terms cmdInit --format text 2>&1 | head -60
+      at: 2026-12-01T23:38:15.305102Z
+      classified: other
+    - cmd: prism search Discover runInit linked --scope text --format text --path internal/cli 2>&1 | head -60; echo ---; prism search Discover --scope text --format text --path internal/workspace 2>&1 | head -30
+      at: 2026-12-01T23:38:17.894738Z
+      classified: other
+    - cmd: prism lookup Discover --format text 2>&1 | head -5; prism read internal/workspace/discover.go --from 1 --to 140 --format text 2>&1 | head -200
+      at: 2026-12-01T23:38:19.735829Z
+      classified: other
+    - cmd: prism lookup Known --format text 2>&1 | head -40; echo ---; prism workspace discover 2>&1 | head -40; echo ---; prism read internal/cli/cmd_init.go --from 220 --to 260 --format text 2>&1 | head -60
+      at: 2026-12-01T23:38:23.724393Z
+      classified: other
+    - cmd: prism read internal/cli/workspacecmd.go --from 370 --to 415 --format text 2>&1 | head -70; echo ---; prism lookup Known registryPath --format text 2>&1 | tail -30
+      at: 2026-12-01T23:38:26.405094Z
+      classified: other
+    - cmd: f=$(prism lookup StateDir --format text 2>/dev/null | grep -A12 'function StateDir' | head -1); prism lookup StateDir --format text 2>&1 | head -20; echo; ls "$HOME/Library/Application Support" 2>/dev/null | grep -i pri…
+      at: 2026-12-01T23:38:29.929058Z
+      classified: other
+    - cmd: prism lookup Register --format text 2>&1 | head -60; prism search Register --scope text --format text --path internal/workspace 2>&1 | head -12
+      at: 2026-12-01T23:38:36.318757Z
+      classified: other
+    - cmd: prism lookup ScanManifests --repo grove --format text 2>&1 | head -50
+      at: 2026-12-01T23:38:40.564308Z
+      classified: other
+    - cmd: prism search Scan --scope text --format text --path ../grove/pkg/grove 2>&1 | head -12; prism lookup Scan --repo grove --format text 2>&1 | head -60
+      at: 2026-12-01T23:38:43.133285Z
+      classified: other
+    - cmd: cd ~/Projects/provasign && grep -rl --include=go.mod 'kalbasit/ncps' . 2>/dev/null | grep -v '<path>' | head -5; echo ---; S=<path>; mkdir -p "$S" && printf 'module example.com/probe\n\ngo 1.22\n\nrequire github.com/kal…
+      at: 2026-12-01T23:38:59.314941Z
+      classified: other
+    - cmd: prism lookup ManifestPackage ManifestRequire --repo grove --format text 2>&1 | head -60; prism search scanDir --scope text --format text --path ../grove/internal/manifest 2>&1 | head -8; ls internal/workspace/
+      at: 2026-12-01T23:39:12.199274Z
+      classified: other
+    - cmd: prism lookup Package Require --repo grove --format text 2>&1 | head -60; prism read ../grove/internal/manifest/manifest.go --from 20 --to 56 --format text 2>&1 | head -50
+      at: 2026-12-01T23:39:14.821401Z
+      classified: other
+    - cmd: grep -n 'rootManifests\|ScanManifests' internal/workspace/discover.go 2>/dev/null || prism search rootManifests ScanManifests --scope text --format text --path internal/workspace/discover.go
+      at: 2026-12-01T23:39:38.408401Z
+      classified: other
+    - cmd: prism read internal/workspace/discover.go --from 175 --to 216 --format text 2>&1 | head -50; grep -rn 'workspace.Missing\|Missing(' internal --include=*.go | grep -v _test | head
+      at: 2026-12-01T23:39:40.753662Z
+      classified: other
+    - cmd: prism lookup Linked Workspace --format text 2>&1 | head -40; prism lookup resolve --format text 2>&1 | head -15; head -30 internal/workspace/cache_test.go
+      at: 2026-12-01T23:39:46.078925Z
+      classified: other
+    - cmd: go test ./internal/workspace/ -run 'Discover' -v 2>&1
+      at: 2026-12-01T23:40:09.06712Z
+      classified: test
+    - cmd: go test ./internal/workspace/ -run Discover 2>&1
+      at: 2026-12-01T23:40:14.984595Z
+      classified: test
+    - cmd: prism lookup nestedManifestDirs --repo grove --format text 2>&1 | head -40
+      at: 2026-12-01T23:40:21.807337Z
+      classified: other
+    - cmd: go test ./internal/workspace/ -run Discover 2>&1
+      at: 2026-12-01T23:40:27.034996Z
+      classified: test
+    - cmd: go test ./... 2>&1
+      at: 2026-12-01T23:41:43.207383Z
+      classified: test
+    - cmd: go test ./... 2>&1
+      at: 2026-12-01T23:41:49.178885Z
+      classified: test
+    - cmd: S=<path>; cd $S/probe/app && echo "== fixed ==" && $S/prism-fixed workspace discover 2>&1 | head; echo "== installed (old) ==" && (command -v prism && prism workspace discover 2>&1 | head -5); cd . && echo "== prism rep…
+      at: 2026-12-01T23:41:53.242762Z
+      classified: other
+    - cmd: prism lookup workspaceAdd --format text 2>&1 | head -40
+      at: 2026-12-02T01:31:48.356695Z
+      classified: other
+    - cmd: cat ~/.claude/projects/-Users-tapabratapal-Projects-provasign-prism/memory/feedback_release_rules.md; echo ---; cat ~/.claude/projects/-Users-tapabratapal-Projects-provasign-prism/memory/feedback_finish_then_release.md;…
+      at: 2026-12-02T01:32:24.162075Z
+      classified: other
+    - cmd: GOWORK=off go test ./... 2>&1
+      at: 2026-12-02T01:33:38.619618Z
+      classified: test
+    - cmd: grep -n -i 'decoy\|ci_invariants\|corpus\|RESEARCH_SHA\|go install' .github/workflows/release.yml .github/workflows/invariants.yml .github/workflows/ci.yml 2>/dev/null | head -40
+      at: 2026-12-02T01:33:41.15758Z
+      classified: other
+    - cmd: go build -o $S/prism-candidate ./cmd/prism
+      at: 2026-12-02T01:33:51.674725Z
+      classified: build
+    - cmd: set -e; S=<path>; cd ~/Projects/provasign/research && git cat-file -t 193af22a872b900ef242afae5bfc1586f25bf9eb && mkdir -p $S/research-pin && git archive 193af22a872b900ef242afae5bfc1586f25bf9eb harness | tar -x -C $S/r…
+      at: 2026-12-02T01:33:58.492218Z
+      classified: other
+    - cmd: S=<path>; cd $S/research-pin && python3 harness/scoring/ci_invariants.py --corpus-root ~/.cache/prism-research/ci-corpus-2026-12-01 --prism $S/prism-candidate --decoy-injector $S/decoybin/decoy > $S/ci_invariants.log 2>…
+      at: 2026-12-02T01:34:02.153693Z
+      classified: other
+    - cmd: git log --oneline -1 && git show --stat HEAD | tail -4
+      at: 2026-12-02T01:34:06.439583Z
+      classified: other
+    - cmd: git reset -q --soft HEAD~1 && git restore --staged .shale/ 2>/dev/null; git rm -q --cached .shale/051920ca-7d74-4252-8c76-f1e69f1baca0.yaml 2>/dev/null; git status --short | grep -v '^??' ; echo ---; git log --oneline -…
+      at: 2026-12-02T01:34:10.732392Z
+      classified: other
+    - cmd: git show --stat HEAD | tail -4; git status --short | grep -c shale
+      at: 2026-12-02T01:34:13.727753Z
+      classified: other
+    - cmd: ls internal/version/ && grep -rn 'Version' internal/version/*.go | head -5; git log --oneline v2.0.1 -1; git log --oneline v2.0.1..HEAD | head
+      at: 2026-12-02T01:34:16.440123Z
+      classified: other
+    - cmd: S=<path>; tail -40 $S/ci_invariants.log
+      at: 2026-12-02T01:39:14.677696Z
+      classified: other
+    - cmd: 'git push origin main 2>&1 | tail -3 && git tag -a v2.0.2 -m "v2.0.2: related-repo matching uses root manifests only" && git push origin v2.0.2 2>&1 | tail -3'
+      at: 2026-12-02T01:39:23.873138Z
+      classified: other
+    - cmd: gh run list --limit 5 2>&1 | head -10
+      at: 2026-12-02T01:39:27.183823Z
+      classified: other
+    - cmd: until [ "$(gh run list --limit 4 --json status,name,headBranch --jq '[.[] | select(.headBranch=="v2.0.2" or .headBranch=="main") | .status] | map(select(. != "completed")) | length')" = "0" ]; do sleep 20; done; gh run…
+      at: 2026-12-02T01:39:29.504128Z
+      classified: other
+    - cmd: gh run list --limit 4 2>&1 | head -6
+      at: 2026-12-02T02:04:46.490574Z
+      classified: other
+    - cmd: cat ~/.claude/projects/-Users-tapabratapal-Projects-provasign-prism/memory/project_homebrew_tap.md; echo ---; brew list --versions prism 2>&1; brew info provasign/tap/prism 2>&1 | head -5
+      at: 2026-12-02T02:08:42.701556Z
+      classified: other
+    - cmd: cd <path> 2>/dev/null; gh api repos/provasign/homebrew-tap/contents/Formula/prism.rb --jq '.content' | base64 -d | grep -E 'version|url' | head -6; echo ---; python3 -I -c " import json,os p=os.path.expanduser('~/Librar…
+      at: 2026-12-02T02:08:45.244856Z
+      classified: other
+    - cmd: set -e; R="$HOME/Library/Application Support/prism/repos.json"; S=<path>; cp "$R" "$S/repos.json.bak"; python3 -I -c " import json,os,sys p=os.path.expanduser('~/Library/Application Support/prism/repos.json') d=json.loa…
+      at: 2026-12-02T02:08:58.02929Z
+      classified: other
+    - cmd: set -e; S=<path>; cd $S && rm -rf tap && git clone -q https:<path> tap && cd tap && git pull -q --rebase && cat Formula/prism.rb
+      at: 2026-12-02T02:09:01.50576Z
+      classified: other
+    - cmd: grep -n 'version\|url\|sha256\|install "' Formula/prism.rb | head -30; ruby -c Formula/prism.rb 2>&1 | tail -1
+      at: 2026-12-02T02:09:05.209085Z
+      classified: other
+    - cmd: 'S=<path>; cd $S/tap && git add Formula/prism.rb && git commit -q -m "prism 2.0.2 Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com> Claude-Session: https:<path>" && git push -q origin HEAD:main 2>&1 | tail -2; git…'
+      at: 2026-12-02T02:09:21.638926Z
+      classified: other
+    - cmd: prism workspace discover 2>&1 | head -3
+      at: 2026-12-02T02:09:23.862101Z
+      classified: other
+    - cmd: git fetch -q origin && git status -sb | head -1; gh release view v2.0.2 --json tagName,isDraft,isPrerelease,assets --jq '{tag:.tagName,draft:.isDraft,pre:.isPrerelease,assets:(.assets|length)}'; echo ---; prism search 2…
+      at: 2026-12-02T02:10:13.628685Z
+      classified: other
+    - cmd: git switch -q -c docs/pin-v2.0.2 && sed -i '' 's/v2\.0\.1/v2.0.2/g' README.md && sed -i '' '619s/v2\.0\.1/v2.0.2/g' docs/LINK_SERVER.md && git diff --stat && git diff | grep '^[-+][^-+]'
+      at: 2026-12-02T02:12:45.029351Z
+      classified: other
+    - cmd: git show --stat HEAD | tail -3; git push -q -u origin docs/pin-v2.0.2 2>&1 | grep -v '^remote' | tail -2; gh pr create --base main --title "README and link server guide pin v2.0.2" --body "$(printf 'Pins the installer c…
+      at: 2026-12-02T02:12:55.652884Z
+      classified: other
+    - cmd: sleep 15; gh pr checks 92 --watch --interval 20 >/dev/null 2>&1; gh pr checks 92 2>&1 | head -10
+      at: 2026-12-02T02:12:58.372151Z
+      classified: other
+    - cmd: cat .gitattributes 2>/dev/null; echo "--- prism .gitattributes above"; prism search gitattributes export-ignore linguist-generated --scope text --format text --repo shale 2>&1 | head -30; echo ---; ls ../shale; git ls-f…
+      at: 2026-12-02T02:15:51.944505Z
+      classified: other
+    - cmd: prism search '"add"' 'commit-msg' 'pre-commit' '.shale' --scope text --format text --repo shale --path ../shale/internal 2>&1 | grep -v '_test.go' | head -40
+      at: 2026-12-02T02:15:55.939758Z
+      classified: other
+    - cmd: set -e; S=<path>; rm -rf $S/eitest && mkdir -p $S/eitest/.shale && cd $S/eitest && git init -q && echo code > main.go && echo ev > .shale/abc.yaml && echo readme > .shale/README.md && printf '* export-ignore\n' > .shale…
+      at: 2026-12-02T02:16:06.698014Z
+      classified: other
+    - cmd: prism read ../shale/internal/initx/scaffold.go --from 1 --to 80 --format text 2>&1 | head -90
+      at: 2026-12-02T02:16:15.274592Z
+      classified: other
+    - cmd: 'M=$(go env GOMODCACHE)/github.com/provasign; ls $M 2>/dev/null; for d in $M/*@*; do [ -d "$d/.shale" ] && echo "HAS .shale: $(basename $d) ($(ls $d/.shale | wc -l) files, $(du -sh $d/.shale | cut -f1))"; done 2>/dev/nul…'
+      at: 2026-12-02T02:16:22.563072Z
+      classified: other
+    - cmd: 'GOFLAGS=-mod=mod GOPROXY=off GOWORK=off go run . $S/zt/mod 2>&1 | grep -v ''^go: '' ; echo "== with .shale/go.mod =="; printf ''module shale-evidence\n'' > $S/zt/mod/.shale/go.mod; GOFLAGS=-mod=mod GOPROXY=off GOWORK=off go…'
+      at: 2026-12-02T02:16:34.37819Z
+      classified: other
+    - cmd: 'rm -f $S/zt/mod/.shale/go.mod; echo "== without .shale/go.mod =="; GOFLAGS=-mod=mod GOPROXY=off GOWORK=off go run . $S/zt/mod 2>&1 | grep -v ''^go: ''; echo "== with .shale/go.mod =="; printf ''module shale-evidence\n'' > $…'
+      at: 2026-12-02T02:16:39.298894Z
+      classified: other
+    - cmd: cat ~/.claude/projects/-Users-tapabratapal-Projects-provasign-prism/memory/project_shale_release_flow.md ~/.claude/projects/-Users-tapabratapal-Projects-provasign-prism/memory/feedback_shale_never_modify_foreign_hooks.m…
+      at: 2026-12-02T02:21:02.759012Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/shale && prism read internal/initx/scaffold.go --from 74 --to 91 --format text 2>&1; prism query --terms Scaffold --format text 2>&1 | sed -n '1,25p'
+      at: 2026-12-02T02:21:06.442893Z
+      classified: other
+    - cmd: prism lookup RemoveScaffold TestScaffoldIdempotentAndPreserving TestUninstallRoundTrip --format text 2>&1
+      at: 2026-12-02T02:21:10.943812Z
+      classified: build
+    - cmd: cd ~/Projects/provasign/shale && prism search ReadDir Glob HasSuffix '".shale/"' --scope text --format text --path internal 2>&1 | grep -v '_test.go' | head -60
+      at: 2026-12-02T02:21:15.766545Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/shale && prism read internal/initx/doctor.go --from 1 --to 95 --format text 2>&1; prism lookup TestDoctor --format text 2>&1 | head -50
+      at: 2026-12-02T02:21:32.552461Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/shale && prism search 'schema-version' 'local/' --scope text --format text --path docs 2>&1 | head -30; prism search 'schema-version' --scope text --format text --path README.md 2>&1 | head -10;…
+      at: 2026-12-02T02:21:47.52988Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/shale && prism lookup gitRepo --format text 2>&1 | head -25; grep -n 'x/mod' go.mod go.sum | head -3; grep -n '^import\|^ "' internal/initx/initx_test.go | head -15
+      at: 2026-12-02T02:22:09.564492Z
+      classified: other
+    - cmd: cat <path>; cd . && gh pr view 92 --json state,mergeable,statusCheckRollup --jq '{state,mergeable,checks:[.statusCheckRollup[]|{name,conclusion}]}'
+      at: 2026-12-02T02:22:13.328481Z
+      classified: other
+    - cmd: gh pr merge 92 --merge 2>&1 | tail -2; gh pr view 92 --json state --jq .state
+      at: 2026-12-02T02:22:34.885528Z
+      classified: other
+    - cmd: git switch -q main && git pull -q --ff-only && git log --oneline -2
+      at: 2026-12-02T02:22:37.225284Z
+      classified: other
+    - cmd: go vet ./internal/initx/
+      at: 2026-12-02T02:23:11.348903Z
+      classified: lint
+    - cmd: go test ./internal/initx/ -run KeepsEvidence 2>&1
+      at: 2026-12-02T02:23:17.633164Z
+      classified: test
+    - cmd: go test ./... 2>&1
+      at: 2026-12-02T02:23:33.401238Z
+      classified: test
+    - cmd: git show --stat HEAD | tail -6
+      at: 2026-12-02T02:23:40.107149Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/shale && git ls-files .shale | head -5; git ls-files .shale | wc -l; ls -a .shale 2>/dev/null | head
+      at: 2026-12-02T02:23:44.032855Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/shale && git push -q origin main 2>&1 | grep -v '^remote' | tail -2; git tag -a v0.2.10 -m "Evidence stays out of release archives" && git push -q origin v0.2.10 2>&1 | grep -v '^remote' | tail -…
+      at: 2026-12-02T02:33:31.017236Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/shale && gh run list --limit 4 2>&1 | head -5
+      at: 2026-12-02T02:33:33.516601Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/shale && gh run watch 46795964195 --exit-status >/dev/null 2>&1; echo "release exit $?"; gh run watch 46795962068 --exit-status >/dev/null 2>&1; echo "ci exit $?"; gh run list --limit 2
+      at: 2026-12-02T02:33:35.70427Z
+      classified: other
+    - cmd: cd ~/Projects/provasign/shale && grep -n 'v0.2.9' action/action.yml; S=<path>; rm -rf $S/shale-action && git clone -q https:<path> $S/shale-action && cd $S/shale-action && grep -n 'v0.2.9' action.yml; git log --oneline…
+      at: 2026-12-02T02:33:39.665675Z
+      classified: other
+    - cmd: cd ~/Projects/provasign && for r in prism grove astkit mason stele fuse kit; do [ -d $r/.git ] || continue; n=$(git -C $r ls-files .shale | grep -c '\.yaml$'); gm=$([ -f $r/go.mod ] && echo go || echo -); br=$(git -C $r…
+      at: 2026-12-02T02:33:45.670102Z
+      classified: other
+    - cmd: cd ~/Projects/provasign && for r in prism grove astkit mason stele fuse kit; do hp=$(git -C $r rev-parse --git-path hooks/pre-commit); hk=$(git -C $r config core.hooksPath); [ -n "$hk" ] && hp="$r/$hk/pre-commit"; [ -f…
+      at: 2026-12-02T02:33:52.212754Z
+      classified: other
+    - cmd: GOWORK=off go build ./...
+      at: 2026-12-02T02:34:09.782146Z
+      classified: build
+    - cmd: 'S=<path>; cd . && echo "archive .shale entries: $(git archive --worktree-attributes HEAD | tar -t | grep -c ''^\.shale/.'')"; cd $S/zt/tool && GOFLAGS=-mod=mod GOPROXY=off GOWORK=off go run . . 2>/dev/null | grep -E ''shal…'
+      at: 2026-12-02T02:34:15.15928Z
+      classified: other
+    - cmd: S=<path>; cd $S/zt/tool && GOFLAGS=-mod=mod GOPROXY=off GOWORK=off go run . . 2>/dev/null | grep -E '<path>' | head -3
+      at: 2026-12-02T02:34:17.780772Z
+      classified: other
+    - cmd: echo "== $r"; git show --stat --format='%h %s' HEAD | grep -v '^$'); done
+      at: 2026-12-02T02:34:23.440709Z
+      classified: other
+    - cmd: cd ~/Projects/provasign && for r in prism stele; do echo "== $r"; git -C $r push -q origin main 2>&1 | grep -v '^remote' | tail -2; git -C $r status -sb | head -1; done
+      at: 2026-12-02T02:34:34.17483Z
+      classified: other
+    - cmd: cat <path>; gh release view v0.2.10 -R provasign/shale --json assets --jq '.assets|length'; gh api repos/provasign/homebrew-tap/contents/Formula/shale.rb --jq .content | base64 -d | grep -m1 version
+      at: 2026-12-02T02:34:58.229654Z
+      classified: other
+    - cmd: 'S=<path>; T=$''\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https:<path>''; cd ~/Projects/provasign/shale && git add action/action.yml && git commit -q -m "chore: sync action source copy de…'
+      at: 2026-12-02T02:35:16.073361Z
+      classified: other
+    - cmd: brew update >/dev/null 2>&1; brew upgrade provasign/tap/shale 2>&1 | grep -iE 'upgrad|already|error' | head -3; shale version 2>&1 | head -1; cd . && shale doctor 2>&1 | grep -i 'release archives'
+      at: 2026-12-02T02:35:30.354922Z
+      classified: other
+    - cmd: git fetch -q origin && git log --oneline v2.0.2..origin/main && git diff --stat v2.0.2 origin/main | tail -1; gh release view -R provasign/prism --json tagName --jq .tagName
+      at: 2026-12-02T02:52:43.657809Z
+      classified: other
+    - cmd: prism search graphui 'prism graph' --scope text --format text --path internal/cli 2>&1 | head -20; ls internal/graphui; ls ~/.cache/prism-research/ci-corpus-2026-12-01/; du -sh ~/.cache/prism-research/ci-corpus-2026-12-…
+      at: 2026-12-02T03:57:56.053233Z
+      classified: other
+    - cmd: prism read internal/cli/cmdtable.go --from 134 --to 142 --format text 2>&1 | head -12; prism read internal/cli/graphcmd.go --from 100 --to 175 --format text 2>&1 | head -80; ls -d ~/.cache/prism-research/ci-corpus-2026-…
+      at: 2026-12-02T03:57:59.941988Z
+      classified: other
+    - cmd: S=<path>; prism graph ~/.cache/prism-research/ci-corpus-2026-12-01/grafana-122750 --no-open > $S/graph.url 2> $S/graph.log
+      at: 2026-12-02T03:58:07.191482Z
+      classified: other
+    - cmd: ls -d "<path> Chrome.app" "<path>" "<path> Edge.app" 2>/dev/null; command -v npx playwright 2>/dev/null; ls ~/Library/Caches/ms-playwright 2>/dev/null | head
+      at: 2026-12-02T03:58:07.259289Z
+      classified: other
+    - cmd: S=<path>; until grep -q http $S/graph.url 2>/dev/null || grep -qiE 'error|graph:' $S/graph.log 2>/dev/null; do sleep 1; done; cat $S/graph.log
+      at: 2026-12-02T03:58:14.324828Z
+      classified: other
+    - cmd: S=<path>; cat $S/graph.log; echo; sed 's/[REDACTED:env-secret]' $S/graph.url
+      at: 2026-12-02T03:58:17.119224Z
+      classified: other
+    - cmd: S=<path>; U=$(cat $S/graph.url); "<path> Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=2 --window-size=1600,1000 --virtual-time-budget=25000 --screen…
+      at: 2026-12-02T03:58:28.28346Z
+      classified: other
+    - cmd: prism lookup graphURL --format text 2>&1 | head -25; prism search 'location.hash' 'URLSearchParams' --scope text --format text --path internal/graphui/index.html 2>&1 | head -20
+      at: 2026-12-02T03:58:34.574001Z
+      classified: other
+    - cmd: S=<path>; U=$(cat $S/graph.url); C="<path> Chrome.app/Contents/MacOS/Google Chrome"; i=2; for d in pkg/services public/app/features; do "$C" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=2 -…
+      at: 2026-12-02T03:58:41.129416Z
+      classified: other
+    - cmd: prism search 'KIND' 'shape' 'kindColor' --scope text --format text --path internal/graphui/index.html 2>&1 | head -40
+      at: 2026-12-02T03:59:53.050535Z
+      classified: other
+    - cmd: prism read internal/graphui/index.html --from 300 --to 335 --format text 2>&1 | head -40; prism search 'roundRect' 'arc(' 'circle' --scope text --format text --path internal/graphui/index.html 2>&1 | head -15
+      at: 2026-12-02T03:59:55.786512Z
+      classified: other
+    - cmd: prism read internal/graphui/index.html --from 378 --to 425 --format text 2>&1 | head -50
+      at: 2026-12-02T04:00:01.496127Z
+      classified: other
+    - cmd: prism search '"f:' '"s:' --scope text --format text --path internal/graphui 2>&1 | grep -v _test | head -20
+      at: 2026-12-02T04:00:05.41534Z
+      classified: other
+    - cmd: prism search 'HandleFunc' '"<path>' --scope text --format text --path internal/graphui/server.go 2>&1 | head -20
+      at: 2026-12-02T04:00:10.189278Z
+      classified: other
+    - cmd: S=<path>; prism graph ~/.cache/prism-research/ci-corpus-2026-12-01/grafana-122750 --no-open > $S/graph.url 2> $S/graph.log
+      at: 2026-12-02T04:00:16.280936Z
+      classified: other
+    - cmd: 'S=<path>; : > $S/graph.url.wait; until grep -q ''http'' $S/graph.url 2>/dev/null && [ $(stat -f %m $S/graph.url) -ge $(stat -f %m $S/graph.url.wait) ] || grep -qiE ''^graph:'' $S/graph.log 2>/dev/null; do sleep 1; done; tai…'
+      at: 2026-12-02T04:00:19.460151Z
+      classified: other
+    - cmd: S=<path>; K=$(sed 's/.*k=<path>' $S/graph.url); B=http:<path>; for sc in "f:pkg/services/ngalert/models/alert_rule.go" "f:pkg/services/sqlstore/sqlstore.go" "f:pkg/services/dashboards/dashboard.go" "f:pkg/services/acces…
+      at: 2026-12-02T04:00:27.265634Z
+      classified: other
+    - cmd: prism lookup Server.graph Server.search --format text 2>&1 | head -50
+      at: 2026-12-02T04:00:29.943281Z
+      classified: other
+    - cmd: for sc in "f:pkg/services/ngalert/models/alert_rule.go" "f:pkg/services/sqlstore/sqlstore.go" "f:pkg/services/dashboards/dashboard.go" "f:pkg/services/accesscontrol/models.go" "f:public/app/features/dashboard-scene/scen…
+      at: 2026-12-02T04:00:35.668333Z
+      classified: other
+    - cmd: S=<path>; U=$(cat $S/graph.url); C="<path> Chrome.app/Contents/MacOS/Google Chrome"; i=4; for sc in "f:pkg/services/ngalert/models/alert_rule.go" "f:public/app/features/dashboard-scene/scene/DashboardScene.tsx"; do "$C"…
+      at: 2026-12-02T04:00:45.863878Z
+      classified: other
+    - cmd: S=<path>; U=$(cat $S/graph.url); C="<path> Chrome.app/Contents/MacOS/Google Chrome"; ID='s:pkg/services/dashboards/dashboard.go::DashboardService@079e2f14e7736a6da91da4363743b0693a762b66'; E=$(python3 -I -c 'import sys,…
+      at: 2026-12-02T04:00:57.673672Z
+      classified: other
+    - cmd: prism search 'fillText' 'showLabel' 'labelAt' --scope text --format text --path internal/graphui/index.html 2>&1 | head -20
+      at: 2026-12-02T04:02:12.553562Z
+      classified: other
+    - cmd: prism read internal/graphui/index.html --from 795 --to 822 --format text 2>&1 | head -32; ls ~/Library/Caches/ms-playwright/; npm ls -g --depth=0 2>/dev/null | grep -i playwright
+      at: 2026-12-02T04:02:15.17904Z
+      classified: other
+    - cmd: node --version; cd . && grep -n 'id="stage"\|id="c"\|id="mm"\|class="legend\|id="legend\|id="side\|<aside\|id="crumbs\|class="hint\|id="more' internal/graphui/index.html | head -20
+      at: 2026-12-02T04:02:24.96052Z
+      classified: other
+    - cmd: S=<path>; rm -f $S/graph.url; prism graph ~/.cache/prism-research/ci-corpus-2026-12-01/grafana-122750 --no-open > $S/graph.url 2> $S/graph.log
+      at: 2026-12-02T04:02:44.003737Z
+      classified: other
+    - cmd: S=<path>; mkdir -p $S/chrome-prof; "<path> Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --hide-scrollbars --remote-debugging-port=9333 --user-data-dir=$S/chrome-prof about:blank > $S/chrome.log…
+      at: 2026-12-02T04:02:44.045261Z
+      classified: other
+    - cmd: S=<path>; until grep -q http $S/graph.url 2>/dev/null && curl -s http:<path> >/dev/null; do sleep 1; done; echo ready; cd $S/cap && node nolabels.mjs 9333 "$(cat $S/graph.url)&s=d:pkg/services" $S/nolabel-1.png 20000
+      at: 2026-12-02T04:03:08.311278Z
+      classified: other
+    - cmd: S=<path>; U=$(cat $S/graph.url); E=$(python3 -I -c 'import urllib.parse;print(urllib.parse.quote("s:pkg/services/dashboards/dashboard.go::DashboardService@079e2f14e7736a6da91da4363743b0693a762b66",safe=""))'); cd $S/cap…
+      at: 2026-12-02T04:04:47.389512Z
+      classified: other
+    - cmd: S=<path>; U=$(cat $S/graph.url); E=$(python3 -I -c 'import urllib.parse;print(urllib.parse.quote("s:pkg/services/dashboards/dashboard.go::DashboardService@079e2f14e7736a6da91da4363743b0693a762b66",safe=""))'); cd $S/cap…
+      at: 2026-12-02T04:06:24.908144Z
+      classified: other
+    - cmd: S=<path>; ls $S/nolabel-*.png && open -a Preview $S/nolabel-2.png $S/nolabel-3.png $S/nolabel-4.png $S/nolabel-5.png $S/nolabel-1.png
+      at: 2026-12-02T12:28:36.674663Z
+      classified: other
+    - cmd: S=<path>; C=~/.cache/prism-research/ci-corpus-2026-12-01; p=8790; for r in jackson-databind typeorm django commons-collections gin; do prism graph $C/$r --no-open --port $p > $S/g-$r.url 2> $S/g-$r.log & p=$((p+1)); don…
+      at: 2026-12-02T12:29:33.919599Z
+      classified: other
+    - cmd: S=<path>; for i in $(seq 1 600); do n=$(cat $S/g-*.url 2>/dev/null | grep -c http); f=$(grep -l '^graph:' $S/g-*.log 2>/dev/null | wc -l); [ $((n+f)) -ge 5 ] && curl -s http:<path> >/dev/null && break; sleep 1; done; fo…
+      at: 2026-12-02T12:29:40.456305Z
+      classified: other
+    - cmd: cd $S; p() { python3 -I probe.py g-$1.url "${@:2}" 2>&1 | head -6; } echo jackson; p jackson-databind search JsonSerializer; p jackson-databind graph f:src/main/java/com/fasterxml/jackson/databind/ObjectMapper.java echo…
+      at: 2026-12-02T12:29:51.201887Z
+      classified: other
+    - cmd: S=<path>; cd $S/cap; enc() { python3 -I -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1],safe=""))' "$1"; } cap() { local repo=$1 scope=$2 extra=$3 out=$4 wait=$5; node nolabels.mjs 9333 "$(cat $S/g-$rep…
+      at: 2026-12-02T12:34:24.220851Z
+      classified: other
+    - cmd: S=<path>; open -a Preview $S/more-04.png $S/more-02.png $S/more-05.png $S/more-08.png $S/more-01.png $S/more-03.png $S/more-06.png $S/more-07.png; pkill -f 'remote-debugging-port=9333' ; pkill -f 'prism graph .*ci-corpu…
+      at: 2026-12-02T12:34:50.506592Z
+      classified: other
+    - cmd: cat ~/.claude/projects/-Users-tapabratapal-Projects-provasign-prism/memory/feedback_writing_style.md | sed -n '1,40p'; cd . && sed -n '1,60p' README.md
+      at: 2026-12-02T12:34:50.597741Z
+      classified: other
+    - cmd: sed -n '60,100p' README.md; echo ....; grep -n -i 'prism graph\|multi-repo\|multiple repositor\|workspace add\|linked repositor\|## Upgrading to 2.0' README.md | head -20
+      at: 2026-12-02T12:34:54.376446Z
+      classified: other
+    - cmd: sed -n '346,381p' README.md; ls CHANGELOG* docs/CHANGELOG* 2>/dev/null; for v in v1.0.0 v1.3.0 v1.4.0 v1.9.1 v2.0.0; do echo "$v $(git log -1 --format=%as $v 2>/dev/null)"; done; git log --oneline v1.9.1..v2.0.0 | head…
+      at: 2026-12-02T12:34:59.682014Z
+      classified: other
+    - cmd: git log --diff-filter=A --format='%as %h %s' -- internal/graphui/server.go | tail -1; git tag --contains $(git log --diff-filter=A --format=%h -- internal/graphui/server.go | tail -1) --sort=v:refname | head -1; grep -n…
+      at: 2026-12-02T12:35:05.087858Z
+      classified: other
+    - cmd: sed -n '138,152p' README.md
+      at: 2026-12-02T12:35:07.849191Z
+      classified: other
+    - cmd: prism search 'displayName' 'label:' --scope text --format text --path internal/cli/init_harness.go 2>&1 | head -20
+      at: 2026-12-02T12:35:11.586668Z
+      classified: other
+    - cmd: grep -n -i 'prefers-color-scheme\|data-theme\|theme' internal/graphui/index.html | head -12
+      at: 2026-12-02T12:35:38.501109Z
+      classified: other
+    - cmd: S=<path>; C=~/.cache/prism-research/ci-corpus-2026-12-01; rm -f $S/g-*.url; prism graph $C/grafana-122750 --no-open --port 8787 > $S/g-grafana.url 2> $S/g-grafana.log & prism graph $C/jackson-databind --no-open --port 8…
+      at: 2026-12-02T12:35:55.739508Z
+      classified: other
+    - cmd: S=<path>; for i in $(seq 1 600); do n=$(cat $S/g-*.url 2>/dev/null | grep -c http); f=$(grep -l '^graph:' $S/g-*.log 2>/dev/null | wc -l); [ $((n+f)) -ge 4 ] && curl -s http:<path> >/dev/null && break; sleep 1; done; fo…
+      at: 2026-12-02T12:36:02.185342Z
+      classified: other
+    - cmd: S=<path>; cd $S/cap; enc() { python3 -I -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1],safe=""))' "$1"; } cap() { local repo=$1 frag=$2 out=$3 wait=$4; node fullui.mjs 9333 "$(cat $S/g-$repo.url)$frag"…
+      at: 2026-12-02T12:39:37.934974Z
+      classified: other
+    - cmd: S=<path>; open -a Preview $S/ui-06-impact-2hops.png $S/ui-04-impact.png $S/ui-03-file.png $S/ui-02-packages.png $S/ui-05-symbol.png $S/ui-07-python-file.png $S/ui-01-multirepo.png; cd . && grep -n '^#\{1,3\} ' docs/LINK…
+      at: 2026-12-02T12:39:56.111811Z
+      classified: other
+    - cmd: sed -n '120,170p;590,640p;693,716p' docs/LINK_SERVER.md
+      at: 2026-12-02T12:39:58.255796Z
+      classified: other
+    - cmd: pkill -f 'remote-debugging-port=9333'; pkill -f 'prism graph .*--no-open --port 87'; sleep 1; pgrep -fl 'prism graph|remote-debugging-port=9333' || echo stopped
+      at: 2026-12-02T12:40:08.378814Z
+      classified: other
+    - cmd: grep -n '^#' README.md; git status --short README.md
+      at: 2026-12-02T21:56:18.643255Z
+      classified: other
+    - cmd: grep -rhoE 'README\.md#[a-z0-9-]+|\]\(#[a-z0-9-]+\)' --include=*.md --include=*.go --include=*.rb --include=*.sh . 2>/dev/null | grep -v '^./docs/research' | sort | uniq -c | sort -rn | head -20; grep -n 'prism index' R…
+      at: 2026-12-02T21:56:38.240672Z
+      classified: other
+    - cmd: grep -rhoE "README\.md#[a-z0-9-]+|\]\(#[a-z0-9-]+\)" --include='*.md' --include='*.go' --include='*.rb' --include='*.sh' --exclude-dir=research . 2>/dev/null | sort | uniq -c | sort -rn | head -20
+      at: 2026-12-02T21:56:42.329792Z
+      classified: other
+    - cmd: git switch -q -c docs/readme-format && git branch --show-current
+      at: 2026-12-02T21:56:44.777944Z
+      classified: other
+    - cmd: prism help init 2>&1 | grep -n -i -A2 'refresh\|--yes' | head -20
+      at: 2026-12-02T21:57:15.668182Z
+      classified: other
+    - cmd: prism help 2>&1 | grep -n -A3 'prism map' | head -8
+      at: 2026-12-02T21:57:45.790832Z
+      classified: other
+    - cmd: grep -n -o '>[^<]*Re-index[^<]*<\|>[^<]*Reload[^<]*<\|"Re-index"\|"Reload"' internal/graphui/index.html | head
+      at: 2026-12-02T21:58:03.39843Z
+      classified: other
+    - cmd: git diff --stat && grep -n '^#' README.md
+      at: 2026-12-02T21:58:11.124447Z
+      classified: other
+    - cmd: prism help init 2>&1 | grep -n -i 'index\|restart\|reload\|commit' | head -15; prism help 2>&1 | grep -n -i -A2 'prism index' | head -6
+      at: 2026-12-02T21:58:18.242535Z
+      classified: other
+    - cmd: D=$(mktemp -d <path>) && cd $D && git init -q && printf 'package main\nfunc Foo() {}\nfunc main() { Foo() }\n' > main.go && printf 'module x\ngo 1.22\n' > go.mod && git add -A && git -c user.email=a@b -c user.name=a com…
+      at: 2026-12-02T21:58:22.710373Z
+      classified: other
+    - cmd: D=$(ls -d <path>); rm -rf $D; cd . && prism help 2>&1 | grep -n -i 'prune\|registry' | head -4; grep -c 'qs\.' ~/Library/Application\ Support/prism/repos.json 2>/dev/null
+      at: 2026-12-02T21:58:26.451289Z
+      classified: other
+    - cmd: grep -c 'qs\.' "$F"
+      at: 2026-12-02T21:58:30.079983Z
+      classified: other
+    - cmd: 'grep -rn ''go:embed'' --include=''*.go'' . | grep -i readme; git add README.md && git commit -q -m "README: format Quick start and other prose sections as steps, tables and lists Co-Authored-By: Claude Opus 5.5 <noreply@ant…'
+      at: 2026-12-02T21:59:44.20585Z
+      classified: other
+    - cmd: 'git push -q -u origin docs/readme-format 2>&1 | tail -2; gh pr create --base main --title "README: format Quick start and prose sections" --body "Quick start becomes numbered steps with command blocks; init options, CLI…'
+      at: 2026-12-02T21:59:53.342663Z
+      classified: other
+    - cmd: gh pr merge 93 --merge 2>&1 | tail -2; gh pr view 93 --json state,mergeCommit -q '.state+" "+.mergeCommit.oid[0:7]'
+      at: 2026-12-02T22:01:35.204572Z
+      classified: other
+    - cmd: gh pr checks 93 2>&1 | head; gh pr view 93 --json mergeStateStatus,reviewDecision -q '.mergeStateStatus+" "+.reviewDecision'
+      at: 2026-12-02T22:01:38.691174Z
+      classified: other
+    - cmd: 'gh pr merge 93 --merge --auto 2>&1 | tail -1; git fetch -q --prune origin; echo "remote branches: $(git branch -r | grep -v -c ''HEAD\|origin/main$'')"; echo "merged into main: $(git branch -r --merged origin/main | grep…'
+      at: 2026-12-02T22:01:51.078455Z
+      classified: other
+    - cmd: gh pr checks 93 --watch --required --fail-fast >/dev/null 2>&1; s=$?; [ $s -eq 0 ] && gh pr merge 93 --merge && echo MERGED || { echo "checks failed ($s)"; gh pr checks 93 | grep -v pass; }
+      at: 2026-12-02T22:02:01.677948Z
+      classified: other
+    - cmd: git branch -r --merged origin/main | grep -v 'HEAD\|origin/main$' | sed 's#origin/##' > <path>; wc -l < <path>; gh api repos/provasign/prism -q .delete_branch_on_merge
+      at: 2026-12-02T22:02:02.213173Z
+      classified: other
+    - cmd: 'S=<path>; git fetch -q --prune origin; gh pr list --state open --json headRefName -q ''.[].headRefName'' > $S/open-heads.txt; : > $S/delete-ok.txt; : > $S/branch-backup.txt; while read b; do sha=$(git rev-parse -q --verif…'
+      at: 2026-12-02T22:02:58.969302Z
+      classified: other
+    - cmd: 'echo "PR #2 merged: $(gh pr view 2 --json mergedAt -q .mergedAt)"; git log --format=''%h %cI %s'' origin/main..origin/agent-directed-query; echo "--- patch-equivalent in main (=) vs not (+):"; git cherry origin/main origi…'
+      at: 2026-12-02T22:03:03.686204Z
+      classified: other
+    - cmd: git diff --stat d9a5226 ddfdb22 | tail -3; git diff --stat d9a5226 3550114 2>/dev/null | tail -1
+      at: 2026-12-02T22:03:08.270151Z
+      classified: other
+    - cmd: S=<path>; mkdir -p ~/.cache/prism-research && cp $S/branch-backup.txt ~/.cache/prism-research/prism-branch-backup-2026-12-02.txt; xargs git push -q origin --delete < $S/delete-ok.txt 2>&1 | tail -3; git fetch -q --prune…
+      at: 2026-12-02T22:03:19.313572Z
+      classified: other
+    - cmd: gh api -X PATCH repos/provasign/prism -F delete_branch_on_merge=true -q .delete_branch_on_merge
+      at: 2026-12-02T22:03:21.399488Z
+      classified: other
+    - cmd: tail -3 <path>; gh pr view 93 --json state,mergeCommit -q '.state+" "+.mergeCommit.oid[0:7]'; git fetch -q --prune origin; git branch -r | grep -c readme-format
+      at: 2026-12-02T22:05:03.732822Z
+      classified: other
+    - cmd: git switch -q main && git pull -q --ff-only && git branch -d docs/readme-format && git log -1 --format='%h %s' && git status --short | grep -c .
+      at: 2026-12-02T22:05:08.23218Z
+      classified: other
+    - cmd: sed -n '<path> Which commit is answered/,/^## HTTP API/p' docs/LINK_SERVER.md; grep -n -i 'stale\|old\|age\|days\|created' docs/LINK_SERVER.md | grep -v -i 'storage\|usage\|page\|message\|package\|manage' | head -20
+      at: 2026-12-02T22:05:38.758603Z
+      classified: other
+    - cmd: prism search Created --scope text --format text --path internal 2>&1 | grep -v _test | head -30
+      at: 2026-12-02T22:05:43.859498Z
+      classified: other
+    - cmd: sed -n '<path> Metrics and health/,/^## Limits and timeouts/p' docs/LINK_SERVER.md | grep -i 'prism_\|upload\|latest' | head -12
+      at: 2026-12-02T22:05:49.285832Z
+      classified: other
+    - cmd: grep -n -i 'fetch\|clone\|cache\|@ref\|update\|refresh\|pull\|stale\|behind' docs/MULTI_REPO.md | head -40; prism help 2>&1 | sed -n '<path> workspace <path> change-impact/p' | head -30
+      at: 2026-12-02T22:08:02.181867Z
+      classified: other
+    - cmd: sed -n '164,201p;204,220p' docs/MULTI_REPO.md
+      at: 2026-12-02T22:08:03.91536Z
+      classified: other
+notes: []
+redactions: 1
