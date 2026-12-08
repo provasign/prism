@@ -219,9 +219,10 @@ func withParams(a CryptoAsset) func(string) (CryptoAsset, bool) {
 		if err != nil || n <= 0 {
 			return CryptoAsset{}, false
 		}
-		a.Params = s
-		a.Name += "-" + s
-		return a, true
+		r := a // a copy: a is shared by every call
+		r.Params = s
+		r.Name += "-" + s
+		return r, true
 	}
 }
 

@@ -240,3 +240,25 @@ func TestCryptoCatalogWholeAPI(t *testing.T) {
 		}
 	}
 }
+
+// A parser is a pure function: the same argument gives the same asset on
+// every call (withParams once appended "-2048" to a shared asset per call,
+// naming RSA-2048-2048-... on a repository calling GenerateKey twice).
+func TestCryptoParsersStateless(t *testing.T) {
+	inputs := []string{"2048", "4096", "AES", "AES/GCM/NoPadding", "sha256", "SHA-256", "SHA256withRSA", "HmacSHA256",
+		"P-256", "secp256r1", "aes-256-gcm", "RSA-SHA256", "rsa", "TLSv1.3", "PKCS12", "X.509", "HKDF-SHA256", "argon2id", "x"}
+	for _, r := range cryptoCatalog {
+		if r.Parse == nil {
+			continue
+		}
+		for _, in := range inputs {
+			a1, ok1 := r.Parse(in)
+			for i := 0; i < 3; i++ {
+				a2, ok2 := r.Parse(in)
+				if a1 != a2 || ok1 != ok2 {
+					t.Fatalf("%s: Parse(%q) gave %+v, then %+v", r.Prefix, in, a1, a2)
+				}
+			}
+		}
+	}
+}
