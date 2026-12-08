@@ -3,6 +3,7 @@ package cli
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -107,6 +108,11 @@ func cmdCBOM(args []string) int {
 		return rc
 	}
 	rep, err := core.CBOM(ctx, b.root, core.CBOMOptions{NoTests: b.noTests})
+	var stale *core.StaleIndexError
+	if errors.As(err, &stale) {
+		fmt.Fprintln(os.Stderr, "cbom:", err)
+		return exitUsage
+	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "cbom:", err)
 		return exitInternal

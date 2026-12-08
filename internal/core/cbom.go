@@ -74,8 +74,32 @@ var cbomLanguages = map[string]bool{"go": true, "java": true, "typescript": true
 
 // CBOM classifies every reference the index records into a cryptography
 // API.
+// StaleIndexError: the index was written by a different resolver version
+// than this build's; `prism index` rewrites it.
+type StaleIndexError struct{ Have, Want string }
+
+func (e *StaleIndexError) Error() string {
+	have := e.Have
+	if have == "" {
+		have = "an unrecorded version"
+	}
+	return "the index was written by resolver " + have + ", not this build's " + e.Want +
+		"; its records may lack sites this build finds. Run `prism index` to rewrite it"
+}
+
 func CBOM(ctx context.Context, root string, opts CBOMOptions) (CBOMReport, error) {
 	rep := CBOMReport{Assets: []CBOMAsset{}, Sites: []CBOMSite{}}
+	// The sites are the index's records: an index another resolver version
+	// wrote may lack records this one makes (an older engine recorded
+	// fewer cryptography sites), and a CBOM from it would miss them
+	// without saying so.
+	state, err := grove.ReadIndexState(ctx, root)
+	if err != nil {
+		return rep, err
+	}
+	if state.Resolver != grove.ResolverVersion {
+		return rep, &StaleIndexError{Have: state.Resolver, Want: grove.ResolverVersion}
+	}
 	caps, err := grove.ReadCapabilityRefs(ctx, root)
 	if err != nil {
 		return rep, err

@@ -261,7 +261,7 @@ JavaScript/TypeScript code names: algorithms (with primitive, mode, padding, cur
 where the code fixes them), protocols, certificates and key material, each with every site as an
 evidence occurrence. A call whose algorithm is a constant argument (`Cipher.getInstance("AES/GCM/
 NoPadding")`, `createHash("sha256")`) is named by it; one chosen at run time is listed as an
-unresolved asset of its primitive. Third-party cryptography libraries (BouncyCastle, npm
+unresolved asset of its primitive. It reads the index and refuses one an older engine wrote, which may lack sites (exit 2: run `prism index`). Third-party cryptography libraries (BouncyCastle, npm
 packages) are not read; Python and Kotlin are not covered.
 
 Both mark the document incomplete, in its `compositions` and a `prism:*:incomplete` property, when

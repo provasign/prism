@@ -594,7 +594,9 @@ argument names (parsed from the recorded constant; a non-constant leaves an unre
 the family's primitive), an operation on an object whose algorithm was chosen where it was made,
 or not an asset (exceptions, comparisons, encodings, providers). Names follow CycloneDX's
 cryptography registry. Assets are components of type `cryptographic-asset` with
-`cryptoProperties`; every asset site is an `evidence.occurrences` entry.
+`cryptoProperties`; every asset site is an `evidence.occurrences` entry. An index written by another
+resolver version is refused (`StaleIndexError`): on age, a CBOM from an index of the previous
+build named 137 of 147 sites without saying so.
 
 Tests, all required to show no miss:
 

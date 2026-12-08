@@ -2,7 +2,9 @@ package core
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -419,5 +421,34 @@ func TestCBOMCorpora(t *testing.T) {
 			}
 			t.Logf("%d oracle sites, %d reported, %d assets", len(want), len(got), len(rep.Assets))
 		})
+	}
+}
+
+// A CBOM from an index another resolver version wrote could miss sites
+// this build records; it is refused, naming the fix.
+func TestCBOMStaleIndex(t *testing.T) {
+	dir := cbomFixture(t, map[string]string{
+		"go.mod":  "module example.com/stale\n\ngo 1.22\n",
+		"main.go": "package main\n\nimport \"crypto/sha256\"\n\nfunc main() { _ = sha256.Sum256(nil) }\n",
+	}, nil)
+	if _, err := CBOM(context.Background(), dir, CBOMOptions{}); err != nil {
+		t.Fatalf("current index: %v", err)
+	}
+	db, err := sql.Open("sqlite", filepath.Join(dir, ".grove", "grove.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = db.Exec(`UPDATE meta SET value = 'an-older-resolver' WHERE key = 'resolver-version'`)
+	db.Close()
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = CBOM(context.Background(), dir, CBOMOptions{})
+	var stale *StaleIndexError
+	if !errors.As(err, &stale) || stale.Have != "an-older-resolver" || stale.Want != grove.ResolverVersion {
+		t.Fatalf("stale index: err %v", err)
+	}
+	if !strings.Contains(err.Error(), "prism index") {
+		t.Errorf("message names no fix: %v", err)
 	}
 }
