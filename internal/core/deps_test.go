@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/linkserver"
 )
 
 func depsWrite(t *testing.T, root, rel, content string) {
@@ -192,5 +193,53 @@ func TestOwnNamespaces(t *testing.T) {
 	}
 	if own["cs:Newtonsoft.Json"] || keyNamespace("cs:Acme.App#A.Run") != "cs:Acme.App" {
 		t.Error("keyNamespace or ownNamespaces wrong")
+	}
+}
+
+// Format 2 round trip: a bundle built from an indexed repository carries
+// its dependency instances; the server, which has none of the repository's
+// files, answers a symbol's consumers with the instance each site uses.
+func TestBundleFormat2RoundTrip(t *testing.T) {
+	if _, err := exec.LookPath("go"); err != nil {
+		t.Skip("go toolchain not available")
+	}
+	parent, _ := filepath.EvalSymlinks(t.TempDir())
+	depsWrite(t, parent, "lib/go.mod", "module example.com/lib\n\ngo 1.22\n")
+	depsWrite(t, parent, "lib/lib.go", "package lib\n\nfunc F() int { return 1 }\n")
+	app := filepath.Join(parent, "app")
+	depsWrite(t, app, "go.mod", "module example.com/app\n\ngo 1.22\n\nrequire example.com/lib v1.0.0\n\nreplace example.com/lib => ../lib\n")
+	depsWrite(t, app, "main.go", "package main\n\nimport \"example.com/lib\"\n\nfunc main() { _ = lib.F() }\n")
+	gc := grove.NewClient().WithTokenFromDir(app)
+	if err := gc.EnsureRunning(t.Context()); err != nil {
+		t.Fatalf("grove ensure: %v", err)
+	}
+	ctx := context.Background()
+	if _, err := gc.Index(ctx, app); err != nil {
+		t.Fatalf("index: %v", err)
+	}
+	gc.Shutdown()
+
+	b, err := linkserver.BuildAttributed(ctx, app, "example.org/app", "main", BundleAttribution)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if b.Format != 2 || b.Index == nil || len(b.Coverage) == 0 || len(b.Dependencies) == 0 {
+		t.Fatalf("bundle = format %d index %+v coverage %+v deps %+v", b.Format, b.Index, b.Coverage, b.Dependencies)
+	}
+	b.SHA = "0123abc" // no git in the fixture
+	store, err := linkserver.Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := store.Put(b); err != nil {
+		t.Fatal(err)
+	}
+	resp := store.Consumers(linkserver.ConsumersRequest{Keys: []string{"go:example.com/lib#F"}})
+	if len(resp.Repos) != 1 || len(resp.Repos[0].Sites) != 1 {
+		t.Fatalf("answer = %+v", resp.Repos)
+	}
+	r := resp.Repos[0]
+	if r.Sites[0].Dep != 1 || len(r.Dependencies) != 1 || r.Dependencies[0].Name != "example.com/lib" || !r.Dependencies[0].Local {
+		t.Errorf("site instance = %+v, dependencies %+v", r.Sites[0], r.Dependencies)
 	}
 }

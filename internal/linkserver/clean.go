@@ -138,6 +138,28 @@ func (b *Bundle) validate() error {
 		d.Kind = CleanName(d.Kind, 64)
 		d.Signature = CleanLine(d.Signature, "")
 	}
+	// Format 2: a site's instance must exist; free text is bounded.
+	for i := range b.Refs {
+		if d := b.Refs[i].Dep; d < 0 || d > len(b.Dependencies) {
+			return fmt.Errorf("bundle field refs[%d] names dependency %d of %d", i, d, len(b.Dependencies))
+		}
+	}
+	for i := range b.Dependencies {
+		d := &b.Dependencies[i]
+		for _, f := range []*string{&d.Scope, &d.Ecosystem, &d.Name, &d.Version, &d.Evidence, &d.Source, &d.Path} {
+			*f = CleanName(*f, 512)
+		}
+		d.Note = CleanName(d.Note, 1024)
+	}
+	for i := range b.Coverage {
+		c := &b.Coverage[i]
+		c.Language, c.State, c.Detail = CleanName(c.Language, 64), CleanName(c.State, 64), CleanName(c.Detail, 1024)
+	}
+	if b.Index != nil {
+		for _, f := range []*string{&b.Index.Head, &b.Index.Ref, &b.Index.Built, &b.Index.Resolver} {
+			*f = CleanName(*f, 256)
+		}
+	}
 	return nil
 }
 

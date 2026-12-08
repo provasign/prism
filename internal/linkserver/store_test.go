@@ -161,3 +161,58 @@ func TestPinMatchesTheAskersOwnArtifact(t *testing.T) {
 		t.Fatalf("pin = %q", got)
 	}
 }
+
+// A format 2 answer carries the instances its sites go to, re-indexed into
+// the answer, with the index snapshot and coverage; a format 1 bundle still
+// uploads and answers with the declared pin only.
+func TestFormat2AnswersWithInstances(t *testing.T) {
+	s, _ := newServer(t, "")
+	v2 := Bundle{Format: 2, Repo: "example.org/app", SHA: "abc", Ref: "main", Created: "2026-12-07T00:00:00Z",
+		Requires: []Require{{Manifest: "go.mod", Ecosystem: "go", Name: "example.com/lib", Version: "v1.2.0"}},
+		Index:    &IndexIdentity{Head: "abc", Resolver: "r"},
+		Coverage: []Coverage{{Language: "go", Files: 3, State: "complete"}},
+		Dependencies: []Dependency{
+			{Ecosystem: "go", Name: "example.com/other", Version: "v0.1.0", Evidence: "locked"},
+			{Ecosystem: "go", Name: "example.com/lib", Version: "v1.4.2", Evidence: "locked", Source: "go.mod", Direct: true},
+		},
+		Refs: []Site{
+			{Key: "go:example.com/lib#F", File: "main.go", Line: 3, Dep: 2},
+			{Key: "go:example.com/other#G", File: "main.go", Line: 4, Dep: 1},
+		}}
+	if err := s.Put(v2); err != nil {
+		t.Fatal(err)
+	}
+	v1 := Bundle{Format: 1, Repo: "example.org/old", SHA: "def", Ref: "main", Created: "2026-12-07T00:00:00Z",
+		Requires: []Require{{Manifest: "go.mod", Ecosystem: "go", Name: "example.com/lib", Version: "v1.0.0"}},
+		Refs:     []Site{{Key: "go:example.com/lib#F", File: "a.go", Line: 9}}}
+	if err := s.Put(v1); err != nil {
+		t.Fatal(err)
+	}
+	resp := s.Consumers(ConsumersRequest{Keys: []string{"go:example.com/lib#F"}})
+	if len(resp.Repos) != 2 {
+		t.Fatalf("repos = %+v", resp.Repos)
+	}
+	for _, r := range resp.Repos {
+		switch r.Repo {
+		case "example.org/app":
+			if len(r.Dependencies) != 1 || r.Dependencies[0].Version != "v1.4.2" || r.Sites[0].Dep != 1 ||
+				r.Index == nil || r.Index.Head != "abc" || len(r.Coverage) != 1 || r.Requires != "example.com/lib v1.2.0" {
+				t.Errorf("format 2 answer = %+v", r)
+			}
+		case "example.org/old":
+			if len(r.Dependencies) != 0 || r.Index != nil || r.Requires != "example.com/lib v1.0.0" {
+				t.Errorf("format 1 answer = %+v", r)
+			}
+		}
+	}
+	bad := v2
+	bad.Repo, bad.Refs = "example.org/bad", []Site{{Key: "go:example.com/lib#F", File: "x.go", Line: 1, Dep: 3}}
+	if err := s.Put(bad); err == nil || !strings.Contains(err.Error(), "dependency 3 of 2") {
+		t.Errorf("a site naming a missing instance was accepted: %v", err)
+	}
+	newer := v2
+	newer.Format = FormatVersion + 1
+	if err := s.Put(newer); err == nil {
+		t.Error("a newer format was accepted")
+	}
+}

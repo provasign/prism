@@ -226,7 +226,7 @@ func TestMetricsAndHealth(t *testing.T) {
 	r, _ = http.Get(hs.URL + "/health")
 	hb, _ := io.ReadAll(r.Body)
 	r.Body.Close()
-	if !strings.Contains(string(hb), `"formats":[0,1]`) {
+	if !strings.Contains(string(hb), `"formats":[0,1,2]`) {
 		t.Fatalf("health: %s", hb)
 	}
 }

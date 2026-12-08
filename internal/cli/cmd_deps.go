@@ -6,13 +6,16 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/provasign/prism/v2/internal/config"
 	"github.com/provasign/prism/v2/internal/core"
+	"github.com/provasign/prism/v2/internal/linkserver"
 )
 
 // cmdDeps lists the dependencies a repository uses, at the version each
 // build unit resolves, with the reference sites attributed to each.
 func cmdDeps(args []string) int {
 	dir, dirSet := ".", false
+	server := ""
 	format := formatText
 	var opts core.DepsOptions
 	it := newArgIter("deps", args)
@@ -30,6 +33,12 @@ func cmdDeps(args []string) int {
 			opts.Unused = true
 		case "--all":
 			opts.All = true
+		case "--server":
+			v, err := it.value()
+			if err != nil {
+				return usageError(err)
+			}
+			server = v
 		case "--dir":
 			v, err := it.value()
 			if err != nil {
@@ -64,6 +73,18 @@ func cmdDeps(args []string) int {
 		return usageError(fmt.Errorf("deps: --sites needs a package (prism deps <package> --sites) or --symbol"))
 	}
 	root, _ := cliRoot(dir)
+	if server != "" {
+		// "--server ." takes the server prism.yaml names.
+		if opts.Symbol == "" || opts.Package != "" {
+			return usageError(fmt.Errorf("deps: --server answers --symbol only"))
+		}
+		if server == "." {
+			if server = workspaceServerOf(root); server == "" {
+				return usageError(fmt.Errorf("deps: no workspace_server in prism.yaml"))
+			}
+		}
+		return depsFromServer(server, opts.Symbol, format)
+	}
 	_, client, err := newClient(root)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "deps:", err)
@@ -89,5 +110,30 @@ func cmdDeps(args []string) int {
 		return 0
 	}
 	fmt.Print(core.FormatDepsText(rep, opts, filepath.Base(root)))
+	return 0
+}
+
+// workspaceServerOf is the link server prism.yaml names, if any.
+func workspaceServerOf(root string) string {
+	if cfg, err := config.LoadFromDir(root); err == nil {
+		return cfg.WorkspaceServer
+	}
+	return ""
+}
+
+// depsFromServer answers `prism deps --symbol` from a link server: every
+// uploaded repository that references the key, with the dependency
+// instance each site uses where the repository uploaded format 2.
+func depsFromServer(server, key string, format outputFormat) int {
+	resp, err := linkserver.AskConsumers(context.Background(), server, linkserver.ConsumersRequest{Keys: []string{key}})
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "deps:", err)
+		return exitInternal
+	}
+	if format != formatText {
+		printJSON(resp)
+		return 0
+	}
+	fmt.Print(core.FormatServerDeps(key, server, resp))
 	return 0
 }

@@ -739,6 +739,13 @@ type RepoSites struct {
 	Created  string `json:"created"`
 	Requires string `json:"requires,omitempty"` // the pin on the asked-about package, as written
 	Sites    []Site `json:"sites"`
+	// Format 2 bundles: the dependency instances the sites go to (a
+	// site's Dep is 1-based into this list, not the bundle's), the index
+	// snapshot and the repository's reference-site coverage. Absent for
+	// format 0 and 1: Requires is then all that is known.
+	Dependencies []Dependency   `json:"dependencies,omitempty"`
+	Index        *IndexIdentity `json:"index,omitempty"`
+	Coverage     []Coverage     `json:"coverage,omitempty"`
 }
 
 // ConsumersResponse lists the repositories that reference the keys, and how
@@ -786,12 +793,39 @@ bundles:
 			}
 			return sites[i].Line < sites[j].Line
 		})
-		resp.Repos = append(resp.Repos, RepoSites{
+		rs := RepoSites{
 			Repo: ix.bundle.Repo, SHA: ix.bundle.SHA, Ref: ix.bundle.Ref, Created: ix.bundle.Created,
 			Requires: pinFor(ix.bundle, req.Keys, req.Packages), Sites: sites,
-		})
+		}
+		if ix.bundle.Format >= 2 {
+			rs.Index, rs.Coverage = ix.bundle.Index, ix.bundle.Coverage
+			rs.Dependencies, rs.Sites = answerDependencies(ix.bundle.Dependencies, sites)
+		}
+		resp.Repos = append(resp.Repos, rs)
 	}
 	return resp
+}
+
+// answerDependencies re-indexes sites' instances into the list of those
+// they use, so an answer carries only what it names.
+func answerDependencies(all []Dependency, sites []Site) ([]Dependency, []Site) {
+	var out []Dependency
+	pos := map[int]int{}
+	for i := range sites {
+		d := sites[i].Dep
+		if d <= 0 || d > len(all) {
+			sites[i].Dep = 0
+			continue
+		}
+		p, ok := pos[d]
+		if !ok {
+			out = append(out, all[d-1])
+			p = len(out)
+			pos[d] = p
+		}
+		sites[i].Dep = p
+	}
+	return out, sites
 }
 
 func pinFor(b Bundle, keys, askerPackages []string) string {

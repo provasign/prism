@@ -320,14 +320,19 @@ var commandTable = []*command{
                                   compatible) with in-repo callers. Exit 1 if breaking.
                                   Untracked files are left out; [--include-untracked]
                                   [--format text|json] ([--json] = --format json)`},
-	{name: "deps", flags: "--symbol= --sites --unused --all --dir= --format= --json", run: cmdDeps, help: `  prism deps [dir]                Dependencies each build unit uses, at the version it
-                                  resolves (go.mod, go.work, package-lock.json, the Java
-                                  classpath), how that version is known, and the reference
+	{name: "deps", flags: "--symbol= --sites --unused --all --dir= --server= --format= --json", run: cmdDeps, help: `  prism deps [dir]                Dependencies each build unit uses, at the version it
+                                  resolves (go.mod, go.work, npm, pnpm and yarn locks, the
+                                  Java classpath per module, Cargo, Composer, NuGet, Python
+                                  locks), how that version is known, and the reference
                                   sites attributed to each; a coverage line per language
   prism deps <package> [--sites]  Symbols used from one dependency (Go module or package,
-                                  npm package, Maven group:artifact, Java package), with
-                                  sites per version; --sites lists every site
+                                  npm package, Maven group:artifact, Java package, crate,
+                                  Composer or NuGet package), with sites per version;
+                                  --sites lists every site
   prism deps --symbol <key>       Every site of one symbol ("go:example.com/lib#Client.Do")
+                                  [--server <url>|.]  across the repositories uploaded to a
+                                  link server (. = workspace_server in prism.yaml), with
+                                  the version each uses
                                   [--unused] direct Go and npm dependencies with no observed
                                   source use  [--all] include dependencies with no sites
                                   [--dir <path>]  repository, when a package name is also a directory

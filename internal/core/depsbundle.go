@@ -1,0 +1,130 @@
+package core
+
+import (
+	"context"
+	"fmt"
+	"sort"
+	"strings"
+
+	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/linkserver"
+)
+
+// BundleAttribution is the dependency attribution a format 2 bundle
+// carries (linkserver.Attributor): the same as `prism deps` gives for the
+// index under root, so a server answers with the versions the repository
+// builds against without its jars, environments or lockfiles.
+func BundleAttribution(ctx context.Context, root string) (linkserver.Attribution, error) {
+	refs, imports, err := grove.ReadAllExternalRefs(ctx, root)
+	if err != nil {
+		return linkserver.Attribution{}, err
+	}
+	var out linkserver.Attribution
+	cov, _ := depsCoverageOf(ctx, root, imports)
+	for _, c := range cov {
+		out.Coverage = append(out.Coverage, linkserver.Coverage{Language: c.Language, Files: c.Files, State: c.State, Detail: c.Detail})
+	}
+	type siteID struct {
+		key, file string
+		line, col int
+	}
+	at := newDepsAttributor(root, imports)
+	siteInst := map[siteID]instKey{}
+	siteOwn := map[siteID]bool{}
+	for _, r := range refs {
+		id := siteID{r.Key, r.File, r.Line, r.Col}
+		k, _, own, _ := at.attribute(r)
+		if own {
+			siteOwn[id] = true
+			continue
+		}
+		siteInst[id] = k
+	}
+	keys := make([]instKey, 0, len(at.inst))
+	for k := range at.inst {
+		keys = append(keys, k)
+	}
+	sort.Slice(keys, func(i, j int) bool {
+		a, b := keys[i], keys[j]
+		for _, p := range [][2]string{{a.scope, b.scope}, {a.eco, b.eco}, {a.name, b.name}, {a.version, b.version}, {a.path, b.path}} {
+			if p[0] != p[1] {
+				return p[0] < p[1]
+			}
+		}
+		return false
+	})
+	pos := map[instKey]int{}
+	for _, k := range keys {
+		d := at.inst[k]
+		out.Dependencies = append(out.Dependencies, linkserver.Dependency{Scope: d.Scope, Ecosystem: d.Ecosystem, Name: d.Name,
+			Version: d.Version, Evidence: d.Evidence, Source: d.Source, Path: d.Path, Direct: d.Direct, Dev: d.Dev, Local: d.Local, Note: d.Note})
+		pos[k] = len(out.Dependencies)
+	}
+	out.Site = func(key, file string, line, col int) (int, bool) {
+		id := siteID{key, file, line, col}
+		if siteOwn[id] {
+			return 0, true
+		}
+		if k, ok := siteInst[id]; ok {
+			return pos[k], false
+		}
+		return 0, false
+	}
+	return out, nil
+}
+
+// FormatServerDeps renders a link server's answer to `prism deps --symbol`:
+// per repository, the version its sites use (format 2) or, for an older
+// upload, its declared requirement only.
+func FormatServerDeps(key, server string, resp linkserver.ConsumersResponse) string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "// %s across repositories uploaded to %s: %d of %d searched reference it\n", key, server, len(resp.Repos), resp.Searched)
+	if resp.Unreadable > 0 {
+		fmt.Fprintf(&b, "// %d repositories were not searched: this credential may not read them\n", resp.Unreadable)
+	}
+	for _, r := range resp.Repos {
+		head := fmt.Sprintf("%s@%s", r.Repo, shortHash(r.SHA))
+		if r.Ref != "" {
+			head += " (" + r.Ref + ")"
+		}
+		if r.Index != nil && r.Index.Stale {
+			head += ", index from " + shortHash(r.Index.Head) + ", not the uploaded commit"
+		}
+		fmt.Fprintln(&b, head)
+		if len(r.Dependencies) == 0 {
+			if r.Requires != "" {
+				fmt.Fprintf(&b, "  requires %s (declared; uploaded before versions were recorded)\n", r.Requires)
+			} else {
+				fmt.Fprintln(&b, "  version not recorded (uploaded before versions were recorded)")
+			}
+		}
+		for _, s := range r.Sites {
+			line := fmt.Sprintf("  %s:%d", s.File, s.Line)
+			if s.From != "" {
+				line += "  " + s.From
+			}
+			switch {
+			case s.Own:
+				line += "  [its own code]"
+			case s.Dep > 0 && s.Dep <= len(r.Dependencies):
+				d := r.Dependencies[s.Dep-1]
+				v := strings.TrimSpace(d.Name + " " + d.Version)
+				if d.Local {
+					v += ", local"
+				}
+				line += "  [" + v + ", " + d.Evidence + "]"
+			case len(r.Dependencies) > 0:
+				line += "  [unattributed]"
+			}
+			fmt.Fprintln(&b, line)
+		}
+	}
+	return b.String()
+}
+
+func shortHash(s string) string {
+	if len(s) > 12 {
+		return s[:12]
+	}
+	return s
+}

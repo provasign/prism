@@ -115,68 +115,21 @@ func Deps(ctx context.Context, root string, opts DepsOptions) (DepsReport, error
 	if err != nil {
 		return rep, err
 	}
-	state, _ := grove.ReadIndexState(ctx, root)
-	complete := map[string]bool{}
-	for _, a := range state.NativeComplete {
-		complete[a] = true
-	}
-	_, javaNote, javaRecorded := grove.JavaClasspath(root)
-	rep.Coverage = depsCoverage(imports, complete, javaNote, javaRecorded)
-	if javaRecorded && javaNote != "" {
-		rep.JavaClasspath = javaNote
-	}
+	var javaNote string
+	rep.Coverage, javaNote = depsCoverageOf(ctx, root, imports)
+	rep.JavaClasspath = javaNote
 
-	deps := grove.ResolvedDependencies(root)
-	inst := map[instKey]*DepsDependency{}
+	at := newDepsAttributor(root, imports)
+	inst := at.inst
 	instKeys := map[instKey]map[string]bool{}
-	for _, d := range deps {
-		k := instKey{d.Scope, d.Ecosystem, d.Name, d.Version, d.Path}
-		inst[k] = &DepsDependency{Scope: d.Scope, Ecosystem: d.Ecosystem, Name: d.Name, Version: d.Version,
-			Evidence: d.Evidence, Source: d.Source, Path: d.Path, Direct: d.Direct, Dev: d.Dev, Local: d.Local, Note: d.Note}
-	}
-	own := newDepsOwn(root, imports)
 	symbols := map[string]*DepsSymbol{}
-	javaCache := map[string]grove.ResolvedDependency{}
-	javaFound := map[string]bool{}
 	for _, r := range refs {
-		if isOwn, count := own.known(r.Key); isOwn {
+		k, ok, isOwn, count := at.attribute(r)
+		if isOwn {
 			if count {
 				rep.OwnSites++
 			}
 			continue
-		}
-		var d grove.ResolvedDependency
-		var ok bool
-		if strings.HasPrefix(r.Key, "jvm:") {
-			top := javaTopKey(r.Key)
-			// The build context (module, source set) follows the file's
-			// directory.
-			ck := top + "\x00" + path.Dir(r.File)
-			if _, seen := javaCache[ck]; !seen {
-				javaCache[ck], javaFound[ck] = grove.DependencyOf(root, deps, r.File, top)
-			}
-			d, ok = javaCache[ck], javaFound[ck]
-		} else {
-			d, ok = grove.DependencyOf(root, deps, r.File, r.Key)
-		}
-		if !ok && own.unresolved(r.Key) {
-			rep.OwnSites++
-			continue
-		}
-		var k instKey
-		if ok {
-			k = instKey{d.Scope, d.Ecosystem, d.Name, d.Version, d.Path}
-			if inst[k] == nil {
-				inst[k] = &DepsDependency{Scope: d.Scope, Ecosystem: d.Ecosystem, Name: d.Name, Version: d.Version,
-					Evidence: d.Evidence, Source: d.Source, Path: d.Path, Local: d.Local, Note: d.Note}
-			}
-		} else {
-			eco, pkg := keyEcosystemPackage(r.Key)
-			k = instKey{"", eco, pkg, "", ""}
-			if inst[k] == nil {
-				inst[k] = &DepsDependency{Ecosystem: eco, Name: pkg, Evidence: "unknown",
-					Note: "no lockfile entry or classpath entry provides it"}
-			}
 		}
 		if !depsMatches(opts, r.Key, inst[k]) {
 			continue
@@ -385,6 +338,83 @@ func keyEcosystemPackage(key string) (string, string) {
 		eco = "nuget"
 	}
 	return eco, pkg
+}
+
+// depsCoverageOf is the per-language coverage of the index under root,
+// and the Java classpath note when the record has one.
+func depsCoverageOf(ctx context.Context, root string, imports map[string][]string) ([]DepsCoverage, string) {
+	state, _ := grove.ReadIndexState(ctx, root)
+	complete := map[string]bool{}
+	for _, a := range state.NativeComplete {
+		complete[a] = true
+	}
+	_, javaNote, javaRecorded := grove.JavaClasspath(root)
+	if !javaRecorded {
+		javaNote = ""
+	}
+	return depsCoverage(imports, complete, javaNote, javaRecorded), javaNote
+}
+
+// depsAttributor attributes reference sites to the dependency instances
+// the build units resolve.
+type depsAttributor struct {
+	root      string
+	deps      []grove.ResolvedDependency
+	own       depsOwn
+	inst      map[instKey]*DepsDependency
+	javaCache map[string]grove.ResolvedDependency
+	javaFound map[string]bool
+}
+
+func newDepsAttributor(root string, imports map[string][]string) *depsAttributor {
+	a := &depsAttributor{root: root, deps: grove.ResolvedDependencies(root), own: newDepsOwn(root, imports),
+		inst: map[instKey]*DepsDependency{}, javaCache: map[string]grove.ResolvedDependency{}, javaFound: map[string]bool{}}
+	for _, d := range a.deps {
+		k := instKey{d.Scope, d.Ecosystem, d.Name, d.Version, d.Path}
+		a.inst[k] = &DepsDependency{Scope: d.Scope, Ecosystem: d.Ecosystem, Name: d.Name, Version: d.Version,
+			Evidence: d.Evidence, Source: d.Source, Path: d.Path, Direct: d.Direct, Dev: d.Dev, Local: d.Local, Note: d.Note}
+	}
+	return a
+}
+
+// attribute gives the instance r goes to (ok false: unattributed, an
+// "unknown" instance named after the key's package), or says r is the
+// repository's own code (count: whether it is counted on the own line).
+func (a *depsAttributor) attribute(r grove.ExternalRef) (k instKey, ok, own, count bool) {
+	if isOwn, c := a.own.known(r.Key); isOwn {
+		return instKey{}, false, true, c
+	}
+	var d grove.ResolvedDependency
+	if strings.HasPrefix(r.Key, "jvm:") {
+		top := javaTopKey(r.Key)
+		// The build context (module, source set) follows the file's
+		// directory.
+		ck := top + "\x00" + path.Dir(r.File)
+		if _, seen := a.javaCache[ck]; !seen {
+			a.javaCache[ck], a.javaFound[ck] = grove.DependencyOf(a.root, a.deps, r.File, top)
+		}
+		d, ok = a.javaCache[ck], a.javaFound[ck]
+	} else {
+		d, ok = grove.DependencyOf(a.root, a.deps, r.File, r.Key)
+	}
+	if !ok && a.own.unresolved(r.Key) {
+		return instKey{}, false, true, true
+	}
+	if ok {
+		k = instKey{d.Scope, d.Ecosystem, d.Name, d.Version, d.Path}
+		if a.inst[k] == nil {
+			a.inst[k] = &DepsDependency{Scope: d.Scope, Ecosystem: d.Ecosystem, Name: d.Name, Version: d.Version,
+				Evidence: d.Evidence, Source: d.Source, Path: d.Path, Local: d.Local, Note: d.Note}
+		}
+		return k, true, false, false
+	}
+	eco, pkg := keyEcosystemPackage(r.Key)
+	k = instKey{"", eco, pkg, "", ""}
+	if a.inst[k] == nil {
+		a.inst[k] = &DepsDependency{Ecosystem: eco, Name: pkg, Evidence: "unknown",
+			Note: "no lockfile entry or classpath entry provides it"}
+	}
+	return k, false, false, false
 }
 
 // depsOwn tells the repository's own code from a dependency's.
@@ -737,11 +767,6 @@ func DepsCoverageFor(ctx context.Context, root string) ([]DepsCoverage, error) {
 	if err != nil {
 		return nil, err
 	}
-	state, _ := grove.ReadIndexState(ctx, root)
-	complete := map[string]bool{}
-	for _, a := range state.NativeComplete {
-		complete[a] = true
-	}
-	_, javaNote, javaRecorded := grove.JavaClasspath(root)
-	return depsCoverage(imports, complete, javaNote, javaRecorded), nil
+	cov, _ := depsCoverageOf(ctx, root, imports)
+	return cov, nil
 }

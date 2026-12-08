@@ -12,6 +12,7 @@ import (
 	"text/tabwriter"
 
 	"github.com/provasign/prism/v2/internal/config"
+	"github.com/provasign/prism/v2/internal/core"
 	"github.com/provasign/prism/v2/internal/grove"
 	"github.com/provasign/prism/v2/internal/linkserver"
 	"github.com/provasign/prism/v2/internal/trust"
@@ -599,7 +600,7 @@ func workspaceExport(push bool, args []string) int {
 		fmt.Fprintln(os.Stderr, "workspace: index:", err)
 		return 1
 	}
-	b, err := linkserver.Build(context.Background(), root, repo, ref)
+	b, err := linkserver.BuildAttributed(context.Background(), root, repo, ref, core.BundleAttribution)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "workspace:", err)
 		return 1
