@@ -450,10 +450,10 @@ change-impact recall and precision unchanged; determinism OK).
 
 | Step | State | Commits |
 |---|---|---|
-| 0 | Both defects fixed; lookup measured. Open: section 7 per-language measurement, milestone fixtures | grove `c909653a`, `b44425e5`; prism `c11f479`, `c07c2e7` |
+| 0 | Both defects fixed; lookup measured; the five milestone fixtures pass. Open: section 7 per-language measurement | grove `c909653a`, `b44425e5`, `ff958d93`; prism `c11f479`, `c07c2e7`, `d012426` |
 | 1 | Built. Go (go.mod, go.work as the Go pass used it), npm copies, Java classpath origin; evidence labels; `prism deps` views; coverage in `doctor` | grove `aefbf5ac`, `7bf5562a`, `9a6471ba`; prism `518d6b0`, `8e21dce` |
 | 2 | Built. Bundle format 2 with index identity, coverage, dependencies and per-site attribution; `prism deps --symbol --server` | prism `7654b0c` |
-| 3 | Built for Maven reactors and Gradle main/test compile classpaths | grove `ccf6986a`; prism `351fc1d` |
+| 3 | Built for Maven reactors (main and test per module) and Gradle source sets, checked on a real Gradle 9.8 build; javac compiles each context against its own classpath | grove `ccf6986a`, `24fa77e2`, `4a9cac9f`; prism `351fc1d` |
 | 4 | Built: pnpm, yarn (classic, berry), Cargo, Composer, poetry, uv, Pipfile.lock, requirements pins, `.venv` | grove `9a67e6f7` |
 | 5 | Built, labelled import-scoped: Rust, Kotlin, PHP, C#, with `KeyFor` cases and NuGet | grove `eedcdc25`, `0070ebe4`; prism `4b92df8` |
 | 6 | Built. `capability-ref` for Go, Java, Python, and Node modules through `@types/node`; catalog and `prism deps --capabilities [category]` | grove `710e2ffe`; prism `0577c0e` |
@@ -481,15 +481,32 @@ program; reflection means calling or reaching code by name.
 | Limit | Effect |
 |---|---|
 | A Maven build outside the root reactor (guava `android/`) is not gathered | Its files are reported as in no listed module; no version |
-| Gradle is tested on parsed output only; no gradle binary was available | Real Gradle builds are unverified |
-| A Kotlin-only build records no classpath | Kotlin versions come from manifests and locks, not from the compiler |
 | Kotlin and PHP import aliases are not kept by the parser | Calls through an alias are not recorded (needs an astkit import-format change) |
-| C# `Type.Member` through a namespace `using` is recorded only when the file imports one non-platform namespace | Files with several usings record aliases only |
+| C# `Type.Member` through several namespace `using`s needs the NuGet packages restored | Restored: the assemblies' public types decide the namespace. Not restored: only aliases and a single non-platform `using` are recorded |
+| Kotlin sites are import-scoped | A Kotlin-only build records its Gradle classpath (versions are attributed), but no compiler binds the call |
+| Per-context javac costs time on large reactors | guava: Java pass 27 s to 31 s, whole index 52 s to 56 s; call candidates unchanged (297,287) |
 | Capability records for TypeScript/JavaScript need `@types/node` installed | Without it no Node module call is recorded; coverage says so |
 | Capability records name the called API only | Calls through interfaces, wrappers or reflection are not seen; the output is not a full inventory |
 | Algorithm from a literal argument is read from the source line | A constant or variable argument gives no algorithm |
 | `KeyFor` now answers for Rust, Kotlin, PHP and C# | change-impact can list cross-repository consumers in those languages. That is agent-visible and must be named in the release notes |
 | A grove release must precede the prism one | Prism's pinned build with `GOWORK=off` needs the new grove API |
+
+**Review of 2026-12-07 (held release and bundle format 2).** Every finding now has an
+acceptance test, and each test fails on the code the review read:
+
+| Finding | Fix | Test |
+|---|---|---|
+| Java recorded v1's declaration for a v2 module (inherited `parse`) | javac runs once per build context with that context's classpath; a test context reads its module's main sources first | grove `TestMavenPerContextCompilation`, both reactor orders |
+| Maven test-scope dependencies reached production files | Main and test classpaths per module from `dependency:list` scopes; source roots from the pom | same test, production file naming a test-only library |
+| A TypeScript re-export reported the app's own npm copy | `external-copy` records the declaring copy; attribution and bundles use it | grove `TestNPMReexportAndLockOnlyEdit`; prism `TestReexportedSiteLocalAndExported` (local and through the server) |
+| A go.work `replace` was lost | Applied after version selection; a directory is local | grove `TestGoWorkReplaceIsSelected`, compared with `go list -m` |
+| Bundle format 2 leaked an absolute path in a note | Notes are built without paths; every string field is scrubbed at export | prism `TestBundleCarriesNoLocalPath` on the serialized bundle |
+| Rust, PHP, C# and Kotlin sites labelled `resolved` | `grove.RefEvidence` decides the label, locally and from the server; a Kotlin-only consumer answers from its records | prism `TestWorkspaceChangeImpactKotlinOnlyConsumer`, `TestWorkspaceChangeImpactRustImportScoped` |
+| `prism deps` indexed first (could run Maven, go online) | Reads the existing index only; with none, says to run `prism index` (exit 2) | prism `TestDepsReadsTheIndexOffline`, with a `mvn` on PATH that leaves a marker |
+
+Commits: grove `4a9cac9f`, `797990d6`; prism `ad736ff`. The label change is agent-visible: it
+needs the A/B gate before release, as step 7 does. commons-lang still scores P 1.0000, R 1.0000
+against its committed truth.
 
 ## Risks
 
@@ -511,7 +528,7 @@ program; reflection means calling or reaching code by name.
 - What Go and Python record in an untrusted repository. Java is confirmed to lose its classpath.
 - `Elements.getFileObjectOf` reporting javac's selected jar: shown by the Codex experiment on JDK 27
   with ordinary classpath jars; not reproduced here. Maven reactor and Gradle configuration
-  selection, JDK 17 fallback and corpus performance are untested.
+  selection are tested on fixtures and guava; JDK 17 fallback is untested.
 
 ## What this enables (separate decisions)
 
