@@ -84,11 +84,13 @@ type DepsReport struct {
 	UnusedNote   string           `json:"unusedNote,omitempty"`
 	// JavaClasspath: why the Java pass had no or a partial classpath.
 	JavaClasspath string `json:"javaClasspath,omitempty"`
-	// OwnUnresolved: Java reference sites into a package the repository
-	// itself has sources in, whose type javac did not find (most often a
-	// class generated at build time); not a dependency.
-	OwnUnresolved int    `json:"ownUnresolved,omitempty"`
-	Missing       string `json:"missing,omitempty"`
+	// OwnJava: Java reference sites to a type the repository defines in
+	// its own sources (javac took it from an installed build of the
+	// repository, or did not resolve it), or into one of its packages that
+	// javac did not resolve (most often a class generated at build time);
+	// not a dependency.
+	OwnJava int    `json:"ownJava,omitempty"`
+	Missing string `json:"missing,omitempty"`
 }
 
 // depsLanguage maps a file extension to the language row of the coverage
@@ -131,6 +133,7 @@ func Deps(ctx context.Context, root string, opts DepsOptions) (DepsReport, error
 	}
 	pyOwn := pythonOwnModules(imports)
 	javaOwn := javaOwnPackageDirs(imports)
+	javaOwnTypes := javaOwnTypeNames(imports)
 	symbols := map[string]*DepsSymbol{}
 	javaCache := map[string]grove.ResolvedDependency{}
 	javaFound := map[string]bool{}
@@ -149,17 +152,24 @@ func Deps(ctx context.Context, root string, opts DepsOptions) (DepsReport, error
 		var ok bool
 		if strings.HasPrefix(r.Key, "jvm:") {
 			top := javaTopKey(r.Key)
-			if _, seen := javaCache[top]; !seen {
-				javaCache[top], javaFound[top] = grove.DependencyOf(root, deps, r.File, top)
+			if javaOwnType(top, javaOwnTypes) {
+				rep.OwnJava++
+				continue
 			}
-			d, ok = javaCache[top], javaFound[top]
+			// The build context (module, source set) follows the file's
+			// directory.
+			ck := top + "\x00" + path.Dir(r.File)
+			if _, seen := javaCache[ck]; !seen {
+				javaCache[ck], javaFound[ck] = grove.DependencyOf(root, deps, r.File, top)
+			}
+			d, ok = javaCache[ck], javaFound[ck]
 		} else {
 			d, ok = grove.DependencyOf(root, deps, r.File, r.Key)
 		}
 		var k instKey
 		if !ok && strings.HasPrefix(r.Key, "jvm:") {
 			if pkg, _, _ := strings.Cut(strings.TrimPrefix(r.Key, "jvm:"), "#"); javaOwn[strings.ReplaceAll(pkg, ".", "/")] {
-				rep.OwnUnresolved++
+				rep.OwnJava++
 				continue
 			}
 		}
@@ -325,6 +335,39 @@ func javaOwnPackageDirs(files map[string][]string) map[string]bool {
 		}
 	}
 	return own
+}
+
+// javaOwnTypeNames: the dotted name of every indexed .java file and each
+// of its suffixes ("src/main/java/com/acme/Foo.java" gives
+// "com.acme.Foo", ..., "Foo"), so a type can be matched whatever the
+// source root.
+func javaOwnTypeNames(files map[string][]string) map[string]bool {
+	own := map[string]bool{}
+	for f := range files {
+		name, ok := strings.CutSuffix(f, ".java")
+		if !ok || strings.HasSuffix(name, "package-info") || strings.HasSuffix(name, "module-info") {
+			continue
+		}
+		parts := strings.Split(name, "/")
+		for i := range parts {
+			own[strings.Join(parts[i:], ".")] = true
+		}
+	}
+	return own
+}
+
+// javaOwnType: the top-level type of a "jvm:p#T" key is one the repository
+// defines. When javac did not resolve a name, the recorder can put the type
+// in the package part ("p.T#member", or "T#member" for a simple name), so
+// the package itself is also tried, but a dotted package only when its
+// last part is capitalized like a type.
+func javaOwnType(top string, own map[string]bool) bool {
+	pkg, typ, _ := strings.Cut(strings.TrimPrefix(top, "jvm:"), "#")
+	if typ != "" && own[strings.TrimPrefix(pkg+"."+typ, ".")] && strings.Contains(pkg, ".") {
+		return true
+	}
+	last := pkg[strings.LastIndex(pkg, ".")+1:]
+	return last != "" && last[0] >= 'A' && last[0] <= 'Z' && own[pkg]
 }
 
 // javaTopKey reduces a jvm key to its package and top-level type, which
@@ -538,8 +581,8 @@ func FormatDepsText(rep DepsReport, opts DepsOptions, repo string) string {
 	if rep.JavaClasspath != "" {
 		fmt.Fprintf(&b, "// java classpath: %s\n", rep.JavaClasspath)
 	}
-	if rep.OwnUnresolved > 0 {
-		fmt.Fprintf(&b, "// %d java reference sites into this repository's own packages were not resolved by javac (a class generated at build time, or a build that has not run); not counted as dependencies\n", rep.OwnUnresolved)
+	if rep.OwnJava > 0 {
+		fmt.Fprintf(&b, "// %d java reference sites name this repository's own types or packages (taken from an installed build of it, generated at build time, or not resolved); not counted as dependencies\n", rep.OwnJava)
 	}
 	if opts.Unused {
 		fmt.Fprintf(&b, "// unused direct dependencies (%d): %s\n", len(rep.Unused), rep.UnusedNote)

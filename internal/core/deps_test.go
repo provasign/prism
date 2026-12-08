@@ -154,3 +154,25 @@ func TestDepsPythonOwnModulesAndCoverage(t *testing.T) {
 		}
 	}
 }
+
+func TestJavaOwnType(t *testing.T) {
+	own := javaOwnTypeNames(map[string][]string{
+		"guava/src/com/google/common/base/Preconditions.java":                   nil,
+		"guava-tests/benchmark/com/google/common/math/MathBenchmarking.java":    nil,
+		"guava-tests/benchmark/com/google/common/collect/BenchmarkHelpers.java": nil,
+		"guava/src/com/google/common/base/package-info.java":                    nil,
+	})
+	for key, want := range map[string]bool{
+		"jvm:com.google.common.base#Preconditions":             true,  // resolved from an installed jar
+		"jvm:com.google.common.collect.BenchmarkHelpers#Sizes": true,  // unresolved, type in the package part
+		"jvm:MathBenchmarking#randomBigInteger":                true,  // unresolved simple name
+		"jvm:com.google.common.base#Strings":                   false, // no such own file
+		"jvm:org.junit#Assert":                                 false,
+		"jvm:com.google.common#base":                           false, // a package, not a type
+		"jvm:common.base#Preconditions":                        true,  // suffix of the own name
+	} {
+		if got := javaOwnType(key, own); got != want {
+			t.Errorf("javaOwnType(%s) = %v, want %v", key, got, want)
+		}
+	}
+}
