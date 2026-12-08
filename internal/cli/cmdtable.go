@@ -134,7 +134,9 @@ var commandTable = []*command{
 	{name: "graph", flags: "--port= --no-open --tests", run: cmdGraph, help: `  prism graph [dir]               Open the interactive graph explorer in a browser:
                                   directories -> files -> symbols -> one symbol's
                                   callers and callees, with search and the evidence
-                                  behind each edge. Serves on localhost until Ctrl+C
+                                  behind each edge; Libraries: build units -> the
+                                  third-party packages they depend on, and why each is
+                                  in the build. Serves on localhost until Ctrl+C
                                   ([--port N] [--no-open] [--tests])
 `},
 	{name: "cycles", flags: "--depth= --tests --json --format=", run: cmdCycles, help: `  prism cycles [dir]              Dependency cycles with per-edge evidence
@@ -320,7 +322,7 @@ var commandTable = []*command{
                                   compatible) with in-repo callers. Exit 1 if breaking.
                                   Untracked files are left out; [--include-untracked]
                                   [--format text|json] ([--json] = --format json)`},
-	{name: "deps", flags: "--symbol= --sites --unused --all --capabilities --dir= --server= --format= --json", run: cmdDeps, help: `  prism deps [dir]                Dependencies each build unit uses, at the version it
+	{name: "deps", flags: "--symbol= --sites --unused --all --capabilities --tree --why --dir= --server= --format= --json", run: cmdDeps, help: `  prism deps [dir]                Dependencies each build unit uses, at the version it
                                   resolves (go.mod, go.work, npm, pnpm and yarn locks, the
                                   Java classpath per module, Cargo, Composer, NuGet, Python
                                   locks), how that version is known, and the reference
@@ -337,6 +339,11 @@ var commandTable = []*command{
                                   Standard-library calls that are capabilities: crypto, tls,
                                   random, exec, network, deserialization, dynamic-code,
                                   reflection, sql; algorithms and weak ones flagged
+  prism deps --why <package>      Why a package is in the build: the shortest chain from
+                                  each build unit that brings it in
+  prism deps --tree [package]     Which package depends on which: each build unit's tree,
+                                  or the part below one package (lockfiles, the Go module
+                                  cache, and the Maven or Gradle resolution the index recorded)
                                   [--unused] direct Go and npm dependencies with no observed
                                   source use  [--all] include dependencies with no sites
                                   [--dir <path>]  repository, when a package name is also a directory
@@ -355,10 +362,13 @@ var commandTable = []*command{
 	{name: "sbom", flags: "--format= --json --output= -o= --dir=", run: cmdSBOM, help: `  prism sbom [dir]                A CycloneDX 1.6 software bill of materials: the packages
                                   the build units resolve (Go modules, npm locks, the Java
                                   classpath; Cargo, Composer, NuGet, Python locks), with
-                                  package URLs, versions, how each version is known, and
-                                  licenses from npm and Maven metadata. Versions are the
-                                  build files' own; a go.work above the repository is not
-                                  applied. Needs an index (for the languages present).
+                                  package URLs, versions, how each version is known,
+                                  licenses from local package metadata, and which package
+                                  depends on which (the graph prism deps --tree prints; a
+                                  dependencies composition says whether it is complete).
+                                  Versions are the build files' own; a go.work above the
+                                  repository is not applied. Needs an index (for the
+                                  languages present).
                                   [-o|--output file] write there, not to stdout
                                   [--dir dir] the repository (as [dir])
                                   [--format cyclonedx|text|json] ([--json] = --format json)

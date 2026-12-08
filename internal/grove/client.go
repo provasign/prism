@@ -1185,3 +1185,28 @@ func ReadCapabilityRefs(ctx context.Context, root string) ([]ExternalRef, error)
 	defer r.Close()
 	return r.CapabilityRefs(ctx)
 }
+
+// Dependency graph types: a package or build unit, and one "depends on".
+type (
+	DependencyGraphNode   = groveeng.DependencyGraphNode
+	DependencyGraphEdge   = groveeng.DependencyGraphEdge
+	DependencyGraphGap    = groveeng.DependencyGraphGap
+	JavaModuleResolution  = groveeng.JavaModuleResolution
+	JavaDependencyEdge    = groveeng.JavaDependencyEdge
+	JavaComponentArtifact = groveeng.JavaComponentArtifact
+)
+
+// RepositoryDependencyGraph reads which package depends on which from the
+// repository's lockfiles and the Go module cache. It runs nothing.
+func RepositoryDependencyGraph(root string) ([]DependencyGraphEdge, []DependencyGraphGap) {
+	return groveeng.RepositoryDependencyGraph(root)
+}
+
+// JavaModuleResolutions reads each Maven module's or Gradle project's
+// recorded resolution.
+func JavaModuleResolutions(root string) ([]JavaModuleResolution, bool) {
+	return groveeng.JavaModuleResolutions(root)
+}
+
+// JavaArtifactOf reads a jar's Maven coordinates.
+func JavaArtifactOf(entry string) JavaArtifact { return groveeng.JavaArtifactOf(entry) }

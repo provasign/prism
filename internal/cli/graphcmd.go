@@ -108,18 +108,7 @@ func cmdGraph(args []string) int {
 	}
 	// Other repositories on the root view: the same cross-repository edges
 	// prism map lists, at directory granularity.
-	srv.SetCrossRepo(func(ctx context.Context, tests bool) (map[string]any, error) {
-		cr, err := handler.CrossRepoMap(ctx, 0, 8, tests)
-		if err != nil || cr == nil {
-			return nil, err
-		}
-		b, err := json.Marshal(cr)
-		if err != nil {
-			return nil, err
-		}
-		var m map[string]any
-		return m, json.Unmarshal(b, &m)
-	})
+	srv.SetCrossRepo(crossRepoOf(handler))
 	// Double-clicking another repository starts its own explorer.
 	repos := newRepoGraphs(func() []workspace.Root {
 		if handler.Workspace == nil {
@@ -129,6 +118,7 @@ func cmdGraph(args []string) int {
 	})
 	defer repos.Close()
 	srv.SetOpenRepo(repos.Open)
+	srv.SetPackages(packagesOf(root))
 	meta := srv.Model().Meta()
 	if meta.Symbols == 0 {
 		fmt.Fprintln(os.Stderr, "graph: the index holds no code symbols for", root, "— run `prism index` and check `prism doctor`")
@@ -211,4 +201,29 @@ func openBrowser(target string) error {
 		cmd = exec.Command("xdg-open", target)
 	}
 	return cmd.Start()
+}
+
+// packagesOf serves the explorer's Libraries view: the dependency graph
+// prism deps --tree prints.
+func packagesOf(root string) graphui.PackagesFunc {
+	return func(context.Context) ([]grove.DependencyGraphEdge, []grove.DependencyGraphGap, error) {
+		g := core.DependencyGraph(root)
+		return g.Edges, g.Gaps, nil
+	}
+}
+
+// crossRepoOf serves the root view's other repositories.
+func crossRepoOf(handler *core.Handler) graphui.CrossRepoFunc {
+	return func(ctx context.Context, tests bool) (map[string]any, error) {
+		cr, err := handler.CrossRepoMap(ctx, 0, 8, tests)
+		if err != nil || cr == nil {
+			return nil, err
+		}
+		b, err := json.Marshal(cr)
+		if err != nil {
+			return nil, err
+		}
+		var m map[string]any
+		return m, json.Unmarshal(b, &m)
+	}
 }

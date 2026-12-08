@@ -21,6 +21,7 @@ func cmdDeps(args []string) int {
 	capabilities, capCategory := false, ""
 	format := formatText
 	var opts core.DepsOptions
+	graphMode := ""
 	it := newArgIter("deps", args)
 	for it.next() {
 		switch it.Flag {
@@ -32,6 +33,10 @@ func cmdDeps(args []string) int {
 			opts.Symbol = v
 		case "--sites":
 			opts.Sites = true
+		case "--tree":
+			graphMode = "tree"
+		case "--why":
+			graphMode = "why"
 		case "--capabilities":
 			capabilities = true
 		case "--unused":
@@ -86,6 +91,9 @@ func cmdDeps(args []string) int {
 			return usageError(fmt.Errorf("deps: one package at a time (got %q and %q)", opts.Package, a))
 		}
 		opts.Package = a
+	}
+	if graphMode != "" {
+		return depsGraph(dir, graphMode, opts.Package, format)
 	}
 	if opts.Sites && opts.Package == "" && opts.Symbol == "" {
 		return usageError(fmt.Errorf("deps: --sites needs a package (prism deps <package> --sites) or --symbol"))
@@ -188,6 +196,35 @@ func depsIndexReady(ctx context.Context, root string) int {
 	if _, err := grove.ReadIndexState(ctx, root); err != nil {
 		fmt.Fprintln(os.Stderr, "deps: the index could not be read:", err)
 		return exitInternal
+	}
+	return 0
+}
+
+// depsGraph answers `prism deps --tree [package]` and `--why <package>`:
+// which package depends on which, read from the lockfiles, the Go module
+// cache and the Java resolution the index recorded.
+func depsGraph(dir, mode, pkg string, format outputFormat) int {
+	if mode == "why" && pkg == "" {
+		return usageError(fmt.Errorf("deps: --why needs a package (prism deps --why <package>)"))
+	}
+	root, _ := cliRoot(dir)
+	if rc := depsIndexReady(context.Background(), root); rc != 0 {
+		return rc
+	}
+	var rep core.DepGraphReport
+	if mode == "why" {
+		rep = core.DependencyWhy(root, pkg)
+	} else {
+		rep = core.DependencyTree(root, pkg)
+	}
+	if format != formatText {
+		printJSON(rep)
+		return 0
+	}
+	if mode == "why" {
+		fmt.Print(core.FormatDependencyWhy(rep))
+	} else {
+		fmt.Print(core.FormatDependencyTree(rep))
 	}
 	return 0
 }

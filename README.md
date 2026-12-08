@@ -251,6 +251,25 @@ expression, or the name the package gives. When none can be read, a `prism:note`
 cached, a parent POM missing, a file not recognized). Nothing runs a package manager or the
 network.
 
+The SBOM also records which package depends on which, as CycloneDX `dependencies`: each build
+unit's direct packages and each package's own. The edges come from the lockfiles (npm, pnpm,
+yarn, Cargo, Composer, NuGet, uv, poetry), each Go module's `go.mod` in the module cache, and for
+Java the versions Maven selected joined with the POMs' declarations (scopes, `optional`,
+exclusions, `dependencyManagement` and imported BOMs) or the resolution Gradle reported to the
+index's init script. A `dependencies` composition says whether the graph is complete; when it is
+not, `prism:dependencies:incomplete` names the files whose edges are not known (a
+`requirements.txt`, a project with no lock). The same graph answers:
+
+```sh
+prism deps --why golang.org/x/sys   # the shortest chain from each build unit that brings it in
+prism deps --tree                   # each build unit's tree
+prism deps --tree jackson-databind  # the part below one package
+```
+
+Checked edge for edge against each ecosystem's own tree: `npm ls`, `cargo metadata`, `composer
+show --tree`, `go mod graph`, `uv tree`, `gradle dependencies` and `mvn dependency:tree`, with no
+differences.
+
 Checked against independent tools on 22 repositories: package lists match Syft's for Go, npm,
 pnpm, yarn, Cargo, Composer, NuGet and Python locks; licenses match Maven's effective POM or
 Syft's parent-POM resolver for every Maven package, `cargo metadata` for every crate Cargo reads,
@@ -443,6 +462,7 @@ It opens on the repository's packages and the dependencies between them.
 | Show a symbol's change impact | `i`, or Shift+Enter in search |
 | Include test files | Turn on **Tests**, or pass `--tests` |
 | Re-index changed files | **Re-index** |
+| See third-party libraries: which unit and library depends on which, and why one is in the build | **Libraries** |
 
 **Change impact** lays the symbol's `prism change-impact` answer onto the graph:
 

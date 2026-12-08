@@ -3,6 +3,7 @@ package core
 import (
 	"context"
 	"fmt"
+	"path"
 	"path/filepath"
 	"regexp"
 	"sort"
@@ -57,9 +58,184 @@ type SBOMReport struct {
 	// resolved.
 	Complete   bool   `json:"complete"`
 	Incomplete string `json:"incomplete,omitempty"`
+	// Units: the repository's build units (directories) the graph starts
+	// from; Edges: which unit or package depends on which, by Ref.
+	Units []SBOMUnit `json:"units,omitempty"`
+	Edges []SBOMEdge `json:"edges,omitempty"`
+	// GraphIncomplete: the files whose dependency edges are not all known;
+	// empty when every component's dependencies are.
+	GraphIncomplete string `json:"graphIncomplete,omitempty"`
+}
+
+// SBOMUnit is a build unit: a directory with a build file and lockfile.
+type SBOMUnit struct {
+	Ref        string   `json:"ref"`
+	Dir        string   `json:"dir"`
+	Ecosystems []string `json:"ecosystems"`
+	// Component: the unit is a local component of the list (a workspace
+	// member, a module of this repository), whose Ref it has.
+	Component bool `json:"component,omitempty"`
+}
+
+var (
+	linkedTo   = regexp.MustCompile(`^linked to (.+)$`)
+	inThisRepo = regexp.MustCompile(`the directory (.+) in this repository`)
+)
+
+// localUnitDir is the repository directory a local dependency is built
+// from, as its note states it: an npm link or workspace, a Go replacement.
+func localUnitDir(d grove.ResolvedDependency) (string, bool) {
+	if m := linkedTo.FindStringSubmatch(d.Note); m != nil {
+		dir := path.Clean(path.Join(d.Scope, m[1]))
+		if dir != ".." && !strings.HasPrefix(dir, "../") {
+			return dir, true
+		}
+	}
+	if m := inThisRepo.FindStringSubmatch(d.Note); m != nil {
+		return path.Clean(m[1]), true
+	}
+	return "", false
+}
+
+// SBOMEdge is one "depends on" between build units and components.
+type SBOMEdge struct {
+	From string `json:"from"`
+	To   string `json:"to"`
+	Kind string `json:"kind,omitempty"` // dev, optional, peer, provided, indirect
+	Note string `json:"note,omitempty"`
+}
+
+// unitRef is a build unit's ref: its directory.
+func unitRef(dir string) string {
+	return "prism:unit:" + strings.TrimPrefix(dir, "./")
+}
+
+// graphComponent is the SBOM component a package node names (its ref and
+// purl are the component's).
+func graphComponent(n grove.DependencyGraphNode) SBOMComponent {
+	c := SBOMComponent{Ecosystem: n.Ecosystem, Name: n.Name, Version: n.Version}
+	switch {
+	case n.Ecosystem == "npm" && strings.HasPrefix(n.Name, "@"):
+		c.Group, c.Name, _ = strings.Cut(n.Name, "/")
+	case n.Ecosystem == "maven":
+		c.Group, c.Name, _ = strings.Cut(n.Name, ":")
+	}
+	c.PURL = purlOf(c)
+	c.Ref = c.PURL
+	if c.Ref == "" {
+		c.Ref = c.Ecosystem + ":" + n.Name + "@" + n.Version
+	}
+	return c
+}
+
+// purlRefOf is the ref add gives a component.
+func purlRefOf(c SBOMComponent) string {
+	if r := purlOf(c); r != "" {
+		return r
+	}
+	r := c.Ecosystem + ":" + c.Name
+	if c.Version != "" {
+		r += "@" + c.Version
+	}
+	return r
+}
+
+func graphRef(n grove.DependencyGraphNode) string {
+	if n.Unit != "" {
+		return unitRef(n.Unit)
+	}
+	return graphComponent(n).Ref
 }
 
 var evidenceRank = map[string]int{grove.EvidenceLocked: 0, grove.EvidenceDeclared: 1, grove.EvidenceObserved: 2, grove.EvidenceUnknown: 3}
+
+// sbomAdder records one component under a scope, path and source.
+type sbomAdder func(c SBOMComponent, scope, path, source, note string, direct, dev bool)
+
+type sbomGraphInput struct {
+	root          string
+	byRef         map[string]*SBOMComponent
+	unitComponent map[string]string // unit dir -> the local component it is
+	add           sbomAdder
+	lr            *licenseReader
+	javaRecorded  bool
+}
+
+// sbomGraph records the dependency graph's units and edges in rep, and
+// what the graph does not know.
+func sbomGraph(rep *SBOMReport, g DepGraph, in sbomGraphInput) {
+	root, byRef, unitComponent, add, lr, javaRecorded := in.root, in.byRef, in.unitComponent, in.add, in.lr, in.javaRecorded
+	// The dependency graph; a Java package only the graph names (a Gradle
+	// runtime-only dependency, not on javac's classpath) is a component too.
+	units := map[string]*SBOMUnit{}
+	seenEdge := map[string]int{}
+	var notListed missing
+	for _, e := range g.Edges {
+		ends := [2]string{}
+		ok := true
+		for i, n := range []grove.DependencyGraphNode{e.From, e.To} {
+			if n.Unit != "" {
+				r := unitRef(n.Unit)
+				u := units[r]
+				if u == nil {
+					u = &SBOMUnit{Ref: r, Dir: n.Unit}
+					if cr, ok := unitComponent[n.Unit]; ok && byRef[cr] != nil {
+						u.Ref, u.Component = cr, true
+					}
+					units[r] = u
+				}
+				r = u.Ref
+				u.Ecosystems = appendUnique(u.Ecosystems, n.Ecosystem)
+				ends[i] = r
+				continue
+			}
+			c := graphComponent(n)
+			if byRef[c.Ref] == nil {
+				if f := g.Files[c.Ref]; f != "" && n.Ecosystem == "maven" {
+					c.Evidence = grove.EvidenceLocked
+					var licNote string
+					c.Licenses, licNote = lr.jarLicenses(f, c.Group, c.Name, c.Version)
+					c.Notes = appendUnique(c.Notes, licNote)
+					add(c, "", "", ".grove/java-classpath-used.json", "on a runtime or test classpath only", false, false)
+				} else {
+					notListed.add(c.Ref)
+					ok = false
+					continue
+				}
+			}
+			ends[i] = c.Ref
+		}
+		if !ok {
+			continue
+		}
+		k := ends[0] + "\x00" + ends[1]
+		if i, dup := seenEdge[k]; dup {
+			if e.Kind == "" {
+				rep.Edges[i].Kind = ""
+			}
+			continue
+		}
+		seenEdge[k] = len(rep.Edges)
+		rep.Edges = append(rep.Edges, SBOMEdge{From: ends[0], To: ends[1], Kind: e.Kind, Note: e.Note})
+	}
+	for _, u := range units {
+		rep.Units = append(rep.Units, *u)
+	}
+	sort.Slice(rep.Units, func(i, j int) bool { return rep.Units[i].Dir < rep.Units[j].Dir })
+	var graphGaps []string
+	for _, gp := range g.Gaps {
+		graphGaps = append(graphGaps, gp.File+" ("+gp.Reason+")")
+	}
+	if notListed.n() > 0 {
+		graphGaps = append(graphGaps, itoa(notListed.n())+" graph nodes not in the package list"+notListed.list())
+	}
+	if javaRecorded {
+		if _, ok := grove.JavaModuleResolutions(root); !ok {
+			graphGaps = append(graphGaps, "java (no per-module resolution recorded: run prism index)")
+		}
+	}
+	rep.GraphIncomplete = strings.Join(graphGaps, ", ")
+}
 
 // SBOM lists the repository's resolved third-party packages.
 func SBOM(ctx context.Context, root string) (SBOMReport, error) {
@@ -99,6 +275,7 @@ func SBOM(ctx context.Context, root string) (SBOMReport, error) {
 		e.Notes = appendUnique(e.Notes, note)
 	}
 	lr := newLicenseReader(root)
+	unitComponent := map[string]string{} // unit dir -> the local component it is
 	for _, d := range grove.RepositoryDependencies(root) {
 		c := SBOMComponent{Ecosystem: d.Ecosystem, Name: d.Name, Version: d.Version, Evidence: d.Evidence, Local: d.Local}
 		var licNote string
@@ -113,7 +290,15 @@ func SBOM(ctx context.Context, root string) (SBOMReport, error) {
 			unit = "." // the repository's root build unit
 		}
 		add(c, unit, d.Path, d.Source, note, d.Direct, d.Dev)
+		if d.Local {
+			if dir, ok := localUnitDir(d); ok {
+				if _, dup := unitComponent[dir]; !dup {
+					unitComponent[dir] = purlRefOf(c)
+				}
+			}
+		}
 	}
+	g := DependencyGraph(root)
 	entries, javaNote, javaRecorded := grove.JavaClasspath(root)
 	for _, e := range entries {
 		if e.Directory {
@@ -131,8 +316,17 @@ func SBOM(ctx context.Context, root string) (SBOMReport, error) {
 		if e.Classifier != "" {
 			c.Notes = append(c.Notes, "classifier "+e.Classifier)
 		}
+		if dir, ok := g.Modules[purlRefOf(c)]; ok {
+			// A module of this repository, installed: first-party.
+			c.Local = true
+			c.Notes = appendUnique(c.Notes, "a module of this repository ("+dir+"), from the local Maven repository")
+			if _, dup := unitComponent[dir]; !dup {
+				unitComponent[dir] = purlRefOf(c)
+			}
+		}
 		add(c, "", "", ".grove/java-classpath-used.json", e.Note, false, false)
 	}
+	sbomGraph(&rep, g, sbomGraphInput{root: root, byRef: byRef, unitComponent: unitComponent, add: add, lr: lr, javaRecorded: javaRecorded})
 	for _, u := range grove.UnlockedManifests(root) {
 		gaps = append(gaps, u.File+" ("+u.Reason+")")
 	}
@@ -329,18 +523,95 @@ func CycloneDXSBOM(rep SBOMReport, name, toolVersion string) CDXBOM {
 		}
 		bom.Components = append(bom.Components, x)
 	}
-	bom.Dependencies = []CDXDependency{{Ref: cdxRootRef, DependsOn: direct}}
 	agg := "complete"
 	if !rep.Complete {
 		agg = "incomplete"
 	}
-	// The packages are the build's; which package needs which is known
-	// only for the repository's direct dependencies.
-	bom.Compositions = []CDXComposition{{Aggregate: agg, Assemblies: []string{cdxRootRef}},
-		{Aggregate: "incomplete_first_party_only", Dependencies: []string{cdxRootRef}}}
+	bom.Compositions = []CDXComposition{{Aggregate: agg, Assemblies: []string{cdxRootRef}}}
 	if rep.Incomplete != "" {
 		bom.Metadata.Properties = append(bom.Metadata.Properties, CDXProperty{Name: "prism:sbom:incomplete", Value: rep.Incomplete})
 	}
+	if len(rep.Edges) == 0 {
+		// No graph: which package needs which is known only for the
+		// repository's direct dependencies.
+		bom.Dependencies = []CDXDependency{{Ref: cdxRootRef, DependsOn: direct}}
+		bom.Compositions = append(bom.Compositions, CDXComposition{Aggregate: "incomplete_first_party_only", Dependencies: []string{cdxRootRef}})
+		return bom
+	}
+	// Each build unit is an application component; the repository depends
+	// on the units no other unit depends on (and any not otherwise reached).
+	for _, u := range rep.Units {
+		if u.Component {
+			continue // listed above as the local component it is
+		}
+		x := CDXComponent{Type: "application", BOMRef: u.Ref, Name: u.Dir}
+		for _, e := range u.Ecosystems {
+			x.Properties = append(x.Properties, CDXProperty{Name: "prism:build-unit-ecosystem", Value: e})
+		}
+		bom.Components = append(bom.Components, x)
+	}
+	out := map[string][]string{}
+	isUnit := map[string]bool{}
+	for _, u := range rep.Units {
+		isUnit[u.Ref] = true
+	}
+	hasUnitParent := map[string]bool{}
+	for _, e := range rep.Edges {
+		out[e.From] = appendUnique(out[e.From], e.To)
+		if isUnit[e.From] && isUnit[e.To] {
+			hasUnitParent[e.To] = true
+		}
+	}
+	var top []string
+	for _, u := range rep.Units {
+		if !hasUnitParent[u.Ref] {
+			top = append(top, u.Ref)
+		}
+	}
+	reached := map[string]bool{}
+	var walk func(r string)
+	walk = func(r string) {
+		if reached[r] {
+			return
+		}
+		reached[r] = true
+		for _, t := range out[r] {
+			walk(t)
+		}
+	}
+	for _, t := range top {
+		walk(t)
+	}
+	for _, u := range rep.Units {
+		if !reached[u.Ref] {
+			top = append(top, u.Ref) // units that only depend on each other
+			walk(u.Ref)
+		}
+	}
+	bom.Dependencies = []CDXDependency{{Ref: cdxRootRef, DependsOn: top}}
+	// An entry with no dependsOn states the component has none: written
+	// for every component only when every edge is known.
+	complete := rep.GraphIncomplete == ""
+	refs := make([]string, 0, len(rep.Units)+len(rep.Components))
+	for _, u := range rep.Units {
+		if !u.Component {
+			refs = append(refs, u.Ref)
+		}
+	}
+	for _, c := range rep.Components {
+		refs = append(refs, c.Ref)
+	}
+	for _, r := range refs {
+		if len(out[r]) > 0 || complete {
+			bom.Dependencies = append(bom.Dependencies, CDXDependency{Ref: r, DependsOn: out[r]})
+		}
+	}
+	gagg := "complete"
+	if !complete {
+		gagg = "incomplete"
+		bom.Metadata.Properties = append(bom.Metadata.Properties, CDXProperty{Name: "prism:dependencies:incomplete", Value: rep.GraphIncomplete})
+	}
+	bom.Compositions = append(bom.Compositions, CDXComposition{Aggregate: gagg, Dependencies: []string{cdxRootRef}})
 	return bom
 }
 
@@ -360,6 +631,13 @@ func FormatSBOMText(rep SBOMReport, name string) string {
 	fmt.Fprintf(&b, "%s: %d package(s) (%s)\n", name, len(rep.Components), strings.Join(parts, ", "))
 	if rep.Incomplete != "" {
 		fmt.Fprintf(&b, "incomplete: %s\n", rep.Incomplete)
+	}
+	if len(rep.Edges) > 0 {
+		fmt.Fprintf(&b, "dependency graph: %d build unit(s), %d edge(s)", len(rep.Units), len(rep.Edges))
+		if rep.GraphIncomplete != "" {
+			fmt.Fprintf(&b, "; not known: %s", rep.GraphIncomplete)
+		}
+		b.WriteString(" (prism deps --tree, --why <package>)\n")
 	}
 	for _, c := range rep.Components {
 		n := c.Name

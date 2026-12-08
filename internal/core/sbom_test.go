@@ -75,10 +75,10 @@ golang.org/x/text v0.3.0/go.mod h1:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
 		"web/package.json": `{"name":"web","version":"1.0.0","dependencies":{"@scope/pkg":"^1.0.0","left-pad":"1.3.0","wrap":"1.0.0",
 "string-width-cjs":"npm:string-width@^4.2.0","legal":"2.0.0"},"devDependencies":{"typescript":"5.0.0"}}`,
 		"web/package-lock.json": `{"name":"web","version":"1.0.0","lockfileVersion":3,"packages":{
-"":{"name":"web","version":"1.0.0"},
+"":{"name":"web","version":"1.0.0","dependencies":{"@scope/pkg":"^1.0.0","left-pad":"1.3.0","wrap":"1.0.0","string-width-cjs":"npm:string-width@^4.2.0","legal":"2.0.0"},"devDependencies":{"typescript":"5.0.0"}},
 "node_modules/@scope/pkg":{"version":"1.0.0","resolved":"https://registry.npmjs.org/@scope/pkg/-/pkg-1.0.0.tgz"},
 "node_modules/left-pad":{"version":"1.3.0","resolved":"https://registry.npmjs.org/left-pad/-/left-pad-1.3.0.tgz"},
-"node_modules/wrap":{"version":"1.0.0","resolved":"https://registry.npmjs.org/wrap/-/wrap-1.0.0.tgz"},
+"node_modules/wrap":{"version":"1.0.0","resolved":"https://registry.npmjs.org/wrap/-/wrap-1.0.0.tgz","dependencies":{"left-pad":"~1.1.0"}},
 "node_modules/wrap/node_modules/left-pad":{"version":"1.1.0","resolved":"https://registry.npmjs.org/left-pad/-/left-pad-1.1.0.tgz"},
 "node_modules/string-width-cjs":{"name":"string-width","version":"4.2.3","resolved":"https://registry.npmjs.org/string-width/-/string-width-4.2.3.tgz"},
 "node_modules/legal":{"version":"2.0.0","resolved":"https://registry.npmjs.org/legal/-/legal-2.0.0.tgz"},

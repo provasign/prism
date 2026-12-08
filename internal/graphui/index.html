@@ -163,6 +163,10 @@ aside { width: 404px; flex: none; background: var(--surface); border-left: 1px s
 .verdict span { color: var(--text-2); font-size: 12px; display: block; overflow-wrap: anywhere; }
 .verdict details { margin-top: 4px; font-size: 12px; color: var(--text-2); }
 .verdict summary { cursor: pointer; color: var(--muted); }
+.why .chain { font: 12px/1.7 var(--mono); padding: 4px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.why .chain .sep { color: var(--muted); }
+.why button.link { font: inherit; background: none; border: 0; padding: 0; color: var(--text); cursor: pointer; text-decoration: underline dotted; }
+.why button.link:hover { color: var(--accent, #6366f1); }
 .sig { font: 12px/1.55 var(--mono); background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; overflow-wrap: anywhere; color: var(--text); }
 .doc { color: var(--text-2); white-space: pre-wrap; overflow-wrap: anywhere; }
 ul.list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
@@ -259,6 +263,7 @@ pre.code .tx { white-space: pre; padding-right: 12px; }
   <div class="seg" role="group" aria-label="View">
     <button id="mode-deps" aria-pressed="true" title="Dependencies between the things in this scope"><svg class="i"><use href="#i-graph"/></svg>Dependencies</button>
     <button id="mode-impact" aria-pressed="false" title="What a change to this symbol touches (i)"><span class="dot"></span>Change impact</button>
+    <button id="mode-pkgs" aria-pressed="false" title="Third-party libraries: which build unit and library depends on which, and why a library is in the build"><svg class="i"><use href="#i-graph"/></svg>Libraries</button>
   </div>
   <div class="ctl-group">
     <div class="seg" id="depth" role="group" aria-label="Impact depth" hidden>
@@ -319,7 +324,9 @@ const KIND = {
   const:       { c: "#64748b", g: "K" }, variable:  { c: "#84cc16", g: "v" }, field:       { c: "#94a3b8", g: "f" },
   module:      { c: "#14b8a6", g: "M" }, namespace: { c: "#14b8a6", g: "N" },
   repo:        { c: "#0f766e", g: "⇄" },
+  unit:        { c: "#6366f1", g: "" },  pkg:       { c: "#f97316", g: "" },
 };
+const ECO = { npm: "npm", go: "go", maven: "mvn", gradle: "grd", cargo: "rs", composer: "php", nuget: "nu", pypi: "py" };
 const kindOf = n => n.type === "symbol" ? (n.kind || "symbol") : n.type;
 const colorOf = n => (KIND[kindOf(n)] || { c: "#94a3b8" }).c;
 const LANG = { go: "go", typescript: "ts", tsx: "tsx", javascript: "js", python: "py", java: "jv", rust: "rs", csharp: "c#", c: "c", cpp: "c++", php: "php", kotlin: "kt", swift: "sw", ruby: "rb" };
@@ -327,6 +334,7 @@ function glyphOf(n) {
   if (n.type === "file") return LANG[n.kind] || (n.path || "").split(".").pop().slice(0, 3);
   if (n.type === "dir") return "";
   if (n.type === "repo") return "⇄";
+  if (n.type === "unit" || n.type === "pkg") return ECO[n.kind] || (n.kind || "").slice(0, 3);
   return (KIND[n.kind] || { g: "•" }).g;
 }
 const ROLES = [
@@ -383,13 +391,14 @@ function readHash() {
   S.tests = p.get("t") === "1";
   S.flat = p.has("m") ? p.get("m") === "flat" : null;
   S.repos = p.get("r") !== "0";
-  S.mode = p.get("v") === "impact" && S.scope.startsWith("s:") ? "impact" : "deps";
+  S.mode = p.get("v") === "impact" && S.scope.startsWith("s:") ? "impact" : p.get("v") === "pkgs" ? "pkgs" : "deps";
   S.depth = Math.min(3, Math.max(1, +p.get("d") || 1));
 }
 function writeHash(push) {
   const p = new URLSearchParams();
   if (S.scope) p.set("s", S.scope);
   if (S.mode === "impact") { p.set("v", "impact"); if (S.depth > 1) p.set("d", S.depth); }
+  if (S.mode === "pkgs") p.set("v", "pkgs");
   if (S.tests) p.set("t", "1");
   if (S.flat !== null) p.set("m", S.flat ? "flat" : "tree");
   if (S.repos === false) p.set("r", "0");
@@ -398,9 +407,12 @@ function writeHash(push) {
   if (push) location.hash = h; else history.replaceState(null, "", h);
   return push;
 }
+const isPkgId = id => !id || id.startsWith("pu:") || id.startsWith("pp:");
 function go(scope, mode) {
   S.scope = scope || "";
-  S.mode = mode === "impact" && S.scope.startsWith("s:") ? "impact" : "deps";
+  // The Libraries view keeps its mode while its own nodes are opened.
+  const pkgs = mode === "pkgs" || (mode == null && S.mode === "pkgs" && isPkgId(S.scope));
+  S.mode = mode === "impact" && S.scope.startsWith("s:") ? "impact" : pkgs ? "pkgs" : "deps";
   if (!writeHash(true)) load();
 }
 const impactOf = id => go(id, "impact");
@@ -441,6 +453,8 @@ async function load() {
       const p = new URLSearchParams({ id: S.scope, depth: S.depth });
       if (S.tests) p.set("tests", "1");
       d = await api("/api/impact?" + p);
+    } else if (S.mode === "pkgs") {
+      d = await api("/api/packages?" + new URLSearchParams({ scope: S.scope }));
     } else {
       const p = new URLSearchParams({ scope: S.scope });
       if (S.tests) p.set("tests", "1");
@@ -453,6 +467,7 @@ async function load() {
     if (seq !== loadSeq) return;
     S.data = null; S.nodes = []; S.links = []; S.rings = null; S.sel = null; kick(0);
     if (S.mode === "impact") overlay("error", "No change impact for this symbol", e.message, [["Show its dependencies", () => go(S.scope)]]);
+    else if (S.mode === "pkgs") overlay("error", "No libraries to show", e.message, [["All build units", () => go("", "pkgs")], ["Back to the code graph", () => go("", "deps")]]);
     else overlay("error", "Nothing to show", e.message, [["Go to the repository root", () => go("")]]);
     renderCrumbs(); renderLegend(); renderStatus(); renderPanel();
     return;
@@ -467,7 +482,7 @@ async function load() {
   // n= in the address selects a node once (a shared link to a selection).
   const want = new URLSearchParams(location.hash.slice(1)).get("n");
   if (want && S.byId.has(want)) select(S.byId.get(want), true);
-  document.title = `${d.scope.label}${S.mode === "impact" ? " · change impact" : ""} — Prism`;
+  document.title = `${d.scope.label}${S.mode === "impact" ? " · change impact" : S.mode === "pkgs" ? " · libraries" : ""} — Prism`;
 }
 
 function overlay(kind, title, text, actions) {
@@ -702,7 +717,7 @@ function roundRect(c, x, y, w, h, r) {
 function nodePath(n, grow) {
   const r = n.r + (grow || 0);
   ctx.beginPath();
-  if (n.type === "dir") roundRect(ctx, n.x - r, n.y - r, r * 2, r * 2, Math.min(9, r * 0.32));
+  if (n.type === "dir" || n.type === "unit") roundRect(ctx, n.x - r, n.y - r, r * 2, r * 2, Math.min(9, r * 0.32));
   else if (n.type === "repo") roundRect(ctx, n.x - r * 1.25, n.y - r * 0.8, r * 2.5, r * 1.6, r * 0.5);
   else if (n.type === "file") roundRect(ctx, n.x - r, n.y - r, r * 2, r * 2, r * 0.62);
   else ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
@@ -949,6 +964,8 @@ function describe(n) {
   const bits = [];
   if (n.role) bits.push(roleLabel(n.role));
   if (n.id && n.id.startsWith("g:")) bits.push(plural(n.symbols || 0, "declaration") + " in this file");
+  else if (n.type === "unit") bits.push(`${n.kind} build unit`, plural(n.out || 0, "direct dependency"));
+  else if (n.type === "pkg") bits.push(`${n.kind} library ${n.detail || ""}`.trim(), `${fmt(n.in)} dependents`, plural(n.out || 0, "dependency"));
   else if (n.type === "dir") bits.push("package", plural(n.files || 0, "file"), plural(n.symbols || 0, "symbol"));
   else if (n.type === "file") bits.push(n.kind ? `${n.kind} file` : "file", plural(n.symbols || 0, "symbol"));
   else bits.push(n.kind || "symbol");
@@ -972,10 +989,13 @@ function renderCrumbs() {
 }
 function parentScope() { const cs = S.data?.crumbs || []; return cs.length > 1 ? cs[cs.length - 2].id : null; }
 function syncTools() {
-  const atRoot = !S.scope, isSym = S.scope.startsWith("s:");
-  $("flat").disabled = !atRoot || S.mode === "impact";
+  const atRoot = !S.scope, isSym = S.scope.startsWith("s:"), pk = S.mode === "pkgs";
+  $("mode-pkgs").hidden = !(S.meta && S.meta.canPackages);
+  $("mode-pkgs").setAttribute("aria-pressed", String(pk));
+  $("tests").disabled = pk;
+  $("flat").disabled = !atRoot || S.mode === "impact" || pk;
   $("flat").setAttribute("aria-checked", String(atRoot && isFlat()));
-  $("repos").disabled = !atRoot || S.mode === "impact";
+  $("repos").disabled = !atRoot || S.mode === "impact" || pk;
   $("repos").setAttribute("aria-checked", String(atRoot && S.repos !== false));
   $("tests").setAttribute("aria-checked", String(S.data ? !!S.data.includeTests : S.tests));
   $("mode-deps").setAttribute("aria-pressed", String(S.mode === "deps"));
@@ -985,7 +1005,8 @@ function syncTools() {
   $("depth").hidden = S.mode !== "impact";
   for (const b of $("depth").children) b.setAttribute("aria-pressed", String(+b.dataset.d === S.depth));
 }
-$("mode-deps").onclick = () => { if (S.mode !== "deps") go(S.scope, "deps"); };
+$("mode-deps").onclick = () => { if (S.mode !== "deps") go(S.mode === "pkgs" ? "" : S.scope, "deps"); };
+$("mode-pkgs").onclick = () => { if (S.mode !== "pkgs") go("", "pkgs"); };
 $("mode-impact").onclick = () => { if (S.mode !== "impact") impactOf(S.scope); };
 for (const b of $("depth").children) b.onclick = () => { S.depth = +b.dataset.d; writeHash(false); load(); };
 $("flat").onclick = () => { S.flat = !isFlat(); writeHash(false); load(); };
@@ -1017,9 +1038,9 @@ function renderLegend() {
   const entries = impact
     ? ROLES.filter(r => counts.has(r[0])).map(([k, label]) => [k, label, roleColor(k), k === "transitive"])
     : [...counts.keys()].sort((a, b) => (["dir", "file"].indexOf(a) + 9) % 9 - (["dir", "file"].indexOf(b) + 9) % 9 || counts.get(b) - counts.get(a))
-        .map(k => [k, k === "dir" ? "package" : k === "repo" ? "other repository" : k, (KIND[k] || { c: "#94a3b8" }).c, false]);
+        .map(k => [k, k === "dir" ? "package" : k === "repo" ? "other repository" : k === "unit" ? "build unit" : k === "pkg" ? "library" : k, (KIND[k] || { c: "#94a3b8" }).c, false]);
   for (const [k, label, color, dashed] of entries) {
-    const sw = el("span", { class: "sw" + (k === "dir" || k === "file" ? " sq" : "") + (dashed ? " ring" : ""), style: dashed ? `border-color:${color}` : `background:${color}` });
+    const sw = el("span", { class: "sw" + (k === "dir" || k === "file" || k === "unit" ? " sq" : "") + (dashed ? " ring" : ""), style: dashed ? `border-color:${color}` : `background:${color}` });
     box.append(el("button", { class: S.hidden.has(k) ? "off" : "", title: "Show or hide", onclick: () => { S.hidden.has(k) ? S.hidden.delete(k) : S.hidden.add(k); if (S.sel && !S.sel.a && !visible(S.sel)) S.sel = null; renderLegend(); renderPanel(); kick(0); } },
       sw, el("span", { class: "lbl" }, label), el("span", { class: "n" }, fmt(counts.get(k)))));
   }
@@ -1081,6 +1102,7 @@ function renderPanel() {
   if (sel && sel.a) return renderLinkPanel(sel);
   if (S.mode === "impact") return renderImpactPanel(sel);
   const n = sel || S.nodes.find(x => x.focus) || null;
+  if (!n && S.mode === "pkgs") return renderPkgScopePanel();
   if (!n) return renderScopePanel();
   renderNodePanel(n);
 }
@@ -1172,8 +1194,19 @@ function renderRepoPanel(n) {
   const why = openRepoHint(n);
   body.append(el("div", { class: "hint" }, why ? "The graph holds this repository's index only: " + why + "." : "The graph holds this repository's index only: Open its graph (or double-click the node) starts prism graph for " + n.label + " in a new tab."));
 }
+function renderPkgScopePanel() {
+  const d = S.data, body = $("insp-body");
+  headFor({ label: S.meta?.name || "Libraries", type: "unit" }, null, [chip("third-party libraries", KIND.pkg.c)],
+    [el("button", { class: "btn", onclick: () => go("", "deps") }, icon("graph"), "Code graph")], { color: KIND.unit.c, text: "▤" });
+  setTabs([]);
+  body.append(el("div", { class: "tiles" }, tile(d.units || 0, "build units"), tile(d.packages || 0, "libraries"), tile(S.links.length, "edges drawn")));
+  body.append(el("p", { class: "doc" }, "Each build unit with the libraries it declares. Double-click a library to see what it depends on, what depends on it, and why it is in the build."));
+  if (d.gaps && d.gaps.length) body.append(sec("Not known", d.gaps.length, el("ul", { class: "list" }, d.gaps.slice(0, 40).map(g => el("li", { title: g }, el("span", { class: "nm" }, g))))));
+  body.append(el("div", { class: "hint" }, "Read from the lockfiles, the Go module cache and the Maven or Gradle resolution the index recorded: the same graph as ", el("code", null, "prism deps --tree"), " and the SBOM."));
+}
 function renderNodePanel(n) {
   if (n.type === "repo") return renderRepoPanel(n);
+  if (n.type === "unit" || n.type === "pkg") return renderPkgNodePanel(n);
   const body = $("insp-body"), isSym = n.type === "symbol", canImpact = isSym && n.id.startsWith("s:") && S.meta?.canImpact;
   const where = isSym ? `${n.path}:${n.line}` : n.path || "";
   const chips = [chip(isSym ? n.kind || "symbol" : n.type === "dir" ? "package" : "file", colorOf(n))];
@@ -1211,6 +1244,45 @@ function renderNodePanel(n) {
   } else if (S.tab === "in") body.append(...(ins.length ? listOf(ins, meta, pick, 300) : [el("p", { class: "empty" }, "Nothing in this view uses it.")]));
   else if (S.tab === "out") body.append(...(outs.length ? listOf(outs, meta, pick, 300) : [el("p", { class: "empty" }, "It uses nothing in this view.")]));
   else if (S.tab === "source") { const h = el("div"); body.append(h); sourceInto(h, n.id); }
+}
+
+function renderPkgNodePanel(n) {
+  const body = $("insp-body"), isPkg = n.type === "pkg";
+  const chips = [chip(isPkg ? `${n.kind} library` : `${n.kind} build unit`, colorOf(n))];
+  if (isPkg && n.detail) chips.push(chip(n.detail));
+  const acts = [];
+  if (!n.focus) acts.push(el("button", { class: "btn primary", onclick: () => go(n.id, "pkgs") }, "Open"));
+  headFor(n, isPkg ? `${n.label}@${n.detail || ""}` : n.path, chips, acts);
+  const outs = [], ins = [];
+  for (const l of S.links) { if (l.a === n) outs.push({ node: l.b, l }); else if (l.b === n) ins.push({ node: l.a, l }); }
+  const byName = (a, b) => a.node.label.localeCompare(b.node.label);
+  ins.sort(byName); outs.sort(byName);
+  const why = n.focus && S.data.why ? S.data.why : [];
+  const tabs = [["overview", "Overview"], ["in", "Depended on by", n.focus ? n.in : ins.length], ["out", "Depends on", n.focus ? n.out : outs.length]];
+  if (why.length) tabs.push(["why", "Why", why.length]);
+  setTabs(tabs);
+  const pick = it => select(it.node, true), meta = it => kindsText(it.l.kinds).replace(/^1 /, "").replace(", 1 ", ", ");
+  if (S.tab === "overview") {
+    body.append(el("div", { class: "tiles" }, tile(n.in || 0, "depended on by", S.css.in), tile(n.out || 0, "depends on", S.css.out)));
+    if (why.length) body.append(sec("Why it is in the build", why.length, whyList(why.slice(0, 3))));
+    if (ins.length) body.append(sec("Depended on by", ins.length, ...listOf(ins, meta, pick, 8)));
+    if (outs.length) body.append(sec("Depends on", outs.length, ...listOf(outs, meta, pick, 8)));
+    if (!n.focus) body.append(el("p", { class: "doc" }, "Open it to see all its dependents and dependencies."));
+  } else if (S.tab === "in") body.append(...(ins.length ? listOf(ins, meta, pick, 400) : [el("p", { class: "empty" }, "Nothing depends on it.")]));
+  else if (S.tab === "out") body.append(...(outs.length ? listOf(outs, meta, pick, 400) : [el("p", { class: "empty" }, "It depends on nothing.")]));
+  else if (S.tab === "why") body.append(whyList(why));
+}
+function whyList(chains) {
+  const box = el("div", { class: "why" });
+  for (const c of chains) {
+    const row = el("div", { class: "chain" });
+    c.forEach((step, i) => {
+      if (i) row.append(el("span", { class: "sep" }, " → "));
+      row.append(el("button", { class: "link", title: step.label, onclick: () => go(step.id, "pkgs") }, step.label));
+    });
+    box.append(row);
+  }
+  return box;
 }
 
 function renderLinkPanel(l) {
@@ -1358,15 +1430,15 @@ $("open-search").onclick = openPalette;
 pal.addEventListener("mousedown", e => { if (e.target === pal) closePalette(); });
 function renderHits(initial) {
   hitsBox.replaceChildren();
-  if (initial) { hitsBox.append(el("li", { class: "none" }, "Type a name — a function, a type, a file or a package.")); return; }
+  if (initial) { hitsBox.append(el("li", { class: "none" }, S.mode === "pkgs" ? "Type a library's name." : "Type a name — a function, a type, a file or a package.")); return; }
   if (!hits.length) { hitsBox.append(el("li", { class: "none" }, "No matches in the index")); return; }
   let last = null, i = 0;
-  const label = { symbol: "Symbols", file: "Files", dir: "Packages" };
+  const label = { symbol: "Symbols", file: "Files", dir: "Packages", pkg: "Libraries" };
   for (const h of hits) {
     if (h.type !== last) { hitsBox.append(el("li", { class: "grp" }, label[h.type] || h.type)); last = h.type; }
     const ix = i++;
     hitsBox.append(el("li", { class: "hit" + (ix === hitIx ? " on" : ""), role: "option", onmousemove: () => { if (hitIx !== ix) { hitIx = ix; renderHits(); } }, onmousedown: e => { e.preventDefault(); choose(h, e.shiftKey); } },
-      glyphEl(h), el("span", { class: "name" }, h.label), el("span", { class: "where" }, "‎" + (h.type === "symbol" ? `${h.path}:${h.line}` : h.path))));
+      glyphEl(h), el("span", { class: "name" }, h.label), el("span", { class: "where" }, "‎" + (h.type === "symbol" ? `${h.path}:${h.line}` : h.type === "pkg" ? h.kind : h.path))));
   }
   const on = hitsBox.querySelector(".on"); if (on) on.scrollIntoView({ block: "nearest" });
 }
@@ -1378,9 +1450,9 @@ q.addEventListener("input", () => {
   searchTimer = setTimeout(async () => {
     const seq = ++searchSeq;
     try {
-      const r = await api("/api/search?limit=60&q=" + encodeURIComponent(text));
+      const r = await api("/api/search?limit=60&q=" + encodeURIComponent(text) + (S.mode === "pkgs" ? "&pkgs=1" : ""));
       if (seq !== searchSeq) return;
-      const order = { symbol: 0, file: 1, dir: 2 };
+      const order = { symbol: 0, file: 1, dir: 2, pkg: 3 };
       hits = r.hits.map((h, i) => ({ h, i })).sort((a, b) => order[a.h.type] - order[b.h.type] || a.i - b.i).map(x => x.h);
       hitIx = 0; renderHits();
     } catch { /* the next keystroke retries */ }

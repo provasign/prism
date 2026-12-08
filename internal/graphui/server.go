@@ -53,6 +53,10 @@ type Server struct {
 
 	// openRepo, when set, starts the explorer for another repository.
 	openRepo OpenRepoFunc
+
+	// packages, when set, serves the Packages view (packages.go).
+	packages PackagesFunc
+	pkgs     pkgCache
 }
 
 // OpenRepoFunc starts (or finds running) the explorer for the other
@@ -108,6 +112,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/search", s.search)
 	mux.HandleFunc("GET /api/source", s.source)
 	mux.HandleFunc("GET /api/impact", s.impactView)
+	mux.HandleFunc("GET /api/packages", s.packagesView)
 	mux.HandleFunc("POST /api/reload", s.reload)
 	mux.HandleFunc("POST /api/open-repo", s.openRepoView)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -141,7 +146,8 @@ func (s *Server) meta(w http.ResponseWriter, _ *http.Request) {
 		CanIndex  bool   `json:"canIndex"`
 		CanImpact bool   `json:"canImpact"`
 		CanRepo   bool   `json:"canOpenRepo"`
-	}{s.Model().Meta(), s.version, s.loadedAt.Load(), s.reindex != nil, s.impact != nil, s.openRepo != nil})
+		CanPkgs   bool   `json:"canPackages"`
+	}{s.Model().Meta(), s.version, s.loadedAt.Load(), s.reindex != nil, s.impact != nil, s.openRepo != nil, s.packages != nil})
 }
 
 func boolParam(r *http.Request, name string) bool {
@@ -203,7 +209,12 @@ func (s *Server) search(w http.ResponseWriter, r *http.Request) {
 	if limit <= 0 || limit > 200 {
 		limit = 40
 	}
-	hits := s.Model().Search(r.URL.Query().Get("q"), limit)
+	var hits []Hit
+	if boolParam(r, "pkgs") {
+		hits = s.pkgSearch(r.Context(), r.URL.Query().Get("q"), limit)
+	} else {
+		hits = s.Model().Search(r.URL.Query().Get("q"), limit)
+	}
 	if hits == nil {
 		hits = []Hit{}
 	}

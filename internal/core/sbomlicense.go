@@ -506,27 +506,30 @@ type pomFile struct {
 func parsePOM(data []byte) (pomFile, error) {
 	var pom pomFile
 	dec := xml.NewDecoder(bytes.NewReader(data))
-	dec.CharsetReader = func(charset string, in io.Reader) (io.Reader, error) {
-		switch strings.ToLower(charset) {
-		case "utf-8", "utf8", "us-ascii", "ascii":
-			return in, nil
-		case "iso-8859-1", "iso8859-1", "latin1", "latin-1", "windows-1252", "cp1252":
-			b, err := io.ReadAll(in)
-			if err != nil {
-				return nil, err
-			}
-			// Each byte is the code point (windows-1252's 0x80-0x9F
-			// differ only in punctuation, never in what is read here).
-			r := make([]rune, len(b))
-			for i, c := range b {
-				r[i] = rune(c)
-			}
-			return strings.NewReader(string(r)), nil
-		}
-		return nil, fmt.Errorf("encoding %q", charset)
-	}
+	dec.CharsetReader = pomCharsetReader
 	err := dec.Decode(&pom)
 	return pom, err
+}
+
+// pomCharsetReader reads the encodings POMs declare besides UTF-8.
+func pomCharsetReader(charset string, in io.Reader) (io.Reader, error) {
+	switch strings.ToLower(charset) {
+	case "utf-8", "utf8", "us-ascii", "ascii":
+		return in, nil
+	case "iso-8859-1", "iso8859-1", "latin1", "latin-1", "windows-1252", "cp1252":
+		b, err := io.ReadAll(in)
+		if err != nil {
+			return nil, err
+		}
+		// Each byte is the code point (windows-1252's 0x80-0x9F
+		// differ only in punctuation, never in what is read here).
+		r := make([]rune, len(b))
+		for i, c := range b {
+			r[i] = rune(c)
+		}
+		return strings.NewReader(string(r)), nil
+	}
+	return nil, fmt.Errorf("encoding %q", charset)
 }
 
 // jarLicenses reads a jar's licenses from its POM: the copy inside the jar,

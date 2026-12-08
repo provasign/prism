@@ -616,6 +616,39 @@ Not covered: cryptography in third-party libraries (BouncyCastle, npm packages) 
 and Kotlin; algorithm arguments computed at run time (commons-codec mostly calls
 `MessageDigest.getInstance(name)` with a parameter).
 
+### Dependency graph (2026-12-08)
+
+The SBOM's `dependencies`, `prism deps --why` / `--tree` and the explorer's Libraries view share
+one graph (`core.DependencyGraph`): build units and packages as nodes, an edge where one declares
+the other, with a kind (`dev`, `optional`, `peer`, `indirect`, `provided`) and the file it came
+from.
+
+| Ecosystem | Edges from | Runs a tool? |
+|---|---|---|
+| npm, pnpm, yarn, Cargo, Composer, NuGet, uv, poetry | The lockfile's own edges (grove `RepositoryDependencyGraph`) | No |
+| Go | Each selected module's `go.mod` in the module cache (download cache `.mod`, else the extracted copy) | No |
+| Maven | The versions Maven selected for each module (the classpath the index recorded), joined with the POMs: parent chain, properties, `dependencyManagement` and imported BOMs, scopes, `optional`, exclusions carried along each path | No more than indexing (`dependency:build-classpath`) |
+| Gradle | The resolution result the index's init script reports for the four classpath configurations; BOM and platform nodes are walked through | No more than indexing |
+
+Maven's own `dependency:tree` and `gradle dependencies` were rejected as sources: a second build
+tool run per index, and both resolve again (network, plugins). They are the test oracles instead.
+
+Completeness: every package the inventory lists is a graph node. A direct package whose edges
+are not known gets an edge from its unit and a gap; any other uncovered package is a gap. Gaps
+mark the CycloneDX `dependencies` composition `incomplete` and are named in
+`prism:dependencies:incomplete`. Known gaps: `requirements.txt` and `Pipfile.lock` (no edges
+recorded), a C# project without `packages.lock.json`, a Python environment's own tools (`pip` in
+a `.venv`), and a Maven module whose classpath could not be resolved (a reactor sibling not yet
+installed: grove runs no `compile` phase).
+
+Checked edge for edge, zero differences: `npm ls --all --package-lock-only` (5 lockfiles),
+`cargo metadata --offline --locked` (6), `composer show --locked --tree` (2), `go mod graph` with
+`-mod=readonly` (5 modules), `uv tree --frozen --universal` (2), `gradle dependencies` (a test
+build with BOMs, `api`/`implementation`, `runtimeOnly` and test configurations), and
+`mvn dependency:tree -Dverbose` (commons-codec, commons-compress, commons-net, commons-lang, a
+two-module reactor). Not checked against their own tools: pnpm, yarn, poetry, NuGet (the tools
+are not installed here).
+
 ## Risks
 
 | Risk | Effect | Handling |

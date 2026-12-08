@@ -22,6 +22,10 @@
       {
         "name": "prism:sbom:incomplete",
         "value": "1 package(s) without a pinned version"
+      },
+      {
+        "name": "prism:dependencies:incomplete",
+        "value": "go.mod (2 required modules' go.mod not in the module cache (github.com/a/b@v1.2.3, golang.org/x/text@v0.3.0)), java (no per-module resolution recorded: run prism index)"
       }
     ]
   },
@@ -436,20 +440,61 @@
           "value": "web/package-lock.json"
         }
       ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "prism:unit:.",
+      "name": ".",
+      "properties": [
+        {
+          "name": "prism:build-unit-ecosystem",
+          "value": "go"
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "prism:unit:web",
+      "name": "web",
+      "properties": [
+        {
+          "name": "prism:build-unit-ecosystem",
+          "value": "npm"
+        }
+      ]
     }
   ],
   "dependencies": [
     {
       "ref": "repository",
       "dependsOn": [
+        "prism:unit:.",
+        "prism:unit:web"
+      ]
+    },
+    {
+      "ref": "prism:unit:.",
+      "dependsOn": [
         "pkg:golang/example.com/local@v0.0.0",
         "pkg:golang/github.com/a/b@v1.2.3",
+        "pkg:golang/golang.org/x/text@v0.3.0"
+      ]
+    },
+    {
+      "ref": "prism:unit:web",
+      "dependsOn": [
         "pkg:npm/%40scope/pkg@1.0.0",
         "pkg:npm/left-pad@1.3.0",
         "pkg:npm/legal@2.0.0",
         "pkg:npm/string-width@4.2.3",
         "pkg:npm/typescript@5.0.0",
         "pkg:npm/wrap@1.0.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/wrap@1.0.0",
+      "dependsOn": [
+        "pkg:npm/left-pad@1.1.0"
       ]
     }
   ],
@@ -461,7 +506,7 @@
       ]
     },
     {
-      "aggregate": "incomplete_first_party_only",
+      "aggregate": "incomplete",
       "dependencies": [
         "repository"
       ]
