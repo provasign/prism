@@ -1107,6 +1107,12 @@ func DependencyOf(root string, deps []ResolvedDependency, file, key string) (Res
 	return groveeng.DependencyOf(root, deps, file, key)
 }
 
+// DependencyOfRef is DependencyOf for one recorded reference: an npm
+// reference reached through a re-export goes to the copy that declares it.
+func DependencyOfRef(root string, deps []ResolvedDependency, ref ExternalRef) (ResolvedDependency, bool) {
+	return groveeng.DependencyOfRef(root, deps, ref)
+}
+
 // JavaArtifact is a classpath entry the Java pass gave javac, with its Maven
 // coordinates when known.
 type JavaArtifact = groveeng.JavaArtifact

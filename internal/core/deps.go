@@ -52,6 +52,9 @@ type DepsDependency struct {
 	Dev       bool   `json:"dev,omitempty"`
 	Local     bool   `json:"local,omitempty"`
 	Note      string `json:"note,omitempty"`
+	// Current: what the build files say now, when they changed since the
+	// index was built (Version is what the index was built against).
+	Current   string `json:"current,omitempty"`
 	Sites     int    `json:"sites"`
 	TestSites int    `json:"testSites,omitempty"`
 	Symbols   int    `json:"symbols"`
@@ -372,7 +375,7 @@ func newDepsAttributor(root string, imports map[string][]string) *depsAttributor
 	for _, d := range a.deps {
 		k := instKey{d.Scope, d.Ecosystem, d.Name, d.Version, d.Path}
 		a.inst[k] = &DepsDependency{Scope: d.Scope, Ecosystem: d.Ecosystem, Name: d.Name, Version: d.Version,
-			Evidence: d.Evidence, Source: d.Source, Path: d.Path, Direct: d.Direct, Dev: d.Dev, Local: d.Local, Note: d.Note}
+			Evidence: d.Evidence, Source: d.Source, Path: d.Path, Direct: d.Direct, Dev: d.Dev, Local: d.Local, Note: d.Note, Current: d.Current}
 	}
 	return a
 }
@@ -395,7 +398,7 @@ func (a *depsAttributor) attribute(r grove.ExternalRef) (k instKey, ok, own, cou
 		}
 		d, ok = a.javaCache[ck], a.javaFound[ck]
 	} else {
-		d, ok = grove.DependencyOf(a.root, a.deps, r.File, r.Key)
+		d, ok = grove.DependencyOfRef(a.root, a.deps, r)
 	}
 	if !ok && a.own.unresolved(r.Key) {
 		return instKey{}, false, true, true
@@ -404,7 +407,7 @@ func (a *depsAttributor) attribute(r grove.ExternalRef) (k instKey, ok, own, cou
 		k = instKey{d.Scope, d.Ecosystem, d.Name, d.Version, d.Path}
 		if a.inst[k] == nil {
 			a.inst[k] = &DepsDependency{Scope: d.Scope, Ecosystem: d.Ecosystem, Name: d.Name, Version: d.Version,
-				Evidence: d.Evidence, Source: d.Source, Path: d.Path, Local: d.Local, Note: d.Note}
+				Evidence: d.Evidence, Source: d.Source, Path: d.Path, Local: d.Local, Note: d.Note, Current: d.Current}
 		}
 		return k, true, false, false
 	}
