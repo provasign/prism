@@ -567,9 +567,9 @@ func depsCoverage(imports map[string][]string, complete map[string]bool, javaNot
 			c.State, c.Detail = "import-scoped", "sites come from import statements, not a compiler; a method called on an object a library returned is not attributed"
 			switch lang {
 			case "kotlin":
-				c.Detail += "; an import alias is not followed; versions come from the Java pass's classpath record, so a build without Java sources has none"
+				c.Detail += "; an import alias is not followed; versions come from the build's classpath (Maven or Gradle)"
 			case "csharp":
-				c.Detail += "; a type named through a namespace using is attributed only when the file imports one non-platform namespace"
+				c.Detail += "; a type named through several namespace usings is attributed only when the project's NuGet packages are restored"
 			case "php":
 				c.Detail += "; an import alias is not followed"
 			}
