@@ -339,17 +339,37 @@ only when `workspace push --capabilities` is given.
 
 ### 6. Storage
 
-Keep marker rows. The allowlist adds about a fifth to the marker entries on Prism (section 5),
-which is a few kilobytes in a 20 MB index. Marker rows already have:
+**Measured 2026-12-07** on grafana (corpus `ci-corpus-2026-12-01/grafana-122750`, 400 MB index;
+Go and TypeScript), through grove's `Reader`, OS cache warm, medians of 5:
+
+| Query | Before | After the step 0 change |
+|---|---|---|
+| Every reference site (296,027 sites in 25,787 rows, 20.6 MB of text) | 145–161 ms | same |
+| Group into 842 packages and 14,595 keys | 11 ms | same |
+| One key, 1 site or 16,626 sites | 58–80 ms | same |
+| 70 keys in one call (one package's symbols) | 1,064 ms | **105 ms** |
+
+The store filters by key with one `instr` per key over every row, so each extra key added about
+15 ms. `Reader.ExternalRefs` now reads every record once and filters in memory when asked for
+more than three keys (grove `pkg/grove/reader.go`, `externalRefScanKeys`), with a test that both
+paths return the same sites in the same order.
+
+**Decision:** keep marker rows. A single key at about 60 ms on the largest corpus index is small
+against a CLI call's cost, and every multi-key query is now bounded by one full read. A dedicated
+table `(key, caller, file, line, col)` with an index on `key` is reconsidered only if a repository
+several times grafana's size appears, or if a per-key lookup becomes part of a loop. It would need
+its own per-file delete, its own place in the determinism check, and a schema bump.
+
+The allowlisted capability sites (section 5) add about a fifth to the marker entries on Prism. On
+grafana that would be in the order of 4 MB of text and 30 ms on a full read; to be measured in
+step 6.
+
+Marker rows already have:
 - carry-over for unchanged files in the incremental path (`internal/graph/incremental.go`);
 - a place in the edge fingerprint that the determinism check reads;
 - a partial index (`idx_e3_extref`).
 
 Add the matching partial index for `capability-ref`.
-
-A dedicated table `(key, caller, file, line, col)` with an index on `key` is built only if step 0
-measures a key lookup above 50 ms on the largest corpus index. It would need its own per-file
-delete, its own place in the determinism check, and a schema bump with rebuild on open.
 
 ### 7. Accuracy measurement
 
@@ -394,7 +414,7 @@ root. No tag with either red.
 
 | Step | Work | Repositories | Done when |
 |---|---|---|---|
-| 0 | Fix the two shipped defects (`javax.*` filter, `requirePin`). Measure package inventory, high-fanout site listing, and cold and warm symbol lookup on the largest corpus index. Write the fixtures below and the per-language measurement (section 7) | grove, prism | Defects fixed with tests; numbers recorded; storage decision confirmed |
+| 0 | Fix the two shipped defects (`javax.*` filter, `requirePin`). Measure package inventory, high-fanout site listing, and cold and warm symbol lookup on the largest corpus index. Write the fixtures below and the per-language measurement (section 7) | grove, prism | Defects fixed with tests; numbers recorded; storage decision confirmed. **Done 2026-12-07:** both defects, the measurement and the storage decision (section 6). Open: fixtures and section 7 |
 | 1 | **First milestone, local only.** Go (`go.mod`, `go.work`, workspace mode recorded), npm with `package-lock.json` (declaring copy kept), Java with a trusted single-module Maven compile classpath and declaring origin recorded. Evidence labels. `prism deps` inventory, package and symbol views, `--unused`, coverage per build unit; readiness in `status` and `doctor`. Multi-module Maven and Gradle main/test ship with explicit partial coverage | grove, prism | The first four milestone fixtures pass. A confident wrong version fails the gate |
 | 2 | Bundle format 2, self-contained; server stores and returns it; `prism deps --symbol` across uploaded repositories | prism | The round-trip fixture passes; formats 0 and 1 still upload and answer with declared versions. Format 2 is frozen here |
 | 3 | Java per-context classpaths: per project, source set and configuration, for multi-module Maven and Gradle | grove | Maven and Gradle fixtures pass without partial labels |
@@ -430,7 +450,6 @@ Steps 1 and 3 change what the Java pass records, and steps 5 and 6 add records: 
 
 ## Not verified
 
-- Key lookup time on a large index (step 0 measures it).
 - Whether `go list` output cached by the Go pass carries module versions for every package. If so,
   it can cross-check `go.mod`.
 - How much of a typical Rust repository the SCIP pass covers.
