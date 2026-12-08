@@ -58,8 +58,8 @@ type IndexIdentity struct {
 }
 
 // Coverage says, for one language, whether its reference sites into
-// dependencies were recorded: complete, partial, import-scoped, absent or
-// not-recorded, as `prism deps` reports it.
+// dependencies were recorded: complete, partial, import-scoped, absent,
+// not-recorded or unsupported, as `prism deps` reports it.
 type Coverage struct {
 	Language string `json:"language"`
 	Files    int    `json:"files"`
@@ -195,6 +195,9 @@ func BuildAttributed(ctx context.Context, root, repo, ref string, attr Attributo
 	}
 	files := map[string][]string{}
 	for _, ref := range refs {
+		if strings.HasPrefix(ref.Key, "cs:") {
+			continue // C# references are not supported (grove.UnsupportedRefKey)
+		}
 		src, ok := files[ref.File]
 		if !ok {
 			if data, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(ref.File))); err == nil {

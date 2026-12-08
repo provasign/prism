@@ -284,10 +284,10 @@ Ordered by how well the existing pass supports a correct key.
 
 | Language | What the pass gives today | Plan | Expected quality |
 |---|---|---|---|
-| Kotlin | No analyzer; `KeyFor` has no Kotlin case | `jvm:` keys from imports, as Python does | Import-scoped |
+| Kotlin | No analyzer; `KeyFor` has no Kotlin case | `jvm:` keys from imports, as Python does | Import-scoped. Built instead: a classpath-typed source pass (section 7) |
 | Rust | rust-analyzer SCIP pass, run only where item-level macros need it; SCIP symbols name crate and version | Where SCIP ran: compiler keys. Elsewhere: `use` paths with Cargo.toml renames | Mixed; stated per repository |
 | PHP | In-process resolver with PSR-4 maps from Composer | Namespace to package through `vendor/composer/installed.json` | Import-scoped |
-| C# | In-process resolver over project files; not Roslyn | Namespace to NuGet package needs `obj/project.assets.json`; a namespace is not a package name | Import-scoped, weakest mapping |
+| C# | In-process resolver over project files; not Roslyn | Namespace to NuGet package needs `obj/project.assets.json`; a namespace is not a package name | Import-scoped, weakest mapping. Not supported in Prism (section 7) |
 | Swift | No pass | Deferred | |
 | C, C++, Objective-C | clang-family pass; no package ecosystem | No keys. Capability sites only (section 5), matched by function name | |
 
@@ -401,10 +401,22 @@ Reported per language, separately:
 
 Added to `eval/baseline.json` so CI holds them.
 
-**Measured 2026-12-08** (`grove-eval extref`, hand-written fixtures; grove `910aed72`). Precision
+**Measured 2026-12-08** (`grove-eval extref`, hand-written fixtures; grove `a50f6f25`). Precision
 and version accuracy are 1.0000 for every language. Recall is 1.0000 for Go, Java, TypeScript,
-Python, Rust and PHP. It is 0.3333 for Kotlin (the import recorder misses a type annotation and a
-static field read) and 0.3333 for C# (two non-platform `using`s with packages not restored). Unknown
+Python, Rust and PHP; 0.9545 for Kotlin (22 sites; a lambda over `sumOf` is not typed) and 0.3333
+for C# (two non-platform `using`s with packages not restored).
+
+Kotlin was rebuilt after the first measurement (0.3333): a source pass typed by the build's
+classpath (descriptors and generic signatures), scored against kotlinc's bytecode by
+`grove-eval extref-kotlin`. On easy-db-lab (442 files, 69k lines, held out while writing the
+pass): precision 0.9452, recall 0.9001. picocli's Kotlin examples: 0.95 and 1.0. Bytecode cannot
+see type mentions, inlined constants or calls inside inline functions, so precision is understated.
+
+C# is announced as not supported. Its references are still recorded by grove, but Prism drops
+`cs:` sites from `prism deps`, bundles and link-server attribution, gives C# symbols no keys, and
+change-impact falls back to a name search with the reason "C# references across repositories are
+not supported". Supporting it needs packages restored, assemblies' signatures read, and Roslyn as
+the measuring oracle; none is available here. Unknown
 share is 0 except Python (0.25: one import whose distribution cannot be identified, left unknown as
 expected). Writing the fixtures found three recorder gaps, now fixed: vendored Go modules, TypeScript
 values read through imports, and Java fields from other artifacts. The consumer-and-library oracle
@@ -464,7 +476,7 @@ change-impact recall and precision unchanged; determinism OK).
 | 2 | Built. Bundle format 2 with index identity, coverage, dependencies and per-site attribution; `prism deps --symbol --server` | prism `7654b0c` |
 | 3 | Built for Maven reactors (main and test per module) and Gradle source sets, checked on a real Gradle 9.8 build; javac compiles each context against its own classpath | grove `ccf6986a`, `24fa77e2`, `4a9cac9f`; prism `351fc1d` |
 | 4 | Built: pnpm, yarn (classic, berry), Cargo, Composer, poetry, uv, Pipfile.lock, requirements pins, `.venv` | grove `9a67e6f7` |
-| 5 | Built, labelled import-scoped: Rust, Kotlin, PHP, C#, with `KeyFor` cases and NuGet | grove `eedcdc25`, `0070ebe4`; prism `4b92df8` |
+| 5 | Built, labelled import-scoped: Rust, Kotlin, PHP, C#, with `KeyFor` cases and NuGet. Kotlin then rebuilt as a classpath-typed source pass; C# announced as not supported | grove `eedcdc25`, `0070ebe4`, `a50f6f25`; prism `4b92df8` |
 | 6 | Built. `capability-ref` for Go, Java, Python, and Node modules through `@types/node`; catalog and `prism deps --capabilities [category]` | grove `710e2ffe`; prism `0577c0e` |
 | 7 | Not started. Needs the A/B gate and approval for a paid run | |
 
@@ -490,14 +502,14 @@ program; reflection means calling or reaching code by name.
 | Limit | Effect |
 |---|---|
 | A Maven build outside the root reactor (guava `android/`) is not gathered | Its files are reported as in no listed module; no version |
-| Kotlin and PHP import aliases are not kept by the parser | Calls through an alias are not recorded (needs an astkit import-format change) |
-| C# `Type.Member` through several namespace `using`s needs the NuGet packages restored | Restored: the assemblies' public types decide the namespace. Not restored: only aliases and a single non-platform `using` are recorded |
-| Kotlin sites are import-scoped | A Kotlin-only build records its Gradle classpath (versions are attributed), but no compiler binds the call |
+| PHP import aliases are not kept by the parser | Calls through an alias are not recorded (needs an astkit import-format change). Kotlin's pass reads its own imports and follows aliases |
+| C# is not supported | Fixture recall 0.33 without restored packages; Prism reports no C# sites and name-matches C# symbols across repositories |
+| Kotlin sites come from a source pass, not kotlinc | Held-out recall 0.90, precision 0.95. Not followed: lambdas over standard-library generic calls other than common collection operations, library DSLs' receiver lambdas. `RefEvidence` still labels them import-scoped |
 | Per-context javac costs time on large reactors | guava: Java pass 27 s to 31 s, whole index 52 s to 56 s; call candidates unchanged (297,287) |
 | Capability records for TypeScript/JavaScript need `@types/node` installed | Without it no Node module call is recorded; coverage says so |
 | Capability records name the called API only | Calls through interfaces, wrappers or reflection are not seen; the output is not a full inventory |
 | Algorithm from a literal argument is read from the source line | A constant or variable argument gives no algorithm |
-| `KeyFor` now answers for Rust, Kotlin, PHP and C# | change-impact can list cross-repository consumers in those languages. That is agent-visible and must be named in the release notes |
+| `KeyFor` now answers for Rust, Kotlin, PHP and C# | change-impact can list cross-repository consumers in Rust, Kotlin and PHP (Prism ignores C#'s keys). That is agent-visible and must be named in the release notes |
 | A grove release must precede the prism one | Prism's pinned build with `GOWORK=off` needs the new grove API |
 
 **Review of 2026-12-07 (held release and bundle format 2).** Every finding now has an

@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"context"
 	"encoding/json"
 	"github.com/provasign/prism/v2/internal/testtool"
 	"net/http"
@@ -13,6 +14,7 @@ import (
 	"testing"
 
 	"github.com/provasign/prism/v2/internal/core"
+	"github.com/provasign/prism/v2/internal/grove"
 	"github.com/provasign/prism/v2/internal/linkserver"
 	"github.com/provasign/prism/v2/internal/trust"
 	"github.com/provasign/prism/v2/internal/workspace"
@@ -1626,6 +1628,53 @@ func TestWorkspaceChangeImpactRustImportScoped(t *testing.T) {
 	for _, l := range strings.Split(out, "\n") {
 		if strings.Contains(l, "../app/src/main.rs:4:") && !strings.Contains(l, "[import-scoped]") {
 			t.Fatalf("the Rust site is labelled resolved: %s\n%s", l, out)
+		}
+	}
+}
+
+// C# references across repositories are not supported: a C# consumer is
+// found by a text search for the name, labelled so, with the reason.
+func TestWorkspaceChangeImpactCSharpUnsupported(t *testing.T) {
+	parent, _ := filepath.EvalSymlinks(t.TempDir())
+	t.Setenv("PRISM_STATE_DIR", filepath.Join(parent, "state"))
+	lib, app := filepath.Join(parent, "lib"), filepath.Join(parent, "app")
+	writeCLIFile(t, lib, "Lib.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\"></Project>\n")
+	writeCLIFile(t, lib, "prism.yaml", "version: 2\nworkspace_repo: app=../app\n")
+	writeCLIFile(t, lib, "Codec.cs", "namespace Acme.Lib\n{\n    public static class Codec\n    {\n        public static int Parse(string s) { return 1; }\n    }\n}\n")
+	writeCLIFile(t, app, "App.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\"></Project>\n")
+	writeCLIFile(t, app, "Program.cs", "using Acme.Lib;\n\nclass Program\n{\n    static int Main() { return Codec.Parse(\"x\"); }\n}\n")
+	if rc := cmdIndex([]string{lib, "--allow-heuristic"}); rc != 0 {
+		t.Fatalf("index lib rc=%d", rc)
+	}
+	if rc := cmdIndex([]string{app, "--allow-heuristic"}); rc != 0 {
+		t.Fatalf("index app rc=%d", rc)
+	}
+	t.Chdir(lib)
+	out := captureStdout(func() { cmdChangeImpact([]string{"Codec.Parse", "--format", "text"}) })
+	if !strings.Contains(out, "C# references across repositories are not supported") {
+		t.Fatalf("the C# reason is not given:\n%s", out)
+	}
+	for _, l := range strings.Split(out, "\n") {
+		if strings.Contains(l, "../app/Program.cs:5:") && !strings.Contains(l, "[name match, not resolved]") {
+			t.Fatalf("the C# site is not labelled a name match: %s\n%s", l, out)
+		}
+	}
+	if !strings.Contains(out, "../app/Program.cs:5:") {
+		t.Fatalf("the C# name match is not listed:\n%s", out)
+	}
+	// prism deps in the consumer lists C# as unsupported and no cs: site.
+	t.Chdir(app)
+	deps := captureStdout(func() { cmdDeps([]string{"--format", "json"}) })
+	if !strings.Contains(deps, `"unsupported"`) {
+		t.Fatalf("deps does not announce C# as unsupported:\n%s", deps)
+	}
+	refs, _, err := grove.ReadAllExternalRefs(context.Background(), app)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range refs {
+		if strings.HasPrefix(r.Key, "cs:") {
+			t.Fatalf("a cs: site is read for deps and bundles: %+v", r)
 		}
 	}
 }

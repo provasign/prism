@@ -425,6 +425,10 @@ Kotlin, Objective-C, COBOL, and JCL, through the embedded Grove engine.
 
 - Semantic depth varies by language, and by the native toolchain available in the repository.
 - COBOL and JCL are structural and heuristic only, with no published accuracy oracle yet.
+- References into other repositories and dependencies: compiler-resolved for Go, Java and
+  TypeScript; typed by the build's classpath for Kotlin; import-scoped for Python, Rust and PHP;
+  not supported for C# (change-impact falls back to a labelled name search). See
+  [docs/MULTI_REPO.md](docs/MULTI_REPO.md#what-is-recorded-per-language).
 - `prism doctor` reports each language's indexing and resolution tier and its limitations
   (Grove's own capability manifest) under its `languages` key, alongside index and engine status.
 

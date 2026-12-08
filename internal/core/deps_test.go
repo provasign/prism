@@ -157,6 +157,37 @@ func TestDepsPythonOwnModulesAndCoverage(t *testing.T) {
 	}
 }
 
+// C# references are announced as unsupported; Kotlin's are partial once its
+// pass has run, absent before.
+func TestDepsCoverageCSharpAndKotlin(t *testing.T) {
+	files := map[string][]string{"src/App.cs": nil, "app/Main.kt": nil}
+	for _, tc := range []struct {
+		complete map[string]bool
+		kotlin   string
+	}{{map[string]bool{"kotlin": true}, "partial"}, {map[string]bool{}, "absent"}} {
+		states := map[string]string{}
+		for _, c := range depsCoverage(files, tc.complete, "", true) {
+			states[c.Language] = c.State
+		}
+		if states["csharp"] != "unsupported" || states["kotlin"] != tc.kotlin {
+			t.Errorf("complete %v: coverage %v, want csharp unsupported, kotlin %s", tc.complete, states, tc.kotlin)
+		}
+	}
+}
+
+// A C# symbol gets no keys, so linked repositories are searched for its
+// name, with the reason given.
+func TestLinkTargetCSharpUnsupported(t *testing.T) {
+	tg := targetFor(t.TempDir(), "csharp", "method", "src/Lib.cs", "Lib.Codec.Parse")
+	if len(tg.Keys) != 0 {
+		t.Fatalf("csharp keys %v, want none", tg.Keys)
+	}
+	_, fallback, why := sortLinkTargets([]linkTarget{tg}, true, map[string]bool{}, map[string]bool{"csharp": true})
+	if len(fallback) != 1 || why != "C# references across repositories are not supported" {
+		t.Errorf("fallback %v, why %q", fallback, why)
+	}
+}
+
 func TestJavaOwnType(t *testing.T) {
 	own := javaOwnTypeNames(map[string][]string{
 		"guava/src/com/google/common/base/Preconditions.java":                   nil,

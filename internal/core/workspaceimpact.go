@@ -51,6 +51,9 @@ func targetFor(root, language, kind, file, qualified string) linkTarget {
 	if t.Language == "" {
 		t.Language = languageOfFile(file)
 	}
+	if t.Language == "csharp" {
+		t.Keys = nil // not supported: other repositories are searched for the name
+	}
 	if kind == "constructor" && len(segs) >= 2 {
 		t.Name, t.Owner = segs[len(segs)-2], ""
 	}
@@ -402,8 +405,8 @@ func sortLinkTargets(targets []linkTarget, indexed bool, complete, langs map[str
 			fallback, why = append(fallback, t), kindReason(t)
 		default:
 			an := keyAnalyzer(t.Keys[0])
-			// Kotlin shares Java's jvm: keys and records its sites by
-			// import, without the Java pass: a Kotlin-only repository
+			// Kotlin shares Java's jvm: keys and records its sites with its
+			// own pass, without the Java pass: a Kotlin-only repository
 			// answers from those records.
 			kotlinOnly := an == "java" && langs["kotlin"] && !langs["java"]
 			if an != "" && !complete[an] && !kotlinOnly {
@@ -661,6 +664,9 @@ func kindReason(t linkTarget) string {
 	}
 	if t.Language == "" {
 		return "this kind of symbol has no cross-repository records"
+	}
+	if t.Language == "csharp" {
+		return "C# references across repositories are not supported"
 	}
 	return t.Language + " has no cross-repository records"
 }

@@ -1075,17 +1075,29 @@ func ReadExternalImplementers(ctx context.Context, root string, ifaces []string)
 	return r.ExternalImplementers(ctx, ifaces)
 }
 
+// UnsupportedRefKey: a key of a language whose external references Prism
+// does not report. C#'s (cs:) are recorded from namespace usings alone and
+// miss most sites, so they are not listed, attributed or linked.
+func UnsupportedRefKey(key string) bool { return strings.HasPrefix(key, "cs:") }
+
 // ReadAllExternalRefs lists every external reference site in the existing
-// index under root, and each file's imports. Nothing is written under root.
+// index under root, except UnsupportedRefKey ones, and each file's imports.
+// Nothing is written under root.
 func ReadAllExternalRefs(ctx context.Context, root string) ([]ExternalRef, map[string][]string, error) {
 	r, err := groveeng.OpenReader(root)
 	if err != nil {
 		return nil, nil, err
 	}
 	defer r.Close()
-	refs, err := r.AllExternalRefs(ctx)
+	all, err := r.AllExternalRefs(ctx)
 	if err != nil {
 		return nil, nil, err
+	}
+	refs := all[:0]
+	for _, ref := range all {
+		if !UnsupportedRefKey(ref.Key) {
+			refs = append(refs, ref)
+		}
 	}
 	imports, err := r.FileImports(ctx)
 	if err != nil {

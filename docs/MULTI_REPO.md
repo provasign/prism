@@ -135,7 +135,7 @@ Every row from another repository is one of:
 |---|---|
 | plain | The other repository's compiler resolved a reference to this symbol |
 | `[implements X]` | A Go type there implements the changed interface |
-| `[import-scoped]` | Python, Rust, PHP, C# and Kotlin: no compiler pass bound the call; it names something the file imported under this package and name |
+| `[import-scoped]` | Python, Rust, PHP and Kotlin: no compiler pass bound the call. Python, Rust and PHP: it names something the file imported under this package and name. Kotlin: a source pass typed it by the build's classpath |
 | `[name match, not resolved]` | A whole-word text match, in a file that imports the package or names the owner type |
 
 Name matching is used for a repository where the compiler pass has not completed or there is no
@@ -154,7 +154,18 @@ skipped because its manifest does not require the package, stale, not searched.
 | Java | calls, constructors, type uses, extends and implements | `jvm:<package>#<Outer.Inner>.<member>` |
 | TypeScript, JavaScript | calls, `new`, type uses, extends and implements | `npm:<package>#<Class>.<member>` |
 | Python | calls through imported names | `py:<module>#<name>` |
-| Rust, Kotlin, C#, PHP, C/C++, Ruby, Swift | name matches only | — |
+| Kotlin | library types named, and members reached through values of those types, typed by the build's classpath (a source pass, not kotlinc) | `jvm:<package>#<Type>.<member>`; a top-level or extension function `jvm:<package>#<name>` |
+| Rust | calls through `use` paths | `rs:<crate>#<path>` |
+| PHP | calls through `use` imports | `php:<Namespace>#<Class>.<member>` |
+| C# | not supported: name matches only, with the reason in the header | — |
+| C/C++, Ruby, Swift | name matches only | — |
+
+Kotlin was measured against compiled bytecode on a 69k-line repository not used while writing the
+pass: 90% of its library references found, 95% of the sites it records correct. A lambda over a
+standard-library generic call (`list.sumOf { it.x() }`) is not followed. C# references need
+restored NuGet packages and a resolver Prism does not have; the fixture found one site in three,
+so they are not reported: change-impact searches for the name, and `prism deps` lists C# as
+`unsupported`.
 
 Overloads share a key. TypeScript needs the dependency resolvable (`node_modules`); a package
 whose types come from DefinitelyTyped is keyed by the shape of those types, which may differ from
