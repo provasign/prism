@@ -1570,3 +1570,62 @@ func TestServerAnswersAreCleanedBeforePrinting(t *testing.T) {
 		}
 	}
 }
+
+// Review acceptance test: a Kotlin-only consumer of a Java library has no
+// Java pass, and answers from the sites its Kotlin imports recorded,
+// labelled import-scoped, not resolved.
+func TestWorkspaceChangeImpactKotlinOnlyConsumer(t *testing.T) {
+	if !hasJDK() {
+		t.Skip("no JDK")
+	}
+	base, _ := filepath.EvalSymlinks(t.TempDir())
+	t.Setenv("PRISM_STATE_DIR", filepath.Join(base, "state"))
+	lib, app := filepath.Join(base, "lib"), filepath.Join(base, "app")
+	writeCLIFile(t, lib, "pom.xml", "<project><modelVersion>4.0.0</modelVersion><groupId>com.acme</groupId><artifactId>lib</artifactId><version>1.0</version></project>\n")
+	writeCLIFile(t, lib, "prism.yaml", "version: 2\nworkspace_repo: app=../app\n")
+	writeCLIFile(t, lib, "src/main/java/com/acme/lib/Box.java", "package com.acme.lib;\n\npublic class Box {\n    public static int open() { return 1; }\n}\n")
+	writeCLIFile(t, app, "settings.gradle.kts", "rootProject.name = \"app\"\n")
+	writeCLIFile(t, app, "src/main/kotlin/app/Main.kt", "package app\n\nimport com.acme.lib.Box\n\nfun run(): Int {\n    return Box.open()\n}\n")
+	if rc := cmdIndex([]string{lib, "--allow-heuristic"}); rc != 0 {
+		t.Fatalf("index lib rc=%d", rc)
+	}
+	if rc := cmdIndex([]string{app, "--allow-heuristic"}); rc != 0 {
+		t.Fatalf("index app rc=%d", rc)
+	}
+	t.Chdir(lib)
+	out := captureStdout(func() { cmdChangeImpact([]string{"Box.open", "--format", "text"}) })
+	if !strings.Contains(out, "../app/src/main/kotlin/app/Main.kt:6:") || !strings.Contains(out, "return Box.open()  [in ") {
+		t.Fatalf("the Kotlin site is not listed:\n%s", out)
+	}
+	if !strings.Contains(out, "[import-scoped]") || strings.Contains(out, "compiler pass has not completed") {
+		t.Fatalf("the Kotlin site is not labelled import-scoped, or fell back:\n%s", out)
+	}
+}
+
+// Review acceptance test: a Rust consumer's site is recorded by import,
+// with no compiler pass, and is labelled so.
+func TestWorkspaceChangeImpactRustImportScoped(t *testing.T) {
+	parent, _ := filepath.EvalSymlinks(t.TempDir())
+	lib, app := filepath.Join(parent, "mylib"), filepath.Join(parent, "app")
+	writeCLIFile(t, lib, "Cargo.toml", "[package]\nname = \"mylib\"\nversion = \"0.1.0\"\nedition = \"2021\"\n")
+	writeCLIFile(t, lib, "src/lib.rs", "pub fn helper() -> i32 {\n    1\n}\n")
+	writeCLIFile(t, lib, "prism.yaml", "version: 2\nworkspace_repo: app=../app\n")
+	writeCLIFile(t, app, "Cargo.toml", "[package]\nname = \"app\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n[dependencies]\nmylib = { path = \"../mylib\" }\n")
+	writeCLIFile(t, app, "src/main.rs", "use mylib::helper;\n\nfn main() {\n    println!(\"{}\", helper());\n}\n")
+	if rc := cmdIndex([]string{lib, "--allow-heuristic"}); rc != 0 {
+		t.Fatalf("index lib rc=%d", rc)
+	}
+	if rc := cmdIndex([]string{app, "--allow-heuristic"}); rc != 0 {
+		t.Fatalf("index app rc=%d", rc)
+	}
+	t.Chdir(lib)
+	out := captureStdout(func() { cmdChangeImpact([]string{"helper", "--format", "text"}) })
+	if !strings.Contains(out, "../app/src/main.rs:4:") {
+		t.Fatalf("the Rust site is not listed:\n%s", out)
+	}
+	for _, l := range strings.Split(out, "\n") {
+		if strings.Contains(l, "../app/src/main.rs:4:") && !strings.Contains(l, "[import-scoped]") {
+			t.Fatalf("the Rust site is labelled resolved: %s\n%s", l, out)
+		}
+	}
+}

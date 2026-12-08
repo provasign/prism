@@ -2,6 +2,7 @@ package core
 
 import (
 	"context"
+	"encoding/json"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -241,5 +242,134 @@ func TestBundleFormat2RoundTrip(t *testing.T) {
 	r := resp.Repos[0]
 	if r.Sites[0].Dep != 1 || len(r.Dependencies) != 1 || r.Dependencies[0].Name != "example.com/lib" || !r.Dependencies[0].Local {
 		t.Errorf("site instance = %+v, dependencies %+v", r.Sites[0], r.Dependencies)
+	}
+}
+
+// Review acceptance test: no field of an exported bundle carries a
+// machine-local path, here a Go replacement directory outside the
+// repository given by absolute path.
+func TestBundleCarriesNoLocalPath(t *testing.T) {
+	if _, err := exec.LookPath("go"); err != nil {
+		t.Skip("go toolchain not available")
+	}
+	parent, _ := filepath.EvalSymlinks(t.TempDir())
+	libDir := filepath.Join(parent, "synthetic-machine-local-xyz", "lib")
+	depsWrite(t, libDir, "go.mod", "module example.com/lib\n\ngo 1.22\n")
+	depsWrite(t, libDir, "lib.go", "package lib\n\nfunc F() int { return 1 }\n")
+	app := filepath.Join(parent, "app")
+	depsWrite(t, app, "go.mod", "module example.com/app\n\ngo 1.22\n\nrequire example.com/lib v1.0.0\n\nreplace example.com/lib => "+libDir+"\n")
+	depsWrite(t, app, "main.go", "package main\n\nimport \"example.com/lib\"\n\nfunc main() { _ = lib.F() }\n")
+	gc := grove.NewClient().WithTokenFromDir(app)
+	if err := gc.EnsureRunning(t.Context()); err != nil {
+		t.Fatalf("grove ensure: %v", err)
+	}
+	ctx := context.Background()
+	if _, err := gc.Index(ctx, app); err != nil {
+		t.Fatalf("index: %v", err)
+	}
+	gc.Shutdown()
+	b, err := linkserver.BuildAttributed(ctx, app, "example.org/app", "main", BundleAttribution)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(b.Dependencies) == 0 {
+		t.Fatalf("no dependencies exported: %+v", b)
+	}
+	raw, err := json.Marshal(b)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, leak := range []string{"synthetic-machine-local-xyz", parent} {
+		if strings.Contains(string(raw), leak) {
+			t.Errorf("bundle carries %q: %s", leak, raw)
+		}
+	}
+}
+
+func TestPortableText(t *testing.T) {
+	for in, want := range map[string]string{
+		"replaced by the directory /home/u/src/lib":     "replaced by the directory a local path",
+		`built from C:\Users\u\lib`:                     "built from a local path",
+		"read from /repo/root/sub/go.mod":               "read from sub/go.mod",
+		"a go.work member, built from its directory":    "a go.work member, built from its directory",
+		"namespace matched to the package id by prefix": "namespace matched to the package id by prefix",
+		"node_modules/wrap/node_modules/left-pad":       "node_modules/wrap/node_modules/left-pad",
+	} {
+		if got := portableText(in, "/repo/root"); got != want {
+			t.Errorf("portableText(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
+// Review acceptance test: an app calls a function its wrapper re-exports
+// from the wrapper's private left-pad@1.1.0, beside the app's own
+// left-pad@1.3.0. The site goes to 1.1.0 locally and after bundle export.
+// Needs a typescript package: GROVE_TEST_TYPESCRIPT (as grove's tests).
+func TestReexportedSiteLocalAndExported(t *testing.T) {
+	tsDir := os.Getenv("GROVE_TEST_TYPESCRIPT")
+	if tsDir == "" {
+		t.Skip("GROVE_TEST_TYPESCRIPT not set")
+	}
+	if _, err := exec.LookPath("node"); err != nil {
+		t.Skip("node not available")
+	}
+	app, _ := filepath.EvalSymlinks(t.TempDir())
+	pad := func(dir, v string) {
+		depsWrite(t, app, dir+"/package.json", `{"name":"left-pad","version":"`+v+`","types":"index.d.ts","main":"index.js"}`)
+		depsWrite(t, app, dir+"/index.d.ts", "export declare function leftPad(s: string, n: number): string;\n")
+		depsWrite(t, app, dir+"/index.js", "exports.leftPad = (s, n) => s.padStart(n);\n")
+	}
+	pad("node_modules/left-pad", "1.3.0")
+	pad("node_modules/wrap/node_modules/left-pad", "1.1.0")
+	depsWrite(t, app, "node_modules/wrap/package.json", `{"name":"wrap","version":"1.0.0","types":"index.d.ts"}`)
+	depsWrite(t, app, "node_modules/wrap/index.d.ts", "export { leftPad } from 'left-pad';\n")
+	depsWrite(t, app, "package.json", `{"name":"app","dependencies":{"left-pad":"^1.3.0","wrap":"1.0.0"},"devDependencies":{"typescript":"5"}}`)
+	depsWrite(t, app, "tsconfig.json", `{"compilerOptions":{"strict":true,"module":"commonjs","target":"es2020","moduleResolution":"node"},"include":["src"]}`)
+	depsWrite(t, app, "package-lock.json", `{"lockfileVersion":3,"packages":{"":{"name":"app"},
+"node_modules/left-pad":{"version":"1.3.0"},
+"node_modules/wrap":{"version":"1.0.0"},
+"node_modules/wrap/node_modules/left-pad":{"version":"1.1.0"},
+"node_modules/typescript":{"version":"5.9.3","dev":true}}}`)
+	depsWrite(t, app, "src/through.ts", "import { leftPad } from 'wrap'\n\nexport function b(s: string): string {\n  return leftPad(s, 2)\n}\n")
+	if err := os.Symlink(tsDir, filepath.Join(app, "node_modules", "typescript")); err != nil {
+		t.Skip("symlinks unavailable")
+	}
+	gc := grove.NewClient().WithTokenFromDir(app)
+	if err := gc.EnsureRunning(t.Context()); err != nil {
+		t.Fatalf("grove ensure: %v", err)
+	}
+	ctx := context.Background()
+	if _, err := gc.Index(ctx, app); err != nil {
+		t.Fatalf("index: %v", err)
+	}
+	gc.Shutdown()
+	const key = "npm:left-pad#leftPad"
+	rep, err := Deps(ctx, app, DepsOptions{Symbol: key, Sites: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rep.Sites) != 1 || rep.Sites[0].Dependency != "left-pad 1.1.0" {
+		t.Fatalf("local sites = %+v", rep.Sites)
+	}
+	b, err := linkserver.BuildAttributed(ctx, app, "example.org/app", "main", BundleAttribution)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b.SHA = "0123abc"
+	store, err := linkserver.Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := store.Put(b); err != nil {
+		t.Fatal(err)
+	}
+	resp := store.Consumers(linkserver.ConsumersRequest{Keys: []string{key}})
+	if len(resp.Repos) != 1 || len(resp.Repos[0].Sites) != 1 {
+		t.Fatalf("server answer = %+v", resp)
+	}
+	r := resp.Repos[0]
+	s := r.Sites[0]
+	if s.Dep < 1 || s.Dep > len(r.Dependencies) || r.Dependencies[s.Dep-1].Version != "1.1.0" {
+		t.Errorf("exported site = %+v, dependencies %+v", s, r.Dependencies)
 	}
 }

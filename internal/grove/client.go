@@ -1003,6 +1003,10 @@ type IndexState = groveeng.IndexState
 
 // ReadIndexState reads, without writing, which commit and branch the index
 // under root was built from and when. It fails when root has no index.
+// RefEvidence says how an external reference was recorded: "resolved"
+// (a compiler pass) or "import-scoped" (a name imported under the package).
+func RefEvidence(key, file string) string { return groveeng.RefEvidence(key, file) }
+
 func ReadIndexState(ctx context.Context, root string) (IndexState, error) {
 	r, err := groveeng.OpenReader(root)
 	if err != nil {

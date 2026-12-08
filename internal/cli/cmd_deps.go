@@ -9,6 +9,7 @@ import (
 
 	"github.com/provasign/prism/v2/internal/config"
 	"github.com/provasign/prism/v2/internal/core"
+	"github.com/provasign/prism/v2/internal/grove"
 	"github.com/provasign/prism/v2/internal/linkserver"
 )
 
@@ -102,21 +103,10 @@ func cmdDeps(args []string) int {
 		}
 		return depsFromServer(server, opts.Symbol, format)
 	}
-	_, client, err := newClient(root)
-	if err != nil {
-		fmt.Fprintln(os.Stderr, "deps:", err)
-		return exitInternal
-	}
 	ctx := context.Background()
-	if err := client.AutoIndexIfEmpty(ctx); err != nil {
-		client.Shutdown()
-		fmt.Fprintln(os.Stderr, "deps:", err)
-		return exitInternal
+	if rc := depsIndexReady(ctx, root); rc != 0 {
+		return rc
 	}
-	if _, err := client.Index(ctx, root); err != nil {
-		fmt.Fprintln(os.Stderr, "deps: index refresh failed, answering from the existing index:", err)
-	}
-	client.Shutdown()
 	rep, err := core.Deps(ctx, root, opts)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "deps:", err)
@@ -161,21 +151,10 @@ func depsCapabilities(dir, category string, sites bool, format outputFormat) int
 		return usageError(fmt.Errorf("deps --capabilities: unknown category %q (one of %s)", category, strings.Join(core.CapabilityCategories, ", ")))
 	}
 	root, _ := cliRoot(dir)
-	_, client, err := newClient(root)
-	if err != nil {
-		fmt.Fprintln(os.Stderr, "deps:", err)
-		return exitInternal
-	}
 	ctx := context.Background()
-	if err := client.AutoIndexIfEmpty(ctx); err != nil {
-		client.Shutdown()
-		fmt.Fprintln(os.Stderr, "deps:", err)
-		return exitInternal
+	if rc := depsIndexReady(ctx, root); rc != 0 {
+		return rc
 	}
-	if _, err := client.Index(ctx, root); err != nil {
-		fmt.Fprintln(os.Stderr, "deps: index refresh failed, answering from the existing index:", err)
-	}
-	client.Shutdown()
 	rep, err := core.Capabilities(ctx, root, category, sites)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "deps:", err)
@@ -196,4 +175,19 @@ func containsCapability(c string) bool {
 		}
 	}
 	return false
+}
+
+// depsIndexReady checks that root has an index to answer from. deps is a
+// read: it answers from the index as last written and never indexes, so
+// it runs no build tool (Maven, Gradle, npm) and goes to no network.
+func depsIndexReady(ctx context.Context, root string) int {
+	if _, err := os.Stat(filepath.Join(root, ".grove", "grove.db")); err != nil {
+		fmt.Fprintf(os.Stderr, "deps: no index in %s; run `prism index` there first (deps reads the index and does not build one)\n", root)
+		return exitUsage
+	}
+	if _, err := grove.ReadIndexState(ctx, root); err != nil {
+		fmt.Fprintln(os.Stderr, "deps: the index could not be read:", err)
+		return exitInternal
+	}
+	return 0
 }

@@ -3,6 +3,8 @@ package core
 import (
 	"context"
 	"fmt"
+	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 
@@ -22,7 +24,7 @@ func BundleAttribution(ctx context.Context, root string) (linkserver.Attribution
 	var out linkserver.Attribution
 	cov, _ := depsCoverageOf(ctx, root, imports)
 	for _, c := range cov {
-		out.Coverage = append(out.Coverage, linkserver.Coverage{Language: c.Language, Files: c.Files, State: c.State, Detail: c.Detail})
+		out.Coverage = append(out.Coverage, linkserver.Coverage{Language: c.Language, Files: c.Files, State: c.State, Detail: portableText(c.Detail, root)})
 	}
 	type siteID struct {
 		key, file string
@@ -56,8 +58,9 @@ func BundleAttribution(ctx context.Context, root string) (linkserver.Attribution
 	pos := map[instKey]int{}
 	for _, k := range keys {
 		d := at.inst[k]
-		out.Dependencies = append(out.Dependencies, linkserver.Dependency{Scope: d.Scope, Ecosystem: d.Ecosystem, Name: d.Name,
-			Version: d.Version, Evidence: d.Evidence, Source: d.Source, Path: d.Path, Direct: d.Direct, Dev: d.Dev, Local: d.Local, Note: d.Note})
+		out.Dependencies = append(out.Dependencies, linkserver.Dependency{Scope: portableText(d.Scope, root), Ecosystem: d.Ecosystem,
+			Name: portableText(d.Name, root), Version: d.Version, Evidence: d.Evidence, Source: portableText(d.Source, root),
+			Path: portableText(d.Path, root), Direct: d.Direct, Dev: d.Dev, Local: d.Local, Note: portableText(d.Note, root)})
 		pos[k] = len(out.Dependencies)
 	}
 	out.Site = func(key, file string, line, col int) (int, bool) {
@@ -127,4 +130,23 @@ func shortHash(s string) string {
 		return s[:12]
 	}
 	return s
+}
+
+// absPath matches an absolute filesystem path in free text, at the start
+// or after a space or opening punctuation: /a/b, C:\a\b, ~/a, file:///a.
+var absPath = regexp.MustCompile(`(^|[\s(\[='"])((?:file://)?(?:/[^\s,;()\[\]'"]+|[A-Za-z]:\\[^\s,;()\[\]'"]+|~/[^\s,;()\[\]'"]+))`)
+
+// portableText keeps a machine-local path out of what a bundle uploads: a
+// path inside root becomes repo-relative, any other absolute path "a local
+// path". Grove builds its notes without paths; this holds for text it
+// may add later.
+func portableText(s, root string) string {
+	if s == "" {
+		return s
+	}
+	if root != "" {
+		s = strings.ReplaceAll(s, filepath.ToSlash(root)+"/", "")
+		s = strings.ReplaceAll(s, root+string(filepath.Separator), "")
+	}
+	return absPath.ReplaceAllString(s, "${1}a local path")
 }

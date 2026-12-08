@@ -135,7 +135,7 @@ Every row from another repository is one of:
 |---|---|
 | plain | The other repository's compiler resolved a reference to this symbol |
 | `[implements X]` | A Go type there implements the changed interface |
-| `[import-scoped]` | Python: the call names something imported under this module and name |
+| `[import-scoped]` | Python, Rust, PHP, C# and Kotlin: no compiler pass bound the call; it names something the file imported under this package and name |
 | `[name match, not resolved]` | A whole-word text match, in a file that imports the package or names the owner type |
 
 Name matching is used for a repository where the compiler pass has not completed or there is no

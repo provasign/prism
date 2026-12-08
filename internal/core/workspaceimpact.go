@@ -391,6 +391,31 @@ func (h *Handler) linkedAnswer(ctx context.Context, targets []linkTarget) linked
 	return ans
 }
 
+// sortLinkTargets splits targets into the keys a linked index answers and
+// the targets that fall back to text, with the reason for the last one.
+func sortLinkTargets(targets []linkTarget, indexed bool, complete, langs map[string]bool) (resolvable []string, fallback []linkTarget, why string) {
+	for _, t := range targets {
+		switch {
+		case !indexed:
+			fallback, why = append(fallback, t), "no index there"
+		case len(t.Keys) == 0:
+			fallback, why = append(fallback, t), kindReason(t)
+		default:
+			an := keyAnalyzer(t.Keys[0])
+			// Kotlin shares Java's jvm: keys and records its sites by
+			// import, without the Java pass: a Kotlin-only repository
+			// answers from those records.
+			kotlinOnly := an == "java" && langs["kotlin"] && !langs["java"]
+			if an != "" && !complete[an] && !kotlinOnly {
+				fallback, why = append(fallback, t), "the "+an+" compiler pass has not completed there"
+			} else {
+				resolvable = append(resolvable, t.Keys...)
+			}
+		}
+	}
+	return resolvable, fallback, why
+}
+
 // linkedConsumers is linkedAnswer in the shape verify and test-plan read.
 func (h *Handler) linkedConsumers(ctx context.Context, targets []linkTarget) (lines []string, scope string, sites int) {
 	a := h.linkedAnswer(ctx, targets)
@@ -422,33 +447,20 @@ func (h *Handler) rootConsumers(ctx context.Context, root workspace.Root, target
 	pin := requirePin(root.Path, keys)
 
 	complete := map[string]bool{}
+	langs := map[string]bool{}
 	if indexed {
 		if st, err := grove.ReadIndexState(ctx, root.Path); err == nil {
 			for _, a := range st.NativeComplete {
 				complete[a] = true
 			}
+			for _, l := range st.Languages {
+				langs[l] = true
+			}
 		}
 	}
 	// Which targets the index can answer with compiler evidence, and which
 	// fall back to text.
-	var resolvable []string
-	var fallback []linkTarget
-	why := ""
-	for _, t := range targets {
-		switch {
-		case !indexed:
-			fallback, why = append(fallback, t), "no index there"
-		case len(t.Keys) == 0:
-			fallback, why = append(fallback, t), kindReason(t)
-		default:
-			an := keyAnalyzer(t.Keys[0])
-			if an != "" && !complete[an] {
-				fallback, why = append(fallback, t), "the "+an+" compiler pass has not completed there"
-			} else {
-				resolvable = append(resolvable, t.Keys...)
-			}
-		}
-	}
+	resolvable, fallback, why := sortLinkTargets(targets, indexed, complete, langs)
 
 	files := map[string][]string{}
 	lineOf := func(file string, n int) (string, bool) {
@@ -487,8 +499,9 @@ func (h *Handler) rootConsumers(ctx context.Context, root workspace.Root, target
 			if ref.Col > 0 {
 				at += fmt.Sprintf(":%d", ref.Col)
 			}
+			ev := grove.RefEvidence(ref.Key, ref.File)
 			tag := ""
-			if strings.HasPrefix(ref.Key, "py:") {
+			if ev == "import-scoped" {
 				// No compiler pass: the call names something the file
 				// imported under this module and name.
 				tag += "  [import-scoped]"
@@ -499,10 +512,6 @@ func (h *Handler) rootConsumers(ctx context.Context, root workspace.Root, target
 				res.production++
 			}
 			rows = append(rows, fmt.Sprintf("  %s: %s  [in %s]%s", at, text, ref.From, tag))
-			ev := "resolved"
-			if strings.HasPrefix(ref.Key, "py:") {
-				ev = "import-scoped"
-			}
 			sites = append(sites, LinkedSite{File: ref.File, Line: ref.Line, Col: ref.Col, Text: text, From: ref.From, Evidence: ev, Test: isTestFilePath(ref.File)})
 			shown[fmt.Sprintf("%s:%d", ref.File, ref.Line)] = true
 			res.sites++
@@ -855,17 +864,14 @@ func (h *Handler) serverConsumers(ctx context.Context, server string, keys []str
 			lr.Note = "uploaded " + day
 		}
 		for _, site := range repo.Sites {
-			ev := "resolved"
-			if strings.HasPrefix(site.Key, "py:") {
-				ev = "import-scoped"
-			}
+			ev := grove.RefEvidence(site.Key, site.File)
 			lr.Sites = append(lr.Sites, LinkedSite{File: site.File, Line: site.Line, Col: site.Col, Text: site.Text, From: site.From, Evidence: ev, Test: site.Test})
 			at := fmt.Sprintf("%s:%s:%d", repo.Repo, site.File, site.Line)
 			if site.Col > 0 {
 				at += fmt.Sprintf(":%d", site.Col)
 			}
 			tag := ""
-			if strings.HasPrefix(site.Key, "py:") {
+			if ev == "import-scoped" {
 				// As for a linked checkout: no compiler pass, the call
 				// names something the file imported under this module.
 				tag += "  [import-scoped]"

@@ -27,7 +27,7 @@ var overLimit = map[string]int{
 	"internal/core.Handler.impactOtherMentions":           156,
 	"internal/core.Handler.partitionLocalFamiliesCapped":  189,
 	"internal/core.Handler.readRanges":                    174,
-	"internal/core.Handler.rootConsumers":                 181,
+	"internal/core.Handler.rootConsumers":                 165,
 	"internal/core.Handler.toolQueryScoped":               205,
 	"internal/core.Handler.toolTestPlan":                  165,
 	"internal/core.fitTextPresentation":                   203,
