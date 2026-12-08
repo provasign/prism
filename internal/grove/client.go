@@ -1070,3 +1070,51 @@ func ReadExternalImplementers(ctx context.Context, root string, ifaces []string)
 	defer r.Close()
 	return r.ExternalImplementers(ctx, ifaces)
 }
+
+// ReadAllExternalRefs lists every external reference site in the existing
+// index under root, and each file's imports. Nothing is written under root.
+func ReadAllExternalRefs(ctx context.Context, root string) ([]ExternalRef, map[string][]string, error) {
+	r, err := groveeng.OpenReader(root)
+	if err != nil {
+		return nil, nil, err
+	}
+	defer r.Close()
+	refs, err := r.AllExternalRefs(ctx)
+	if err != nil {
+		return nil, nil, err
+	}
+	imports, err := r.FileImports(ctx)
+	if err != nil {
+		return nil, nil, err
+	}
+	return refs, imports, nil
+}
+
+// ResolvedDependency is one dependency at the version a build unit uses,
+// with how that version is known.
+type ResolvedDependency = groveeng.ResolvedDependency
+
+// ResolvedDependencies reads the Go and npm versions each build unit of the
+// repository at root uses, from go.mod, go.work and package-lock.json.
+func ResolvedDependencies(root string) []ResolvedDependency {
+	return groveeng.ResolvedDependencies(root)
+}
+
+// DependencyOf names the dependency and version the reference at file to key
+// builds against (Go module, npm copy, or the Java classpath entry or linked
+// source of the key's type).
+func DependencyOf(root string, deps []ResolvedDependency, file, key string) (ResolvedDependency, bool) {
+	return groveeng.DependencyOf(root, deps, file, key)
+}
+
+// JavaArtifact is a classpath entry the Java pass gave javac, with its Maven
+// coordinates when known.
+type JavaArtifact = groveeng.JavaArtifact
+
+// JavaClasspath reads the classpath the last Java pass under root used, in
+// javac's order, and why it is empty or partial. ok is false when no Java
+// pass recorded one.
+func JavaClasspath(root string) ([]JavaArtifact, string, bool) {
+	entries, used, ok := groveeng.JavaClasspath(root)
+	return entries, used.Note, ok
+}

@@ -1,0 +1,536 @@
+package core
+
+import (
+	"context"
+	"fmt"
+	"path"
+	"sort"
+	"strings"
+
+	"github.com/provasign/prism/v2/internal/grove"
+)
+
+// DepsOptions selects what Deps reports.
+type DepsOptions struct {
+	// Package narrows the answer to one dependency: a Go module or package
+	// path, an npm package, a Maven group:artifact or a Java package.
+	Package string
+	// Symbol narrows it to one key ("go:example.com/lib#Client.Do").
+	Symbol string
+	// Sites lists every reference site (with Package or Symbol).
+	Sites bool
+	// Unused lists direct dependencies with no observed source use.
+	Unused bool
+	// All lists dependencies with no reference sites too.
+	All bool
+}
+
+// DepsCoverage says, for one language present in the repository, whether
+// its reference sites were recorded.
+type DepsCoverage struct {
+	Language string `json:"language"`
+	Files    int    `json:"files"`
+	// State: complete | partial | import-scoped | absent | not-recorded.
+	State  string `json:"state"`
+	Detail string `json:"detail,omitempty"`
+}
+
+// DepsDependency is one dependency as a build unit uses it, with the
+// reference sites attributed to it.
+type DepsDependency struct {
+	Scope     string `json:"scope"`
+	Ecosystem string `json:"ecosystem"`
+	Name      string `json:"name"`
+	Version   string `json:"version,omitempty"`
+	Evidence  string `json:"evidence"`
+	Source    string `json:"source,omitempty"`
+	Path      string `json:"path,omitempty"`
+	Direct    bool   `json:"direct,omitempty"`
+	Dev       bool   `json:"dev,omitempty"`
+	Local     bool   `json:"local,omitempty"`
+	Note      string `json:"note,omitempty"`
+	Sites     int    `json:"sites"`
+	TestSites int    `json:"testSites,omitempty"`
+	Symbols   int    `json:"symbols"`
+}
+
+// DepsSymbol is one referenced key, with its sites per dependency version.
+type DepsSymbol struct {
+	Key       string         `json:"key"`
+	Sites     int            `json:"sites"`
+	TestSites int            `json:"testSites,omitempty"`
+	Versions  map[string]int `json:"versions"` // "name version" -> sites
+}
+
+// DepsSite is one reference site.
+type DepsSite struct {
+	Key        string `json:"key"`
+	File       string `json:"file"`
+	Line       int    `json:"line"`
+	Col        int    `json:"col,omitempty"`
+	From       string `json:"from"`
+	Test       bool   `json:"test,omitempty"`
+	Dependency string `json:"dependency"` // "name version", or "" when unattributed
+	Evidence   string `json:"evidence"`
+}
+
+// DepsReport is the answer of `prism deps`.
+type DepsReport struct {
+	Coverage     []DepsCoverage   `json:"coverage"`
+	Dependencies []DepsDependency `json:"dependencies"`
+	Symbols      []DepsSymbol     `json:"symbols,omitempty"`
+	Sites        []DepsSite       `json:"sites,omitempty"`
+	Unused       []DepsDependency `json:"unused,omitempty"`
+	UnusedNote   string           `json:"unusedNote,omitempty"`
+	// JavaClasspath: why the Java pass had no or a partial classpath.
+	JavaClasspath string `json:"javaClasspath,omitempty"`
+	Missing       string `json:"missing,omitempty"`
+}
+
+// depsLanguage maps a file extension to the language row of the coverage
+// table and the compiler pass that records its reference sites.
+var depsLanguage = map[string][2]string{
+	".go": {"go", "go"}, ".java": {"java", "java"},
+	".ts": {"typescript", "js-ts"}, ".tsx": {"typescript", "js-ts"}, ".mts": {"typescript", "js-ts"}, ".cts": {"typescript", "js-ts"},
+	".js": {"javascript", "js-ts"}, ".jsx": {"javascript", "js-ts"}, ".mjs": {"javascript", "js-ts"}, ".cjs": {"javascript", "js-ts"},
+	".py": {"python", "python"}, ".pyi": {"python", "python"},
+	".kt": {"kotlin", ""}, ".kts": {"kotlin", ""}, ".rs": {"rust", ""}, ".cs": {"csharp", ""}, ".php": {"php", ""},
+	".swift": {"swift", ""}, ".c": {"c", ""}, ".h": {"c", ""}, ".cc": {"cpp", ""}, ".cpp": {"cpp", ""}, ".hpp": {"cpp", ""},
+	".m": {"objective-c", ""}, ".mm": {"objective-c", ""},
+}
+
+// Deps answers `prism deps` from the existing index under root.
+func Deps(ctx context.Context, root string, opts DepsOptions) (DepsReport, error) {
+	var rep DepsReport
+	refs, imports, err := grove.ReadAllExternalRefs(ctx, root)
+	if err != nil {
+		return rep, err
+	}
+	state, _ := grove.ReadIndexState(ctx, root)
+	complete := map[string]bool{}
+	for _, a := range state.NativeComplete {
+		complete[a] = true
+	}
+	_, javaNote, javaRecorded := grove.JavaClasspath(root)
+	rep.Coverage = depsCoverage(imports, complete, javaNote, javaRecorded)
+	if javaRecorded && javaNote != "" {
+		rep.JavaClasspath = javaNote
+	}
+
+	deps := grove.ResolvedDependencies(root)
+	inst := map[instKey]*DepsDependency{}
+	instKeys := map[instKey]map[string]bool{}
+	for _, d := range deps {
+		k := instKey{d.Scope, d.Ecosystem, d.Name, d.Version, d.Path}
+		inst[k] = &DepsDependency{Scope: d.Scope, Ecosystem: d.Ecosystem, Name: d.Name, Version: d.Version,
+			Evidence: d.Evidence, Source: d.Source, Path: d.Path, Direct: d.Direct, Dev: d.Dev, Local: d.Local, Note: d.Note}
+	}
+	pyOwn := pythonOwnModules(imports)
+	symbols := map[string]*DepsSymbol{}
+	javaCache := map[string]grove.ResolvedDependency{}
+	javaFound := map[string]bool{}
+	for _, r := range refs {
+		if mod, ok := strings.CutPrefix(r.Key, "py:"); ok {
+			// Grove records Python references from the importing file's
+			// path alone; a sibling script or a package elsewhere in the
+			// repository is the repository's own.
+			top, _, _ := strings.Cut(mod, "#")
+			top, _, _ = strings.Cut(top, ".")
+			if pyOwn[top] {
+				continue
+			}
+		}
+		var d grove.ResolvedDependency
+		var ok bool
+		if strings.HasPrefix(r.Key, "jvm:") {
+			top := javaTopKey(r.Key)
+			if _, seen := javaCache[top]; !seen {
+				javaCache[top], javaFound[top] = grove.DependencyOf(root, deps, r.File, top)
+			}
+			d, ok = javaCache[top], javaFound[top]
+		} else {
+			d, ok = grove.DependencyOf(root, deps, r.File, r.Key)
+		}
+		var k instKey
+		if ok {
+			k = instKey{d.Scope, d.Ecosystem, d.Name, d.Version, d.Path}
+			if inst[k] == nil {
+				inst[k] = &DepsDependency{Scope: d.Scope, Ecosystem: d.Ecosystem, Name: d.Name, Version: d.Version,
+					Evidence: d.Evidence, Source: d.Source, Path: d.Path, Local: d.Local, Note: d.Note}
+			}
+		} else {
+			eco, pkg := keyEcosystemPackage(r.Key)
+			k = instKey{"", eco, pkg, "", ""}
+			if inst[k] == nil {
+				inst[k] = &DepsDependency{Ecosystem: eco, Name: pkg, Evidence: "unknown",
+					Note: "no lockfile entry or classpath entry provides it"}
+			}
+		}
+		if !depsMatches(opts, r.Key, inst[k]) {
+			continue
+		}
+		test := isTestFilePath(r.File)
+		inst[k].Sites++
+		if test {
+			inst[k].TestSites++
+		}
+		if instKeys[k] == nil {
+			instKeys[k] = map[string]bool{}
+		}
+		instKeys[k][r.Key] = true
+		label := strings.TrimSpace(inst[k].Name + " " + inst[k].Version)
+		if !ok {
+			label = ""
+		}
+		if opts.Package != "" || opts.Symbol != "" {
+			s := symbols[r.Key]
+			if s == nil {
+				s = &DepsSymbol{Key: r.Key, Versions: map[string]int{}}
+				symbols[r.Key] = s
+			}
+			s.Sites++
+			if test {
+				s.TestSites++
+			}
+			v := label
+			if v == "" {
+				v = "unattributed"
+			}
+			s.Versions[v]++
+			if opts.Sites || opts.Symbol != "" {
+				rep.Sites = append(rep.Sites, DepsSite{Key: r.Key, File: r.File, Line: r.Line, Col: r.Col, From: r.From,
+					Test: test, Dependency: label, Evidence: inst[k].Evidence})
+			}
+		}
+	}
+	rep.Dependencies = depsListed(inst, instKeys, opts)
+	for _, s := range symbols {
+		rep.Symbols = append(rep.Symbols, *s)
+	}
+	sort.Slice(rep.Symbols, func(i, j int) bool {
+		if rep.Symbols[i].Sites != rep.Symbols[j].Sites {
+			return rep.Symbols[i].Sites > rep.Symbols[j].Sites
+		}
+		return rep.Symbols[i].Key < rep.Symbols[j].Key
+	})
+	sort.SliceStable(rep.Sites, func(i, j int) bool {
+		a, b := rep.Sites[i], rep.Sites[j]
+		if a.File != b.File {
+			return a.File < b.File
+		}
+		return a.Line < b.Line
+	})
+	if (opts.Package != "" || opts.Symbol != "") && len(rep.Dependencies) == 0 && len(rep.Symbols) == 0 {
+		what := opts.Package
+		if what == "" {
+			what = opts.Symbol
+		}
+		rep.Missing = what
+	}
+	if opts.Unused {
+		rep.Unused, rep.UnusedNote = depsUnused(rep.Dependencies, imports)
+	}
+	return rep, nil
+}
+
+type instKey struct{ scope, eco, name, version, path string }
+
+// depsListed picks the dependencies to show: those with sites; with a
+// filter, the one named; otherwise direct Go modules and top-level npm
+// packages too, or every one with opts.All.
+func depsListed(inst map[instKey]*DepsDependency, instKeys map[instKey]map[string]bool, opts DepsOptions) []DepsDependency {
+	var out []DepsDependency
+	for k, d := range inst {
+		d.Symbols = len(instKeys[k])
+		filtered := opts.Package != "" || opts.Symbol != ""
+		switch {
+		case d.Sites > 0:
+		case filtered:
+			if !depsNameMatches(opts.Package, d) {
+				continue
+			}
+		case opts.All:
+		case d.Direct && (d.Ecosystem == "go" || d.Path == "node_modules/"+d.Name):
+		default:
+			continue
+		}
+		out = append(out, *d)
+	}
+	sort.Slice(out, func(i, j int) bool {
+		a, b := out[i], out[j]
+		if a.Scope != b.Scope {
+			return a.Scope < b.Scope
+		}
+		if a.Ecosystem != b.Ecosystem {
+			return a.Ecosystem < b.Ecosystem
+		}
+		if a.Sites != b.Sites {
+			return a.Sites > b.Sites
+		}
+		if a.Name != b.Name {
+			return a.Name < b.Name
+		}
+		return a.Path < b.Path
+	})
+	return out
+}
+
+// pythonOwnModules: the top-level module names the repository itself
+// provides: every indexed .py file's name and every directory on a .py
+// file's path.
+func pythonOwnModules(files map[string][]string) map[string]bool {
+	own := map[string]bool{}
+	for f := range files {
+		if !strings.HasSuffix(f, ".py") && !strings.HasSuffix(f, ".pyi") {
+			continue
+		}
+		parts := strings.Split(f, "/")
+		for _, d := range parts[:len(parts)-1] {
+			own[d] = true
+		}
+		base := parts[len(parts)-1]
+		own[strings.TrimSuffix(strings.TrimSuffix(base, ".pyi"), ".py")] = true
+	}
+	return own
+}
+
+// javaTopKey reduces a jvm key to its package and top-level type, which
+// decides the classpath entry.
+func javaTopKey(key string) string {
+	pkg, typ, _ := strings.Cut(key, "#")
+	top, _, _ := strings.Cut(typ, ".")
+	return pkg + "#" + top
+}
+
+func keyEcosystemPackage(key string) (string, string) {
+	eco, rest, _ := strings.Cut(key, ":")
+	pkg, _, _ := strings.Cut(rest, "#")
+	switch eco {
+	case "jvm":
+		eco = "maven"
+	case "py":
+		eco = "pypi"
+	}
+	return eco, pkg
+}
+
+// depsMatches: whether a reference falls in the selection.
+func depsMatches(opts DepsOptions, key string, d *DepsDependency) bool {
+	if opts.Symbol != "" {
+		return key == opts.Symbol || strings.HasSuffix(key, ":"+opts.Symbol)
+	}
+	if opts.Package == "" {
+		return true
+	}
+	if depsNameMatches(opts.Package, d) {
+		return true
+	}
+	_, pkg := keyEcosystemPackage(key)
+	return pkg == opts.Package || strings.HasPrefix(pkg, opts.Package+"/") || strings.HasPrefix(pkg, opts.Package+".")
+}
+
+func depsNameMatches(want string, d *DepsDependency) bool {
+	return want != "" && (d.Name == want || (d.Ecosystem == "go" && strings.HasPrefix(want, d.Name+"/")))
+}
+
+func depsCoverage(imports map[string][]string, complete map[string]bool, javaNote string, javaRecorded bool) []DepsCoverage {
+	files := map[string]int{}
+	pass := map[string]string{}
+	for f := range imports {
+		ext := strings.ToLower(path.Ext(f))
+		if l, ok := depsLanguage[ext]; ok {
+			files[l[0]]++
+			pass[l[0]] = l[1]
+		}
+	}
+	var out []DepsCoverage
+	for lang, n := range files {
+		c := DepsCoverage{Language: lang, Files: n}
+		switch p := pass[lang]; {
+		case p == "":
+			c.State, c.Detail = "not-recorded", "no reference sites are recorded for this language yet"
+		case p == "python":
+			c.State, c.Detail = "import-scoped", "sites come from import statements, not a compiler; a method called on an object a library returned is not attributed"
+		case !complete[p]:
+			c.State, c.Detail = "absent", "the "+p+" compiler pass has not completed (see prism doctor)"
+		case p == "java" && javaRecorded && javaNote != "":
+			c.State, c.Detail = "partial", javaNote
+		case p == "java" && !javaRecorded:
+			c.State, c.Detail = "complete", "no classpath record (index from an older engine): versions unknown"
+		default:
+			c.State = "complete"
+			if p == "go" {
+				c.Detail = "references outside functions (package-level variable and struct field types) are not recorded"
+			}
+		}
+		out = append(out, c)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Language < out[j].Language })
+	return out
+}
+
+// depsUnused lists direct Go and npm dependencies of each build unit with
+// no reference site and no import in any file of that unit.
+func depsUnused(listed []DepsDependency, imports map[string][]string) ([]DepsDependency, string) {
+	var out []DepsDependency
+	for _, d := range listed {
+		if !d.Direct || d.Local || d.Sites > 0 || (d.Ecosystem != "go" && d.Ecosystem != "npm") {
+			continue
+		}
+		if d.Ecosystem == "npm" && d.Path != "node_modules/"+d.Name {
+			continue
+		}
+		used := false
+		for f, list := range imports {
+			if d.Scope != "" && !strings.HasPrefix(f, d.Scope+"/") {
+				continue
+			}
+			for _, imp := range list {
+				if depsImportUses(d, imp) {
+					used = true
+					break
+				}
+			}
+			if used {
+				break
+			}
+		}
+		if !used {
+			out = append(out, d)
+		}
+	}
+	note := "no observed source use: no reference site and no import in the build unit's indexed files. " +
+		"Build scripts, plugins, tools, code generation and packages loaded by configuration are not seen. Java, Python and other ecosystems are not checked"
+	return out, note
+}
+
+func depsImportUses(d DepsDependency, imp string) bool {
+	switch d.Ecosystem {
+	case "go":
+		return imp == d.Name || strings.HasPrefix(imp, d.Name+"/")
+	case "npm":
+		name := d.Name
+		if base, ok := strings.CutPrefix(name, "@types/"); ok {
+			// @types/node describes node:*; @types/scope__pkg describes @scope/pkg.
+			if base == "node" {
+				return strings.HasPrefix(imp, "node:") || !strings.ContainsAny(imp, "./@")
+			}
+			if s, p, ok := strings.Cut(base, "__"); ok {
+				base = "@" + s + "/" + p
+			}
+			name = base
+		}
+		return imp == name || strings.HasPrefix(imp, name+"/")
+	}
+	return false
+}
+
+// FormatDepsText renders a DepsReport for the terminal.
+func FormatDepsText(rep DepsReport, opts DepsOptions, repo string) string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "// dependencies of %s\n", repo)
+	var cov []string
+	for _, c := range rep.Coverage {
+		cov = append(cov, c.Language+" "+c.State)
+	}
+	if len(cov) > 0 {
+		fmt.Fprintf(&b, "// reference sites: %s\n", strings.Join(cov, "; "))
+	}
+	for _, c := range rep.Coverage {
+		if c.State != "complete" && c.Detail != "" {
+			fmt.Fprintf(&b, "//   %s: %s\n", c.Language, c.Detail)
+		}
+	}
+	if rep.Missing != "" {
+		fmt.Fprintf(&b, "no reference site and no resolved dependency matches %q\n", rep.Missing)
+		return b.String()
+	}
+	if opts.Symbol == "" {
+		for _, d := range rep.Dependencies {
+			scope := d.Scope
+			if scope == "" {
+				scope = "."
+			}
+			var tags []string
+			switch {
+			case d.Local:
+				tags = append(tags, "local")
+			case d.Direct:
+				tags = append(tags, "direct")
+			case d.Ecosystem == "go" || d.Ecosystem == "npm":
+				tags = append(tags, "transitive")
+			}
+			if d.Dev {
+				tags = append(tags, "dev")
+			}
+			version := d.Version
+			if version == "" {
+				version = "-"
+			}
+			line := fmt.Sprintf("%-10s %-6s %-44s %-14s %-8s %-18s", scope, d.Ecosystem, d.Name, version, d.Evidence, strings.Join(tags, ","))
+			if d.Sites > 0 {
+				line += fmt.Sprintf(" %d sites (%d in tests), %d symbols", d.Sites, d.TestSites, d.Symbols)
+			} else {
+				line += " 0 sites"
+			}
+			b.WriteString(strings.TrimRight(line, " "))
+			if d.Path != "" && d.Path != "node_modules/"+d.Name {
+				b.WriteString("  [" + d.Path + "]")
+			}
+			if d.Note != "" {
+				b.WriteString("  (" + d.Note + ")")
+			}
+			b.WriteByte('\n')
+		}
+	}
+	if len(rep.Symbols) > 0 && opts.Symbol == "" {
+		b.WriteString("// symbols used:\n")
+		for _, s := range rep.Symbols {
+			fmt.Fprintf(&b, "  %-70s %d sites (%d in tests)  %s\n", s.Key, s.Sites, s.TestSites, formatVersions(s.Versions))
+		}
+	}
+	if len(rep.Sites) > 0 {
+		if opts.Symbol != "" && len(rep.Symbols) == 1 {
+			s := rep.Symbols[0]
+			fmt.Fprintf(&b, "// %s  %d sites  %s\n", s.Key, s.Sites, formatVersions(s.Versions))
+		}
+		for _, s := range rep.Sites {
+			dep := s.Dependency
+			if dep == "" {
+				dep = "unattributed"
+			}
+			fmt.Fprintf(&b, "%s:%d  %s  [%s, %s]\n", s.File, s.Line, s.From, dep, s.Evidence)
+		}
+	}
+	if rep.JavaClasspath != "" {
+		fmt.Fprintf(&b, "// java classpath: %s\n", rep.JavaClasspath)
+	}
+	if opts.Unused {
+		fmt.Fprintf(&b, "// unused direct dependencies (%d): %s\n", len(rep.Unused), rep.UnusedNote)
+		for _, d := range rep.Unused {
+			scope := d.Scope
+			if scope == "" {
+				scope = "."
+			}
+			dev := ""
+			if d.Dev {
+				dev = " (dev)"
+			}
+			fmt.Fprintf(&b, "  %s %s %s %s%s\n", scope, d.Ecosystem, d.Name, d.Version, dev)
+		}
+	}
+	return b.String()
+}
+
+func formatVersions(v map[string]int) string {
+	keys := make([]string, 0, len(v))
+	for k := range v {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	parts := make([]string, 0, len(keys))
+	for _, k := range keys {
+		parts = append(parts, fmt.Sprintf("%s: %d", k, v[k]))
+	}
+	return "[" + strings.Join(parts, "; ") + "]"
+}

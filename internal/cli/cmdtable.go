@@ -320,6 +320,19 @@ var commandTable = []*command{
                                   compatible) with in-repo callers. Exit 1 if breaking.
                                   Untracked files are left out; [--include-untracked]
                                   [--format text|json] ([--json] = --format json)`},
+	{name: "deps", flags: "--symbol= --sites --unused --all --dir= --format= --json", run: cmdDeps, help: `  prism deps [dir]                Dependencies each build unit uses, at the version it
+                                  resolves (go.mod, go.work, package-lock.json, the Java
+                                  classpath), how that version is known, and the reference
+                                  sites attributed to each; a coverage line per language
+  prism deps <package> [--sites]  Symbols used from one dependency (Go module or package,
+                                  npm package, Maven group:artifact, Java package), with
+                                  sites per version; --sites lists every site
+  prism deps --symbol <key>       Every site of one symbol ("go:example.com/lib#Client.Do")
+                                  [--unused] direct Go and npm dependencies with no observed
+                                  source use  [--all] include dependencies with no sites
+                                  [--dir <path>]  repository, when a package name is also a directory
+                                  [--format text|json] ([--json] = --format json)
+`},
 	{name: "export", flags: "--format= --output= -o=", run: cmdExport, help: `  prism export --format scip [dir] [-o index.scip]  The indexed graph as a SCIP index
                                   (definitions, resolved references, implementation
                                   relationships) for Sourcegraph, Glean and other SCIP tools
