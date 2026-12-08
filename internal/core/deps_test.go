@@ -147,7 +147,7 @@ func TestDepsPythonOwnModulesAndCoverage(t *testing.T) {
 	for _, c := range cov {
 		states[c.Language] = c.State
 	}
-	want := map[string]string{"go": "complete", "java": "partial", "python": "import-scoped", "rust": "not-recorded", "typescript": "absent"}
+	want := map[string]string{"go": "complete", "java": "partial", "python": "import-scoped", "rust": "import-scoped", "typescript": "absent"}
 	for lang, st := range want {
 		if states[lang] != st {
 			t.Errorf("coverage %s = %q, want %q (all %v)", lang, states[lang], st, states)
@@ -174,5 +174,23 @@ func TestJavaOwnType(t *testing.T) {
 		if got := javaOwnType(key, own); got != want {
 			t.Errorf("javaOwnType(%s) = %v, want %v", key, got, want)
 		}
+	}
+}
+
+func TestOwnNamespaces(t *testing.T) {
+	root := t.TempDir()
+	depsWrite(t, root, "Cargo.toml", "[package]\nname = \"my-app\"\nversion = \"0.1.0\"\n")
+	depsWrite(t, root, "src/A.cs", "namespace Acme.App\n{\n}\nnamespace Acme.App.Models;\n")
+	depsWrite(t, root, "web/a.php", "<?php\nnamespace Acme\\Web;\n")
+	depsWrite(t, root, "k/A.kt", "package com.acme.k\n\nclass A\n")
+	files := map[string][]string{"src/A.cs": nil, "web/a.php": nil, "k/A.kt": nil}
+	own := ownNamespaces(root, files)
+	for _, k := range []string{"cs:Acme.App", "cs:Acme.App.Models", `php:Acme\Web`, "jvm:com.acme.k", "rs:my_app"} {
+		if !own[k] {
+			t.Errorf("%s not own (all %v)", k, own)
+		}
+	}
+	if own["cs:Newtonsoft.Json"] || keyNamespace("cs:Acme.App#A.Run") != "cs:Acme.App" {
+		t.Error("keyNamespace or ownNamespaces wrong")
 	}
 }

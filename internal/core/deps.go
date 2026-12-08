@@ -3,7 +3,10 @@ package core
 import (
 	"context"
 	"fmt"
+	"os"
 	"path"
+	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 
@@ -84,13 +87,13 @@ type DepsReport struct {
 	UnusedNote   string           `json:"unusedNote,omitempty"`
 	// JavaClasspath: why the Java pass had no or a partial classpath.
 	JavaClasspath string `json:"javaClasspath,omitempty"`
-	// OwnJava: Java reference sites to a type the repository defines in
-	// its own sources (javac took it from an installed build of the
-	// repository, or did not resolve it), or into one of its packages that
-	// javac did not resolve (most often a class generated at build time);
-	// not a dependency.
-	OwnJava int    `json:"ownJava,omitempty"`
-	Missing string `json:"missing,omitempty"`
+	// OwnSites: reference sites into the repository's own code, not a
+	// dependency: a Java type it defines (javac took it from an installed
+	// build of the repository, or did not resolve it, often a class
+	// generated at build time); a Kotlin package, C# or PHP namespace it
+	// declares; a Rust crate it builds.
+	OwnSites int    `json:"ownSites,omitempty"`
+	Missing  string `json:"missing,omitempty"`
 }
 
 // depsLanguage maps a file extension to the language row of the coverage
@@ -100,7 +103,7 @@ var depsLanguage = map[string][2]string{
 	".ts": {"typescript", "js-ts"}, ".tsx": {"typescript", "js-ts"}, ".mts": {"typescript", "js-ts"}, ".cts": {"typescript", "js-ts"},
 	".js": {"javascript", "js-ts"}, ".jsx": {"javascript", "js-ts"}, ".mjs": {"javascript", "js-ts"}, ".cjs": {"javascript", "js-ts"},
 	".py": {"python", "python"}, ".pyi": {"python", "python"},
-	".kt": {"kotlin", ""}, ".kts": {"kotlin", ""}, ".rs": {"rust", ""}, ".cs": {"csharp", ""}, ".php": {"php", ""},
+	".kt": {"kotlin", "import"}, ".kts": {"kotlin", "import"}, ".rs": {"rust", "import"}, ".cs": {"csharp", "import"}, ".php": {"php", "import"},
 	".swift": {"swift", ""}, ".c": {"c", ""}, ".h": {"c", ""}, ".cc": {"cpp", ""}, ".cpp": {"cpp", ""}, ".hpp": {"cpp", ""},
 	".m": {"objective-c", ""}, ".mm": {"objective-c", ""},
 }
@@ -131,31 +134,21 @@ func Deps(ctx context.Context, root string, opts DepsOptions) (DepsReport, error
 		inst[k] = &DepsDependency{Scope: d.Scope, Ecosystem: d.Ecosystem, Name: d.Name, Version: d.Version,
 			Evidence: d.Evidence, Source: d.Source, Path: d.Path, Direct: d.Direct, Dev: d.Dev, Local: d.Local, Note: d.Note}
 	}
-	pyOwn := pythonOwnModules(imports)
-	javaOwn := javaOwnPackageDirs(imports)
-	javaOwnTypes := javaOwnTypeNames(imports)
+	own := newDepsOwn(root, imports)
 	symbols := map[string]*DepsSymbol{}
 	javaCache := map[string]grove.ResolvedDependency{}
 	javaFound := map[string]bool{}
 	for _, r := range refs {
-		if mod, ok := strings.CutPrefix(r.Key, "py:"); ok {
-			// Grove records Python references from the importing file's
-			// path alone; a sibling script or a package elsewhere in the
-			// repository is the repository's own.
-			top, _, _ := strings.Cut(mod, "#")
-			top, _, _ = strings.Cut(top, ".")
-			if pyOwn[top] {
-				continue
+		if isOwn, count := own.known(r.Key); isOwn {
+			if count {
+				rep.OwnSites++
 			}
+			continue
 		}
 		var d grove.ResolvedDependency
 		var ok bool
 		if strings.HasPrefix(r.Key, "jvm:") {
 			top := javaTopKey(r.Key)
-			if javaOwnType(top, javaOwnTypes) {
-				rep.OwnJava++
-				continue
-			}
 			// The build context (module, source set) follows the file's
 			// directory.
 			ck := top + "\x00" + path.Dir(r.File)
@@ -166,13 +159,11 @@ func Deps(ctx context.Context, root string, opts DepsOptions) (DepsReport, error
 		} else {
 			d, ok = grove.DependencyOf(root, deps, r.File, r.Key)
 		}
-		var k instKey
-		if !ok && strings.HasPrefix(r.Key, "jvm:") {
-			if pkg, _, _ := strings.Cut(strings.TrimPrefix(r.Key, "jvm:"), "#"); javaOwn[strings.ReplaceAll(pkg, ".", "/")] {
-				rep.OwnJava++
-				continue
-			}
+		if !ok && own.unresolved(r.Key) {
+			rep.OwnSites++
+			continue
 		}
+		var k instKey
 		if ok {
 			k = instKey{d.Scope, d.Ecosystem, d.Name, d.Version, d.Path}
 			if inst[k] == nil {
@@ -386,8 +377,125 @@ func keyEcosystemPackage(key string) (string, string) {
 		eco = "maven"
 	case "py":
 		eco = "pypi"
+	case "rs":
+		eco = "cargo"
+	case "php":
+		eco = "composer"
+	case "cs":
+		eco = "nuget"
 	}
 	return eco, pkg
+}
+
+// depsOwn tells the repository's own code from a dependency's.
+type depsOwn struct {
+	py, javaDirs, javaTypes, ns, rustMods map[string]bool
+}
+
+func newDepsOwn(root string, imports map[string][]string) depsOwn {
+	return depsOwn{py: pythonOwnModules(imports), javaDirs: javaOwnPackageDirs(imports), javaTypes: javaOwnTypeNames(imports),
+		ns: ownNamespaces(root, imports), rustMods: rustModuleNames(imports)}
+}
+
+// known: key names the repository's own code before any lookup; count is
+// false for Python, whose own modules are left out silently (grove records
+// them from the importing file's path alone, so a sibling script or a
+// package elsewhere in the repository looks imported).
+func (o depsOwn) known(key string) (own, count bool) {
+	if mod, ok := strings.CutPrefix(key, "py:"); ok {
+		top, _, _ := strings.Cut(mod, "#")
+		top, _, _ = strings.Cut(top, ".")
+		return o.py[top], false
+	}
+	if o.ns[keyNamespace(key)] {
+		return true, true
+	}
+	if strings.HasPrefix(key, "jvm:") && javaOwnType(javaTopKey(key), o.javaTypes) {
+		return true, true
+	}
+	return false, false
+}
+
+// unresolved: a key no dependency provides names the repository's own
+// code: a Java package it has sources in (a class generated at build
+// time), or a Rust module (Rust 2018 paths are relative to the current
+// module: `use media::X` names a module, not a crate).
+func (o depsOwn) unresolved(key string) bool {
+	if rest, ok := strings.CutPrefix(key, "rs:"); ok {
+		crate, _, _ := strings.Cut(rest, "#")
+		return o.rustMods[crate]
+	}
+	if rest, ok := strings.CutPrefix(key, "jvm:"); ok {
+		pkg, _, _ := strings.Cut(rest, "#")
+		return o.javaDirs[strings.ReplaceAll(pkg, ".", "/")]
+	}
+	return false
+}
+
+// rustModuleNames: the module names the repository's Rust files and
+// directories give (src/actions/media.rs gives "actions" and "media").
+func rustModuleNames(files map[string][]string) map[string]bool {
+	mods := map[string]bool{}
+	for f := range files {
+		name, ok := strings.CutSuffix(f, ".rs")
+		if !ok {
+			continue
+		}
+		for _, p := range strings.Split(name, "/") {
+			if p != "mod" && p != "lib" && p != "main" && p != "src" && p != "" {
+				mods[strings.ReplaceAll(p, "-", "_")] = true
+			}
+		}
+	}
+	return mods
+}
+
+// keyNamespace: "<key space>:<package or namespace>" of a key, the form
+// ownNamespaces lists ("rs:" gives the crate).
+func keyNamespace(key string) string {
+	ns, _, _ := strings.Cut(key, "#")
+	return ns
+}
+
+var (
+	ownDeclCS     = regexp.MustCompile(`(?m)^\s*namespace\s+([A-Za-z_][\w.]*)`)
+	ownDeclPHP    = regexp.MustCompile(`(?m)^\s*namespace\s+([A-Za-z_][\w\\]*)\s*[;{]`)
+	ownDeclKotlin = regexp.MustCompile(`(?m)^\s*package\s+([A-Za-z_][\w.]*)`)
+)
+
+// ownNamespaces: the namespaces (C#, PHP) and packages (Kotlin) the
+// repository's own files declare, and the Rust crates it builds, as
+// keyNamespace gives them. Their import-scoped reference sites are the
+// repository's own code.
+func ownNamespaces(root string, files map[string][]string) map[string]bool {
+	own := map[string]bool{}
+	for f := range files {
+		var re *regexp.Regexp
+		prefix := ""
+		switch strings.ToLower(path.Ext(f)) {
+		case ".cs":
+			re, prefix = ownDeclCS, "cs:"
+		case ".php":
+			re, prefix = ownDeclPHP, "php:"
+		case ".kt", ".kts":
+			re, prefix = ownDeclKotlin, "jvm:"
+		default:
+			continue
+		}
+		data, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(f)))
+		if err != nil {
+			continue
+		}
+		for _, m := range re.FindAllSubmatch(data, -1) {
+			own[prefix+string(m[1])] = true
+		}
+	}
+	for _, p := range grove.ManifestPackages(root) {
+		if p.Ecosystem == "cargo" {
+			own["rs:"+strings.ReplaceAll(p.Name, "-", "_")] = true
+		}
+	}
+	return own
 }
 
 // depsMatches: whether a reference falls in the selection.
@@ -425,8 +533,16 @@ func depsCoverage(imports map[string][]string, complete map[string]bool, javaNot
 		switch p := pass[lang]; {
 		case p == "":
 			c.State, c.Detail = "not-recorded", "no reference sites are recorded for this language yet"
-		case p == "python":
+		case p == "python" || p == "import":
 			c.State, c.Detail = "import-scoped", "sites come from import statements, not a compiler; a method called on an object a library returned is not attributed"
+			switch lang {
+			case "kotlin":
+				c.Detail += "; an import alias is not followed; versions come from the Java pass's classpath record, so a build without Java sources has none"
+			case "csharp":
+				c.Detail += "; a type named through a namespace using is attributed only when the file imports one non-platform namespace"
+			case "php":
+				c.Detail += "; an import alias is not followed"
+			}
 		case !complete[p]:
 			c.State, c.Detail = "absent", "the "+p+" compiler pass has not completed (see prism doctor)"
 		case p == "java" && javaRecorded && javaNote != "":
@@ -581,8 +697,8 @@ func FormatDepsText(rep DepsReport, opts DepsOptions, repo string) string {
 	if rep.JavaClasspath != "" {
 		fmt.Fprintf(&b, "// java classpath: %s\n", rep.JavaClasspath)
 	}
-	if rep.OwnJava > 0 {
-		fmt.Fprintf(&b, "// %d java reference sites name this repository's own types or packages (taken from an installed build of it, generated at build time, or not resolved); not counted as dependencies\n", rep.OwnJava)
+	if rep.OwnSites > 0 {
+		fmt.Fprintf(&b, "// %d reference sites name this repository's own types, packages, namespaces or crates (for Java: taken from an installed build of it, generated at build time, or not resolved); not counted as dependencies\n", rep.OwnSites)
 	}
 	if opts.Unused {
 		fmt.Fprintf(&b, "// unused direct dependencies (%d): %s\n", len(rep.Unused), rep.UnusedNote)
