@@ -1129,3 +1129,14 @@ func ReadFileImports(ctx context.Context, root string) (map[string][]string, err
 	defer r.Close()
 	return r.FileImports(ctx)
 }
+
+// ReadCapabilityRefs lists, from the existing index under root, the calls
+// into the standard-library capability allowlist. Nothing is written.
+func ReadCapabilityRefs(ctx context.Context, root string) ([]ExternalRef, error) {
+	r, err := groveeng.OpenReader(root)
+	if err != nil {
+		return nil, err
+	}
+	defer r.Close()
+	return r.CapabilityRefs(ctx)
+}

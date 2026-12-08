@@ -320,7 +320,7 @@ var commandTable = []*command{
                                   compatible) with in-repo callers. Exit 1 if breaking.
                                   Untracked files are left out; [--include-untracked]
                                   [--format text|json] ([--json] = --format json)`},
-	{name: "deps", flags: "--symbol= --sites --unused --all --dir= --server= --format= --json", run: cmdDeps, help: `  prism deps [dir]                Dependencies each build unit uses, at the version it
+	{name: "deps", flags: "--symbol= --sites --unused --all --capabilities --dir= --server= --format= --json", run: cmdDeps, help: `  prism deps [dir]                Dependencies each build unit uses, at the version it
                                   resolves (go.mod, go.work, npm, pnpm and yarn locks, the
                                   Java classpath per module, Cargo, Composer, NuGet, Python
                                   locks), how that version is known, and the reference
@@ -333,6 +333,10 @@ var commandTable = []*command{
                                   [--server <url>|.]  across the repositories uploaded to a
                                   link server (. = workspace_server in prism.yaml), with
                                   the version each uses
+  prism deps --capabilities [category] [--sites]
+                                  Standard-library calls that are capabilities: crypto, tls,
+                                  random, exec, network, deserialization, dynamic-code,
+                                  reflection, sql; algorithms and weak ones flagged
                                   [--unused] direct Go and npm dependencies with no observed
                                   source use  [--all] include dependencies with no sites
                                   [--dir <path>]  repository, when a package name is also a directory

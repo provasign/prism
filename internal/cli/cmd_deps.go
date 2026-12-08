@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/provasign/prism/v2/internal/config"
 	"github.com/provasign/prism/v2/internal/core"
@@ -16,6 +17,7 @@ import (
 func cmdDeps(args []string) int {
 	dir, dirSet := ".", false
 	server := ""
+	capabilities, capCategory := false, ""
 	format := formatText
 	var opts core.DepsOptions
 	it := newArgIter("deps", args)
@@ -29,6 +31,8 @@ func cmdDeps(args []string) int {
 			opts.Symbol = v
 		case "--sites":
 			opts.Sites = true
+		case "--capabilities":
+			capabilities = true
 		case "--unused":
 			opts.Unused = true
 		case "--all":
@@ -56,6 +60,19 @@ func cmdDeps(args []string) int {
 		default:
 			return it.unknown()
 		}
+	}
+	if capabilities {
+		// "prism deps --capabilities [category] [dir]".
+		for _, a := range it.Pos {
+			if st, err := os.Stat(a); err == nil && st.IsDir() && !dirSet {
+				dir, dirSet = a, true
+			} else if capCategory == "" {
+				capCategory = a
+			} else {
+				return usageError(fmt.Errorf("deps --capabilities: one category at a time"))
+			}
+		}
+		return depsCapabilities(dir, capCategory, opts.Sites, format)
 	}
 	for _, a := range it.Pos {
 		// A positional that is a directory is the repository; anything else
@@ -136,4 +153,47 @@ func depsFromServer(server, key string, format outputFormat) int {
 	}
 	fmt.Print(core.FormatServerDeps(key, server, resp))
 	return 0
+}
+
+// depsCapabilities answers `prism deps --capabilities [category]`.
+func depsCapabilities(dir, category string, sites bool, format outputFormat) int {
+	if category != "" && !containsCapability(category) {
+		return usageError(fmt.Errorf("deps --capabilities: unknown category %q (one of %s)", category, strings.Join(core.CapabilityCategories, ", ")))
+	}
+	root, _ := cliRoot(dir)
+	_, client, err := newClient(root)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "deps:", err)
+		return exitInternal
+	}
+	ctx := context.Background()
+	if err := client.AutoIndexIfEmpty(ctx); err != nil {
+		client.Shutdown()
+		fmt.Fprintln(os.Stderr, "deps:", err)
+		return exitInternal
+	}
+	if _, err := client.Index(ctx, root); err != nil {
+		fmt.Fprintln(os.Stderr, "deps: index refresh failed, answering from the existing index:", err)
+	}
+	client.Shutdown()
+	rep, err := core.Capabilities(ctx, root, category, sites)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "deps:", err)
+		return exitInternal
+	}
+	if format != formatText {
+		printJSON(rep)
+		return 0
+	}
+	fmt.Print(core.FormatCapabilitiesText(rep, filepath.Base(root)))
+	return 0
+}
+
+func containsCapability(c string) bool {
+	for _, x := range core.CapabilityCategories {
+		if x == c {
+			return true
+		}
+	}
+	return false
 }
