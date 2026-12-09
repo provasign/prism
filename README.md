@@ -103,13 +103,13 @@ run, engine accuracy per language, and links to raw records in
 brew install provasign/tap/prism
 
 # macOS or Linux installer, pinned to a release
-curl -fsSL https://raw.githubusercontent.com/provasign/prism/v2.0.2/install.sh | VERSION=v2.0.2 bash
+curl -fsSL https://raw.githubusercontent.com/provasign/prism/v2.1.0/install.sh | VERSION=v2.1.0 bash
 
 # Windows PowerShell
-$env:VERSION="v2.0.2"; irm https://raw.githubusercontent.com/provasign/prism/v2.0.2/install.ps1 | iex
+$env:VERSION="v2.1.0"; irm https://raw.githubusercontent.com/provasign/prism/v2.1.0/install.ps1 | iex
 ```
 
-The current release is v2.0.2. It embeds Grove v0.66.0 (Astkit v0.16.11).
+The current release is v2.1.0. It embeds Grove v0.67.0 (Astkit v0.16.11).
 Upgrading from 1.x: see [Upgrading to 2.0](#upgrading-to-20).
 
 **About the standalone installer**
