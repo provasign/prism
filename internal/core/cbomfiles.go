@@ -2,6 +2,7 @@ package core
 
 import (
 	"bytes"
+	//lint:ignore SA1019 the CBOM reads DSA keys a repository holds in order to report them
 	"crypto/dsa"
 	"crypto/ecdh"
 	"crypto/ecdsa"

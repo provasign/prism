@@ -204,7 +204,6 @@ func (jg *javaGraph) gradle(m grove.JavaModuleResolution) {
 	// is a test (dev) dependency.
 	type rec struct {
 		from, to string
-		test     bool
 	}
 	var edges []rec
 	inMain := map[[2]string]bool{}
@@ -527,27 +526,6 @@ func (jg *javaGraph) reactor(mods []grove.JavaModuleResolution) {
 			jg.modules[e.group+":"+e.interp(e.artifact)] = m.Dir
 		}
 	}
-}
-
-// moduleOfDir is the module a class directory (target/classes,
-// target/test-classes) is the build output of.
-func (jg *javaGraph) moduleOfDir(entry string) (string, bool) {
-	rel, err := filepath.Rel(jg.root, entry)
-	if err != nil || strings.HasPrefix(rel, "..") {
-		return "", false
-	}
-	rel = filepath.ToSlash(rel)
-	for _, suf := range []string{"/target/classes", "/target/test-classes", "target/classes", "target/test-classes"} {
-		if d, ok := strings.CutSuffix(rel, suf); ok {
-			d = strings.TrimSuffix(d, "/")
-			for _, md := range jg.modules {
-				if md == d {
-					return d, true
-				}
-			}
-		}
-	}
-	return "", false
 }
 
 // jarPOM is the POM a jar was published with: the copy inside the jar,
