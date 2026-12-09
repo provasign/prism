@@ -1,0 +1,292 @@
+== age
+  prism    algorithms  14 sites  126 assets {'algorithm': 116, 'protocol': 37, 'related-crypto-material': 6}
+  cbomkit  algorithms   0 sites    0 assets {}
+  cdxgen   algorithms   0 sites    0 assets {'certificate': 1}
+  sites: both 0 (name differs 0), cbomkit-only 0, prism-only 93
+== gojose
+  prism    algorithms  34 sites  270 assets {'algorithm': 335, 'certificate': 12, 'related-crypto-material': 12}
+  cbomkit  algorithms   0 sites    0 assets {}
+  cdxgen   algorithms   0 sites    0 assets {}
+  sites: both 0 (name differs 0), cbomkit-only 0, prism-only 248
+== spiffe
+  prism    algorithms  13 sites  158 assets {'algorithm': 110, 'certificate': 56, 'protocol': 32, 'related-crypto-material': 14}
+  cbomkit  algorithms   0 sites    0 assets {}
+  cdxgen   algorithms   0 sites    0 assets {'certificate': 21}
+  sites: both 0 (name differs 0), cbomkit-only 0, prism-only 82
+== dtls
+  prism    algorithms  47 sites  373 assets {'algorithm': 362, 'certificate': 83, 'related-crypto-material': 10}
+  cbomkit  algorithms   0 sites    0 assets {}
+  cdxgen   algorithms   0 sites    0 assets {'certificate': 4}
+  sites: both 0 (name differs 0), cbomkit-only 0, prism-only 299
+== srtp
+  prism    algorithms   7 sites   21 assets {'algorithm': 25}
+  cbomkit  algorithms   0 sites    0 assets {}
+  cdxgen   algorithms   0 sites    0 assets {}
+  sites: both 0 (name differs 0), cbomkit-only 0, prism-only 21
+== jwx
+  prism    algorithms  31 sites  901 assets {'algorithm': 1138, 'certificate': 14, 'related-crypto-material': 16}
+  cbomkit  algorithms   0 sites    0 assets {}
+  cdxgen   algorithms   0 sites    0 assets {}
+  sites: both 0 (name differs 0), cbomkit-only 0, prism-only 875
+== codec
+  prism    algorithms  22 sites   38 assets {'algorithm': 44}
+  cbomkit  algorithms  13 sites   16 assets {'algorithm': 18}
+  cdxgen   algorithms   0 sites    0 assets {}
+     HMAC-MD5                       only: prism
+     HMAC-SHA-1                     only: prism
+     HMAC-SHA-256                   only: prism
+     HMAC-SHA-384                   only: prism
+     HMAC-SHA-512                   only: prism
+     SHA-224                        only: prism
+     UNSPECIFIED ALGORITHM          only: prism
+     UNSPECIFIED HASH               only: prism
+     UNSPECIFIED MAC                only: prism
+  sites: both 16 (name differs 0), cbomkit-only 0, prism-only 22
+== commons-compress
+  prism    algorithms   5 sites   11 assets {'algorithm': 10, 'related-crypto-material': 1}
+  cbomkit  algorithms   3 sites    4 assets {'related-crypto-material': 3, 'algorithm': 3}
+  cdxgen   algorithms   0 sites    0 assets {}
+     AES-256-CBC                    only: cbomkit
+     AES-256-CBC-NOPADDING          only: prism
+     MD5                            only: prism
+     SECURERANDOM-STRONG            only: prism
+  sites: both 3 (name differs 1), cbomkit-only 0, prism-only 7
+== commons-net
+  prism    algorithms   4 sites   30 assets {'algorithm': 12, 'certificate': 8, 'protocol': 14, 'related-crypto-material': 4}
+  cbomkit  algorithms   2 sites    8 assets {'related-crypto-material': 3, 'protocol': 1, 'algorithm': 13}
+  cdxgen   algorithms   2 sites    0 assets {'certificate': 1, 'algorithm': 2}
+     DSA-1024                       only: prism
+     DSA-SHA-1                      only: prism
+  sites: both 7 (name differs 0), cbomkit-only 0, prism-only 1
+== jjwt
+  prism    algorithms  35 sites  175 assets {'algorithm': 198, 'certificate': 23, 'related-crypto-material': 32}
+  cbomkit  algorithms   9 sites    7 assets {'algorithm': 20, 'related-crypto-material': 12}
+  cdxgen   algorithms   1 sites    0 assets {'certificate': 39, 'algorithm': 1}
+     AES                            only: prism
+     AES-128                        only: cbomkit
+     AES-40                         only: cbomkit
+     EC                             only: prism
+     EC-P-256                       only: prism
+     EC-P-384                       only: prism
+     EC-P-521                       only: prism
+     ECDSA-SHA-256                  only: prism
+     ED25519                        only: prism
+     ED448                          only: prism
+     GCM                            only: prism
+     HMAC-SHA-256                   only: prism, cbomkit
+     HMAC-SHA-384                   only: prism, cbomkit
+     HMAC-SHA-512                   only: prism, cbomkit
+     MGF1                           only: prism
+     RNG                            only: prism, cbomkit
+     RSA                            only: prism, cdxgen
+     RSA-2048                       only: prism
+     RSA-3072                       only: prism
+     RSA-4096                       only: prism
+     RSA-OAEP-SHA-256               only: prism
+     RSA-PKCS1-1.5-SHA-256          only: prism
+     RSA-PSS                        only: prism
+     RSA-PSS-2048                   only: prism
+     RSA-PSS-3072                   only: prism
+     RSA-PSS-4096                   only: prism
+     RSA-PSS-SHA-256                only: prism
+     RSA-PSS-SHA-384                only: prism
+     RSA-PSS-SHA-512                only: prism
+     SHA-256                        only: cbomkit
+     SHA-384                        only: cbomkit
+     SHA-512                        only: cbomkit
+     UNSPECIFIED ALGORITHM          only: prism
+     UNSPECIFIED HASH               only: prism
+     UNSPECIFIED KEY AGREEMENT      only: prism
+     UNSPECIFIED KEY DERIVATION     only: prism
+     UNSPECIFIED MAC                only: prism
+     UNSPECIFIED SIGNATURE          only: prism
+     X25519                         only: prism
+     X448                           only: prism
+  sites: both 7 (name differs 3), cbomkit-only 0, prism-only 151
+== shiro
+  prism    algorithms  17 sites   34 assets {'algorithm': 38, 'related-crypto-material': 3, 'certificate': 2}
+  cbomkit  algorithms   2 sites    7 assets {'algorithm': 14}
+  cdxgen   algorithms   0 sites    0 assets {'certificate': 2}
+     AES                            only: prism
+     ARGON2                         only: prism
+     ARGON2D                        only: prism
+     ARGON2I                        only: prism
+     ARGON2ID                       only: prism
+     BCRYPT                         only: prism
+     BLOWFISH                       only: prism
+     GCM                            only: prism
+     RSA-2048                       only: prism
+     RSA-PKCS1-1.5-SHA-256          only: prism
+     SHA-1                          only: cbomkit
+     SHA-256                        only: prism
+     SHA-384                        only: prism
+     SHA-512                        only: prism
+     SHA1PRNG                       only: prism
+     UNSPECIFIED ALGORITHM          only: prism
+     UNSPECIFIED HASH               only: prism
+  sites: both 7 (name differs 1), cbomkit-only 0, prism-only 26
+== ts-jose
+  prism    algorithms  32 sites  144 assets {'algorithm': 130, 'related-crypto-material': 36, 'certificate': 6}
+  cbomkit  algorithms   0 sites    0 assets {}
+  cdxgen   algorithms   1 sites    2 assets {'algorithm': 2}
+     AES-CBC-PKCS7                  only: prism
+     AES-GCM                        only: prism
+     AES-KW                         only: prism
+     EC                             only: prism
+     EC-P-256                       only: prism
+     EC-P-384                       only: prism
+     EC-P-521                       only: prism
+     EC-SECP256K1                   only: prism
+     ECDH                           only: prism
+     ECDSA-P-256                    only: prism
+     ECDSA-P-384                    only: prism
+     ECDSA-P-521                    only: prism
+     ECDSA-SHA-256                  only: prism
+     ED25519                        only: prism
+     ED448                          only: prism
+     HMAC                           only: prism
+     RNG                            only: prism
+     RSA                            only: prism
+     RSA-2048                       only: prism
+     RSA-OAEP                       only: prism
+     RSA-PKCS1-1.5                  only: prism
+     RSA-PKCS1-1.5-SHA-256          only: prism
+     RSA-PSS                        only: prism
+     RSA-PSS-2048                   only: prism
+     UNSPECIFIED ALGORITHM          only: prism
+     UNSPECIFIED HASH               only: prism
+     UNSPECIFIED KEY AGREEMENT      only: prism
+     UNSPECIFIED KEY DERIVATION     only: prism
+     UNSPECIFIED SIGNATURE          only: prism
+     X25519                         only: prism
+     X448                           only: prism
+  sites: both 0 (name differs 0), cbomkit-only 0, prism-only 125
+== ts-uuid
+  prism    algorithms   3 sites    6 assets {'algorithm': 7}
+  cbomkit  algorithms   0 sites    0 assets {}
+  cdxgen   algorithms   2 sites    2 assets {'algorithm': 2}
+     RNG                            only: prism
+  sites: both 0 (name differs 0), cbomkit-only 0, prism-only 6
+== jsonwebtoken
+  prism    algorithms  10 sites   25 assets {'algorithm': 22, 'related-crypto-material': 17, 'certificate': 2}
+  cbomkit  algorithms   0 sites    0 assets {}
+  cdxgen   algorithms   0 sites    0 assets {'certificate': 19}
+  sites: both 0 (name differs 0), cbomkit-only 0, prism-only 20
+== forge
+  prism    algorithms  10 sites   22 assets {'algorithm': 20, 'related-crypto-material': 5, 'certificate': 1}
+  cbomkit  algorithms   0 sites    0 assets {}
+  cdxgen   algorithms   0 sites    0 assets {'certificate': 14}
+  sites: both 0 (name differs 0), cbomkit-only 0, prism-only 19
+== pyjwt
+  prism    algorithms  22 sites  103 assets {'algorithm': 107, 'certificate': 3, 'protocol': 3, 'related-crypto-material': 12}
+  cbomkit  algorithms   1 sites    4 assets {'related-crypto-material': 4, 'algorithm': 4}
+  cdxgen   algorithms   0 sites    0 assets {'certificate': 9}
+     EC                             only: prism
+     EC-P-192                       only: prism
+     EC-P-256                       only: prism
+     EC-P-384                       only: prism
+     EC-P-521                       only: prism
+     EC-SECP256K1                   only: prism
+     ECDSA                          only: prism
+     ED25519                        only: prism
+     ED448                          only: prism
+     HMAC                           only: prism
+     HMAC-SHA-256                   only: prism
+     MGF1                           only: prism
+     RSA-1024                       only: prism
+     RSA-2048                       only: prism
+     RSA-PKCS1-1.5                  only: prism
+     RSA-PKCS1-1.5-SHA-256          only: prism
+     RSA-PSS                        only: prism
+     SHA-256                        only: prism
+     SHA-384                        only: prism
+     SHA-512                        only: prism
+     UNSPECIFIED HASH               only: prism
+  sites: both 4 (name differs 0), cbomkit-only 0, prism-only 94
+== paramiko
+  prism    algorithms  35 sites  143 assets {'algorithm': 146, 'related-crypto-material': 25}
+  cbomkit  algorithms   7 sites    9 assets {'algorithm': 19, 'related-crypto-material': 7}
+  cdxgen   algorithms   0 sites    0 assets {'certificate': 26}
+     3DES-CBC                       only: prism
+     AES                            only: prism
+     AES-128-CBC                    only: prism
+     AES-128-CTR                    only: prism
+     AES-192-CBC                    only: prism
+     AES-192-CTR                    only: prism
+     AES-256-CBC                    only: prism
+     AES-256-CTR                    only: prism
+     AES-CBC                        only: prism
+     AES-GCM                        only: prism
+     BCRYPT                         only: prism
+     EC                             only: prism
+     EC-P-256                       only: prism
+     EC-P-384                       only: prism
+     EC-P-521                       only: prism
+     ECDH                           only: prism
+     ECDSA                          only: prism
+     HMAC                           only: prism
+     HMAC-SHA-1                     only: prism
+     MD5                            only: prism
+     ML-KEM-768                     only: prism
+     RNG                            only: prism
+     RSA-1024                       only: prism
+     RSA-2048                       only: prism
+     RSA-3072                       only: prism
+     RSA-PKCS1-1.5                  only: prism
+     SHA-1                          only: prism
+     SHA-256                        only: prism
+     SHA-384                        only: prism
+     SHAKE256                       only: cbomkit
+     UNSPECIFIED BLOCK CIPHER       only: prism
+     X448                           only: cbomkit
+  sites: both 9 (name differs 1), cbomkit-only 0, prism-only 134
+== python-jose
+  prism    algorithms  21 sites  115 assets {'algorithm': 133, 'certificate': 1, 'related-crypto-material': 1}
+  cbomkit  algorithms   2 sites    3 assets {'related-crypto-material': 2, 'algorithm': 3}
+  cdxgen   algorithms   0 sites    0 assets {}
+     AES                            only: prism
+     AES-128                        only: cbomkit
+     AES-CBC                        only: prism
+     AES-GCM                        only: prism
+     AES-KW                         only: prism
+     EC                             only: prism
+     EC-P-256                       only: prism
+     EC-P-384                       only: prism
+     EC-P-521                       only: prism
+     ECDSA                          only: prism
+     HMAC                           only: prism
+     HMAC-SHA-256                   only: prism
+     MGF1                           only: prism
+     RNG                            only: prism
+     RSA-OAEP-SHA-1                 only: prism
+     RSA-OAEP-SHA-256               only: prism
+     RSA-PKCS1-1.5                  only: prism
+     SHA-1                          only: prism
+     SHA-256                        only: prism
+     SHA-384                        only: prism
+     SHA-512                        only: prism
+  sites: both 3 (name differs 1), cbomkit-only 0, prism-only 109
+== paseto
+  prism    algorithms  13 sites   64 assets {'algorithm': 41, 'related-crypto-material': 25}
+  cbomkit  algorithms   0 sites    0 assets {}
+  cdxgen   algorithms   1 sites    1 assets {'algorithm': 1}
+     AES-256                        only: prism
+     AES-CTR                        only: prism
+     EC-P-256                       only: prism
+     EC-P-384                       only: prism
+     EC-P-521                       only: prism
+     ED25519                        only: prism
+     HKDF-SHA-384                   only: prism
+     HMAC-SHA-384                   only: prism
+     RNG                            only: prism
+     RSA-1024                       only: prism
+     RSA-2048                       only: prism
+     RSA-PSS                        only: prism
+     SHA-384                        only: cdxgen
+     UNSPECIFIED SIGNATURE          only: prism
+  sites: both 0 (name differs 0), cbomkit-only 0, prism-only 39
+== golang-jwt
+  prism    algorithms  14 sites   61 assets {'algorithm': 50, 'certificate': 3, 'related-crypto-material': 24}
+  cbomkit  algorithms   0 sites    0 assets {}
+  cdxgen   algorithms   0 sites    0 assets {'certificate': 11}
+  sites: both 0 (name differs 0), cbomkit-only 0, prism-only 46

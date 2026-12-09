@@ -4,7 +4,13 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"go/build/constraint"
+	"go/parser"
+	"go/token"
+	"os"
+	"os/exec"
 	"path"
+	"path/filepath"
 	"slices"
 	"sort"
 	"strconv"
@@ -159,21 +165,27 @@ func CBOM(ctx context.Context, root string, opts CBOMOptions) (CBOMReport, error
 		return rep, err
 	}
 	rep.Coverage, _ = depsCoverageOf(ctx, root, imports)
+	caps = append(caps, cbomGoLeftOut(rep.Coverage, root, append(caps, ext...), opts.NoTests)...)
+	caps = append(caps, cbomGoUntyped(rep.Coverage, root)...)
 	rep.Complete, rep.Incomplete = cbomComplete(rep.Coverage)
 
 	assets := map[CryptoAsset]*cbomAssetEntry{}
 	unclassified := map[string]bool{}
 	b := newCBOMBuild(ctx, root, opts.NoTests)
 	defer b.close()
+	var scoped []grove.ExternalRef
 	for _, r := range append(caps, ext...) {
 		if !cryptoScope(r.Key) {
 			continue
 		}
-		test := isTestFilePath(r.File)
-		if test && opts.NoTests {
+		if isTestFilePath(r.File) && opts.NoTests {
 			continue
 		}
-		b.add(r, test)
+		scoped = append(scoped, r)
+	}
+	scoped = append(scoped, b.pyUnrecordedReads(scoped)...)
+	for _, r := range scoped {
+		b.add(r, isTestFilePath(r.File))
 	}
 	b.link()
 	listed := map[string]bool{}
@@ -197,6 +209,14 @@ func CBOM(ctx context.Context, root string, opts CBOMOptions) (CBOMReport, error
 				fns = append(fns, w.rule.Fn)
 			}
 			for _, o := range outs {
+				// Cipher(algorithms.AES(k), modes.CBC(iv)): the cipher is
+				// the first argument of a call that names its mode. Added
+				// here, not in outcomes: the Cipher site reads this one's.
+				if o.asset.Mode == "" && o.asset.Primitive == "block-cipher" && strings.HasPrefix(w.site.Key, "py:") {
+					if mode, ok := b.enclosingMode(i); ok {
+						o.asset, _ = withMode(o.asset, mode)
+					}
+				}
 				x := s
 				shown := -1
 				if w.rule.Kind == cryptoByArg {
@@ -269,6 +289,116 @@ func CBOM(ctx context.Context, root string, opts CBOMOptions) (CBOMReport, error
 	return rep, nil
 }
 
+// cbomGoLeftOut marks Go coverage partial when files use cryptography the
+// compiler pass could not read: a standard-library package this Go
+// toolchain does not have (crypto/mldsa before Go 1.27, in a file built
+// only for that release), or a file its build constraint left out
+// entirely. The pass records no reference into such a package, so the
+// CBOM would miss its assets without saying so.
+func cbomGoLeftOut(cov []DepsCoverage, root string, refs []grove.ExternalRef, noTests bool) []grove.ExternalRef {
+	at := -1
+	for i, c := range cov {
+		if c.Language == "go" && c.State == "complete" {
+			at = i
+		}
+	}
+	if at < 0 {
+		return nil
+	}
+	// file -> import paths its references reach.
+	reached := map[string]map[string]bool{}
+	for _, r := range refs {
+		pkg, _, ok := strings.Cut(strings.TrimPrefix(r.Key, "go:"), "#")
+		if !ok || !strings.HasPrefix(r.Key, "go:") {
+			continue
+		}
+		if reached[r.File] == nil {
+			reached[r.File] = map[string]bool{}
+		}
+		reached[r.File][pkg] = true
+	}
+	goroot := ""
+	if out, err := exec.Command("go", "env", "GOROOT").Output(); err == nil {
+		goroot = strings.TrimSpace(string(out))
+	}
+	var out []string
+	var read []grove.ExternalRef
+	for _, f := range cbomRepoFiles(root) {
+		if !strings.HasSuffix(f, ".go") || (noTests && isTestFilePath(f)) {
+			continue
+		}
+		imps, expr, ok := cbomGoCryptoImports(filepath.Join(root, f))
+		if !ok {
+			continue
+		}
+		var missing []string
+		for _, p := range imps {
+			if reached[f][p] || strings.Contains(strings.SplitN(p, "/", 2)[0], ".") || goroot == "" {
+				continue
+			}
+			if _, err := os.Stat(filepath.Join(goroot, "src", filepath.FromSlash(p))); err != nil {
+				missing = append(missing, p)
+			}
+		}
+		// What the compiler pass did not read is read from the file's
+		// syntax: the whole file, or the references into the packages the
+		// toolchain lacks.
+		lack := map[string]bool{}
+		for _, p := range missing {
+			lack[p] = true
+		}
+		switch {
+		case len(missing) > 0:
+			out = append(out, f+" ("+strings.Join(missing, ", ")+" not in this Go toolchain)")
+			for _, r := range cbomGoFileRefs(filepath.Join(root, f), f) {
+				if pkg, _, _ := strings.Cut(strings.TrimPrefix(r.Key, "go:"), "#"); lack[pkg] {
+					read = append(read, r)
+				}
+			}
+		case len(reached[f]) == 0 && expr != "":
+			out = append(out, f+" (build constraint "+expr+")")
+			read = append(read, cbomGoFileRefs(filepath.Join(root, f), f)...)
+		}
+	}
+	if len(out) == 0 {
+		return nil
+	}
+	shown := out
+	if len(shown) > 5 {
+		shown = append(shown[:5:5], "...")
+	}
+	cov[at].State = "partial"
+	cov[at].Detail = strconv.Itoa(len(out)) + " file(s) using cryptography the compiler pass could not read, read through imported package names instead: " + strings.Join(shown, ", ")
+	return read
+}
+
+// cbomGoCryptoImports is the cryptography packages a Go file imports, and
+// its build constraint.
+func cbomGoCryptoImports(file string) (imps []string, expr string, ok bool) {
+	f, err := parser.ParseFile(token.NewFileSet(), file, nil, parser.ImportsOnly|parser.ParseComments)
+	if err != nil {
+		return nil, "", false
+	}
+	for _, g := range f.Comments {
+		if g.Pos() >= f.Package {
+			break
+		}
+		for _, c := range g.List {
+			if constraint.IsGoBuild(c.Text) {
+				if e, err := constraint.Parse(c.Text); err == nil {
+					expr = e.String()
+				}
+			}
+		}
+	}
+	for _, im := range f.Imports {
+		if p, err := strconv.Unquote(im.Path.Value); err == nil && cryptoScope("go:"+p) {
+			imps = append(imps, p)
+		}
+	}
+	return imps, expr, len(imps) > 0
+}
+
 func cbomComplete(cov []DepsCoverage) (bool, string) {
 	var gaps []string
 	for _, c := range cov {
@@ -282,6 +412,8 @@ func cbomComplete(cov []DepsCoverage) (bool, string) {
 			gaps = append(gaps, "python (read through imported names, not compiler-resolved)")
 		case !cbomLanguages[c.Language]:
 			gaps = append(gaps, c.Language+" (cryptography references not read)")
+		case c.Language == "go" && c.State == "partial":
+			gaps = append(gaps, "go ("+c.Detail+")")
 		case c.State != "complete":
 			gaps = append(gaps, c.Language+" ("+c.State+")")
 		}

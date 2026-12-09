@@ -1,0 +1,37 @@
+prism cbom before and after the CBOM fixes (2026-12-09). Asset names, asset sites (all / outside tests), unspecified sites, coverage.
+repo                    names         sites      non-test    unspec  coverage after
+age                 15 ->  15   153 ->  153   129 ->  129   0 ->  0  complete
+gojose              39 ->  39   357 ->  357   159 ->  159   0 ->  0  complete
+spiffe              17 ->  17   187 ->  187    39 ->   39   0 ->  0  complete
+dtls                51 ->  50   450 ->  449   136 ->  136   1 ->  0  complete
+    - unspecified signature
+srtp                 7 ->   7    25 ->   25    11 ->   11   0 ->  0  complete
+jwx                  2 ->  37     2 -> 1166     2 ->  475   0 ->  0  go (read through imported package names, not type-checked: the Go build did not load (abse
+    + AES, AES-GCM, CBC, EC private key, EC-P-224, EC-P-384, EC-P-521, ECDH, ECDH-P-256, ECDH-P-384, ECDH-P-521, ECDSA, Ed25519, HMAC, HMAC-SHA-256, HPKE, MD4, ML-DSA, PBKDF2, RSA, RSA private key, RSA public key, RSA-2048, RSA-OAEP, RSA-PKCS1-1.5, RSA-PKCS1-1.5-SHA-384, SHA-1, SHA-256, SHA-384, SHA-512, X.509 certificate, private key, public key, system CSPRNG, x25519
+codec               18 ->  22    34 ->   44    24 ->   34   8 ->  8  complete
+    + HMAC-SHA-1, HMAC-SHA-256, HMAC-SHA-384, HMAC-SHA-512
+commons-compress     6 ->   6    11 ->   11     4 ->    4   0 ->  0  complete
+commons-net          7 ->   7    94 ->   34    89 ->   29   0 ->  0  complete
+jjwt                35 ->  40   206 ->  214   172 ->  170  26 -> 26  complete
+    + Ed448, RSA-OAEP-SHA-256, RSA-PSS-2048, RSA-PSS-3072, RSA-PSS-4096, x448
+    - RSA-OAEP
+shiro                8 ->  18    19 ->   39    19 ->   39   5 ->  3  complete
+    + AES, Argon2, Argon2d, Argon2i, Argon2id, Blowfish, SHA-256, SHA-384, SHA-512, bcrypt
+ts-jose             26 ->  35   115 ->  149   105 ->  135  34 -> 30  complete
+    + EC, EC-secp256k1, ECDH, ECDSA-P-256, ECDSA-P-384, ECDSA-P-521, Ed448, RSA-PSS-2048, x448
+ts-uuid              3 ->   3     7 ->    7     7 ->    7   0 ->  0  complete
+jsonwebtoken         8 ->  13    14 ->   27     0 ->    4   0 ->  0  complete
+    + RSA-1024, RSA-PSS-2048, private key, public key, secret key
+forge                3 ->  11     4 ->   23     0 ->    2   0 ->  4  c (cryptography references not read), python (read through imported names, not compiler-re
+    + AES-128-CBC, RSA-4096, RSA-PKCS1-1.5, SHA-256, public key, signature with SHA-256, unspecified algorithm, unspecified signature
+pyjwt               22 ->  24    57 ->  112    29 ->   72   1 ->  1  python (read through imported names, not compiler-resolved)
+    + SHA-384, SHA-512
+paramiko            26 ->  35   103 ->  146    65 ->  107   3 ->  3  python (read through imported names, not compiler-resolved)
+    + 3DES-CBC, AES-128-CBC, AES-128-CTR, AES-192-CBC, AES-192-CTR, AES-256-CBC, AES-256-CTR, AES-GCM, Ed448
+python-jose         21 ->  22    91 ->  134    79 ->  122   0 ->  0  python (read through imported names, not compiler-resolved)
+    + AES-CBC
+paseto              11 ->  16    46 ->   66    23 ->   30   8 ->  2  complete
+    + AES-256, EC-P-256, EC-P-384, EC-P-521, HKDF-SHA-384, RSA-1024, RSA-2048
+    - HKDF, unspecified algorithm
+golang-jwt          20 ->  20    65 ->   65    47 ->   47   0 ->  0  go (2 file(s) using cryptography the compiler pass could not read: mldsa.go (crypto/mldsa 
+total              345 -> 437  2040 -> 3408  1139 -> 1751  86 -> 77

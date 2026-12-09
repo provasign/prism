@@ -1,0 +1,2200 @@
+{
+ "totals": {
+  "all": {
+   "prism": [
+    18269,
+    4454,
+    16
+   ],
+   "syft": [
+    21768,
+    955,
+    1575
+   ],
+   "trivy": [
+    21826,
+    897,
+    105
+   ],
+   "cdxgen": [
+    22378,
+    345,
+    180
+   ]
+  },
+  "project": {
+   "prism": [
+    15942,
+    463,
+    16
+   ],
+   "syft": [
+    15540,
+    865,
+    1575
+   ],
+   "trivy": [
+    15591,
+    814,
+    105
+   ],
+   "cdxgen": [
+    16125,
+    280,
+    180
+   ]
+  }
+ },
+ "per": [
+  {
+   "corpus": "age",
+   "scope": "all",
+   "truth": 7,
+   "prism": [
+    7,
+    0,
+    0
+   ],
+   "syft": [
+    7,
+    0,
+    0
+   ],
+   "trivy": [
+    7,
+    0,
+    0
+   ],
+   "cdxgen": [
+    7,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "age",
+   "scope": "project",
+   "truth": 7,
+   "prism": [
+    7,
+    0,
+    0
+   ],
+   "syft": [
+    7,
+    0,
+    0
+   ],
+   "trivy": [
+    7,
+    0,
+    0
+   ],
+   "cdxgen": [
+    7,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "spiffe",
+   "scope": "all",
+   "truth": 11,
+   "prism": [
+    11,
+    0,
+    0
+   ],
+   "syft": [
+    11,
+    0,
+    0
+   ],
+   "trivy": [
+    11,
+    0,
+    0
+   ],
+   "cdxgen": [
+    11,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "spiffe",
+   "scope": "project",
+   "truth": 11,
+   "prism": [
+    11,
+    0,
+    0
+   ],
+   "syft": [
+    11,
+    0,
+    0
+   ],
+   "trivy": [
+    11,
+    0,
+    0
+   ],
+   "cdxgen": [
+    11,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "gin",
+   "scope": "all",
+   "truth": 32,
+   "prism": [
+    32,
+    0,
+    0
+   ],
+   "syft": [
+    32,
+    0,
+    0
+   ],
+   "trivy": [
+    32,
+    0,
+    0
+   ],
+   "cdxgen": [
+    32,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "gin",
+   "scope": "project",
+   "truth": 32,
+   "prism": [
+    32,
+    0,
+    0
+   ],
+   "syft": [
+    32,
+    0,
+    0
+   ],
+   "trivy": [
+    32,
+    0,
+    0
+   ],
+   "cdxgen": [
+    32,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "ghcli",
+   "scope": "all",
+   "truth": 460,
+   "prism": [
+    388,
+    72,
+    0
+   ],
+   "syft": [
+    460,
+    0,
+    0
+   ],
+   "trivy": [
+    460,
+    0,
+    0
+   ],
+   "cdxgen": [
+    454,
+    6,
+    0
+   ]
+  },
+  {
+   "corpus": "ghcli",
+   "scope": "project",
+   "truth": 458,
+   "prism": [
+    388,
+    70,
+    0
+   ],
+   "syft": [
+    458,
+    0,
+    0
+   ],
+   "trivy": [
+    458,
+    0,
+    0
+   ],
+   "cdxgen": [
+    454,
+    4,
+    0
+   ]
+  },
+  {
+   "corpus": "etcd",
+   "scope": "all",
+   "truth": 302,
+   "prism": [
+    302,
+    0,
+    0
+   ],
+   "syft": [
+    302,
+    0,
+    0
+   ],
+   "trivy": [
+    302,
+    0,
+    0
+   ],
+   "cdxgen": [
+    302,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "etcd",
+   "scope": "project",
+   "truth": 300,
+   "prism": [
+    300,
+    0,
+    0
+   ],
+   "syft": [
+    300,
+    0,
+    0
+   ],
+   "trivy": [
+    300,
+    0,
+    0
+   ],
+   "cdxgen": [
+    300,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "commons-compress",
+   "scope": "all",
+   "truth": 57,
+   "prism": [
+    57,
+    0,
+    0
+   ],
+   "syft": [
+    57,
+    0,
+    198
+   ],
+   "trivy": [
+    0,
+    57,
+    0
+   ],
+   "cdxgen": [
+    57,
+    0,
+    3
+   ]
+  },
+  {
+   "corpus": "commons-compress",
+   "scope": "project",
+   "truth": 57,
+   "prism": [
+    57,
+    0,
+    0
+   ],
+   "syft": [
+    57,
+    0,
+    198
+   ],
+   "trivy": [
+    0,
+    57,
+    0
+   ],
+   "cdxgen": [
+    57,
+    0,
+    3
+   ]
+  },
+  {
+   "corpus": "jackson-databind",
+   "scope": "all",
+   "truth": 26,
+   "prism": [
+    26,
+    0,
+    0
+   ],
+   "syft": [
+    21,
+    5,
+    42
+   ],
+   "trivy": [
+    2,
+    24,
+    0
+   ],
+   "cdxgen": [
+    26,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "jackson-databind",
+   "scope": "project",
+   "truth": 26,
+   "prism": [
+    26,
+    0,
+    0
+   ],
+   "syft": [
+    21,
+    5,
+    42
+   ],
+   "trivy": [
+    2,
+    24,
+    0
+   ],
+   "cdxgen": [
+    26,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "guava",
+   "scope": "all",
+   "truth": 45,
+   "prism": [
+    16,
+    29,
+    0
+   ],
+   "syft": [
+    40,
+    5,
+    399
+   ],
+   "trivy": [
+    7,
+    38,
+    1
+   ],
+   "cdxgen": [
+    43,
+    2,
+    1
+   ]
+  },
+  {
+   "corpus": "guava",
+   "scope": "project",
+   "truth": 45,
+   "prism": [
+    16,
+    29,
+    0
+   ],
+   "syft": [
+    40,
+    5,
+    399
+   ],
+   "trivy": [
+    7,
+    38,
+    1
+   ],
+   "cdxgen": [
+    43,
+    2,
+    1
+   ]
+  },
+  {
+   "corpus": "petclinic",
+   "scope": "all",
+   "truth": 170,
+   "prism": [
+    159,
+    11,
+    0
+   ],
+   "syft": [
+    150,
+    20,
+    788
+   ],
+   "trivy": [
+    106,
+    64,
+    0
+   ],
+   "cdxgen": [
+    159,
+    11,
+    0
+   ]
+  },
+  {
+   "corpus": "petclinic",
+   "scope": "project",
+   "truth": 170,
+   "prism": [
+    159,
+    11,
+    0
+   ],
+   "syft": [
+    150,
+    20,
+    788
+   ],
+   "trivy": [
+    106,
+    64,
+    0
+   ],
+   "cdxgen": [
+    159,
+    11,
+    0
+   ]
+  },
+  {
+   "corpus": "jjwt",
+   "scope": "all",
+   "truth": 25,
+   "prism": [
+    22,
+    3,
+    0
+   ],
+   "syft": [
+    25,
+    0,
+    113
+   ],
+   "trivy": [
+    6,
+    19,
+    0
+   ],
+   "cdxgen": [
+    16,
+    9,
+    0
+   ]
+  },
+  {
+   "corpus": "jjwt",
+   "scope": "project",
+   "truth": 25,
+   "prism": [
+    22,
+    3,
+    0
+   ],
+   "syft": [
+    25,
+    0,
+    113
+   ],
+   "trivy": [
+    6,
+    19,
+    0
+   ],
+   "cdxgen": [
+    16,
+    9,
+    0
+   ]
+  },
+  {
+   "corpus": "rxjava",
+   "scope": "all",
+   "truth": 35,
+   "prism": [
+    0,
+    35,
+    0
+   ],
+   "syft": [
+    0,
+    35,
+    0
+   ],
+   "trivy": [
+    0,
+    35,
+    0
+   ],
+   "cdxgen": [
+    0,
+    35,
+    0
+   ]
+  },
+  {
+   "corpus": "rxjava",
+   "scope": "project",
+   "truth": 35,
+   "prism": [
+    0,
+    35,
+    0
+   ],
+   "syft": [
+    0,
+    35,
+    0
+   ],
+   "trivy": [
+    0,
+    35,
+    0
+   ],
+   "cdxgen": [
+    0,
+    35,
+    0
+   ]
+  },
+  {
+   "corpus": "jadx",
+   "scope": "all",
+   "truth": 114,
+   "prism": [
+    114,
+    0,
+    0
+   ],
+   "syft": [
+    0,
+    114,
+    0
+   ],
+   "trivy": [
+    0,
+    114,
+    0
+   ],
+   "cdxgen": [
+    114,
+    0,
+    65
+   ]
+  },
+  {
+   "corpus": "jadx",
+   "scope": "project",
+   "truth": 114,
+   "prism": [
+    114,
+    0,
+    0
+   ],
+   "syft": [
+    0,
+    114,
+    0
+   ],
+   "trivy": [
+    0,
+    114,
+    0
+   ],
+   "cdxgen": [
+    114,
+    0,
+    65
+   ]
+  },
+  {
+   "corpus": "ts-jose",
+   "scope": "all",
+   "truth": 404,
+   "prism": [
+    404,
+    0,
+    0
+   ],
+   "syft": [
+    404,
+    0,
+    0
+   ],
+   "trivy": [
+    404,
+    0,
+    0
+   ],
+   "cdxgen": [
+    404,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "ts-jose",
+   "scope": "project",
+   "truth": 404,
+   "prism": [
+    404,
+    0,
+    0
+   ],
+   "syft": [
+    404,
+    0,
+    0
+   ],
+   "trivy": [
+    404,
+    0,
+    0
+   ],
+   "cdxgen": [
+    404,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "axios",
+   "scope": "all",
+   "truth": 970,
+   "prism": [
+    970,
+    0,
+    0
+   ],
+   "syft": [
+    970,
+    0,
+    8
+   ],
+   "trivy": [
+    970,
+    0,
+    4
+   ],
+   "cdxgen": [
+    970,
+    0,
+    6
+   ]
+  },
+  {
+   "corpus": "axios",
+   "scope": "project",
+   "truth": 679,
+   "prism": [
+    679,
+    0,
+    0
+   ],
+   "syft": [
+    679,
+    0,
+    8
+   ],
+   "trivy": [
+    679,
+    0,
+    4
+   ],
+   "cdxgen": [
+    679,
+    0,
+    6
+   ]
+  },
+  {
+   "corpus": "nest",
+   "scope": "all",
+   "truth": 1464,
+   "prism": [
+    1464,
+    0,
+    0
+   ],
+   "syft": [
+    1464,
+    0,
+    6
+   ],
+   "trivy": [
+    1464,
+    0,
+    5
+   ],
+   "cdxgen": [
+    1464,
+    0,
+    5
+   ]
+  },
+  {
+   "corpus": "nest",
+   "scope": "project",
+   "truth": 1419,
+   "prism": [
+    1419,
+    0,
+    0
+   ],
+   "syft": [
+    1419,
+    0,
+    6
+   ],
+   "trivy": [
+    1419,
+    0,
+    5
+   ],
+   "cdxgen": [
+    1419,
+    0,
+    5
+   ]
+  },
+  {
+   "corpus": "core",
+   "scope": "all",
+   "truth": 610,
+   "prism": [
+    610,
+    0,
+    0
+   ],
+   "syft": [
+    610,
+    0,
+    17
+   ],
+   "trivy": [
+    610,
+    0,
+    0
+   ],
+   "cdxgen": [
+    610,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "core",
+   "scope": "project",
+   "truth": 610,
+   "prism": [
+    610,
+    0,
+    0
+   ],
+   "syft": [
+    610,
+    0,
+    17
+   ],
+   "trivy": [
+    610,
+    0,
+    0
+   ],
+   "cdxgen": [
+    610,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "koel",
+   "scope": "all",
+   "truth": 1108,
+   "prism": [
+    1108,
+    0,
+    0
+   ],
+   "syft": [
+    1062,
+    46,
+    0
+   ],
+   "trivy": [
+    1107,
+    1,
+    1
+   ],
+   "cdxgen": [
+    1107,
+    1,
+    1
+   ]
+  },
+  {
+   "corpus": "koel",
+   "scope": "project",
+   "truth": 1108,
+   "prism": [
+    1108,
+    0,
+    0
+   ],
+   "syft": [
+    1062,
+    46,
+    0
+   ],
+   "trivy": [
+    1107,
+    1,
+    1
+   ],
+   "cdxgen": [
+    1107,
+    1,
+    1
+   ]
+  },
+  {
+   "corpus": "prettier",
+   "scope": "all",
+   "truth": 2117,
+   "prism": [
+    2117,
+    0,
+    0
+   ],
+   "syft": [
+    2117,
+    0,
+    0
+   ],
+   "trivy": [
+    2112,
+    5,
+    8
+   ],
+   "cdxgen": [
+    2117,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "prettier",
+   "scope": "project",
+   "truth": 1048,
+   "prism": [
+    1048,
+    0,
+    0
+   ],
+   "syft": [
+    1048,
+    0,
+    0
+   ],
+   "trivy": [
+    1045,
+    3,
+    8
+   ],
+   "cdxgen": [
+    1048,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "jest",
+   "scope": "all",
+   "truth": 2280,
+   "prism": [
+    2280,
+    0,
+    0
+   ],
+   "syft": [
+    2280,
+    0,
+    0
+   ],
+   "trivy": [
+    2268,
+    12,
+    17
+   ],
+   "cdxgen": [
+    2280,
+    0,
+    5
+   ]
+  },
+  {
+   "corpus": "jest",
+   "scope": "project",
+   "truth": 2160,
+   "prism": [
+    2160,
+    0,
+    0
+   ],
+   "syft": [
+    2160,
+    0,
+    0
+   ],
+   "trivy": [
+    2148,
+    12,
+    17
+   ],
+   "cdxgen": [
+    2160,
+    0,
+    5
+   ]
+  },
+  {
+   "corpus": "react",
+   "scope": "all",
+   "truth": 7483,
+   "prism": [
+    3572,
+    3911,
+    0
+   ],
+   "syft": [
+    7483,
+    0,
+    1
+   ],
+   "trivy": [
+    7475,
+    8,
+    15
+   ],
+   "cdxgen": [
+    7482,
+    1,
+    11
+   ]
+  },
+  {
+   "corpus": "react",
+   "scope": "project",
+   "truth": 3324,
+   "prism": [
+    3324,
+    0,
+    0
+   ],
+   "syft": [
+    3324,
+    0,
+    1
+   ],
+   "trivy": [
+    3317,
+    7,
+    15
+   ],
+   "cdxgen": [
+    3324,
+    0,
+    11
+   ]
+  },
+  {
+   "corpus": "ripgrep",
+   "scope": "all",
+   "truth": 73,
+   "prism": [
+    73,
+    0,
+    0
+   ],
+   "syft": [
+    73,
+    0,
+    0
+   ],
+   "trivy": [
+    70,
+    3,
+    0
+   ],
+   "cdxgen": [
+    73,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "ripgrep",
+   "scope": "project",
+   "truth": 73,
+   "prism": [
+    73,
+    0,
+    0
+   ],
+   "syft": [
+    73,
+    0,
+    0
+   ],
+   "trivy": [
+    70,
+    3,
+    0
+   ],
+   "cdxgen": [
+    73,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "rage",
+   "scope": "all",
+   "truth": 380,
+   "prism": [
+    380,
+    0,
+    0
+   ],
+   "syft": [
+    380,
+    0,
+    0
+   ],
+   "trivy": [
+    279,
+    101,
+    0
+   ],
+   "cdxgen": [
+    377,
+    3,
+    0
+   ]
+  },
+  {
+   "corpus": "rage",
+   "scope": "project",
+   "truth": 380,
+   "prism": [
+    380,
+    0,
+    0
+   ],
+   "syft": [
+    380,
+    0,
+    0
+   ],
+   "trivy": [
+    279,
+    101,
+    0
+   ],
+   "cdxgen": [
+    377,
+    3,
+    0
+   ]
+  },
+  {
+   "corpus": "alacritty",
+   "scope": "all",
+   "truth": 288,
+   "prism": [
+    288,
+    0,
+    0
+   ],
+   "syft": [
+    288,
+    0,
+    0
+   ],
+   "trivy": [
+    281,
+    7,
+    0
+   ],
+   "cdxgen": [
+    282,
+    6,
+    0
+   ]
+  },
+  {
+   "corpus": "alacritty",
+   "scope": "project",
+   "truth": 288,
+   "prism": [
+    288,
+    0,
+    0
+   ],
+   "syft": [
+    288,
+    0,
+    0
+   ],
+   "trivy": [
+    281,
+    7,
+    0
+   ],
+   "cdxgen": [
+    282,
+    6,
+    0
+   ]
+  },
+  {
+   "corpus": "axum",
+   "scope": "all",
+   "truth": 591,
+   "prism": [
+    591,
+    0,
+    0
+   ],
+   "syft": [
+    591,
+    0,
+    0
+   ],
+   "trivy": [
+    566,
+    25,
+    0
+   ],
+   "cdxgen": [
+    591,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "axum",
+   "scope": "project",
+   "truth": 234,
+   "prism": [
+    234,
+    0,
+    0
+   ],
+   "syft": [
+    234,
+    0,
+    0
+   ],
+   "trivy": [
+    213,
+    21,
+    0
+   ],
+   "cdxgen": [
+    234,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "composer",
+   "scope": "all",
+   "truth": 43,
+   "prism": [
+    36,
+    7,
+    0
+   ],
+   "syft": [
+    37,
+    6,
+    0
+   ],
+   "trivy": [
+    43,
+    0,
+    0
+   ],
+   "cdxgen": [
+    43,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "composer",
+   "scope": "project",
+   "truth": 36,
+   "prism": [
+    36,
+    0,
+    0
+   ],
+   "syft": [
+    30,
+    6,
+    0
+   ],
+   "trivy": [
+    36,
+    0,
+    0
+   ],
+   "cdxgen": [
+    36,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "bookstack",
+   "scope": "all",
+   "truth": 804,
+   "prism": [
+    804,
+    0,
+    0
+   ],
+   "syft": [
+    768,
+    36,
+    0
+   ],
+   "trivy": [
+    804,
+    0,
+    0
+   ],
+   "cdxgen": [
+    804,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "bookstack",
+   "scope": "project",
+   "truth": 804,
+   "prism": [
+    804,
+    0,
+    0
+   ],
+   "syft": [
+    768,
+    36,
+    0
+   ],
+   "trivy": [
+    804,
+    0,
+    0
+   ],
+   "cdxgen": [
+    804,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "monica",
+   "scope": "all",
+   "truth": 247,
+   "prism": [
+    247,
+    0,
+    0
+   ],
+   "syft": [
+    161,
+    86,
+    0
+   ],
+   "trivy": [
+    247,
+    0,
+    0
+   ],
+   "cdxgen": [
+    247,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "monica",
+   "scope": "project",
+   "truth": 247,
+   "prism": [
+    247,
+    0,
+    0
+   ],
+   "syft": [
+    161,
+    86,
+    0
+   ],
+   "trivy": [
+    247,
+    0,
+    0
+   ],
+   "cdxgen": [
+    247,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "pydantic",
+   "scope": "all",
+   "truth": 306,
+   "prism": [
+    306,
+    0,
+    0
+   ],
+   "syft": [
+    306,
+    0,
+    0
+   ],
+   "trivy": [
+    306,
+    0,
+    38
+   ],
+   "cdxgen": [
+    306,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "pydantic",
+   "scope": "project",
+   "truth": 306,
+   "prism": [
+    306,
+    0,
+    0
+   ],
+   "syft": [
+    306,
+    0,
+    0
+   ],
+   "trivy": [
+    306,
+    0,
+    38
+   ],
+   "cdxgen": [
+    306,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "fastapi",
+   "scope": "all",
+   "truth": 166,
+   "prism": [
+    166,
+    0,
+    0
+   ],
+   "syft": [
+    166,
+    0,
+    0
+   ],
+   "trivy": [
+    166,
+    0,
+    0
+   ],
+   "cdxgen": [
+    166,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "fastapi",
+   "scope": "project",
+   "truth": 166,
+   "prism": [
+    166,
+    0,
+    0
+   ],
+   "syft": [
+    166,
+    0,
+    0
+   ],
+   "trivy": [
+    166,
+    0,
+    0
+   ],
+   "cdxgen": [
+    166,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "flask",
+   "scope": "all",
+   "truth": 99,
+   "prism": [
+    99,
+    0,
+    0
+   ],
+   "syft": [
+    99,
+    0,
+    1
+   ],
+   "trivy": [
+    99,
+    0,
+    1
+   ],
+   "cdxgen": [
+    78,
+    21,
+    1
+   ]
+  },
+  {
+   "corpus": "flask",
+   "scope": "project",
+   "truth": 78,
+   "prism": [
+    78,
+    0,
+    0
+   ],
+   "syft": [
+    78,
+    0,
+    1
+   ],
+   "trivy": [
+    78,
+    0,
+    1
+   ],
+   "cdxgen": [
+    78,
+    0,
+    1
+   ]
+  },
+  {
+   "corpus": "textual",
+   "scope": "all",
+   "truth": 111,
+   "prism": [
+    111,
+    0,
+    0
+   ],
+   "syft": [
+    111,
+    0,
+    0
+   ],
+   "trivy": [
+    111,
+    0,
+    0
+   ],
+   "cdxgen": [
+    111,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "textual",
+   "scope": "project",
+   "truth": 111,
+   "prism": [
+    111,
+    0,
+    0
+   ],
+   "syft": [
+    111,
+    0,
+    0
+   ],
+   "trivy": [
+    111,
+    0,
+    0
+   ],
+   "cdxgen": [
+    111,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "pipenv",
+   "scope": "all",
+   "truth": 95,
+   "prism": [
+    95,
+    0,
+    0
+   ],
+   "syft": [
+    13,
+    82,
+    0
+   ],
+   "trivy": [
+    88,
+    7,
+    7
+   ],
+   "cdxgen": [
+    87,
+    8,
+    43
+   ]
+  },
+  {
+   "corpus": "pipenv",
+   "scope": "project",
+   "truth": 86,
+   "prism": [
+    86,
+    0,
+    0
+   ],
+   "syft": [
+    9,
+    77,
+    0
+   ],
+   "trivy": [
+    84,
+    2,
+    7
+   ],
+   "cdxgen": [
+    86,
+    0,
+    43
+   ]
+  },
+  {
+   "corpus": "httpx",
+   "scope": "all",
+   "truth": 15,
+   "prism": [
+    15,
+    0,
+    0
+   ],
+   "syft": [
+    15,
+    0,
+    0
+   ],
+   "trivy": [
+    15,
+    0,
+    0
+   ],
+   "cdxgen": [
+    15,
+    0,
+    6
+   ]
+  },
+  {
+   "corpus": "httpx",
+   "scope": "project",
+   "truth": 15,
+   "prism": [
+    15,
+    0,
+    0
+   ],
+   "syft": [
+    15,
+    0,
+    0
+   ],
+   "trivy": [
+    15,
+    0,
+    0
+   ],
+   "cdxgen": [
+    15,
+    0,
+    6
+   ]
+  },
+  {
+   "corpus": "server",
+   "scope": "all",
+   "truth": 1044,
+   "prism": [
+    1044,
+    0,
+    7
+   ],
+   "syft": [
+    1044,
+    0,
+    0
+   ],
+   "trivy": [
+    1042,
+    2,
+    0
+   ],
+   "cdxgen": [
+    1042,
+    2,
+    7
+   ]
+  },
+  {
+   "corpus": "server",
+   "scope": "project",
+   "truth": 924,
+   "prism": [
+    924,
+    0,
+    7
+   ],
+   "syft": [
+    924,
+    0,
+    0
+   ],
+   "trivy": [
+    922,
+    2,
+    0
+   ],
+   "cdxgen": [
+    922,
+    2,
+    7
+   ]
+  },
+  {
+   "corpus": "jellyfin",
+   "scope": "all",
+   "truth": 216,
+   "prism": [
+    78,
+    138,
+    0
+   ],
+   "syft": [
+    0,
+    216,
+    0
+   ],
+   "trivy": [
+    81,
+    135,
+    1
+   ],
+   "cdxgen": [
+    216,
+    0,
+    5
+   ]
+  },
+  {
+   "corpus": "jellyfin",
+   "scope": "project",
+   "truth": 170,
+   "prism": [
+    70,
+    100,
+    0
+   ],
+   "syft": [
+    0,
+    170,
+    0
+   ],
+   "trivy": [
+    73,
+    97,
+    1
+   ],
+   "cdxgen": [
+    170,
+    0,
+    5
+   ]
+  },
+  {
+   "corpus": "eshop",
+   "scope": "all",
+   "truth": 305,
+   "prism": [
+    71,
+    234,
+    7
+   ],
+   "syft": [
+    7,
+    298,
+    0
+   ],
+   "trivy": [
+    71,
+    234,
+    7
+   ],
+   "cdxgen": [
+    71,
+    234,
+    7
+   ]
+  },
+  {
+   "corpus": "eshop",
+   "scope": "project",
+   "truth": 266,
+   "prism": [
+    65,
+    201,
+    7
+   ],
+   "syft": [
+    7,
+    259,
+    0
+   ],
+   "trivy": [
+    65,
+    201,
+    7
+   ],
+   "cdxgen": [
+    65,
+    201,
+    7
+   ]
+  },
+  {
+   "corpus": "swiftlint",
+   "scope": "all",
+   "truth": 9,
+   "prism": [
+    9,
+    0,
+    0
+   ],
+   "syft": [
+    9,
+    0,
+    0
+   ],
+   "trivy": [
+    9,
+    0,
+    0
+   ],
+   "cdxgen": [
+    9,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "swiftlint",
+   "scope": "project",
+   "truth": 9,
+   "prism": [
+    9,
+    0,
+    0
+   ],
+   "syft": [
+    9,
+    0,
+    0
+   ],
+   "trivy": [
+    9,
+    0,
+    0
+   ],
+   "cdxgen": [
+    9,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "tca",
+   "scope": "all",
+   "truth": 74,
+   "prism": [
+    62,
+    12,
+    0
+   ],
+   "syft": [
+    74,
+    0,
+    0
+   ],
+   "trivy": [
+    74,
+    0,
+    0
+   ],
+   "cdxgen": [
+    74,
+    0,
+    12
+   ]
+  },
+  {
+   "corpus": "tca",
+   "scope": "project",
+   "truth": 43,
+   "prism": [
+    31,
+    12,
+    0
+   ],
+   "syft": [
+    43,
+    0,
+    0
+   ],
+   "trivy": [
+    43,
+    0,
+    0
+   ],
+   "cdxgen": [
+    43,
+    0,
+    12
+   ]
+  },
+  {
+   "corpus": "sourcekitten",
+   "scope": "all",
+   "truth": 3,
+   "prism": [
+    3,
+    0,
+    0
+   ],
+   "syft": [
+    3,
+    0,
+    0
+   ],
+   "trivy": [
+    3,
+    0,
+    0
+   ],
+   "cdxgen": [
+    3,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "sourcekitten",
+   "scope": "project",
+   "truth": 3,
+   "prism": [
+    3,
+    0,
+    0
+   ],
+   "syft": [
+    3,
+    0,
+    0
+   ],
+   "trivy": [
+    3,
+    0,
+    0
+   ],
+   "cdxgen": [
+    3,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "xtr",
+   "scope": "all",
+   "truth": 42,
+   "prism": [
+    42,
+    0,
+    0
+   ],
+   "syft": [
+    41,
+    1,
+    0
+   ],
+   "trivy": [
+    41,
+    1,
+    0
+   ],
+   "cdxgen": [
+    41,
+    1,
+    2
+   ]
+  },
+  {
+   "corpus": "xtr",
+   "scope": "project",
+   "truth": 42,
+   "prism": [
+    42,
+    0,
+    0
+   ],
+   "syft": [
+    41,
+    1,
+    0
+   ],
+   "trivy": [
+    41,
+    1,
+    0
+   ],
+   "cdxgen": [
+    41,
+    1,
+    2
+   ]
+  },
+  {
+   "corpus": "resdata",
+   "scope": "all",
+   "truth": 88,
+   "prism": [
+    88,
+    0,
+    0
+   ],
+   "syft": [
+    87,
+    1,
+    0
+   ],
+   "trivy": [
+    87,
+    1,
+    0
+   ],
+   "cdxgen": [
+    87,
+    1,
+    0
+   ]
+  },
+  {
+   "corpus": "resdata",
+   "scope": "project",
+   "truth": 88,
+   "prism": [
+    88,
+    0,
+    0
+   ],
+   "syft": [
+    87,
+    1,
+    0
+   ],
+   "trivy": [
+    87,
+    1,
+    0
+   ],
+   "cdxgen": [
+    87,
+    1,
+    0
+   ]
+  },
+  {
+   "corpus": "cppgraphqlgen",
+   "scope": "all",
+   "truth": 1,
+   "prism": [
+    0,
+    1,
+    1
+   ],
+   "syft": [
+    0,
+    1,
+    1
+   ],
+   "trivy": [
+    0,
+    1,
+    0
+   ],
+   "cdxgen": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "corpus": "cppgraphqlgen",
+   "scope": "project",
+   "truth": 1,
+   "prism": [
+    0,
+    1,
+    1
+   ],
+   "syft": [
+    0,
+    1,
+    1
+   ],
+   "trivy": [
+    0,
+    1,
+    0
+   ],
+   "cdxgen": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "corpus": "fixed-containers",
+   "scope": "all",
+   "truth": 3,
+   "prism": [
+    2,
+    1,
+    1
+   ],
+   "syft": [
+    0,
+    3,
+    1
+   ],
+   "trivy": [
+    0,
+    3,
+    0
+   ],
+   "cdxgen": [
+    0,
+    3,
+    0
+   ]
+  },
+  {
+   "corpus": "fixed-containers",
+   "scope": "project",
+   "truth": 3,
+   "prism": [
+    2,
+    1,
+    1
+   ],
+   "syft": [
+    0,
+    3,
+    1
+   ],
+   "trivy": [
+    0,
+    3,
+    0
+   ],
+   "cdxgen": [
+    0,
+    3,
+    0
+   ]
+  }
+ ]
+}

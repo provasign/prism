@@ -1,0 +1,11063 @@
+{
+ "age": {
+  "corpus": "age",
+  "tools": {
+   "prism": {
+    "names": {
+     "CHACHA20-POLY1305": 26,
+     "ECDH": 2,
+     "ED25519": 7,
+     "HKDF-SHA-256": 9,
+     "HMAC-SHA-256": 1,
+     "RSA": 3,
+     "RSA-2048": 1,
+     "RSA-3072": 1,
+     "RSA-OAEP-SHA-256": 2,
+     "SHA-256": 15,
+     "SHA-512": 1,
+     "SCRYPT": 2,
+     "RNG": 19,
+     "X25519": 27
+    },
+    "types": {
+     "algorithm": 116,
+     "protocol": 37,
+     "related-crypto-material": 6
+    },
+    "sites": 126
+   },
+   "cbomkit": {
+    "names": {},
+    "types": {},
+    "sites": 0
+   },
+   "cdxgen": {
+    "names": {},
+    "types": {
+     "certificate": 1
+    },
+    "sites": 0
+   }
+  },
+  "align": {
+   "both": [],
+   "cbomkit_only": [],
+   "prism_only": [
+    {
+     "file": ".github/workflows/certs/uitacllc.key",
+     "line": 1,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "age.go",
+     "line": 131,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "age.go",
+     "line": 162,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "agessh/agessh.go",
+     "line": 36,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "agessh/agessh.go",
+     "line": 66,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "agessh/agessh.go",
+     "line": 78,
+     "prism": [
+      "RNG",
+      "RSA-OAEP-SHA-256",
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "agessh/agessh.go",
+     "line": 129,
+     "prism": [
+      "RNG",
+      "RSA-OAEP-SHA-256",
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "agessh/agessh.go",
+     "line": 203,
+     "prism": [
+      "X25519"
+     ]
+    },
+    {
+     "file": "agessh/agessh.go",
+     "line": 204,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "agessh/agessh.go",
+     "line": 207,
+     "prism": [
+      "X25519"
+     ]
+    },
+    {
+     "file": "agessh/agessh.go",
+     "line": 212,
+     "prism": [
+      "X25519"
+     ]
+    },
+    {
+     "file": "agessh/agessh.go",
+     "line": 217,
+     "prism": [
+      "X25519"
+     ]
+    },
+    {
+     "file": "agessh/agessh.go",
+     "line": 218,
+     "prism": [
+      "HKDF-SHA-256",
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "agessh/agessh.go",
+     "line": 222,
+     "prism": [
+      "X25519"
+     ]
+    },
+    {
+     "file": "agessh/agessh.go",
+     "line": 233,
+     "prism": [
+      "HKDF-SHA-256",
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "agessh/agessh.go",
+     "line": 234,
+     "prism": [
+      "CHACHA20-POLY1305"
+     ]
+    },
+    {
+     "file": "agessh/agessh.go",
+     "line": 264,
+     "prism": [
+      "X25519"
+     ]
+    },
+    {
+     "file": "agessh/agessh.go",
+     "line": 288,
+     "prism": [
+      "SHA-512"
+     ]
+    },
+    {
+     "file": "agessh/agessh.go",
+     "line": 289,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "agessh/agessh.go",
+     "line": 291,
+     "prism": [
+      "X25519"
+     ]
+    },
+    {
+     "file": "agessh/agessh.go",
+     "line": 316,
+     "prism": [
+      "X25519"
+     ]
+    },
+    {
+     "file": "agessh/agessh.go",
+     "line": 324,
+     "prism": [
+      "X25519"
+     ]
+    },
+    {
+     "file": "agessh/agessh.go",
+     "line": 329,
+     "prism": [
+      "X25519"
+     ]
+    },
+    {
+     "file": "agessh/agessh.go",
+     "line": 330,
+     "prism": [
+      "HKDF-SHA-256",
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "agessh/agessh.go",
+     "line": 334,
+     "prism": [
+      "X25519"
+     ]
+    },
+    {
+     "file": "agessh/agessh.go",
+     "line": 339,
+     "prism": [
+      "HKDF-SHA-256",
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "agessh/agessh.go",
+     "line": 340,
+     "prism": [
+      "CHACHA20-POLY1305"
+     ]
+    },
+    {
+     "file": "agessh/agessh.go",
+     "line": 381,
+     "prism": [
+      "CHACHA20-POLY1305"
+     ]
+    },
+    {
+     "file": "agessh/agessh.go",
+     "line": 385,
+     "prism": [
+      "CHACHA20-POLY1305"
+     ]
+    },
+    {
+     "file": "agessh/agessh.go",
+     "line": 390,
+     "prism": [
+      "CHACHA20-POLY1305"
+     ]
+    },
+    {
+     "file": "agessh/agessh.go",
+     "line": 394,
+     "prism": [
+      "CHACHA20-POLY1305"
+     ]
+    },
+    {
+     "file": "agessh/agessh_test.go",
+     "line": 20,
+     "prism": [
+      "RNG",
+      "RSA-2048"
+     ]
+    },
+    {
+     "file": "agessh/agessh_test.go",
+     "line": 44,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "agessh/agessh_test.go",
+     "line": 63,
+     "prism": [
+      "ED25519",
+      "RNG"
+     ]
+    },
+    {
+     "file": "agessh/agessh_test.go",
+     "line": 87,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "agessh/encrypted_keys.go",
+     "line": 115,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "agessh/encrypted_keys.go",
+     "line": 119,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "armor/armor_test.go",
+     "line": 102,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "cmd/age/testdata/ed25519.txt",
+     "line": 22,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "cmd/age/testdata/encrypted_keys.txt",
+     "line": 68,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "cmd/age/testdata/encrypted_keys.txt",
+     "line": 81,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "cmd/age/testdata/pkcs8.txt",
+     "line": 11,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "cmd/age/testdata/rsa.txt",
+     "line": 21,
+     "prism": [
+      "RSA-3072"
+     ]
+    },
+    {
+     "file": "cmd/age/wordlist.go",
+     "line": 20,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "internal/stream/stream.go",
+     "line": 27,
+     "prism": [
+      "CHACHA20-POLY1305"
+     ]
+    },
+    {
+     "file": "internal/stream/stream.go",
+     "line": 31,
+     "prism": [
+      "CHACHA20-POLY1305"
+     ]
+    },
+    {
+     "file": "internal/stream/stream.go",
+     "line": 36,
+     "prism": [
+      "CHACHA20-POLY1305"
+     ]
+    },
+    {
+     "file": "internal/stream/stream.go",
+     "line": 129,
+     "prism": [
+      "CHACHA20-POLY1305"
+     ]
+    },
+    {
+     "file": "internal/stream/stream.go",
+     "line": 141,
+     "prism": [
+      "CHACHA20-POLY1305"
+     ]
+    },
+    {
+     "file": "internal/stream/stream.go",
+     "line": 145,
+     "prism": [
+      "CHACHA20-POLY1305"
+     ]
+    },
+    {
+     "file": "internal/stream/stream.go",
+     "line": 146,
+     "prism": [
+      "CHACHA20-POLY1305"
+     ]
+    },
+    {
+     "file": "internal/stream/stream.go",
+     "line": 154,
+     "prism": [
+      "CHACHA20-POLY1305"
+     ]
+    },
+    {
+     "file": "internal/stream/stream.go",
+     "line": 159,
+     "prism": [
+      "CHACHA20-POLY1305"
+     ]
+    },
+    {
+     "file": "internal/stream/stream_test.go",
+     "line": 30,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "internal/stream/stream_test.go",
+     "line": 34,
+     "prism": [
+      "CHACHA20-POLY1305"
+     ]
+    },
+    {
+     "file": "internal/stream/stream_test.go",
+     "line": 35,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "plugin/encode_go1.20.go",
+     "line": 20,
+     "prism": [
+      "ECDH",
+      "X25519"
+     ]
+    },
+    {
+     "file": "plugin/encode_go1.20.go",
+     "line": 23,
+     "prism": [
+      "ECDH"
+     ]
+    },
+    {
+     "file": "primitives.go",
+     "line": 20,
+     "prism": [
+      "CHACHA20-POLY1305"
+     ]
+    },
+    {
+     "file": "primitives.go",
+     "line": 29,
+     "prism": [
+      "CHACHA20-POLY1305"
+     ]
+    },
+    {
+     "file": "primitives.go",
+     "line": 41,
+     "prism": [
+      "CHACHA20-POLY1305"
+     ]
+    },
+    {
+     "file": "primitives.go",
+     "line": 48,
+     "prism": [
+      "CHACHA20-POLY1305"
+     ]
+    },
+    {
+     "file": "primitives.go",
+     "line": 53,
+     "prism": [
+      "HKDF-SHA-256",
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "primitives.go",
+     "line": 58,
+     "prism": [
+      "HMAC-SHA-256",
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "primitives.go",
+     "line": 66,
+     "prism": [
+      "HKDF-SHA-256",
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "primitives.go",
+     "line": 67,
+     "prism": [
+      "CHACHA20-POLY1305"
+     ]
+    },
+    {
+     "file": "recipients_test.go",
+     "line": 34,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "recipients_test.go",
+     "line": 66,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "scrypt.go",
+     "line": 66,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "scrypt.go",
+     "line": 77,
+     "prism": [
+      "CHACHA20-POLY1305",
+      "SCRYPT"
+     ]
+    },
+    {
+     "file": "scrypt.go",
+     "line": 106,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "scrypt.go",
+     "line": 187,
+     "prism": [
+      "CHACHA20-POLY1305",
+      "SCRYPT"
+     ]
+    },
+    {
+     "file": "testkit_test.go",
+     "line": 165,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "testkit_test.go",
+     "line": 172,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "testkit_test.go",
+     "line": 268,
+     "prism": [
+      "HKDF-SHA-256",
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "testkit_test.go",
+     "line": 269,
+     "prism": [
+      "CHACHA20-POLY1305"
+     ]
+    },
+    {
+     "file": "x25519.go",
+     "line": 37,
+     "prism": [
+      "X25519"
+     ]
+    },
+    {
+     "file": "x25519.go",
+     "line": 41,
+     "prism": [
+      "X25519"
+     ]
+    },
+    {
+     "file": "x25519.go",
+     "line": 65,
+     "prism": [
+      "X25519"
+     ]
+    },
+    {
+     "file": "x25519.go",
+     "line": 66,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "x25519.go",
+     "line": 69,
+     "prism": [
+      "X25519"
+     ]
+    },
+    {
+     "file": "x25519.go",
+     "line": 74,
+     "prism": [
+      "X25519"
+     ]
+    },
+    {
+     "file": "x25519.go",
+     "line": 87,
+     "prism": [
+      "HKDF-SHA-256",
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "x25519.go",
+     "line": 88,
+     "prism": [
+      "CHACHA20-POLY1305"
+     ]
+    },
+    {
+     "file": "x25519.go",
+     "line": 118,
+     "prism": [
+      "X25519"
+     ]
+    },
+    {
+     "file": "x25519.go",
+     "line": 122,
+     "prism": [
+      "X25519"
+     ]
+    },
+    {
+     "file": "x25519.go",
+     "line": 125,
+     "prism": [
+      "X25519"
+     ]
+    },
+    {
+     "file": "x25519.go",
+     "line": 131,
+     "prism": [
+      "X25519"
+     ]
+    },
+    {
+     "file": "x25519.go",
+     "line": 132,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "x25519.go",
+     "line": 170,
+     "prism": [
+      "X25519"
+     ]
+    },
+    {
+     "file": "x25519.go",
+     "line": 174,
+     "prism": [
+      "X25519"
+     ]
+    },
+    {
+     "file": "x25519.go",
+     "line": 182,
+     "prism": [
+      "HKDF-SHA-256",
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "x25519.go",
+     "line": 183,
+     "prism": [
+      "CHACHA20-POLY1305"
+     ]
+    }
+   ]
+  }
+ },
+ "gojose": {
+  "corpus": "gojose",
+  "tools": {
+   "prism": {
+    "names": {
+     "AES": 28,
+     "AES-CBC": 1,
+     "AES-GCM": 1,
+     "CBC": 2,
+     "EC-P-224": 1,
+     "EC-P-256": 27,
+     "EC-P-384": 12,
+     "EC-P-521": 12,
+     "ECDSA": 46,
+     "ED25519": 29,
+     "HMAC": 1,
+     "HMAC-SHA-256": 1,
+     "HMAC-SHA-384": 1,
+     "HMAC-SHA-512": 1,
+     "PBKDF2": 2,
+     "PBKDF2-SHA-256": 1,
+     "RSA": 12,
+     "RSA-2048": 10,
+     "RSA-4096": 1,
+     "RSA-OAEP-SHA-1": 2,
+     "RSA-OAEP-SHA-256": 2,
+     "RSA-PKCS1-1.5": 2,
+     "RSA-PKCS1-1.5-SHA-256": 4,
+     "RSA-PKCS1-1.5-SHA-384": 2,
+     "RSA-PKCS1-1.5-SHA-512": 2,
+     "RSA-PSS": 2,
+     "RSA-PSS-SHA-256": 2,
+     "RSA-PSS-SHA-384": 2,
+     "RSA-PSS-SHA-512": 2,
+     "SHA-1": 11,
+     "SHA-256": 28,
+     "SHA-384": 9,
+     "SHA-512": 9,
+     "RNG": 67
+    },
+    "types": {
+     "algorithm": 335,
+     "certificate": 12,
+     "related-crypto-material": 12
+    },
+    "sites": 270
+   },
+   "cbomkit": {
+    "names": {},
+    "types": {},
+    "sites": 0
+   },
+   "cdxgen": {
+    "names": {},
+    "types": {},
+    "sites": 0
+   }
+  },
+  "align": {
+   "both": [],
+   "cbomkit_only": [],
+   "prism_only": [
+    {
+     "file": "asymmetric.go",
+     "line": 109,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "asymmetric.go",
+     "line": 128,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "asymmetric.go",
+     "line": 173,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "asymmetric.go",
+     "line": 199,
+     "prism": [
+      "RSA-PKCS1-1.5"
+     ]
+    },
+    {
+     "file": "asymmetric.go",
+     "line": 201,
+     "prism": [
+      "RSA-OAEP-SHA-1",
+      "SHA-1"
+     ]
+    },
+    {
+     "file": "asymmetric.go",
+     "line": 203,
+     "prism": [
+      "RSA-OAEP-SHA-256",
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "asymmetric.go",
+     "line": 249,
+     "prism": [
+      "RNG",
+      "RSA-PKCS1-1.5"
+     ]
+    },
+    {
+     "file": "asymmetric.go",
+     "line": 254,
+     "prism": [
+      "RNG",
+      "RSA-OAEP-SHA-1",
+      "SHA-1"
+     ]
+    },
+    {
+     "file": "asymmetric.go",
+     "line": 257,
+     "prism": [
+      "RNG",
+      "RSA-OAEP-SHA-256",
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "asymmetric.go",
+     "line": 269,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "asymmetric.go",
+     "line": 271,
+     "prism": [
+      "SHA-384"
+     ]
+    },
+    {
+     "file": "asymmetric.go",
+     "line": 273,
+     "prism": [
+      "SHA-512"
+     ]
+    },
+    {
+     "file": "asymmetric.go",
+     "line": 292,
+     "prism": [
+      "RSA-PKCS1-1.5-SHA-256",
+      "RSA-PKCS1-1.5-SHA-384",
+      "RSA-PKCS1-1.5-SHA-512"
+     ]
+    },
+    {
+     "file": "asymmetric.go",
+     "line": 294,
+     "prism": [
+      "RSA-PSS-SHA-256",
+      "RSA-PSS-SHA-384",
+      "RSA-PSS-SHA-512"
+     ]
+    },
+    {
+     "file": "asymmetric.go",
+     "line": 295,
+     "prism": [
+      "RSA-PSS"
+     ]
+    },
+    {
+     "file": "asymmetric.go",
+     "line": 315,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "asymmetric.go",
+     "line": 317,
+     "prism": [
+      "SHA-384"
+     ]
+    },
+    {
+     "file": "asymmetric.go",
+     "line": 319,
+     "prism": [
+      "SHA-512"
+     ]
+    },
+    {
+     "file": "asymmetric.go",
+     "line": 332,
+     "prism": [
+      "RSA-PKCS1-1.5-SHA-256",
+      "RSA-PKCS1-1.5-SHA-384",
+      "RSA-PKCS1-1.5-SHA-512"
+     ]
+    },
+    {
+     "file": "asymmetric.go",
+     "line": 334,
+     "prism": [
+      "RSA-PSS-SHA-256",
+      "RSA-PSS-SHA-384",
+      "RSA-PSS-SHA-512"
+     ]
+    },
+    {
+     "file": "asymmetric.go",
+     "line": 372,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "asymmetric.go",
+     "line": 395,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "asymmetric.go",
+     "line": 474,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "asymmetric.go",
+     "line": 487,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "asymmetric.go",
+     "line": 502,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "asymmetric.go",
+     "line": 517,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "asymmetric.go",
+     "line": 520,
+     "prism": [
+      "SHA-384"
+     ]
+    },
+    {
+     "file": "asymmetric.go",
+     "line": 523,
+     "prism": [
+      "SHA-512"
+     ]
+    },
+    {
+     "file": "asymmetric.go",
+     "line": 537,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "asymmetric.go",
+     "line": 574,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "asymmetric.go",
+     "line": 575,
+     "prism": [
+      "EC-P-256"
+     ]
+    },
+    {
+     "file": "asymmetric.go",
+     "line": 580,
+     "prism": [
+      "SHA-384"
+     ]
+    },
+    {
+     "file": "asymmetric.go",
+     "line": 581,
+     "prism": [
+      "EC-P-384"
+     ]
+    },
+    {
+     "file": "asymmetric.go",
+     "line": 586,
+     "prism": [
+      "SHA-512"
+     ]
+    },
+    {
+     "file": "asymmetric.go",
+     "line": 587,
+     "prism": [
+      "EC-P-521"
+     ]
+    },
+    {
+     "file": "asymmetric.go",
+     "line": 607,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "asymmetric_test.go",
+     "line": 203,
+     "prism": [
+      "RNG",
+      "RSA-2048"
+     ]
+    },
+    {
+     "file": "asymmetric_test.go",
+     "line": 233,
+     "prism": [
+      "RNG",
+      "RSA-2048"
+     ]
+    },
+    {
+     "file": "asymmetric_test.go",
+     "line": 249,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "asymmetric_test.go",
+     "line": 263,
+     "prism": [
+      "RNG",
+      "RSA-2048"
+     ]
+    },
+    {
+     "file": "asymmetric_test.go",
+     "line": 278,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "asymmetric_test.go",
+     "line": 302,
+     "prism": [
+      "RNG",
+      "RSA-2048"
+     ]
+    },
+    {
+     "file": "asymmetric_test.go",
+     "line": 321,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "asymmetric_test.go",
+     "line": 380,
+     "prism": [
+      "SHA-384"
+     ]
+    },
+    {
+     "file": "asymmetric_test.go",
+     "line": 381,
+     "prism": [
+      "ECDSA",
+      "RNG"
+     ]
+    },
+    {
+     "file": "asymmetric_test.go",
+     "line": 402,
+     "prism": [
+      "SHA-512"
+     ]
+    },
+    {
+     "file": "asymmetric_test.go",
+     "line": 403,
+     "prism": [
+      "ECDSA",
+      "RNG"
+     ]
+    },
+    {
+     "file": "asymmetric_test.go",
+     "line": 426,
+     "prism": [
+      "EC-P-256"
+     ]
+    },
+    {
+     "file": "cipher/cbc_hmac.go",
+     "line": 49,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "cipher/cbc_hmac.go",
+     "line": 51,
+     "prism": [
+      "SHA-384"
+     ]
+    },
+    {
+     "file": "cipher/cbc_hmac.go",
+     "line": 53,
+     "prism": [
+      "SHA-512"
+     ]
+    },
+    {
+     "file": "cipher/cbc_hmac.go",
+     "line": 91,
+     "prism": [
+      "CBC"
+     ]
+    },
+    {
+     "file": "cipher/cbc_hmac.go",
+     "line": 116,
+     "prism": [
+      "CBC"
+     ]
+    },
+    {
+     "file": "cipher/cbc_hmac.go",
+     "line": 149,
+     "prism": [
+      "HMAC"
+     ]
+    },
+    {
+     "file": "cipher/cbc_hmac_test.go",
+     "line": 38,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "cipher/cbc_hmac_test.go",
+     "line": 84,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "cipher/cbc_hmac_test.go",
+     "line": 124,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "cipher/cbc_hmac_test.go",
+     "line": 180,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "cipher/cbc_hmac_test.go",
+     "line": 220,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "cipher/cbc_hmac_test.go",
+     "line": 252,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "cipher/cbc_hmac_test.go",
+     "line": 289,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "cipher/cbc_hmac_test.go",
+     "line": 301,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "cipher/cbc_hmac_test.go",
+     "line": 305,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "cipher/cbc_hmac_test.go",
+     "line": 309,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "cipher/cbc_hmac_test.go",
+     "line": 333,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "cipher/cbc_hmac_test.go",
+     "line": 336,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "cipher/cbc_hmac_test.go",
+     "line": 340,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "cipher/cbc_hmac_test.go",
+     "line": 345,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "cipher/cbc_hmac_test.go",
+     "line": 349,
+     "prism": [
+      "AES-CBC"
+     ]
+    },
+    {
+     "file": "cipher/cbc_hmac_test.go",
+     "line": 353,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "cipher/cbc_hmac_test.go",
+     "line": 416,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "cipher/cbc_hmac_test.go",
+     "line": 420,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "cipher/cbc_hmac_test.go",
+     "line": 426,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "cipher/cbc_hmac_test.go",
+     "line": 442,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "cipher/cbc_hmac_test.go",
+     "line": 446,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "cipher/cbc_hmac_test.go",
+     "line": 452,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "cipher/concat_kdf_test.go",
+     "line": 43,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "cipher/concat_kdf_test.go",
+     "line": 96,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "cipher/concat_kdf_test.go",
+     "line": 127,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "cipher/ecdh_es.go",
+     "line": 61,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "cipher/ecdh_es_test.go",
+     "line": 31,
+     "prism": [
+      "EC-P-256"
+     ]
+    },
+    {
+     "file": "cipher/ecdh_es_test.go",
+     "line": 40,
+     "prism": [
+      "EC-P-256"
+     ]
+    },
+    {
+     "file": "cipher/ecdh_es_test.go",
+     "line": 80,
+     "prism": [
+      "EC-P-256"
+     ]
+    },
+    {
+     "file": "cipher/key_wrap_test.go",
+     "line": 29,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "cipher/key_wrap_test.go",
+     "line": 84,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "cipher/key_wrap_test.go",
+     "line": 85,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "cipher/key_wrap_test.go",
+     "line": 86,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "cipher/key_wrap_test.go",
+     "line": 127,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "cipher/key_wrap_test.go",
+     "line": 156,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "cipher/key_wrap_test.go",
+     "line": 170,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "crypter_test.go",
+     "line": 37,
+     "prism": [
+      "RNG",
+      "RSA-2048"
+     ]
+    },
+    {
+     "file": "crypter_test.go",
+     "line": 39,
+     "prism": [
+      "EC-P-256",
+      "ECDSA",
+      "RNG"
+     ]
+    },
+    {
+     "file": "crypter_test.go",
+     "line": 40,
+     "prism": [
+      "EC-P-384",
+      "ECDSA",
+      "RNG"
+     ]
+    },
+    {
+     "file": "crypter_test.go",
+     "line": 41,
+     "prism": [
+      "EC-P-521",
+      "ECDSA",
+      "RNG"
+     ]
+    },
+    {
+     "file": "crypter_test.go",
+     "line": 43,
+     "prism": [
+      "ED25519",
+      "RNG"
+     ]
+    },
+    {
+     "file": "crypter_test.go",
+     "line": 346,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "crypter_test.go",
+     "line": 859,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "cryptosigner/cryptosigner.go",
+     "line": 41,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "cryptosigner/cryptosigner.go",
+     "line": 60,
+     "prism": [
+      "EC-P-256"
+     ]
+    },
+    {
+     "file": "cryptosigner/cryptosigner.go",
+     "line": 62,
+     "prism": [
+      "EC-P-384"
+     ]
+    },
+    {
+     "file": "cryptosigner/cryptosigner.go",
+     "line": 64,
+     "prism": [
+      "EC-P-521"
+     ]
+    },
+    {
+     "file": "cryptosigner/cryptosigner.go",
+     "line": 81,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "cryptosigner/cryptosigner.go",
+     "line": 83,
+     "prism": [
+      "SHA-384"
+     ]
+    },
+    {
+     "file": "cryptosigner/cryptosigner.go",
+     "line": 85,
+     "prism": [
+      "SHA-512"
+     ]
+    },
+    {
+     "file": "cryptosigner/cryptosigner.go",
+     "line": 142,
+     "prism": [
+      "RSA-PSS"
+     ]
+    },
+    {
+     "file": "cryptosigner/cryptosigner_test.go",
+     "line": 119,
+     "prism": [
+      "ED25519",
+      "RNG"
+     ]
+    },
+    {
+     "file": "cryptosigner/cryptosigner_test.go",
+     "line": 121,
+     "prism": [
+      "RNG",
+      "RSA-2048"
+     ]
+    },
+    {
+     "file": "cryptosigner/cryptosigner_test.go",
+     "line": 125,
+     "prism": [
+      "EC-P-256",
+      "ECDSA",
+      "RNG"
+     ]
+    },
+    {
+     "file": "cryptosigner/cryptosigner_test.go",
+     "line": 129,
+     "prism": [
+      "EC-P-384",
+      "ECDSA",
+      "RNG"
+     ]
+    },
+    {
+     "file": "cryptosigner/cryptosigner_test.go",
+     "line": 133,
+     "prism": [
+      "EC-P-521",
+      "ECDSA",
+      "RNG"
+     ]
+    },
+    {
+     "file": "cryptosigner/cryptosigner_test.go",
+     "line": 153,
+     "prism": [
+      "ED25519",
+      "RNG"
+     ]
+    },
+    {
+     "file": "cryptosigner/cryptosigner_test.go",
+     "line": 158,
+     "prism": [
+      "RNG",
+      "RSA-2048"
+     ]
+    },
+    {
+     "file": "cryptosigner/cryptosigner_test.go",
+     "line": 163,
+     "prism": [
+      "EC-P-224",
+      "ECDSA",
+      "RNG"
+     ]
+    },
+    {
+     "file": "cryptosigner/cryptosigner_test.go",
+     "line": 168,
+     "prism": [
+      "EC-P-256",
+      "ECDSA",
+      "RNG"
+     ]
+    },
+    {
+     "file": "cryptosigner/cryptosigner_test.go",
+     "line": 173,
+     "prism": [
+      "EC-P-384",
+      "ECDSA",
+      "RNG"
+     ]
+    },
+    {
+     "file": "cryptosigner/cryptosigner_test.go",
+     "line": 178,
+     "prism": [
+      "EC-P-521",
+      "ECDSA",
+      "RNG"
+     ]
+    },
+    {
+     "file": "doc_test.go",
+     "line": 31,
+     "prism": [
+      "RNG",
+      "RSA-2048"
+     ]
+    },
+    {
+     "file": "doc_test.go",
+     "line": 79,
+     "prism": [
+      "RNG",
+      "RSA-2048"
+     ]
+    },
+    {
+     "file": "encoding_test.go",
+     "line": 66,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "jose-util/generate.go",
+     "line": 62,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "jose-util/generator/generate.go",
+     "line": 55,
+     "prism": [
+      "EC-P-256",
+      "ECDSA",
+      "RNG"
+     ]
+    },
+    {
+     "file": "jose-util/generator/generate.go",
+     "line": 59,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "jose-util/generator/generate.go",
+     "line": 61,
+     "prism": [
+      "EC-P-384",
+      "ECDSA",
+      "RNG"
+     ]
+    },
+    {
+     "file": "jose-util/generator/generate.go",
+     "line": 65,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "jose-util/generator/generate.go",
+     "line": 67,
+     "prism": [
+      "EC-P-521",
+      "ECDSA",
+      "RNG"
+     ]
+    },
+    {
+     "file": "jose-util/generator/generate.go",
+     "line": 71,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "jose-util/generator/generate.go",
+     "line": 73,
+     "prism": [
+      "ED25519",
+      "RNG"
+     ]
+    },
+    {
+     "file": "jose-util/generator/generate.go",
+     "line": 76,
+     "prism": [
+      "RNG",
+      "RSA"
+     ]
+    },
+    {
+     "file": "jose-util/generator/generate.go",
+     "line": 80,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "jose-util/generator/generate.go",
+     "line": 96,
+     "prism": [
+      "RNG",
+      "RSA"
+     ]
+    },
+    {
+     "file": "jose-util/generator/generate.go",
+     "line": 100,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "jose-util/generator/generate.go",
+     "line": 105,
+     "prism": [
+      "EC-P-256"
+     ]
+    },
+    {
+     "file": "jose-util/generator/generate.go",
+     "line": 107,
+     "prism": [
+      "EC-P-384"
+     ]
+    },
+    {
+     "file": "jose-util/generator/generate.go",
+     "line": 109,
+     "prism": [
+      "EC-P-521"
+     ]
+    },
+    {
+     "file": "jose-util/generator/generate.go",
+     "line": 113,
+     "prism": [
+      "ECDSA",
+      "RNG"
+     ]
+    },
+    {
+     "file": "jose-util/generator/generate.go",
+     "line": 117,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "jwe_test.go",
+     "line": 670,
+     "prism": [
+      "EC-P-256"
+     ]
+    },
+    {
+     "file": "jwk.go",
+     "line": 142,
+     "prism": [
+      "SHA-1"
+     ]
+    },
+    {
+     "file": "jwk.go",
+     "line": 143,
+     "prism": [
+      "SHA-1"
+     ]
+    },
+    {
+     "file": "jwk.go",
+     "line": 148,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "jwk.go",
+     "line": 149,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "jwk.go",
+     "line": 159,
+     "prism": [
+      "SHA-1"
+     ]
+    },
+    {
+     "file": "jwk.go",
+     "line": 160,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "jwk.go",
+     "line": 229,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "jwk.go",
+     "line": 243,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "jwk.go",
+     "line": 266,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "jwk.go",
+     "line": 317,
+     "prism": [
+      "SHA-1"
+     ]
+    },
+    {
+     "file": "jwk.go",
+     "line": 333,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "jwk.go",
+     "line": 345,
+     "prism": [
+      "SHA-1"
+     ]
+    },
+    {
+     "file": "jwk.go",
+     "line": 348,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "jwk.go",
+     "line": 355,
+     "prism": [
+      "SHA-1"
+     ]
+    },
+    {
+     "file": "jwk.go",
+     "line": 356,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "jwk.go",
+     "line": 423,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "jwk.go",
+     "line": 477,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "jwk.go",
+     "line": 479,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "jwk.go",
+     "line": 481,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "jwk.go",
+     "line": 571,
+     "prism": [
+      "EC-P-256"
+     ]
+    },
+    {
+     "file": "jwk.go",
+     "line": 573,
+     "prism": [
+      "EC-P-384"
+     ]
+    },
+    {
+     "file": "jwk.go",
+     "line": 575,
+     "prism": [
+      "EC-P-521"
+     ]
+    },
+    {
+     "file": "jwk.go",
+     "line": 658,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "jwk.go",
+     "line": 662,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "jwk.go",
+     "line": 663,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "jwk.go",
+     "line": 733,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "jwk.go",
+     "line": 738,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "jwk.go",
+     "line": 742,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "jwk.go",
+     "line": 748,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "jwk.go",
+     "line": 780,
+     "prism": [
+      "EC-P-256"
+     ]
+    },
+    {
+     "file": "jwk.go",
+     "line": 782,
+     "prism": [
+      "EC-P-384"
+     ]
+    },
+    {
+     "file": "jwk.go",
+     "line": 784,
+     "prism": [
+      "EC-P-521"
+     ]
+    },
+    {
+     "file": "jwk.go",
+     "line": 918,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "jwk.go",
+     "line": 1006,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "jwk.go",
+     "line": 1010,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "jwk_test.go",
+     "line": 87,
+     "prism": [
+      "EC-P-256"
+     ]
+    },
+    {
+     "file": "jwk_test.go",
+     "line": 88,
+     "prism": [
+      "EC-P-384"
+     ]
+    },
+    {
+     "file": "jwk_test.go",
+     "line": 89,
+     "prism": [
+      "EC-P-521"
+     ]
+    },
+    {
+     "file": "jwk_test.go",
+     "line": 135,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "jwk_test.go",
+     "line": 389,
+     "prism": [
+      "SHA-1"
+     ]
+    },
+    {
+     "file": "jwk_test.go",
+     "line": 390,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "jwk_test.go",
+     "line": 556,
+     "prism": [
+      "SHA-1"
+     ]
+    },
+    {
+     "file": "jwk_test.go",
+     "line": 558,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "jwk_test.go",
+     "line": 619,
+     "prism": [
+      "SHA-1"
+     ]
+    },
+    {
+     "file": "jwk_test.go",
+     "line": 620,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "jwk_test.go",
+     "line": 633,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "jwk_test.go",
+     "line": 635,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "jwk_test.go",
+     "line": 637,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "jwk_test.go",
+     "line": 639,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "jwk_test.go",
+     "line": 641,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "jwk_test.go",
+     "line": 659,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "jwk_test.go",
+     "line": 661,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "jwk_test.go",
+     "line": 663,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "jwk_test.go",
+     "line": 665,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "jwk_test.go",
+     "line": 667,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "jwk_test.go",
+     "line": 753,
+     "prism": [
+      "EC-P-256"
+     ]
+    },
+    {
+     "file": "jwk_test.go",
+     "line": 975,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "jwk_test.go",
+     "line": 976,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "jwk_test.go",
+     "line": 1046,
+     "prism": [
+      "ED25519",
+      "RNG"
+     ]
+    },
+    {
+     "file": "jwk_test.go",
+     "line": 1059,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "jwk_test.go",
+     "line": 1064,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "jwk_test.go",
+     "line": 1068,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "jwk_test.go",
+     "line": 1069,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "jwk_test.go",
+     "line": 1129,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "jwk_test.go",
+     "line": 1141,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "jwk_test.go",
+     "line": 1260,
+     "prism": [
+      "EC-P-256"
+     ]
+    },
+    {
+     "file": "jwk_test.go",
+     "line": 1285,
+     "prism": [
+      "EC-P-256"
+     ]
+    },
+    {
+     "file": "jwk_test.go",
+     "line": 1341,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "jws_test.go",
+     "line": 31,
+     "prism": [
+      "RSA-4096",
+      "RSA-PKCS1-1.5-SHA-256"
+     ]
+    },
+    {
+     "file": "jws_test.go",
+     "line": 62,
+     "prism": [
+      "RSA-2048",
+      "RSA-PKCS1-1.5-SHA-256"
+     ]
+    },
+    {
+     "file": "jwt/builder_test.go",
+     "line": 260,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "jwt/builder_test.go",
+     "line": 310,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "jwt/builder_test.go",
+     "line": 318,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "opaque_test.go",
+     "line": 376,
+     "prism": [
+      "EC-P-256",
+      "ECDSA",
+      "RNG"
+     ]
+    },
+    {
+     "file": "shared.go",
+     "line": 529,
+     "prism": [
+      "EC-P-256"
+     ]
+    },
+    {
+     "file": "shared.go",
+     "line": 531,
+     "prism": [
+      "EC-P-384"
+     ]
+    },
+    {
+     "file": "shared.go",
+     "line": 533,
+     "prism": [
+      "EC-P-521"
+     ]
+    },
+    {
+     "file": "signing_test.go",
+     "line": 180,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "signing_test.go",
+     "line": 341,
+     "prism": [
+      "EC-P-256",
+      "ECDSA",
+      "RNG"
+     ]
+    },
+    {
+     "file": "signing_test.go",
+     "line": 345,
+     "prism": [
+      "EC-P-256",
+      "ECDSA",
+      "RNG"
+     ]
+    },
+    {
+     "file": "signing_test.go",
+     "line": 369,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "signing_test.go",
+     "line": 370,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "signing_test.go",
+     "line": 394,
+     "prism": [
+      "EC-P-256",
+      "ECDSA",
+      "RNG"
+     ]
+    },
+    {
+     "file": "signing_test.go",
+     "line": 416,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "signing_test.go",
+     "line": 426,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "signing_test.go",
+     "line": 446,
+     "prism": [
+      "EC-P-256",
+      "ECDSA",
+      "RNG"
+     ]
+    },
+    {
+     "file": "signing_test.go",
+     "line": 450,
+     "prism": [
+      "EC-P-384",
+      "ECDSA",
+      "RNG"
+     ]
+    },
+    {
+     "file": "signing_test.go",
+     "line": 454,
+     "prism": [
+      "EC-P-521",
+      "ECDSA",
+      "RNG"
+     ]
+    },
+    {
+     "file": "signing_test.go",
+     "line": 524,
+     "prism": [
+      "EC-P-256",
+      "ECDSA",
+      "RNG"
+     ]
+    },
+    {
+     "file": "signing_test.go",
+     "line": 589,
+     "prism": [
+      "EC-P-256",
+      "ECDSA",
+      "RNG"
+     ]
+    },
+    {
+     "file": "signing_test.go",
+     "line": 677,
+     "prism": [
+      "EC-P-256",
+      "ECDSA",
+      "RNG"
+     ]
+    },
+    {
+     "file": "symmetric.go",
+     "line": 38,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "symmetric.go",
+     "line": 97,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "symmetric.go",
+     "line": 102,
+     "prism": [
+      "AES-GCM"
+     ]
+    },
+    {
+     "file": "symmetric.go",
+     "line": 113,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "symmetric.go",
+     "line": 143,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "symmetric.go",
+     "line": 145,
+     "prism": [
+      "SHA-384"
+     ]
+    },
+    {
+     "file": "symmetric.go",
+     "line": 147,
+     "prism": [
+      "SHA-512"
+     ]
+    },
+    {
+     "file": "symmetric.go",
+     "line": 300,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "symmetric.go",
+     "line": 332,
+     "prism": [
+      "PBKDF2"
+     ]
+    },
+    {
+     "file": "symmetric.go",
+     "line": 338,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "symmetric.go",
+     "line": 409,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "symmetric.go",
+     "line": 447,
+     "prism": [
+      "PBKDF2"
+     ]
+    },
+    {
+     "file": "symmetric.go",
+     "line": 453,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "symmetric.go",
+     "line": 512,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "symmetric.go",
+     "line": 517,
+     "prism": [
+      "SHA-384"
+     ]
+    },
+    {
+     "file": "symmetric.go",
+     "line": 522,
+     "prism": [
+      "SHA-512"
+     ]
+    },
+    {
+     "file": "symmetric.go",
+     "line": 527,
+     "prism": [
+      "HMAC-SHA-256",
+      "HMAC-SHA-384",
+      "HMAC-SHA-512"
+     ]
+    },
+    {
+     "file": "symmetric_test.go",
+     "line": 72,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "symmetric_test.go",
+     "line": 184,
+     "prism": [
+      "PBKDF2-SHA-256",
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "utils_test.go",
+     "line": 29,
+     "prism": [
+      "RNG"
+     ]
+    }
+   ]
+  }
+ },
+ "spiffe": {
+  "corpus": "spiffe",
+  "tools": {
+   "prism": {
+    "names": {
+     "EC-P-256": 10,
+     "EC-P-384": 2,
+     "ECDH-P-256": 1,
+     "ECDSA": 48,
+     "ECDSA-SHA-256": 1,
+     "ECDSA-SHA-384": 5,
+     "ED25519": 1,
+     "RSA": 3,
+     "RSA-2048": 12,
+     "RSA-768": 4,
+     "RSA-PKCS1-1.5-SHA-256": 3,
+     "RSA-PKCS1-1.5-SHA-512": 10,
+     "RNG": 10
+    },
+    "types": {
+     "algorithm": 110,
+     "certificate": 56,
+     "protocol": 32,
+     "related-crypto-material": 14
+    },
+    "sites": 158
+   },
+   "cbomkit": {
+    "names": {},
+    "types": {},
+    "sites": 0
+   },
+   "cdxgen": {
+    "names": {},
+    "types": {
+     "certificate": 21
+    },
+    "sites": 0
+   }
+  },
+  "align": {
+   "both": [],
+   "cbomkit_only": [],
+   "prism_only": [
+    {
+     "file": "bundle/x509bundle/testdata/cert.pem",
+     "line": 1,
+     "prism": [
+      "RSA-768",
+      "RSA-PKCS1-1.5-SHA-256"
+     ]
+    },
+    {
+     "file": "bundle/x509bundle/testdata/certs.pem",
+     "line": 1,
+     "prism": [
+      "RSA-768",
+      "RSA-PKCS1-1.5-SHA-256"
+     ]
+    },
+    {
+     "file": "bundle/x509bundle/testdata/certs.pem",
+     "line": 11,
+     "prism": [
+      "RSA-768",
+      "RSA-PKCS1-1.5-SHA-256"
+     ]
+    },
+    {
+     "file": "bundle/x509bundle/testdata/key.pem",
+     "line": 1,
+     "prism": [
+      "RSA-768"
+     ]
+    },
+    {
+     "file": "examples/spiffe-watcher/README.md",
+     "line": 65,
+     "prism": [
+      "EC-P-256",
+      "ECDSA-SHA-256"
+     ]
+    },
+    {
+     "file": "examples/spiffe-watcher/README.md",
+     "line": 78,
+     "prism": [
+      "EC-P-256",
+      "ECDSA-SHA-384"
+     ]
+    },
+    {
+     "file": "exp/bundle/witbundle/bundle_test.go",
+     "line": 31,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "exp/bundle/witbundle/bundle_test.go",
+     "line": 38,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "exp/bundle/witbundle/bundle_test.go",
+     "line": 48,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "exp/bundle/witbundle/bundle_test.go",
+     "line": 51,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "exp/bundle/witbundle/bundle_test.go",
+     "line": 56,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "exp/bundle/witbundle/bundle_test.go",
+     "line": 57,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "exp/bundle/witbundle/bundle_test.go",
+     "line": 60,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "exp/bundle/witbundle/bundle_test.go",
+     "line": 65,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "exp/bundle/witbundle/bundle_test.go",
+     "line": 77,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "exp/bundle/witbundle/bundle_test.go",
+     "line": 84,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "exp/bundle/witbundle/bundle_test.go",
+     "line": 85,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "exp/bundle/witbundle/bundle_test.go",
+     "line": 98,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "exp/bundle/witbundle/bundle_test.go",
+     "line": 100,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "exp/bundle/witbundle/bundle_test.go",
+     "line": 105,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "exp/bundle/witbundle/bundle_test.go",
+     "line": 115,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "exp/bundle/witbundle/bundle_test.go",
+     "line": 122,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "exp/bundle/witbundle/bundle_test.go",
+     "line": 126,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "exp/bundle/witbundle/bundle_test.go",
+     "line": 135,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "exp/bundle/witbundle/bundle_test.go",
+     "line": 136,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "exp/bundle/witbundle/bundle_test.go",
+     "line": 146,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "exp/bundle/witbundle/bundle_test.go",
+     "line": 147,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "exp/bundle/witbundle/bundle_test.go",
+     "line": 176,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "exp/bundle/witbundle/bundle_test.go",
+     "line": 177,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "exp/bundle/witbundle/bundle_test.go",
+     "line": 196,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "exp/bundle/witbundle/bundle_test.go",
+     "line": 301,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "exp/bundle/witbundle/bundle_test.go",
+     "line": 302,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "exp/bundle/witbundle/bundle_test.go",
+     "line": 362,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "exp/svid/witsvid/svid_test.go",
+     "line": 39,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "exp/svid/witsvid/svid_test.go",
+     "line": 83,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "exp/svid/witsvid/svid_test.go",
+     "line": 90,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "exp/svid/witsvid/svid_test.go",
+     "line": 97,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "exp/svid/witsvid/svid_test.go",
+     "line": 168,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "exp/svid/witsvid/svid_test.go",
+     "line": 179,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "exp/svid/witsvid/svid_test.go",
+     "line": 188,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "exp/svid/witsvid/svid_test.go",
+     "line": 229,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "exp/svid/witsvid/svid_test.go",
+     "line": 233,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "exp/svid/witsvid/svid_test.go",
+     "line": 257,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "exp/svid/witsvid/svid_test.go",
+     "line": 266,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "internal/test/ca.go",
+     "line": 163,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "internal/test/ca.go",
+     "line": 182,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "internal/test/ca.go",
+     "line": 199,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "internal/test/ca.go",
+     "line": 221,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "internal/test/fakeworkloadapi/workload_api_windows.go",
+     "line": 56,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "internal/test/keys.go",
+     "line": 18,
+     "prism": [
+      "EC-P-256",
+      "ECDSA",
+      "RNG"
+     ]
+    },
+    {
+     "file": "internal/test/keys.go",
+     "line": 26,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "spiffetls/tlsconfig/config_test.go",
+     "line": 841,
+     "prism": [
+      "ECDH-P-256"
+     ]
+    },
+    {
+     "file": "svid/jwtsvid/svid_test.go",
+     "line": 27,
+     "prism": [
+      "EC-P-384",
+      "ECDSA",
+      "RNG"
+     ]
+    },
+    {
+     "file": "svid/jwtsvid/svid_test.go",
+     "line": 28,
+     "prism": [
+      "RNG",
+      "RSA-2048"
+     ]
+    },
+    {
+     "file": "svid/jwtsvid/svid_test.go",
+     "line": 53,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "svid/jwtsvid/svid_test.go",
+     "line": 55,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "svid/jwtsvid/svid_test.go",
+     "line": 537,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "svid/jwtsvid/svid_test.go",
+     "line": 538,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "svid/x509svid/svid.go",
+     "line": 241,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "svid/x509svid/svid_test.go",
+     "line": 466,
+     "prism": [
+      "EC-P-256",
+      "ECDSA",
+      "RNG"
+     ]
+    },
+    {
+     "file": "svid/x509svid/svid_test.go",
+     "line": 485,
+     "prism": [
+      "ECDSA",
+      "RNG"
+     ]
+    },
+    {
+     "file": "svid/x509svid/testdata/good-cert-and-key.pem",
+     "line": 1,
+     "prism": [
+      "EC-P-256",
+      "ECDSA-SHA-384"
+     ]
+    },
+    {
+     "file": "svid/x509svid/testdata/good-cert-and-key.pem",
+     "line": 14,
+     "prism": [
+      "EC-P-256"
+     ]
+    },
+    {
+     "file": "svid/x509svid/testdata/good-key-and-cert.pem",
+     "line": 1,
+     "prism": [
+      "EC-P-256"
+     ]
+    },
+    {
+     "file": "svid/x509svid/testdata/good-key-and-cert.pem",
+     "line": 6,
+     "prism": [
+      "EC-P-256",
+      "ECDSA-SHA-384"
+     ]
+    },
+    {
+     "file": "svid/x509svid/testdata/good-leaf-and-intermediate.pem",
+     "line": 1,
+     "prism": [
+      "EC-P-256",
+      "ECDSA-SHA-384"
+     ]
+    },
+    {
+     "file": "svid/x509svid/testdata/good-leaf-and-intermediate.pem",
+     "line": 14,
+     "prism": [
+      "EC-P-384",
+      "ECDSA-SHA-384"
+     ]
+    },
+    {
+     "file": "svid/x509svid/testdata/good-leaf-only.pem",
+     "line": 1,
+     "prism": [
+      "RSA-2048",
+      "RSA-PKCS1-1.5-SHA-512"
+     ]
+    },
+    {
+     "file": "svid/x509svid/testdata/key-pkcs8-ecdsa.pem",
+     "line": 1,
+     "prism": [
+      "EC-P-256"
+     ]
+    },
+    {
+     "file": "svid/x509svid/testdata/key-pkcs8-rsa.pem",
+     "line": 1,
+     "prism": [
+      "RSA-2048"
+     ]
+    },
+    {
+     "file": "svid/x509svid/testdata/wrong-intermediate-no-ca.pem",
+     "line": 1,
+     "prism": [
+      "RSA-2048",
+      "RSA-PKCS1-1.5-SHA-512"
+     ]
+    },
+    {
+     "file": "svid/x509svid/testdata/wrong-intermediate-no-ca.pem",
+     "line": 20,
+     "prism": [
+      "RSA-2048",
+      "RSA-PKCS1-1.5-SHA-512"
+     ]
+    },
+    {
+     "file": "svid/x509svid/testdata/wrong-intermediate-no-key-cert-sign.pem",
+     "line": 1,
+     "prism": [
+      "RSA-2048",
+      "RSA-PKCS1-1.5-SHA-512"
+     ]
+    },
+    {
+     "file": "svid/x509svid/testdata/wrong-intermediate-no-key-cert-sign.pem",
+     "line": 20,
+     "prism": [
+      "RSA-2048",
+      "RSA-PKCS1-1.5-SHA-512"
+     ]
+    },
+    {
+     "file": "svid/x509svid/testdata/wrong-leaf-ca-true.pem",
+     "line": 1,
+     "prism": [
+      "RSA-2048",
+      "RSA-PKCS1-1.5-SHA-512"
+     ]
+    },
+    {
+     "file": "svid/x509svid/testdata/wrong-leaf-cert-sign.pem",
+     "line": 1,
+     "prism": [
+      "RSA-2048",
+      "RSA-PKCS1-1.5-SHA-512"
+     ]
+    },
+    {
+     "file": "svid/x509svid/testdata/wrong-leaf-crl-sign.pem",
+     "line": 1,
+     "prism": [
+      "RSA-2048",
+      "RSA-PKCS1-1.5-SHA-512"
+     ]
+    },
+    {
+     "file": "svid/x509svid/testdata/wrong-leaf-empty-id.pem",
+     "line": 1,
+     "prism": [
+      "RSA-2048",
+      "RSA-PKCS1-1.5-SHA-512"
+     ]
+    },
+    {
+     "file": "svid/x509svid/testdata/wrong-leaf-no-digital-signature.pem",
+     "line": 1,
+     "prism": [
+      "RSA-2048",
+      "RSA-PKCS1-1.5-SHA-512"
+     ]
+    },
+    {
+     "file": "workloadapi/wit_client_test.go",
+     "line": 275,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "workloadapi/wit_client_test.go",
+     "line": 340,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "workloadapi/wit_client_test.go",
+     "line": 372,
+     "prism": [
+      "ECDSA"
+     ]
+    }
+   ]
+  }
+ },
+ "dtls": {
+  "corpus": "dtls",
+  "tools": {
+   "prism": {
+    "names": {
+     "AES": 10,
+     "AES-128": 1,
+     "AES-CBC": 2,
+     "AES-GCM": 2,
+     "CTR": 2,
+     "CHACHA20-POLY1305": 2,
+     "DSA": 2,
+     "DSA-1024": 1,
+     "EC-P-256": 11,
+     "EC-P-384": 3,
+     "ECDH": 16,
+     "ECDH-P-256": 4,
+     "ECDH-P-384": 2,
+     "ECDSA": 13,
+     "ECDSA-P-256-SHA-256": 15,
+     "ECDSA-P-384-SHA-384": 9,
+     "ECDSA-P-521-SHA-512": 7,
+     "ECDSA-SHA-1": 5,
+     "ECDSA-SHA-256": 8,
+     "ECDSA-SHA-384": 3,
+     "ECDSA-SHA-512": 3,
+     "ED25519": 11,
+     "HKDF": 2,
+     "HKDF-SHA-256": 10,
+     "HMAC": 3,
+     "HMAC-SHA-256": 3,
+     "MD5": 3,
+     "RSA": 1,
+     "RSA-2048": 12,
+     "RSA-PKCS1-1.5": 2,
+     "RSA-PKCS1-1.5-MD2": 1,
+     "RSA-PKCS1-1.5-MD5": 2,
+     "RSA-PKCS1-1.5-SHA-1": 2,
+     "RSA-PKCS1-1.5-SHA-256": 16,
+     "RSA-PKCS1-1.5-SHA-384": 8,
+     "RSA-PKCS1-1.5-SHA-512": 7,
+     "RSA-PSS": 6,
+     "RSA-PSS-SHA-256": 9,
+     "RSA-PSS-SHA-384": 7,
+     "RSA-PSS-SHA-512": 6,
+     "SHA-1": 5,
+     "SHA-224": 3,
+     "SHA-256": 50,
+     "SHA-384": 4,
+     "SHA-512": 5,
+     "RNG": 61,
+     "UNSPECIFIED SIGNATURE": 1,
+     "X25519": 2
+    },
+    "types": {
+     "algorithm": 363,
+     "certificate": 83,
+     "related-crypto-material": 10
+    },
+    "sites": 374
+   },
+   "cbomkit": {
+    "names": {},
+    "types": {},
+    "sites": 0
+   },
+   "cdxgen": {
+    "names": {},
+    "types": {
+     "certificate": 4
+    },
+    "sites": 0
+   }
+  },
+  "align": {
+   "both": [],
+   "cbomkit_only": [],
+   "prism_only": [
+    {
+     "file": "config_test.go",
+     "line": 26,
+     "prism": [
+      "DSA",
+      "DSA-1024",
+      "RNG"
+     ]
+    },
+    {
+     "file": "config_test.go",
+     "line": 32,
+     "prism": [
+      "DSA",
+      "RNG"
+     ]
+    },
+    {
+     "file": "config_test.go",
+     "line": 38,
+     "prism": [
+      "RNG",
+      "RSA-2048"
+     ]
+    },
+    {
+     "file": "conn_test.go",
+     "line": 387,
+     "prism": [
+      "ECDSA-P-256-SHA-256"
+     ]
+    },
+    {
+     "file": "conn_test.go",
+     "line": 391,
+     "prism": [
+      "ECDSA-P-521-SHA-512"
+     ]
+    },
+    {
+     "file": "conn_test.go",
+     "line": 1140,
+     "prism": [
+      "ECDSA-P-521-SHA-512"
+     ]
+    },
+    {
+     "file": "conn_test.go",
+     "line": 1970,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "conn_test.go",
+     "line": 2091,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "conn_test.go",
+     "line": 2311,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "conn_test.go",
+     "line": 3007,
+     "prism": [
+      "RNG",
+      "RSA-2048"
+     ]
+    },
+    {
+     "file": "conn_test.go",
+     "line": 3010,
+     "prism": [
+      "EC-P-256",
+      "ECDSA",
+      "RNG"
+     ]
+    },
+    {
+     "file": "conn_test.go",
+     "line": 3319,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "connection_id.go",
+     "line": 21,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "crypto.go",
+     "line": 110,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "crypto.go",
+     "line": 114,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "crypto.go",
+     "line": 121,
+     "prism": [
+      "RSA-PSS"
+     ]
+    },
+    {
+     "file": "crypto.go",
+     "line": 125,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "crypto.go",
+     "line": 129,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "crypto.go",
+     "line": 157,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "crypto.go",
+     "line": 171,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "crypto.go",
+     "line": 182,
+     "prism": [
+      "RSA-PSS"
+     ]
+    },
+    {
+     "file": "crypto.go",
+     "line": 185,
+     "prism": [
+      "RSA-PSS"
+     ]
+    },
+    {
+     "file": "crypto.go",
+     "line": 193,
+     "prism": [
+      "RSA-PKCS1-1.5"
+     ]
+    },
+    {
+     "file": "crypto.go",
+     "line": 221,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "crypto.go",
+     "line": 228,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "crypto.go",
+     "line": 233,
+     "prism": [
+      "RSA-PSS"
+     ]
+    },
+    {
+     "file": "crypto.go",
+     "line": 237,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "crypto.go",
+     "line": 241,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "crypto.go",
+     "line": 270,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "crypto.go",
+     "line": 284,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "crypto.go",
+     "line": 295,
+     "prism": [
+      "RSA-PSS"
+     ]
+    },
+    {
+     "file": "crypto.go",
+     "line": 298,
+     "prism": [
+      "RSA-PSS"
+     ]
+    },
+    {
+     "file": "crypto.go",
+     "line": 306,
+     "prism": [
+      "RSA-PKCS1-1.5"
+     ]
+    },
+    {
+     "file": "crypto_test.go",
+     "line": 33,
+     "prism": [
+      "RSA-PSS-SHA-256"
+     ]
+    },
+    {
+     "file": "crypto_test.go",
+     "line": 58,
+     "prism": [
+      "RSA-2048"
+     ]
+    },
+    {
+     "file": "crypto_test.go",
+     "line": 167,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "crypto_test.go",
+     "line": 200,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "crypto_test.go",
+     "line": 242,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "crypto_test.go",
+     "line": 298,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "crypto_test.go",
+     "line": 370,
+     "prism": [
+      "RSA-PKCS1-1.5-SHA-256"
+     ]
+    },
+    {
+     "file": "crypto_test.go",
+     "line": 378,
+     "prism": [
+      "RSA-PKCS1-1.5-SHA-256"
+     ]
+    },
+    {
+     "file": "crypto_test.go",
+     "line": 379,
+     "prism": [
+      "RSA-PKCS1-1.5-SHA-256"
+     ]
+    },
+    {
+     "file": "crypto_test.go",
+     "line": 390,
+     "prism": [
+      "RSA-PKCS1-1.5-SHA-256"
+     ]
+    },
+    {
+     "file": "crypto_test.go",
+     "line": 391,
+     "prism": [
+      "RSA-PKCS1-1.5-SHA-256"
+     ]
+    },
+    {
+     "file": "crypto_test.go",
+     "line": 402,
+     "prism": [
+      "RSA-PKCS1-1.5-SHA-256"
+     ]
+    },
+    {
+     "file": "crypto_test.go",
+     "line": 403,
+     "prism": [
+      "RSA-PKCS1-1.5-SHA-384"
+     ]
+    },
+    {
+     "file": "crypto_test.go",
+     "line": 415,
+     "prism": [
+      "RSA-PKCS1-1.5-SHA-256"
+     ]
+    },
+    {
+     "file": "crypto_test.go",
+     "line": 416,
+     "prism": [
+      "RSA-PKCS1-1.5-SHA-384"
+     ]
+    },
+    {
+     "file": "crypto_test.go",
+     "line": 417,
+     "prism": [
+      "RSA-PKCS1-1.5-SHA-512"
+     ]
+    },
+    {
+     "file": "crypto_test.go",
+     "line": 430,
+     "prism": [
+      "RSA-PKCS1-1.5-SHA-256"
+     ]
+    },
+    {
+     "file": "crypto_test.go",
+     "line": 431,
+     "prism": [
+      "RSA-PKCS1-1.5-SHA-384"
+     ]
+    },
+    {
+     "file": "crypto_test.go",
+     "line": 432,
+     "prism": [
+      "RSA-PKCS1-1.5-SHA-512"
+     ]
+    },
+    {
+     "file": "crypto_test.go",
+     "line": 443,
+     "prism": [
+      "ECDSA-SHA-256"
+     ]
+    },
+    {
+     "file": "crypto_test.go",
+     "line": 444,
+     "prism": [
+      "ECDSA-SHA-384"
+     ]
+    },
+    {
+     "file": "crypto_test.go",
+     "line": 445,
+     "prism": [
+      "ECDSA-SHA-512"
+     ]
+    },
+    {
+     "file": "crypto_test.go",
+     "line": 457,
+     "prism": [
+      "RSA-PSS-SHA-256"
+     ]
+    },
+    {
+     "file": "crypto_test.go",
+     "line": 458,
+     "prism": [
+      "RSA-PSS-SHA-384"
+     ]
+    },
+    {
+     "file": "crypto_test.go",
+     "line": 469,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "crypto_test.go",
+     "line": 470,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "crypto_test.go",
+     "line": 481,
+     "prism": [
+      "RSA-PKCS1-1.5-MD5"
+     ]
+    },
+    {
+     "file": "crypto_test.go",
+     "line": 482,
+     "prism": [
+      "RSA-PKCS1-1.5-SHA-256"
+     ]
+    },
+    {
+     "file": "crypto_test.go",
+     "line": 495,
+     "prism": [
+      "RSA-PKCS1-1.5-SHA-256"
+     ]
+    },
+    {
+     "file": "e2e/e2e_test.go",
+     "line": 403,
+     "prism": [
+      "RNG",
+      "RSA-2048"
+     ]
+    },
+    {
+     "file": "e2e/e2e_test.go",
+     "line": 495,
+     "prism": [
+      "RNG",
+      "RSA-2048"
+     ]
+    },
+    {
+     "file": "e2e/e2e_test.go",
+     "line": 695,
+     "prism": [
+      "ED25519",
+      "RNG"
+     ]
+    },
+    {
+     "file": "e2e/e2e_test.go",
+     "line": 739,
+     "prism": [
+      "ED25519",
+      "RNG"
+     ]
+    },
+    {
+     "file": "e2e/e2e_test.go",
+     "line": 744,
+     "prism": [
+      "ED25519",
+      "RNG"
+     ]
+    },
+    {
+     "file": "e2e/e2e_test.go",
+     "line": 835,
+     "prism": [
+      "RNG",
+      "RSA-2048"
+     ]
+    },
+    {
+     "file": "e2e/e2e_test.go",
+     "line": 840,
+     "prism": [
+      "RNG",
+      "RSA-2048"
+     ]
+    },
+    {
+     "file": "e2e/e2e_test.go",
+     "line": 1106,
+     "prism": [
+      "ECDSA-P-256-SHA-256"
+     ]
+    },
+    {
+     "file": "e2e/e2e_test.go",
+     "line": 1107,
+     "prism": [
+      "ECDSA-P-384-SHA-384"
+     ]
+    },
+    {
+     "file": "e2e/e2e_test.go",
+     "line": 1108,
+     "prism": [
+      "ECDSA-P-521-SHA-512"
+     ]
+    },
+    {
+     "file": "e2e/e2e_test.go",
+     "line": 1118,
+     "prism": [
+      "ECDSA-P-256-SHA-256"
+     ]
+    },
+    {
+     "file": "e2e/e2e_test.go",
+     "line": 1119,
+     "prism": [
+      "ECDSA-P-384-SHA-384"
+     ]
+    },
+    {
+     "file": "e2e/e2e_test.go",
+     "line": 1120,
+     "prism": [
+      "ECDSA-P-521-SHA-512"
+     ]
+    },
+    {
+     "file": "e2e/e2e_test.go",
+     "line": 1147,
+     "prism": [
+      "RNG",
+      "RSA-2048"
+     ]
+    },
+    {
+     "file": "e2e/e2e_test.go",
+     "line": 1158,
+     "prism": [
+      "RSA-PSS-SHA-256"
+     ]
+    },
+    {
+     "file": "e2e/e2e_test.go",
+     "line": 1159,
+     "prism": [
+      "RSA-PSS-SHA-384"
+     ]
+    },
+    {
+     "file": "e2e/e2e_test.go",
+     "line": 1160,
+     "prism": [
+      "RSA-PSS-SHA-512"
+     ]
+    },
+    {
+     "file": "e2e/e2e_test.go",
+     "line": 1161,
+     "prism": [
+      "RSA-PKCS1-1.5-SHA-256"
+     ]
+    },
+    {
+     "file": "e2e/e2e_test.go",
+     "line": 1162,
+     "prism": [
+      "RSA-PKCS1-1.5-SHA-384"
+     ]
+    },
+    {
+     "file": "e2e/e2e_test.go",
+     "line": 1163,
+     "prism": [
+      "RSA-PKCS1-1.5-SHA-512"
+     ]
+    },
+    {
+     "file": "e2e/e2e_test.go",
+     "line": 1172,
+     "prism": [
+      "RSA-PSS-SHA-256"
+     ]
+    },
+    {
+     "file": "e2e/e2e_test.go",
+     "line": 1173,
+     "prism": [
+      "RSA-PSS-SHA-384"
+     ]
+    },
+    {
+     "file": "e2e/e2e_test.go",
+     "line": 1174,
+     "prism": [
+      "RSA-PSS-SHA-512"
+     ]
+    },
+    {
+     "file": "e2e/e2e_test.go",
+     "line": 1175,
+     "prism": [
+      "RSA-PKCS1-1.5-SHA-256"
+     ]
+    },
+    {
+     "file": "e2e/e2e_test.go",
+     "line": 1176,
+     "prism": [
+      "RSA-PKCS1-1.5-SHA-384"
+     ]
+    },
+    {
+     "file": "e2e/e2e_test.go",
+     "line": 1177,
+     "prism": [
+      "RSA-PKCS1-1.5-SHA-512"
+     ]
+    },
+    {
+     "file": "e2e/e2e_test.go",
+     "line": 1209,
+     "prism": [
+      "EC-P-384",
+      "ECDSA",
+      "RNG"
+     ]
+    },
+    {
+     "file": "e2e/e2e_test.go",
+     "line": 1225,
+     "prism": [
+      "ECDSA-P-256-SHA-256"
+     ]
+    },
+    {
+     "file": "e2e/e2e_test.go",
+     "line": 1226,
+     "prism": [
+      "ECDSA-P-384-SHA-384"
+     ]
+    },
+    {
+     "file": "e2e/e2e_test.go",
+     "line": 1236,
+     "prism": [
+      "ECDSA-P-256-SHA-256"
+     ]
+    },
+    {
+     "file": "e2e/e2e_test.go",
+     "line": 1237,
+     "prism": [
+      "ECDSA-P-384-SHA-384"
+     ]
+    },
+    {
+     "file": "e2e/e2e_test.go",
+     "line": 1266,
+     "prism": [
+      "EC-P-256",
+      "ECDSA",
+      "RNG"
+     ]
+    },
+    {
+     "file": "e2e/e2e_test.go",
+     "line": 1272,
+     "prism": [
+      "EC-P-384",
+      "ECDSA",
+      "RNG"
+     ]
+    },
+    {
+     "file": "e2e/e2e_test.go",
+     "line": 1278,
+     "prism": [
+      "RNG",
+      "RSA-2048"
+     ]
+    },
+    {
+     "file": "e2e/e2e_test.go",
+     "line": 1297,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "e2e/e2e_test.go",
+     "line": 1311,
+     "prism": [
+      "EC-P-256",
+      "ECDSA",
+      "RNG"
+     ]
+    },
+    {
+     "file": "e2e/e2e_test.go",
+     "line": 1317,
+     "prism": [
+      "EC-P-384",
+      "ECDSA",
+      "RNG"
+     ]
+    },
+    {
+     "file": "e2e/e2e_test.go",
+     "line": 1323,
+     "prism": [
+      "RNG",
+      "RSA-2048"
+     ]
+    },
+    {
+     "file": "e2e/e2e_test.go",
+     "line": 1341,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "e2e/e2e_test.go",
+     "line": 1385,
+     "prism": [
+      "ECDSA-P-384-SHA-384"
+     ]
+    },
+    {
+     "file": "e2e/e2e_test.go",
+     "line": 1386,
+     "prism": [
+      "ECDSA-P-521-SHA-512"
+     ]
+    },
+    {
+     "file": "e2e/e2e_test.go",
+     "line": 1498,
+     "prism": [
+      "ECDSA-P-384-SHA-384"
+     ]
+    },
+    {
+     "file": "e2e/e2e_test.go",
+     "line": 1499,
+     "prism": [
+      "ECDSA-P-521-SHA-512"
+     ]
+    },
+    {
+     "file": "e2e/e2e_test.go",
+     "line": 1599,
+     "prism": [
+      "ECDSA-P-256-SHA-256"
+     ]
+    },
+    {
+     "file": "e2e/e2e_test.go",
+     "line": 1600,
+     "prism": [
+      "ECDSA-P-384-SHA-384"
+     ]
+    },
+    {
+     "file": "examples/certificates/client.pem",
+     "line": 3,
+     "prism": [
+      "EC-P-256"
+     ]
+    },
+    {
+     "file": "examples/certificates/client.pub.pem",
+     "line": 3,
+     "prism": [
+      "EC-P-256",
+      "ECDSA-SHA-256"
+     ]
+    },
+    {
+     "file": "examples/certificates/server.pem",
+     "line": 3,
+     "prism": [
+      "EC-P-256"
+     ]
+    },
+    {
+     "file": "examples/certificates/server.pub.pem",
+     "line": 3,
+     "prism": [
+      "EC-P-256",
+      "ECDSA-SHA-256"
+     ]
+    },
+    {
+     "file": "flight0handler.go",
+     "line": 174,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "flight4handler.go",
+     "line": 322,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "internal/ciphersuite/aes_ccm.go",
+     "line": 55,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "internal/ciphersuite/tls_ecdhe_ecdsa_with_aes_128_gcm_sha256.go",
+     "line": 49,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "internal/ciphersuite/tls_ecdhe_ecdsa_with_aes_256_cbc_sha.go",
+     "line": 50,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "internal/ciphersuite/tls_ecdhe_ecdsa_with_aes_256_cbc_sha.go",
+     "line": 84,
+     "prism": [
+      "SHA-1"
+     ]
+    },
+    {
+     "file": "internal/ciphersuite/tls_ecdhe_ecdsa_with_aes_256_cbc_sha.go",
+     "line": 90,
+     "prism": [
+      "SHA-1"
+     ]
+    },
+    {
+     "file": "internal/ciphersuite/tls_ecdhe_ecdsa_with_aes_256_gcm_sha384.go",
+     "line": 27,
+     "prism": [
+      "SHA-384"
+     ]
+    },
+    {
+     "file": "internal/ciphersuite/tls_ecdhe_ecdsa_with_chacha20_poly1305_sha256.go",
+     "line": 50,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "internal/ciphersuite/tls_ecdhe_psk_with_aes_128_cbc_sha256.go",
+     "line": 54,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "internal/ciphersuite/tls_psk_with_aes_128_cbc_sha256.go",
+     "line": 49,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "options_test.go",
+     "line": 349,
+     "prism": [
+      "ECDSA-P-256-SHA-256"
+     ]
+    },
+    {
+     "file": "options_test.go",
+     "line": 415,
+     "prism": [
+      "ECDSA-P-256-SHA-256"
+     ]
+    },
+    {
+     "file": "options_test.go",
+     "line": 419,
+     "prism": [
+      "ECDSA-P-384-SHA-384"
+     ]
+    },
+    {
+     "file": "options_test.go",
+     "line": 421,
+     "prism": [
+      "ECDSA-P-256-SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/ccm/ccm.go",
+     "line": 210,
+     "prism": [
+      "CTR"
+     ]
+    },
+    {
+     "file": "pkg/crypto/ccm/ccm.go",
+     "line": 244,
+     "prism": [
+      "CTR"
+     ]
+    },
+    {
+     "file": "pkg/crypto/ccm/ccm_test.go",
+     "line": 294,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "pkg/crypto/ccm/ccm_test.go",
+     "line": 363,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "pkg/crypto/ccm/ccm_test.go",
+     "line": 393,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "pkg/crypto/ccm/ccm_test.go",
+     "line": 438,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "pkg/crypto/ciphersuite/cbc.go",
+     "line": 39,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "pkg/crypto/ciphersuite/cbc.go",
+     "line": 44,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "pkg/crypto/ciphersuite/cbc.go",
+     "line": 49,
+     "prism": [
+      "AES-CBC"
+     ]
+    },
+    {
+     "file": "pkg/crypto/ciphersuite/cbc.go",
+     "line": 54,
+     "prism": [
+      "AES-CBC"
+     ]
+    },
+    {
+     "file": "pkg/crypto/ciphersuite/cbc.go",
+     "line": 100,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "pkg/crypto/ciphersuite/cbc.go",
+     "line": 186,
+     "prism": [
+      "HMAC"
+     ]
+    },
+    {
+     "file": "pkg/crypto/ciphersuite/cbc.go",
+     "line": 224,
+     "prism": [
+      "HMAC"
+     ]
+    },
+    {
+     "file": "pkg/crypto/ciphersuite/cbc_bench_test.go",
+     "line": 15,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/ciphersuite/cbc_bench_test.go",
+     "line": 18,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/ciphersuite/cbc_bench_test.go",
+     "line": 21,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/ciphersuite/cbc_bench_test.go",
+     "line": 31,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/ciphersuite/cbc_bench_test.go",
+     "line": 34,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/ciphersuite/cbc_bench_test.go",
+     "line": 37,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/ciphersuite/ccm.go",
+     "line": 30,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "pkg/crypto/ciphersuite/ccm.go",
+     "line": 39,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "pkg/crypto/ciphersuite/ccm_bench_test.go",
+     "line": 15,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/ciphersuite/ccm_bench_test.go",
+     "line": 29,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/ciphersuite/ccm_test.go",
+     "line": 96,
+     "prism": [
+      "AES-128"
+     ]
+    },
+    {
+     "file": "pkg/crypto/ciphersuite/chacha20poly1305.go",
+     "line": 34,
+     "prism": [
+      "CHACHA20-POLY1305"
+     ]
+    },
+    {
+     "file": "pkg/crypto/ciphersuite/chacha20poly1305.go",
+     "line": 39,
+     "prism": [
+      "CHACHA20-POLY1305"
+     ]
+    },
+    {
+     "file": "pkg/crypto/ciphersuite/chacha20poly1305_bench_test.go",
+     "line": 15,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/ciphersuite/chacha20poly1305_bench_test.go",
+     "line": 29,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/ciphersuite/chacha20poly1305_test.go",
+     "line": 25,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/ciphersuite/chacha20poly1305_test.go",
+     "line": 82,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/ciphersuite/chacha20poly1305_test.go",
+     "line": 83,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/ciphersuite/gcm.go",
+     "line": 25,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "pkg/crypto/ciphersuite/gcm.go",
+     "line": 29,
+     "prism": [
+      "AES-GCM"
+     ]
+    },
+    {
+     "file": "pkg/crypto/ciphersuite/gcm.go",
+     "line": 34,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "pkg/crypto/ciphersuite/gcm.go",
+     "line": 38,
+     "prism": [
+      "AES-GCM"
+     ]
+    },
+    {
+     "file": "pkg/crypto/ciphersuite/gcm_bench_test.go",
+     "line": 15,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/ciphersuite/gcm_bench_test.go",
+     "line": 29,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/ciphersuite/gcm_test.go",
+     "line": 25,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/ciphersuite/gcm_test.go",
+     "line": 82,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/ciphersuite/gcm_test.go",
+     "line": 83,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/elliptic/elliptic.go",
+     "line": 95,
+     "prism": [
+      "ECDH",
+      "RNG"
+     ]
+    },
+    {
+     "file": "pkg/crypto/elliptic/elliptic.go",
+     "line": 100,
+     "prism": [
+      "ECDH"
+     ]
+    },
+    {
+     "file": "pkg/crypto/elliptic/elliptic.go",
+     "line": 104,
+     "prism": [
+      "ECDH"
+     ]
+    },
+    {
+     "file": "pkg/crypto/elliptic/elliptic.go",
+     "line": 105,
+     "prism": [
+      "ECDH"
+     ]
+    },
+    {
+     "file": "pkg/crypto/elliptic/elliptic.go",
+     "line": 113,
+     "prism": [
+      "X25519"
+     ]
+    },
+    {
+     "file": "pkg/crypto/elliptic/elliptic.go",
+     "line": 115,
+     "prism": [
+      "ECDH-P-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/elliptic/elliptic.go",
+     "line": 117,
+     "prism": [
+      "ECDH-P-384"
+     ]
+    },
+    {
+     "file": "pkg/crypto/elliptic/elliptic_test.go",
+     "line": 47,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "pkg/crypto/elliptic/elliptic_test.go",
+     "line": 48,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "pkg/crypto/elliptic/elliptic_test.go",
+     "line": 49,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "pkg/crypto/fingerprint/fingerprint_test.go",
+     "line": 46,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/fingerprint/hash.go",
+     "line": 16,
+     "prism": [
+      "MD5"
+     ]
+    },
+    {
+     "file": "pkg/crypto/fingerprint/hash.go",
+     "line": 17,
+     "prism": [
+      "SHA-1"
+     ]
+    },
+    {
+     "file": "pkg/crypto/fingerprint/hash.go",
+     "line": 18,
+     "prism": [
+      "SHA-224"
+     ]
+    },
+    {
+     "file": "pkg/crypto/fingerprint/hash.go",
+     "line": 19,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/fingerprint/hash.go",
+     "line": 20,
+     "prism": [
+      "SHA-384"
+     ]
+    },
+    {
+     "file": "pkg/crypto/fingerprint/hash.go",
+     "line": 21,
+     "prism": [
+      "SHA-512"
+     ]
+    },
+    {
+     "file": "pkg/crypto/fingerprint/hash_test.go",
+     "line": 21,
+     "prism": [
+      "SHA-512"
+     ]
+    },
+    {
+     "file": "pkg/crypto/fingerprint/hash_test.go",
+     "line": 26,
+     "prism": [
+      "SHA-512"
+     ]
+    },
+    {
+     "file": "pkg/crypto/hash/hash.go",
+     "line": 61,
+     "prism": [
+      "MD5"
+     ]
+    },
+    {
+     "file": "pkg/crypto/hash/hash.go",
+     "line": 65,
+     "prism": [
+      "SHA-1"
+     ]
+    },
+    {
+     "file": "pkg/crypto/hash/hash.go",
+     "line": 69,
+     "prism": [
+      "SHA-224"
+     ]
+    },
+    {
+     "file": "pkg/crypto/hash/hash.go",
+     "line": 73,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/hash/hash.go",
+     "line": 77,
+     "prism": [
+      "SHA-384"
+     ]
+    },
+    {
+     "file": "pkg/crypto/hash/hash.go",
+     "line": 81,
+     "prism": [
+      "SHA-512"
+     ]
+    },
+    {
+     "file": "pkg/crypto/hash/hash.go",
+     "line": 106,
+     "prism": [
+      "MD5"
+     ]
+    },
+    {
+     "file": "pkg/crypto/hash/hash.go",
+     "line": 108,
+     "prism": [
+      "SHA-1"
+     ]
+    },
+    {
+     "file": "pkg/crypto/hash/hash.go",
+     "line": 110,
+     "prism": [
+      "SHA-224"
+     ]
+    },
+    {
+     "file": "pkg/crypto/hash/hash.go",
+     "line": 112,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/hash/hash.go",
+     "line": 114,
+     "prism": [
+      "SHA-384"
+     ]
+    },
+    {
+     "file": "pkg/crypto/hash/hash.go",
+     "line": 116,
+     "prism": [
+      "SHA-512"
+     ]
+    },
+    {
+     "file": "pkg/crypto/keyschedule/keyschedule.go",
+     "line": 34,
+     "prism": [
+      "HKDF"
+     ]
+    },
+    {
+     "file": "pkg/crypto/keyschedule/keyschedule.go",
+     "line": 81,
+     "prism": [
+      "HKDF"
+     ]
+    },
+    {
+     "file": "pkg/crypto/keyschedule/keyschedule_test.go",
+     "line": 27,
+     "prism": [
+      "HKDF-SHA-256",
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/keyschedule/keyschedule_test.go",
+     "line": 41,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/keyschedule/keyschedule_test.go",
+     "line": 44,
+     "prism": [
+      "HKDF-SHA-256",
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/keyschedule/keyschedule_test.go",
+     "line": 52,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/keyschedule/keyschedule_test.go",
+     "line": 53,
+     "prism": [
+      "HKDF-SHA-256",
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/keyschedule/keyschedule_test.go",
+     "line": 60,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/keyschedule/keyschedule_test.go",
+     "line": 61,
+     "prism": [
+      "HKDF-SHA-256",
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/keyschedule/keyschedule_test.go",
+     "line": 68,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/keyschedule/keyschedule_test.go",
+     "line": 69,
+     "prism": [
+      "HKDF-SHA-256",
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/keyschedule/keyschedule_test.go",
+     "line": 77,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/keyschedule/keyschedule_test.go",
+     "line": 78,
+     "prism": [
+      "HKDF-SHA-256",
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/keyschedule/keyschedule_test.go",
+     "line": 86,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/keyschedule/keyschedule_test.go",
+     "line": 90,
+     "prism": [
+      "HKDF-SHA-256",
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/keyschedule/keyschedule_test.go",
+     "line": 96,
+     "prism": [
+      "HKDF-SHA-256",
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/keyschedule/keyschedule_test.go",
+     "line": 102,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/keyschedule/keyschedule_test.go",
+     "line": 105,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/keyschedule/keyschedule_test.go",
+     "line": 108,
+     "prism": [
+      "HKDF-SHA-256",
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/keyschedule/keyschedule_test.go",
+     "line": 116,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/keyschedule/keyschedule_test.go",
+     "line": 117,
+     "prism": [
+      "HKDF-SHA-256",
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/prf/prf.go",
+     "line": 114,
+     "prism": [
+      "X25519"
+     ]
+    },
+    {
+     "file": "pkg/crypto/prf/prf.go",
+     "line": 116,
+     "prism": [
+      "ECDH-P-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/prf/prf.go",
+     "line": 118,
+     "prism": [
+      "ECDH-P-384"
+     ]
+    },
+    {
+     "file": "pkg/crypto/prf/prf.go",
+     "line": 123,
+     "prism": [
+      "ECDH"
+     ]
+    },
+    {
+     "file": "pkg/crypto/prf/prf.go",
+     "line": 128,
+     "prism": [
+      "ECDH"
+     ]
+    },
+    {
+     "file": "pkg/crypto/prf/prf.go",
+     "line": 133,
+     "prism": [
+      "ECDH"
+     ]
+    },
+    {
+     "file": "pkg/crypto/prf/prf.go",
+     "line": 161,
+     "prism": [
+      "HMAC"
+     ]
+    },
+    {
+     "file": "pkg/crypto/prf/prf_test.go",
+     "line": 56,
+     "prism": [
+      "HMAC-SHA-256",
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/prf/prf_test.go",
+     "line": 89,
+     "prism": [
+      "HMAC-SHA-256",
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/prf/prf_test.go",
+     "line": 214,
+     "prism": [
+      "HMAC-SHA-256",
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/prf/prf_test.go",
+     "line": 269,
+     "prism": [
+      "ECDH-P-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/prf/prf_test.go",
+     "line": 270,
+     "prism": [
+      "ECDH",
+      "RNG"
+     ]
+    },
+    {
+     "file": "pkg/crypto/prf/prf_test.go",
+     "line": 273,
+     "prism": [
+      "ECDH"
+     ]
+    },
+    {
+     "file": "pkg/crypto/prf/prf_test.go",
+     "line": 282,
+     "prism": [
+      "ECDH-P-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/prf/prf_test.go",
+     "line": 283,
+     "prism": [
+      "ECDH",
+      "RNG"
+     ]
+    },
+    {
+     "file": "pkg/crypto/prf/prf_test.go",
+     "line": 286,
+     "prism": [
+      "ECDH",
+      "RNG"
+     ]
+    },
+    {
+     "file": "pkg/crypto/prf/prf_test.go",
+     "line": 290,
+     "prism": [
+      "ECDH"
+     ]
+    },
+    {
+     "file": "pkg/crypto/prf/prf_test.go",
+     "line": 294,
+     "prism": [
+      "ECDH"
+     ]
+    },
+    {
+     "file": "pkg/crypto/selfsign/selfsign.go",
+     "line": 26,
+     "prism": [
+      "EC-P-256",
+      "ECDSA",
+      "RNG"
+     ]
+    },
+    {
+     "file": "pkg/crypto/selfsign/selfsign.go",
+     "line": 36,
+     "prism": [
+      "EC-P-256",
+      "ECDSA",
+      "RNG"
+     ]
+    },
+    {
+     "file": "pkg/crypto/selfsign/selfsign.go",
+     "line": 75,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "pkg/crypto/selfsign/selfsign.go",
+     "line": 106,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash.go",
+     "line": 130,
+     "prism": [
+      "RSA-PKCS1-1.5-SHA-256",
+      "RSA-PSS-SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash.go",
+     "line": 133,
+     "prism": [
+      "RSA-PKCS1-1.5-SHA-384",
+      "RSA-PSS-SHA-384"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash.go",
+     "line": 136,
+     "prism": [
+      "RSA-PKCS1-1.5-SHA-512",
+      "RSA-PSS-SHA-512"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash.go",
+     "line": 139,
+     "prism": [
+      "ECDSA-SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash.go",
+     "line": 142,
+     "prism": [
+      "ECDSA-SHA-384"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash.go",
+     "line": 145,
+     "prism": [
+      "ECDSA-SHA-512"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash.go",
+     "line": 148,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash.go",
+     "line": 151,
+     "prism": [
+      "RSA-PKCS1-1.5-SHA-1"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash.go",
+     "line": 154,
+     "prism": [
+      "ECDSA-SHA-1"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash_test.go",
+     "line": 31,
+     "prism": [
+      "ECDSA-P-256-SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash_test.go",
+     "line": 32,
+     "prism": [
+      "ECDSA-P-384-SHA-384"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash_test.go",
+     "line": 33,
+     "prism": [
+      "ECDSA-P-521-SHA-512"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash_test.go",
+     "line": 34,
+     "prism": [
+      "RSA-PKCS1-1.5-SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash_test.go",
+     "line": 35,
+     "prism": [
+      "RSA-PKCS1-1.5-SHA-384"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash_test.go",
+     "line": 36,
+     "prism": [
+      "RSA-PKCS1-1.5-SHA-512"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash_test.go",
+     "line": 37,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash_test.go",
+     "line": 53,
+     "prism": [
+      "ECDSA-P-256-SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash_test.go",
+     "line": 62,
+     "prism": [
+      "ECDSA-P-256-SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash_test.go",
+     "line": 71,
+     "prism": [
+      "ECDSA-P-256-SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash_test.go",
+     "line": 72,
+     "prism": [
+      "ECDSA-SHA-1"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash_test.go",
+     "line": 82,
+     "prism": [
+      "ECDSA-P-256-SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash_test.go",
+     "line": 83,
+     "prism": [
+      "ECDSA-SHA-1"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash_test.go",
+     "line": 94,
+     "prism": [
+      "ECDSA-SHA-1"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash_test.go",
+     "line": 101,
+     "prism": [
+      "RSA-PSS-SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash_test.go",
+     "line": 102,
+     "prism": [
+      "RSA-PSS-SHA-384"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash_test.go",
+     "line": 103,
+     "prism": [
+      "RSA-PSS-SHA-512"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash_test.go",
+     "line": 115,
+     "prism": [
+      "RSA-PSS-SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash_test.go",
+     "line": 116,
+     "prism": [
+      "RSA-PKCS1-1.5-SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash_test.go",
+     "line": 117,
+     "prism": [
+      "ECDSA-P-256-SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash_test.go",
+     "line": 143,
+     "prism": [
+      "RSA-PSS-SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash_test.go",
+     "line": 145,
+     "prism": [
+      "RSA-PSS-SHA-384"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash_test.go",
+     "line": 147,
+     "prism": [
+      "RSA-PSS-SHA-512"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash_test.go",
+     "line": 163,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash_test.go",
+     "line": 194,
+     "prism": [
+      "RNG",
+      "RSA-2048"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash_test.go",
+     "line": 197,
+     "prism": [
+      "EC-P-256",
+      "ECDSA",
+      "RNG"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash_test.go",
+     "line": 312,
+     "prism": [
+      "RSA-PKCS1-1.5-SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash_test.go",
+     "line": 318,
+     "prism": [
+      "RSA-PKCS1-1.5-SHA-384"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash_test.go",
+     "line": 324,
+     "prism": [
+      "RSA-PKCS1-1.5-SHA-512"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash_test.go",
+     "line": 330,
+     "prism": [
+      "RSA-PSS-SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash_test.go",
+     "line": 336,
+     "prism": [
+      "RSA-PSS-SHA-384"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash_test.go",
+     "line": 342,
+     "prism": [
+      "RSA-PSS-SHA-512"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash_test.go",
+     "line": 348,
+     "prism": [
+      "ECDSA-SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash_test.go",
+     "line": 354,
+     "prism": [
+      "ECDSA-SHA-384"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash_test.go",
+     "line": 360,
+     "prism": [
+      "ECDSA-SHA-512"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash_test.go",
+     "line": 366,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash_test.go",
+     "line": 372,
+     "prism": [
+      "RSA-PKCS1-1.5-SHA-1"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash_test.go",
+     "line": 378,
+     "prism": [
+      "ECDSA-SHA-1"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash_test.go",
+     "line": 384,
+     "prism": [
+      "RSA-PKCS1-1.5-MD5"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash_test.go",
+     "line": 390,
+     "prism": [
+      "RSA-PKCS1-1.5-MD2"
+     ]
+    },
+    {
+     "file": "pkg/crypto/signaturehash/signaturehash_test.go",
+     "line": 396,
+     "prism": [
+      "UNSPECIFIED SIGNATURE"
+     ]
+    },
+    {
+     "file": "pkg/protocol/handshake/message_certificate_13_test.go",
+     "line": 123,
+     "prism": [
+      "ECDSA-SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/protocol/handshake/message_certificate_13_test.go",
+     "line": 183,
+     "prism": [
+      "ECDSA-SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/protocol/handshake/message_certificate_13_test.go",
+     "line": 473,
+     "prism": [
+      "EC-P-256",
+      "ECDSA",
+      "RNG"
+     ]
+    },
+    {
+     "file": "pkg/protocol/handshake/message_certificate_13_test.go",
+     "line": 491,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "pkg/protocol/handshake/message_certificate_13_test.go",
+     "line": 527,
+     "prism": [
+      "RNG",
+      "RSA-2048"
+     ]
+    },
+    {
+     "file": "pkg/protocol/handshake/message_certificate_13_test.go",
+     "line": 543,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "pkg/protocol/handshake/message_certificate_13_test.go",
+     "line": 578,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "pkg/protocol/handshake/message_certificate_test.go",
+     "line": 59,
+     "prism": [
+      "ECDSA-SHA-256"
+     ]
+    },
+    {
+     "file": "pkg/protocol/handshake/message_certificate_test.go",
+     "line": 60,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "pkg/protocol/handshake/random.go",
+     "line": 48,
+     "prism": [
+      "RNG"
+     ]
+    }
+   ]
+  }
+ },
+ "srtp": {
+  "corpus": "srtp",
+  "tools": {
+   "prism": {
+    "names": {
+     "AES": 10,
+     "AES-128": 1,
+     "AES-GCM": 4,
+     "CTR": 1,
+     "HMAC-SHA-1": 4,
+     "SHA-1": 4,
+     "RNG": 1
+    },
+    "types": {
+     "algorithm": 25
+    },
+    "sites": 21
+   },
+   "cbomkit": {
+    "names": {},
+    "types": {},
+    "sites": 0
+   },
+   "cdxgen": {
+    "names": {},
+    "types": {},
+    "sites": 0
+   }
+  },
+  "align": {
+   "both": [],
+   "cbomkit_only": [],
+   "prism_only": [
+    {
+     "file": "crypto_test.go",
+     "line": 17,
+     "prism": [
+      "CTR"
+     ]
+    },
+    {
+     "file": "crypto_test.go",
+     "line": 27,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "crypto_test.go",
+     "line": 55,
+     "prism": [
+      "AES-128"
+     ]
+    },
+    {
+     "file": "key_derivation.go",
+     "line": 30,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "keying_test.go",
+     "line": 23,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "srtp_cipher_aead_aes_gcm.go",
+     "line": 43,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "srtp_cipher_aead_aes_gcm.go",
+     "line": 48,
+     "prism": [
+      "AES-GCM"
+     ]
+    },
+    {
+     "file": "srtp_cipher_aead_aes_gcm.go",
+     "line": 58,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "srtp_cipher_aead_aes_gcm.go",
+     "line": 63,
+     "prism": [
+      "AES-GCM"
+     ]
+    },
+    {
+     "file": "srtp_cipher_aes_cm_hmac_sha1.go",
+     "line": 49,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "srtp_cipher_aes_cm_hmac_sha1.go",
+     "line": 56,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "srtp_cipher_aes_cm_hmac_sha1.go",
+     "line": 81,
+     "prism": [
+      "HMAC-SHA-1",
+      "SHA-1"
+     ]
+    },
+    {
+     "file": "srtp_cipher_aes_cm_hmac_sha1.go",
+     "line": 82,
+     "prism": [
+      "HMAC-SHA-1",
+      "SHA-1"
+     ]
+    },
+    {
+     "file": "srtp_cipher_utils_test.go",
+     "line": 36,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "srtp_cipher_utils_test.go",
+     "line": 40,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "srtp_cipher_utils_test.go",
+     "line": 47,
+     "prism": [
+      "HMAC-SHA-1",
+      "SHA-1"
+     ]
+    },
+    {
+     "file": "srtp_cipher_utils_test.go",
+     "line": 48,
+     "prism": [
+      "HMAC-SHA-1",
+      "SHA-1"
+     ]
+    },
+    {
+     "file": "srtp_cipher_utils_test.go",
+     "line": 56,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "srtp_cipher_utils_test.go",
+     "line": 61,
+     "prism": [
+      "AES-GCM"
+     ]
+    },
+    {
+     "file": "srtp_cipher_utils_test.go",
+     "line": 66,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "srtp_cipher_utils_test.go",
+     "line": 71,
+     "prism": [
+      "AES-GCM"
+     ]
+    }
+   ]
+  }
+ },
+ "jwx": {
+  "corpus": "jwx",
+  "tools": {
+   "prism": {
+    "names": {
+     "EC-P-256": 1,
+     "RSA-1024": 1
+    },
+    "types": {
+     "algorithm": 2,
+     "related-crypto-material": 2
+    },
+    "sites": 2
+   },
+   "cbomkit": {
+    "names": {},
+    "types": {},
+    "sites": 0
+   },
+   "cdxgen": {
+    "names": {},
+    "types": {},
+    "sites": 0
+   }
+  },
+  "align": {
+   "both": [],
+   "cbomkit_only": [],
+   "prism_only": [
+    {
+     "file": "cmd/jwx/README.md",
+     "line": 167,
+     "prism": [
+      "EC-P-256"
+     ]
+    },
+    {
+     "file": "cmd/jwx/README.md",
+     "line": 204,
+     "prism": [
+      "RSA-1024"
+     ]
+    }
+   ]
+  }
+ },
+ "codec": {
+  "corpus": "codec",
+  "tools": {
+   "prism": {
+    "names": {
+     "HMAC-MD5": 3,
+     "MD2": 1,
+     "MD5": 3,
+     "SHA-1": 1,
+     "SHA-224": 3,
+     "SHA-256": 3,
+     "SHA-384": 1,
+     "SHA-512": 3,
+     "SHA-512/224": 1,
+     "SHA-512/256": 1,
+     "SHA3-224": 1,
+     "SHA3-256": 1,
+     "SHA3-384": 1,
+     "SHA3-512": 1,
+     "RNG": 2,
+     "UNSPECIFIED MAC": 4,
+     "UNSPECIFIED ALGORITHM": 1,
+     "UNSPECIFIED HASH": 3
+    },
+    "types": {
+     "algorithm": 34
+    },
+    "sites": 33
+   },
+   "cbomkit": {
+    "names": {
+     "SHA3-512": 1,
+     "SHA-1": 1,
+     "SHA-384": 1,
+     "SHA3-384": 1,
+     "SHA-512/256": 1,
+     "SHA-256": 1,
+     "MD2": 1,
+     "SHA-512/224": 1,
+     "SHA3-256": 1,
+     "RNG": 2,
+     "SHA-512": 5,
+     "MD5": 1,
+     "SHA3-224": 1
+    },
+    "types": {
+     "algorithm": 18
+    },
+    "sites": 16
+   },
+   "cdxgen": {
+    "names": {},
+    "types": {},
+    "sites": 0
+   }
+  },
+  "align": {
+   "both": [
+    {
+     "file": "src/main/java/org/apache/commons/codec/digest/B64.java",
+     "line": 81,
+     "cbomkit": [
+      "RNG"
+     ],
+     "prism": [
+      "RNG"
+     ],
+     "same": true
+    },
+    {
+     "file": "src/main/java/org/apache/commons/codec/digest/DigestUtils.java",
+     "line": 212,
+     "cbomkit": [
+      "MD2"
+     ],
+     "prism": [
+      "MD2"
+     ],
+     "same": true
+    },
+    {
+     "file": "src/main/java/org/apache/commons/codec/digest/DigestUtils.java",
+     "line": 225,
+     "cbomkit": [
+      "MD5"
+     ],
+     "prism": [
+      "MD5"
+     ],
+     "same": true
+    },
+    {
+     "file": "src/main/java/org/apache/commons/codec/digest/DigestUtils.java",
+     "line": 239,
+     "cbomkit": [
+      "SHA-1"
+     ],
+     "prism": [
+      "SHA-1"
+     ],
+     "same": true
+    },
+    {
+     "file": "src/main/java/org/apache/commons/codec/digest/DigestUtils.java",
+     "line": 252,
+     "cbomkit": [
+      "SHA-256"
+     ],
+     "prism": [
+      "SHA-256"
+     ],
+     "same": true
+    },
+    {
+     "file": "src/main/java/org/apache/commons/codec/digest/DigestUtils.java",
+     "line": 266,
+     "cbomkit": [
+      "SHA3-224"
+     ],
+     "prism": [
+      "SHA3-224"
+     ],
+     "same": true
+    },
+    {
+     "file": "src/main/java/org/apache/commons/codec/digest/DigestUtils.java",
+     "line": 280,
+     "cbomkit": [
+      "SHA3-256"
+     ],
+     "prism": [
+      "SHA3-256"
+     ],
+     "same": true
+    },
+    {
+     "file": "src/main/java/org/apache/commons/codec/digest/DigestUtils.java",
+     "line": 294,
+     "cbomkit": [
+      "SHA3-384"
+     ],
+     "prism": [
+      "SHA3-384"
+     ],
+     "same": true
+    },
+    {
+     "file": "src/main/java/org/apache/commons/codec/digest/DigestUtils.java",
+     "line": 308,
+     "cbomkit": [
+      "SHA3-512"
+     ],
+     "prism": [
+      "SHA3-512"
+     ],
+     "same": true
+    },
+    {
+     "file": "src/main/java/org/apache/commons/codec/digest/DigestUtils.java",
+     "line": 321,
+     "cbomkit": [
+      "SHA-384"
+     ],
+     "prism": [
+      "SHA-384"
+     ],
+     "same": true
+    },
+    {
+     "file": "src/main/java/org/apache/commons/codec/digest/DigestUtils.java",
+     "line": 333,
+     "cbomkit": [
+      "SHA-512",
+      "SHA-512/224"
+     ],
+     "prism": [
+      "SHA-512/224"
+     ],
+     "same": true
+    },
+    {
+     "file": "src/main/java/org/apache/commons/codec/digest/DigestUtils.java",
+     "line": 345,
+     "cbomkit": [
+      "SHA-512",
+      "SHA-512/256"
+     ],
+     "prism": [
+      "SHA-512/256"
+     ],
+     "same": true
+    },
+    {
+     "file": "src/main/java/org/apache/commons/codec/digest/DigestUtils.java",
+     "line": 358,
+     "cbomkit": [
+      "SHA-512"
+     ],
+     "prism": [
+      "SHA-512"
+     ],
+     "same": true
+    },
+    {
+     "file": "src/main/java/org/apache/commons/codec/digest/Md5Crypt.java",
+     "line": 255,
+     "cbomkit": [
+      "RNG"
+     ],
+     "prism": [
+      "RNG"
+     ],
+     "same": true
+    },
+    {
+     "file": "src/main/java/org/apache/commons/codec/digest/Sha2Crypt.java",
+     "line": 585,
+     "cbomkit": [
+      "SHA-512"
+     ],
+     "prism": [
+      "SHA-512"
+     ],
+     "same": true
+    },
+    {
+     "file": "src/main/java/org/apache/commons/codec/digest/Sha2Crypt.java",
+     "line": 615,
+     "cbomkit": [
+      "SHA-512"
+     ],
+     "prism": [
+      "SHA-512"
+     ],
+     "same": true
+    }
+   ],
+   "cbomkit_only": [],
+   "prism_only": [
+    {
+     "file": "src/main/java/org/apache/commons/codec/digest/DigestUtils.java",
+     "line": 170,
+     "prism": [
+      "UNSPECIFIED HASH"
+     ]
+    },
+    {
+     "file": "src/main/java/org/apache/commons/codec/digest/DigestUtils.java",
+     "line": 195,
+     "prism": [
+      "UNSPECIFIED HASH"
+     ]
+    },
+    {
+     "file": "src/main/java/org/apache/commons/codec/digest/HmacUtils.java",
+     "line": 69,
+     "prism": [
+      "UNSPECIFIED MAC"
+     ]
+    },
+    {
+     "file": "src/main/java/org/apache/commons/codec/digest/HmacUtils.java",
+     "line": 85,
+     "prism": [
+      "UNSPECIFIED MAC"
+     ]
+    },
+    {
+     "file": "src/main/java/org/apache/commons/codec/digest/HmacUtils.java",
+     "line": 235,
+     "prism": [
+      "UNSPECIFIED ALGORITHM"
+     ]
+    },
+    {
+     "file": "src/main/java/org/apache/commons/codec/digest/HmacUtils.java",
+     "line": 236,
+     "prism": [
+      "UNSPECIFIED MAC"
+     ]
+    },
+    {
+     "file": "src/main/java/org/apache/commons/codec/digest/Sha2Crypt.java",
+     "line": 113,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "src/main/java/org/apache/commons/codec/digest/Sha2Crypt.java",
+     "line": 139,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "src/test/java/org/apache/commons/codec/digest/DigestUtilsTest.java",
+     "line": 132,
+     "prism": [
+      "MD5"
+     ]
+    },
+    {
+     "file": "src/test/java/org/apache/commons/codec/digest/DigestUtilsTest.java",
+     "line": 144,
+     "prism": [
+      "MD5"
+     ]
+    },
+    {
+     "file": "src/test/java/org/apache/commons/codec/digest/DigestUtilsTest.java",
+     "line": 343,
+     "prism": [
+      "SHA-224"
+     ]
+    },
+    {
+     "file": "src/test/java/org/apache/commons/codec/digest/DigestUtilsTest.java",
+     "line": 350,
+     "prism": [
+      "SHA-224"
+     ]
+    },
+    {
+     "file": "src/test/java/org/apache/commons/codec/digest/DigestUtilsTest.java",
+     "line": 352,
+     "prism": [
+      "SHA-224"
+     ]
+    },
+    {
+     "file": "src/test/java/org/apache/commons/codec/digest/HmacAlgorithmsTest.java",
+     "line": 143,
+     "prism": [
+      "UNSPECIFIED MAC"
+     ]
+    },
+    {
+     "file": "src/test/java/org/apache/commons/codec/digest/HmacUtilsTest.java",
+     "line": 117,
+     "prism": [
+      "HMAC-MD5"
+     ]
+    },
+    {
+     "file": "src/test/java/org/apache/commons/codec/digest/HmacUtilsTest.java",
+     "line": 169,
+     "prism": [
+      "HMAC-MD5"
+     ]
+    },
+    {
+     "file": "src/test/java/org/apache/commons/codec/digest/MessageDigestAlgorithmsTest.java",
+     "line": 139,
+     "prism": [
+      "UNSPECIFIED HASH"
+     ]
+    }
+   ]
+  }
+ },
+ "commons-compress": {
+  "corpus": "commons-compress",
+  "tools": {
+   "prism": {
+    "names": {
+     "AES-256": 1,
+     "AES-256-CBC-NOPADDING": 1,
+     "MD5": 2,
+     "SHA-256": 1,
+     "SECURERANDOM-STRONG": 5
+    },
+    "types": {
+     "algorithm": 10,
+     "related-crypto-material": 1
+    },
+    "sites": 11
+   },
+   "cbomkit": {
+    "names": {
+     "AES-256-CBC": 1,
+     "SHA-256": 1,
+     "AES-256": 1
+    },
+    "types": {
+     "related-crypto-material": 3,
+     "algorithm": 3
+    },
+    "sites": 4
+   },
+   "cdxgen": {
+    "names": {},
+    "types": {},
+    "sites": 0
+   }
+  },
+  "align": {
+   "both": [
+    {
+     "file": "src/main/java/org/apache/commons/compress/archivers/sevenz/AES256SHA256Decoder.java",
+     "line": 77,
+     "cbomkit": [
+      "SHA-256"
+     ],
+     "prism": [
+      "SHA-256"
+     ],
+     "same": true
+    },
+    {
+     "file": "src/main/java/org/apache/commons/compress/archivers/sevenz/AES256SHA256Decoder.java",
+     "line": 97,
+     "cbomkit": [
+      "AES-256"
+     ],
+     "prism": [
+      "AES-256",
+      "AES-256-CBC-NOPADDING"
+     ],
+     "same": true
+    },
+    {
+     "file": "src/main/java/org/apache/commons/compress/archivers/sevenz/AES256SHA256Decoder.java",
+     "line": 99,
+     "cbomkit": [
+      "AES-256-CBC"
+     ],
+     "prism": [
+      "AES-256",
+      "AES-256-CBC-NOPADDING"
+     ],
+     "same": false
+    }
+   ],
+   "cbomkit_only": [],
+   "prism_only": [
+    {
+     "file": "src/test/java/org/apache/commons/compress/archivers/tar/TarArchiveOutputStreamTest.java",
+     "line": 763,
+     "prism": [
+      "MD5"
+     ]
+    },
+    {
+     "file": "src/test/java/org/apache/commons/compress/archivers/tar/TarArchiveOutputStreamTest.java",
+     "line": 771,
+     "prism": [
+      "MD5"
+     ]
+    },
+    {
+     "file": "src/test/java/org/apache/commons/compress/archivers/zip/ZipMemoryFileSystemTest.java",
+     "line": 113,
+     "prism": [
+      "SECURERANDOM-STRONG"
+     ]
+    },
+    {
+     "file": "src/test/java/org/apache/commons/compress/archivers/zip/ZipMemoryFileSystemTest.java",
+     "line": 145,
+     "prism": [
+      "SECURERANDOM-STRONG"
+     ]
+    },
+    {
+     "file": "src/test/java/org/apache/commons/compress/archivers/zip/ZipMemoryFileSystemTest.java",
+     "line": 167,
+     "prism": [
+      "SECURERANDOM-STRONG"
+     ]
+    },
+    {
+     "file": "src/test/java/org/apache/commons/compress/archivers/zip/ZipMemoryFileSystemTest.java",
+     "line": 189,
+     "prism": [
+      "SECURERANDOM-STRONG"
+     ]
+    },
+    {
+     "file": "src/test/java/org/apache/commons/compress/archivers/zip/ZipMemoryFileSystemTest.java",
+     "line": 277,
+     "prism": [
+      "SECURERANDOM-STRONG"
+     ]
+    }
+   ]
+  }
+ },
+ "commons-net": {
+  "corpus": "commons-net",
+  "tools": {
+   "prism": {
+    "names": {
+     "DSA-1024": 3,
+     "DSA-SHA-1": 2,
+     "HMAC-MD5": 6,
+     "MD5": 1
+    },
+    "types": {
+     "algorithm": 12,
+     "certificate": 12,
+     "protocol": 70,
+     "related-crypto-material": 4
+    },
+    "sites": 86
+   },
+   "cbomkit": {
+    "names": {
+     "HMAC-MD5": 6,
+     "MD5": 7
+    },
+    "types": {
+     "related-crypto-material": 3,
+     "protocol": 1,
+     "algorithm": 13
+    },
+    "sites": 8
+   },
+   "cdxgen": {
+    "names": {
+     "MD5": 1,
+     "HMAC-MD5": 1
+    },
+    "types": {
+     "certificate": 1,
+     "algorithm": 2
+    },
+    "sites": 0
+   }
+  },
+  "align": {
+   "both": [
+    {
+     "file": "src/main/java/org/apache/commons/net/imap/AuthenticatingIMAPClient.java",
+     "line": 173,
+     "cbomkit": [
+      "HMAC-MD5",
+      "MD5"
+     ],
+     "prism": [
+      "HMAC-MD5"
+     ],
+     "same": true
+    },
+    {
+     "file": "src/main/java/org/apache/commons/net/imap/AuthenticatingIMAPClient.java",
+     "line": 174,
+     "cbomkit": [
+      "HMAC-MD5",
+      "MD5"
+     ],
+     "prism": [
+      "HMAC-MD5"
+     ],
+     "same": true
+    },
+    {
+     "file": "src/main/java/org/apache/commons/net/pop3/ExtendedPOP3Client.java",
+     "line": 87,
+     "cbomkit": [
+      "HMAC-MD5",
+      "MD5"
+     ],
+     "prism": [
+      "HMAC-MD5"
+     ],
+     "same": true
+    },
+    {
+     "file": "src/main/java/org/apache/commons/net/pop3/ExtendedPOP3Client.java",
+     "line": 88,
+     "cbomkit": [
+      "HMAC-MD5",
+      "MD5"
+     ],
+     "prism": [
+      "HMAC-MD5"
+     ],
+     "same": true
+    },
+    {
+     "file": "src/main/java/org/apache/commons/net/pop3/POP3Client.java",
+     "line": 215,
+     "cbomkit": [
+      "MD5"
+     ],
+     "prism": [
+      "MD5"
+     ],
+     "same": true
+    },
+    {
+     "file": "src/main/java/org/apache/commons/net/smtp/AuthenticatingSMTPClient.java",
+     "line": 235,
+     "cbomkit": [
+      "HMAC-MD5",
+      "MD5"
+     ],
+     "prism": [
+      "HMAC-MD5"
+     ],
+     "same": true
+    },
+    {
+     "file": "src/main/java/org/apache/commons/net/smtp/AuthenticatingSMTPClient.java",
+     "line": 236,
+     "cbomkit": [
+      "HMAC-MD5",
+      "MD5"
+     ],
+     "prism": [
+      "HMAC-MD5"
+     ],
+     "same": true
+    }
+   ],
+   "cbomkit_only": [],
+   "prism_only": [
+    {
+     "file": "src/test/resources/org/apache/commons/net/ftpsserver/ftpserver.jks",
+     "line": null,
+     "prism": [
+      "DSA-1024",
+      "DSA-SHA-1"
+     ]
+    }
+   ]
+  }
+ },
+ "jjwt": {
+  "corpus": "jjwt",
+  "tools": {
+   "prism": {
+    "names": {
+     "AES": 5,
+     "EC": 76,
+     "EC-P-256": 3,
+     "EC-P-384": 3,
+     "EC-P-521": 3,
+     "ECDSA-SHA-256": 3,
+     "ED25519": 5,
+     "GCM": 1,
+     "HMAC-SHA-256": 1,
+     "HMAC-SHA-384": 1,
+     "HMAC-SHA-512": 1,
+     "MGF1": 3,
+     "RSA": 37,
+     "RSA-2048": 3,
+     "RSA-3072": 3,
+     "RSA-4096": 3,
+     "RSA-OAEP": 2,
+     "RSA-PKCS1-1.5-SHA-256": 3,
+     "RSA-PSS": 1,
+     "RSA-PSS-SHA-256": 1,
+     "RSA-PSS-SHA-384": 1,
+     "RSA-PSS-SHA-512": 1,
+     "RNG": 2,
+     "UNSPECIFIED MAC": 2,
+     "UNSPECIFIED ALGORITHM": 16,
+     "UNSPECIFIED HASH": 2,
+     "UNSPECIFIED KEY AGREEMENT": 2,
+     "UNSPECIFIED KEY DERIVATION": 2,
+     "UNSPECIFIED SIGNATURE": 2,
+     "X25519": 2
+    },
+    "types": {
+     "algorithm": 190,
+     "certificate": 23,
+     "related-crypto-material": 27
+    },
+    "sites": 171
+   },
+   "cbomkit": {
+    "names": {
+     "HMAC-SHA-512": 2,
+     "HMAC-SHA-256": 2,
+     "SHA-384": 2,
+     "HMAC-SHA-384": 2,
+     "SHA-256": 2,
+     "SHA-512": 2,
+     "AES-128": 4,
+     "AES-40": 2,
+     "RNG": 2
+    },
+    "types": {
+     "algorithm": 20,
+     "related-crypto-material": 12
+    },
+    "sites": 7
+   },
+   "cdxgen": {
+    "names": {
+     "RSA": 1
+    },
+    "types": {
+     "certificate": 39,
+     "algorithm": 1
+    },
+    "sites": 0
+   }
+  },
+  "align": {
+   "both": [
+    {
+     "file": "api/src/main/java/io/jsonwebtoken/security/Keys.java",
+     "line": 69,
+     "cbomkit": [
+      "HMAC-SHA-512",
+      "SHA-512"
+     ],
+     "prism": [
+      "HMAC-SHA-384",
+      "HMAC-SHA-512"
+     ],
+     "same": true
+    },
+    {
+     "file": "api/src/main/java/io/jsonwebtoken/security/Keys.java",
+     "line": 71,
+     "cbomkit": [
+      "HMAC-SHA-384",
+      "SHA-384"
+     ],
+     "prism": [
+      "HMAC-SHA-256",
+      "HMAC-SHA-384",
+      "HMAC-SHA-512"
+     ],
+     "same": true
+    },
+    {
+     "file": "api/src/main/java/io/jsonwebtoken/security/Keys.java",
+     "line": 73,
+     "cbomkit": [
+      "HMAC-SHA-256",
+      "SHA-256"
+     ],
+     "prism": [
+      "HMAC-SHA-256",
+      "HMAC-SHA-384"
+     ],
+     "same": true
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/AesAlgorithm.java",
+     "line": 74,
+     "cbomkit": [
+      "AES-128"
+     ],
+     "prism": [
+      "AES"
+     ],
+     "same": false
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/ConcatKDF.java",
+     "line": 156,
+     "cbomkit": [
+      "AES-128"
+     ],
+     "prism": [
+      "AES"
+     ],
+     "same": false
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/Pbes2HsAkwAlgorithm.java",
+     "line": 130,
+     "cbomkit": [
+      "AES-40"
+     ],
+     "prism": [
+      "AES"
+     ],
+     "same": false
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/Randoms.java",
+     "line": 28,
+     "cbomkit": [
+      "RNG"
+     ],
+     "prism": [
+      "RNG"
+     ],
+     "same": true
+    }
+   ],
+   "cbomkit_only": [],
+   "prism_only": [
+    {
+     "file": "api/src/main/java/io/jsonwebtoken/SignatureAlgorithm.java",
+     "line": 418,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "api/src/main/java/io/jsonwebtoken/SignatureAlgorithm.java",
+     "line": 439,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "api/src/main/java/io/jsonwebtoken/SignatureAlgorithm.java",
+     "line": 613,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "api/src/main/java/io/jsonwebtoken/SignatureAlgorithm.java",
+     "line": 637,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "api/src/main/java/io/jsonwebtoken/SigningKeyResolverAdapter.java",
+     "line": 74,
+     "prism": [
+      "UNSPECIFIED ALGORITHM"
+     ]
+    },
+    {
+     "file": "api/src/main/java/io/jsonwebtoken/SigningKeyResolverAdapter.java",
+     "line": 85,
+     "prism": [
+      "UNSPECIFIED ALGORITHM"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/DefaultJwtBuilder.java",
+     "line": 261,
+     "prism": [
+      "UNSPECIFIED ALGORITHM"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/AbstractEcJwkFactory.java",
+     "line": 53,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/AesAlgorithm.java",
+     "line": 175,
+     "prism": [
+      "GCM"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/DefaultRsaPrivateJwk.java",
+     "line": 65,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/DefaultRsaPrivateJwk.java",
+     "line": 66,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/DefaultRsaPrivateJwk.java",
+     "line": 67,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/ECCurve.java",
+     "line": 59,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/ECCurve.java",
+     "line": 65,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/ECCurve.java",
+     "line": 66,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/ECCurve.java",
+     "line": 82,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/ECCurve.java",
+     "line": 86,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/ECCurve.java",
+     "line": 90,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/ECCurve.java",
+     "line": 102,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/ECCurve.java",
+     "line": 103,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/ECCurve.java",
+     "line": 114,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/ECCurve.java",
+     "line": 133,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/ECCurve.java",
+     "line": 135,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/ECCurve.java",
+     "line": 136,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/ECCurve.java",
+     "line": 143,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/ECCurve.java",
+     "line": 161,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/ECCurve.java",
+     "line": 165,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/ECCurve.java",
+     "line": 166,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/ECCurve.java",
+     "line": 167,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/ECCurve.java",
+     "line": 168,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/ECCurve.java",
+     "line": 177,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/ECCurve.java",
+     "line": 197,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/ECCurve.java",
+     "line": 208,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/ECCurve.java",
+     "line": 212,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/ECCurve.java",
+     "line": 215,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/ECCurve.java",
+     "line": 243,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/ECCurve.java",
+     "line": 245,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/ECCurve.java",
+     "line": 247,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/ECCurve.java",
+     "line": 251,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/ECCurve.java",
+     "line": 253,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/ECCurve.java",
+     "line": 254,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/ECCurve.java",
+     "line": 255,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/ECCurve.java",
+     "line": 256,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/ECCurve.java",
+     "line": 257,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/ECCurve.java",
+     "line": 262,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/ECCurve.java",
+     "line": 267,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/ECCurve.java",
+     "line": 271,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/ECCurve.java",
+     "line": 272,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/ECCurve.java",
+     "line": 273,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/ECCurve.java",
+     "line": 274,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/ECCurve.java",
+     "line": 275,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/ECCurve.java",
+     "line": 280,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/EcPrivateJwkFactory.java",
+     "line": 100,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/EcPrivateJwkFactory.java",
+     "line": 120,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/EcPublicJwkFactory.java",
+     "line": 72,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/EcPublicJwkFactory.java",
+     "line": 73,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/EcPublicJwkFactory.java",
+     "line": 74,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/EcPublicJwkFactory.java",
+     "line": 84,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/EcPublicJwkFactory.java",
+     "line": 87,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/EcPublicJwkFactory.java",
+     "line": 102,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/EcPublicJwkFactory.java",
+     "line": 109,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/EcSignatureAlgorithm.java",
+     "line": 132,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/EcSignatureAlgorithm.java",
+     "line": 178,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/EdwardsPublicKeyDeriver.java",
+     "line": 62,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/FieldElementConverter.java",
+     "line": 43,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/HmacAesAeadAlgorithm.java",
+     "line": 100,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/HmacAesAeadAlgorithm.java",
+     "line": 154,
+     "prism": [
+      "UNSPECIFIED ALGORITHM"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/HmacAesAeadAlgorithm.java",
+     "line": 176,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/JcaTemplate.java",
+     "line": 440,
+     "prism": [
+      "UNSPECIFIED ALGORITHM"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/JcaTemplate.java",
+     "line": 451,
+     "prism": [
+      "UNSPECIFIED ALGORITHM"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/JcaTemplate.java",
+     "line": 462,
+     "prism": [
+      "UNSPECIFIED KEY DERIVATION"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/JcaTemplate.java",
+     "line": 473,
+     "prism": [
+      "UNSPECIFIED ALGORITHM"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/JcaTemplate.java",
+     "line": 484,
+     "prism": [
+      "UNSPECIFIED ALGORITHM"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/JcaTemplate.java",
+     "line": 495,
+     "prism": [
+      "UNSPECIFIED KEY AGREEMENT"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/JcaTemplate.java",
+     "line": 506,
+     "prism": [
+      "UNSPECIFIED HASH"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/JcaTemplate.java",
+     "line": 517,
+     "prism": [
+      "UNSPECIFIED SIGNATURE"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/JcaTemplate.java",
+     "line": 528,
+     "prism": [
+      "UNSPECIFIED MAC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/JcaTemplate.java",
+     "line": 540,
+     "prism": [
+      "UNSPECIFIED ALGORITHM"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/JcaTemplate.java",
+     "line": 541,
+     "prism": [
+      "UNSPECIFIED ALGORITHM"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/KeysBridge.java",
+     "line": 130,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/KeysBridge.java",
+     "line": 133,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/ProvidedPrivateKeyBuilder.java",
+     "line": 52,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/RSAOtherPrimeInfoConverter.java",
+     "line": 44,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/RSAOtherPrimeInfoConverter.java",
+     "line": 45,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/RSAOtherPrimeInfoConverter.java",
+     "line": 46,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/RSAOtherPrimeInfoConverter.java",
+     "line": 81,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/RandomSecretKeyBuilder.java",
+     "line": 34,
+     "prism": [
+      "UNSPECIFIED ALGORITHM"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/RsaPrivateJwkFactory.java",
+     "line": 76,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/RsaPrivateJwkFactory.java",
+     "line": 78,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/RsaPrivateJwkFactory.java",
+     "line": 87,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/RsaPrivateJwkFactory.java",
+     "line": 89,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/RsaPrivateJwkFactory.java",
+     "line": 130,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/RsaPrivateJwkFactory.java",
+     "line": 135,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/RsaPrivateJwkFactory.java",
+     "line": 136,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/RsaPrivateJwkFactory.java",
+     "line": 137,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/RsaPrivateJwkFactory.java",
+     "line": 138,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/RsaPrivateJwkFactory.java",
+     "line": 139,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/RsaPrivateJwkFactory.java",
+     "line": 143,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/RsaPrivateJwkFactory.java",
+     "line": 144,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/RsaPrivateJwkFactory.java",
+     "line": 145,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/RsaPrivateJwkFactory.java",
+     "line": 146,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/RsaPrivateJwkFactory.java",
+     "line": 147,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/RsaPrivateJwkFactory.java",
+     "line": 148,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/RsaPrivateJwkFactory.java",
+     "line": 169,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/RsaPrivateJwkFactory.java",
+     "line": 170,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/RsaPrivateJwkFactory.java",
+     "line": 201,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/RsaPrivateJwkFactory.java",
+     "line": 204,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/RsaPrivateJwkFactory.java",
+     "line": 208,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/RsaPublicJwkFactory.java",
+     "line": 39,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/RsaPublicJwkFactory.java",
+     "line": 40,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/RsaPublicJwkFactory.java",
+     "line": 49,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/RsaSignatureAlgorithm.java",
+     "line": 67,
+     "prism": [
+      "MGF1"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/RsaSignatureAlgorithm.java",
+     "line": 69,
+     "prism": [
+      "MGF1",
+      "RSA-PSS"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/SecretJwkFactory.java",
+     "line": 137,
+     "prism": [
+      "UNSPECIFIED ALGORITHM"
+     ]
+    },
+    {
+     "file": "impl/src/main/java/io/jsonwebtoken/impl/security/StandardKeyAlgorithms.java",
+     "line": 43,
+     "prism": [
+      "MGF1",
+      "RSA-OAEP"
+     ]
+    },
+    {
+     "file": "impl/src/test/resources/io/jsonwebtoken/impl/security/ES256.crt.pem",
+     "line": 16,
+     "prism": [
+      "EC-P-256",
+      "ECDSA-SHA-256"
+     ]
+    },
+    {
+     "file": "impl/src/test/resources/io/jsonwebtoken/impl/security/ES256.pkcs8.pem",
+     "line": 16,
+     "prism": [
+      "EC-P-256"
+     ]
+    },
+    {
+     "file": "impl/src/test/resources/io/jsonwebtoken/impl/security/ES256.pub.pem",
+     "line": 16,
+     "prism": [
+      "EC-P-256"
+     ]
+    },
+    {
+     "file": "impl/src/test/resources/io/jsonwebtoken/impl/security/ES384.crt.pem",
+     "line": 16,
+     "prism": [
+      "EC-P-384",
+      "ECDSA-SHA-256"
+     ]
+    },
+    {
+     "file": "impl/src/test/resources/io/jsonwebtoken/impl/security/ES384.pkcs8.pem",
+     "line": 16,
+     "prism": [
+      "EC-P-384"
+     ]
+    },
+    {
+     "file": "impl/src/test/resources/io/jsonwebtoken/impl/security/ES384.pub.pem",
+     "line": 16,
+     "prism": [
+      "EC-P-384"
+     ]
+    },
+    {
+     "file": "impl/src/test/resources/io/jsonwebtoken/impl/security/ES512.crt.pem",
+     "line": 16,
+     "prism": [
+      "EC-P-521",
+      "ECDSA-SHA-256"
+     ]
+    },
+    {
+     "file": "impl/src/test/resources/io/jsonwebtoken/impl/security/ES512.pkcs8.pem",
+     "line": 16,
+     "prism": [
+      "EC-P-521"
+     ]
+    },
+    {
+     "file": "impl/src/test/resources/io/jsonwebtoken/impl/security/ES512.pub.pem",
+     "line": 16,
+     "prism": [
+      "EC-P-521"
+     ]
+    },
+    {
+     "file": "impl/src/test/resources/io/jsonwebtoken/impl/security/Ed25519.crt.pem",
+     "line": 16,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "impl/src/test/resources/io/jsonwebtoken/impl/security/Ed25519.pkcs8.pem",
+     "line": 16,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "impl/src/test/resources/io/jsonwebtoken/impl/security/Ed25519.pub.pem",
+     "line": 16,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "impl/src/test/resources/io/jsonwebtoken/impl/security/PS256.crt.pem",
+     "line": 16,
+     "prism": [
+      "RSA-PSS-SHA-256"
+     ]
+    },
+    {
+     "file": "impl/src/test/resources/io/jsonwebtoken/impl/security/PS384.crt.pem",
+     "line": 16,
+     "prism": [
+      "RSA-PSS-SHA-384"
+     ]
+    },
+    {
+     "file": "impl/src/test/resources/io/jsonwebtoken/impl/security/PS512.crt.pem",
+     "line": 16,
+     "prism": [
+      "RSA-PSS-SHA-512"
+     ]
+    },
+    {
+     "file": "impl/src/test/resources/io/jsonwebtoken/impl/security/RS256.crt.pem",
+     "line": 16,
+     "prism": [
+      "RSA-2048",
+      "RSA-PKCS1-1.5-SHA-256"
+     ]
+    },
+    {
+     "file": "impl/src/test/resources/io/jsonwebtoken/impl/security/RS256.pkcs8.pem",
+     "line": 16,
+     "prism": [
+      "RSA-2048"
+     ]
+    },
+    {
+     "file": "impl/src/test/resources/io/jsonwebtoken/impl/security/RS256.pub.pem",
+     "line": 16,
+     "prism": [
+      "RSA-2048"
+     ]
+    },
+    {
+     "file": "impl/src/test/resources/io/jsonwebtoken/impl/security/RS384.crt.pem",
+     "line": 16,
+     "prism": [
+      "RSA-3072",
+      "RSA-PKCS1-1.5-SHA-256"
+     ]
+    },
+    {
+     "file": "impl/src/test/resources/io/jsonwebtoken/impl/security/RS384.pkcs8.pem",
+     "line": 16,
+     "prism": [
+      "RSA-3072"
+     ]
+    },
+    {
+     "file": "impl/src/test/resources/io/jsonwebtoken/impl/security/RS384.pub.pem",
+     "line": 16,
+     "prism": [
+      "RSA-3072"
+     ]
+    },
+    {
+     "file": "impl/src/test/resources/io/jsonwebtoken/impl/security/RS512.crt.pem",
+     "line": 16,
+     "prism": [
+      "RSA-4096",
+      "RSA-PKCS1-1.5-SHA-256"
+     ]
+    },
+    {
+     "file": "impl/src/test/resources/io/jsonwebtoken/impl/security/RS512.pkcs8.pem",
+     "line": 16,
+     "prism": [
+      "RSA-4096"
+     ]
+    },
+    {
+     "file": "impl/src/test/resources/io/jsonwebtoken/impl/security/RS512.pub.pem",
+     "line": 16,
+     "prism": [
+      "RSA-4096"
+     ]
+    },
+    {
+     "file": "impl/src/test/resources/io/jsonwebtoken/impl/security/X25519.crt.pem",
+     "line": 16,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "impl/src/test/resources/io/jsonwebtoken/impl/security/X25519.pkcs8.pem",
+     "line": 16,
+     "prism": [
+      "X25519"
+     ]
+    },
+    {
+     "file": "impl/src/test/resources/io/jsonwebtoken/impl/security/X25519.pub.pem",
+     "line": 16,
+     "prism": [
+      "X25519"
+     ]
+    }
+   ]
+  }
+ },
+ "shiro": {
+  "corpus": "shiro",
+  "tools": {
+   "prism": {
+    "names": {
+     "GCM": 1,
+     "RSA-2048": 3,
+     "RSA-PKCS1-1.5-SHA-256": 2,
+     "SHA1PRNG": 1,
+     "RNG": 6,
+     "UNSPECIFIED ALGORITHM": 3,
+     "UNSPECIFIED HASH": 2
+    },
+    "types": {
+     "algorithm": 18,
+     "related-crypto-material": 3,
+     "certificate": 2
+    },
+    "sites": 16
+   },
+   "cbomkit": {
+    "names": {
+     "RNG": 12,
+     "SHA-1": 2
+    },
+    "types": {
+     "algorithm": 14
+    },
+    "sites": 7
+   },
+   "cdxgen": {
+    "names": {},
+    "types": {
+     "certificate": 2
+    },
+    "sites": 0
+   }
+  },
+  "align": {
+   "both": [
+    {
+     "file": "core/src/main/java/org/apache/shiro/authc/credential/SimpleCredentialsMatcher.java",
+     "line": 157,
+     "cbomkit": [
+      "RNG"
+     ],
+     "prism": [
+      "RNG"
+     ],
+     "same": true
+    },
+    {
+     "file": "crypto/cipher/src/main/java/org/apache/shiro/crypto/cipher/JcaCipherService.java",
+     "line": 257,
+     "cbomkit": [
+      "SHA-1"
+     ],
+     "prism": [
+      "SHA1PRNG"
+     ],
+     "same": false
+    },
+    {
+     "file": "crypto/cipher/src/main/java/org/apache/shiro/crypto/cipher/JcaCipherService.java",
+     "line": 261,
+     "cbomkit": [
+      "RNG"
+     ],
+     "prism": [
+      "RNG"
+     ],
+     "same": true
+    },
+    {
+     "file": "crypto/core/src/main/java/org/apache/shiro/crypto/SecureRandomNumberGenerator.java",
+     "line": 50,
+     "cbomkit": [
+      "RNG"
+     ],
+     "prism": [
+      "RNG"
+     ],
+     "same": true
+    },
+    {
+     "file": "crypto/hash/src/main/java/org/apache/shiro/crypto/hash/DefaultHashService.java",
+     "line": 63,
+     "cbomkit": [
+      "RNG"
+     ],
+     "prism": [
+      "RNG"
+     ],
+     "same": true
+    },
+    {
+     "file": "crypto/support/hashes/argon2/src/main/java/org/apache/shiro/crypto/support/hashes/argon2/Argon2Hash.java",
+     "line": 129,
+     "cbomkit": [
+      "RNG"
+     ],
+     "prism": [
+      "RNG"
+     ],
+     "same": true
+    },
+    {
+     "file": "crypto/support/hashes/bcrypt/src/main/java/org/apache/shiro/crypto/support/hashes/bcrypt/BCryptHash.java",
+     "line": 161,
+     "cbomkit": [
+      "RNG"
+     ],
+     "prism": [
+      "RNG"
+     ],
+     "same": true
+    }
+   ],
+   "cbomkit_only": [],
+   "prism_only": [
+    {
+     "file": "crypto/cipher/src/main/java/org/apache/shiro/crypto/cipher/AbstractSymmetricCipherService.java",
+     "line": 56,
+     "prism": [
+      "UNSPECIFIED ALGORITHM"
+     ]
+    },
+    {
+     "file": "crypto/cipher/src/main/java/org/apache/shiro/crypto/cipher/AesCipherService.java",
+     "line": 112,
+     "prism": [
+      "GCM"
+     ]
+    },
+    {
+     "file": "crypto/cipher/src/main/java/org/apache/shiro/crypto/cipher/JcaCipherService.java",
+     "line": 417,
+     "prism": [
+      "UNSPECIFIED ALGORITHM"
+     ]
+    },
+    {
+     "file": "crypto/cipher/src/main/java/org/apache/shiro/crypto/cipher/JcaCipherService.java",
+     "line": 602,
+     "prism": [
+      "UNSPECIFIED ALGORITHM"
+     ]
+    },
+    {
+     "file": "crypto/hash/src/main/java/org/apache/shiro/crypto/hash/AbstractHash.java",
+     "line": 179,
+     "prism": [
+      "UNSPECIFIED HASH"
+     ]
+    },
+    {
+     "file": "crypto/hash/src/main/java/org/apache/shiro/crypto/hash/SimpleHash.java",
+     "line": 349,
+     "prism": [
+      "UNSPECIFIED HASH"
+     ]
+    },
+    {
+     "file": "integration-tests/support/src/main/resources/test-keystore.jks",
+     "line": null,
+     "prism": [
+      "RSA-2048",
+      "RSA-PKCS1-1.5-SHA-256"
+     ]
+    },
+    {
+     "file": "integration-tests/support/src/main/resources/test-keystore.pem",
+     "line": 1,
+     "prism": [
+      "RSA-2048",
+      "RSA-PKCS1-1.5-SHA-256"
+     ]
+    }
+   ]
+  }
+ },
+ "ts-jose": {
+  "corpus": "ts-jose",
+  "tools": {
+   "prism": {
+    "names": {
+     "AES-CBC-PKCS7": 4,
+     "AES-GCM": 4,
+     "AES-KW": 3,
+     "EC-P-256": 3,
+     "EC-P-384": 3,
+     "EC-P-521": 3,
+     "ECDSA-SHA-256": 3,
+     "ED25519": 4,
+     "HMAC": 7,
+     "PBKDF2": 4,
+     "RSA": 2,
+     "RSA-2048": 3,
+     "RSA-OAEP": 1,
+     "RSA-PKCS1-1.5": 1,
+     "RSA-PKCS1-1.5-SHA-256": 1,
+     "RSA-PSS": 2,
+     "RNG": 12,
+     "UNSPECIFIED ALGORITHM": 21,
+     "UNSPECIFIED HASH": 2,
+     "UNSPECIFIED KEY AGREEMENT": 1,
+     "UNSPECIFIED KEY DERIVATION": 1,
+     "UNSPECIFIED SIGNATURE": 9,
+     "X25519": 2
+    },
+    "types": {
+     "algorithm": 96,
+     "related-crypto-material": 34,
+     "certificate": 6
+    },
+    "sites": 112
+   },
+   "cbomkit": {
+    "names": {},
+    "types": {},
+    "sites": 0
+   },
+   "cdxgen": {
+    "names": {
+     "PBKDF2": 1
+    },
+    "types": {
+     "algorithm": 1
+    },
+    "sites": 0
+   }
+  },
+  "align": {
+   "both": [],
+   "cbomkit_only": [],
+   "prism_only": [
+    {
+     "file": "src/runtime/browser/aeskw.ts",
+     "line": 21,
+     "prism": [
+      "AES-KW"
+     ]
+    },
+    {
+     "file": "src/runtime/browser/aeskw.ts",
+     "line": 33,
+     "prism": [
+      "UNSPECIFIED ALGORITHM"
+     ]
+    },
+    {
+     "file": "src/runtime/browser/aeskw.ts",
+     "line": 35,
+     "prism": [
+      "AES-KW"
+     ]
+    },
+    {
+     "file": "src/runtime/browser/aeskw.ts",
+     "line": 47,
+     "prism": [
+      "AES-KW"
+     ]
+    },
+    {
+     "file": "src/runtime/browser/asn1.ts",
+     "line": 145,
+     "prism": [
+      "UNSPECIFIED ALGORITHM"
+     ]
+    },
+    {
+     "file": "src/runtime/browser/decrypt.ts",
+     "line": 25,
+     "prism": [
+      "AES-CBC-PKCS7"
+     ]
+    },
+    {
+     "file": "src/runtime/browser/decrypt.ts",
+     "line": 32,
+     "prism": [
+      "HMAC"
+     ]
+    },
+    {
+     "file": "src/runtime/browser/decrypt.ts",
+     "line": 45,
+     "prism": [
+      "HMAC"
+     ]
+    },
+    {
+     "file": "src/runtime/browser/decrypt.ts",
+     "line": 61,
+     "prism": [
+      "AES-CBC-PKCS7"
+     ]
+    },
+    {
+     "file": "src/runtime/browser/decrypt.ts",
+     "line": 83,
+     "prism": [
+      "AES-GCM"
+     ]
+    },
+    {
+     "file": "src/runtime/browser/decrypt.ts",
+     "line": 91,
+     "prism": [
+      "AES-GCM"
+     ]
+    },
+    {
+     "file": "src/runtime/browser/digest.ts",
+     "line": 9,
+     "prism": [
+      "UNSPECIFIED HASH"
+     ]
+    },
+    {
+     "file": "src/runtime/browser/ecdhes.ts",
+     "line": 42,
+     "prism": [
+      "UNSPECIFIED KEY DERIVATION"
+     ]
+    },
+    {
+     "file": "src/runtime/browser/ecdhes.ts",
+     "line": 60,
+     "prism": [
+      "UNSPECIFIED ALGORITHM"
+     ]
+    },
+    {
+     "file": "src/runtime/browser/encrypt.ts",
+     "line": 22,
+     "prism": [
+      "AES-CBC-PKCS7"
+     ]
+    },
+    {
+     "file": "src/runtime/browser/encrypt.ts",
+     "line": 29,
+     "prism": [
+      "HMAC"
+     ]
+    },
+    {
+     "file": "src/runtime/browser/encrypt.ts",
+     "line": 41,
+     "prism": [
+      "AES-CBC-PKCS7"
+     ]
+    },
+    {
+     "file": "src/runtime/browser/encrypt.ts",
+     "line": 53,
+     "prism": [
+      "HMAC"
+     ]
+    },
+    {
+     "file": "src/runtime/browser/encrypt.ts",
+     "line": 68,
+     "prism": [
+      "AES-GCM"
+     ]
+    },
+    {
+     "file": "src/runtime/browser/encrypt.ts",
+     "line": 75,
+     "prism": [
+      "AES-GCM"
+     ]
+    },
+    {
+     "file": "src/runtime/browser/generate.ts",
+     "line": 46,
+     "prism": [
+      "UNSPECIFIED ALGORITHM"
+     ]
+    },
+    {
+     "file": "src/runtime/browser/generate.ts",
+     "line": 152,
+     "prism": [
+      "UNSPECIFIED ALGORITHM"
+     ]
+    },
+    {
+     "file": "src/runtime/browser/get_sign_verify_key.ts",
+     "line": 16,
+     "prism": [
+      "HMAC"
+     ]
+    },
+    {
+     "file": "src/runtime/browser/jwk_to_key.ts",
+     "line": 146,
+     "prism": [
+      "UNSPECIFIED ALGORITHM"
+     ]
+    },
+    {
+     "file": "src/runtime/browser/jwk_to_key.ts",
+     "line": 152,
+     "prism": [
+      "UNSPECIFIED ALGORITHM"
+     ]
+    },
+    {
+     "file": "src/runtime/browser/pbes2kw.ts",
+     "line": 14,
+     "prism": [
+      "PBKDF2"
+     ]
+    },
+    {
+     "file": "src/runtime/browser/pbes2kw.ts",
+     "line": 44,
+     "prism": [
+      "PBKDF2"
+     ]
+    },
+    {
+     "file": "src/runtime/browser/pbes2kw.ts",
+     "line": 48,
+     "prism": [
+      "PBKDF2"
+     ]
+    },
+    {
+     "file": "src/runtime/browser/random.ts",
+     "line": 3,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "src/runtime/browser/rsaes.ts",
+     "line": 18,
+     "prism": [
+      "UNSPECIFIED ALGORITHM"
+     ]
+    },
+    {
+     "file": "src/runtime/browser/rsaes.ts",
+     "line": 23,
+     "prism": [
+      "UNSPECIFIED ALGORITHM"
+     ]
+    },
+    {
+     "file": "src/runtime/browser/rsaes.ts",
+     "line": 25,
+     "prism": [
+      "UNSPECIFIED ALGORITHM"
+     ]
+    },
+    {
+     "file": "src/runtime/browser/rsaes.ts",
+     "line": 46,
+     "prism": [
+      "UNSPECIFIED ALGORITHM"
+     ]
+    },
+    {
+     "file": "src/runtime/browser/rsaes.ts",
+     "line": 50,
+     "prism": [
+      "UNSPECIFIED ALGORITHM"
+     ]
+    },
+    {
+     "file": "src/runtime/browser/sign.ts",
+     "line": 10,
+     "prism": [
+      "UNSPECIFIED SIGNATURE"
+     ]
+    },
+    {
+     "file": "src/runtime/browser/verify.ts",
+     "line": 12,
+     "prism": [
+      "UNSPECIFIED SIGNATURE"
+     ]
+    },
+    {
+     "file": "src/runtime/node/aeskw.ts",
+     "line": 44,
+     "prism": [
+      "UNSPECIFIED ALGORITHM"
+     ]
+    },
+    {
+     "file": "src/runtime/node/aeskw.ts",
+     "line": 62,
+     "prism": [
+      "UNSPECIFIED ALGORITHM"
+     ]
+    },
+    {
+     "file": "src/runtime/node/cbc_tag.ts",
+     "line": 13,
+     "prism": [
+      "HMAC"
+     ]
+    },
+    {
+     "file": "src/runtime/node/decrypt.ts",
+     "line": 55,
+     "prism": [
+      "UNSPECIFIED ALGORITHM"
+     ]
+    },
+    {
+     "file": "src/runtime/node/decrypt.ts",
+     "line": 82,
+     "prism": [
+      "UNSPECIFIED ALGORITHM"
+     ]
+    },
+    {
+     "file": "src/runtime/node/digest.ts",
+     "line": 7,
+     "prism": [
+      "UNSPECIFIED HASH"
+     ]
+    },
+    {
+     "file": "src/runtime/node/ecdhes.ts",
+     "line": 13,
+     "prism": [
+      "UNSPECIFIED ALGORITHM"
+     ]
+    },
+    {
+     "file": "src/runtime/node/ecdhes.ts",
+     "line": 50,
+     "prism": [
+      "UNSPECIFIED KEY AGREEMENT"
+     ]
+    },
+    {
+     "file": "src/runtime/node/encrypt.ts",
+     "line": 38,
+     "prism": [
+      "UNSPECIFIED ALGORITHM"
+     ]
+    },
+    {
+     "file": "src/runtime/node/encrypt.ts",
+     "line": 61,
+     "prism": [
+      "UNSPECIFIED ALGORITHM"
+     ]
+    },
+    {
+     "file": "src/runtime/node/generate.ts",
+     "line": 10,
+     "prism": [
+      "UNSPECIFIED ALGORITHM"
+     ]
+    },
+    {
+     "file": "src/runtime/node/generate.ts",
+     "line": 39,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "src/runtime/node/node_key.ts",
+     "line": 10,
+     "prism": [
+      "RSA-PSS"
+     ]
+    },
+    {
+     "file": "src/runtime/node/node_key.ts",
+     "line": 11,
+     "prism": [
+      "RSA-PSS"
+     ]
+    },
+    {
+     "file": "src/runtime/node/pbes2kw.ts",
+     "line": 15,
+     "prism": [
+      "PBKDF2"
+     ]
+    },
+    {
+     "file": "src/runtime/node/pbes2kw.ts",
+     "line": 36,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "src/runtime/node/rsaes.ts",
+     "line": 23,
+     "prism": [
+      "RSA-OAEP"
+     ]
+    },
+    {
+     "file": "src/runtime/node/rsaes.ts",
+     "line": 25,
+     "prism": [
+      "RSA-PKCS1-1.5"
+     ]
+    },
+    {
+     "file": "src/runtime/node/rsaes.ts",
+     "line": 63,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "src/runtime/node/rsaes.ts",
+     "line": 76,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "src/runtime/node/sign.ts",
+     "line": 15,
+     "prism": [
+      "UNSPECIFIED SIGNATURE"
+     ]
+    },
+    {
+     "file": "src/runtime/node/sign.ts",
+     "line": 16,
+     "prism": [
+      "UNSPECIFIED SIGNATURE"
+     ]
+    },
+    {
+     "file": "src/runtime/node/sign.ts",
+     "line": 18,
+     "prism": [
+      "UNSPECIFIED SIGNATURE"
+     ]
+    },
+    {
+     "file": "src/runtime/node/sign.ts",
+     "line": 25,
+     "prism": [
+      "HMAC"
+     ]
+    },
+    {
+     "file": "src/runtime/node/verify.ts",
+     "line": 17,
+     "prism": [
+      "UNSPECIFIED SIGNATURE"
+     ]
+    },
+    {
+     "file": "src/runtime/node/verify.ts",
+     "line": 18,
+     "prism": [
+      "UNSPECIFIED SIGNATURE"
+     ]
+    },
+    {
+     "file": "src/runtime/node/verify.ts",
+     "line": 20,
+     "prism": [
+      "UNSPECIFIED SIGNATURE"
+     ]
+    },
+    {
+     "file": "tap/fixtures.ts",
+     "line": 10,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "tap/fixtures.ts",
+     "line": 14,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "tap/fixtures.ts",
+     "line": 18,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "tap/fixtures.ts",
+     "line": 71,
+     "prism": [
+      "EC-P-256"
+     ]
+    },
+    {
+     "file": "tap/fixtures.ts",
+     "line": 77,
+     "prism": [
+      "EC-P-256"
+     ]
+    },
+    {
+     "file": "tap/fixtures.ts",
+     "line": 82,
+     "prism": [
+      "EC-P-256",
+      "ECDSA-SHA-256"
+     ]
+    },
+    {
+     "file": "tap/fixtures.ts",
+     "line": 100,
+     "prism": [
+      "EC-P-384"
+     ]
+    },
+    {
+     "file": "tap/fixtures.ts",
+     "line": 107,
+     "prism": [
+      "EC-P-384"
+     ]
+    },
+    {
+     "file": "tap/fixtures.ts",
+     "line": 113,
+     "prism": [
+      "EC-P-384",
+      "ECDSA-SHA-256"
+     ]
+    },
+    {
+     "file": "tap/fixtures.ts",
+     "line": 132,
+     "prism": [
+      "EC-P-521"
+     ]
+    },
+    {
+     "file": "tap/fixtures.ts",
+     "line": 141,
+     "prism": [
+      "EC-P-521"
+     ]
+    },
+    {
+     "file": "tap/fixtures.ts",
+     "line": 148,
+     "prism": [
+      "EC-P-521",
+      "ECDSA-SHA-256"
+     ]
+    },
+    {
+     "file": "tap/fixtures.ts",
+     "line": 173,
+     "prism": [
+      "RSA-2048"
+     ]
+    },
+    {
+     "file": "tap/fixtures.ts",
+     "line": 202,
+     "prism": [
+      "RSA-2048"
+     ]
+    },
+    {
+     "file": "tap/fixtures.ts",
+     "line": 212,
+     "prism": [
+      "RSA-2048",
+      "RSA-PKCS1-1.5-SHA-256"
+     ]
+    },
+    {
+     "file": "tap/fixtures.ts",
+     "line": 237,
+     "prism": [
+      "X25519"
+     ]
+    },
+    {
+     "file": "tap/fixtures.ts",
+     "line": 241,
+     "prism": [
+      "X25519"
+     ]
+    },
+    {
+     "file": "tap/random.ts",
+     "line": 6,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "test/jwe/flattened.decrypt.test.mjs",
+     "line": 188,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "test/jwe/general.test.mjs",
+     "line": 10,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "test/jwe/general.test.mjs",
+     "line": 11,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "test/jwe/general.test.mjs",
+     "line": 12,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "test/jws/compact.verify.test.mjs",
+     "line": 7,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "test/jws/flattened.verify.test.mjs",
+     "line": 9,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "test/jws/flattened.verify.test.mjs",
+     "line": 137,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "test/jws/general.test.mjs",
+     "line": 9,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "test/jws/restrictions.test.mjs",
+     "line": 99,
+     "prism": [
+      "UNSPECIFIED SIGNATURE"
+     ]
+    },
+    {
+     "file": "test/jws/rsa-pss.test.mjs",
+     "line": 5,
+     "prism": [
+      "UNSPECIFIED ALGORITHM"
+     ]
+    }
+   ]
+  }
+ },
+ "ts-uuid": {
+  "corpus": "ts-uuid",
+  "tools": {
+   "prism": {
+    "names": {
+     "MD5": 1,
+     "SHA-1": 1,
+     "RNG": 5
+    },
+    "types": {
+     "algorithm": 7
+    },
+    "sites": 6
+   },
+   "cbomkit": {
+    "names": {},
+    "types": {},
+    "sites": 0
+   },
+   "cdxgen": {
+    "names": {
+     "MD5": 1,
+     "SHA-1": 1
+    },
+    "types": {
+     "algorithm": 2
+    },
+    "sites": 0
+   }
+  },
+  "align": {
+   "both": [],
+   "cbomkit_only": [],
+   "prism_only": [
+    {
+     "file": "src/md5.ts",
+     "line": 10,
+     "prism": [
+      "MD5"
+     ]
+    },
+    {
+     "file": "src/native-browser.ts",
+     "line": 2,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "src/rng-browser.ts",
+     "line": 12,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "src/rng-browser.ts",
+     "line": 18,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "src/rng.ts",
+     "line": 8,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "src/sha1.ts",
+     "line": 10,
+     "prism": [
+      "SHA-1"
+     ]
+    }
+   ]
+  }
+ },
+ "jsonwebtoken": {
+  "corpus": "jsonwebtoken",
+  "tools": {
+   "prism": {
+    "names": {
+     "DSA": 1,
+     "DSA-4096": 1,
+     "EC": 1,
+     "EC-P-256": 1,
+     "EC-P-384": 1,
+     "EC-P-521": 1,
+     "RSA-2048": 6,
+     "RSA-PKCS1-1.5-SHA-1": 2
+    },
+    "types": {
+     "algorithm": 14,
+     "related-crypto-material": 12,
+     "certificate": 2
+    },
+    "sites": 14
+   },
+   "cbomkit": {
+    "names": {},
+    "types": {},
+    "sites": 0
+   },
+   "cdxgen": {
+    "names": {},
+    "types": {
+     "certificate": 19
+    },
+    "sites": 0
+   }
+  },
+  "align": {
+   "both": [],
+   "cbomkit_only": [],
+   "prism_only": [
+    {
+     "file": "test/dsa-private.pem",
+     "line": 1,
+     "prism": [
+      "DSA"
+     ]
+    },
+    {
+     "file": "test/dsa-public.pem",
+     "line": 1,
+     "prism": [
+      "DSA-4096"
+     ]
+    },
+    {
+     "file": "test/ecdsa-private.pem",
+     "line": 9,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "test/invalid_pub.pem",
+     "line": 1,
+     "prism": [
+      "RSA-2048",
+      "RSA-PKCS1-1.5-SHA-1"
+     ]
+    },
+    {
+     "file": "test/prime256v1-private.pem",
+     "line": 1,
+     "prism": [
+      "EC-P-256"
+     ]
+    },
+    {
+     "file": "test/priv.pem",
+     "line": 1,
+     "prism": [
+      "RSA-2048"
+     ]
+    },
+    {
+     "file": "test/pub.pem",
+     "line": 1,
+     "prism": [
+      "RSA-2048",
+      "RSA-PKCS1-1.5-SHA-1"
+     ]
+    },
+    {
+     "file": "test/rsa-private.pem",
+     "line": 1,
+     "prism": [
+      "RSA-2048"
+     ]
+    },
+    {
+     "file": "test/rsa-public-key.pem",
+     "line": 1,
+     "prism": [
+      "RSA-2048"
+     ]
+    },
+    {
+     "file": "test/rsa-public.pem",
+     "line": 1,
+     "prism": [
+      "RSA-2048"
+     ]
+    },
+    {
+     "file": "test/secp384r1-private.pem",
+     "line": 1,
+     "prism": [
+      "EC-P-384"
+     ]
+    },
+    {
+     "file": "test/secp521r1-private.pem",
+     "line": 1,
+     "prism": [
+      "EC-P-521"
+     ]
+    }
+   ]
+  }
+ },
+ "forge": {
+  "corpus": "forge",
+  "tools": {
+   "prism": {
+    "names": {
+     "RSA": 1,
+     "RSA-2048": 2,
+     "RSA-PKCS1-1.5-SHA-1": 1
+    },
+    "types": {
+     "algorithm": 4,
+     "certificate": 1,
+     "related-crypto-material": 2
+    },
+    "sites": 3
+   },
+   "cbomkit": {
+    "names": {},
+    "types": {},
+    "sites": 0
+   },
+   "cdxgen": {
+    "names": {},
+    "types": {
+     "certificate": 14
+    },
+    "sites": 0
+   }
+  },
+  "align": {
+   "both": [],
+   "cbomkit_only": [],
+   "prism_only": [
+    {
+     "file": "tests/server.crt",
+     "line": 1,
+     "prism": [
+      "RSA-2048",
+      "RSA-PKCS1-1.5-SHA-1"
+     ]
+    },
+    {
+     "file": "tests/server.key",
+     "line": 1,
+     "prism": [
+      "RSA-2048"
+     ]
+    },
+    {
+     "file": "tests/unit/ssh.js",
+     "line": 119,
+     "prism": [
+      "RSA"
+     ]
+    }
+   ]
+  }
+ },
+ "pyjwt": {
+  "corpus": "pyjwt",
+  "tools": {
+   "prism": {
+    "names": {
+     "EC": 3,
+     "EC-P-192": 1,
+     "EC-P-256": 4,
+     "EC-P-384": 1,
+     "EC-P-521": 2,
+     "EC-SECP256K1": 1,
+     "ECDSA": 2,
+     "ED25519": 6,
+     "ED448": 2,
+     "HMAC": 1,
+     "HMAC-SHA-256": 2,
+     "MGF1": 2,
+     "RSA": 8,
+     "RSA-1024": 5,
+     "RSA-2048": 4,
+     "RSA-PKCS1-1.5": 2,
+     "RSA-PKCS1-1.5-SHA-256": 1,
+     "RSA-PSS": 2,
+     "SHA-256": 2,
+     "UNSPECIFIED HASH": 1
+    },
+    "types": {
+     "algorithm": 52,
+     "certificate": 3,
+     "protocol": 3,
+     "related-crypto-material": 12
+    },
+    "sites": 54
+   },
+   "cbomkit": {
+    "names": {
+     "RSA": 4
+    },
+    "types": {
+     "related-crypto-material": 4,
+     "algorithm": 4
+    },
+    "sites": 4
+   },
+   "cdxgen": {
+    "names": {},
+    "types": {
+     "certificate": 9
+    },
+    "sites": 0
+   }
+  },
+  "align": {
+   "both": [
+    {
+     "file": "jwt/algorithms.py",
+     "line": 641,
+     "cbomkit": [
+      "RSA"
+     ],
+     "prism": [
+      "RSA"
+     ],
+     "same": true
+    },
+    {
+     "file": "jwt/algorithms.py",
+     "line": 647,
+     "cbomkit": [
+      "RSA"
+     ],
+     "prism": [
+      "RSA"
+     ],
+     "same": true
+    },
+    {
+     "file": "jwt/algorithms.py",
+     "line": 662,
+     "cbomkit": [
+      "RSA"
+     ],
+     "prism": [
+      "RSA"
+     ],
+     "same": true
+    },
+    {
+     "file": "jwt/algorithms.py",
+     "line": 675,
+     "cbomkit": [
+      "RSA"
+     ],
+     "prism": [
+      "RSA"
+     ],
+     "same": true
+    }
+   ],
+   "cbomkit_only": [],
+   "prism_only": [
+    {
+     "file": "jwt/algorithms.py",
+     "line": 200,
+     "prism": [
+      "UNSPECIFIED HASH"
+     ]
+    },
+    {
+     "file": "jwt/algorithms.py",
+     "line": 494,
+     "prism": [
+      "HMAC"
+     ]
+    },
+    {
+     "file": "jwt/algorithms.py",
+     "line": 658,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "jwt/algorithms.py",
+     "line": 666,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "jwt/algorithms.py",
+     "line": 667,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "jwt/algorithms.py",
+     "line": 668,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "jwt/algorithms.py",
+     "line": 683,
+     "prism": [
+      "RSA-PKCS1-1.5"
+     ]
+    },
+    {
+     "file": "jwt/algorithms.py",
+     "line": 688,
+     "prism": [
+      "RSA-PKCS1-1.5"
+     ]
+    },
+    {
+     "file": "jwt/algorithms.py",
+     "line": 766,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "jwt/algorithms.py",
+     "line": 782,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "jwt/algorithms.py",
+     "line": 865,
+     "prism": [
+      "EC-P-256"
+     ]
+    },
+    {
+     "file": "jwt/algorithms.py",
+     "line": 872,
+     "prism": [
+      "EC-P-384"
+     ]
+    },
+    {
+     "file": "jwt/algorithms.py",
+     "line": 879,
+     "prism": [
+      "EC-P-521"
+     ]
+    },
+    {
+     "file": "jwt/algorithms.py",
+     "line": 886,
+     "prism": [
+      "EC-SECP256K1"
+     ]
+    },
+    {
+     "file": "jwt/algorithms.py",
+     "line": 894,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "jwt/algorithms.py",
+     "line": 909,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "jwt/algorithms.py",
+     "line": 921,
+     "prism": [
+      "RSA-PSS"
+     ]
+    },
+    {
+     "file": "jwt/algorithms.py",
+     "line": 922,
+     "prism": [
+      "MGF1"
+     ]
+    },
+    {
+     "file": "jwt/algorithms.py",
+     "line": 934,
+     "prism": [
+      "RSA-PSS"
+     ]
+    },
+    {
+     "file": "jwt/algorithms.py",
+     "line": 935,
+     "prism": [
+      "MGF1"
+     ]
+    },
+    {
+     "file": "jwt/algorithms.py",
+     "line": 1109,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "jwt/algorithms.py",
+     "line": 1110,
+     "prism": [
+      "ED448"
+     ]
+    },
+    {
+     "file": "jwt/algorithms.py",
+     "line": 1114,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "jwt/algorithms.py",
+     "line": 1116,
+     "prism": [
+      "ED448"
+     ]
+    },
+    {
+     "file": "tests/keys/__init__.py",
+     "line": 35,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "tests/keys/__init__.py",
+     "line": 38,
+     "prism": [
+      "EC-P-521"
+     ]
+    },
+    {
+     "file": "tests/keys/testkey2_rsa.pub.pem",
+     "line": 1,
+     "prism": [
+      "RSA-2048"
+     ]
+    },
+    {
+     "file": "tests/keys/testkey_ec.priv",
+     "line": 1,
+     "prism": [
+      "EC-P-256"
+     ]
+    },
+    {
+     "file": "tests/keys/testkey_ec.pub",
+     "line": 1,
+     "prism": [
+      "EC-P-256"
+     ]
+    },
+    {
+     "file": "tests/keys/testkey_ec_ssh.pub",
+     "line": 1,
+     "prism": [
+      "EC-P-256"
+     ]
+    },
+    {
+     "file": "tests/keys/testkey_ed25519",
+     "line": 1,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "tests/keys/testkey_ed25519.pem",
+     "line": 1,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "tests/keys/testkey_ed25519.pub",
+     "line": 1,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "tests/keys/testkey_ed25519.pub.pem",
+     "line": 1,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "tests/keys/testkey_pkcs1.pub.pem",
+     "line": 1,
+     "prism": [
+      "RSA-1024"
+     ]
+    },
+    {
+     "file": "tests/keys/testkey_rsa.cer",
+     "line": 1,
+     "prism": [
+      "RSA-2048",
+      "RSA-PKCS1-1.5-SHA-256"
+     ]
+    },
+    {
+     "file": "tests/keys/testkey_rsa.priv",
+     "line": 1,
+     "prism": [
+      "RSA-2048"
+     ]
+    },
+    {
+     "file": "tests/keys/testkey_rsa.pub",
+     "line": 1,
+     "prism": [
+      "RSA-2048"
+     ]
+    },
+    {
+     "file": "tests/test_algorithms.py",
+     "line": 1774,
+     "prism": [
+      "RSA-1024"
+     ]
+    },
+    {
+     "file": "tests/test_algorithms.py",
+     "line": 1788,
+     "prism": [
+      "RSA-1024"
+     ]
+    },
+    {
+     "file": "tests/test_algorithms.py",
+     "line": 1807,
+     "prism": [
+      "RSA-1024"
+     ]
+    },
+    {
+     "file": "tests/test_algorithms.py",
+     "line": 1824,
+     "prism": [
+      "RSA-1024"
+     ]
+    },
+    {
+     "file": "tests/test_api_jws.py",
+     "line": 1123,
+     "prism": [
+      "HMAC-SHA-256",
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "tests/test_api_jws.py",
+     "line": 1146,
+     "prism": [
+      "HMAC-SHA-256",
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "tests/utils.py",
+     "line": 36,
+     "prism": [
+      "EC-P-192"
+     ]
+    }
+   ]
+  }
+ },
+ "paramiko": {
+  "corpus": "paramiko",
+  "tools": {
+   "prism": {
+    "names": {
+     "AES": 5,
+     "AES-CBC": 3,
+     "EC": 14,
+     "EC-P-256": 6,
+     "EC-P-384": 4,
+     "EC-P-521": 3,
+     "ECDH": 2,
+     "ECDSA": 2,
+     "ED25519": 9,
+     "HMAC": 1,
+     "HMAC-SHA-1": 1,
+     "MD5": 1,
+     "ML-KEM-768": 3,
+     "RSA": 11,
+     "RSA-1024": 4,
+     "RSA-2048": 2,
+     "RSA-3072": 1,
+     "RSA-PKCS1-1.5": 2,
+     "SHA-1": 3,
+     "SHA-256": 2,
+     "SHA-384": 1,
+     "SHA-512": 1,
+     "BCRYPT": 2,
+     "RNG": 9,
+     "UNSPECIFIED BLOCK CIPHER": 3,
+     "X25519": 8
+    },
+    "types": {
+     "algorithm": 103,
+     "related-crypto-material": 25
+    },
+    "sites": 103
+   },
+   "cbomkit": {
+    "names": {
+     "RSA": 3,
+     "ED448": 2,
+     "SHAKE256": 2,
+     "X448": 2,
+     "ED25519": 2,
+     "X25519": 6,
+     "SHA-512": 2
+    },
+    "types": {
+     "algorithm": 19,
+     "related-crypto-material": 7
+    },
+    "sites": 9
+   },
+   "cdxgen": {
+    "names": {},
+    "types": {
+     "certificate": 26
+    },
+    "sites": 0
+   }
+  },
+  "align": {
+   "both": [
+    {
+     "file": "paramiko/kex_curve25519.py",
+     "line": 30,
+     "cbomkit": [
+      "X25519"
+     ],
+     "prism": [
+      "X25519"
+     ],
+     "same": true
+    },
+    {
+     "file": "paramiko/kex_curve25519.py",
+     "line": 45,
+     "cbomkit": [
+      "X25519"
+     ],
+     "prism": [
+      "X25519"
+     ],
+     "same": true
+    },
+    {
+     "file": "paramiko/kex_mlkem.py",
+     "line": 75,
+     "cbomkit": [
+      "ED25519",
+      "ED448",
+      "SHA-512",
+      "SHAKE256",
+      "X25519",
+      "X448"
+     ],
+     "prism": [
+      "ML-KEM-768",
+      "X25519"
+     ],
+     "same": true
+    },
+    {
+     "file": "paramiko/kex_mlkem.py",
+     "line": 76,
+     "cbomkit": [
+      "X25519"
+     ],
+     "prism": [
+      "ML-KEM-768",
+      "X25519"
+     ],
+     "same": true
+    },
+    {
+     "file": "paramiko/kex_mlkem.py",
+     "line": 84,
+     "cbomkit": [
+      "X25519"
+     ],
+     "prism": [
+      "X25519"
+     ],
+     "same": true
+    },
+    {
+     "file": "paramiko/kex_mlkem.py",
+     "line": 88,
+     "cbomkit": [
+      "ED25519",
+      "ED448",
+      "SHA-512",
+      "SHAKE256",
+      "X25519",
+      "X448"
+     ],
+     "prism": [
+      "ML-KEM-768"
+     ],
+     "same": false
+    },
+    {
+     "file": "paramiko/rsakey.py",
+     "line": 79,
+     "cbomkit": [
+      "RSA"
+     ],
+     "prism": [
+      "RSA"
+     ],
+     "same": true
+    },
+    {
+     "file": "paramiko/rsakey.py",
+     "line": 215,
+     "cbomkit": [
+      "RSA"
+     ],
+     "prism": [
+      "RSA"
+     ],
+     "same": true
+    },
+    {
+     "file": "paramiko/rsakey.py",
+     "line": 216,
+     "cbomkit": [
+      "RSA"
+     ],
+     "prism": [
+      "RSA"
+     ],
+     "same": true
+    }
+   ],
+   "cbomkit_only": [],
+   "prism_only": [
+    {
+     "file": "paramiko/channel.py",
+     "line": 475,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "paramiko/config.py",
+     "line": 449,
+     "prism": [
+      "SHA-1"
+     ]
+    },
+    {
+     "file": "paramiko/ecdsakey.py",
+     "line": 59,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "paramiko/ecdsakey.py",
+     "line": 61,
+     "prism": [
+      "SHA-384"
+     ]
+    },
+    {
+     "file": "paramiko/ecdsakey.py",
+     "line": 63,
+     "prism": [
+      "SHA-512"
+     ]
+    },
+    {
+     "file": "paramiko/ecdsakey.py",
+     "line": 169,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "paramiko/ecdsakey.py",
+     "line": 226,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "paramiko/ecdsakey.py",
+     "line": 244,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "paramiko/ecdsakey.py",
+     "line": 270,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "paramiko/ecdsakey.py",
+     "line": 307,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "paramiko/ed25519key.py",
+     "line": 58,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "paramiko/ed25519key.py",
+     "line": 120,
+     "prism": [
+      "BCRYPT"
+     ]
+    },
+    {
+     "file": "paramiko/ed25519key.py",
+     "line": 129,
+     "prism": [
+      "UNSPECIFIED BLOCK CIPHER"
+     ]
+    },
+    {
+     "file": "paramiko/ed25519key.py",
+     "line": 151,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "paramiko/hostkeys.py",
+     "line": 294,
+     "prism": [
+      "RNG",
+      "SHA-1"
+     ]
+    },
+    {
+     "file": "paramiko/hostkeys.py",
+     "line": 299,
+     "prism": [
+      "SHA-1"
+     ]
+    },
+    {
+     "file": "paramiko/hostkeys.py",
+     "line": 300,
+     "prism": [
+      "HMAC-SHA-1"
+     ]
+    },
+    {
+     "file": "paramiko/kex_curve25519.py",
+     "line": 71,
+     "prism": [
+      "X25519"
+     ]
+    },
+    {
+     "file": "paramiko/kex_curve25519.py",
+     "line": 109,
+     "prism": [
+      "X25519"
+     ]
+    },
+    {
+     "file": "paramiko/kex_ecdh_nist.py",
+     "line": 23,
+     "prism": [
+      "EC-P-256"
+     ]
+    },
+    {
+     "file": "paramiko/kex_ecdh_nist.py",
+     "line": 59,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "paramiko/kex_ecdh_nist.py",
+     "line": 67,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "paramiko/kex_ecdh_nist.py",
+     "line": 71,
+     "prism": [
+      "ECDH"
+     ]
+    },
+    {
+     "file": "paramiko/kex_ecdh_nist.py",
+     "line": 113,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "paramiko/kex_ecdh_nist.py",
+     "line": 117,
+     "prism": [
+      "ECDH"
+     ]
+    },
+    {
+     "file": "paramiko/kex_ecdh_nist.py",
+     "line": 145,
+     "prism": [
+      "EC-P-384"
+     ]
+    },
+    {
+     "file": "paramiko/kex_ecdh_nist.py",
+     "line": 151,
+     "prism": [
+      "EC-P-521"
+     ]
+    },
+    {
+     "file": "paramiko/kex_gex.py",
+     "line": 116,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "paramiko/kex_group14.py",
+     "line": 87,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "paramiko/kex_mlkem.py",
+     "line": 111,
+     "prism": [
+      "X25519"
+     ]
+    },
+    {
+     "file": "paramiko/kex_mlkem.py",
+     "line": 135,
+     "prism": [
+      "ML-KEM-768"
+     ]
+    },
+    {
+     "file": "paramiko/packet.py",
+     "line": 47,
+     "prism": [
+      "HMAC"
+     ]
+    },
+    {
+     "file": "paramiko/packet.py",
+     "line": 691,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "paramiko/pkey.py",
+     "line": 238,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "paramiko/pkey.py",
+     "line": 240,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "paramiko/pkey.py",
+     "line": 242,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "paramiko/pkey.py",
+     "line": 414,
+     "prism": [
+      "MD5"
+     ]
+    },
+    {
+     "file": "paramiko/pkey.py",
+     "line": 425,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "paramiko/pkey.py",
+     "line": 678,
+     "prism": [
+      "UNSPECIFIED BLOCK CIPHER"
+     ]
+    },
+    {
+     "file": "paramiko/pkey.py",
+     "line": 737,
+     "prism": [
+      "BCRYPT"
+     ]
+    },
+    {
+     "file": "paramiko/pkey.py",
+     "line": 750,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "paramiko/pkey.py",
+     "line": 751,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "paramiko/primes.py",
+     "line": 43,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "paramiko/rsakey.py",
+     "line": 100,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "paramiko/rsakey.py",
+     "line": 104,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "paramiko/rsakey.py",
+     "line": 133,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "paramiko/rsakey.py",
+     "line": 144,
+     "prism": [
+      "RSA-PKCS1-1.5"
+     ]
+    },
+    {
+     "file": "paramiko/rsakey.py",
+     "line": 160,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "paramiko/rsakey.py",
+     "line": 172,
+     "prism": [
+      "RSA-PKCS1-1.5"
+     ]
+    },
+    {
+     "file": "paramiko/rsakey.py",
+     "line": 189,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "paramiko/rsakey.py",
+     "line": 227,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "paramiko/transport.py",
+     "line": 1164,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "paramiko/transport.py",
+     "line": 1165,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "paramiko/transport.py",
+     "line": 1917,
+     "prism": [
+      "UNSPECIFIED BLOCK CIPHER"
+     ]
+    },
+    {
+     "file": "paramiko/transport.py",
+     "line": 2314,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "tests/_support/ecdsa-256.key",
+     "line": 1,
+     "prism": [
+      "EC-P-256"
+     ]
+    },
+    {
+     "file": "tests/_support/ed25519.key",
+     "line": 1,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "tests/_support/rsa-lonely.key",
+     "line": 1,
+     "prism": [
+      "RSA-1024"
+     ]
+    },
+    {
+     "file": "tests/_support/rsa-passphrased.key",
+     "line": 1,
+     "prism": [
+      "RSA-3072"
+     ]
+    },
+    {
+     "file": "tests/_support/rsa.key",
+     "line": 1,
+     "prism": [
+      "RSA-1024"
+     ]
+    },
+    {
+     "file": "tests/badhash_key1.ed25519.key",
+     "line": 1,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "tests/badhash_key2.ed25519.key",
+     "line": 1,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "tests/test_ecdsa_384.key",
+     "line": 1,
+     "prism": [
+      "EC-P-384"
+     ]
+    },
+    {
+     "file": "tests/test_ecdsa_384_openssh.key",
+     "line": 1,
+     "prism": [
+      "EC-P-384"
+     ]
+    },
+    {
+     "file": "tests/test_ecdsa_521.key",
+     "line": 1,
+     "prism": [
+      "EC-P-521"
+     ]
+    },
+    {
+     "file": "tests/test_ecdsa_password_256.key",
+     "line": 1,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "tests/test_ecdsa_password_384.key",
+     "line": 1,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "tests/test_ecdsa_password_521.key",
+     "line": 1,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "tests/test_ed25519-funky-padding.key",
+     "line": 1,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "tests/test_ed25519-funky-padding_password.key",
+     "line": 1,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "tests/test_ed25519_password.key",
+     "line": 1,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "tests/test_kex.py",
+     "line": 61,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "tests/test_kex.py",
+     "line": 62,
+     "prism": [
+      "EC-P-256"
+     ]
+    },
+    {
+     "file": "tests/test_kex.py",
+     "line": 64,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "tests/test_kex.py",
+     "line": 68,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "tests/test_kex.py",
+     "line": 69,
+     "prism": [
+      "EC-P-256"
+     ]
+    },
+    {
+     "file": "tests/test_kex.py",
+     "line": 72,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "tests/test_kex.py",
+     "line": 73,
+     "prism": [
+      "EC-P-256"
+     ]
+    },
+    {
+     "file": "tests/test_kex.py",
+     "line": 142,
+     "prism": [
+      "X25519"
+     ]
+    },
+    {
+     "file": "tests/test_packetizer.py",
+     "line": 48,
+     "prism": [
+      "AES-CBC"
+     ]
+    },
+    {
+     "file": "tests/test_packetizer.py",
+     "line": 49,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "tests/test_packetizer.py",
+     "line": 78,
+     "prism": [
+      "AES-CBC"
+     ]
+    },
+    {
+     "file": "tests/test_packetizer.py",
+     "line": 79,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "tests/test_packetizer.py",
+     "line": 102,
+     "prism": [
+      "AES-CBC"
+     ]
+    },
+    {
+     "file": "tests/test_packetizer.py",
+     "line": 103,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "tests/test_pkey.py",
+     "line": 70,
+     "prism": [
+      "RSA-1024"
+     ]
+    },
+    {
+     "file": "tests/test_pkey.py",
+     "line": 88,
+     "prism": [
+      "EC-P-256"
+     ]
+    },
+    {
+     "file": "tests/test_pkey.py",
+     "line": 96,
+     "prism": [
+      "EC-P-384"
+     ]
+    },
+    {
+     "file": "tests/test_pkey.py",
+     "line": 105,
+     "prism": [
+      "EC-P-521"
+     ]
+    },
+    {
+     "file": "tests/test_rsa.key.pub",
+     "line": 1,
+     "prism": [
+      "RSA-1024"
+     ]
+    },
+    {
+     "file": "tests/test_rsa_openssh.key",
+     "line": 1,
+     "prism": [
+      "RSA-2048"
+     ]
+    },
+    {
+     "file": "tests/test_rsa_openssh_nopad.key",
+     "line": 1,
+     "prism": [
+      "RSA-2048"
+     ]
+    },
+    {
+     "file": "tests/test_rsa_password.key",
+     "line": 1,
+     "prism": [
+      "RSA"
+     ]
+    }
+   ]
+  }
+ },
+ "python-jose": {
+  "corpus": "python-jose",
+  "tools": {
+   "prism": {
+    "names": {
+     "AES": 6,
+     "AES-GCM": 2,
+     "AES-KW": 2,
+     "EC": 3,
+     "EC-P-256": 5,
+     "EC-P-384": 2,
+     "EC-P-521": 2,
+     "ECDSA": 18,
+     "HMAC": 3,
+     "HMAC-SHA-256": 1,
+     "MGF1": 2,
+     "RSA": 30,
+     "RSA-OAEP-SHA-1": 1,
+     "RSA-OAEP-SHA-256": 1,
+     "RSA-PKCS1-1.5": 3,
+     "SHA-1": 2,
+     "SHA-256": 4,
+     "SHA-384": 1,
+     "SHA-512": 1,
+     "RNG": 1
+    },
+    "types": {
+     "algorithm": 90,
+     "certificate": 1,
+     "related-crypto-material": 1
+    },
+    "sites": 77
+   },
+   "cbomkit": {
+    "names": {
+     "RSA": 2,
+     "AES-128": 1
+    },
+    "types": {
+     "related-crypto-material": 2,
+     "algorithm": 3
+    },
+    "sites": 3
+   },
+   "cdxgen": {
+    "names": {},
+    "types": {},
+    "sites": 0
+   }
+  },
+  "align": {
+   "both": [
+    {
+     "file": "jose/backends/cryptography_backend.py",
+     "line": 265,
+     "cbomkit": [
+      "RSA"
+     ],
+     "prism": [
+      "RSA"
+     ],
+     "same": true
+    },
+    {
+     "file": "jose/backends/cryptography_backend.py",
+     "line": 296,
+     "cbomkit": [
+      "RSA"
+     ],
+     "prism": [
+      "RSA"
+     ],
+     "same": true
+    },
+    {
+     "file": "jose/backends/cryptography_backend.py",
+     "line": 507,
+     "cbomkit": [
+      "AES-128"
+     ],
+     "prism": [
+      "AES-KW"
+     ],
+     "same": false
+    }
+   ],
+   "cbomkit_only": [],
+   "prism_only": [
+    {
+     "file": "jose/backends/cryptography_backend.py",
+     "line": 93,
+     "prism": [
+      "EC-P-256"
+     ]
+    },
+    {
+     "file": "jose/backends/cryptography_backend.py",
+     "line": 94,
+     "prism": [
+      "EC-P-384"
+     ]
+    },
+    {
+     "file": "jose/backends/cryptography_backend.py",
+     "line": 95,
+     "prism": [
+      "EC-P-521"
+     ]
+    },
+    {
+     "file": "jose/backends/cryptography_backend.py",
+     "line": 98,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "jose/backends/cryptography_backend.py",
+     "line": 102,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "jose/backends/cryptography_backend.py",
+     "line": 139,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "jose/backends/cryptography_backend.py",
+     "line": 145,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "jose/backends/cryptography_backend.py",
+     "line": 208,
+     "prism": [
+      "RSA-PKCS1-1.5"
+     ]
+    },
+    {
+     "file": "jose/backends/cryptography_backend.py",
+     "line": 209,
+     "prism": [
+      "MGF1",
+      "RSA-OAEP-SHA-1",
+      "SHA-1"
+     ]
+    },
+    {
+     "file": "jose/backends/cryptography_backend.py",
+     "line": 210,
+     "prism": [
+      "MGF1",
+      "RSA-OAEP-SHA-256",
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "jose/backends/cryptography_backend.py",
+     "line": 291,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "jose/backends/cryptography_backend.py",
+     "line": 292,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "jose/backends/cryptography_backend.py",
+     "line": 306,
+     "prism": [
+      "RSA-PKCS1-1.5"
+     ]
+    },
+    {
+     "file": "jose/backends/cryptography_backend.py",
+     "line": 316,
+     "prism": [
+      "RSA-PKCS1-1.5"
+     ]
+    },
+    {
+     "file": "jose/backends/cryptography_backend.py",
+     "line": 458,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "jose/backends/cryptography_backend.py",
+     "line": 462,
+     "prism": [
+      "AES-GCM"
+     ]
+    },
+    {
+     "file": "jose/backends/cryptography_backend.py",
+     "line": 467,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "jose/backends/cryptography_backend.py",
+     "line": 486,
+     "prism": [
+      "AES-GCM"
+     ]
+    },
+    {
+     "file": "jose/backends/cryptography_backend.py",
+     "line": 493,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "jose/backends/cryptography_backend.py",
+     "line": 497,
+     "prism": [
+      "AES"
+     ]
+    },
+    {
+     "file": "jose/backends/cryptography_backend.py",
+     "line": 513,
+     "prism": [
+      "AES-KW"
+     ]
+    },
+    {
+     "file": "jose/backends/cryptography_backend.py",
+     "line": 525,
+     "prism": [
+      "SHA-256",
+      "SHA-384",
+      "SHA-512"
+     ]
+    },
+    {
+     "file": "jose/backends/cryptography_backend.py",
+     "line": 571,
+     "prism": [
+      "HMAC"
+     ]
+    },
+    {
+     "file": "jose/backends/cryptography_backend.py",
+     "line": 579,
+     "prism": [
+      "HMAC"
+     ]
+    },
+    {
+     "file": "jose/backends/ecdsa_backend.py",
+     "line": 49,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "jose/backends/ecdsa_backend.py",
+     "line": 65,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "jose/backends/ecdsa_backend.py",
+     "line": 66,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "jose/backends/ecdsa_backend.py",
+     "line": 67,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "jose/backends/ecdsa_backend.py",
+     "line": 87,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "jose/backends/ecdsa_backend.py",
+     "line": 92,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "jose/backends/ecdsa_backend.py",
+     "line": 95,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "jose/backends/ecdsa_backend.py",
+     "line": 96,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "jose/backends/ecdsa_backend.py",
+     "line": 100,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "jose/backends/ecdsa_backend.py",
+     "line": 106,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "jose/backends/ecdsa_backend.py",
+     "line": 112,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "jose/backends/native.py",
+     "line": 12,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "jose/backends/native.py",
+     "line": 59,
+     "prism": [
+      "HMAC"
+     ]
+    },
+    {
+     "file": "jose/backends/rsa_backend.py",
+     "line": 143,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "jose/backends/rsa_backend.py",
+     "line": 152,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "jose/backends/rsa_backend.py",
+     "line": 155,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "jose/backends/rsa_backend.py",
+     "line": 158,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "jose/backends/rsa_backend.py",
+     "line": 161,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "jose/backends/rsa_backend.py",
+     "line": 169,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "jose/backends/rsa_backend.py",
+     "line": 183,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "jose/backends/rsa_backend.py",
+     "line": 198,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "jose/backends/rsa_backend.py",
+     "line": 201,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "jose/backends/rsa_backend.py",
+     "line": 204,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "jose/backends/rsa_backend.py",
+     "line": 210,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "jose/backends/rsa_backend.py",
+     "line": 212,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "jose/backends/rsa_backend.py",
+     "line": 216,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "jose/backends/rsa_backend.py",
+     "line": 219,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "jose/backends/rsa_backend.py",
+     "line": 221,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "jose/backends/rsa_backend.py",
+     "line": 224,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "jose/backends/rsa_backend.py",
+     "line": 228,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "jose/backends/rsa_backend.py",
+     "line": 230,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "jose/backends/rsa_backend.py",
+     "line": 237,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "jose/backends/rsa_backend.py",
+     "line": 240,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "jose/backends/rsa_backend.py",
+     "line": 275,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "jose/backends/rsa_backend.py",
+     "line": 280,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "jose/utils.py",
+     "line": 11,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "jose/utils.py",
+     "line": 17,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "tests/algorithms/test_EC.py",
+     "line": 37,
+     "prism": [
+      "EC-P-256"
+     ]
+    },
+    {
+     "file": "tests/algorithms/test_EC.py",
+     "line": 85,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "tests/algorithms/test_EC.py",
+     "line": 94,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "tests/algorithms/test_EC.py",
+     "line": 106,
+     "prism": [
+      "EC-P-256"
+     ]
+    },
+    {
+     "file": "tests/algorithms/test_EC.py",
+     "line": 107,
+     "prism": [
+      "EC-P-384"
+     ]
+    },
+    {
+     "file": "tests/algorithms/test_EC.py",
+     "line": 108,
+     "prism": [
+      "EC-P-521"
+     ]
+    },
+    {
+     "file": "tests/algorithms/test_EC.py",
+     "line": 111,
+     "prism": [
+      "EC"
+     ]
+    },
+    {
+     "file": "tests/algorithms/test_EC.py",
+     "line": 238,
+     "prism": [
+      "EC-P-256"
+     ]
+    },
+    {
+     "file": "tests/algorithms/test_EC.py",
+     "line": 247,
+     "prism": [
+      "HMAC-SHA-256",
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "tests/algorithms/test_RSA.py",
+     "line": 226,
+     "prism": [
+      "RSA"
+     ]
+    }
+   ]
+  }
+ },
+ "paseto": {
+  "corpus": "paseto",
+  "tools": {
+   "prism": {
+    "names": {
+     "AES-CTR": 1,
+     "ED25519": 2,
+     "HKDF": 1,
+     "HMAC-SHA-384": 1,
+     "RSA-PSS": 4,
+     "RNG": 4,
+     "UNSPECIFIED ALGORITHM": 6,
+     "UNSPECIFIED SIGNATURE": 2
+    },
+    "types": {
+     "algorithm": 21,
+     "related-crypto-material": 25
+    },
+    "sites": 44
+   },
+   "cbomkit": {
+    "names": {},
+    "types": {},
+    "sites": 0
+   },
+   "cdxgen": {
+    "names": {
+     "SHA-384": 1
+    },
+    "types": {
+     "algorithm": 1
+    },
+    "sites": 0
+   }
+  },
+  "align": {
+   "both": [],
+   "cbomkit_only": [],
+   "prism_only": [
+    {
+     "file": "lib/help/crypto_worker.js",
+     "line": 12,
+     "prism": [
+      "HKDF"
+     ]
+    },
+    {
+     "file": "lib/help/crypto_worker.js",
+     "line": 20,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "lib/help/crypto_worker.js",
+     "line": 58,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "lib/help/crypto_worker.js",
+     "line": 96,
+     "prism": [
+      "HMAC-SHA-384"
+     ]
+    },
+    {
+     "file": "lib/help/crypto_worker.js",
+     "line": 101,
+     "prism": [
+      "AES-CTR"
+     ]
+    },
+    {
+     "file": "lib/help/crypto_worker.js",
+     "line": 108,
+     "prism": [
+      "UNSPECIFIED SIGNATURE"
+     ]
+    },
+    {
+     "file": "lib/help/crypto_worker.js",
+     "line": 109,
+     "prism": [
+      "UNSPECIFIED SIGNATURE"
+     ]
+    },
+    {
+     "file": "lib/v1/key.js",
+     "line": 6,
+     "prism": [
+      "UNSPECIFIED ALGORITHM"
+     ]
+    },
+    {
+     "file": "lib/v1/key.js",
+     "line": 7,
+     "prism": [
+      "UNSPECIFIED ALGORITHM"
+     ]
+    },
+    {
+     "file": "lib/v1/sign.js",
+     "line": 2,
+     "prism": [
+      "RSA-PSS"
+     ]
+    },
+    {
+     "file": "lib/v1/verify.js",
+     "line": 2,
+     "prism": [
+      "RSA-PSS"
+     ]
+    },
+    {
+     "file": "lib/v2/key.js",
+     "line": 8,
+     "prism": [
+      "UNSPECIFIED ALGORITHM"
+     ]
+    },
+    {
+     "file": "lib/v3/key.js",
+     "line": 8,
+     "prism": [
+      "UNSPECIFIED ALGORITHM"
+     ]
+    },
+    {
+     "file": "lib/v3/key.js",
+     "line": 9,
+     "prism": [
+      "UNSPECIFIED ALGORITHM"
+     ]
+    },
+    {
+     "file": "test/local/v1.test.js",
+     "line": 75,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "test/local/v1.test.js",
+     "line": 84,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "test/local/v3.test.js",
+     "line": 75,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "test/local/v3.test.js",
+     "line": 84,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "test/public.test.js",
+     "line": 4,
+     "prism": [
+      "UNSPECIFIED ALGORITHM"
+     ]
+    }
+   ]
+  }
+ },
+ "golang-jwt": {
+  "corpus": "golang-jwt",
+  "tools": {
+   "prism": {
+    "names": {
+     "EC-P-256": 3,
+     "EC-P-384": 2,
+     "EC-P-521": 2,
+     "ECDSA": 3,
+     "ED25519": 4,
+     "HMAC": 2,
+     "RSA": 1,
+     "RSA-2048": 3,
+     "RSA-PKCS1-1.5": 2,
+     "RSA-PSS": 10,
+     "SHA-256": 4,
+     "SHA-384": 4,
+     "SHA-512": 4,
+     "RNG": 6
+    },
+    "types": {
+     "algorithm": 50,
+     "certificate": 3,
+     "related-crypto-material": 24
+    },
+    "sites": 61
+   },
+   "cbomkit": {
+    "names": {},
+    "types": {},
+    "sites": 0
+   },
+   "cdxgen": {
+    "names": {},
+    "types": {
+     "certificate": 11
+    },
+    "sites": 0
+   }
+  },
+  "align": {
+   "both": [],
+   "cbomkit_only": [],
+   "prism_only": [
+    {
+     "file": "ecdsa.go",
+     "line": 34,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "ecdsa.go",
+     "line": 40,
+     "prism": [
+      "SHA-384"
+     ]
+    },
+    {
+     "file": "ecdsa.go",
+     "line": 46,
+     "prism": [
+      "SHA-512"
+     ]
+    },
+    {
+     "file": "ecdsa.go",
+     "line": 83,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "ecdsa.go",
+     "line": 111,
+     "prism": [
+      "ECDSA",
+      "RNG"
+     ]
+    },
+    {
+     "file": "ecdsa_test.go",
+     "line": 103,
+     "prism": [
+      "ECDSA"
+     ]
+    },
+    {
+     "file": "ed25519.go",
+     "line": 44,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "ed25519.go",
+     "line": 49,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "ed25519.go",
+     "line": 73,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "hmac.go",
+     "line": 26,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "hmac.go",
+     "line": 32,
+     "prism": [
+      "SHA-384"
+     ]
+    },
+    {
+     "file": "hmac.go",
+     "line": 38,
+     "prism": [
+      "SHA-512"
+     ]
+    },
+    {
+     "file": "hmac.go",
+     "line": 73,
+     "prism": [
+      "HMAC"
+     ]
+    },
+    {
+     "file": "hmac.go",
+     "line": 97,
+     "prism": [
+      "HMAC"
+     ]
+    },
+    {
+     "file": "mldsa.go",
+     "line": 90,
+     "prism": [
+      "RNG"
+     ]
+    },
+    {
+     "file": "rsa.go",
+     "line": 25,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "rsa.go",
+     "line": 31,
+     "prism": [
+      "SHA-384"
+     ]
+    },
+    {
+     "file": "rsa.go",
+     "line": 37,
+     "prism": [
+      "SHA-512"
+     ]
+    },
+    {
+     "file": "rsa.go",
+     "line": 65,
+     "prism": [
+      "RSA-PKCS1-1.5"
+     ]
+    },
+    {
+     "file": "rsa.go",
+     "line": 88,
+     "prism": [
+      "RNG",
+      "RSA-PKCS1-1.5"
+     ]
+    },
+    {
+     "file": "rsa_pss.go",
+     "line": 32,
+     "prism": [
+      "SHA-256"
+     ]
+    },
+    {
+     "file": "rsa_pss.go",
+     "line": 35,
+     "prism": [
+      "RSA-PSS"
+     ]
+    },
+    {
+     "file": "rsa_pss.go",
+     "line": 38,
+     "prism": [
+      "RSA-PSS"
+     ]
+    },
+    {
+     "file": "rsa_pss.go",
+     "line": 49,
+     "prism": [
+      "SHA-384"
+     ]
+    },
+    {
+     "file": "rsa_pss.go",
+     "line": 52,
+     "prism": [
+      "RSA-PSS"
+     ]
+    },
+    {
+     "file": "rsa_pss.go",
+     "line": 55,
+     "prism": [
+      "RSA-PSS"
+     ]
+    },
+    {
+     "file": "rsa_pss.go",
+     "line": 66,
+     "prism": [
+      "SHA-512"
+     ]
+    },
+    {
+     "file": "rsa_pss.go",
+     "line": 69,
+     "prism": [
+      "RSA-PSS"
+     ]
+    },
+    {
+     "file": "rsa_pss.go",
+     "line": 72,
+     "prism": [
+      "RSA-PSS"
+     ]
+    },
+    {
+     "file": "rsa_pss.go",
+     "line": 103,
+     "prism": [
+      "RSA-PSS"
+     ]
+    },
+    {
+     "file": "rsa_pss.go",
+     "line": 127,
+     "prism": [
+      "RNG",
+      "RSA-PSS"
+     ]
+    },
+    {
+     "file": "rsa_pss_test.go",
+     "line": 106,
+     "prism": [
+      "RSA-PSS"
+     ]
+    },
+    {
+     "file": "rsa_pss_test.go",
+     "line": 114,
+     "prism": [
+      "RSA-PSS"
+     ]
+    },
+    {
+     "file": "rsa_test.go",
+     "line": 123,
+     "prism": [
+      "RNG",
+      "RSA-2048"
+     ]
+    },
+    {
+     "file": "test/ec256-private.pem",
+     "line": 1,
+     "prism": [
+      "EC-P-256"
+     ]
+    },
+    {
+     "file": "test/ec256-public.pem",
+     "line": 1,
+     "prism": [
+      "EC-P-256"
+     ]
+    },
+    {
+     "file": "test/ec384-private.pem",
+     "line": 1,
+     "prism": [
+      "EC-P-384"
+     ]
+    },
+    {
+     "file": "test/ec384-public.pem",
+     "line": 1,
+     "prism": [
+      "EC-P-384"
+     ]
+    },
+    {
+     "file": "test/ec512-private.pem",
+     "line": 1,
+     "prism": [
+      "EC-P-521"
+     ]
+    },
+    {
+     "file": "test/ec512-public.pem",
+     "line": 1,
+     "prism": [
+      "EC-P-521"
+     ]
+    },
+    {
+     "file": "test/ed25519-private.pem",
+     "line": 1,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "test/ed25519-public.pem",
+     "line": 1,
+     "prism": [
+      "ED25519"
+     ]
+    },
+    {
+     "file": "test/examplePaddedKey-public.pem",
+     "line": 1,
+     "prism": [
+      "EC-P-256"
+     ]
+    },
+    {
+     "file": "test/privateSecure.pem",
+     "line": 1,
+     "prism": [
+      "RSA"
+     ]
+    },
+    {
+     "file": "test/sample_key",
+     "line": 1,
+     "prism": [
+      "RSA-2048"
+     ]
+    },
+    {
+     "file": "test/sample_key.pub",
+     "line": 1,
+     "prism": [
+      "RSA-2048"
+     ]
+    }
+   ]
+  }
+ }
+}

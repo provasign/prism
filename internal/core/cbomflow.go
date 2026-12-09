@@ -94,7 +94,7 @@ func sized(a CryptoAsset, bits int) (CryptoAsset, bool) {
 		a.Name += "-" + a.Curve
 		return a, true
 	}
-	for _, base := range []string{"RSA", "DSA", "FFDH"} {
+	for _, base := range []string{"RSA", "RSA-PSS", "DSA", "FFDH"} {
 		if a.Name == base && bits >= 512 {
 			a.Params = strconv.Itoa(bits)
 			a.Name += "-" + a.Params
@@ -140,6 +140,15 @@ type cbomValue struct {
 	// derived: not a constant written at the call (an earlier call's
 	// asset, a caller's argument).
 	derived bool
+	// next: the source text of the argument after the value's, at the
+	// call that passes it (an options object: { namedCurve: 'P-256' }).
+	next string
+	// object: the object literal the value is the name of, as written
+	// ({ name: 'RSA-PSS', hash: 'SHA-256' }).
+	object string
+	// curve: the key's curve, fixed by another argument of the call that
+	// passes the value (ECAlgorithm(SHA256, SECP256R1)).
+	curve string
 }
 
 // cbomOutcome is one asset a site names.
@@ -158,6 +167,21 @@ type cbomWork struct {
 	out   []cbomOutcome
 	// forwarded: every asset of the site is named at a caller.
 	forwarded bool
+	// alias: the variable a JavaScript call's function is bound to when
+	// the site passes the function rather than calling it
+	// (const generate = promisify(crypto.generateKeyPair)): its calls are
+	// the site's.
+	alias *grove.IndexSymbol
+	// mode, bits: the mode and key size a Python table entry gives the
+	// cipher the site reads (cbompytables.go).
+	mode string
+	bits int
+	// mac: the table entry is keyed as an HMAC ("hmac-sha1": {"class":
+	// sha1}): the hash it reads is the HMAC's.
+	mac bool
+	// pySelf: per argument, the instance attribute (self.hash_alg) it
+	// passes.
+	pySelf map[int]string
 }
 
 type cbomBuild struct {
@@ -171,6 +195,13 @@ type cbomBuild struct {
 	// effects: a site -> the method calls on the object it made.
 	effects map[int][]int
 	flow    *cbomFlow
+	// goSkip: per Go file, the positions where a member is named but not
+	// used (goNonUse).
+	goSkip map[string]map[[2]int]string
+	// goFiles: parsed Go files, for keys made by a repository function.
+	goFiles map[string]*cbomGoParsed
+	// pyFiles: the repository's Python files, read for constructor calls.
+	pyFiles []string
 }
 
 func newCBOMBuild(ctx context.Context, root string, noTests bool) *cbomBuild {
@@ -181,6 +212,38 @@ func newCBOMBuild(ctx context.Context, root string, noTests bool) *cbomBuild {
 func (b *cbomBuild) add(r grove.ExternalRef, test bool) {
 	w := &cbomWork{site: CBOMSite{Key: r.Key, File: r.File, Line: r.Line, Col: r.Col, From: r.From, Test: test}, args: r.Args}
 	w.rule, w.known = classifyCrypto(r.Key)
+	// A superclass constructor names no algorithm of its own, unless an
+	// argument it is given does (super(key, "AES")).
+	if w.known && w.rule.Kind == cryptoNamed && b.superCall(r) {
+		w.rule = cryptoRule{Prefix: w.rule.Prefix, Kind: cryptoNotAsset, Why: whySuperCtor}
+	}
+	// A library type's own name is an asset only where it is constructed:
+	// elsewhere it is a declaration's type or a static call's qualifier.
+	if w.known && w.rule.Kind == cryptoNamed && strings.HasPrefix(r.Key, bcPrefix) && !strings.Contains(r.Key[strings.IndexByte(r.Key, '#')+1:], ".") {
+		if b.flow == nil {
+			b.flow = newCBOMFlow(b)
+		}
+		lines := b.flow.source(r.File)
+		if r.Line < 1 || r.Line > len(lines) || !bcConstructed(lines[r.Line-1], r.Col) {
+			w.rule = cryptoRule{Prefix: w.rule.Prefix, Kind: cryptoNotAsset, Why: whyTypeName}
+		}
+	}
+	// A Go member named, not used: a type in a signature, a constant in an
+	// error message, a value compared.
+	if w.known && w.rule.Kind != cryptoNotAsset && strings.HasPrefix(r.Key, "go:") && r.Col > 0 {
+		if why := b.goNonUse(r.File)[[2]int{r.Line, r.Col}]; why != "" {
+			w.rule = cryptoRule{Prefix: w.rule.Prefix, Kind: cryptoNotAsset, Why: why}
+		}
+	}
+	// typeof crypto.generateKeyPairSync === 'function': a check that the
+	// function exists, not a use of it.
+	if w.known && w.rule.Kind != cryptoNotAsset && b.typeofCheck(r) {
+		why := whyFeatureCheck
+		if strings.HasPrefix(r.Key, "py:") {
+			why = whyTypeCheck
+		}
+		w.rule = cryptoRule{Prefix: w.rule.Prefix, Kind: cryptoNotAsset, Why: why}
+	}
 	if r.RecvLine > 0 {
 		w.recv = cbomPos{r.File, r.RecvLine, r.RecvCol}
 	}
@@ -188,6 +251,78 @@ func (b *cbomBuild) add(r grove.ExternalRef, test bool) {
 	b.byPos[pos] = append(b.byPos[pos], len(b.work))
 	b.byLine[cbomPos{r.File, r.Line, 0}] = append(b.byLine[cbomPos{r.File, r.Line, 0}], len(b.work))
 	b.work = append(b.work, w)
+}
+
+// reTypeofHead: the text before a reference is a typeof over the member
+// path that ends in it (typeof require('crypto').).
+var reTypeofHead = regexp.MustCompile(`\btypeof(?:\s+|\s*\(\s*)(?:[\p{L}_$][\p{L}\p{N}_$]*(?:\([^()]*\))?\??\.)*$`)
+
+// reIsinstanceHead: the text before a Python reference is the class
+// argument of isinstance or issubclass (isinstance(k, ec.EllipticCurve...).
+var reIsinstanceHead = regexp.MustCompile(`\b(?:isinstance|issubclass)\(\s*[^,()]+,\s*\(?\s*(?:[\p{L}_][\p{L}\p{N}_.]*\s*,\s*)*(?:[\p{L}_][\p{L}\p{N}_]*\.)*$`)
+
+// typeofCheck reports a JavaScript reference read only by typeof, or a
+// Python class read only by isinstance.
+func (b *cbomBuild) typeofCheck(r grove.ExternalRef) bool {
+	re := reTypeofHead
+	switch {
+	case strings.HasPrefix(r.Key, "py:"):
+		re = reIsinstanceHead
+	case !strings.HasPrefix(r.Key, "npm:"):
+		return false
+	}
+	if b.flow == nil {
+		b.flow = newCBOMFlow(b)
+	}
+	lines := b.flow.source(r.File)
+	if r.Line < 1 || r.Line > len(lines) || r.Col-1 > len(lines[r.Line-1]) {
+		return false
+	}
+	line := lines[r.Line-1]
+	if r.Col >= 1 {
+		return re.MatchString(string(line[:r.Col-1]))
+	}
+	if !strings.HasPrefix(r.Key, "py:") {
+		return false
+	}
+	// A Python reference has no column: every place the line names it
+	// must be a class argument of isinstance.
+	name := r.Key[strings.LastIndexAny(r.Key, "#.")+1:]
+	text := string(line)
+	at := regexp.MustCompile(`(^|[^\p{L}\p{N}_])`+regexp.QuoteMeta(name)+`([^\p{L}\p{N}_]|$)`).FindAllStringSubmatchIndex(text, -1)
+	if len(at) == 0 {
+		return false
+	}
+	for _, m := range at {
+		if !re.MatchString(text[:m[3]]) {
+			return false
+		}
+	}
+	return true
+}
+
+// superCall reports a Java constructor reference that is a subclass's
+// constructor calling its superclass's (an explicit super(...), or the
+// implicit one the index records at the constructor body's brace), not an
+// object of the cryptography type being made.
+func (b *cbomBuild) superCall(r grove.ExternalRef) bool {
+	if !strings.HasPrefix(r.Key, "jvm:") || r.Col < 1 {
+		return false
+	}
+	_, member, _ := strings.Cut(r.Key, "#")
+	typ, ctor, ok := strings.Cut(member, ".")
+	if !ok || typ != ctor {
+		return false
+	}
+	if b.flow == nil {
+		b.flow = newCBOMFlow(b)
+	}
+	lines := b.flow.source(r.File)
+	if r.Line < 1 || r.Line > len(lines) || r.Col > len(lines[r.Line-1]) {
+		return false
+	}
+	rest := strings.TrimSpace(string(lines[r.Line-1][r.Col-1:]))
+	return strings.HasPrefix(rest, "{") || strings.HasPrefix(rest, "super") || strings.HasPrefix(rest, "this(")
 }
 
 // link records, for each method call with a known receiver, the site that
@@ -202,6 +337,11 @@ func (b *cbomBuild) link() {
 			b.readPythonTLSVersion(w)
 		}
 	}
+	for _, w := range b.work {
+		if strings.HasPrefix(w.site.Key, "npm:") && w.known && w.rule.Kind == cryptoByArg && len(w.args) == 0 {
+			b.jsAlias(w)
+		}
+	}
 	for j, w := range b.work {
 		if w.recv.line == 0 {
 			continue
@@ -209,6 +349,39 @@ func (b *cbomBuild) link() {
 		for _, i := range b.byPos[w.recv] {
 			b.effects[i] = append(b.effects[i], j)
 		}
+	}
+	for _, w := range b.work {
+		if strings.HasPrefix(w.site.Key, "py:") {
+			if b.flow == nil {
+				b.flow = newCBOMFlow(b)
+			}
+			b.pyPairModes()
+			break
+		}
+	}
+}
+
+// reJSPromisify: a variable bound to a promisified function, the text
+// before the function's own name (const hkdf = util.promisify(crypto.hkdf)).
+var reJSPromisify = regexp.MustCompile(`(?:\b(?:const|let|var)\s+|^\s*)([\p{L}_$][\p{L}\p{N}_$]*)\s*=\s*(?:[\p{L}_$][\p{L}\p{N}_$]*\.)?promisify\(\s*(?:[\p{L}_$][\p{L}\p{N}_$]*\.)?$`)
+
+// jsAlias finds the variable a JavaScript site's function is bound to
+// through promisify, when the site names the function without calling it.
+func (b *cbomBuild) jsAlias(w *cbomWork) {
+	if b.flow == nil {
+		b.flow = newCBOMFlow(b)
+	}
+	lines := b.flow.source(w.site.File)
+	if w.site.Line < 1 || w.site.Line > len(lines) || w.site.Col < 1 || w.site.Col > len(lines[w.site.Line-1]) {
+		return
+	}
+	line := lines[w.site.Line-1]
+	m := reJSPromisify.FindStringSubmatch(string(line[:w.site.Col-1]))
+	if m == nil {
+		return
+	}
+	if v, ok := b.flow.symbolAt(w.site.File, m[1], w.site.Line); ok {
+		w.alias = &v
 	}
 }
 
@@ -237,6 +410,9 @@ func (b *cbomBuild) readPythonArgs(w *cbomWork) {
 		text = strings.TrimSpace(text)
 		if v, ok := pyLiteral(text); ok {
 			return v
+		}
+		if n := b.pyByteLen(w.site.File, line, text, 0); n > 0 {
+			return "\x01n:" + strconv.Itoa(n)
 		}
 		m := rePyRef.FindStringSubmatch(text)
 		if m == nil {
@@ -285,10 +461,20 @@ func (b *cbomBuild) readPythonArgs(w *cbomWork) {
 		}
 		if !keyword {
 			set(i, value(a.text, a.line))
+			if m := rePySelfAttr.FindStringSubmatch(strings.TrimSpace(a.text)); m != nil {
+				if w.pySelf == nil {
+					w.pySelf = map[int]string{}
+				}
+				w.pySelf[i] = m[1]
+			}
 		}
 	}
 	w.args = out
 }
+
+// rePySelfAttr: an instance attribute passed as it is, or called with no
+// arguments (self.hash_alg, self.hash_alg()).
+var rePySelfAttr = regexp.MustCompile(`^self\.([A-Za-z_][A-Za-z0-9_]*)(?:\(\s*\))?$`)
 
 // readPythonTLSVersion reads which version a read of ssl.TLSVersion
 // names: the index records the read, not the member taken from it.
@@ -398,11 +584,17 @@ func (b *cbomBuild) outcomes(i int) []cbomOutcome {
 	}
 	var outs []cbomOutcome
 	if w.rule.Kind == cryptoNamed {
-		outs = []cbomOutcome{{asset: w.rule.Asset}}
+		outs = []cbomOutcome{{asset: b.fromReceiver(i, w.rule.Asset)}}
 	} else {
 		values, complete := b.argValues(i, w.rule.Arg+1)
+		if d, ok := cryptoArgDefault[w.site.Key]; ok && len(values) == 0 && b.argCount(i) == w.rule.Arg {
+			values, complete = []cbomValue{{text: d}}, true
+		}
 		for _, v := range values {
 			a, ok := w.rule.Parse(v.text)
+			if ok && v.curve != "" && a.Curve == "" && strings.HasPrefix(a.Name, "ECDSA-") {
+				a.Name, a.Curve = "ECDSA-"+v.curve+strings.TrimPrefix(a.Name, "ECDSA"), v.curve
+			}
 			switch {
 			case ok:
 			case v.derived:
@@ -413,6 +605,23 @@ func (b *cbomBuild) outcomes(i int) []cbomOutcome {
 				// written, of the family's primitive.
 				a = w.rule.Asset
 				a.Name, a.Unresolved = v.text, false
+			}
+			if strings.HasPrefix(w.site.Key, webCryptoPrefix) {
+				obj := v.object
+				if obj == "" && v.at == nil {
+					obj = b.siteArg(i, w.rule.Arg)
+				}
+				a = webCryptoObject(a, obj)
+			}
+			if k := cryptoRuleKey(w.site.Key); (k == "npm:node:crypto#sign" || k == "npm:node:crypto#verify") && v.at == nil {
+				a = nodeSignPadding(a, b.siteArg(i, 2))
+			}
+			if nodeKeygen[cryptoRuleKey(w.site.Key)] {
+				opts := v.next
+				if v.at == nil {
+					opts = b.siteArg(i, w.rule.Arg+1)
+				}
+				a = nodeKeyOptions(a, opts)
 			}
 			outs = append(outs, cbomOutcome{asset: a, value: v})
 		}
@@ -448,6 +657,170 @@ func (b *cbomBuild) outcomes(i int) []cbomOutcome {
 	return kept
 }
 
+// nodeKeygen: Node's key generators, whose options object fixes the
+// curve or the key size.
+var nodeKeygen = map[string]bool{"npm:node:crypto#generateKeyPair": true, "npm:node:crypto#generateKeyPairSync": true,
+	"npm:node:crypto#generateKey": true, "npm:node:crypto#generateKeySync": true}
+
+var (
+	reNodeCurve  = regexp.MustCompile(`\bnamedCurve\s*:\s*(['"])([^'"]+)['"]`)
+	reNodeLength = regexp.MustCompile(`\b(?:modulusLength|length)\s*:\s*([0-9][0-9_]*)\b`)
+)
+
+// nodeKeyOptions adds what a key generator's options object, as written,
+// fixes: the curve of an EC key, an RSA modulus or AES key length.
+func nodeKeyOptions(a CryptoAsset, opts string) CryptoAsset {
+	if opts == "" || a.Unresolved {
+		return a
+	}
+	if m := reNodeCurve.FindStringSubmatch(opts); m != nil && a.Name == "EC" {
+		if c, ok := parseCurve(m[2]); ok {
+			return c
+		}
+	}
+	if m := reNodeLength.FindStringSubmatch(opts); m != nil {
+		if n, err := strconv.Atoi(strings.ReplaceAll(m[1], "_", "")); err == nil {
+			a, _ = sized(a, n)
+		}
+	}
+	return a
+}
+
+// nodeSignPadding names crypto.sign's scheme from the RSA padding its key
+// object asks for: crypto.sign('sha256', data, { key, padding:
+// crypto.constants.RSA_PKCS1_PSS_PADDING }) is RSA-PSS-SHA-256.
+func nodeSignPadding(a CryptoAsset, key string) CryptoAsset {
+	h, ok := strings.CutPrefix(a.Name, "signature with ")
+	if !ok {
+		return a
+	}
+	switch {
+	case strings.Contains(key, "RSA_PKCS1_PSS_PADDING"):
+		return CryptoAsset{Type: "algorithm", Name: "RSA-PSS-" + h, Primitive: "signature", Padding: "pss"}
+	case strings.Contains(key, "RSA_PKCS1_PADDING"):
+		return CryptoAsset{Type: "algorithm", Name: "RSA-PKCS1-1.5-" + h, Primitive: "signature", Padding: "pkcs1v15"}
+	}
+	return a
+}
+
+const webCryptoPrefix = "npm:node:crypto#SubtleCrypto."
+
+var (
+	reJSObjName  = regexp.MustCompile(`\bname\s*:\s*(['"])([^'"]+)['"]`)
+	reJSObjHash  = regexp.MustCompile(`\bhash\s*:\s*(?:(['"])([^'"]+)['"]|\{\s*name\s*:\s*(['"])([^'"]+)['"])`)
+	reJSCastHead = regexp.MustCompile(`^(?:<[^<>]+>\s*)?([\p{L}_$][\p{L}\p{N}_$]*)(?:\s+as\s+[\p{L}_$][\p{L}\p{N}_$.<>\[\]| ]*)?$`)
+)
+
+// webCryptoObject adds what a WebCrypto algorithm object, as written,
+// fixes besides its name: the hash of an HMAC, RSA-PSS, RSASSA-PKCS1-v1_5,
+// RSA-OAEP or ECDSA, and the curve of an ECDSA or ECDH key.
+func webCryptoObject(a CryptoAsset, obj string) CryptoAsset {
+	if obj == "" || a.Unresolved {
+		return a
+	}
+	if m := reNodeCurve.FindStringSubmatch(obj); m != nil && (a.Name == "ECDSA" || a.Name == "ECDH") {
+		if c, ok := curveName(m[2]); ok {
+			a.Curve = c
+			a.Name += "-" + c
+		}
+	}
+	if m := reJSObjHash.FindStringSubmatch(obj); m != nil {
+		h := m[2] + m[4]
+		if n, ok := hashName(h); ok {
+			switch {
+			case a.Name == "HMAC", a.Name == "RSA-PSS", a.Name == "RSA-PKCS1-1.5", a.Name == "RSA-OAEP", strings.HasPrefix(a.Name, "ECDSA"):
+				a.Name += "-" + n
+			}
+		}
+	}
+	return a
+}
+
+// jsLocalValues is the values argument n (0-based) of a JavaScript site
+// i has when the call passes a local variable: each assignment to it in
+// the enclosing function, a string or an algorithm object written there
+// (algorithm = { name: 'AES-GCM', length } in a switch), named where it is
+// written. complete is false when one assignment is anything else.
+func (b *cbomBuild) jsLocalValues(i, n int) ([]cbomValue, bool) {
+	w := b.work[i]
+	m := reJSCastHead.FindStringSubmatch(strings.TrimSpace(b.siteArg(i, n)))
+	if m == nil {
+		return nil, false
+	}
+	name := m[1]
+	fn, ok := b.flow.symbolAt(w.site.File, w.site.From, w.site.Line)
+	if !ok {
+		return nil, false
+	}
+	if _, isParam := b.flow.paramIndex(fn, name); isParam {
+		return nil, false
+	}
+	lines := b.flow.source(w.site.File)
+	assign := regexp.MustCompile(`(?:^|[^\p{L}\p{N}_$.])` + regexp.QuoteMeta(name) + `\s*(?::\s*[^=]+)?=\s*([^=>].*)$`)
+	var out []cbomValue
+	complete, any := true, false
+	for ln := fn.Span.Start; ln <= fn.Span.End && ln <= len(lines) && ln < w.site.Line; ln++ {
+		l := string(lines[ln-1])
+		am := assign.FindStringSubmatchIndex(l)
+		if am == nil {
+			continue
+		}
+		any = true
+		rhs := strings.TrimSpace(l[am[2]:])
+		if strings.HasPrefix(rhs, "{") && !strings.Contains(rhs, "}") {
+			// The object continues on the next lines.
+			for k := ln; k < len(lines) && k < ln+12 && !strings.Contains(rhs, "}"); k++ {
+				rhs += " " + strings.TrimSpace(string(lines[k]))
+			}
+		}
+		at := &cbomPos{w.site.File, ln, len([]rune(l[:am[2]])) + 1}
+		from := fn.Name
+		switch {
+		case strings.HasPrefix(rhs, "{"):
+			if nm := reJSObjName.FindStringSubmatch(rhs); nm != nil {
+				out = append(out, cbomValue{text: nm[2], at: at, from: from, derived: true, object: rhs})
+				continue
+			}
+		default:
+			if v, ok := cbomLiteral(strings.TrimRight(rhs, " ;"), "js"); ok {
+				out = append(out, cbomValue{text: v, at: at, from: from, derived: true})
+				continue
+			}
+		}
+		complete = false
+	}
+	return out, complete && any
+}
+
+// siteArg is the source text of argument n (0-based) of site i's own call.
+// argCount is the number of arguments the call at site i passes, -1
+// when the call is not read.
+func (b *cbomBuild) argCount(i int) int {
+	w := b.work[i]
+	if b.flow == nil {
+		b.flow = newCBOMFlow(b)
+	}
+	name := w.site.Key[strings.LastIndexAny(w.site.Key, "#.")+1:]
+	args, ok := b.flow.callArgs(grove.ResolvedCall{File: w.site.File, Line: w.site.Line, Col: w.site.Col}, name)
+	if !ok {
+		return -1
+	}
+	return len(args)
+}
+
+func (b *cbomBuild) siteArg(i, n int) string {
+	w := b.work[i]
+	if b.flow == nil {
+		b.flow = newCBOMFlow(b)
+	}
+	name := w.site.Key[strings.LastIndexAny(w.site.Key, "#.")+1:]
+	args, ok := b.flow.callArgs(grove.ResolvedCall{File: w.site.File, Line: w.site.Line, Col: w.site.Col}, name)
+	if !ok || n >= len(args) {
+		return ""
+	}
+	return args[n].text
+}
+
 // refine adds the key size the site's key argument or the methods called
 // on its object fix.
 func (b *cbomBuild) refine(i int, a CryptoAsset) CryptoAsset {
@@ -465,6 +838,7 @@ func (b *cbomBuild) refine(i int, a CryptoAsset) CryptoAsset {
 	if x := cryptoExtras[cryptoRuleKey(w.site.Key)]; x.KeyArg > 0 {
 		note(b.keyBits(w.site.File, w.arg(x.KeyArg)))
 	}
+	note(w.bits, true)
 	for _, j := range b.effects[i] {
 		m := b.work[j]
 		x := cryptoExtras[cryptoRuleKey(m.site.Key)]
@@ -480,6 +854,14 @@ func (b *cbomBuild) refine(i int, a CryptoAsset) CryptoAsset {
 	if !conflict {
 		a, _ = sized(a, bits)
 	}
+	if w.mode != "" {
+		a, _ = withMode(a, w.mode)
+	}
+	if w.mac && a.Primitive == "hash" {
+		if m, ok := hmacOf(a.Name); ok {
+			a = m
+		}
+	}
 	if x := cryptoExtras[cryptoRuleKey(w.site.Key)]; x.ModeArg > 0 {
 		// The mode is the reference the argument names.
 		if kind, line, col, ok := grove.ParseArgOrigin(w.arg(x.ModeArg)); ok && kind == 's' {
@@ -492,6 +874,36 @@ func (b *cbomBuild) refine(i int, a CryptoAsset) CryptoAsset {
 		}
 	}
 	return a
+}
+
+// enclosingMode is the mode named by the call (a Python Cipher) that takes
+// site i as its first argument, a few lines above or on the site's line.
+func (b *cbomBuild) enclosingMode(i int) (string, bool) {
+	w := b.work[i]
+	for line := w.site.Line; line >= w.site.Line-5 && line > 0; line-- {
+		for _, j := range b.byLine[cbomPos{w.site.File, line, 0}] {
+			m := b.work[j]
+			x := cryptoExtras[cryptoRuleKey(m.site.Key)]
+			if j == i || x.ModeArg == 0 {
+				continue
+			}
+			kind, l, c, ok := grove.ParseArgOrigin(m.arg(1))
+			if !ok || kind != 's' || l != w.site.Line || c != w.site.Col {
+				continue
+			}
+			kind, l, c, ok = grove.ParseArgOrigin(m.arg(x.ModeArg))
+			if !ok || kind != 's' {
+				return "", false
+			}
+			for _, k := range b.byPos[cbomPos{m.site.File, l, c}] {
+				if mode, ok := pyMode(b.work[k].site.Key); ok {
+					return mode, true
+				}
+			}
+			return "", false
+		}
+	}
+	return "", false
 }
 
 // functions is the cryptoFunctions the methods called on a site's object
@@ -568,6 +980,35 @@ func (b *cbomBuild) bitsAt(pos cbomPos) int {
 	return 0
 }
 
+// fromReceiver is a method's asset as the value it is called on was made:
+// key.Public() names ECDSA-P-256 when key came from
+// ecdsa.GenerateKey(elliptic.P256(), ...). Only a more specific name of
+// the same algorithm is taken (ECDSA → ECDSA-P-256, RSA → RSA-2048).
+func (b *cbomBuild) fromReceiver(i int, a CryptoAsset) CryptoAsset {
+	w := b.work[i]
+	if a.Type != "algorithm" {
+		return a
+	}
+	if w.recv.line == 0 {
+		// A key a repository function made, in another function.
+		if strings.HasPrefix(w.site.Key, "go:") && w.site.Col > 0 {
+			if m, ok := b.goHelperKey(i, a); ok {
+				return m
+			}
+		}
+		return a
+	}
+	m, ok := b.assetAt(w.recv)
+	if !ok || m.Type != "algorithm" {
+		return a
+	}
+	// ECDSA → ECDSA-P-256; ECDH → x25519 (an ECDH curve's own name).
+	if receiverRefines(a, m) {
+		return m
+	}
+	return a
+}
+
 // one is a site's asset when it names exactly one, itself.
 func (b *cbomBuild) one(i int) (CryptoAsset, bool) {
 	outs := b.outcomes(i)
@@ -591,6 +1032,18 @@ func (b *cbomBuild) assetAt(pos cbomPos) (CryptoAsset, bool) {
 func (b *cbomBuild) argValues(i, n int) ([]cbomValue, bool) {
 	w := b.work[i]
 	raw := w.arg(n)
+	if raw == "" && w.alias != nil {
+		return b.flow.paramValues(*w.alias, n-1, 0, map[string]bool{})
+	}
+	if raw == "" && strings.HasPrefix(w.site.Key, webCryptoPrefix) {
+		return b.jsLocalValues(i, n-1)
+	}
+	if raw == "" && strings.HasPrefix(w.site.Key, "jvm:") {
+		return b.javaSiteValues(i, n-1)
+	}
+	if attr := w.pySelf[n-1]; raw == "" && attr != "" {
+		return b.pySelfValues(w, attr)
+	}
 	if raw == "" {
 		return nil, false
 	}
@@ -732,7 +1185,11 @@ func (f *cbomFlow) paramValues(fn grove.IndexSymbol, param, depth int, seen map[
 	seen[key] = true
 	var out []cbomValue
 	complete, any := true, false
-	for _, c := range f.callsInto(fn.ID) {
+	calls := f.callsInto(fn.ID)
+	if len(calls) == 0 && langOfPath(fn.FilePath) == "java" {
+		calls = f.javaSelfCalls(fn)
+	}
+	for _, c := range calls {
 		if f.b.noTests && isTestFilePath(c.File) {
 			continue
 		}
@@ -743,6 +1200,13 @@ func (f *cbomFlow) paramValues(fn grove.IndexSymbol, param, depth int, seen map[
 			continue
 		}
 		values, ok := f.eval(c, args[param], depth, seen)
+		if param+1 < len(args) {
+			for k := range values {
+				if values[k].next == "" {
+					values[k].next = args[param+1].text
+				}
+			}
+		}
 		out = append(out, values...)
 		complete = complete && ok
 	}
@@ -1015,7 +1479,51 @@ func (f *cbomFlow) eval(c grove.ResolvedCall, arg cbomArg, depth int, seen map[s
 			return here(v)
 		}
 	}
+	if lang == "python" {
+		if a, ok := f.b.pyClassConstant(c.File, strings.TrimSpace(arg.text)); ok {
+			return here(a.Name)
+		}
+	}
+	if reIdent.MatchString(arg.text) && haveCaller && depth < cbomFlowDepth {
+		// The caller's own local, given one value before the call
+		// (block, err := aes.NewCipher(key)): that value.
+		if local, ok := f.localValue(caller, arg.text, c.Line); ok {
+			return f.eval(c, local, depth+1, seen)
+		}
+	}
+	if lang == "java" && haveCaller {
+		// A field, a getter of one, or a getter of the caller's parameter.
+		if vals, ok, tried := f.javaField(caller, strings.TrimSpace(arg.text), depth, seen); tried {
+			return vals, ok
+		}
+	}
 	return nil, false
+}
+
+// localValue is the one expression fn gives its local name before line:
+// name := v, name, err := v, var name = v, const name = v. Two
+// assignments, or one in a loop header, or none: not known.
+func (f *cbomFlow) localValue(fn grove.IndexSymbol, name string, line int) (cbomArg, bool) {
+	lines := f.source(fn.FilePath)
+	re := regexp.MustCompile(`^(\s*(?:(?:const|let|var|final)\s+)?(?:[\p{L}_$][\p{L}\p{N}_$<>\[\]]*\s+)?)` + regexp.QuoteMeta(name) +
+		`((?:\s*,\s*[\p{L}_$][\p{L}\p{N}_$]*)*\s*:?=\s*)([^=].*?)\s*;?\s*$`)
+	any := regexp.MustCompile(`(^|[^\p{L}\p{N}_$.])` + regexp.QuoteMeta(name) + `(\s*,\s*[\p{L}_$][\p{L}\p{N}_$]*)*\s*(:?=[^=]|[-+*/%&|^]=)`)
+	var found cbomArg
+	n := 0
+	for ln := max(fn.Span.Start, 1); ln < line && ln <= len(lines); ln++ {
+		text := string(lines[ln-1])
+		if !any.MatchString(text) {
+			continue
+		}
+		m := re.FindStringSubmatchIndex(text)
+		if m == nil || strings.HasPrefix(strings.TrimSpace(text), "for ") {
+			return cbomArg{}, false
+		}
+		rhs := text[m[6]:m[7]]
+		found = cbomArg{text: strings.TrimSpace(rhs), line: ln, col: len([]rune(text[:m[6]])) + 1}
+		n++
+	}
+	return found, n == 1
 }
 
 // declaration is a symbol's source from the line it starts on.

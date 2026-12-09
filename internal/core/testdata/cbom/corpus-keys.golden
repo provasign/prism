@@ -37,7 +37,7 @@ go:crypto/ecdh#PrivateKey.ECDH	asset ECDH
 go:crypto/ecdh#PrivateKey.PublicKey	asset ECDH
 go:crypto/ecdh#PublicKey.Bytes	asset ECDH
 go:crypto/ecdh#X25519	asset x25519
-go:crypto/ecdsa#GenerateKey	asset ECDSA
+go:crypto/ecdsa#GenerateKey	asset from argument 0, else ECDSA
 go:crypto/ecdsa#PrivateKey.Public	asset ECDSA
 go:crypto/ecdsa#Sign	asset ECDSA
 go:crypto/ecdsa#Verify	asset ECDSA
@@ -132,13 +132,13 @@ go:crypto/x509#ECDSAWithSHA1	asset ECDSA-SHA-1
 go:crypto/x509#ECDSAWithSHA256	asset ECDSA-SHA-256
 go:crypto/x509#ECDSAWithSHA384	asset ECDSA-SHA-384
 go:crypto/x509#ECDSAWithSHA512	asset ECDSA-SHA-512
-go:crypto/x509#ExtKeyUsageAny	asset X.509 certificate
-go:crypto/x509#ExtKeyUsageClientAuth	asset X.509 certificate
-go:crypto/x509#ExtKeyUsageServerAuth	asset X.509 certificate
-go:crypto/x509#KeyUsageCRLSign	asset X.509 certificate
-go:crypto/x509#KeyUsageCertSign	asset X.509 certificate
-go:crypto/x509#KeyUsageDigitalSignature	asset X.509 certificate
-go:crypto/x509#KeyUsageKeyEncipherment	asset X.509 certificate
+go:crypto/x509#ExtKeyUsageAny	operation: options or details of a call that is classified on its own
+go:crypto/x509#ExtKeyUsageClientAuth	operation: options or details of a call that is classified on its own
+go:crypto/x509#ExtKeyUsageServerAuth	operation: options or details of a call that is classified on its own
+go:crypto/x509#KeyUsageCRLSign	operation: options or details of a call that is classified on its own
+go:crypto/x509#KeyUsageCertSign	operation: options or details of a call that is classified on its own
+go:crypto/x509#KeyUsageDigitalSignature	operation: options or details of a call that is classified on its own
+go:crypto/x509#KeyUsageKeyEncipherment	operation: options or details of a call that is classified on its own
 go:crypto/x509#MD2WithRSA	asset RSA-PKCS1-1.5-MD2
 go:crypto/x509#MD5WithRSA	asset RSA-PKCS1-1.5-MD5
 go:crypto/x509#MarshalPKCS8PrivateKey	asset private key
@@ -158,7 +158,7 @@ go:crypto/x509#SHA384WithRSA	asset RSA-PKCS1-1.5-SHA-384
 go:crypto/x509#SHA384WithRSAPSS	asset RSA-PSS-SHA-384
 go:crypto/x509#SHA512WithRSA	asset RSA-PKCS1-1.5-SHA-512
 go:crypto/x509#SHA512WithRSAPSS	asset RSA-PSS-SHA-512
-go:crypto/x509#UnknownSignatureAlgorithm	asset unspecified signature
+go:crypto/x509#UnknownSignatureAlgorithm	not an asset: a placeholder for an algorithm the library does not recognise, not an algorithm
 go:golang.org/x/crypto/chacha20poly1305#New	asset ChaCha20-Poly1305
 go:golang.org/x/crypto/cryptobyte#Builder.AddBytes	not an asset: a data-encoding helper, not cryptography
 go:golang.org/x/crypto/cryptobyte#Builder.AddUint16	not an asset: a data-encoding helper, not cryptography
@@ -214,29 +214,29 @@ jvm:javax.crypto#Mac.reset	operation: a method of an object whose algorithm was 
 jvm:javax.crypto#Mac.update	operation: a method of an object whose algorithm was chosen where it was made
 jvm:javax.crypto.spec#IvParameterSpec.IvParameterSpec	asset initialization vector
 jvm:javax.crypto.spec#SecretKeySpec.SecretKeySpec	asset from argument 1, else unspecified algorithm
-jvm:javax.net.ssl#HostnameVerifier.verify	asset X.509 certificate
+jvm:javax.net.ssl#HostnameVerifier.verify	operation: checks a host name against the peer's certificate; the certificate is the TLS session's
 jvm:javax.net.ssl#SSLContext.getInstance	asset from argument 0, else TLS
-jvm:javax.net.ssl#SSLContext.getServerSocketFactory	asset TLS
-jvm:javax.net.ssl#SSLContext.getSocketFactory	asset TLS
-jvm:javax.net.ssl#SSLContext.init	asset TLS
+jvm:javax.net.ssl#SSLContext.getServerSocketFactory	operation: a method of an object whose algorithm was chosen where it was made
+jvm:javax.net.ssl#SSLContext.getSocketFactory	operation: a method of an object whose algorithm was chosen where it was made
+jvm:javax.net.ssl#SSLContext.init	operation: a method of an object whose algorithm was chosen where it was made
 jvm:javax.net.ssl#SSLException.SSLException	not an asset: an error or exception type
 jvm:javax.net.ssl#SSLHandshakeException.SSLHandshakeException	not an asset: an error or exception type
-jvm:javax.net.ssl#SSLServerSocket.setUseClientMode	asset TLS
-jvm:javax.net.ssl#SSLSocket.getEnableSessionCreation	asset TLS
-jvm:javax.net.ssl#SSLSocket.getEnabledCipherSuites	asset TLS
-jvm:javax.net.ssl#SSLSocket.getEnabledProtocols	asset TLS
-jvm:javax.net.ssl#SSLSocket.getNeedClientAuth	asset TLS
-jvm:javax.net.ssl#SSLSocket.getSession	asset TLS
-jvm:javax.net.ssl#SSLSocket.getUseClientMode	asset TLS
-jvm:javax.net.ssl#SSLSocket.getWantClientAuth	asset TLS
-jvm:javax.net.ssl#SSLSocket.setEnableSessionCreation	asset TLS
-jvm:javax.net.ssl#SSLSocket.setEnabledCipherSuites	asset TLS
-jvm:javax.net.ssl#SSLSocket.setEnabledProtocols	asset TLS
-jvm:javax.net.ssl#SSLSocket.setNeedClientAuth	asset TLS
-jvm:javax.net.ssl#SSLSocket.setUseClientMode	asset TLS
-jvm:javax.net.ssl#SSLSocket.setWantClientAuth	asset TLS
-jvm:javax.net.ssl#SSLSocket.startHandshake	asset TLS
-jvm:javax.net.ssl#SSLSocketFactory.createSocket	asset TLS
+jvm:javax.net.ssl#SSLServerSocket.setUseClientMode	operation: a method of an object whose algorithm was chosen where it was made
+jvm:javax.net.ssl#SSLSocket.getEnableSessionCreation	operation: a method of an object whose algorithm was chosen where it was made
+jvm:javax.net.ssl#SSLSocket.getEnabledCipherSuites	operation: a method of an object whose algorithm was chosen where it was made
+jvm:javax.net.ssl#SSLSocket.getEnabledProtocols	operation: a method of an object whose algorithm was chosen where it was made
+jvm:javax.net.ssl#SSLSocket.getNeedClientAuth	operation: a method of an object whose algorithm was chosen where it was made
+jvm:javax.net.ssl#SSLSocket.getSession	operation: a method of an object whose algorithm was chosen where it was made
+jvm:javax.net.ssl#SSLSocket.getUseClientMode	operation: a method of an object whose algorithm was chosen where it was made
+jvm:javax.net.ssl#SSLSocket.getWantClientAuth	operation: a method of an object whose algorithm was chosen where it was made
+jvm:javax.net.ssl#SSLSocket.setEnableSessionCreation	operation: a method of an object whose algorithm was chosen where it was made
+jvm:javax.net.ssl#SSLSocket.setEnabledCipherSuites	operation: a method of an object whose algorithm was chosen where it was made
+jvm:javax.net.ssl#SSLSocket.setEnabledProtocols	operation: a method of an object whose algorithm was chosen where it was made
+jvm:javax.net.ssl#SSLSocket.setNeedClientAuth	operation: a method of an object whose algorithm was chosen where it was made
+jvm:javax.net.ssl#SSLSocket.setUseClientMode	operation: a method of an object whose algorithm was chosen where it was made
+jvm:javax.net.ssl#SSLSocket.setWantClientAuth	operation: a method of an object whose algorithm was chosen where it was made
+jvm:javax.net.ssl#SSLSocket.startHandshake	operation: a method of an object whose algorithm was chosen where it was made
+jvm:javax.net.ssl#SSLSocketFactory.createSocket	operation: a method of an object whose algorithm was chosen where it was made
 jvm:javax.net.ssl#TrustManagerFactory.getDefaultAlgorithm	asset X.509 certificate
 jvm:javax.net.ssl#TrustManagerFactory.getInstance	asset X.509 certificate
 jvm:javax.net.ssl#TrustManagerFactory.getTrustManagers	asset X.509 certificate

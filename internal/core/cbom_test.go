@@ -466,3 +466,35 @@ func TestCBOMStaleIndex(t *testing.T) {
 		t.Errorf("message names no fix: %v", err)
 	}
 }
+
+// A Go file using a cryptography package this toolchain lacks, or left
+// out by its build constraint, makes Go coverage partial and is named.
+func TestCBOMGoLeftOut(t *testing.T) {
+	dir := t.TempDir()
+	write := func(name, src string) {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(src), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("future.go", "//go:build go1.99\n\npackage p\n\nimport \"crypto/notyet\"\n\nvar _ = notyet.New\n")
+	write("windows.go", "//go:build windows\n\npackage p\n\nimport \"crypto/sha256\"\n\nfunc f() { sha256.New() }\n")
+	write("plain.go", "package p\n\nimport \"crypto/sha256\"\n\nfunc g() { sha256.New() }\n")
+	write("built.go", "//go:build !windows\n\npackage p\n\nimport \"crypto/sha512\"\n\nfunc h() { sha512.New() }\n")
+	refs := []grove.ExternalRef{{Key: "go:crypto/sha256#New", File: "plain.go"}, {Key: "go:crypto/sha512#New", File: "built.go"}}
+	cov := []DepsCoverage{{Language: "go", Files: 4, State: "complete"}}
+	read := cbomGoLeftOut(cov, dir, refs, false)
+	var keys []string
+	for _, r := range read {
+		keys = append(keys, r.File+" "+r.Key)
+	}
+	if got := strings.Join(keys, ", "); got != "future.go go:crypto/notyet#New, windows.go go:crypto/sha256#New" {
+		t.Errorf("read from syntax: %s", got)
+	}
+	want := "2 file(s) using cryptography the compiler pass could not read, read through imported package names instead: future.go (crypto/notyet not in this Go toolchain), windows.go (build constraint windows)"
+	if cov[0].State != "partial" || cov[0].Detail != want {
+		t.Errorf("got %s: %s\nwant partial: %s", cov[0].State, cov[0].Detail, want)
+	}
+	if ok, why := cbomComplete(cov); ok || !strings.Contains(why, "future.go") {
+		t.Errorf("complete %v %q", ok, why)
+	}
+}

@@ -1,0 +1,662 @@
+[
+ [
+  "age",
+  "uitacllc.key",
+  "private key"
+ ],
+ [
+  "spiffe",
+  "wrong-leaf-no-digital-signature.pem",
+  "certificate"
+ ],
+ [
+  "spiffe",
+  "wrong-leaf-empty-id.pem",
+  "certificate"
+ ],
+ [
+  "spiffe",
+  "wrong-leaf-crl-sign.pem",
+  "certificate"
+ ],
+ [
+  "spiffe",
+  "wrong-leaf-cert-sign.pem",
+  "certificate"
+ ],
+ [
+  "spiffe",
+  "wrong-leaf-ca-true.pem",
+  "certificate"
+ ],
+ [
+  "spiffe",
+  "wrong-intermediate-no-key-cert-sign.pem",
+  "certificate"
+ ],
+ [
+  "spiffe",
+  "wrong-intermediate-no-ca.pem",
+  "certificate"
+ ],
+ [
+  "spiffe",
+  "key-pkcs8-rsa.pem",
+  "private key"
+ ],
+ [
+  "spiffe",
+  "key-pkcs8-ecdsa.pem",
+  "private key"
+ ],
+ [
+  "spiffe",
+  "good-leaf-only.pem",
+  "certificate"
+ ],
+ [
+  "spiffe",
+  "good-leaf-and-intermediate.pem",
+  "certificate"
+ ],
+ [
+  "spiffe",
+  "good-key-and-cert.pem",
+  "certificate"
+ ],
+ [
+  "spiffe",
+  "good-cert-and-key.pem",
+  "certificate"
+ ],
+ [
+  "spiffe",
+  "corrupt-key.pem",
+  "private key"
+ ],
+ [
+  "spiffe",
+  "corrupt-cert.pem",
+  "certificate"
+ ],
+ [
+  "spiffe",
+  "not-pem.pem",
+  "other"
+ ],
+ [
+  "spiffe",
+  "key.pem",
+  "private key"
+ ],
+ [
+  "spiffe",
+  "empty.pem",
+  "other"
+ ],
+ [
+  "spiffe",
+  "corrupted.pem",
+  "certificate"
+ ],
+ [
+  "spiffe",
+  "certs.pem",
+  "certificate"
+ ],
+ [
+  "spiffe",
+  "cert.pem",
+  "certificate"
+ ],
+ [
+  "dtls",
+  "server.pub.pem",
+  "certificate"
+ ],
+ [
+  "dtls",
+  "server.pem",
+  "private key"
+ ],
+ [
+  "dtls",
+  "client.pub.pem",
+  "certificate"
+ ],
+ [
+  "dtls",
+  "client.pem",
+  "private key"
+ ],
+ [
+  "commons-net",
+  "ftpserver.jks",
+  "key store"
+ ],
+ [
+  "jjwt",
+  "X448.pub.pem",
+  "public key"
+ ],
+ [
+  "jjwt",
+  "X448.pkcs8.pem",
+  "private key"
+ ],
+ [
+  "jjwt",
+  "X448.crt.pem",
+  "certificate"
+ ],
+ [
+  "jjwt",
+  "X25519.pub.pem",
+  "public key"
+ ],
+ [
+  "jjwt",
+  "X25519.pkcs8.pem",
+  "private key"
+ ],
+ [
+  "jjwt",
+  "X25519.crt.pem",
+  "certificate"
+ ],
+ [
+  "jjwt",
+  "RS512.pub.pem",
+  "public key"
+ ],
+ [
+  "jjwt",
+  "RS512.pkcs8.pem",
+  "private key"
+ ],
+ [
+  "jjwt",
+  "RS512.crt.pem",
+  "certificate"
+ ],
+ [
+  "jjwt",
+  "RS384.pub.pem",
+  "public key"
+ ],
+ [
+  "jjwt",
+  "RS384.pkcs8.pem",
+  "private key"
+ ],
+ [
+  "jjwt",
+  "RS384.crt.pem",
+  "certificate"
+ ],
+ [
+  "jjwt",
+  "RS256.pub.pem",
+  "public key"
+ ],
+ [
+  "jjwt",
+  "RS256.pkcs8.pem",
+  "private key"
+ ],
+ [
+  "jjwt",
+  "RS256.crt.pem",
+  "certificate"
+ ],
+ [
+  "jjwt",
+  "PS512.pub.pem",
+  "public key"
+ ],
+ [
+  "jjwt",
+  "PS512.pkcs8.pem",
+  "private key"
+ ],
+ [
+  "jjwt",
+  "PS512.crt.pem",
+  "certificate"
+ ],
+ [
+  "jjwt",
+  "PS384.pub.pem",
+  "public key"
+ ],
+ [
+  "jjwt",
+  "PS384.pkcs8.pem",
+  "private key"
+ ],
+ [
+  "jjwt",
+  "PS384.crt.pem",
+  "certificate"
+ ],
+ [
+  "jjwt",
+  "PS256.pub.pem",
+  "public key"
+ ],
+ [
+  "jjwt",
+  "PS256.pkcs8.pem",
+  "private key"
+ ],
+ [
+  "jjwt",
+  "PS256.crt.pem",
+  "certificate"
+ ],
+ [
+  "jjwt",
+  "Ed448.pub.pem",
+  "public key"
+ ],
+ [
+  "jjwt",
+  "Ed448.pkcs8.pem",
+  "private key"
+ ],
+ [
+  "jjwt",
+  "Ed448.crt.pem",
+  "certificate"
+ ],
+ [
+  "jjwt",
+  "Ed25519.pub.pem",
+  "public key"
+ ],
+ [
+  "jjwt",
+  "Ed25519.pkcs8.pem",
+  "private key"
+ ],
+ [
+  "jjwt",
+  "Ed25519.crt.pem",
+  "certificate"
+ ],
+ [
+  "jjwt",
+  "ES512.pub.pem",
+  "public key"
+ ],
+ [
+  "jjwt",
+  "ES512.pkcs8.pem",
+  "private key"
+ ],
+ [
+  "jjwt",
+  "ES512.crt.pem",
+  "certificate"
+ ],
+ [
+  "jjwt",
+  "ES384.pub.pem",
+  "public key"
+ ],
+ [
+  "jjwt",
+  "ES384.pkcs8.pem",
+  "private key"
+ ],
+ [
+  "jjwt",
+  "ES384.crt.pem",
+  "certificate"
+ ],
+ [
+  "jjwt",
+  "ES256.pub.pem",
+  "public key"
+ ],
+ [
+  "jjwt",
+  "ES256.pkcs8.pem",
+  "private key"
+ ],
+ [
+  "jjwt",
+  "ES256.crt.pem",
+  "certificate"
+ ],
+ [
+  "shiro",
+  "test-keystore.pem",
+  "certificate"
+ ],
+ [
+  "shiro",
+  "test-keystore.jks",
+  "key store"
+ ],
+ [
+  "jsonwebtoken",
+  "secp521r1-private.pem",
+  "private key"
+ ],
+ [
+  "jsonwebtoken",
+  "secp384r1-private.pem",
+  "private key"
+ ],
+ [
+  "jsonwebtoken",
+  "rsa-public.pem",
+  "public key"
+ ],
+ [
+  "jsonwebtoken",
+  "rsa-public-key.pem",
+  "public key"
+ ],
+ [
+  "jsonwebtoken",
+  "rsa-pss-private.pem",
+  "private key"
+ ],
+ [
+  "jsonwebtoken",
+  "rsa-pss-invalid-salt-length-private.pem",
+  "private key"
+ ],
+ [
+  "jsonwebtoken",
+  "rsa-private.pem",
+  "private key"
+ ],
+ [
+  "jsonwebtoken",
+  "pub.pem",
+  "certificate"
+ ],
+ [
+  "jsonwebtoken",
+  "priv.pem",
+  "private key"
+ ],
+ [
+  "jsonwebtoken",
+  "prime256v1-private.pem",
+  "private key"
+ ],
+ [
+  "jsonwebtoken",
+  "invalid_pub.pem",
+  "certificate"
+ ],
+ [
+  "jsonwebtoken",
+  "ecdsa-public.pem",
+  "public key"
+ ],
+ [
+  "jsonwebtoken",
+  "ecdsa-public-x509.pem",
+  "certificate"
+ ],
+ [
+  "jsonwebtoken",
+  "ecdsa-public-invalid.pem",
+  "public key"
+ ],
+ [
+  "jsonwebtoken",
+  "ecdsa-private.pem",
+  "private key"
+ ],
+ [
+  "jsonwebtoken",
+  "dsa-public.pem",
+  "public key"
+ ],
+ [
+  "jsonwebtoken",
+  "dsa-private.pem",
+  "private key"
+ ],
+ [
+  "forge",
+  "server.key",
+  "private key"
+ ],
+ [
+  "pyjwt",
+  "testkey_rsa.pub",
+  "public key"
+ ],
+ [
+  "pyjwt",
+  "testkey_rsa.cer",
+  "certificate"
+ ],
+ [
+  "pyjwt",
+  "testkey_pkcs1.pub.pem",
+  "public key"
+ ],
+ [
+  "pyjwt",
+  "testkey_ed25519.pub.pem",
+  "public key"
+ ],
+ [
+  "pyjwt",
+  "testkey_ed25519.pub",
+  "public key"
+ ],
+ [
+  "pyjwt",
+  "testkey_ed25519.pem",
+  "private key"
+ ],
+ [
+  "pyjwt",
+  "testkey_ec_ssh.pub",
+  "public key"
+ ],
+ [
+  "pyjwt",
+  "testkey_ec.pub",
+  "public key"
+ ],
+ [
+  "pyjwt",
+  "testkey2_rsa.pub.pem",
+  "public key"
+ ],
+ [
+  "paramiko",
+  "test_rsa_password.key",
+  "private key"
+ ],
+ [
+  "paramiko",
+  "test_rsa_openssh_nopad.key",
+  "private key"
+ ],
+ [
+  "paramiko",
+  "test_rsa_openssh.key",
+  "private key"
+ ],
+ [
+  "paramiko",
+  "test_rsa.key.pub",
+  "public key"
+ ],
+ [
+  "paramiko",
+  "test_ed25519_password.key",
+  "private key"
+ ],
+ [
+  "paramiko",
+  "test_ed25519-funky-padding_password.key",
+  "private key"
+ ],
+ [
+  "paramiko",
+  "test_ed25519-funky-padding.key",
+  "private key"
+ ],
+ [
+  "paramiko",
+  "test_ecdsa_password_521.key",
+  "private key"
+ ],
+ [
+  "paramiko",
+  "test_ecdsa_password_384.key",
+  "private key"
+ ],
+ [
+  "paramiko",
+  "test_ecdsa_password_256.key",
+  "private key"
+ ],
+ [
+  "paramiko",
+  "test_ecdsa_521.key",
+  "private key"
+ ],
+ [
+  "paramiko",
+  "test_ecdsa_384_openssh.key",
+  "private key"
+ ],
+ [
+  "paramiko",
+  "test_ecdsa_384.key",
+  "private key"
+ ],
+ [
+  "paramiko",
+  "blank_rsa.key",
+  "other"
+ ],
+ [
+  "paramiko",
+  "badhash_key2.ed25519.key",
+  "private key"
+ ],
+ [
+  "paramiko",
+  "badhash_key1.ed25519.key",
+  "private key"
+ ],
+ [
+  "paramiko",
+  "rsa.key-cert.pub",
+  "public key"
+ ],
+ [
+  "paramiko",
+  "rsa.key",
+  "private key"
+ ],
+ [
+  "paramiko",
+  "rsa-passphrased.key",
+  "private key"
+ ],
+ [
+  "paramiko",
+  "rsa-missing.key-cert.pub",
+  "public key"
+ ],
+ [
+  "paramiko",
+  "rsa-lonely.key",
+  "private key"
+ ],
+ [
+  "paramiko",
+  "ed448.key",
+  "private key"
+ ],
+ [
+  "paramiko",
+  "ed25519.key-cert.pub",
+  "public key"
+ ],
+ [
+  "paramiko",
+  "ed25519.key",
+  "private key"
+ ],
+ [
+  "paramiko",
+  "ecdsa-256.key-cert.pub",
+  "public key"
+ ],
+ [
+  "paramiko",
+  "ecdsa-256.key",
+  "private key"
+ ],
+ [
+  "golang-jwt",
+  "sample_key.pub",
+  "public key"
+ ],
+ [
+  "golang-jwt",
+  "privateSecure.pem",
+  "private key"
+ ],
+ [
+  "golang-jwt",
+  "examplePaddedKey-public.pem",
+  "public key"
+ ],
+ [
+  "golang-jwt",
+  "ed25519-public.pem",
+  "public key"
+ ],
+ [
+  "golang-jwt",
+  "ed25519-private.pem",
+  "private key"
+ ],
+ [
+  "golang-jwt",
+  "ec512-public.pem",
+  "public key"
+ ],
+ [
+  "golang-jwt",
+  "ec512-private.pem",
+  "private key"
+ ],
+ [
+  "golang-jwt",
+  "ec384-public.pem",
+  "public key"
+ ],
+ [
+  "golang-jwt",
+  "ec384-private.pem",
+  "private key"
+ ],
+ [
+  "golang-jwt",
+  "ec256-public.pem",
+  "public key"
+ ],
+ [
+  "golang-jwt",
+  "ec256-private.pem",
+  "private key"
+ ]
+]

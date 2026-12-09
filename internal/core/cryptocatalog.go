@@ -75,6 +75,14 @@ type cryptoRule struct {
 	Why string
 }
 
+// cryptoArgDefault: for a by-argument key, the value the API uses when
+// the call leaves the argument out (Node's pbkdf2Sync(p, s, c, len) is
+// PBKDF2 with SHA-1).
+var cryptoArgDefault = map[string]string{
+	"npm:node:crypto#pbkdf2":     "sha1",
+	"npm:node:crypto#pbkdf2Sync": "sha1",
+}
+
 func algorithm(name, primitive string) CryptoAsset {
 	return CryptoAsset{Type: "algorithm", Name: name, Primitive: primitive}
 }
@@ -166,6 +174,8 @@ func cryptoScope(key string) bool {
 		pkg, _, _ := strings.Cut(key[3:], "#")
 		return pkg == "crypto" || strings.HasPrefix(pkg, "crypto/") ||
 			pkg == "golang.org/x/crypto" || strings.HasPrefix(pkg, "golang.org/x/crypto/")
+	case strings.HasPrefix(key, bcPrefix):
+		return bcScope(key)
 	case strings.HasPrefix(key, "jvm:"):
 		pkg, _, _ := strings.Cut(key[4:], "#")
 		for _, p := range []string{"java.security", "javax.crypto", "javax.net.ssl"} {
@@ -195,6 +205,7 @@ var cryptoCatalog = func() []cryptoRule {
 	goTLSCatalog(named, byArg, op, none)
 	goXCatalog(named, byArg, op, none)
 	jvmCatalog(named, byArg, op, none)
+	bcCatalog(named, byArg, op, none)
 	nodeCatalog(named, byArg, op, none)
 	pyCatalog(named, byArg, op, none)
 	return r
@@ -207,18 +218,24 @@ type (
 )
 
 const (
-	whyMethod    = "a method of an object whose algorithm was chosen where it was made"
-	whyError     = "an error or exception type"
-	whyCompare   = "a constant-time comparison"
-	whyEncoding  = "a data-encoding helper, not cryptography"
-	whyAccess    = "Java access control (permissions, protection domains), not cryptography"
-	whyProviders = "the provider registry or a list of supported algorithms"
-	whySPI       = "a provider's implementation interface (SPI)"
-	whyTypeName  = "a type's name; an asset of the type is listed where it is made"
-	whyOptions   = "options or details of a call that is classified on its own"
-	whyAlias     = "a type alias for data or encodings"
-	whySerial    = "a serialization version number, not cryptography"
-	whyKeyCodec  = "encodes or decodes a key or certificate whose algorithm was chosen elsewhere"
+	whyMethod       = "a method of an object whose algorithm was chosen where it was made"
+	whyError        = "an error or exception type"
+	whyFeatureCheck = "a check that the function exists (typeof), not a call"
+	whyTypeCheck    = "a type check (isinstance), not a use"
+	whyAccessor     = "reads which curve a key is on, no operation with the key"
+	whyCompare      = "a constant-time comparison"
+	whyEncoding     = "a data-encoding helper, not cryptography"
+	whyAccess       = "Java access control (permissions, protection domains), not cryptography"
+	whyProviders    = "the provider registry or a list of supported algorithms"
+	whySPI          = "a provider's implementation interface (SPI)"
+	whyTypeName     = "a type's name; an asset of the type is listed where it is made"
+	whyOptions      = "options or details of a call that is classified on its own"
+	whyAlias        = "a type alias for data or encodings"
+	whySerial       = "a serialization version number, not cryptography"
+	whyKeyCodec     = "encodes or decodes a key or certificate whose algorithm was chosen elsewhere"
+	whyUnknownAlg   = "a placeholder for an algorithm the library does not recognise, not an algorithm"
+	whyHostname     = "checks a host name against the peer's certificate; the certificate is the TLS session's"
+	whySuperCtor    = "a subclass's constructor calling its superclass's: the subclass decides what it does"
 )
 
 // withParams reads an integer argument as the asset's parameter set (a key
@@ -358,10 +375,12 @@ func goPublicKeyCatalog(named namedFn, byArg byArgFn, op, none whyFn) {
 	none("go:crypto/rsa#Err*", whyError)
 
 	named("go:crypto/ecdsa#", algorithm("ECDSA", "signature"), "")
-	for f, fn := range map[string]string{"GenerateKey": "keygen", "Sign": "sign", "SignASN1": "sign", "Verify": "verify",
+	for f, fn := range map[string]string{"Sign": "sign", "SignASN1": "sign", "Verify": "verify",
 		"VerifyASN1": "verify", "PrivateKey.Sign": "sign"} {
 		named("go:crypto/ecdsa#"+f, algorithm("ECDSA", "signature"), fn)
 	}
+	// The curve is the argument: ECDSA-P-256 from elliptic.P256().
+	byArg("go:crypto/ecdsa#GenerateKey", 0, onCurve("ECDSA", "signature"), algorithm("ECDSA", "signature"), "keygen")
 	named("go:crypto/ed25519#", algorithm("Ed25519", "signature"), "")
 	for f, fn := range map[string]string{"GenerateKey": "keygen", "NewKeyFromSeed": "keygen", "Sign": "sign",
 		"PrivateKey.Sign": "sign", "Verify": "verify", "VerifyWithOptions": "verify"} {
@@ -387,6 +406,13 @@ func goPublicKeyCatalog(named namedFn, byArg byArgFn, op, none whyFn) {
 		named("go:crypto/ecdh#"+t, ecdh, "")
 	}
 	named("go:crypto/ecdh#Curve.GenerateKey", ecdh, "keygen")
+	// The key's curve, read (k.Curve() == ecdh.X25519(), a message): no
+	// operation with the key.
+	op("go:crypto/ecdh#PrivateKey.Curve", whyAccessor)
+	op("go:crypto/ecdh#PublicKey.Curve", whyAccessor)
+	// An ECDSA key turned into an ECDH key: key agreement follows.
+	named("go:crypto/ecdsa#PrivateKey.ECDH", ecdh, "")
+	named("go:crypto/ecdsa#PublicKey.ECDH", ecdh, "")
 
 	// crypto/elliptic: a curve for ECDSA or ECDH.
 	for f, c := range map[string]string{"P224": "P-224", "P256": "P-256", "P384": "P-384", "P521": "P-521"} {
@@ -411,6 +437,10 @@ func goPublicKeyCatalog(named namedFn, byArg byArgFn, op, none whyFn) {
 		named("go:crypto/mlkem/mlkemtest#Encapsulate"+b, algorithm("ML-KEM-"+b, "kem"), "encapsulate")
 	}
 	named("go:crypto/mldsa#", algorithm("ML-DSA", "signature"), "")
+	for _, p := range []string{"44", "65", "87"} {
+		// The parameter set: mldsa.MLDSA65().
+		named("go:crypto/mldsa#MLDSA"+p, CryptoAsset{Type: "algorithm", Name: "ML-DSA-" + p, Primitive: "signature", Params: p}, "")
+	}
 	named("go:crypto/hpke#", algorithm("HPKE", "pke"), "")
 
 	named("go:crypto/rand#", systemRandom, "generate")
@@ -465,10 +495,19 @@ func goTLSCatalog(named namedFn, byArg byArgFn, op, none whyFn) {
 		named("go:crypto/x509#"+c, algorithm(n, "signature"), "")
 	}
 	for c, a := range map[string]CryptoAsset{"RSA": algorithm("RSA", "pke"), "DSA": algorithm("DSA", "signature"),
-		"ECDSA": algorithm("ECDSA", "signature"), "Ed25519": algorithm("Ed25519", "signature"),
-		"UnknownSignatureAlgorithm": unresolved("signature"), "UnknownPublicKeyAlgorithm": unresolved("other")} {
+		"ECDSA": algorithm("ECDSA", "signature"), "Ed25519": algorithm("Ed25519", "signature")} {
 		named("go:crypto/x509#"+c, a, "")
 	}
+	for _, c := range []string{"UnknownSignatureAlgorithm", "UnknownPublicKeyAlgorithm"} {
+		none("go:crypto/x509#"+c, whyUnknownAlg)
+	}
+	// Legacy encrypted PEM blocks hold private keys, not certificates.
+	named("go:crypto/x509#DecryptPEMBlock", material("private key", "private-key"), "")
+	named("go:crypto/x509#EncryptPEMBlock", material("private key", "private-key"), "")
+	op("go:crypto/x509#IsEncryptedPEMBlock", whyOptions)
+	// Key usages: options of the certificate a template makes.
+	op("go:crypto/x509#ExtKeyUsage*", whyOptions)
+	op("go:crypto/x509#KeyUsage*", whyOptions)
 	for f, a := range map[string]CryptoAsset{
 		"ParsePKCS1PrivateKey": material("RSA private key", "private-key"), "MarshalPKCS1PrivateKey": material("RSA private key", "private-key"),
 		"ParsePKCS1PublicKey": material("RSA public key", "public-key"), "MarshalPKCS1PublicKey": material("RSA public key", "public-key"),
@@ -558,6 +597,10 @@ func goXCatalog(named namedFn, byArg byArgFn, op, none whyFn) {
 	named(x+"ocsp#", x509Certificate, "")
 	named(x+"pkcs12#", material("PKCS#12 key store", "key"), "")
 	named(x+"ssh#", protocol("SSH", "ssh", ""), "")
+	for _, e := range []string{"PassphraseMissingError", "ExitError", "ExitMissingError", "OpenChannelError",
+		"ServerAuthError", "PartialSuccessError"} {
+		none(x+"ssh#"+e, whyError)
+	}
 	named(x+"ssh/agent#", protocol("SSH", "ssh", ""), "")
 	named(x+"ssh/knownhosts#", protocol("SSH", "ssh", ""), "")
 	none(x+"ssh/terminal#", "terminal handling, not cryptography")
@@ -752,7 +795,11 @@ func jvmCryptoCatalog(named namedFn, byArg byArgFn, op, none whyFn) {
 	named(sc+"PBEParameterSpec.", material("salt", "salt"), "")
 	named(sc+"ChaCha20ParameterSpec.", algorithm("ChaCha20", "stream-cipher"), "")
 	named(sc+"OAEPParameterSpec.", algorithm("RSA-OAEP", "pke"), "")
-	named(sc+"PSource", algorithm("RSA-OAEP", "pke"), "")
+	// The digest is the first argument; DEFAULT is SHA-1 with MGF1-SHA-1.
+	byArg(sc+"OAEPParameterSpec.OAEPParameterSpec", 0, oaepOf, algorithm("RSA-OAEP", "pke"), "")
+	named(sc+"OAEPParameterSpec.DEFAULT", CryptoAsset{Type: "algorithm", Name: "RSA-OAEP-SHA-1", Primitive: "pke", Padding: "oaep"}, "")
+	// The OAEP label: an option of the OAEPParameterSpec that names the algorithm.
+	op(sc+"PSource", whyOptions)
 	named(sc+"DHParameterSpec.", algorithm("FFDH", "key-agree"), "")
 	named(sc+"DHGenParameterSpec.", algorithm("FFDH", "key-agree"), "keygen")
 	named(sc+"DHPublicKeySpec.", algorithm("FFDH", "key-agree"), "")
@@ -769,9 +816,22 @@ func jvmCryptoCatalog(named namedFn, byArg byArgFn, op, none whyFn) {
 	named(l, tlsProtocol, "")
 	byArg(l+"SSLContext.getInstance", 0, parseTLSName, tlsProtocol, "")
 	for _, t := range []string{"TrustManagerFactory.", "X509TrustManager.", "X509ExtendedTrustManager.", "TrustManager.",
-		"CertPathTrustManagerParameters.", "HostnameVerifier.", "HttpsURLConnection.setDefaultHostnameVerifier",
-		"HttpsURLConnection.setHostnameVerifier"} {
+		"CertPathTrustManagerParameters."} {
 		named(l+t, x509Certificate, "")
+	}
+	for _, t := range []string{"HostnameVerifier.", "HttpsURLConnection.setDefaultHostnameVerifier",
+		"HttpsURLConnection.setHostnameVerifier"} {
+		op(l+t, whyHostname)
+	}
+	// A TLS socket's, engine's or session's methods, and a context's
+	// besides the ones that make it: the protocol is the asset where the
+	// context or the default factory is made.
+	for _, t := range []string{"SSLSocket.", "SSLServerSocket.", "SSLEngine.", "SSLSession.", "ExtendedSSLSession.",
+		"SSLSocketFactory.createSocket", "SSLServerSocketFactory.createServerSocket", "SSLContext.init",
+		"SSLContext.getSocketFactory", "SSLContext.getServerSocketFactory", "SSLContext.createSSLEngine",
+		"SSLContext.getClientSessionContext", "SSLContext.getServerSessionContext", "SSLContext.getProtocol",
+		"SSLContext.getProvider", "SSLContext.getSupportedSSLParameters", "SSLContext.getDefaultSSLParameters"} {
+		op(l+t, whyMethod)
 	}
 	for _, e := range []string{"SSLException", "SSLHandshakeException", "SSLPeerUnverifiedException", "SSLProtocolException",
 		"SSLKeyException"} {
@@ -990,6 +1050,18 @@ var blockCipherName = regexp.MustCompile(`^(AES|3DES|DES|Blowfish|Twofish|CAST5|
 
 // blockMode names a mode of operation with the block cipher it runs over,
 // read from the asset an earlier call made (AES-256 gives AES-256-GCM).
+// onCurve names an algorithm on the curve its argument gives: the asset
+// of elliptic.P256() is EC-P-256, so ECDSA-P-256.
+func onCurve(name, primitive string) func(string) (CryptoAsset, bool) {
+	return func(s string) (CryptoAsset, bool) {
+		c, ok := strings.CutPrefix(s, "EC-")
+		if !ok || c == "" {
+			return CryptoAsset{}, false
+		}
+		return CryptoAsset{Type: "algorithm", Name: name + "-" + c, Primitive: primitive, Curve: c}, true
+	}
+}
+
 func blockMode(mode string) func(string) (CryptoAsset, bool) {
 	return func(s string) (CryptoAsset, bool) {
 		m := blockCipherName.FindStringSubmatch(s)

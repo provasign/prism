@@ -357,11 +357,11 @@ func cbomPEMBlock(rel string, line int, b *pem.Block) (CBOMMaterial, bool) {
 	encrypted := strings.Contains(b.Headers["Proc-Type"], "ENCRYPTED")
 	switch b.Type {
 	case "CERTIFICATE", "TRUSTED CERTIFICATE", "X509 CERTIFICATE":
-		c, err := x509.ParseCertificate(b.Bytes)
-		if err != nil {
+		if c, err := x509.ParseCertificate(b.Bytes); err == nil {
+			cbomCertificate(&m, c)
+		} else if !cbomExplicitECCertificate(&m, b.Bytes) {
 			return m, false
 		}
-		cbomCertificate(&m, c)
 	case "CERTIFICATE REQUEST", "NEW CERTIFICATE REQUEST":
 		r, err := x509.ParseCertificateRequest(b.Bytes)
 		if err != nil {
@@ -375,6 +375,8 @@ func cbomPEMBlock(rel string, line int, b *pem.Block) (CBOMMaterial, bool) {
 		m.Kind = "private-key"
 		if k, err := x509.ParsePKCS8PrivateKey(b.Bytes); err == nil {
 			cbomPrivateKey(&m, k)
+		} else {
+			cbomOtherKey(&m, b.Bytes, true)
 		}
 		if m.Algorithm == "" {
 			m.Unread = "a key algorithm this build does not parse"
@@ -388,6 +390,8 @@ func cbomPEMBlock(rel string, line int, b *pem.Block) (CBOMMaterial, bool) {
 		m.Kind, m.Algorithm, m.key = "private-key", "EC", algorithm("EC", "other")
 		if k, err := x509.ParseECPrivateKey(b.Bytes); err == nil && !encrypted {
 			cbomPrivateKey(&m, k)
+		} else if !encrypted {
+			cbomExplicitECKey(&m, b.Bytes, true)
 		}
 	case "DSA PRIVATE KEY":
 		m.Kind, m.Algorithm, m.key = "private-key", "DSA", algorithm("DSA", "signature")
@@ -404,11 +408,11 @@ func cbomPEMBlock(rel string, line int, b *pem.Block) (CBOMMaterial, bool) {
 		cbomSSHBlob(&m, blob)
 	case "PUBLIC KEY":
 		m.Kind = "public-key"
-		k, err := x509.ParsePKIXPublicKey(b.Bytes)
-		if err != nil {
+		if k, err := x509.ParsePKIXPublicKey(b.Bytes); err == nil {
+			cbomPublicKey(&m, k)
+		} else if !cbomOtherKey(&m, b.Bytes, false) && !cbomExplicitECKey(&m, b.Bytes, false) {
 			return m, false
 		}
-		cbomPublicKey(&m, k)
 	case "RSA PUBLIC KEY":
 		m.Kind = "public-key"
 		k, err := x509.ParsePKCS1PublicKey(b.Bytes)
@@ -537,6 +541,69 @@ func cbomPublicKey(m *CBOMMaterial, k any) {
 	m.Algorithm = m.key.Name
 }
 
+var (
+	oidRSAPSS = asn1.ObjectIdentifier{1, 2, 840, 113549, 1, 1, 10}
+	oidX448   = asn1.ObjectIdentifier{1, 3, 101, 111}
+	oidEd448  = asn1.ObjectIdentifier{1, 3, 101, 113}
+)
+
+// cbomOtherKey reads a PKCS #8 private key (private) or a
+// SubjectPublicKeyInfo whose algorithm crypto/x509 does not parse: an
+// RSASSA-PSS key (an RSA key restricted to PSS), Ed448 or X448.
+func cbomOtherKey(m *CBOMMaterial, der []byte, private bool) bool {
+	type algID struct {
+		Algorithm  asn1.ObjectIdentifier
+		Parameters asn1.RawValue `asn1:"optional"`
+	}
+	var oid asn1.ObjectIdentifier
+	var key []byte
+	if private {
+		var p struct {
+			Version int
+			Algo    algID
+			Key     []byte
+			Rest    asn1.RawValue `asn1:"optional,tag:0"`
+		}
+		if _, err := asn1.Unmarshal(der, &p); err != nil {
+			return false
+		}
+		oid, key = p.Algo.Algorithm, p.Key
+	} else {
+		var p struct {
+			Algo algID
+			Key  asn1.BitString
+		}
+		if _, err := asn1.Unmarshal(der, &p); err != nil {
+			return false
+		}
+		oid, key = p.Algo.Algorithm, p.Key.Bytes
+	}
+	switch {
+	case oid.Equal(oidRSAPSS):
+		n := 0
+		if private {
+			if k, err := x509.ParsePKCS1PrivateKey(key); err == nil {
+				n = k.N.BitLen()
+			}
+		} else if k, err := x509.ParsePKCS1PublicKey(key); err == nil {
+			n = k.N.BitLen()
+		}
+		m.key = CryptoAsset{Type: "algorithm", Name: "RSA-PSS", Primitive: "signature", Padding: "pss"}
+		if n > 0 {
+			m.Size, m.key.Params = n, strconv.Itoa(n)
+			m.key.Name += "-" + m.key.Params
+		}
+	case oid.Equal(oidEd448):
+		m.Size, m.key = 456, algorithm("Ed448", "signature")
+	case oid.Equal(oidX448):
+		m.Size, m.key = 448, CryptoAsset{Type: "algorithm", Name: "x448", Primitive: "key-agree", Curve: "Curve448"}
+	default:
+		return false
+	}
+	m.Algorithm = m.key.Name
+	return true
+}
+
 // cbomDER reads a binary file as a certificate or a key.
 func cbomDER(rel string, data []byte) (CBOMMaterial, bool) {
 	m := CBOMMaterial{File: rel, Format: "DER"}
@@ -545,6 +612,9 @@ func cbomDER(rel string, data []byte) (CBOMMaterial, bool) {
 	}
 	if c, err := x509.ParseCertificate(data); err == nil {
 		cbomCertificate(&m, c)
+		return m, true
+	}
+	if cbomExplicitECCertificate(&m, data) {
 		return m, true
 	}
 	if k, err := x509.ParsePKCS8PrivateKey(data); err == nil {
@@ -559,6 +629,12 @@ func cbomDER(rel string, data []byte) (CBOMMaterial, bool) {
 	} else if k, err := x509.ParsePKIXPublicKey(data); err == nil {
 		m.Kind = "public-key"
 		cbomPublicKey(&m, k)
+	} else if cbomOtherKey(&m, data, true) {
+		m.Kind = "private-key"
+	} else if cbomOtherKey(&m, data, false) || cbomExplicitECKey(&m, data, false) {
+		m.Kind = "public-key"
+	} else if cbomExplicitECKey(&m, data, true) {
+		m.Kind = "private-key"
 	} else {
 		return m, false
 	}
@@ -638,7 +714,7 @@ func cbomSSHBlob(m *CBOMMaterial, blob []byte) {
 	m.Algorithm = m.key.Name
 }
 
-var reSSHPublicKey = regexp.MustCompile(`^(?:[^#\s]\S*\s+)*?((?:sk-)?(?:ssh-rsa|ssh-dss|ssh-ed25519|ecdsa-sha2-nistp(?:256|384|521))(?:@openssh\.com)?)\s+(AAAA[A-Za-z0-9+/=]+)`)
+var reSSHPublicKey = regexp.MustCompile(`^(?:[^#\s]\S*\s+)*?((?:sk-)?(?:ssh-rsa|ssh-dss|ssh-ed25519|ecdsa-sha2-nistp(?:256|384|521))(?:-cert-v01)?(?:@openssh\.com)?)\s+(AAAA[A-Za-z0-9+/=]+)`)
 
 // cbomSSHPublicKeys reads the public keys of an SSH public key file or an
 // authorized_keys file, one per line.
@@ -654,6 +730,22 @@ func cbomSSHPublicKeys(rel string, data []byte) []CBOMMaterial {
 			continue
 		}
 		m := CBOMMaterial{File: rel, Line: i + 1, Kind: "public-key", Format: "OpenSSH"}
+		if strings.Contains(g[1], "-cert-v01") {
+			// An OpenSSH certificate: its type, a nonce, then the
+			// certified key's fields.
+			m.Kind, m.Format = "certificate", "OpenSSH certificate"
+			r := &sshReader{b: blob, ok: true}
+			kind := strings.Replace(string(r.field()), "-cert-v01", "", 1)
+			kind = strings.TrimSuffix(kind, "@openssh.com")
+			if strings.HasPrefix(kind, "sk-") {
+				kind += "@openssh.com"
+			}
+			r.field() // nonce
+			if !r.ok {
+				continue
+			}
+			blob = append(sshString(kind), r.b...)
+		}
 		cbomSSHBlob(&m, blob)
 		if m.Algorithm == "" {
 			continue
@@ -925,4 +1017,10 @@ func cbomTLSVersions(tokens []string) []CryptoAsset {
 		}
 	}
 	return out
+}
+
+// sshString is s in the SSH wire format: its length, then its bytes.
+func sshString(s string) []byte {
+	out := binary.BigEndian.AppendUint32(nil, uint32(len(s)))
+	return append(out, s...)
 }

@@ -278,3 +278,55 @@ func TestCryptoSerialVersionUID(t *testing.T) {
 		t.Errorf("RSAPrivateKey.getPrivateExponent: %+v, %v; want the RSA asset", r, ok)
 	}
 }
+
+// Bouncy Castle's lightweight API: a class's constructor names its
+// algorithm, its methods are operations, a static generator names its
+// algorithm, and a type's own name is an asset only where it is
+// constructed.
+func TestCryptoCatalogBouncyCastle(t *testing.T) {
+	const bc = "jvm:org.bouncycastle."
+	for key, want := range map[string]string{
+		bc + "crypto.digests#SHA256Digest.SHA256Digest":               "asset SHA-256",
+		bc + "crypto.digests#SHA256Digest.update":                     "operation",
+		bc + "crypto.engines#AESEngine":                               "asset AES",
+		bc + "crypto.modes#GCMBlockCipher.GCMBlockCipher":             "asset GCM",
+		bc + "crypto.generators#OpenBSDBCrypt":                        "not-asset",
+		bc + "crypto.generators#OpenBSDBCrypt.generate":               "asset bcrypt",
+		bc + "crypto.generators#Argon2BytesGenerator.init":            "operation",
+		bc + "crypto.params#Argon2Parameters.ARGON2_id":               "asset Argon2id",
+		bc + "crypto.params#Argon2Parameters.Builder":                 "operation",
+		bc + "crypto.signers#Ed25519Signer.Ed25519Signer":             "asset Ed25519",
+		bc + "pqc.crypto.mlkem#MLKEMGenerator.MLKEMGenerator":         "asset ML-KEM",
+		bc + "pqc.crypto.mlkem#MLKEMParameters.ml_kem_768":            "operation",
+		bc + "jce.provider#BouncyCastleProvider.BouncyCastleProvider": "not-asset",
+	} {
+		if !cryptoScope(key) {
+			t.Errorf("%s: not in the cryptography scope", key)
+			continue
+		}
+		r, ok := classifyCrypto(key)
+		got := "unclassified"
+		switch {
+		case !ok:
+		case r.Kind == cryptoNamed:
+			got = "asset " + r.Asset.Name
+		case r.Kind == cryptoOperation:
+			got = "operation"
+		case r.Kind == cryptoNotAsset:
+			got = "not-asset"
+		}
+		if got != want {
+			t.Errorf("%s: %s, want %s", key, got, want)
+		}
+	}
+	if cryptoScope(bc + "util.encoders#Hex.decode") {
+		t.Error("Bouncy Castle's encoders are not cryptography")
+	}
+	for src, want := range map[string]bool{"x = new Argon2BytesGenerator();": true, "final Argon2BytesGenerator gen": false,
+		"renew Argon2BytesGenerator": false} {
+		col := strings.Index(src, "Argon2BytesGenerator") + 1
+		if got := bcConstructed([]rune(src), col); got != want {
+			t.Errorf("bcConstructed(%q) = %v, want %v", src, got, want)
+		}
+	}
+}

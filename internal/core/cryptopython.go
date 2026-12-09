@@ -280,6 +280,12 @@ func pyCryptographyCatalog(named namedFn, byArg byArgFn, op, none whyFn) {
 		"ChaCha20": "ChaCha20", "ARC4": "RC4"} {
 		named(ci+"algorithms."+n, pyCipherAsset(a), "")
 	}
+	// The legacy ciphers cryptography moved to its decrepit package.
+	for n, a := range map[string]string{"TripleDES": "3DES", "Blowfish": "Blowfish", "CAST5": "CAST5", "SEED": "SEED-128",
+		"IDEA": "IDEA", "ARC4": "RC4", "RC2": "RC2"} {
+		named("py:cryptography.hazmat.decrepit.ciphers.algorithms."+n, pyCipherAsset(a), "")
+	}
+	op("py:cryptography.hazmat.decrepit.ciphers.modes", "a mode of operation, named with its cipher where the Cipher is made")
 	for n, a := range map[string]string{"AESGCM": "AES-GCM", "AESCCM": "AES-CCM", "AESOCB3": "AES-OCB", "AESSIV": "AES-SIV",
 		"AESGCMSIV": "AES-GCM-SIV", "ChaCha20Poly1305": "ChaCha20-Poly1305"} {
 		x := algorithm(a, "ae")

@@ -1,0 +1,602 @@
+[
+ {
+  "id": 3000,
+  "verdict": "C",
+  "reason": "ecdsa.GenerateKey(elliptic.P256(), rand.Reader) generates a P-256 ECDSA key.",
+  "should_be": ""
+ },
+ {
+  "id": 3001,
+  "verdict": "W",
+  "reason": "(*mldsa.PublicKey)(nil) is a nil-pointer type conversion used as an invalid-key test input, not a crypto use.",
+  "should_be": "not a crypto use"
+ },
+ {
+  "id": 3002,
+  "verdict": "C",
+  "reason": "ec.GenerateKey(rand.Reader) draws key material from crypto/rand.Reader.",
+  "should_be": ""
+ },
+ {
+  "id": 3003,
+  "verdict": "C",
+  "reason": "privJWK.Thumbprint(crypto.SHA256) computes a SHA-256 JWK thumbprint.",
+  "should_be": ""
+ },
+ {
+  "id": 3004,
+  "verdict": "C",
+  "reason": "ecdsa.GenerateKey(elliptic.P384(), rand.Reader) generates a P-384 ECDSA key.",
+  "should_be": ""
+ },
+ {
+  "id": 3005,
+  "verdict": "C",
+  "reason": "key.Public() of a jwxtest.GenerateEd25519Key key passed to jws.Verify with EdDSAEd25519.",
+  "should_be": ""
+ },
+ {
+  "id": 3006,
+  "verdict": "U*",
+  "reason": "x25519priv.PublicKey() derives the public key of an ECDH key generated with ecdh.X25519() on line 1559; the curve is a literal.",
+  "should_be": "ECDH-X25519"
+ },
+ {
+  "id": 3007,
+  "verdict": "C",
+  "reason": "ec := ecdh.P256(); ec.GenerateKey(rand.Reader) generates a P-256 ECDH key.",
+  "should_be": ""
+ },
+ {
+  "id": 3008,
+  "verdict": "C",
+  "reason": "crypto.verify('sha256', ..., {padding: RSA_PKCS1_PADDING}) with an RSA public key is RSA PKCS#1 v1.5 with SHA-256.",
+  "should_be": ""
+ },
+ {
+  "id": 3009,
+  "verdict": "C",
+  "reason": "x509.NewCertPool() builds a CA pool that the following lines fill with a parsed X.509 certificate.",
+  "should_be": ""
+ },
+ {
+  "id": 3010,
+  "verdict": "W",
+  "reason": "(*mldsa.PrivateKey)(nil) is a nil-pointer conversion used as an invalid-key test value.",
+  "should_be": "not a crypto use"
+ },
+ {
+  "id": 3011,
+  "verdict": "U",
+  "reason": "k.PublicKey() on an *ecdh.PrivateKey whose curve is only known at runtime.",
+  "should_be": "ECDH (curve runtime)"
+ },
+ {
+  "id": 3012,
+  "verdict": "C",
+  "reason": "ecdsa.GenerateKey(elliptic.P256(), rand.Reader) generates a P-256 EC key (used for ECDH-ES, but the call is ECDSA key generation on P-256).",
+  "should_be": ""
+ },
+ {
+  "id": 3013,
+  "verdict": "U*",
+  "reason": "mldsa.MLDSA44() at col 20 selects the ML-DSA-44 parameter set, a literal the tool could name.",
+  "should_be": "ML-DSA-44"
+ },
+ {
+  "id": 3014,
+  "verdict": "U",
+  "reason": "d.key.ECDH(pub) performs ECDH; the curve depends on the runtime key.",
+  "should_be": "ECDH (curve runtime)"
+ },
+ {
+  "id": 3015,
+  "verdict": "C",
+  "reason": "ckey.getOtherPrimeInfo() reads the multi-prime CRT components of an RSA private key being exported to a JWK; key size is not fixed here.",
+  "should_be": ""
+ },
+ {
+  "id": 3016,
+  "verdict": "C",
+  "reason": "keyBar is ecdsa.GenerateKey(elliptic.P256(), ...) at line 341, so keyBar.Public() is a P-256 ECDSA public key.",
+  "should_be": ""
+ },
+ {
+  "id": 3017,
+  "verdict": "C",
+  "reason": "HMACAlgorithm(HMACAlgorithm.SHA384) where SHA384 = hashlib.sha384, used by hmac.new at line 494.",
+  "should_be": ""
+ },
+ {
+  "id": 3018,
+  "verdict": "C",
+  "reason": "sha1.Sum(testCertificates[0].Raw) computes a SHA-1 certificate thumbprint (x5t).",
+  "should_be": ""
+ },
+ {
+  "id": 3019,
+  "verdict": "C",
+  "reason": "keySrv comes from ecdh.P384().GenerateKey at line 2442; PublicKey() yields the P-384 ECDH public key.",
+  "should_be": ""
+ },
+ {
+  "id": 3020,
+  "verdict": "C",
+  "reason": "key.Public() of an Ed25519 key passed to jws.Verify with EdDSAEd25519.",
+  "should_be": ""
+ },
+ {
+  "id": 3021,
+  "verdict": "C",
+  "reason": "ecdsa.GenerateKey(elliptic.P256(), rand.Reader) generates a P-256 ECDSA key.",
+  "should_be": ""
+ },
+ {
+  "id": 3022,
+  "verdict": "C",
+  "reason": "key is ed25519.PrivateKey in this type-switch case; key.Public() derives the Ed25519 public key.",
+  "should_be": ""
+ },
+ {
+  "id": 3023,
+  "verdict": "C",
+  "reason": "ecdsa.GenerateKey(elliptic.P256(), rand.Reader).",
+  "should_be": ""
+ },
+ {
+  "id": 3024,
+  "verdict": "C",
+  "reason": "x509.ParseCertificate parses the DER certificate from the handshake message.",
+  "should_be": ""
+ },
+ {
+  "id": 3025,
+  "verdict": "C",
+  "reason": "ec := ecdh.P256(); ec.GenerateKey(rand.Reader) generates a P-256 ECDH key.",
+  "should_be": ""
+ },
+ {
+  "id": 3026,
+  "verdict": "C",
+  "reason": "ed25519.NewKeyFromSeed(...).Public() derives the Ed25519 public key to check x.",
+  "should_be": ""
+ },
+ {
+  "id": 3027,
+  "verdict": "C",
+  "reason": "aliceSK.ECDH(bobSK.PublicKey()) performs ECDH on keys from ec := ecdh.P256().",
+  "should_be": ""
+ },
+ {
+  "id": 3028,
+  "verdict": "U",
+  "reason": "mldsa.Verify runs in a loop over ML-DSA-44/65/87 methods (key from mldsa.GenerateKey(method.Params)), so the parameter set varies.",
+  "should_be": "ML-DSA-44/65/87"
+ },
+ {
+  "id": 3029,
+  "verdict": "C",
+  "reason": "elliptic.P256() is iterated as the curve passed to ecdsa.GenerateKey at line 21.",
+  "should_be": ""
+ },
+ {
+  "id": 3030,
+  "verdict": "U*",
+  "reason": "4-argument crypto.pbkdf2Sync(p, s, c, dkLen) uses Node's default SHA-1 PRF, and this branch is only taken when md is 'sha1' (set on line 52).",
+  "should_be": "PBKDF2-HMAC-SHA1"
+ },
+ {
+  "id": 3031,
+  "verdict": "U",
+  "reason": "crv.NewPublicKey validates a point on the curve passed by callers ecdh.P256/P384/P521 (jwk/ecdsa.go:19-21); the curve is missing.",
+  "should_be": "ECDH-P-256/P-384/P-521 (point validation)"
+ },
+ {
+  "id": 3032,
+  "verdict": "W",
+  "reason": "isinstance(self.prepared_key, ecdsa.VerifyingKey) is only a type check.",
+  "should_be": "not a crypto use"
+ },
+ {
+  "id": 3033,
+  "verdict": "C",
+  "reason": "ssl.create_default_context() creates a TLS client context passed to PyJWKClient.",
+  "should_be": ""
+ },
+ {
+  "id": 3034,
+  "verdict": "U*",
+  "reason": "ECAlgorithm(ECAlgorithm.SHA256, SECP256R1) makes key.sign(ECDSA(SHA256)) at line 766 ES256; curve SECP256R1 literal on the line is missing.",
+  "should_be": "ECDSA-P-256-SHA-256"
+ },
+ {
+  "id": 3035,
+  "verdict": "W",
+  "reason": "chacha20poly1305.NonceSize appears only in a parameter array type declaration.",
+  "should_be": "not a crypto use"
+ },
+ {
+  "id": 3036,
+  "verdict": "C",
+  "reason": "rsa.SignPSS with hash chosen by case PS256/PS384/PS512; PS256 gives RSA-PSS with SHA-256, one alternative the code takes.",
+  "should_be": ""
+ },
+ {
+  "id": 3037,
+  "verdict": "C",
+  "reason": "ecdsa.GenerateKey(elliptic.P384(), rand.Reader) generates a P-384 key.",
+  "should_be": ""
+ },
+ {
+  "id": 3038,
+  "verdict": "C",
+  "reason": "getPbkdf2Params returns sha256.New for PBES2_HS256_A128KW, so pbkdf2.Key can use SHA-256 here.",
+  "should_be": ""
+ },
+ {
+  "id": 3039,
+  "verdict": "U*",
+  "reason": "algorithms.AES(zero_byte * 16) is a 16-byte (AES-128) key used with modes.CBC(x55 * 16) on line 104; the mode is a literal in the same expression.",
+  "should_be": "AES-128-CBC"
+ },
+ {
+  "id": 3040,
+  "verdict": "C",
+  "reason": "generateECDSAKey(t, elliptic.P384()) passes P-384 to the helper's ecdsa.GenerateKey.",
+  "should_be": ""
+ },
+ {
+  "id": 3041,
+  "verdict": "U",
+  "reason": "promisify(crypto.verify) wraps node verify; the algorithm is passed at the later call, not here.",
+  "should_be": "signature (algorithm runtime)"
+ },
+ {
+  "id": 3042,
+  "verdict": "C",
+  "reason": "hash := crypto.SHA256 is the default thumbprint hash AssignKeyID uses to compute the kid.",
+  "should_be": ""
+ },
+ {
+  "id": 3043,
+  "verdict": "C",
+  "reason": "sha1.Sum(nil) computes a SHA-1 digest used as a certificate thumbprint.",
+  "should_be": ""
+ },
+ {
+  "id": 3044,
+  "verdict": "C",
+  "reason": "File is an ssh-ed25519-cert-v01@openssh.com certificate holding an Ed25519 key.",
+  "should_be": ""
+ },
+ {
+  "id": 3045,
+  "verdict": "C",
+  "reason": "key.getPrivateExponent() reads the RSA private exponent to export it into a JWK.",
+  "should_be": ""
+ },
+ {
+  "id": 3046,
+  "verdict": "U*",
+  "reason": "rawKey is *ecdh.PrivateKey in the OKP import path where crv = jwa.X25519(); PublicKey() is an X25519 key, curve missing.",
+  "should_be": "X25519"
+ },
+ {
+  "id": 3047,
+  "verdict": "C",
+  "reason": "priv from genP256 (ecdh.P256().GenerateKey), priv.PublicKey() is a P-256 ECDH key.",
+  "should_be": ""
+ },
+ {
+  "id": 3048,
+  "verdict": "C",
+  "reason": "ecdh.P521().GenerateKey(rand.Reader) draws key material from the system CSPRNG.",
+  "should_be": ""
+ },
+ {
+  "id": 3049,
+  "verdict": "W",
+  "reason": "raw.Curve() is only used as a switch value compared against ecdh curves, not a crypto operation.",
+  "should_be": "not a crypto use"
+ },
+ {
+  "id": 3050,
+  "verdict": "C",
+  "reason": "_crypto.randomBytes(needed, cb) seeds forge's PRNG from node's CSPRNG.",
+  "should_be": ""
+ },
+ {
+  "id": 3051,
+  "verdict": "W",
+  "reason": "k.Curve() at this line is only an argument to fmt.Errorf in an error message.",
+  "should_be": ""
+ },
+ {
+  "id": 3052,
+  "verdict": "C",
+  "reason": "generateECDSAKey(t, elliptic.P521()) passes P-521 to the helper's ecdsa.GenerateKey.",
+  "should_be": ""
+ },
+ {
+  "id": 3053,
+  "verdict": "U",
+  "reason": "point.getAffineX() serializes an EC public key coordinate; curve is runtime (curveId).",
+  "should_be": "EC (curve runtime)"
+ },
+ {
+  "id": 3054,
+  "verdict": "C",
+  "reason": "ecdsa.GenerateKey(elliptic.P224(), rand.Reader) generates a P-224 EC key (to test rejection, but it is generated).",
+  "should_be": ""
+ },
+ {
+  "id": 3055,
+  "verdict": "C",
+  "reason": "The certificate's subject public key is RSA 2048-bit (openssl).",
+  "should_be": ""
+ },
+ {
+  "id": 3056,
+  "verdict": "U",
+  "reason": "rsa.GenerateKey(rand.Reader, c.Int(\"keysize\")) with size from a CLI flag.",
+  "should_be": "RSA (size runtime)"
+ },
+ {
+  "id": 3057,
+  "verdict": "U",
+  "reason": "rawKey.Bytes() reads an *ecdh.PrivateKey's scalar; the code labels it X25519 (line 118) but the curve is not fixed by the type.",
+  "should_be": "ECDH-X25519"
+ },
+ {
+  "id": 3058,
+  "verdict": "C",
+  "reason": "rand.Reader is passed as the randomness source to ecdsa.GenerateKey.",
+  "should_be": ""
+ },
+ {
+  "id": 3059,
+  "verdict": "U*",
+  "reason": "x25519key.Public() is an ECDH key on X25519 (jwxtest.GenerateX25519Key), resolvable in repo.",
+  "should_be": "X25519"
+ },
+ {
+  "id": 3060,
+  "verdict": "C",
+  "reason": "rsa.GenerateKey(rand.Reader, 2048) generates a 2048-bit RSA key.",
+  "should_be": ""
+ },
+ {
+  "id": 3061,
+  "verdict": "C",
+  "reason": "ecdhkey is ecdh.P256().GenerateKey (line 1684); Bytes() exports the P-256 ECDH private key material.",
+  "should_be": ""
+ },
+ {
+  "id": 3062,
+  "verdict": "C",
+  "reason": "getPbkdf2Params returns sha512.New for PBES2_HS512_A256KW, so pbkdf2.Key can use SHA-512 here.",
+  "should_be": ""
+ },
+ {
+  "id": 3063,
+  "verdict": "C",
+  "reason": "elliptic.P256() is passed as the curve to ecdsa.GenerateKey.",
+  "should_be": ""
+ },
+ {
+  "id": 3064,
+  "verdict": "U",
+  "reason": "pyrsa.encrypt is python-rsa PKCS#1 v1.5 encryption; padding/key size are not stated.",
+  "should_be": "RSA-PKCS1-1.5 encryption"
+ },
+ {
+  "id": 3065,
+  "verdict": "U",
+  "reason": "ckey.getPrimeExponentP() reads an RSA multi-prime CRT parameter; key size unknown.",
+  "should_be": "RSA (size runtime)"
+ },
+ {
+  "id": 3066,
+  "verdict": "C",
+  "reason": "ecdsa.GenerateKey(elliptic.P256(), rand.Reader) generates a P-256 EC key.",
+  "should_be": ""
+ },
+ {
+  "id": 3067,
+  "verdict": "C",
+  "reason": "rand.Reader is passed to rsa.SignPSS as the randomness source.",
+  "should_be": ""
+ },
+ {
+  "id": 3068,
+  "verdict": "C",
+  "reason": "key from ecdsa.GenerateKey(elliptic.P256()) at line 394; key.Public() put in JWKS for ES256 verify.",
+  "should_be": ""
+ },
+ {
+  "id": 3069,
+  "verdict": "W",
+  "reason": "k.ECDH() converts an ECDSA private key into an ECDH key for HPKE key agreement; the use is ECDH (curve per HPKE suite), not ECDSA signing.",
+  "should_be": "ECDH (P-256/P-384/P-521 per HPKE suite)"
+ },
+ {
+  "id": 3070,
+  "verdict": "C",
+  "reason": "rand.Reader is passed to ecdsa.GenerateKey as the randomness source.",
+  "should_be": ""
+ },
+ {
+  "id": 3071,
+  "verdict": "C",
+  "reason": "Cipher(algorithms.AES(zero_byte*16), modes.CBC(...)) is AES with a 16-byte key in CBC.",
+  "should_be": ""
+ },
+ {
+  "id": 3072,
+  "verdict": "C",
+  "reason": "rsa.GenerateKey(rand.Reader, 2048) generates a 2048-bit RSA key.",
+  "should_be": ""
+ },
+ {
+  "id": 3073,
+  "verdict": "C",
+  "reason": "hash is sha512.New384() in the RSA_OAEP_384 case, so EncryptOAEP can use SHA-384.",
+  "should_be": ""
+ },
+ {
+  "id": 3074,
+  "verdict": "C",
+  "reason": "ecdsa.GenerateKey(elliptic.P384(), rand.Reader) for ES384.",
+  "should_be": ""
+ },
+ {
+  "id": 3075,
+  "verdict": "C",
+  "reason": "ecdsa.GenerateKey(elliptic.P256(), rand.Reader) generates a P-256 ECDSA key.",
+  "should_be": ""
+ },
+ {
+  "id": 3076,
+  "verdict": "C",
+  "reason": "sha512.Sum384(b) computes SHA-384.",
+  "should_be": ""
+ },
+ {
+  "id": 3077,
+  "verdict": "U",
+  "reason": "ecdhcrv.NewPrivateKey(dbuf) where ecdhcrv is P-256/P-384/P-521 chosen by a switch on alg.",
+  "should_be": "ECDH-P-256/P-384/P-521"
+ },
+ {
+  "id": 3078,
+  "verdict": "C",
+  "reason": "ec = ecdh.P256() selects the P-256 ECDH curve for the premaster secret in the elliptic.P256 case.",
+  "should_be": ""
+ },
+ {
+  "id": 3079,
+  "verdict": "C",
+  "reason": "hashFunc = sha512.New in the PBES2-HS512 case, so pbkdf2.Key can use SHA-512.",
+  "should_be": ""
+ },
+ {
+  "id": 3080,
+  "verdict": "C",
+  "reason": "hkdf.New(sha256.New, ...) uses SHA-256 as the HKDF hash.",
+  "should_be": ""
+ },
+ {
+  "id": 3081,
+  "verdict": "C",
+  "reason": "hashFunc = sha512.New is the PRF hash for PBES2-HS512+A256KW key derivation.",
+  "should_be": ""
+ },
+ {
+  "id": 3082,
+  "verdict": "C",
+  "reason": "elliptic.P384() sets the curve of the ecdsa.PrivateKey built from a P-384 ECDH key in ecdhPrivateKeyToECJWK.",
+  "should_be": ""
+ },
+ {
+  "id": 3083,
+  "verdict": "C",
+  "reason": "ecdsa.GenerateKey(elliptic.P256(), rand.Reader).",
+  "should_be": ""
+ },
+ {
+  "id": 3084,
+  "verdict": "C",
+  "reason": "elliptic.P384() is returned as the curve for ECDSAWithP384AndSHA384.",
+  "should_be": ""
+ },
+ {
+  "id": 3085,
+  "verdict": "U",
+  "reason": "NewGCM wraps an AES block from sharedkey whose size depends on the A128/192/256GCMKW alg; key size unspecified.",
+  "should_be": "AES-GCM (128/192/256 by alg)"
+ },
+ {
+  "id": 3086,
+  "verdict": "U",
+  "reason": "aes.NewCipher(derivedKey) for AES key wrap; key length 16/24/32 depends on the PBES2 alg at runtime.",
+  "should_be": "AES-KW (128/192/256 by alg)"
+ },
+ {
+  "id": 3087,
+  "verdict": "C",
+  "reason": "rand.Reader is passed to ed25519.GenerateKey as the randomness source.",
+  "should_be": ""
+ },
+ {
+  "id": 3088,
+  "verdict": "U*",
+  "reason": "mldsa.MLDSA87() selects ML-DSA-87, a literal on the line.",
+  "should_be": "ML-DSA-87"
+ },
+ {
+  "id": 3089,
+  "verdict": "W",
+  "reason": "raw.Curve() is only formatted into an error message in the default branch.",
+  "should_be": "not a crypto use"
+ },
+ {
+  "id": 3090,
+  "verdict": "C",
+  "reason": "ecdhkey.ECDH(...) on a key from ecdh.P256().GenerateKey performs P-256 ECDH.",
+  "should_be": ""
+ },
+ {
+  "id": 3091,
+  "verdict": "W",
+  "reason": "x509.MD5WithRSA is a test-table input expected to be rejected as unsupported, not used for signing.",
+  "should_be": "not a crypto use"
+ },
+ {
+  "id": 3092,
+  "verdict": "U",
+  "reason": "rsa.VerifyPSS with hashAlgorithm.CryptoHash() chosen at runtime.",
+  "should_be": "RSA-PSS (hash runtime)"
+ },
+ {
+  "id": 3093,
+  "verdict": "U",
+  "reason": "src.PublicKey() on an *ecdh.PrivateKey of any curve, inside ECDHToECDSA; curve depends on the caller's key.",
+  "should_be": "ECDH (curve from input key)"
+ },
+ {
+  "id": 3094,
+  "verdict": "C",
+  "reason": "The certificate is signed with sha512WithRSAEncryption (openssl).",
+  "should_be": ""
+ },
+ {
+  "id": 3095,
+  "verdict": "C",
+  "reason": "Exports node crypto.randomUUID as the native UUID generator, backed by the CSPRNG.",
+  "should_be": ""
+ },
+ {
+  "id": 3096,
+  "verdict": "C",
+  "reason": "ecdsa.GenerateKey(elliptic.P256(), rand.Reader) generates a P-256 EC key.",
+  "should_be": ""
+ },
+ {
+  "id": 3097,
+  "verdict": "U",
+  "reason": "raw.PublicKey() derives the ECDH public key in a helper called for P-256/P-384/P-521; curve unspecified.",
+  "should_be": "ECDH-P-256/P-384/P-521"
+ },
+ {
+  "id": 3098,
+  "verdict": "U",
+  "reason": "ecdhPriv.ECDH(pub) performs ECDH; the curve depends on the runtime key.",
+  "should_be": "ECDH (curve runtime)"
+ },
+ {
+  "id": 3099,
+  "verdict": "C",
+  "reason": "ecdsa.GenerateKey(elliptic.P256(), rand.Reader) generates a P-256 ECDSA key.",
+  "should_be": ""
+ }
+]

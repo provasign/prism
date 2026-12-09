@@ -70,7 +70,7 @@ func Readiness(root string, native []string) []ReadinessIssue {
 			switch {
 			case strings.Contains(reason, "is the native (Go) compiler"):
 				add("typescript", "the project's TypeScript is version 7, the native compiler, which has no JavaScript API for prism to drive",
-					"run `"+jsAddDevCommand(root, "typescript@5")+"` in "+root+", then `prism index`")
+					"run `"+jsAddDevCommand(root, "typescript@5")+"` in "+root+", or install typescript@5 globally (`npm install -g typescript@5`) or name one with GROVE_TYPESCRIPT, then `prism index`")
 			case strings.Contains(reason, "typescript not resolvable") && !packageJSONNamesTypeScript(root):
 				add("typescript", "the project has a tsconfig.json or jsconfig.json but no typescript dependency",
 					"run `"+jsAddDevCommand(root, "typescript")+"` in "+root+", then `prism index`")

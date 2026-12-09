@@ -1,0 +1,1811 @@
+[
+ {
+  "tool": "cbomkit",
+  "repo": "codec",
+  "file": "src/main/java/org/apache/commons/codec/digest/B64.java",
+  "line": 81,
+  "asset": "PRNG",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "drbg"
+  },
+  "oid": null,
+  "id": 2000,
+  "verdict": "C",
+  "reason": "new SecureRandom() with provider-chosen default algorithm; generic PRNG is right.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "codec",
+  "file": "src/main/java/org/apache/commons/codec/digest/DigestUtils.java",
+  "line": 212,
+  "asset": "MD2",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "hash",
+   "parameterSetIdentifier": "128"
+  },
+  "oid": null,
+  "id": 2001,
+  "verdict": "C",
+  "reason": "getDigest(MessageDigestAlgorithms.MD2) where MD2=\"MD2\"; size and OID match.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "codec",
+  "file": "src/main/java/org/apache/commons/codec/digest/DigestUtils.java",
+  "line": 225,
+  "asset": "MD5",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "hash",
+   "parameterSetIdentifier": "128"
+  },
+  "oid": null,
+  "id": 2002,
+  "verdict": "C",
+  "reason": "getDigest(MessageDigestAlgorithms.MD5) where MD5=\"MD5\"; size and OID match.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "codec",
+  "file": "src/main/java/org/apache/commons/codec/digest/DigestUtils.java",
+  "line": 239,
+  "asset": "SHA-1",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "hash",
+   "parameterSetIdentifier": "160"
+  },
+  "oid": "1.3.14.3.2.26",
+  "id": 2003,
+  "verdict": "C",
+  "reason": "getDigest(MessageDigestAlgorithms.SHA_1) where SHA_1=\"SHA-1\"; size and OID match.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "codec",
+  "file": "src/main/java/org/apache/commons/codec/digest/DigestUtils.java",
+  "line": 252,
+  "asset": "SHA-256",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "hash",
+   "parameterSetIdentifier": "256"
+  },
+  "oid": "2.16.840.1.101.3.4.2.1",
+  "id": 2004,
+  "verdict": "C",
+  "reason": "getDigest(MessageDigestAlgorithms.SHA_256) where SHA_256=\"SHA-256\"; size and OID match.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "codec",
+  "file": "src/main/java/org/apache/commons/codec/digest/DigestUtils.java",
+  "line": 266,
+  "asset": "SHA3-224",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "hash",
+   "parameterSetIdentifier": "224"
+  },
+  "oid": "2.16.840.1.101.3.4.2.7",
+  "id": 2005,
+  "verdict": "C",
+  "reason": "getDigest(MessageDigestAlgorithms.SHA3_224) where SHA3_224=\"SHA3-224\"; size and OID match.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "codec",
+  "file": "src/main/java/org/apache/commons/codec/digest/DigestUtils.java",
+  "line": 280,
+  "asset": "SHA3-256",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "hash",
+   "parameterSetIdentifier": "256"
+  },
+  "oid": "2.16.840.1.101.3.4.2.8",
+  "id": 2006,
+  "verdict": "C",
+  "reason": "getDigest(MessageDigestAlgorithms.SHA3_256) where SHA3_256=\"SHA3-256\"; size and OID match.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "codec",
+  "file": "src/main/java/org/apache/commons/codec/digest/DigestUtils.java",
+  "line": 294,
+  "asset": "SHA3-384",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "hash",
+   "parameterSetIdentifier": "384"
+  },
+  "oid": "2.16.840.1.101.3.4.2.9",
+  "id": 2007,
+  "verdict": "C",
+  "reason": "getDigest(MessageDigestAlgorithms.SHA3_384) where SHA3_384=\"SHA3-384\"; size and OID match.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "codec",
+  "file": "src/main/java/org/apache/commons/codec/digest/DigestUtils.java",
+  "line": 308,
+  "asset": "SHA3-512",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "hash",
+   "parameterSetIdentifier": "512"
+  },
+  "oid": "2.16.840.1.101.3.4.2.10",
+  "id": 2008,
+  "verdict": "C",
+  "reason": "getDigest(MessageDigestAlgorithms.SHA3_512) where SHA3_512=\"SHA3-512\"; size and OID match.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "codec",
+  "file": "src/main/java/org/apache/commons/codec/digest/DigestUtils.java",
+  "line": 321,
+  "asset": "SHA-384",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "hash",
+   "parameterSetIdentifier": "384"
+  },
+  "oid": "2.16.840.1.101.3.4.2.2",
+  "id": 2009,
+  "verdict": "C",
+  "reason": "getDigest(MessageDigestAlgorithms.SHA_384) where SHA_384=\"SHA-384\"; size and OID match.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "codec",
+  "file": "src/main/java/org/apache/commons/codec/digest/DigestUtils.java",
+  "line": 333,
+  "asset": "SHA-512",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "hash",
+   "parameterSetIdentifier": "512"
+  },
+  "oid": "2.16.840.1.101.3.4.2.3",
+  "id": 2010,
+  "verdict": "W",
+  "reason": "Line 333 is getDigest(SHA_512_224) (\"SHA-512/224\"), not plain SHA-512; duplicate parent-family claim.",
+  "should_be": "SHA-512/224"
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "codec",
+  "file": "src/main/java/org/apache/commons/codec/digest/DigestUtils.java",
+  "line": 333,
+  "asset": "SHA-512/224",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "hash",
+   "parameterSetIdentifier": "224"
+  },
+  "oid": "2.16.840.1.101.3.4.2.5",
+  "id": 2011,
+  "verdict": "C",
+  "reason": "getDigest(MessageDigestAlgorithms.SHA_512_224) where SHA_512_224=\"SHA-512/224\"; size and OID match.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "codec",
+  "file": "src/main/java/org/apache/commons/codec/digest/DigestUtils.java",
+  "line": 345,
+  "asset": "SHA-512/256",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "hash",
+   "parameterSetIdentifier": "256"
+  },
+  "oid": "2.16.840.1.101.3.4.2.6",
+  "id": 2012,
+  "verdict": "C",
+  "reason": "getDigest(MessageDigestAlgorithms.SHA_512_256) where SHA_512_256=\"SHA-512/256\"; size and OID match.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "codec",
+  "file": "src/main/java/org/apache/commons/codec/digest/DigestUtils.java",
+  "line": 345,
+  "asset": "SHA-512",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "hash",
+   "parameterSetIdentifier": "512"
+  },
+  "oid": "2.16.840.1.101.3.4.2.3",
+  "id": 2013,
+  "verdict": "W",
+  "reason": "Line 345 is getDigest(SHA_512_256) (\"SHA-512/256\"), not plain SHA-512; duplicate parent-family claim.",
+  "should_be": "SHA-512/256"
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "codec",
+  "file": "src/main/java/org/apache/commons/codec/digest/DigestUtils.java",
+  "line": 358,
+  "asset": "SHA-512",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "hash",
+   "parameterSetIdentifier": "512"
+  },
+  "oid": "2.16.840.1.101.3.4.2.3",
+  "id": 2014,
+  "verdict": "C",
+  "reason": "getDigest(MessageDigestAlgorithms.SHA_512) where SHA_512=\"SHA-512\"; size and OID match.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "codec",
+  "file": "src/main/java/org/apache/commons/codec/digest/Md5Crypt.java",
+  "line": 255,
+  "asset": "PRNG",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "drbg"
+  },
+  "oid": null,
+  "id": 2015,
+  "verdict": "C",
+  "reason": "md5Crypt passes new SecureRandom() (provider default algorithm) for salt generation.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "codec",
+  "file": "src/main/java/org/apache/commons/codec/digest/Sha2Crypt.java",
+  "line": 585,
+  "asset": "SHA-512",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "hash",
+   "parameterSetIdentifier": "512"
+  },
+  "oid": "2.16.840.1.101.3.4.2.3",
+  "id": 2016,
+  "verdict": "C",
+  "reason": "sha2Crypt(..., MessageDigestAlgorithms.SHA_512) = \"SHA-512\".",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "codec",
+  "file": "src/main/java/org/apache/commons/codec/digest/Sha2Crypt.java",
+  "line": 615,
+  "asset": "SHA-512",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "hash",
+   "parameterSetIdentifier": "512"
+  },
+  "oid": "2.16.840.1.101.3.4.2.3",
+  "id": 2017,
+  "verdict": "C",
+  "reason": "sha2Crypt(..., MessageDigestAlgorithms.SHA_512) = \"SHA-512\".",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "commons-compress",
+  "file": "src/main/java/org/apache/commons/compress/archivers/sevenz/AES256SHA256Decoder.java",
+  "line": 77,
+  "asset": "SHA-256",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "hash",
+   "parameterSetIdentifier": "256"
+  },
+  "oid": "2.16.840.1.101.3.4.2.1",
+  "id": 2018,
+  "verdict": "C",
+  "reason": "MessageDigest.getInstance(\"SHA-256\") for 7z key derivation.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "commons-compress",
+  "file": "src/main/java/org/apache/commons/compress/archivers/sevenz/AES256SHA256Decoder.java",
+  "line": 97,
+  "asset": "secret-key@e6200436-8d6d-49f2-8c60-ed84a2d8e6e7",
+  "assetType": "related-crypto-material",
+  "stated": {},
+  "oid": null,
+  "id": 2019,
+  "verdict": "C",
+  "reason": "new SecretKeySpec(aesKeyBytes, \"AES\") builds the AES secret key.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "commons-compress",
+  "file": "src/main/java/org/apache/commons/compress/archivers/sevenz/AES256SHA256Decoder.java",
+  "line": 97,
+  "asset": "AES-256",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "block-cipher",
+   "parameterSetIdentifier": "256"
+  },
+  "oid": "2.16.840.1.101.3.4.1.4",
+  "id": 2020,
+  "verdict": "C",
+  "reason": "SecretKeySpec \"AES\" with aesKeyBytes always 32 bytes (new byte[32] or SHA-256 digest) => AES-256.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "commons-compress",
+  "file": "src/main/java/org/apache/commons/compress/archivers/sevenz/AES256SHA256Decoder.java",
+  "line": 99,
+  "asset": "secret-key@9162e807-50b8-4236-b46f-c764aed8a5a4",
+  "assetType": "related-crypto-material",
+  "stated": {},
+  "oid": null,
+  "id": 2021,
+  "verdict": "W",
+  "reason": "Line 99 is Cipher.getInstance(\"AES/CBC/NoPadding\"); no key material is handled there (key is created at 97, used at 100).",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "commons-compress",
+  "file": "src/main/java/org/apache/commons/compress/archivers/sevenz/AES256SHA256Decoder.java",
+  "line": 99,
+  "asset": "AES-256-CBC",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "block-cipher",
+   "parameterSetIdentifier": "256",
+   "mode": "cbc"
+  },
+  "oid": "2.16.840.1.101.3.4.1.42",
+  "id": 2022,
+  "verdict": "C",
+  "reason": "Cipher.getInstance(\"AES/CBC/NoPadding\") with a 32-byte key => AES-256-CBC (no padding stated, none wrong).",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "commons-compress",
+  "file": "src/main/java/org/apache/commons/compress/archivers/sevenz/AES256SHA256Decoder.java",
+  "line": 100,
+  "asset": "iv@9b7e37d5-9420-49ce-ad31-980b5b01e653",
+  "assetType": "related-crypto-material",
+  "stated": {},
+  "oid": null,
+  "id": 2023,
+  "verdict": "C",
+  "reason": "cipher.init(..., new IvParameterSpec(iv)) supplies the 16-byte IV.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "commons-net",
+  "file": "src/main/java/org/apache/commons/net/imap/AuthenticatingIMAPClient.java",
+  "line": 173,
+  "asset": "MD5",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "hash",
+   "parameterSetIdentifier": "128"
+  },
+  "oid": null,
+  "id": 2024,
+  "verdict": "W",
+  "reason": "Line uses Mac HmacMD5 (CRAM-MD5); no standalone MD5 hash computation, so MD5 with primitive hash is a double count of HMAC-MD5.",
+  "should_be": "HMAC-MD5"
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "commons-net",
+  "file": "src/main/java/org/apache/commons/net/imap/AuthenticatingIMAPClient.java",
+  "line": 173,
+  "asset": "HMAC-MD5",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "mac"
+  },
+  "oid": null,
+  "id": 2025,
+  "verdict": "C",
+  "reason": "Mac.getInstance(\"HmacMD5\") for CRAM-MD5; key length is the user password (run time).",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "commons-net",
+  "file": "src/main/java/org/apache/commons/net/imap/AuthenticatingIMAPClient.java",
+  "line": 174,
+  "asset": "secret-key@4fd0a7f5-d652-43d4-aebd-3365c09bc905",
+  "assetType": "related-crypto-material",
+  "stated": {},
+  "oid": null,
+  "id": 2026,
+  "verdict": "C",
+  "reason": "new SecretKeySpec(password bytes, \"HmacMD5\") is the HMAC secret key.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "commons-net",
+  "file": "src/main/java/org/apache/commons/net/imap/AuthenticatingIMAPClient.java",
+  "line": 174,
+  "asset": "MD5",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "hash",
+   "parameterSetIdentifier": "128"
+  },
+  "oid": null,
+  "id": 2027,
+  "verdict": "W",
+  "reason": "Line uses Mac HmacMD5 (CRAM-MD5); no standalone MD5 hash computation, so MD5 with primitive hash is a double count of HMAC-MD5.",
+  "should_be": "HMAC-MD5"
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "commons-net",
+  "file": "src/main/java/org/apache/commons/net/imap/AuthenticatingIMAPClient.java",
+  "line": 174,
+  "asset": "HMAC-MD5",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "mac"
+  },
+  "oid": null,
+  "id": 2028,
+  "verdict": "C",
+  "reason": "hmac_md5.init(new SecretKeySpec(password..., \"HmacMD5\")) initialises HMAC-MD5.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "commons-net",
+  "file": "src/main/java/org/apache/commons/net/pop3/ExtendedPOP3Client.java",
+  "line": 87,
+  "asset": "MD5",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "hash",
+   "parameterSetIdentifier": "128"
+  },
+  "oid": null,
+  "id": 2029,
+  "verdict": "W",
+  "reason": "Line uses Mac HmacMD5 (CRAM-MD5); no standalone MD5 hash computation, so MD5 with primitive hash is a double count of HMAC-MD5.",
+  "should_be": "HMAC-MD5"
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "commons-net",
+  "file": "src/main/java/org/apache/commons/net/pop3/ExtendedPOP3Client.java",
+  "line": 87,
+  "asset": "HMAC-MD5",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "mac"
+  },
+  "oid": null,
+  "id": 2030,
+  "verdict": "C",
+  "reason": "Mac.getInstance(\"HmacMD5\") for CRAM-MD5; key length is the user password (run time).",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "commons-net",
+  "file": "src/main/java/org/apache/commons/net/pop3/ExtendedPOP3Client.java",
+  "line": 88,
+  "asset": "secret-key@1bd3910a-2173-42ab-ab89-e78cb80d4606",
+  "assetType": "related-crypto-material",
+  "stated": {},
+  "oid": null,
+  "id": 2031,
+  "verdict": "C",
+  "reason": "new SecretKeySpec(password bytes, \"HmacMD5\") is the HMAC secret key.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "commons-net",
+  "file": "src/main/java/org/apache/commons/net/pop3/ExtendedPOP3Client.java",
+  "line": 88,
+  "asset": "HMAC-MD5",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "mac"
+  },
+  "oid": null,
+  "id": 2032,
+  "verdict": "C",
+  "reason": "hmac_md5.init(new SecretKeySpec(password..., \"HmacMD5\")) initialises HMAC-MD5.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "commons-net",
+  "file": "src/main/java/org/apache/commons/net/pop3/ExtendedPOP3Client.java",
+  "line": 88,
+  "asset": "MD5",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "hash",
+   "parameterSetIdentifier": "128"
+  },
+  "oid": null,
+  "id": 2033,
+  "verdict": "W",
+  "reason": "Line uses Mac HmacMD5 (CRAM-MD5); no standalone MD5 hash computation, so MD5 with primitive hash is a double count of HMAC-MD5.",
+  "should_be": "HMAC-MD5"
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "commons-net",
+  "file": "src/main/java/org/apache/commons/net/pop3/POP3Client.java",
+  "line": 215,
+  "asset": "MD5",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "hash",
+   "parameterSetIdentifier": "128"
+  },
+  "oid": null,
+  "id": 2034,
+  "verdict": "C",
+  "reason": "MessageDigest.getInstance(\"MD5\") for APOP digest.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "commons-net",
+  "file": "src/main/java/org/apache/commons/net/smtp/AuthenticatingSMTPClient.java",
+  "line": 235,
+  "asset": "MD5",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "hash",
+   "parameterSetIdentifier": "128"
+  },
+  "oid": null,
+  "id": 2035,
+  "verdict": "W",
+  "reason": "Line uses Mac HmacMD5 (CRAM-MD5); no standalone MD5 hash computation, so MD5 with primitive hash is a double count of HMAC-MD5.",
+  "should_be": "HMAC-MD5"
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "commons-net",
+  "file": "src/main/java/org/apache/commons/net/smtp/AuthenticatingSMTPClient.java",
+  "line": 235,
+  "asset": "HMAC-MD5",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "mac"
+  },
+  "oid": null,
+  "id": 2036,
+  "verdict": "C",
+  "reason": "Mac.getInstance(\"HmacMD5\") for CRAM-MD5; key length is the user password (run time).",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "commons-net",
+  "file": "src/main/java/org/apache/commons/net/smtp/AuthenticatingSMTPClient.java",
+  "line": 236,
+  "asset": "HMAC-MD5",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "mac"
+  },
+  "oid": null,
+  "id": 2037,
+  "verdict": "C",
+  "reason": "hmac_md5.init(new SecretKeySpec(password..., \"HmacMD5\")) initialises HMAC-MD5.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "commons-net",
+  "file": "src/main/java/org/apache/commons/net/smtp/AuthenticatingSMTPClient.java",
+  "line": 236,
+  "asset": "secret-key@d3657e45-9667-4223-b4f4-1b24dbf600f5",
+  "assetType": "related-crypto-material",
+  "stated": {},
+  "oid": null,
+  "id": 2038,
+  "verdict": "C",
+  "reason": "SecretKeySpec(password bytes, \"HmacMD5\") builds the CRAM-MD5 HMAC key.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "commons-net",
+  "file": "src/main/java/org/apache/commons/net/smtp/AuthenticatingSMTPClient.java",
+  "line": 236,
+  "asset": "MD5",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "hash",
+   "parameterSetIdentifier": "128"
+  },
+  "oid": null,
+  "id": 2039,
+  "verdict": "W",
+  "reason": "Line builds an HmacMD5 key for CRAM-MD5; the algorithm is HMAC-MD5 (mac), not a standalone MD5 hash.",
+  "should_be": "HMAC-MD5"
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "commons-net",
+  "file": "src/main/java/org/apache/commons/net/smtp/SMTPSClient.java",
+  "line": 185,
+  "asset": "TLS",
+  "assetType": "protocol",
+  "stated": {},
+  "oid": null,
+  "id": 2040,
+  "verdict": "C",
+  "reason": "createSSLContext(protocol, ...) with protocol DEFAULT_PROTOCOL=\"TLS\" or caller-supplied; no version fixed.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "jjwt",
+  "file": "api/src/main/java/io/jsonwebtoken/security/Keys.java",
+  "line": 69,
+  "asset": "secret-key@6cad2906-2164-44bf-b0ad-5f62131240a0",
+  "assetType": "related-crypto-material",
+  "stated": {},
+  "oid": null,
+  "id": 2041,
+  "verdict": "C",
+  "reason": "new SecretKeySpec(bytes, \"HmacSHA512\") creates a secret key.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "jjwt",
+  "file": "api/src/main/java/io/jsonwebtoken/security/Keys.java",
+  "line": 69,
+  "asset": "secret-key@dbcaadee-b150-4152-8ece-1775ee7f80d6",
+  "assetType": "related-crypto-material",
+  "stated": {},
+  "oid": null,
+  "id": 2042,
+  "verdict": "C",
+  "reason": "Same SecretKeySpec secret key (duplicate record of the one key).",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "jjwt",
+  "file": "api/src/main/java/io/jsonwebtoken/security/Keys.java",
+  "line": 69,
+  "asset": "SHA-512",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "hash",
+   "parameterSetIdentifier": "512"
+  },
+  "oid": "2.16.840.1.101.3.4.2.3",
+  "id": 2043,
+  "verdict": "W",
+  "reason": "Line only creates an HmacSHA512 key; no SHA-512 hash is computed there, HMAC-SHA-512 already covers it.",
+  "should_be": "HMAC-SHA-512"
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "jjwt",
+  "file": "api/src/main/java/io/jsonwebtoken/security/Keys.java",
+  "line": 69,
+  "asset": "HMAC-SHA-512",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "mac"
+  },
+  "oid": "1.2.840.113549.2.11",
+  "id": 2044,
+  "verdict": "C",
+  "reason": "Key algorithm literal \"HmacSHA512\" for keys >=512 bits.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "jjwt",
+  "file": "api/src/main/java/io/jsonwebtoken/security/Keys.java",
+  "line": 71,
+  "asset": "secret-key@69ed38ec-f248-4133-aa43-663cb772896f",
+  "assetType": "related-crypto-material",
+  "stated": {},
+  "oid": null,
+  "id": 2045,
+  "verdict": "C",
+  "reason": "new SecretKeySpec(bytes, \"HmacSHA384\") creates a secret key.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "jjwt",
+  "file": "api/src/main/java/io/jsonwebtoken/security/Keys.java",
+  "line": 71,
+  "asset": "secret-key@3c7d1fbe-6f46-4459-9fa3-6b29d180e197",
+  "assetType": "related-crypto-material",
+  "stated": {},
+  "oid": null,
+  "id": 2046,
+  "verdict": "C",
+  "reason": "Same SecretKeySpec secret key (duplicate record).",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "jjwt",
+  "file": "api/src/main/java/io/jsonwebtoken/security/Keys.java",
+  "line": 71,
+  "asset": "SHA-384",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "hash",
+   "parameterSetIdentifier": "384"
+  },
+  "oid": "2.16.840.1.101.3.4.2.2",
+  "id": 2047,
+  "verdict": "W",
+  "reason": "Line only creates an HmacSHA384 key; no SHA-384 hash use at the line.",
+  "should_be": "HMAC-SHA-384"
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "jjwt",
+  "file": "api/src/main/java/io/jsonwebtoken/security/Keys.java",
+  "line": 71,
+  "asset": "HMAC-SHA-384",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "mac"
+  },
+  "oid": "1.2.840.113549.2.10",
+  "id": 2048,
+  "verdict": "C",
+  "reason": "Key algorithm literal \"HmacSHA384\".",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "jjwt",
+  "file": "api/src/main/java/io/jsonwebtoken/security/Keys.java",
+  "line": 73,
+  "asset": "secret-key@677ed640-0f65-4a15-a877-c244502c2865",
+  "assetType": "related-crypto-material",
+  "stated": {},
+  "oid": null,
+  "id": 2049,
+  "verdict": "C",
+  "reason": "new SecretKeySpec(bytes, \"HmacSHA256\") creates a secret key.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "jjwt",
+  "file": "api/src/main/java/io/jsonwebtoken/security/Keys.java",
+  "line": 73,
+  "asset": "secret-key@3efcfd6f-79d3-412a-8269-7efe91022996",
+  "assetType": "related-crypto-material",
+  "stated": {},
+  "oid": null,
+  "id": 2050,
+  "verdict": "C",
+  "reason": "Same SecretKeySpec secret key (duplicate record).",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "jjwt",
+  "file": "api/src/main/java/io/jsonwebtoken/security/Keys.java",
+  "line": 73,
+  "asset": "HMAC-SHA-256",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "mac"
+  },
+  "oid": "1.2.840.113549.2.9",
+  "id": 2051,
+  "verdict": "C",
+  "reason": "Key algorithm literal \"HmacSHA256\".",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "jjwt",
+  "file": "api/src/main/java/io/jsonwebtoken/security/Keys.java",
+  "line": 73,
+  "asset": "SHA-256",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "hash",
+   "parameterSetIdentifier": "256"
+  },
+  "oid": "2.16.840.1.101.3.4.2.1",
+  "id": 2052,
+  "verdict": "W",
+  "reason": "Line only creates an HmacSHA256 key; no SHA-256 hash use at the line.",
+  "should_be": "HMAC-SHA-256"
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "jjwt",
+  "file": "impl/src/main/java/io/jsonwebtoken/impl/security/AesAlgorithm.java",
+  "line": 74,
+  "asset": "secret-key@7fabe347-b7c4-4530-95fd-766ff41b7929",
+  "assetType": "related-crypto-material",
+  "stated": {},
+  "oid": null,
+  "id": 2053,
+  "verdict": "C",
+  "reason": "keyFor returns new SecretKeySpec(bytes, \"AES\").",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "jjwt",
+  "file": "impl/src/main/java/io/jsonwebtoken/impl/security/AesAlgorithm.java",
+  "line": 74,
+  "asset": "AES-128",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "block-cipher",
+   "parameterSetIdentifier": "128"
+  },
+  "oid": "2.16.840.1.101.3.4.1",
+  "id": 2054,
+  "verdict": "W",
+  "reason": "keyFor accepts 128/192/256-bit keys from JWK bytes at run time; 128 is not fixed.",
+  "should_be": "AES"
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "jjwt",
+  "file": "impl/src/main/java/io/jsonwebtoken/impl/security/AesAlgorithm.java",
+  "line": 74,
+  "asset": "secret-key@4c451926-0188-4d72-baa4-78061474e63d",
+  "assetType": "related-crypto-material",
+  "stated": {},
+  "oid": null,
+  "id": 2055,
+  "verdict": "C",
+  "reason": "Same AES SecretKeySpec (duplicate record).",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "jjwt",
+  "file": "impl/src/main/java/io/jsonwebtoken/impl/security/ConcatKDF.java",
+  "line": 156,
+  "asset": "secret-key@274168a8-46fc-432f-8656-b1fc4bd29ae1",
+  "assetType": "related-crypto-material",
+  "stated": {},
+  "oid": null,
+  "id": 2056,
+  "verdict": "C",
+  "reason": "ConcatKDF returns new SecretKeySpec(derivedKeyBytes, \"AES\").",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "jjwt",
+  "file": "impl/src/main/java/io/jsonwebtoken/impl/security/ConcatKDF.java",
+  "line": 156,
+  "asset": "AES-128",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "block-cipher",
+   "parameterSetIdentifier": "128"
+  },
+  "oid": "2.16.840.1.101.3.4.1",
+  "id": 2057,
+  "verdict": "W",
+  "reason": "Derived key length is derivedKeyBitLength from the ECDH-ES caller's requested enc algorithm (128-512 bits), not fixed 128.",
+  "should_be": "AES"
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "jjwt",
+  "file": "impl/src/main/java/io/jsonwebtoken/impl/security/ConcatKDF.java",
+  "line": 156,
+  "asset": "secret-key@109d6303-a287-40e9-8879-5507f9a4cf45",
+  "assetType": "related-crypto-material",
+  "stated": {},
+  "oid": null,
+  "id": 2058,
+  "verdict": "C",
+  "reason": "Same derived AES SecretKeySpec (duplicate record).",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "jjwt",
+  "file": "impl/src/main/java/io/jsonwebtoken/impl/security/Pbes2HsAkwAlgorithm.java",
+  "line": 130,
+  "asset": "secret-key@42565035-70d0-4259-bc39-4eae926a79f0",
+  "assetType": "related-crypto-material",
+  "stated": {},
+  "oid": null,
+  "id": 2059,
+  "verdict": "C",
+  "reason": "PBKDF2-derived key wrapped as SecretKeySpec(encoded, \"AES\").",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "jjwt",
+  "file": "impl/src/main/java/io/jsonwebtoken/impl/security/Pbes2HsAkwAlgorithm.java",
+  "line": 130,
+  "asset": "secret-key@c25b328e-c470-4535-a446-eb400b0b7331",
+  "assetType": "related-crypto-material",
+  "stated": {},
+  "oid": null,
+  "id": 2060,
+  "verdict": "C",
+  "reason": "Same derived AES key (duplicate record).",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "jjwt",
+  "file": "impl/src/main/java/io/jsonwebtoken/impl/security/Pbes2HsAkwAlgorithm.java",
+  "line": 130,
+  "asset": "AES-40",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "block-cipher",
+   "parameterSetIdentifier": "40"
+  },
+  "oid": "2.16.840.1.101.3.4.1",
+  "id": 2061,
+  "verdict": "W",
+  "reason": "DERIVED_KEY_BIT_LENGTH = hashBitLength/2 gives 128/192/256 (PBES2-HS256+A128KW etc.); AES-40 does not exist here.",
+  "should_be": "AES-128/AES-192/AES-256 (AES-KW key, per PBES2 variant)"
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "jjwt",
+  "file": "impl/src/main/java/io/jsonwebtoken/impl/security/Randoms.java",
+  "line": 28,
+  "asset": "PRNG",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "drbg"
+  },
+  "oid": null,
+  "id": 2062,
+  "verdict": "C",
+  "reason": "new SecureRandom() default JVM CSPRNG.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "paramiko",
+  "file": "paramiko/kex_curve25519.py",
+  "line": 30,
+  "asset": "x25519",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "key-agree",
+   "curve": "Curve25519"
+  },
+  "oid": "1.3.101.110",
+  "id": 2063,
+  "verdict": "C",
+  "reason": "X25519PrivateKey.generate() availability probe.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "paramiko",
+  "file": "paramiko/kex_curve25519.py",
+  "line": 45,
+  "asset": "x25519",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "key-agree",
+   "curve": "Curve25519"
+  },
+  "oid": "1.3.101.110",
+  "id": 2064,
+  "verdict": "C",
+  "reason": "X25519PrivateKey.generate() ephemeral key for curve25519 kex.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "paramiko",
+  "file": "paramiko/kex_mlkem.py",
+  "line": 75,
+  "asset": "x448",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "key-agree",
+   "curve": "Curve448"
+  },
+  "oid": "1.3.101.111",
+  "id": 2065,
+  "verdict": "W",
+  "reason": "Line 75 is mlkem.MLKEM768PrivateKey.generate(); no X448.",
+  "should_be": "ML-KEM-768"
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "paramiko",
+  "file": "paramiko/kex_mlkem.py",
+  "line": 75,
+  "asset": "Ed448",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "signature",
+   "curve": "Edwards448"
+  },
+  "oid": "1.3.101.113",
+  "id": 2066,
+  "verdict": "W",
+  "reason": "Line 75 is ML-KEM-768 key generation; no Ed448.",
+  "should_be": "ML-KEM-768"
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "paramiko",
+  "file": "paramiko/kex_mlkem.py",
+  "line": 75,
+  "asset": "private-key@0ce6d7d2-8e53-4021-8d6e-6a8da33821ec",
+  "assetType": "related-crypto-material",
+  "stated": {},
+  "oid": null,
+  "id": 2067,
+  "verdict": "C",
+  "reason": "Generates an ML-KEM-768 private (decapsulation) key.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "paramiko",
+  "file": "paramiko/kex_mlkem.py",
+  "line": 75,
+  "asset": "SHA-512",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "hash",
+   "parameterSetIdentifier": "512"
+  },
+  "oid": "2.16.840.1.101.3.4.2.3",
+  "id": 2068,
+  "verdict": "W",
+  "reason": "Line 75 is ML-KEM-768 key generation; no SHA-512.",
+  "should_be": "ML-KEM-768"
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "paramiko",
+  "file": "paramiko/kex_mlkem.py",
+  "line": 75,
+  "asset": "Ed25519",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "signature",
+   "curve": "Edwards25519"
+  },
+  "oid": "1.3.101.112",
+  "id": 2069,
+  "verdict": "W",
+  "reason": "Line 75 is ML-KEM-768 key generation; no Ed25519.",
+  "should_be": "ML-KEM-768"
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "paramiko",
+  "file": "paramiko/kex_mlkem.py",
+  "line": 75,
+  "asset": "SHAKE256",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "xof",
+   "parameterSetIdentifier": "256"
+  },
+  "oid": null,
+  "id": 2070,
+  "verdict": "W",
+  "reason": "Line 75 is ML-KEM-768 key generation; SHAKE256 is only internal to ML-KEM, not a use at the line.",
+  "should_be": "ML-KEM-768"
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "paramiko",
+  "file": "paramiko/kex_mlkem.py",
+  "line": 75,
+  "asset": "private-key@dd4455e8-f036-423d-847d-b1c852a30690",
+  "assetType": "related-crypto-material",
+  "stated": {},
+  "oid": null,
+  "id": 2071,
+  "verdict": "C",
+  "reason": "ML-KEM-768 private key generated (duplicate record).",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "paramiko",
+  "file": "paramiko/kex_mlkem.py",
+  "line": 75,
+  "asset": "x25519",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "key-agree",
+   "curve": "Curve25519"
+  },
+  "oid": "1.3.101.110",
+  "id": 2072,
+  "verdict": "W",
+  "reason": "Line 75 is ML-KEM-768; X25519 is on line 76.",
+  "should_be": "ML-KEM-768"
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "paramiko",
+  "file": "paramiko/kex_mlkem.py",
+  "line": 76,
+  "asset": "x25519",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "key-agree",
+   "curve": "Curve25519"
+  },
+  "oid": "1.3.101.110",
+  "id": 2073,
+  "verdict": "C",
+  "reason": "X25519PrivateKey.generate() availability probe.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "paramiko",
+  "file": "paramiko/kex_mlkem.py",
+  "line": 84,
+  "asset": "x25519",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "key-agree",
+   "curve": "Curve25519"
+  },
+  "oid": "1.3.101.110",
+  "id": 2074,
+  "verdict": "C",
+  "reason": "X25519PrivateKey.generate() ephemeral hybrid-kex key.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "paramiko",
+  "file": "paramiko/kex_mlkem.py",
+  "line": 88,
+  "asset": "Ed25519",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "signature",
+   "curve": "Edwards25519"
+  },
+  "oid": "1.3.101.112",
+  "id": 2075,
+  "verdict": "W",
+  "reason": "Line 88 is mlkem.MLKEM768PrivateKey.generate(); no Ed25519.",
+  "should_be": "ML-KEM-768"
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "paramiko",
+  "file": "paramiko/kex_mlkem.py",
+  "line": 88,
+  "asset": "private-key@6db9fa83-fb1d-4c1e-a704-6736bd79f4b4",
+  "assetType": "related-crypto-material",
+  "stated": {},
+  "oid": null,
+  "id": 2076,
+  "verdict": "C",
+  "reason": "Line 88 generates an ML-KEM-768 private key (mlkem.MLKEM768PrivateKey.generate()).",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "paramiko",
+  "file": "paramiko/kex_mlkem.py",
+  "line": 88,
+  "asset": "private-key@9b9e18af-022b-4ee1-9953-85097bb71b0e",
+  "assetType": "related-crypto-material",
+  "stated": {},
+  "oid": null,
+  "id": 2077,
+  "verdict": "W",
+  "reason": "Duplicate: line 88 creates only one private key (ML-KEM-768); the X25519 key is generated at line 84.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "paramiko",
+  "file": "paramiko/kex_mlkem.py",
+  "line": 88,
+  "asset": "x448",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "key-agree",
+   "curve": "Curve448"
+  },
+  "oid": "1.3.101.111",
+  "id": 2078,
+  "verdict": "W",
+  "reason": "No X448 anywhere in the file; line 88 is ML-KEM-768 keygen.",
+  "should_be": "ML-KEM-768"
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "paramiko",
+  "file": "paramiko/kex_mlkem.py",
+  "line": 88,
+  "asset": "SHA-512",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "hash",
+   "parameterSetIdentifier": "512"
+  },
+  "oid": "2.16.840.1.101.3.4.2.3",
+  "id": 2079,
+  "verdict": "W",
+  "reason": "No SHA-512 at line 88 (ML-KEM uses SHA3-512 internally; the method hash is SHA-256); line is ML-KEM-768 keygen.",
+  "should_be": "ML-KEM-768"
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "paramiko",
+  "file": "paramiko/kex_mlkem.py",
+  "line": 88,
+  "asset": "SHAKE256",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "xof",
+   "parameterSetIdentifier": "256"
+  },
+  "oid": null,
+  "id": 2080,
+  "verdict": "W",
+  "reason": "Line 88 calls ML-KEM-768 keygen; SHAKE256 is only an internal sub-primitive and the actual asset ML-KEM-768 is not named.",
+  "should_be": "ML-KEM-768"
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "paramiko",
+  "file": "paramiko/kex_mlkem.py",
+  "line": 88,
+  "asset": "Ed448",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "signature",
+   "curve": "Edwards448"
+  },
+  "oid": "1.3.101.113",
+  "id": 2081,
+  "verdict": "W",
+  "reason": "No Ed448 signature anywhere; line 88 is ML-KEM-768 keygen.",
+  "should_be": "ML-KEM-768"
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "paramiko",
+  "file": "paramiko/kex_mlkem.py",
+  "line": 88,
+  "asset": "x25519",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "key-agree",
+   "curve": "Curve25519"
+  },
+  "oid": "1.3.101.110",
+  "id": 2082,
+  "verdict": "W",
+  "reason": "X25519 key is generated at line 84, not 88; line 88 is ML-KEM-768 keygen.",
+  "should_be": "ML-KEM-768"
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "paramiko",
+  "file": "paramiko/rsakey.py",
+  "line": 79,
+  "asset": "RSA",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "pke"
+  },
+  "oid": "1.2.840.113549.1.1.1",
+  "id": 2083,
+  "verdict": "C",
+  "reason": "rsa.RSAPublicNumbers(e,n).public_key() builds an RSA public key from the wire; size is run-time.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "paramiko",
+  "file": "paramiko/rsakey.py",
+  "line": 79,
+  "asset": "public-key@dd9c23e0-9291-4d2d-839d-0833493b4877",
+  "assetType": "related-crypto-material",
+  "stated": {},
+  "oid": null,
+  "id": 2084,
+  "verdict": "C",
+  "reason": "Line 79 constructs an RSA public key from message data.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "paramiko",
+  "file": "paramiko/rsakey.py",
+  "line": 215,
+  "asset": "public-key@b34c318b-1f3a-4a5c-80f9-a3c610208f46",
+  "assetType": "related-crypto-material",
+  "stated": {},
+  "oid": null,
+  "id": 2085,
+  "verdict": "C",
+  "reason": "Line 215 builds RSAPublicNumbers for an OpenSSH-format RSA key.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "paramiko",
+  "file": "paramiko/rsakey.py",
+  "line": 215,
+  "asset": "RSA",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "pke"
+  },
+  "oid": "1.2.840.113549.1.1.1",
+  "id": 2086,
+  "verdict": "C",
+  "reason": "RSAPublicNumbers from a loaded key file; size is run-time.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "paramiko",
+  "file": "paramiko/rsakey.py",
+  "line": 216,
+  "asset": "private-key@7e8645e1-94bd-4cfa-8af0-a35f1951e906",
+  "assetType": "related-crypto-material",
+  "stated": {},
+  "oid": null,
+  "id": 2087,
+  "verdict": "C",
+  "reason": "Line 216 builds an RSA private key via RSAPrivateNumbers(...).private_key().",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "paramiko",
+  "file": "paramiko/rsakey.py",
+  "line": 216,
+  "asset": "RSA",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "pke"
+  },
+  "oid": "1.2.840.113549.1.1.1",
+  "id": 2088,
+  "verdict": "C",
+  "reason": "RSAPrivateNumbers from a loaded key file; size is run-time.",
+  "should_be": ""
+ },
+ {
+  "tool": "cdxgen",
+  "repo": "paseto",
+  "file": "lib/help/crypto_worker.js",
+  "line": 96,
+  "asset": "sha-384",
+  "assetType": "algorithm",
+  "stated": {},
+  "oid": "2.16.840.1.101.3.4.2.2",
+  "id": 2089,
+  "verdict": "U*",
+  "reason": "Line 96 is crypto.createHmac('sha384', key): HMAC-SHA384, a literal, not a bare SHA-384 hash.",
+  "should_be": "HMAC-SHA384"
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 641,
+  "asset": "RSA",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "pke"
+  },
+  "oid": "1.2.840.113549.1.1.1",
+  "id": 2090,
+  "verdict": "C",
+  "reason": "RSAPublicNumbers from JWK e/n; size is run-time.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 641,
+  "asset": "public-key@d5ad6632-ad3b-47b4-8fa8-efe5d05499b8",
+  "assetType": "related-crypto-material",
+  "stated": {},
+  "oid": null,
+  "id": 2091,
+  "verdict": "C",
+  "reason": "Line 641 constructs RSA public numbers from a JWK.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 647,
+  "asset": "RSA",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "pke"
+  },
+  "oid": "1.2.840.113549.1.1.1",
+  "id": 2092,
+  "verdict": "C",
+  "reason": "RSAPrivateNumbers from JWK; size run-time.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 647,
+  "asset": "private-key@70b7e8d7-c372-4f0d-a0a5-7c813c6241b5",
+  "assetType": "related-crypto-material",
+  "stated": {},
+  "oid": null,
+  "id": 2093,
+  "verdict": "C",
+  "reason": "Line 647 constructs RSA private numbers from JWK.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 662,
+  "asset": "private-key@7c88cec5-6282-40e8-898c-279dd83a7f7a",
+  "assetType": "related-crypto-material",
+  "stated": {},
+  "oid": null,
+  "id": 2094,
+  "verdict": "C",
+  "reason": "Line 662 constructs RSA private numbers (recovered primes) from JWK.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 662,
+  "asset": "RSA",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "pke"
+  },
+  "oid": "1.2.840.113549.1.1.1",
+  "id": 2095,
+  "verdict": "C",
+  "reason": "RSAPrivateNumbers from JWK; size run-time.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 675,
+  "asset": "RSA",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "pke"
+  },
+  "oid": "1.2.840.113549.1.1.1",
+  "id": 2096,
+  "verdict": "C",
+  "reason": "Line 675 returns an RSA public key from JWK e/n; size run-time.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 675,
+  "asset": "public-key@6034e7fd-9758-426a-a546-1a520f14e62b",
+  "assetType": "related-crypto-material",
+  "stated": {},
+  "oid": null,
+  "id": 2097,
+  "verdict": "C",
+  "reason": "Line 675 constructs an RSA public key.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "python-jose",
+  "file": "jose/backends/cryptography_backend.py",
+  "line": 265,
+  "asset": "public-key@f5eee37a-41c3-4bea-b520-9d8a822c1560",
+  "assetType": "related-crypto-material",
+  "stated": {},
+  "oid": null,
+  "id": 2098,
+  "verdict": "C",
+  "reason": "Line 265 builds rsa.RSAPublicNumbers(e, n) from a JWK.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "python-jose",
+  "file": "jose/backends/cryptography_backend.py",
+  "line": 265,
+  "asset": "RSA",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "pke"
+  },
+  "oid": "1.2.840.113549.1.1.1",
+  "id": 2099,
+  "verdict": "C",
+  "reason": "RSAPublicNumbers from JWK; size run-time.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "python-jose",
+  "file": "jose/backends/cryptography_backend.py",
+  "line": 296,
+  "asset": "RSA",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "pke"
+  },
+  "oid": "1.2.840.113549.1.1.1",
+  "id": 2100,
+  "verdict": "C",
+  "reason": "RSAPrivateNumbers from JWK; size run-time.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "python-jose",
+  "file": "jose/backends/cryptography_backend.py",
+  "line": 296,
+  "asset": "private-key@698bb348-d1fb-4455-8bb7-eabdb9fbfa79",
+  "assetType": "related-crypto-material",
+  "stated": {},
+  "oid": null,
+  "id": 2101,
+  "verdict": "C",
+  "reason": "Line 296 builds an RSA private key from JWK params.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "python-jose",
+  "file": "jose/backends/cryptography_backend.py",
+  "line": 507,
+  "asset": "AES-128",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "other",
+   "parameterSetIdentifier": "128"
+  },
+  "oid": "2.16.840.1.101.3.4.1",
+  "id": 2102,
+  "verdict": "W",
+  "reason": "Line 507 is aes_key_wrap (AES-KW); key size is A128KW/A192KW/A256KW chosen at run time, not fixed 128.",
+  "should_be": "AES-KW"
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "shiro",
+  "file": "core/src/main/java/org/apache/shiro/authc/credential/SimpleCredentialsMatcher.java",
+  "line": 157,
+  "asset": "PRNG",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "drbg"
+  },
+  "oid": null,
+  "id": 2103,
+  "verdict": "C",
+  "reason": "new SecureRandom() with platform-default PRNG, used for random bytes.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "shiro",
+  "file": "crypto/cipher/src/main/java/org/apache/shiro/crypto/cipher/JcaCipherService.java",
+  "line": 257,
+  "asset": "SHA-1",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "drbg",
+   "parameterSetIdentifier": "160"
+  },
+  "oid": "1.3.14.3.2.26",
+  "id": 2104,
+  "verdict": "U*",
+  "reason": "SecureRandom.getInstance(\"SHA1PRNG\") via constant RANDOM_NUM_GENERATOR_ALGORITHM_NAME; the DRBG is SHA1PRNG, named only as SHA-1.",
+  "should_be": "SHA1PRNG"
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "shiro",
+  "file": "crypto/cipher/src/main/java/org/apache/shiro/crypto/cipher/JcaCipherService.java",
+  "line": 261,
+  "asset": "PRNG",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "drbg"
+  },
+  "oid": null,
+  "id": 2105,
+  "verdict": "C",
+  "reason": "Fallback new java.security.SecureRandom() (platform default PRNG).",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "shiro",
+  "file": "crypto/core/src/main/java/org/apache/shiro/crypto/SecureRandomNumberGenerator.java",
+  "line": 50,
+  "asset": "PRNG",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "drbg"
+  },
+  "oid": null,
+  "id": 2106,
+  "verdict": "C",
+  "reason": "Constructor creates new SecureRandom() as backing PRNG.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "shiro",
+  "file": "crypto/hash/src/main/java/org/apache/shiro/crypto/hash/DefaultHashService.java",
+  "line": 63,
+  "asset": "PRNG",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "drbg"
+  },
+  "oid": null,
+  "id": 2107,
+  "verdict": "C",
+  "reason": "Constructor creates new SecureRandom() for salts.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "shiro",
+  "file": "crypto/support/hashes/argon2/src/main/java/org/apache/shiro/crypto/support/hashes/argon2/Argon2Hash.java",
+  "line": 129,
+  "asset": "PRNG",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "drbg"
+  },
+  "oid": null,
+  "id": 2108,
+  "verdict": "C",
+  "reason": "createSalt(new SecureRandom()) for Argon2 salt.",
+  "should_be": ""
+ },
+ {
+  "tool": "cbomkit",
+  "repo": "shiro",
+  "file": "crypto/support/hashes/bcrypt/src/main/java/org/apache/shiro/crypto/support/hashes/bcrypt/BCryptHash.java",
+  "line": 161,
+  "asset": "PRNG",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "drbg"
+  },
+  "oid": null,
+  "id": 2109,
+  "verdict": "C",
+  "reason": "createSalt(new SecureRandom()) for bcrypt salt.",
+  "should_be": ""
+ },
+ {
+  "tool": "cdxgen",
+  "repo": "ts-jose",
+  "file": "src/runtime/browser/pbes2kw.ts",
+  "line": 44,
+  "asset": "PBKDF2",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "kdf"
+  },
+  "oid": "1.2.840.113549.1.5.12",
+  "id": 2110,
+  "verdict": "C",
+  "reason": "crypto.subtle.deriveBits with PBKDF2; hash (SHA-256/384/512) comes from run-time alg string.",
+  "should_be": ""
+ },
+ {
+  "tool": "cdxgen",
+  "repo": "ts-jose",
+  "file": "src/runtime/browser/pbes2kw.ts",
+  "line": 48,
+  "asset": "PBKDF2",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "kdf"
+  },
+  "oid": "1.2.840.113549.1.5.12",
+  "id": 2111,
+  "verdict": "C",
+  "reason": "crypto.subtle.deriveKey with PBKDF2; hash from run-time alg string.",
+  "should_be": ""
+ },
+ {
+  "tool": "cdxgen",
+  "repo": "ts-uuid",
+  "file": "src/md5.ts",
+  "line": 10,
+  "asset": "md5",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "hash"
+  },
+  "oid": "1.2.840.113549.2.5",
+  "id": 2112,
+  "verdict": "C",
+  "reason": "createHash('md5').",
+  "should_be": ""
+ },
+ {
+  "tool": "cdxgen",
+  "repo": "ts-uuid",
+  "file": "src/sha1.ts",
+  "line": 10,
+  "asset": "sha-1",
+  "assetType": "algorithm",
+  "stated": {
+   "primitive": "hash"
+  },
+  "oid": "1.3.14.3.2.26",
+  "id": 2113,
+  "verdict": "C",
+  "reason": "createHash('sha1').",
+  "should_be": ""
+ }
+]

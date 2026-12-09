@@ -1,0 +1,92 @@
+alacritty        trivy   miss:plain=7
+alacritty        cdxgen  miss:plain=6
+axios            syft    extra:not-in-truth=4  extra:other-version=4
+axios            trivy   extra:not-in-truth=2  extra:other-version=2
+axios            cdxgen  extra:not-in-truth=4  extra:other-version=2
+axum             trivy   miss:fixture-or-example-lock=4  miss:other-version=11  miss:plain=10
+bookstack        syft    miss:plain=36
+commons-compress syft    extra:not-in-truth=147  extra:other-version=51
+commons-compress trivy   miss:plain=57
+commons-compress cdxgen  extra:not-in-truth=3
+composer         prism   miss:fixture-or-example-lock=7
+composer         syft    miss:plain=6
+core             syft    extra:not-in-truth=17
+cppgraphqlgen    prism   extra:malformed=1  miss:plain=1
+cppgraphqlgen    syft    extra:not-in-truth=1  miss:plain=1
+cppgraphqlgen    trivy   miss:plain=1
+cppgraphqlgen    cdxgen  miss:plain=1
+eshop            prism   extra:not-in-truth=7  miss:fixture-or-example-lock=33  miss:plain=201
+eshop            syft    miss:fixture-or-example-lock=39  miss:plain=259
+eshop            trivy   extra:not-in-truth=7  miss:fixture-or-example-lock=33  miss:plain=201
+eshop            cdxgen  extra:not-in-truth=7  miss:fixture-or-example-lock=33  miss:plain=201
+fixed-containers prism   extra:malformed=1  miss:plain=1
+fixed-containers syft    extra:not-in-truth=1  miss:plain=3
+fixed-containers trivy   miss:plain=3
+fixed-containers cdxgen  miss:plain=3
+flask            syft    extra:other-version=1
+flask            trivy   extra:other-version=1
+flask            cdxgen  extra:other-version=1  miss:fixture-or-example-lock=21
+ghcli            prism   miss:hidden-dir=72
+ghcli            cdxgen  miss:hidden-dir=6
+guava            prism   miss:plain=29
+guava            syft    extra:not-in-truth=315  extra:other-version=84  miss:other-version=1  miss:plain=4
+guava            trivy   extra:other-version=1  miss:plain=38
+guava            cdxgen  extra:not-in-truth=1  miss:plain=2
+httpx            cdxgen  extra:not-in-truth=6
+jackson-databind syft    extra:not-in-truth=17  extra:other-version=25  miss:other-version=2  miss:plain=3
+jackson-databind trivy   miss:plain=24
+jadx             syft    miss:plain=114
+jadx             trivy   miss:plain=114
+jadx             cdxgen  extra:not-in-truth=56  extra:other-version=9
+jellyfin         prism   miss:fixture-or-example-lock=38  miss:other-version=6  miss:plain=94
+jellyfin         syft    miss:fixture-or-example-lock=46  miss:plain=170
+jellyfin         trivy   extra:not-in-truth=1  miss:fixture-or-example-lock=38  miss:other-version=8  miss:plain=89
+jellyfin         cdxgen  extra:not-in-truth=5
+jest             trivy   extra:malformed=7  extra:not-in-truth=7  extra:other-version=3  miss:other-version=8  miss:plain=4
+jest             cdxgen  extra:not-in-truth=1  extra:other-version=4
+jjwt             prism   miss:plain=3
+jjwt             syft    extra:not-in-truth=86  extra:other-version=27
+jjwt             trivy   miss:plain=19
+jjwt             cdxgen  miss:plain=9
+koel             syft    miss:plain=46
+koel             trivy   extra:not-in-truth=1  miss:plain=1
+koel             cdxgen  extra:not-in-truth=1  miss:plain=1
+monica           syft    miss:plain=86
+nest             syft    extra:other-version=6
+nest             trivy   extra:other-version=5
+nest             cdxgen  extra:other-version=5
+petclinic        prism   miss:other-version=1  miss:plain=10
+petclinic        syft    extra:not-in-truth=464  extra:other-version=324  miss:other-version=7  miss:plain=13
+petclinic        trivy   miss:other-version=1  miss:plain=63
+petclinic        cdxgen  miss:other-version=1  miss:plain=10
+pipenv           syft    miss:fixture-or-example-lock=5  miss:other-version=5  miss:plain=72
+pipenv           trivy   extra:other-version=7  miss:fixture-or-example-lock=5  miss:other-version=2
+pipenv           cdxgen  extra:not-in-truth=22  extra:other-version=21  miss:fixture-or-example-lock=8
+poetry           prism   miss:fixture-or-example-lock=18
+poetry           syft    extra:not-in-truth=20  extra:other-version=1
+poetry           trivy   extra:not-in-truth=1
+prettier         trivy   extra:not-in-truth=7  extra:other-version=1  miss:fixture-or-example-lock=2  miss:other-version=3
+pydantic         trivy   extra:not-in-truth=3  extra:other-version=35
+rage             trivy   miss:other-version=8  miss:plain=93
+rage             cdxgen  miss:plain=3
+react            prism   miss:fixture-or-example-lock=3911
+react            syft    extra:other-version=1
+react            trivy   extra:not-in-truth=6  extra:other-version=9  miss:fixture-or-example-lock=1  miss:other-version=1  miss:plain=6
+react            cdxgen  extra:not-in-truth=1  extra:other-version=10  miss:fixture-or-example-lock=1
+resdata          syft    miss:plain=1
+resdata          trivy   miss:plain=1
+resdata          cdxgen  miss:plain=1
+ripgrep          trivy   miss:plain=3
+rxjava           prism   miss:plain=35
+rxjava           syft    miss:plain=35
+rxjava           trivy   miss:plain=35
+rxjava           cdxgen  miss:plain=35
+server           prism   extra:not-in-truth=7
+server           trivy   miss:plain=2
+server           cdxgen  extra:not-in-truth=7  miss:plain=2
+tca              prism   miss:hidden-dir=12
+tca              cdxgen  extra:not-in-truth=1  extra:other-version=11
+vite             syft    extra:not-in-truth=17
+xtr              syft    miss:plain=1
+xtr              trivy   miss:plain=1
+xtr              cdxgen  extra:not-in-truth=2  miss:plain=1

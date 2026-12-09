@@ -14,6 +14,7 @@ import (
 	"errors"
 	"fmt"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 
@@ -1189,6 +1190,12 @@ func OpenIndexReader(root string) (*IndexReader, error) { return groveeng.OpenRe
 // ArgAlternatives and ParseArgOrigin read a recorded argument that is no
 // constant (ExternalRef.Args): see the engine's ArgOrigin.
 const ArgAlternatives = groveeng.ArgAlternatives
+
+// ArgSite is a recorded argument whose value the reference at line:col of
+// the same file gives.
+func ArgSite(line, col int) string {
+	return groveeng.ArgOrigin + "s:" + strconv.Itoa(line) + ":" + strconv.Itoa(col)
+}
 
 func ParseArgOrigin(s string) (kind byte, a, b int, ok bool) { return groveeng.ParseArgOrigin(s) }
 
