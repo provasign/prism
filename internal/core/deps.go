@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/provasign/prism/v2/internal/grove"
@@ -356,7 +357,11 @@ func depsCoverageOf(ctx context.Context, root string, imports map[string][]strin
 	if !javaRecorded {
 		javaNote = ""
 	}
-	return depsCoverage(imports, complete, javaNote, javaRecorded), javaNote
+	cov := javaNote
+	if cov == "" {
+		cov = javacErrorsNote(grove.JavaCompileErrors(root))
+	}
+	return depsCoverage(imports, complete, cov, javaRecorded), javaNote
 }
 
 // depsAttributor attributes reference sites to the dependency instances
@@ -596,6 +601,18 @@ func depsCoverage(imports map[string][]string, complete map[string]bool, javaNot
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Language < out[j].Language })
 	return out
+}
+
+// javacErrorsNote says Java's reference sites are partial when javac
+// tolerated many compile errors (at least 50, and one per 20 files): code it
+// could not type, from a module that did not resolve or generated sources,
+// records no sites. A few errors are common and say nothing.
+func javacErrorsNote(files, errors int) string {
+	if errors < 50 || errors*20 < files {
+		return ""
+	}
+	return "javac tolerated " + strconv.Itoa(errors) + " compile errors in " + strconv.Itoa(files) +
+		" files: references in code it could not type are not recorded"
 }
 
 // depsUnused lists direct Go and npm dependencies of each build unit with

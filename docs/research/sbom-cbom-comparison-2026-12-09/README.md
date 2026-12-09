@@ -6,6 +6,9 @@ scope choice. Prism candidate: local build of prism `302b1ee` with grove `992163
 
 ## Result
 
+After the SBOM fixes (items 1–17), a rerun split by language is in [by-language.md](by-language.md):
+prism 97.9% recall, 99.9% precision on project lockfiles.
+
 **SBOM.** On the project's own lockfiles (fixture, example and test-data lockfiles left out),
 prism has the best precision and the second-best recall:
 
@@ -116,37 +119,54 @@ Status is tracked here. The evidence for each item is in "Verdicts" below and in
 1. Maven modules skipped after a failure disappear. grove `internal/native/javac.go` re-collects only
    FAILURE modules; SKIPPED ones need `dependency:collect` too, or a recorded failure
    (jjwt-impl, guava-tests, guava-gwt; jjwt's SBOM says complete).
+   **Status:** Fixed. A module the Reactor Summary lists as SKIPPED is recorded as failed, then collected with `dependency:collect`; a module whose collect goal fails after its header is no longer taken as collected with nothing. Jars that collect names but Maven never downloaded are listed from the module's classpath, noted "declared by the build; the jar is not downloaded". jjwt 88% → 100% recall; guava-tests collected; guava-gwt (its collect goal fails on snapshot source jars) is a named failure and guava's SBOM says "java (the classpath is not whole ...)".
 2. `prism index --force` reuses a stale `java-classpath.json`. Its merged list drops jars that were
    not on disk at the first run, while the per-module lists keep them (guava 3 of 45 packages).
+   **Status:** Fixed. A cache hit adds module entries now on disk that the merged list lacks. With items 1 and 2, guava 35.6% → 100% recall, edges 19.4% → 97.2%.
 3. `prism doctor` reports `java: complete` with modules missing and 70k tolerated compile errors;
    the SBOM blames only Kotlin.
+   **Status:** Fixed. javac's attributed-file and error counts are kept in the classpath record; at 50 or more errors and at least one per 20 files, Java reference sites are "partial" with the counts (guava: 33,694 errors in 3,251 files). Missing modules now reach the SBOM through item 1.
 4. Dot-directories are skipped while the SBOM says complete (gh-cli and swift-composable-architecture
    `.github/` projects). Read them, or name them as not read.
+   **Status:** Fixed. `.github` is read: gh-cli 84.3% → 100% recall, swift-composable-architecture 83.8% → 100%. Other dot-directories and fixtures that hold build files are named in `prism:sbom:not-read` and the text output; they do not change completeness.
 5. False incompleteness for yarn v1 workspaces (react: `scheduler` is sibling workspace
    `packages/scheduler`).
+   **Status:** Fixed. A dependency on a sibling workspace is an edge to that unit, and a workspace that depends only on siblings is not reported as unlocked (react: 6 false notes → 0).
 6. False "Gradle edges not recorded: run prism index" right after indexing, on projects that only
    group other projects (jadx).
+   **Status:** Fixed: the note appears only when no Gradle module has edges.
 7. Gradle build ignored when a `pom.xml` exists, without saying so (spring-petclinic, 11 packages).
+   **Status:** Fixed: the SBOM says "java (the Gradle build build.gradle is not read: the classpath is Maven's, from pom.xml)".
 8. Skipped fixture lockfiles not named in the SBOM (react `fixtures/`).
+   **Status:** Fixed with item 4: react names `fixtures` and `packages/react-devtools-cdt-mcp/fixtures`.
 
 ### SBOM: missing support
 
 9. vcpkg purl type: write `pkg:vcpkg/<name>@<version>`, not `pkg:generic/...?repository_url=` with a raw `/`.
+   **Status:** Fixed.
 10. vcpkg versions fixed by `builtin-baseline` left empty (pegtl 3.2.7, gtest 1.15.2); at least emit
     `?repository_revision=<baseline>`.
+    **Status:** Fixed. Every baseline package gets `?repository_revision=`; when a vcpkg checkout at that commit is found (`$VCPKG_ROOT`, `vcpkg/` beside the manifest or at the root), the version is its `versions/baseline.json` entry.
 11. No `bun.lock` reader, and the note says nothing covers the package (axios `tests/smoke/bun`).
+    **Status:** Fixed: packages and edges from `bun.lock`; `bun.lockb` alone is named as Bun's unread binary format. axios lists the 4 bun packages (not in the ground truth, which predates the reader).
 12. No PEP 751 `pylock.toml` reader (pipenv, pydantic `.github/*`).
+    **Status:** Fixed: packages, dev groups and edges. Read after Pipfile.lock, which pipenv keeps current beside a possibly stale pylock.toml (pipenv's `examples/`). pydantic gains 38 packages from `.github/` (precision against the old ground truth 100% → 89%; the truth did not read pylock files).
 13. No dependency edges from pip-compile `requirements.txt` `# via` comments.
+    **Status:** Fixed. flask gains 26 edges (`examples/celery`) and xtr 10; all are true dependencies, missing from the ground truth, which records no requirements.txt edges (edge precision against it reads 78.7% and 0%).
 14. Minor: Conan purls without `?rrev=` from `conan.lock`.
+    **Status:** Fixed.
 
 ### Licenses
 
 15. Gradle-cache jars report "the jar has no POM": `jarLicenses` (`internal/core/sbomlicense.go`) looks
     only in or beside the jar; reuse the `pomRepositories` lookup (jadx 34% → ~94%).
+    **Status:** Fixed: jadx 35.1% → 94.7% licensed.
 16. Unmapped license names: `MPL 1.1`, `LGPL 2.1`, `GPL2 w/ CPE`,
     `GNU Lesser General Public License Version 3`, `Openfont-1.1`, mysql's
     "GPL v2 with Universal FOSS Exception".
+    **Status:** Fixed: GNU, MPL and OFL names by family and version, with Classpath and Universal FOSS exceptions. Licensed share rises on ts-jose (56.9% → 92.1%), react, vite, core, koel.
 17. Outer parentheses kept on npm license expressions, e.g. `(MIT OR CC0-1.0)`.
+    **Status:** Fixed.
 
 ### CBOM: misses
 

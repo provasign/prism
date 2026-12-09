@@ -153,8 +153,9 @@ func TestSBOM(t *testing.T) {
 		{ref: "pkg:golang/golang.org/x/text@v0.3.0", evidence: "locked"},
 		{ref: "pkg:npm/%40scope/pkg@1.0.0", evidence: "locked", license: "MIT", direct: true},
 		{ref: "pkg:npm/left-pad@1.3.0", evidence: "locked", license: "WTFPL", direct: true},
-		{ref: "pkg:npm/left-pad@1.1.0", evidence: "locked", license: "(MIT OR BSD-3-Clause)"},
-		{ref: "pkg:npm/wrap@1.0.0", evidence: "locked", license: "(MIT OR Apache-2.0)", direct: true},
+		// npm's outer parentheses are dropped: (MIT OR Apache-2.0) is MIT OR Apache-2.0.
+		{ref: "pkg:npm/left-pad@1.1.0", evidence: "locked", license: "MIT OR BSD-3-Clause"},
+		{ref: "pkg:npm/wrap@1.0.0", evidence: "locked", license: "MIT OR Apache-2.0", direct: true},
 		{ref: "pkg:npm/string-width@4.2.3", evidence: "locked", license: "MIT", direct: true},
 		{ref: "pkg:npm/legal@2.0.0", evidence: "locked", license: "SEE LICENSE IN LICENSE.txt", direct: true},
 		{ref: "pkg:npm/typescript@5.0.0", evidence: "locked", license: "Apache-2.0", direct: true, dev: true},
@@ -312,4 +313,54 @@ func TestSBOMJavaClasspathNotWhole(t *testing.T) {
 	if len(bom.Compositions) == 0 || bom.Compositions[0].Aggregate != "incomplete" {
 		t.Errorf("compositions: %+v", bom.Compositions)
 	}
+}
+
+// A Gradle build beside the root pom.xml is not read (the index takes
+// Maven's classpath): the SBOM says so and is incomplete.
+func TestSBOMGradleBesidePOM(t *testing.T) {
+	isolateCaches(t)
+	dir := cbomFixture(t, map[string]string{
+		"pom.xml":              "<project><modelVersion>4.0.0</modelVersion><groupId>x</groupId><artifactId>a</artifactId><version>1</version></project>\n",
+		"build.gradle":         "dependencies { implementation 'com.google.guava:guava:33.0.0-jre' }\n",
+		"src/main/java/A.java": "class A {}\n",
+	}, nil)
+	rec, _ := json.Marshal(map[string]any{"classpath": []string{}, "at": "2026-12-09T00:00:00Z"})
+	if err := os.WriteFile(filepath.Join(dir, ".grove", "java-classpath-used.json"), rec, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	rep, err := SBOM(context.Background(), dir, SBOMOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rep.Complete || !strings.Contains(rep.Incomplete, "the Gradle build build.gradle is not read") {
+		t.Errorf("complete=%v incomplete=%q", rep.Complete, rep.Incomplete)
+	}
+}
+
+// A Go module's // indirect requirement is not in the module's dependsOn
+// when another package depends on it; one nothing else reaches stays.
+func TestCDXIndirectGoEdges(t *testing.T) {
+	c := func(n string) SBOMComponent {
+		return SBOMComponent{Ref: "pkg:golang/" + n + "@v1", Ecosystem: "go", Name: n, Version: "v1"}
+	}
+	rep := SBOMReport{
+		Components: []SBOMComponent{c("a"), c("b"), c("orphan")},
+		Units:      []SBOMUnit{{Ref: "prism:unit:.", Dir: ".", Ecosystems: []string{"go"}}},
+		Edges: []SBOMEdge{
+			{From: "prism:unit:.", To: "pkg:golang/a@v1"},
+			{From: "prism:unit:.", To: "pkg:golang/b@v1", Kind: "indirect"},
+			{From: "prism:unit:.", To: "pkg:golang/orphan@v1", Kind: "indirect"},
+			{From: "pkg:golang/a@v1", To: "pkg:golang/b@v1"},
+		},
+	}
+	bom := CycloneDXSBOM(rep, "x", "dev")
+	for _, d := range bom.Dependencies {
+		if d.Ref == "prism:unit:." {
+			if got := strings.Join(d.DependsOn, ","); got != "pkg:golang/a@v1,pkg:golang/orphan@v1" {
+				t.Errorf("unit dependsOn: %s", got)
+			}
+			return
+		}
+	}
+	t.Fatal("no unit entry")
 }

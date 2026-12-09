@@ -3,6 +3,8 @@ package core
 import (
 	"context"
 	"fmt"
+	"net/url"
+	"os"
 	"path"
 	"path/filepath"
 	"regexp"
@@ -50,6 +52,9 @@ type SBOMComponent struct {
 	// (see licenseReader); empty when not read, with a note saying why.
 	Licenses []string `json:"licenses,omitempty"`
 	Notes    []string `json:"notes,omitempty"`
+	// Qualifiers: purl qualifiers the lockfile fixes (rrev,
+	// repository_revision); in PURL, not in Ref.
+	Qualifiers map[string]string `json:"qualifiers,omitempty"`
 }
 
 // SBOMReport is what an SBOM is written from.
@@ -71,6 +76,10 @@ type SBOMReport struct {
 	// LicenseLookup: with SBOMOptions.FetchLicenses, what the lookup could
 	// not do; empty when it answered for every package asked.
 	LicenseLookup string `json:"licenseLookup,omitempty"`
+	// NotRead: directories holding build files that are left out on
+	// purpose (test fixtures, dot-directories other than .github and
+	// tools' own); they do not make the SBOM incomplete.
+	NotRead []grove.SkippedDir `json:"notRead,omitempty"`
 }
 
 // SBOMUnit is a build unit: a directory with a build file and lockfile.
@@ -277,6 +286,9 @@ func SBOM(ctx context.Context, root string, opts SBOMOptions) (SBOMReport, error
 		if c.POMOnly && c.PURL != "" {
 			c.PURL += "?type=pom"
 		}
+		if c.PURL != "" && len(c.Qualifiers) > 0 {
+			c.PURL += purlQualifiers(c.Qualifiers)
+		}
 		if c.Ref == "" {
 			c.Ref = c.Ecosystem + ":" + c.Name
 			if c.Version != "" {
@@ -301,7 +313,7 @@ func SBOM(ctx context.Context, root string, opts SBOMOptions) (SBOMReport, error
 	lr := newLicenseReader(root)
 	unitComponent := map[string]string{} // unit dir -> the local component it is
 	for _, d := range grove.RepositoryDependencies(root) {
-		c := SBOMComponent{Ecosystem: d.Ecosystem, Name: d.Name, Version: d.Version, Evidence: d.Evidence, Local: d.Local}
+		c := SBOMComponent{Ecosystem: d.Ecosystem, Name: d.Name, Version: d.Version, Evidence: d.Evidence, Local: d.Local, Qualifiers: d.Qualifiers}
 		var licNote string
 		c.Licenses, licNote = lr.licensesOf(d)
 		c.Notes = appendUnique(c.Notes, licNote)
@@ -372,6 +384,11 @@ func SBOM(ctx context.Context, root string, opts SBOMOptions) (SBOMReport, error
 				// packages it would have named are missing.
 				gaps = append(gaps, "java (the classpath is not whole: "+javaNote+")")
 			}
+			// The index takes Maven's classpath when the root has a
+			// pom.xml; a Gradle build beside it can bring other packages.
+			if g := gradleBesidePOM(root); g != "" {
+				gaps = append(gaps, "java (the Gradle build "+g+" is not read: the classpath is Maven's, from pom.xml)")
+			}
 		default:
 			gaps = append(gaps, c.Language+" (dependencies not verified)")
 		}
@@ -398,7 +415,32 @@ func SBOM(ctx context.Context, root string, opts SBOMOptions) (SBOMReport, error
 	sort.Slice(rep.Components, func(i, j int) bool { return rep.Components[i].Ref < rep.Components[j].Ref })
 	rep.Complete = len(gaps) == 0
 	rep.Incomplete = strings.Join(gaps, ", ")
+	rep.NotRead = grove.SkippedBuildDirs(root)
 	return rep, nil
+}
+
+// gradleBesidePOM is the Gradle build file at root when root also has a
+// pom.xml; "" otherwise.
+func gradleBesidePOM(root string) string {
+	if _, err := os.Stat(filepath.Join(root, "pom.xml")); err != nil {
+		return ""
+	}
+	for _, f := range []string{"build.gradle", "build.gradle.kts", "settings.gradle", "settings.gradle.kts"} {
+		if _, err := os.Stat(filepath.Join(root, f)); err == nil {
+			return f
+		}
+	}
+	return ""
+}
+
+// notReadText is "fixtures (test fixtures), .devcontainer (a
+// dot-directory)".
+func notReadText(dirs []grove.SkippedDir) string {
+	var parts []string
+	for _, d := range dirs {
+		parts = append(parts, d.Dir+" ("+d.Reason+")")
+	}
+	return strings.Join(parts, ", ")
 }
 
 func appendUnique(list []string, v string) []string {
@@ -455,10 +497,28 @@ func purlOf(c SBOMComponent) string {
 	case "conan":
 		return "pkg:conan/" + esc(c.Name) + ver
 	case "vcpkg":
-		// purl has no vcpkg type.
-		return "pkg:generic/" + esc(c.Name) + ver + "?repository_url=https://github.com/microsoft/vcpkg"
+		return "pkg:vcpkg/" + esc(c.Name) + ver
 	}
 	return ""
+}
+
+// purlQualifiers writes "?k=v&..." sorted by key, values percent-encoded.
+func purlQualifiers(q map[string]string) string {
+	keys := make([]string, 0, len(q))
+	for k := range q {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	var b strings.Builder
+	for i, k := range keys {
+		if i == 0 {
+			b.WriteByte('?')
+		} else {
+			b.WriteByte('&')
+		}
+		b.WriteString(k + "=" + strings.ReplaceAll(url.QueryEscape(q[k]), "+", "%20"))
+	}
+	return b.String()
 }
 
 var spdxTokenRe = regexp.MustCompile(`\(|\)|[A-Za-z0-9.+:-]+`)
@@ -580,6 +640,9 @@ func CycloneDXSBOM(rep SBOMReport, name, toolVersion string) CDXBOM {
 	if rep.Incomplete != "" {
 		bom.Metadata.Properties = append(bom.Metadata.Properties, CDXProperty{Name: "prism:sbom:incomplete", Value: rep.Incomplete})
 	}
+	if len(rep.NotRead) > 0 {
+		bom.Metadata.Properties = append(bom.Metadata.Properties, CDXProperty{Name: "prism:sbom:not-read", Value: notReadText(rep.NotRead)})
+	}
 	if len(rep.Edges) == 0 {
 		// No graph: which package needs which is known only for the
 		// repository's direct dependencies.
@@ -604,8 +667,22 @@ func CycloneDXSBOM(rep SBOMReport, name, toolVersion string) CDXBOM {
 	for _, u := range rep.Units {
 		isUnit[u.Ref] = true
 	}
+	// A Go module's // indirect requirement is not something it depends on
+	// directly; CycloneDX has no edge kind to say so, and readers take a
+	// unit's dependsOn as its direct dependencies. Such an edge is left out
+	// when a package already depends on the target; one nothing else
+	// reaches (its parent's go.mod not in the module cache) is kept.
+	fromPackage := map[string]bool{}
+	for _, e := range rep.Edges {
+		if !isUnit[e.From] {
+			fromPackage[e.To] = true
+		}
+	}
 	hasUnitParent := map[string]bool{}
 	for _, e := range rep.Edges {
+		if e.Kind == "indirect" && isUnit[e.From] && fromPackage[e.To] {
+			continue
+		}
 		out[e.From] = appendUnique(out[e.From], e.To)
 		if isUnit[e.From] && isUnit[e.To] {
 			hasUnitParent[e.To] = true
@@ -683,6 +760,9 @@ func FormatSBOMText(rep SBOMReport, name string) string {
 	fmt.Fprintf(&b, "%s: %d package(s) (%s)\n", name, len(rep.Components), strings.Join(parts, ", "))
 	if rep.Incomplete != "" {
 		fmt.Fprintf(&b, "incomplete: %s\n", rep.Incomplete)
+	}
+	if len(rep.NotRead) > 0 {
+		fmt.Fprintf(&b, "not read, on purpose: %s\n", notReadText(rep.NotRead))
 	}
 	licensed, third := 0, 0
 	for _, c := range rep.Components {

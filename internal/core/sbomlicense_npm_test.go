@@ -130,7 +130,7 @@ func TestNPMLicensesFromCaches(t *testing.T) {
 		{"store3", "3.0.0", "pnpm-lock.yaml", "BSD-3-Clause", ""},
 		{"@scope/store10", "10.0.0", "pnpm-lock.yaml", "Apache-2.0", ""},
 		{"store11", "11.0.0", "pnpm-lock.yaml", "0BSD", ""},
-		{"tarred", "4.0.0", "yarn.lock", "(MIT OR Apache-2.0)", ""},
+		{"tarred", "4.0.0", "yarn.lock", "MIT OR Apache-2.0", ""},
 		{"stale", "1.0.0", "yarn.lock", "", "neither installed nor in a package manager's cache"},
 		{"absent", "1.0.0", "pnpm-lock.yaml", "", "neither installed nor in a package manager's cache"},
 	} {

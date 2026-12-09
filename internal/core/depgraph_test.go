@@ -176,6 +176,8 @@ func TestDependencyGraphGradle(t *testing.T) {
 		{"config": "testCompileClasspath", "node": "m:g:junit:4", "file": "/c/junit-4.jar"},
 	}
 	writeContexts(t, root, []map[string]any{
+		// The root project only groups app: nothing to record, no gap.
+		{"dir": "", "scope": "main"},
 		{"dir": "app", "scope": "main", "classpath": []string{"/c/lib-1.jar", "/c/inner-2.jar"}, "edges": edges, "artifacts": files},
 	})
 	g := DependencyGraph(root)
@@ -194,6 +196,22 @@ func TestDependencyGraphGradle(t *testing.T) {
 	}
 	if len(g.Gaps) != 1 || !strings.Contains(g.Gaps[0].Reason, "g:gone:1") {
 		t.Errorf("a dependency Gradle could not resolve is a gap naming it: %+v", g.Gaps)
+	}
+}
+
+// A classpath recorded without edges, by a pass that recorded no Gradle
+// edges anywhere, is an older index: a gap that says to index again.
+func TestDependencyGraphGradleOlderIndex(t *testing.T) {
+	isolateCaches(t)
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "settings.gradle"), "include 'app'\n")
+	writeContexts(t, root, []map[string]any{
+		{"dir": "", "scope": "main"},
+		{"dir": "app", "scope": "main", "classpath": []string{"/c/lib-1.jar"}},
+	})
+	g := DependencyGraph(root)
+	if len(g.Gaps) != 1 || g.Gaps[0].File != "app/build.gradle" || !strings.Contains(g.Gaps[0].Reason, "run prism index") {
+		t.Errorf("gaps: %+v", g.Gaps)
 	}
 }
 

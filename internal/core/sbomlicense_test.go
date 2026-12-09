@@ -97,7 +97,15 @@ func TestJarLicensesParentChain(t *testing.T) {
 	})
 	writeFiles(t, gradle, map[string]string{
 		"net.ex/ex-parent/3/0123abcd/ex-parent-3.pom": pom("", "The MIT License@"),
+		// A jar built without its POM inside: Gradle keeps the POM in
+		// another hash directory.
+		"net.ex/bare/2/aa11/bare-2.pom": pom("", "Apache License, Version 2.0@"),
 	})
+	bare := func(dir, a, v string) string {
+		p := filepath.Join(dir, a+"-"+v+".jar")
+		writeJar(t, p, map[string]string{"x/X.class": "\xca\xfe"})
+		return p
+	}
 	jar := func(dir, g, a, v, pomXML string) string {
 		p := filepath.Join(dir, a+"-"+v+".jar")
 		writeJar(t, p, map[string]string{"META-INF/maven/" + g + "/" + a + "/pom.xml": pomXML})
@@ -126,9 +134,13 @@ func TestJarLicensesParentChain(t *testing.T) {
 		{name: "cycle", g: "org.ex", a: "cyc", v: "1",
 			jar:  jar(filepath.Join(m2, "org/ex/cyc/1"), "org.ex", "cyc", "1", pom("org.ex:loop-a:1", "")),
 			note: "license: the parent POMs form a cycle at org.ex:loop-a:1"},
+		{name: "POM beside the jar in Gradle's cache", g: "net.ex", a: "bare", v: "2",
+			jar: bare(filepath.Join(gradle, "net.ex/bare/2/bb22"), "bare", "2"), want: []string{"Apache-2.0"}},
+		{name: "no POM anywhere", g: "net.ex", a: "none", v: "1",
+			jar: bare(filepath.Join(gradle, "net.ex/none/1/cc33"), "none", "1"), note: "license: the jar has no POM"},
 		{name: "two licenses, relation unstated", g: "org.ex", a: "dual", v: "1",
 			jar:  jar(filepath.Join(m2, "org/ex/dual/1"), "org.ex", "dual", "1", pom("", "MIT@|GNU General Public License, version 2@https://www.gnu.org/licenses/gpl-2.0.html")),
-			want: []string{"GNU General Public License, version 2", "MIT"}},
+			want: []string{"GPL-2.0", "MIT"}},
 	}
 	lr := newLicenseReader(t.TempDir())
 	for _, c := range cases {
@@ -187,7 +199,7 @@ func TestLicensesOfEcosystems(t *testing.T) {
 		{grove.ResolvedDependency{Ecosystem: "npm", Name: "b", Version: "2.0.0", Source: "package-lock.json", Path: "node_modules/b"}, nil,
 			"license: not recorded in the lockfile, and the package is neither installed nor in a package manager's cache here"},
 		{grove.ResolvedDependency{Ecosystem: "npm", Scope: "web", Name: "@s/p", Version: "3.0.0", Source: "pnpm-lock.yaml"}, []string{"BSD-2-Clause"}, ""},
-		{grove.ResolvedDependency{Ecosystem: "npm", Scope: "web", Name: "old", Version: "0.1.0", Source: "yarn.lock"}, []string{"(MIT OR Apache-2.0)"}, ""},
+		{grove.ResolvedDependency{Ecosystem: "npm", Scope: "web", Name: "old", Version: "0.1.0", Source: "yarn.lock"}, []string{"MIT OR Apache-2.0"}, ""},
 		{grove.ResolvedDependency{Ecosystem: "npm", Scope: "web", Name: "old", Version: "0.2.0", Source: "yarn.lock"}, nil,
 			"license: not recorded in the lockfile, and the package is neither installed nor in a package manager's cache here"},
 		{grove.ResolvedDependency{Ecosystem: "go", Name: "github.com/BurntSushi/toml", Version: "v1.3.2"}, []string{"MIT"}, ""},
@@ -222,6 +234,19 @@ func TestLicensesOfEcosystems(t *testing.T) {
 	}
 }
 
+func TestSPDXTrimOuter(t *testing.T) {
+	for in, want := range map[string]string{
+		"(MIT OR CC0-1.0)":       "MIT OR CC0-1.0",
+		"((MIT))":                "MIT",
+		"(MIT) OR (Apache-2.0)":  "(MIT) OR (Apache-2.0)",
+		"MIT AND (BSD-2-Clause)": "MIT AND (BSD-2-Clause)",
+	} {
+		if got := spdxTrimOuter(in); got != want {
+			t.Errorf("spdxTrimOuter(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
 func TestSPDXFromName(t *testing.T) {
 	for _, c := range []struct{ name, url, want string }{
 		{"Apache Software License 2.0", "", "Apache-2.0"},
@@ -231,8 +256,19 @@ func TestSPDXFromName(t *testing.T) {
 		{"", "https://licenses.nuget.org/Apache-2.0", "Apache-2.0"},
 		{"mit", "", "MIT"},
 		{"Eclipse Distribution License - v 1.0", "http://www.eclipse.org/org/documents/edl-v10.php", "BSD-3-Clause"},
-		// GPL-family names and links do not say "only" or "or later".
-		{"GNU Lesser General Public License, version 2.1", "https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html", ""},
+		// A GPL-family name that does not say "only" or "or later" is the
+		// version's deprecated id, which says no more.
+		{"GNU Lesser General Public License, version 2.1", "https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html", "LGPL-2.1"},
+		{"LGPL 2.1", "", "LGPL-2.1"},
+		{"GNU Lesser General Public License Version 3", "", "LGPL-3.0"},
+		{"GNU General Public License v2.0 or later", "", "GPL-2.0-or-later"},
+		{"GPL-3.0 only", "", "GPL-3.0-only"},
+		{"GPL2 w/ CPE", "", "GPL-2.0 WITH Classpath-exception-2.0"},
+		{"GPL v2 with Universal FOSS Exception", "", "GPL-2.0 WITH Universal-FOSS-exception-1.0"},
+		{"GPL v2 with some other exception", "", ""},
+		{"AGPL v3", "", "AGPL-3.0"},
+		{"MPL 1.1", "", "MPL-1.1"},
+		{"Openfont-1.1", "", "OFL-1.1"},
 		{"Some Custom License", "", ""},
 	} {
 		if got := spdxFromName(c.name, c.url); got != c.want {

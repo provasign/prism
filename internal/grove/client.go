@@ -1127,6 +1127,13 @@ func ResolvedDependencies(root string) []ResolvedDependency {
 
 // RepositoryDependencies: the versions the repository's build files state
 // now, reading nothing outside root (no go.work above it).
+// SkippedDir is a directory RepositoryDependencies leaves out that holds
+// build files (test fixtures, a dot-directory).
+type SkippedDir = groveeng.SkippedDir
+
+// SkippedBuildDirs lists those directories.
+func SkippedBuildDirs(root string) []SkippedDir { return groveeng.SkippedBuildDirs(root) }
+
 func RepositoryDependencies(root string) []ResolvedDependency {
 	return groveeng.RepositoryDependencies(root)
 }
@@ -1160,6 +1167,16 @@ type JavaArtifact = groveeng.JavaArtifact
 // JavaClasspath reads the classpath the last Java pass under root used, in
 // javac's order, and why it is empty or partial. ok is false when no Java
 // pass recorded one.
+// JavaCompileErrors is how many files javac attributed in the last Java
+// pass and how many compile errors it tolerated doing so.
+func JavaCompileErrors(root string) (files, errors int) {
+	_, used, ok := groveeng.JavaClasspath(root)
+	if !ok {
+		return 0, 0
+	}
+	return used.AttributedFiles, used.CompileErrors
+}
+
 func JavaClasspath(root string) ([]JavaArtifact, string, bool) {
 	entries, used, ok := groveeng.JavaClasspath(root)
 	return entries, used.Note, ok

@@ -404,3 +404,16 @@ func TestReexportedSiteLocalAndExported(t *testing.T) {
 		t.Errorf("exported site = %+v, dependencies %+v", s, r.Dependencies)
 	}
 }
+
+// Many tolerated compile errors make Java's reference sites partial; a few
+// do not.
+func TestJavacErrorsNote(t *testing.T) {
+	for _, c := range []struct {
+		files, errors int
+		partial       bool
+	}{{3000, 70000, true}, {3000, 49, false}, {3000, 120, false}, {3000, 150, true}, {0, 0, false}} {
+		if got := javacErrorsNote(c.files, c.errors) != ""; got != c.partial {
+			t.Errorf("%d files, %d errors: partial=%v, want %v", c.files, c.errors, got, c.partial)
+		}
+	}
+}

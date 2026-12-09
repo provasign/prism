@@ -143,7 +143,7 @@ func npmLicenses(data []byte) []string {
 	}
 	var s string
 	if json.Unmarshal(pkg.License, &s) == nil && strings.TrimSpace(s) != "" {
-		return []string{strings.TrimSpace(s)}
+		return []string{spdxTrimOuter(s)}
 	}
 	var obj struct {
 		Type string `json:"type"`
@@ -168,7 +168,7 @@ func npmLicenses(data []byte) []string {
 		case 1:
 			return types
 		}
-		return []string{"(" + strings.Join(types, " OR ") + ")"}
+		return []string{strings.Join(types, " OR ")}
 	}
 	if json.Unmarshal(pkg.Licenses, &s) == nil && strings.TrimSpace(s) != "" {
 		return []string{strings.TrimSpace(s)}
@@ -470,7 +470,7 @@ func pythonLicenses(info string) ([]string, string) {
 	}
 	switch {
 	case expr != "":
-		return []string{expr}, ""
+		return []string{spdxTrimOuter(expr)}, ""
 	case spdxLicenseIDs[field] || spdxExpression(field):
 		return []string{field}, ""
 	}
@@ -571,10 +571,19 @@ func (lr *licenseReader) jarLicenses(jar, group, artifact, version string) ([]st
 	if data == nil {
 		data, _ = os.ReadFile(strings.TrimSuffix(jar, ".jar") + ".pom")
 	}
+	repos := lr.pomRepositories(jar, group, artifact, version)
+	if data == nil && group != "" && artifact != "" && version != "" {
+		// Gradle's cache keeps the POM in another hash directory than the
+		// jar (files-2.1/g/a/v/<sha1>/a-v.pom).
+		for _, r := range repos {
+			if data = r(group, artifact, version); data != nil {
+				break
+			}
+		}
+	}
 	if data == nil {
 		return nil, "license: the jar has no POM"
 	}
-	repos := lr.pomRepositories(jar, group, artifact, version)
 	seen := map[string]bool{}
 	for depth := 0; depth < 16; depth++ {
 		pom, err := parsePOM(data)
@@ -736,5 +745,83 @@ func spdxFromName(name, url string) string {
 	case "cc0", "cc0 1.0 universal", "public domain, per creative commons cc0":
 		return "CC0-1.0"
 	}
+	return spdxFamilyName(n)
+}
+
+var (
+	reGNUName = regexp.MustCompile(`^(?:the )?(?:gnu )?(lesser |library )?(affero )?(general public license|gpl|lgpl|agpl)(?: license)?,?\s*(?:-\s*)?(?:v|version\s*|-)?\s*(\d)(?:\.(\d))?(\+|\s*or later|\s*or any later version|\s*or \(at your option\) any later version|\s*only)?(?:\s*(?:with|w/|\+)\s*(.+))?$`)
+	reMPLName = regexp.MustCompile(`^(?:mozilla public license|mpl),?\s*(?:v|version\s*)?\s*(\d\.\d)$`)
+	reOFLName = regexp.MustCompile(`^(?:sil )?(?:open font license|openfont|ofl)[\s,-]*(?:v|version\s*)?\s*(\d\.\d)$`)
+)
+
+// spdxFamilyName maps a GNU, MPL or OFL license named by family and
+// version (LGPL 2.1, GPL2 w/ CPE, GNU Lesser General Public License
+// Version 3, MPL 1.1, Openfont-1.1). A GNU name that says neither "only"
+// nor "or later" is SPDX's deprecated id for the version (LGPL-2.1), which
+// says just that. n is lower case.
+func spdxFamilyName(n string) string {
+	if m := reMPLName.FindStringSubmatch(n); m != nil && spdxLicenseIDs["MPL-"+m[1]] {
+		return "MPL-" + m[1]
+	}
+	if m := reOFLName.FindStringSubmatch(n); m != nil && spdxLicenseIDs["OFL-"+m[1]] {
+		return "OFL-" + m[1]
+	}
+	m := reGNUName.FindStringSubmatch(n)
+	if m == nil {
+		return ""
+	}
+	family := "GPL"
+	switch {
+	case m[2] != "" || m[3] == "agpl":
+		family = "AGPL"
+	case m[1] != "" || m[3] == "lgpl":
+		family = "LGPL"
+	}
+	minor := m[5]
+	if minor == "" {
+		minor = "0"
+	}
+	id := family + "-" + m[4] + "." + minor
+	switch s := strings.TrimSpace(m[6]); {
+	case s == "only":
+		id += "-only"
+	case s != "":
+		id += "-or-later"
+	}
+	if !spdxLicenseIDs[id] {
+		return ""
+	}
+	switch e := m[7]; {
+	case e == "":
+		return id
+	case strings.Contains(e, "classpath") || strings.TrimSpace(e) == "cpe":
+		return id + " WITH Classpath-exception-2.0"
+	case strings.Contains(e, "universal foss"):
+		return id + " WITH Universal-FOSS-exception-1.0"
+	}
 	return ""
+}
+
+// spdxTrimOuter drops parentheses around a whole expression: (MIT OR
+// CC0-1.0) is MIT OR CC0-1.0.
+func spdxTrimOuter(s string) string {
+	for {
+		s = strings.TrimSpace(s)
+		if len(s) < 2 || s[0] != '(' || s[len(s)-1] != ')' {
+			return s
+		}
+		depth := 0
+		for i, r := range s {
+			switch r {
+			case '(':
+				depth++
+			case ')':
+				depth--
+			}
+			if depth == 0 && i < len(s)-1 {
+				return s // the first group closes before the end: (A) OR (B)
+			}
+		}
+		s = s[1 : len(s)-1]
+	}
 }

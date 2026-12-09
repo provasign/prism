@@ -50,8 +50,12 @@ func TestSBOMMoreEcosystems(t *testing.T) {
 		"ios/Package.resolved": `{"pins":[{"identity":"swift-nio","kind":"remoteSourceControl","location":"https://github.com/apple/swift-nio.git","state":{"revision":"aaa","version":"2.62.0"}}],"version":2}`,
 		"ios/Podfile.lock":     "PODS:\n  - Alamofire (5.8.1)\n  - Firebase/Core (10.0.0):\n    - Alamofire\n\nDEPENDENCIES:\n  - Firebase/Core\n",
 		"native/conan.lock":    `{"version":"0.5","requires":["zlib/1.3.1#f52e%1708"]}`,
-		"native/vcpkg.json":    `{"dependencies":["fmt"],"overrides":[{"name":"fmt","version":"10.1.1"}]}`,
+		"native/vcpkg.json":    `{"dependencies":["fmt","gtest"],"builtin-baseline":"3426db05b996481ca31e95fff3734cf23e0f51bc","overrides":[{"name":"fmt","version":"10.1.1"}]}`,
+		// A vcpkg checkout at the baseline: the registry's version.
+		"vcpkg/.git/HEAD":              "3426db05b996481ca31e95fff3734cf23e0f51bc\n",
+		"vcpkg/versions/baseline.json": `{"default":{"gtest":{"baseline":"1.15.2","port-version":0}}}`,
 	}, nil)
+	t.Setenv("VCPKG_ROOT", "")
 	rep, err := SBOM(context.Background(), dir, SBOMOptions{})
 	if err != nil {
 		t.Fatal(err)
@@ -60,9 +64,10 @@ func TestSBOMMoreEcosystems(t *testing.T) {
 	for _, c := range rep.Components {
 		got = append(got, c.PURL)
 	}
-	want := []string{"pkg:cocoapods/Alamofire@5.8.1", "pkg:cocoapods/Firebase@10.0.0", "pkg:conan/zlib@1.3.1",
-		"pkg:generic/fmt@10.1.1?repository_url=https://github.com/microsoft/vcpkg",
-		"pkg:swift/github.com/apple/swift-nio@2.62.0"}
+	// Conan's recipe revision and vcpkg's registry baseline are qualifiers.
+	want := []string{"pkg:cocoapods/Alamofire@5.8.1", "pkg:cocoapods/Firebase@10.0.0", "pkg:conan/zlib@1.3.1?rrev=f52e",
+		"pkg:swift/github.com/apple/swift-nio@2.62.0", "pkg:vcpkg/fmt@10.1.1",
+		"pkg:vcpkg/gtest@1.15.2?repository_revision=3426db05b996481ca31e95fff3734cf23e0f51bc"}
 	if strings.Join(got, "\n") != strings.Join(want, "\n") {
 		t.Errorf("components:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
 	}

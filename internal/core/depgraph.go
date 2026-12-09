@@ -52,6 +52,9 @@ func DependencyGraph(root string) DepGraph {
 	lr := newLicenseReader(root)
 	jg := &javaGraph{root: root, lr: lr, g: &g, seen: map[string]bool{}}
 	jg.reactor(mods)
+	for _, m := range mods {
+		jg.gradleEdges = jg.gradleEdges || (m.Tool == "gradle" && len(m.Edges) > 0)
+	}
 	for ga, dir := range jg.modules {
 		if e, err := jg.module(dir); err == nil {
 			g.Modules[mavenRef(javaPackage(strings.Split(ga, ":")[0], strings.Split(ga, ":")[1], e.version))] = dir
@@ -130,6 +133,9 @@ type javaGraph struct {
 	modules map[string]string
 	poms    map[string]*mavenPOM // cache: path or g:a:v -> parsed POM
 	modEff  map[string]*effectivePOM
+	// gradleEdges: some Gradle project's edges were recorded, so the pass
+	// that wrote the resolution records them.
+	gradleEdges bool
 }
 
 func (jg *javaGraph) add(e grove.DependencyGraphEdge) {
@@ -180,7 +186,12 @@ func gradleNode(s string) (grove.DependencyGraphNode, bool) {
 func (jg *javaGraph) gradle(m grove.JavaModuleResolution) {
 	source := path.Join(dirOrDot(m.Dir), "build.gradle")
 	if len(m.Edges) == 0 && len(m.Failed) == 0 {
-		jg.gap(source, "Gradle's dependency edges were not recorded: run prism index")
+		// A project that only groups others has nothing on its classpath
+		// and no edges: complete. Only a classpath without edges, from a
+		// pass that recorded none anywhere, is an older index.
+		if len(m.Artifacts) > 0 && !jg.gradleEdges {
+			jg.gap(source, "Gradle's dependency edges were not recorded: run prism index")
+		}
 		return
 	}
 	hasFile := map[string]string{}
