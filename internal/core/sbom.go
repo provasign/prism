@@ -36,6 +36,9 @@ type SBOMComponent struct {
 	// Dev: every instance is a development dependency (npm devDependencies).
 	Dev   bool `json:"dev,omitempty"`
 	Local bool `json:"local,omitempty"`
+	// POMOnly: a Maven-repository module without an artifact (a platform or
+	// BOM Gradle resolved); its purl says type=pom.
+	POMOnly bool `json:"pomOnly,omitempty"`
 	// Scopes: the build units (repo-relative directories, "." the root)
 	// that use it;
 	// Paths: npm's install locations; Sources: the files the versions
@@ -65,6 +68,9 @@ type SBOMReport struct {
 	// GraphIncomplete: the files whose dependency edges are not all known;
 	// empty when every component's dependencies are.
 	GraphIncomplete string `json:"graphIncomplete,omitempty"`
+	// LicenseLookup: with SBOMOptions.FetchLicenses, what the lookup could
+	// not do; empty when it answered for every package asked.
+	LicenseLookup string `json:"licenseLookup,omitempty"`
 }
 
 // SBOMUnit is a build unit: a directory with a build file and lockfile.
@@ -197,6 +203,11 @@ func sbomGraph(rep *SBOMReport, g DepGraph, in sbomGraphInput) {
 					c.Licenses, licNote = lr.jarLicenses(f, c.Group, c.Name, c.Version)
 					c.Notes = appendUnique(c.Notes, licNote)
 					add(c, "", "", ".grove/java-classpath-used.json", "on a runtime or test classpath only", false, false)
+				} else if g.POMOnly[c.Ref] && n.Ecosystem == "maven" {
+					c.Evidence = grove.EvidenceLocked
+					c.POMOnly = true
+					add(c, "", "", ".grove/java-classpath-used.json",
+						"no artifact: a platform (BOM) or POM-only module Gradle resolved; on no classpath", false, false)
 				} else {
 					notListed.add(c.Ref)
 					ok = false
@@ -237,8 +248,18 @@ func sbomGraph(rep *SBOMReport, g DepGraph, in sbomGraphInput) {
 	rep.GraphIncomplete = strings.Join(graphGaps, ", ")
 }
 
+// SBOMOptions widens what an SBOM reads.
+type SBOMOptions struct {
+	// FetchLicenses looks up, at deps.dev, the license of a package whose
+	// license is not on this machine (sbomlicense_fetch.go). Off: nothing
+	// leaves the machine.
+	FetchLicenses bool
+
+	licenseAPI string // tests: the service's address
+}
+
 // SBOM lists the repository's resolved third-party packages.
-func SBOM(ctx context.Context, root string) (SBOMReport, error) {
+func SBOM(ctx context.Context, root string, opts SBOMOptions) (SBOMReport, error) {
 	rep := SBOMReport{Components: []SBOMComponent{}}
 	imports, err := grove.ReadFileImports(ctx, root)
 	if err != nil {
@@ -253,6 +274,9 @@ func SBOM(ctx context.Context, root string) (SBOMReport, error) {
 		}
 		c.PURL = purlOf(c)
 		c.Ref = c.PURL
+		if c.POMOnly && c.PURL != "" {
+			c.PURL += "?type=pom"
+		}
 		if c.Ref == "" {
 			c.Ref = c.Ecosystem + ":" + c.Name
 			if c.Version != "" {
@@ -337,13 +361,28 @@ func SBOM(ctx context.Context, root string) (SBOMReport, error) {
 		switch c.Language {
 		// Packages come from these languages' lockfiles, checked against
 		// Syft; a build file no lockfile covers is a gap above.
-		case "go", "typescript", "javascript", "rust", "php", "csharp", "python":
+		case "go", "typescript", "javascript", "rust", "php", "csharp", "python", "swift", "objective-c":
 		case "java":
-			if !javaRecorded {
+			switch {
+			case !javaRecorded:
 				gaps = append(gaps, "java (no classpath recorded"+map[bool]string{true: ": " + javaNote, false: ""}[javaNote != ""]+")")
+			case javaNote != "":
+				// A classpath recorded empty or in part (no Gradle or
+				// Maven to ask, a module that did not resolve): the
+				// packages it would have named are missing.
+				gaps = append(gaps, "java (the classpath is not whole: "+javaNote+")")
 			}
 		default:
 			gaps = append(gaps, c.Language+" (dependencies not verified)")
+		}
+	}
+	if opts.FetchLicenses {
+		comps := make([]*SBOMComponent, 0, len(byRef))
+		for _, c := range byRef {
+			comps = append(comps, c)
+		}
+		if failed := fetchLicenses(ctx, lr, opts.licenseAPI, comps); failed != "" {
+			rep.LicenseLookup = failed
 		}
 	}
 	unpinned := 0
@@ -408,6 +447,16 @@ func purlOf(c SBOMComponent) string {
 		return "pkg:nuget/" + esc(c.Name) + ver
 	case "pypi":
 		return "pkg:pypi/" + esc(strings.ReplaceAll(strings.ToLower(c.Name), "_", "-")) + ver
+	case "swift":
+		// The name is the repository: its host and owner are the namespace.
+		return "pkg:swift/" + esc(c.Name) + ver
+	case "cocoapods":
+		return "pkg:cocoapods/" + esc(c.Name) + ver
+	case "conan":
+		return "pkg:conan/" + esc(c.Name) + ver
+	case "vcpkg":
+		// purl has no vcpkg type.
+		return "pkg:generic/" + esc(c.Name) + ver + "?repository_url=https://github.com/microsoft/vcpkg"
 	}
 	return ""
 }
@@ -612,6 +661,9 @@ func CycloneDXSBOM(rep SBOMReport, name, toolVersion string) CDXBOM {
 		bom.Metadata.Properties = append(bom.Metadata.Properties, CDXProperty{Name: "prism:dependencies:incomplete", Value: rep.GraphIncomplete})
 	}
 	bom.Compositions = append(bom.Compositions, CDXComposition{Aggregate: gagg, Dependencies: []string{cdxRootRef}})
+	if rep.LicenseLookup != "" {
+		bom.Metadata.Properties = append(bom.Metadata.Properties, CDXProperty{Name: "prism:licenses:lookup", Value: rep.LicenseLookup})
+	}
 	return bom
 }
 
@@ -623,7 +675,7 @@ func FormatSBOMText(rep SBOMReport, name string) string {
 		eco[c.Ecosystem]++
 	}
 	var parts []string
-	for _, e := range []string{"go", "npm", "maven", "cargo", "composer", "nuget", "pypi"} {
+	for _, e := range []string{"go", "npm", "maven", "cargo", "composer", "nuget", "pypi", "swift", "cocoapods", "conan", "vcpkg"} {
 		if eco[e] > 0 {
 			parts = append(parts, fmt.Sprintf("%s %d", e, eco[e]))
 		}
@@ -631,6 +683,22 @@ func FormatSBOMText(rep SBOMReport, name string) string {
 	fmt.Fprintf(&b, "%s: %d package(s) (%s)\n", name, len(rep.Components), strings.Join(parts, ", "))
 	if rep.Incomplete != "" {
 		fmt.Fprintf(&b, "incomplete: %s\n", rep.Incomplete)
+	}
+	licensed, third := 0, 0
+	for _, c := range rep.Components {
+		if !c.Local {
+			third++
+			if len(c.Licenses) > 0 {
+				licensed++
+			}
+		}
+	}
+	if third > 0 {
+		fmt.Fprintf(&b, "licenses: known for %d of %d third-party package(s)", licensed, third)
+		if rep.LicenseLookup != "" {
+			fmt.Fprintf(&b, "; %s", rep.LicenseLookup)
+		}
+		b.WriteString("\n")
 	}
 	if len(rep.Edges) > 0 {
 		fmt.Fprintf(&b, "dependency graph: %d build unit(s), %d edge(s)", len(rep.Units), len(rep.Edges))
@@ -654,6 +722,9 @@ func FormatSBOMText(rep SBOMReport, name string) string {
 		}
 		if c.Dev {
 			flags += " dev"
+		}
+		if len(c.Licenses) > 0 {
+			flags += "  " + strings.Join(c.Licenses, ", ")
 		}
 		fmt.Fprintf(&b, "  %-6s %-50s %-24s %s\n", c.Ecosystem, n, c.Version, flags)
 	}

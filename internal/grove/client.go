@@ -1175,6 +1175,23 @@ func ReadFileImports(ctx context.Context, root string) (map[string][]string, err
 	return r.FileImports(ctx)
 }
 
+// IndexReader reads an existing index without a server; ResolvedCall is
+// one positioned call a compiler resolved to a symbol of the repository.
+type (
+	IndexReader  = groveeng.Reader
+	ResolvedCall = groveeng.CallSite
+	IndexSymbol  = groveeng.Symbol
+)
+
+// OpenIndexReader opens the existing index under root. Nothing is written.
+func OpenIndexReader(root string) (*IndexReader, error) { return groveeng.OpenReader(root) }
+
+// ArgAlternatives and ParseArgOrigin read a recorded argument that is no
+// constant (ExternalRef.Args): see the engine's ArgOrigin.
+const ArgAlternatives = groveeng.ArgAlternatives
+
+func ParseArgOrigin(s string) (kind byte, a, b int, ok bool) { return groveeng.ParseArgOrigin(s) }
+
 // ReadCapabilityRefs lists, from the existing index under root, the calls
 // into the standard-library capability allowlist. Nothing is written.
 func ReadCapabilityRefs(ctx context.Context, root string) ([]ExternalRef, error) {

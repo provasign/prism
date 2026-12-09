@@ -1,0 +1,380 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "group": "provasign",
+          "name": "prism",
+          "version": "test"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "repository",
+      "name": "fl"
+    },
+    "properties": [
+      {
+        "name": "prism:cbom:scope",
+        "value": "the repository's own references to Go's crypto packages and golang.org/x/crypto; the JDK's java.security, javax.crypto and javax.net.ssl; Node's crypto and tls modules and WebCrypto; Python's hashlib, hmac, secrets and ssl and the cryptography, PyCryptodome, PyNaCl and bcrypt packages; the key, certificate and keystore files the repository holds, and the TLS and SSH settings of its configuration files"
+      },
+      {
+        "name": "prism:cbom:operation-sites",
+        "value": "0"
+      },
+      {
+        "name": "prism:cbom:not-asset-sites",
+        "value": "0"
+      },
+      {
+        "name": "prism:cbom:forwarded-sites",
+        "value": "1"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/AES",
+      "name": "AES",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "fl.go",
+            "line": 35,
+            "offset": 18,
+            "symbol": "crypto/aes.NewCipher",
+            "additionalContext": "stream"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/AES-256",
+      "name": "AES-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "parameterSetIdentifier": "256"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "fl.go",
+            "line": 16,
+            "offset": 20,
+            "symbol": "crypto/aes.NewCipher",
+            "additionalContext": "Seal256"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/AES-256-GCM",
+      "name": "AES-256-GCM",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "parameterSetIdentifier": "256",
+          "mode": "gcm"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "fl.go",
+            "line": 20,
+            "offset": 16,
+            "symbol": "crypto/cipher.NewGCM",
+            "additionalContext": "Seal256 arguments: [\"AES-256\"]"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/AES-CTR",
+      "name": "AES-CTR",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "mode": "ctr"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "fl.go",
+            "line": 36,
+            "offset": 16,
+            "symbol": "crypto/cipher.NewCTR",
+            "additionalContext": "stream arguments: [\"AES\",\"\"]"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/HMAC",
+      "name": "HMAC",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "mac",
+          "cryptoFunctions": [
+            "tag"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "fl.go",
+            "line": 32,
+            "offset": 67,
+            "symbol": "crypto/hmac.New",
+            "additionalContext": "Open"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/HMAC-SHA-1",
+      "name": "HMAC-SHA-1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "mac",
+          "cryptoFunctions": [
+            "tag"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "fl_test.go",
+            "line": 8,
+            "offset": 35,
+            "symbol": "crypto/hmac.New",
+            "additionalContext": "TestOpen arguments: [\"SHA-1\",\"\"] reaches fl.go:32 (test code)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "prism:cbom:test-only",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/HMAC-SHA-256",
+      "name": "HMAC-SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "mac",
+          "cryptoFunctions": [
+            "tag"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "fl.go",
+            "line": 27,
+            "offset": 44,
+            "symbol": "crypto/hmac.New",
+            "additionalContext": "Tag256 arguments: [\"SHA-256\",\"\"] reaches fl.go:23"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/HMAC-SHA-512",
+      "name": "HMAC-SHA-512",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "mac",
+          "cryptoFunctions": [
+            "tag"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "fl.go",
+            "line": 29,
+            "offset": 44,
+            "symbol": "crypto/hmac.New",
+            "additionalContext": "Tag512 arguments: [\"SHA-512\",\"\"] reaches fl.go:23"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/SHA-1",
+      "name": "SHA-1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "cryptoFunctions": [
+            "digest"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "fl_test.go",
+            "line": 8,
+            "offset": 45,
+            "symbol": "crypto/sha1.New",
+            "additionalContext": "TestOpen (test code)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "prism:cbom:test-only",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/SHA-256",
+      "name": "SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "cryptoFunctions": [
+            "digest"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "fl.go",
+            "line": 27,
+            "offset": 60,
+            "symbol": "crypto/sha256.New",
+            "additionalContext": "Tag256"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/SHA-512",
+      "name": "SHA-512",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "cryptoFunctions": [
+            "digest"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "fl.go",
+            "line": 29,
+            "offset": 55,
+            "symbol": "crypto/sha512.New",
+            "additionalContext": "Tag512"
+          }
+        ]
+      }
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "repository",
+      "dependsOn": [
+        "crypto/algorithm/AES",
+        "crypto/algorithm/AES-256",
+        "crypto/algorithm/AES-256-GCM",
+        "crypto/algorithm/AES-CTR",
+        "crypto/algorithm/HMAC",
+        "crypto/algorithm/HMAC-SHA-1",
+        "crypto/algorithm/HMAC-SHA-256",
+        "crypto/algorithm/HMAC-SHA-512",
+        "crypto/algorithm/SHA-1",
+        "crypto/algorithm/SHA-256",
+        "crypto/algorithm/SHA-512"
+      ]
+    },
+    {
+      "ref": "crypto/algorithm/AES"
+    },
+    {
+      "ref": "crypto/algorithm/AES-256"
+    },
+    {
+      "ref": "crypto/algorithm/AES-256-GCM"
+    },
+    {
+      "ref": "crypto/algorithm/AES-CTR"
+    },
+    {
+      "ref": "crypto/algorithm/HMAC"
+    },
+    {
+      "ref": "crypto/algorithm/HMAC-SHA-1"
+    },
+    {
+      "ref": "crypto/algorithm/HMAC-SHA-256"
+    },
+    {
+      "ref": "crypto/algorithm/HMAC-SHA-512"
+    },
+    {
+      "ref": "crypto/algorithm/SHA-1"
+    },
+    {
+      "ref": "crypto/algorithm/SHA-256"
+    },
+    {
+      "ref": "crypto/algorithm/SHA-512"
+    }
+  ],
+  "compositions": [
+    {
+      "aggregate": "incomplete_first_party_only",
+      "dependencies": [
+        "repository"
+      ]
+    }
+  ]
+}

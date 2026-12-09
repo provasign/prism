@@ -162,6 +162,7 @@ var capCatalog = func() []capRule {
 	add(capRule{Prefix: "py:hmac#", Category: CapCrypto})
 	add(capRule{Prefix: "py:ssl#", Category: CapTLS})
 	add(capRule{Prefix: "py:secrets#", Category: CapRandom, Note: "cryptographically secure"})
+	add(capRule{Prefix: "py:os#urandom", Category: CapRandom, Note: "cryptographically secure"})
 	add(capRule{Prefix: "py:random#", Category: CapRandom, Weak: true, Note: "not for secrets"})
 	add(capRule{Prefix: "py:subprocess#", Category: CapExec})
 	for _, f := range []string{"system", "popen", "execv", "execve", "execvp", "execvpe", "execl", "execle", "execlp", "execlpe",

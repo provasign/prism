@@ -143,7 +143,7 @@ func Parse(der []byte) (*x509.Certificate, error) { return x509.ParseCertificate
 	checkDecisions(t, rep, []string{
 		"cb.go:15 crypto.SHA256 -> asset algorithm/SHA-256",
 		"cb.go:20 crypto/aes.NewCipher -> asset algorithm/AES",
-		"cb.go:24 crypto/cipher.NewGCM -> asset algorithm/GCM",
+		"cb.go:24 crypto/cipher.NewGCM -> asset algorithm/AES-GCM",
 		"cb.go:28 crypto/cipher.AEAD.Seal -> operation",
 		"cb.go:31 crypto/rsa.GenerateKey -> asset algorithm/RSA-3072",
 		"cb.go:31 crypto/rand.Reader -> asset algorithm/system CSPRNG",
@@ -238,7 +238,7 @@ public class Crypto {
 		"src/main/java/cb/Crypto.java:22 javax.crypto.Mac.init -> operation",
 		"src/main/java/cb/Crypto.java:22 javax.crypto.spec.SecretKeySpec.SecretKeySpec -> asset algorithm/unspecified algorithm",
 		"src/main/java/cb/Crypto.java:23 javax.crypto.Mac.doFinal -> operation",
-		"src/main/java/cb/Crypto.java:27 java.security.KeyPairGenerator.getInstance -> asset algorithm/EC",
+		"src/main/java/cb/Crypto.java:27 java.security.KeyPairGenerator.getInstance -> asset algorithm/EC-P-256",
 		"src/main/java/cb/Crypto.java:28 java.security.KeyPairGenerator.initialize -> operation",
 		"src/main/java/cb/Crypto.java:29 java.security.KeyPairGenerator.generateKeyPair -> operation",
 		"src/main/java/cb/Crypto.java:33 java.security.Signature.getInstance -> asset algorithm/ECDSA-SHA-256",
@@ -369,7 +369,14 @@ func TestCBOMCorpora(t *testing.T) {
 			}
 			id := func(key, file string, line int) string { return key + " " + file + ":" + strconv.Itoa(line) }
 			got := map[string][]CBOMSite{}
+			var atCallers []CBOMSite
 			for _, s := range rep.Sites {
+				if s.Via != "" {
+					// An asset named at a caller: the oracle's site is
+					// the call the value reaches.
+					atCallers = append(atCallers, s)
+					continue
+				}
 				got[id(s.Key, s.File, s.Line)] = append(got[id(s.Key, s.File, s.Line)], s)
 			}
 			want := map[string]bool{}
@@ -378,6 +385,11 @@ func TestCBOMCorpora(t *testing.T) {
 				want[k] = true
 				if len(got[k]) == 0 {
 					t.Errorf("missing: %s", k)
+				}
+			}
+			for _, s := range atCallers {
+				if !want[s.Key+" "+s.Via] {
+					t.Errorf("an asset at %s:%d is said to reach %s, which is no site of %s", s.File, s.Line, s.Via, s.Key)
 				}
 			}
 			types := map[string]bool{}
@@ -396,7 +408,9 @@ func TestCBOMCorpora(t *testing.T) {
 				}
 			}
 			for k, ss := range got {
-				if !want[k] && !types[ss[0].Key] {
+				// The oracle is the compiler's list of API references:
+				// what a key or certificate file names is outside it.
+				if !want[k] && !types[ss[0].Key] && !strings.HasPrefix(ss[0].Key, "file:") {
 					t.Errorf("extra: %s", k)
 				}
 				for _, s := range ss {
@@ -419,7 +433,7 @@ func TestCBOMCorpora(t *testing.T) {
 			if !rep.Complete {
 				t.Errorf("incomplete: %s", rep.Incomplete)
 			}
-			t.Logf("%d oracle sites, %d reported, %d assets", len(want), len(got), len(rep.Assets))
+			t.Logf("%d oracle sites, %d reported, %d named at callers, %d assets", len(want), len(got), len(atCallers), len(rep.Assets))
 		})
 	}
 }

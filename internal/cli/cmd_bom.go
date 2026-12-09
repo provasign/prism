@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/provasign/prism/v2/internal/core"
 	"github.com/provasign/prism/v2/internal/version"
@@ -18,6 +19,8 @@ type bomArgs struct {
 	format  string // cyclonedx | text | json
 	output  string
 	noTests bool
+	// fetchLicenses (sbom): look up licenses that are not on this machine.
+	fetchLicenses bool
 }
 
 func parseBOMArgs(cmd string, args []string) (bomArgs, int) {
@@ -31,6 +34,11 @@ func parseBOMArgs(cmd string, args []string) (bomArgs, int) {
 				return b, it.unknown()
 			}
 			b.noTests = true
+		case "--fetch-licenses":
+			if cmd != "sbom" {
+				return b, it.unknown()
+			}
+			b.fetchLicenses = true
 		case "--format":
 			v, err := choiceFlag(cmd, it.args, it.i, "cyclonedx", "text", "json")
 			it.i++
@@ -127,12 +135,25 @@ func cmdCBOM(args []string) int {
 	return writeBOM("cbom", b.output, core.CycloneDXCBOM(rep, name, version.Version))
 }
 
+// bomIndexReady makes sure the repository has an index this build can
+// read, as every query command does: a repository never indexed is indexed
+// now, and an index an older engine wrote is rebuilt.
 func bomIndexReady(ctx context.Context, cmd, root string) int {
-	if _, err := os.Stat(filepath.Join(root, ".grove", "grove.db")); err != nil {
-		fmt.Fprintf(os.Stderr, "%s: no index in %s; run `prism index` there first (%s reads the index and does not build one)\n", cmd, root, cmd)
-		return exitUsage
+	_, client, err := newClient(root)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, cmd+":", err)
+		if strings.HasPrefix(err.Error(), "no project here") {
+			return exitUsage
+		}
+		return exitInternal
 	}
-	return depsIndexReady(ctx, root)
+	err = client.AutoIndexIfEmpty(ctx)
+	client.Shutdown()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, cmd+":", err)
+		return exitInternal
+	}
+	return 0
 }
 
 // cmdSBOM writes a CycloneDX software bill of materials.
@@ -145,7 +166,7 @@ func cmdSBOM(args []string) int {
 	if rc := bomIndexReady(ctx, "sbom", b.root); rc != 0 {
 		return rc
 	}
-	rep, err := core.SBOM(ctx, b.root)
+	rep, err := core.SBOM(ctx, b.root, core.SBOMOptions{FetchLicenses: b.fetchLicenses})
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "sbom:", err)
 		return exitInternal

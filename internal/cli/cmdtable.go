@@ -351,27 +351,35 @@ var commandTable = []*command{
 `},
 	{name: "cbom", flags: "--no-tests --format= --json --output= -o= --dir=", run: cmdCBOM, help: `  prism cbom [dir]                A CycloneDX 1.6 cryptography bill of materials: each
                                   algorithm, protocol, certificate and key material the
-                                  repository's own Go, Java and JavaScript/TypeScript code
-                                  names, with every site as an occurrence. Reads the index.
+                                  repository's own Go, Java, JavaScript/TypeScript and
+                                  Python code names, with every site as an occurrence, and
+                                  the keys, certificates, keystores and cryptography
+                                  settings in its files (a key's value is never written).
+                                  Builds the index when the repository has none.
                                   [--no-tests] leave test files out
                                   [-o|--output file] write there, not to stdout
                                   [--dir dir] the repository (as [dir])
                                   [--format cyclonedx|text|json] (json: each site's
                                   classification; [--json] = --format json)
 `},
-	{name: "sbom", flags: "--format= --json --output= -o= --dir=", run: cmdSBOM, help: `  prism sbom [dir]                A CycloneDX 1.6 software bill of materials: the packages
+	{name: "sbom", flags: "--fetch-licenses --format= --json --output= -o= --dir=", run: cmdSBOM, help: `  prism sbom [dir]                A CycloneDX 1.6 software bill of materials: the packages
                                   the build units resolve (Go modules, npm locks, the Java
-                                  classpath; Cargo, Composer, NuGet, Python locks), with
+                                  classpath; Cargo, Composer, NuGet, Python, Swift,
+                                  CocoaPods, Carthage and Conan locks, vcpkg.json), with
                                   package URLs, versions, how each version is known,
-                                  licenses from local package metadata, and which package
+                                  licenses from package metadata on this machine, and which package
                                   depends on which (the graph prism deps --tree prints; a
                                   dependencies composition says whether it is complete).
                                   Versions are the build files' own; a go.work above the
-                                  repository is not applied. Needs an index (for the
-                                  languages present).
+                                  repository is not applied. Builds the index when the
+                                  repository has none.
                                   [-o|--output file] write there, not to stdout
                                   [--dir dir] the repository (as [dir])
                                   [--format cyclonedx|text|json] ([--json] = --format json)
+                                  [--fetch-licenses] for a package whose license is not on
+                                  this machine, ask deps.dev (sends the package's
+                                  ecosystem, name and version; never a package built from
+                                  a directory or taken from a private npm registry)
 `},
 	{name: "export", flags: "--format= --output= -o=", run: cmdExport, help: `  prism export --format scip [dir] [-o index.scip]  The indexed graph as a SCIP index
                                   (definitions, resolved references, implementation

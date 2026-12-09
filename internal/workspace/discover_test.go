@@ -52,3 +52,26 @@ func TestDiscoverIgnoresNestedManifestsOfAContainer(t *testing.T) {
 		t.Fatalf("Discover(app) = %v; want only %s", paths, lib)
 	}
 }
+
+// Folders beside the repository are not the user's project. Build files in
+// them that refer to themselves or to each other (v2.0.2 overflowed the
+// stack on a neighbour's requirements.txt "-e .") must not fail discovery.
+func TestDiscoverSurvivesSelfReferringNeighbours(t *testing.T) {
+	t.Setenv("PRISM_STATE_DIR", t.TempDir())
+	root := t.TempDir()
+	app := filepath.Join(root, "app")
+	writeFile(t, filepath.Join(app, "go.mod"), "module example.com/app\n\ngo 1.22\n\nrequire github.com/x/lib v1.0.0\n")
+	writeFile(t, filepath.Join(root, "lib", "go.mod"), "module github.com/x/lib\n\ngo 1.22\n")
+
+	writeFile(t, filepath.Join(root, "py", "requirements.txt"), "-e .\n-e ../py2\n")
+	writeFile(t, filepath.Join(root, "py2", "requirements.txt"), "-e ../py\n")
+	writeFile(t, filepath.Join(root, "g1", "settings.gradle"), "includeBuild('.')\nincludeBuild('../g2')\n")
+	writeFile(t, filepath.Join(root, "g1", "build.gradle"), "group = 'org.x'\n")
+	writeFile(t, filepath.Join(root, "g2", "settings.gradle"), "includeBuild('../g1')\n")
+	writeFile(t, filepath.Join(root, "g2", "build.gradle"), "group = 'org.x'\n")
+
+	got := Discover(app, &Workspace{})
+	if len(got) != 1 || resolve(got[0].Path) != resolve(filepath.Join(root, "lib")) {
+		t.Fatalf("Discover(app) = %+v; want only lib", got)
+	}
+}

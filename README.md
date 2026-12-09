@@ -237,19 +237,27 @@ Every command prints text by default. Pass `--format json` for machine-readable 
 
 `prism sbom` lists the packages each build unit resolves, from its own build files: Go modules
 (`go.mod`; a `go.work` above the repository is not applied), npm, pnpm and yarn locks, the
-classpath the Java pass gave javac, and Cargo, Composer, NuGet and Python locks. Every directory
-is read, however deep, except dependency, build output and test-fixture trees. Each component has
-a package URL, its version, and how the version is known (`locked`, `declared`, `observed`,
-`unknown`).
+classpath the Java pass gave javac, Cargo, Composer, NuGet and Python locks, and for Swift,
+Objective-C and C/C++ `Package.resolved` (also inside an Xcode project), `Cartfile.resolved`,
+`Podfile.lock`, `conan.lock` and `vcpkg.json`. Every directory is read, however deep, except
+dependency, build output and test-fixture trees. Each component has a package URL, its version,
+and how the version is known (`locked`, `declared`, `observed`, `unknown`). Both commands build
+the index when the repository has none, as every query command does.
 
 Licenses come from each package's own metadata on this machine: `package-lock.json` and
-`composer.lock` where they record them, else the installed or cached copy (`node_modules`, the Go
-module cache, Cargo's registry, the NuGet cache, a `.venv`, a jar's POM and its parent POMs in the
-local Maven repository or Gradle cache). A license file is identified with
+`composer.lock` where they record them, else the installed or cached copy (`node_modules`, the
+npm, pnpm and yarn caches, the Go module cache, Cargo's registry, the NuGet cache, a `.venv`, a
+jar's POM and its parent POMs in the local Maven repository or Gradle cache, SwiftPM's `.build`
+checkouts, the `Pods` directory). A cached copy is used only when its name and version are the
+dependency's. A license file is identified with
 [licensecheck](https://github.com/google/licensecheck). Each license is an SPDX id, an SPDX
 expression, or the name the package gives. When none can be read, a `prism:note` says why (not
-cached, a parent POM missing, a file not recognized). Nothing runs a package manager or the
-network.
+cached, a parent POM missing, a file not recognized). Nothing runs a package manager, and nothing
+uses the network unless you pass `--fetch-licenses`: then a package whose license is not on this
+machine is looked up at [deps.dev](https://deps.dev) by name and version (npm, Go, Maven, PyPI,
+Cargo, NuGet), and marked as coming from there. A package built from a directory of the
+repository, or an npm package the lockfile takes from a registry other than the public one, is
+never looked up.
 
 The SBOM also records which package depends on which, as CycloneDX `dependencies`: each build
 unit's direct packages and each package's own. The edges come from the lockfiles (npm, pnpm,
@@ -258,7 +266,9 @@ Java the versions Maven selected joined with the POMs' declarations (scopes, `op
 exclusions, `dependencyManagement` and imported BOMs) or the resolution Gradle reported to the
 index's init script. A `dependencies` composition says whether the graph is complete; when it is
 not, `prism:dependencies:incomplete` names the files whose edges are not known (a
-`requirements.txt`, a project with no lock). The same graph answers:
+`requirements.txt`, a project with no lock; `Package.resolved`, `Cartfile.resolved`, a Conan 2
+lockfile and `vcpkg.json` list packages without saying which needs which). The same graph
+answers:
 
 ```sh
 prism deps --why golang.org/x/sys   # the shortest chain from each build unit that brings it in
@@ -275,13 +285,29 @@ pnpm, yarn, Cargo, Composer, NuGet and Python locks; licenses match Maven's effe
 Syft's parent-POM resolver for every Maven package, `cargo metadata` for every crate Cargo reads,
 and Syft for Go modules, npm, Composer and Python packages, where both have one.
 
-`prism cbom` lists the cryptographic assets the repository's own Go, Java and
-JavaScript/TypeScript code names: algorithms (with primitive, mode, padding, curve and key size
-where the code fixes them), protocols, certificates and key material, each with every site as an
-evidence occurrence. A call whose algorithm is a constant argument (`Cipher.getInstance("AES/GCM/
-NoPadding")`, `createHash("sha256")`) is named by it; one chosen at run time is listed as an
-unresolved asset of its primitive. It reads the index and refuses one an older engine wrote, which may lack sites (exit 2: run `prism index`). Third-party cryptography libraries (BouncyCastle, npm
-packages) are not read; Python and Kotlin are not covered.
+`prism cbom` lists the cryptographic assets the repository's own Go, Java,
+JavaScript/TypeScript and Python code names: algorithms (with primitive, mode, padding, curve and
+key size where the code fixes them), protocols, certificates and key material, each with every
+site as an evidence occurrence. A call whose algorithm is a constant argument
+(`Cipher.getInstance("AES/GCM/NoPadding")`, `createHash("sha256")`) is named by it. An argument
+that is not a constant is followed: through a local value, a parameter to the callers' arguments,
+a helper that returns the object, and the choices of a conditional; a key size is read from the
+key's length where the code fixes it. A call whose algorithm is still chosen at run time is listed
+as an unresolved asset of its primitive. Sites in test code are marked.
+
+It also reads the repository's files: PEM and DER certificates and keys (also inside YAML or
+JSON), OpenSSH keys, Java keystores (the entries of JKS and JCEKS stores; PKCS#12 and BKS stores
+are listed, not opened), and the protocol versions, cipher lists and algorithms that OpenSSL,
+`java.security`, nginx, Apache and sshd configuration files set. A certificate is listed with its
+subject, issuer, validity and algorithms; a key with its type and size. A key's value is never
+written.
+
+Go, Java and TypeScript sites come from each language's compiler, so the name at a site is the
+declaration the compiler resolved. Python sites are read through the names a file imports
+(`hashlib`, `hmac`, `ssl`, `secrets`, `cryptography`, PyCryptodome, PyNaCl, pyOpenSSL, bcrypt,
+argon2, `ecdsa`, `rsa`), which is less exact; a document with Python sites says so and is marked
+incomplete. An index an older engine wrote may lack sites and is rebuilt first. Other third-party cryptography libraries (BouncyCastle, npm packages) are not
+read; Kotlin is not covered.
 
 Both mark the document incomplete, in its `compositions` and a `prism:*:incomplete` property, when
 a language present is outside what they cover, a version is not pinned, or a build file declares

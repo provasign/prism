@@ -21,7 +21,7 @@
     "properties": [
       {
         "name": "prism:cbom:scope",
-        "value": "the repository's own references to Go's crypto packages and golang.org/x/crypto; the JDK's java.security, javax.crypto and javax.net.ssl; Node's crypto and tls modules and WebCrypto"
+        "value": "the repository's own references to Go's crypto packages and golang.org/x/crypto; the JDK's java.security, javax.crypto and javax.net.ssl; Node's crypto and tls modules and WebCrypto; Python's hashlib, hmac, secrets and ssl and the cryptography, PyCryptodome, PyNaCl and bcrypt packages; the key, certificate and keystore files the repository holds, and the TLS and SSH settings of its configuration files"
       },
       {
         "name": "prism:cbom:operation-sites",
@@ -68,7 +68,10 @@
         "assetType": "algorithm",
         "algorithmProperties": {
           "primitive": "ae",
-          "mode": "gcm"
+          "mode": "gcm",
+          "cryptoFunctions": [
+            "encrypt"
+          ]
         }
       },
       "evidence": {
@@ -85,12 +88,13 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto/algorithm/EC",
-      "name": "EC",
+      "bom-ref": "crypto/algorithm/EC-P-256",
+      "name": "EC-P-256",
       "cryptoProperties": {
         "assetType": "algorithm",
         "algorithmProperties": {
           "primitive": "other",
+          "curve": "P-256",
           "cryptoFunctions": [
             "keygen"
           ]
@@ -115,7 +119,10 @@
       "cryptoProperties": {
         "assetType": "algorithm",
         "algorithmProperties": {
-          "primitive": "signature"
+          "primitive": "signature",
+          "cryptoFunctions": [
+            "verify"
+          ]
         }
       },
       "evidence": {
@@ -250,7 +257,7 @@
       "dependsOn": [
         "crypto/algorithm/AES",
         "crypto/algorithm/AES-GCM",
-        "crypto/algorithm/EC",
+        "crypto/algorithm/EC-P-256",
         "crypto/algorithm/ECDSA-SHA-256",
         "crypto/algorithm/GCM",
         "crypto/algorithm/SHA-256",
@@ -265,7 +272,7 @@
       "ref": "crypto/algorithm/AES-GCM"
     },
     {
-      "ref": "crypto/algorithm/EC"
+      "ref": "crypto/algorithm/EC-P-256"
     },
     {
       "ref": "crypto/algorithm/ECDSA-SHA-256"

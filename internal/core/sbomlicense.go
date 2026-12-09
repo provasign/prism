@@ -21,9 +21,10 @@ import (
 
 // Licenses come from the package's own metadata on this machine: the
 // lockfile when it records them (package-lock.json, composer.lock), else
-// the copy the package manager installed or cached (node_modules, the Go
-// module cache, Cargo's registry, the NuGet and Maven caches, a Python
-// virtual environment). Nothing is fetched. A license file is identified
+// the copy the package manager installed or cached (node_modules, the
+// npm, pnpm and yarn caches, the Go module cache, Cargo's registry, the
+// NuGet and Maven caches, a Python virtual environment). Nothing is
+// fetched unless the caller asks (SBOMOptions.FetchLicenses). A license file is identified
 // with licensecheck; one it does not recognize is left out, with a note.
 // Each entry is an SPDX id, an SPDX expression, or a name; several entries
 // are several licenses the package states, their relation unstated.
@@ -33,11 +34,13 @@ type licenseReader struct {
 	root     string
 	home     string
 	lockJSON map[string]map[string]json.RawMessage
+	caches   *npmCaches
 }
 
 func newLicenseReader(root string) *licenseReader {
 	home, _ := os.UserHomeDir()
-	return &licenseReader{root: root, home: home, lockJSON: map[string]map[string]json.RawMessage{}}
+	return &licenseReader{root: root, home: home, lockJSON: map[string]map[string]json.RawMessage{},
+		caches: defaultNPMCaches(root, home)}
 }
 
 // licensesOf returns the dependency's licenses and, when none could be
@@ -60,6 +63,12 @@ func (lr *licenseReader) licensesOf(d grove.ResolvedDependency) ([]string, strin
 		return lr.nuget(d.Name, d.Version)
 	case "pypi":
 		return lr.python(d.Name, d.Version, unit)
+	case "swift":
+		return lr.swift(d, unit)
+	case "cocoapods":
+		return lr.pod(d.Name, d.Version, unit)
+	case "conan", "vcpkg":
+		return nil, "license: not read for " + d.Ecosystem + " packages"
 	}
 	return nil, ""
 }
@@ -113,7 +122,13 @@ func (lr *licenseReader) npm(d grove.ResolvedDependency, unit string) ([]string,
 		}
 		return nil, "license: the package states none"
 	}
-	return nil, "license: not recorded in the lockfile and the package is not installed"
+	if data := lr.caches.manifest(lr, d, unit); data != nil {
+		if l := npmLicenses(data); len(l) > 0 {
+			return l, ""
+		}
+		return nil, "license: the package states none"
+	}
+	return nil, "license: not recorded in the lockfile, and the package is neither installed nor in a package manager's cache here"
 }
 
 // npmLicenses reads package.json's license (an SPDX expression, or the

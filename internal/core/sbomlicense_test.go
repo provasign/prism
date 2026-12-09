@@ -185,11 +185,11 @@ func TestLicensesOfEcosystems(t *testing.T) {
 	}{
 		{grove.ResolvedDependency{Ecosystem: "npm", Name: "a", Version: "1.0.0", Source: "package-lock.json", Path: "node_modules/a"}, []string{"ISC"}, ""},
 		{grove.ResolvedDependency{Ecosystem: "npm", Name: "b", Version: "2.0.0", Source: "package-lock.json", Path: "node_modules/b"}, nil,
-			"license: not recorded in the lockfile and the package is not installed"},
+			"license: not recorded in the lockfile, and the package is neither installed nor in a package manager's cache here"},
 		{grove.ResolvedDependency{Ecosystem: "npm", Scope: "web", Name: "@s/p", Version: "3.0.0", Source: "pnpm-lock.yaml"}, []string{"BSD-2-Clause"}, ""},
 		{grove.ResolvedDependency{Ecosystem: "npm", Scope: "web", Name: "old", Version: "0.1.0", Source: "yarn.lock"}, []string{"(MIT OR Apache-2.0)"}, ""},
 		{grove.ResolvedDependency{Ecosystem: "npm", Scope: "web", Name: "old", Version: "0.2.0", Source: "yarn.lock"}, nil,
-			"license: not recorded in the lockfile and the package is not installed"},
+			"license: not recorded in the lockfile, and the package is neither installed nor in a package manager's cache here"},
 		{grove.ResolvedDependency{Ecosystem: "go", Name: "github.com/BurntSushi/toml", Version: "v1.3.2"}, []string{"MIT"}, ""},
 		{grove.ResolvedDependency{Ecosystem: "go", Name: "example.com/nolicense", Version: "v1.0.0"}, nil, "license: the package has no license file"},
 		{grove.ResolvedDependency{Ecosystem: "go", Name: "example.com/odd", Version: "v1.0.0"}, nil, "license: not recognized by licensecheck: LICENSE"},

@@ -21,7 +21,7 @@
     "properties": [
       {
         "name": "prism:cbom:scope",
-        "value": "the repository's own references to Go's crypto packages and golang.org/x/crypto; the JDK's java.security, javax.crypto and javax.net.ssl; Node's crypto and tls modules and WebCrypto"
+        "value": "the repository's own references to Go's crypto packages and golang.org/x/crypto; the JDK's java.security, javax.crypto and javax.net.ssl; Node's crypto and tls modules and WebCrypto; Python's hashlib, hmac, secrets and ssl and the cryptography, PyCryptodome, PyNaCl and bcrypt packages; the key, certificate and keystore files the repository holds, and the TLS and SSH settings of its configuration files"
       },
       {
         "name": "prism:cbom:operation-sites",
@@ -58,8 +58,8 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto/algorithm/GCM",
-      "name": "GCM",
+      "bom-ref": "crypto/algorithm/AES-GCM",
+      "name": "AES-GCM",
       "cryptoProperties": {
         "assetType": "algorithm",
         "algorithmProperties": {
@@ -74,16 +74,10 @@
             "line": 24,
             "offset": 22,
             "symbol": "crypto/cipher.NewGCM",
-            "additionalContext": "Seal"
+            "additionalContext": "Seal arguments: [\"AES\"]"
           }
         ]
-      },
-      "properties": [
-        {
-          "name": "prism:algorithm",
-          "value": "not determined at these sites"
-        }
-      ]
+      }
     },
     {
       "type": "cryptographic-asset",
@@ -105,10 +99,16 @@
             "line": 8,
             "offset": 38,
             "symbol": "crypto/md5.Sum",
-            "additionalContext": "TestSum"
+            "additionalContext": "TestSum (test code)"
           }
         ]
-      }
+      },
+      "properties": [
+        {
+          "name": "prism:cbom:test-only",
+          "value": "true"
+        }
+      ]
     },
     {
       "type": "cryptographic-asset",
@@ -276,7 +276,7 @@
       "ref": "repository",
       "dependsOn": [
         "crypto/algorithm/AES",
-        "crypto/algorithm/GCM",
+        "crypto/algorithm/AES-GCM",
         "crypto/algorithm/MD5",
         "crypto/algorithm/RSA-3072",
         "crypto/algorithm/RSA-PSS",
@@ -290,7 +290,7 @@
       "ref": "crypto/algorithm/AES"
     },
     {
-      "ref": "crypto/algorithm/GCM"
+      "ref": "crypto/algorithm/AES-GCM"
     },
     {
       "ref": "crypto/algorithm/MD5"

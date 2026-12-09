@@ -4,7 +4,10 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"path"
+	"slices"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/provasign/prism/v2/internal/grove"
@@ -31,14 +34,19 @@ type CBOMSite struct {
 	From string   `json:"from,omitempty"`
 	Args []string `json:"args,omitempty"`
 	Test bool     `json:"test,omitempty"`
-	// Decision: asset, operation, not-asset or unclassified.
+	// Decision: asset, operation, not-asset, unclassified, or forwarded:
+	// the call's algorithm is its function's parameter, and every caller
+	// in the repository is listed with the algorithm it passes.
 	Decision string `json:"decision"`
 	// Asset: the asset's bom-ref (Decision asset).
 	Asset string `json:"asset,omitempty"`
 	// Fn: the cryptoFunction the site performs, if the catalog knows it.
 	Fn string `json:"fn,omitempty"`
-	// Why: for operation and not-asset, the catalog's reason.
+	// Why: for operation, not-asset and forwarded, the reason.
 	Why string `json:"why,omitempty"`
+	// Via: for an asset named at a caller, the call the value reaches
+	// ("file:line"): the site's key is that call's API.
+	Via string `json:"via,omitempty"`
 
 	asset CryptoAsset
 }
@@ -56,11 +64,17 @@ type CBOMReport struct {
 	Assets []CBOMAsset `json:"assets"`
 	// Sites: every reference in the cryptography scope, each with its
 	// decision, in file order.
-	Sites        []CBOMSite     `json:"sites"`
-	Operations   int            `json:"operations"`
-	NotAssets    int            `json:"notAssets"`
-	Unclassified []string       `json:"unclassified,omitempty"` // keys
-	Coverage     []DepsCoverage `json:"coverage"`
+	Sites        []CBOMSite `json:"sites"`
+	Operations   int        `json:"operations"`
+	NotAssets    int        `json:"notAssets"`
+	Forwarded    int        `json:"forwarded,omitempty"`
+	Unclassified []string   `json:"unclassified,omitempty"` // keys
+	// Materials: the keys, certificates and keystores the repository
+	// holds as files; Settings: the cryptography settings its
+	// configuration files state (cbomfiles.go).
+	Materials []CBOMMaterial `json:"materials,omitempty"`
+	Settings  []CBOMSetting  `json:"settings,omitempty"`
+	Coverage  []DepsCoverage `json:"coverage"`
 	// Complete: every source language present is one whose cryptography
 	// references are recorded in full (Go, Java, JavaScript/TypeScript),
 	// and its compiler pass completed.
@@ -87,6 +101,42 @@ func (e *StaleIndexError) Error() string {
 		"; its records may lack sites this build finds. Run `prism index` to rewrite it"
 }
 
+// cbomAssetEntry is an asset being collected: its sites, and the
+// functions it is used for.
+type cbomAssetEntry struct {
+	asset CBOMAsset
+	fns   map[string]bool
+}
+
+// cbomFileAssets reads the repository's files: a certificate's signature
+// algorithm, a key's algorithm and a protocol version a configuration
+// file enables are assets named at the file.
+func cbomFileAssets(rep *CBOMReport, assets map[CryptoAsset]*cbomAssetEntry, root string, noTests bool) {
+	fileSite := func(a CryptoAsset, key, file string, line int, test bool) {
+		if a.Name == "" {
+			return
+		}
+		x := CBOMSite{Key: key, File: file, Line: line, Test: test, Decision: "asset", asset: a}
+		e := assets[a]
+		if e == nil {
+			e = &cbomAssetEntry{asset: CBOMAsset{Asset: a}, fns: map[string]bool{}}
+			assets[a] = e
+		}
+		e.asset.Sites = append(e.asset.Sites, x)
+		rep.Sites = append(rep.Sites, x)
+	}
+	rep.Materials, rep.Settings = cbomScanFiles(root, noTests)
+	for _, m := range rep.Materials {
+		fileSite(m.key, "file:"+m.Kind+"#key", m.File, m.Line, m.Test)
+		fileSite(m.sig, "file:"+m.Kind+"#signature", m.File, m.Line, m.Test)
+	}
+	for _, st := range rep.Settings {
+		for _, a := range st.assets {
+			fileSite(a, "file:"+st.Kind+"#"+st.Key, st.File, st.Line, st.Test)
+		}
+	}
+}
+
 func CBOM(ctx context.Context, root string, opts CBOMOptions) (CBOMReport, error) {
 	rep := CBOMReport{Assets: []CBOMAsset{}, Sites: []CBOMSite{}}
 	// The sites are the index's records: an index another resolver version
@@ -111,12 +161,10 @@ func CBOM(ctx context.Context, root string, opts CBOMOptions) (CBOMReport, error
 	rep.Coverage, _ = depsCoverageOf(ctx, root, imports)
 	rep.Complete, rep.Incomplete = cbomComplete(rep.Coverage)
 
-	type assetEntry struct {
-		asset CBOMAsset
-		fns   map[string]bool
-	}
-	assets := map[CryptoAsset]*assetEntry{}
+	assets := map[CryptoAsset]*cbomAssetEntry{}
 	unclassified := map[string]bool{}
+	b := newCBOMBuild(ctx, root, opts.NoTests)
+	defer b.close()
 	for _, r := range append(caps, ext...) {
 		if !cryptoScope(r.Key) {
 			continue
@@ -125,42 +173,68 @@ func CBOM(ctx context.Context, root string, opts CBOMOptions) (CBOMReport, error
 		if test && opts.NoTests {
 			continue
 		}
-		s := CBOMSite{Key: r.Key, File: r.File, Line: r.Line, Col: r.Col, From: r.From, Args: r.Args, Test: test}
-		rule, ok := classifyCrypto(r.Key)
+		b.add(r, test)
+	}
+	b.link()
+	listed := map[string]bool{}
+	for i, w := range b.work {
+		s := w.site
+		s.Args = cbomShownArgs(w.args, -1, "")
 		switch {
-		case !ok:
+		case !w.known:
 			s.Decision = "unclassified"
-			unclassified[r.Key] = true
-		case rule.Kind == cryptoOperation:
-			s.Decision, s.Why = "operation", rule.Why
+			unclassified[s.Key] = true
+		case w.rule.Kind == cryptoOperation:
+			s.Decision, s.Why = "operation", w.rule.Why
 			rep.Operations++
-		case rule.Kind == cryptoNotAsset:
-			s.Decision, s.Why = "not-asset", rule.Why
+		case w.rule.Kind == cryptoNotAsset:
+			s.Decision, s.Why = "not-asset", w.rule.Why
 			rep.NotAssets++
 		default:
-			a := rule.Asset
-			if rule.Kind == cryptoByArg && rule.Arg < len(r.Args) && r.Args[rule.Arg] != "" {
-				if parsed, ok := rule.Parse(r.Args[rule.Arg]); ok {
-					a = parsed
-				} else {
-					// A constant the catalog does not know: named as
-					// written, of the family's primitive.
-					a.Name, a.Unresolved = r.Args[rule.Arg], false
+			outs := b.outcomes(i)
+			fns := b.functions(i)
+			if w.rule.Fn != "" {
+				fns = append(fns, w.rule.Fn)
+			}
+			for _, o := range outs {
+				x := s
+				shown := -1
+				if w.rule.Kind == cryptoByArg {
+					shown = w.rule.Arg
 				}
+				x.Args = cbomShownArgs(w.args, shown, o.value.text)
+				if at := o.value.at; at != nil {
+					x.File, x.Line, x.Col, x.From = at.file, at.line, at.col, o.value.from
+					x.Test = isTestFilePath(at.file)
+					x.Via = s.File + ":" + strconv.Itoa(s.Line)
+				}
+				id, _ := json.Marshal(o.asset)
+				id = append(id, (x.File + "\x00" + strconv.Itoa(x.Line) + "\x00" + strconv.Itoa(x.Col) + "\x00" + x.Key)...)
+				if listed[string(id)] {
+					continue // two calls in one helper reached from one caller
+				}
+				listed[string(id)] = true
+				x.Decision, x.Fn, x.asset = "asset", w.rule.Fn, o.asset
+				e := assets[o.asset]
+				if e == nil {
+					e = &cbomAssetEntry{asset: CBOMAsset{Asset: o.asset}, fns: map[string]bool{}}
+					assets[o.asset] = e
+				}
+				for _, fn := range fns {
+					e.fns[fn] = true
+				}
+				e.asset.Sites = append(e.asset.Sites, x)
+				rep.Sites = append(rep.Sites, x)
 			}
-			s.Decision, s.Fn, s.asset = "asset", rule.Fn, a
-			e := assets[a]
-			if e == nil {
-				e = &assetEntry{asset: CBOMAsset{Asset: a}, fns: map[string]bool{}}
-				assets[a] = e
+			if !w.forwarded {
+				continue
 			}
-			if rule.Fn != "" {
-				e.fns[rule.Fn] = true
-			}
-			e.asset.Sites = append(e.asset.Sites, s)
+			s.Decision, s.Why = "forwarded", "the algorithm is the function's parameter: each caller is listed with the one it passes"
+			rep.Forwarded++
 		}
 		rep.Sites = append(rep.Sites, s)
 	}
+	cbomFileAssets(&rep, assets, root, opts.NoTests)
 	for _, e := range assets {
 		for fn := range e.fns {
 			e.asset.Functions = append(e.asset.Functions, fn)
@@ -184,6 +258,10 @@ func CBOM(ctx context.Context, root string, opts CBOMOptions) (CBOMReport, error
 			rep.Sites[i].Asset = ref[rep.Sites[i].asset]
 		}
 	}
+	for i := range rep.Materials {
+		m := &rep.Materials[i]
+		m.AlgorithmRef, m.SignatureRef = ref[m.key], ref[m.sig]
+	}
 	for k := range unclassified {
 		rep.Unclassified = append(rep.Unclassified, k)
 	}
@@ -198,6 +276,10 @@ func cbomComplete(cov []DepsCoverage) (bool, string) {
 			continue
 		}
 		switch {
+		case c.Language == "python":
+			// Read, but through the names a file imports: no compiler
+			// resolved them, and a name bound at run time is not seen.
+			gaps = append(gaps, "python (read through imported names, not compiler-resolved)")
 		case !cbomLanguages[c.Language]:
 			gaps = append(gaps, c.Language+" (cryptography references not read)")
 		case c.State != "complete":
@@ -208,6 +290,31 @@ func cbomComplete(cov []DepsCoverage) (bool, string) {
 		return true, ""
 	}
 	return false, strings.Join(gaps, ", ")
+}
+
+// cbomShownArgs is a site's arguments as a reader sees them: a constant
+// as written; an argument recorded by its origin as the value it was
+// resolved to (argument resolved, 0-based), else empty.
+func cbomShownArgs(args []string, resolved int, value string) []string {
+	if len(args) == 0 {
+		return nil
+	}
+	out := make([]string, len(args))
+	any := false
+	for i, a := range args {
+		switch {
+		case i == resolved && value != "":
+			out[i] = value
+		case strings.ContainsAny(a, "\x01\x02"):
+		default:
+			out[i] = a
+		}
+		any = any || out[i] != ""
+	}
+	if !any {
+		return nil
+	}
+	return out
 }
 
 func sortCBOMSites(sites []CBOMSite) {
@@ -269,11 +376,20 @@ func CycloneDXCBOM(rep CBOMReport, name, toolVersion string) CDXBOM {
 	for _, a := range rep.Assets {
 		c := CDXComponent{Type: "cryptographic-asset", BOMRef: a.Ref, Name: a.Asset.Name,
 			CryptoProperties: cdxCryptoProperties(a), Evidence: &CDXEvidence{}}
+		tests := 0
 		for _, s := range a.Sites {
 			ctx := s.From
 			if cdxAnyArg(s.Args) {
 				js, _ := json.Marshal(s.Args)
 				ctx = strings.TrimSpace(ctx + " arguments: " + string(js))
+			}
+			if s.Via != "" {
+				// Named here, used by the call the argument reaches.
+				ctx = strings.TrimSpace(ctx + " reaches " + s.Via)
+			}
+			if s.Test {
+				tests++
+				ctx = strings.TrimSpace(ctx + " (test code)")
 			}
 			c.Evidence.Occurrences = append(c.Evidence.Occurrences, CDXOccurrence{Location: s.File, Line: s.Line,
 				Offset: s.Col, Symbol: cryptoSymbol(s.Key), AdditionalContext: ctx})
@@ -281,12 +397,47 @@ func CycloneDXCBOM(rep CBOMReport, name, toolVersion string) CDXBOM {
 		if a.Asset.Unresolved {
 			c.Properties = append(c.Properties, CDXProperty{Name: "prism:algorithm", Value: "not determined at these sites"})
 		}
+		if tests == len(a.Sites) && tests > 0 {
+			// Shipped code does not use it: `prism cbom --no-tests`
+			// leaves it out.
+			c.Properties = append(c.Properties, CDXProperty{Name: "prism:cbom:test-only", Value: "true"})
+		}
 		bom.Components = append(bom.Components, c)
 		refs = append(refs, a.Ref)
 	}
+	uses := map[string][]string{}
+	for _, m := range rep.Materials {
+		c := CDXComponent{Type: "cryptographic-asset", BOMRef: m.Ref, Name: m.Name, CryptoProperties: cdxMaterialProperties(m),
+			Evidence: &CDXEvidence{Occurrences: []CDXOccurrence{{Location: m.File, Line: m.Line, AdditionalContext: cdxMaterialContext(m)}}}}
+		if m.Format != "" {
+			c.Properties = append(c.Properties, CDXProperty{Name: "prism:cbom:format", Value: m.Format})
+		}
+		if m.Kind == "private-key" || m.Kind == "secret-key" {
+			c.Properties = append(c.Properties, CDXProperty{Name: "prism:cbom:encrypted", Value: fmt.Sprint(m.Encrypted)})
+		}
+		if m.Entry != "" {
+			c.Properties = append(c.Properties, CDXProperty{Name: "prism:cbom:keystore-entry", Value: m.Entry})
+		}
+		if m.Unread != "" {
+			c.Properties = append(c.Properties, CDXProperty{Name: "prism:cbom:not-read", Value: m.Unread})
+		}
+		if m.Test {
+			c.Properties = append(c.Properties, CDXProperty{Name: "prism:cbom:test-only", Value: "true"})
+		}
+		bom.Components = append(bom.Components, c)
+		refs = append(refs, m.Ref)
+		for _, r := range []string{m.AlgorithmRef, m.SignatureRef} {
+			if r != "" && !slices.Contains(uses[m.Ref], r) {
+				uses[m.Ref] = append(uses[m.Ref], r)
+			}
+		}
+		if m.In != "" {
+			uses[m.In] = append(uses[m.In], m.Ref)
+		}
+	}
 	bom.Dependencies = append(bom.Dependencies, CDXDependency{Ref: cdxRootRef, DependsOn: refs})
 	for _, r := range refs {
-		bom.Dependencies = append(bom.Dependencies, CDXDependency{Ref: r})
+		bom.Dependencies = append(bom.Dependencies, CDXDependency{Ref: r, DependsOn: uses[r]})
 	}
 	// The repository's own references are all here; cryptography inside
 	// its dependencies is not read.
@@ -297,9 +448,14 @@ func CycloneDXCBOM(rep CBOMReport, name, toolVersion string) CDXBOM {
 	bom.Compositions = []CDXComposition{{Aggregate: agg, Dependencies: []string{cdxRootRef}}}
 	props := []CDXProperty{
 		{Name: "prism:cbom:scope", Value: "the repository's own references to Go's crypto packages and golang.org/x/crypto; " +
-			"the JDK's java.security, javax.crypto and javax.net.ssl; Node's crypto and tls modules and WebCrypto"},
+			"the JDK's java.security, javax.crypto and javax.net.ssl; Node's crypto and tls modules and WebCrypto; " +
+			"Python's hashlib, hmac, secrets and ssl and the cryptography, PyCryptodome, PyNaCl and bcrypt packages; " +
+			"the key, certificate and keystore files the repository holds, and the TLS and SSH settings of its configuration files"},
 		{Name: "prism:cbom:operation-sites", Value: fmt.Sprint(rep.Operations)},
 		{Name: "prism:cbom:not-asset-sites", Value: fmt.Sprint(rep.NotAssets)},
+	}
+	if rep.Forwarded > 0 {
+		props = append(props, CDXProperty{Name: "prism:cbom:forwarded-sites", Value: fmt.Sprint(rep.Forwarded)})
 	}
 	if len(rep.Unclassified) > 0 {
 		props = append(props, CDXProperty{Name: "prism:cbom:unclassified-keys", Value: strings.Join(rep.Unclassified, " ")})
@@ -307,8 +463,45 @@ func CycloneDXCBOM(rep CBOMReport, name, toolVersion string) CDXBOM {
 	if rep.Incomplete != "" {
 		props = append(props, CDXProperty{Name: "prism:cbom:incomplete", Value: rep.Incomplete})
 	}
+	for _, st := range rep.Settings {
+		props = append(props, CDXProperty{Name: "prism:cbom:setting",
+			Value: fmt.Sprintf("%s:%d %s %s = %s", st.File, st.Line, st.Kind, st.Key, st.Value)})
+	}
 	bom.Metadata.Properties = props
 	return bom
+}
+
+// cdxMaterialProperties writes a key, certificate or keystore file as
+// CycloneDX cryptoProperties. A key's value is never written.
+func cdxMaterialProperties(m CBOMMaterial) *CDXCryptoProperties {
+	if m.Kind == "certificate" {
+		ext := strings.TrimPrefix(path.Ext(m.File), ".")
+		if m.Entry != "" {
+			ext = ""
+		}
+		return &CDXCryptoProperties{AssetType: "certificate", CertificateProperties: &CDXCertificateProps{
+			SubjectName: m.Subject, IssuerName: m.Issuer, NotValidBefore: m.NotBefore, NotValidAfter: m.NotAfter,
+			SignatureAlgorithmRef: m.SignatureRef, CertificateFormat: "X.509", CertificateExtension: ext}}
+	}
+	kind := m.Kind
+	switch kind {
+	case "private-key", "public-key", "secret-key":
+	default:
+		kind = "other" // a certificate request, parameters, a keystore
+	}
+	return &CDXCryptoProperties{AssetType: "related-crypto-material", RelatedCryptoMaterialProperties: &CDXMaterialProps{
+		Type: kind, AlgorithmRef: m.AlgorithmRef, Size: m.Size, Format: m.Format}}
+}
+
+func cdxMaterialContext(m CBOMMaterial) string {
+	parts := []string{m.Kind}
+	if m.Entry != "" {
+		parts = append(parts, "keystore entry "+strconv.Quote(m.Entry))
+	}
+	if m.Test {
+		parts = append(parts, "(test code)")
+	}
+	return strings.Join(parts, " ")
 }
 
 func cdxAnyArg(args []string) bool {
@@ -350,6 +543,9 @@ func FormatCBOMText(rep CBOMReport, name string) string {
 	}
 	fmt.Fprintf(&b, "%s: %d cryptographic asset(s) named at %d site(s); %d operation site(s), %d not an asset",
 		name, len(rep.Assets), n, rep.Operations, rep.NotAssets)
+	if rep.Forwarded > 0 {
+		fmt.Fprintf(&b, ", %d named at their callers", rep.Forwarded)
+	}
 	if len(rep.Unclassified) > 0 {
 		fmt.Fprintf(&b, ", %d key(s) unclassified", len(rep.Unclassified))
 	}
@@ -365,10 +561,85 @@ func FormatCBOMText(rep CBOMReport, name string) string {
 		if kind == "" {
 			kind = a.Asset.Type
 		}
-		fmt.Fprintf(&b, "  %-36s %-16s %d site(s)\n", a.Asset.Name, kind, len(a.Sites))
+		tests := 0
+		for _, s := range a.Sites {
+			if s.Test {
+				tests++
+			}
+		}
+		note := ""
+		switch {
+		case tests == len(a.Sites):
+			note = ", tests only"
+		case tests > 0:
+			note = fmt.Sprintf(", %d in tests", tests)
+		}
+		fmt.Fprintf(&b, "  %-36s %-16s %d site(s)%s\n", a.Asset.Name, kind, len(a.Sites), note)
 	}
 	for _, k := range rep.Unclassified {
 		fmt.Fprintf(&b, "  unclassified: %s\n", k)
+	}
+	if len(rep.Materials) > 0 {
+		counts := map[string]int{}
+		for _, m := range rep.Materials {
+			counts[m.Kind]++
+		}
+		var parts []string
+		for _, k := range []string{"certificate", "private-key", "public-key", "secret-key", "certificate-request", "parameters", "keystore"} {
+			if counts[k] > 0 {
+				parts = append(parts, fmt.Sprintf("%d %s", counts[k], strings.ReplaceAll(k, "-", " ")))
+			}
+		}
+		fmt.Fprintf(&b, "key and certificate files: %s\n", strings.Join(parts, ", "))
+		for _, m := range rep.Materials {
+			at := m.File
+			if m.Line > 0 {
+				at += ":" + strconv.Itoa(m.Line)
+			}
+			if m.Entry != "" {
+				at += " [" + m.Entry + "]"
+			}
+			var d []string
+			switch m.Kind {
+			case "certificate":
+				d = append(d, m.Name)
+				for _, v := range []string{m.Algorithm, m.SignatureAlgorithm} {
+					if v != "" {
+						d = append(d, v)
+					}
+				}
+				if len(m.NotAfter) >= 10 {
+					d = append(d, "valid until "+m.NotAfter[:10])
+				}
+			case "keystore":
+				d = append(d, m.Format)
+			default:
+				if m.Algorithm != "" {
+					d = append(d, m.Algorithm)
+				}
+				d = append(d, m.Format)
+				if m.Kind == "private-key" || m.Kind == "secret-key" {
+					if m.Encrypted {
+						d = append(d, "under a password")
+					} else {
+						d = append(d, "not encrypted")
+					}
+				}
+			}
+			if m.Unread != "" {
+				d = append(d, "not read: "+m.Unread)
+			}
+			if m.Test {
+				d = append(d, "test data")
+			}
+			fmt.Fprintf(&b, "  %-44s %-19s %s\n", at, strings.ReplaceAll(m.Kind, "-", " "), strings.Join(d, ", "))
+		}
+	}
+	if len(rep.Settings) > 0 {
+		fmt.Fprintf(&b, "cryptography settings: %d\n", len(rep.Settings))
+		for _, st := range rep.Settings {
+			fmt.Fprintf(&b, "  %s:%d  %s %s = %s\n", st.File, st.Line, st.Kind, st.Key, st.Value)
+		}
 	}
 	return b.String()
 }

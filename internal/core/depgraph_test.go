@@ -183,8 +183,12 @@ func TestDependencyGraphGradle(t *testing.T) {
 		"app (gradle build unit) -> g:lib@1",
 		"app (gradle build unit) -> g:driver@5",
 		"app (gradle build unit) -> g:junit@4 [dev]",
-		"g:lib@1 -> g:inner@2", // through the BOM
+		"g:lib@1 -> g:bom@1", // a platform is a node of the resolution
+		"g:bom@1 -> g:inner@2",
 	})
+	if !g.POMOnly[mavenRef(javaPackage("g", "bom", "1"))] || g.POMOnly[mavenRef(javaPackage("g", "lib", "1"))] {
+		t.Errorf("the component without an artifact is marked: %v", g.POMOnly)
+	}
 	if g.Files[mavenRef(javaPackage("g", "driver", "5"))] != "/c/driver-5.jar" {
 		t.Errorf("a runtime-only jar keeps its file: %v", g.Files)
 	}
@@ -237,7 +241,7 @@ func TestSBOMDependencyGraph(t *testing.T) {
 	}}`,
 		"index.js": "require('a')\n",
 	}, nil)
-	rep, err := SBOM(t.Context(), root)
+	rep, err := SBOM(t.Context(), root, SBOMOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}

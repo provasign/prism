@@ -115,6 +115,13 @@ var tlsProtocol = protocol("TLS", "tls", "")
 
 // classifyCrypto returns the rule for a key in the cryptography scope.
 func classifyCrypto(key string) (cryptoRule, bool) {
+	// A Serializable type's version number (RSAPrivateKey.serialVersionUID)
+	// is a long every key and exception type declares; reading it uses no
+	// algorithm.
+	if strings.HasPrefix(key, "jvm:") && strings.HasSuffix(key, ".serialVersionUID") {
+		return cryptoRule{Prefix: key, Kind: cryptoNotAsset, Why: whySerial}, true
+	}
+	key = cryptoRuleKey(key)
 	best := -1
 	for i, r := range cryptoCatalog {
 		if cryptoPrefixMatch(key, r.Prefix) && (best < 0 || len(r.Prefix) > len(cryptoCatalog[best].Prefix)) {
@@ -151,7 +158,8 @@ func cryptoPrefixMatch(key, prefix string) bool {
 
 // cryptoScope reports a key the CBOM reads: Go's crypto packages and
 // golang.org/x/crypto, the JDK's java.security, javax.crypto and
-// javax.net.ssl, and Node's crypto and tls modules (WebCrypto included).
+// javax.net.ssl, Node's crypto and tls modules (WebCrypto included), and
+// Python's cryptography modules (pyCryptoScope).
 func cryptoScope(key string) bool {
 	switch {
 	case strings.HasPrefix(key, "go:"):
@@ -168,7 +176,7 @@ func cryptoScope(key string) bool {
 	case strings.HasPrefix(key, "npm:node:crypto#"), strings.HasPrefix(key, "npm:node:tls#"):
 		return true
 	}
-	return false
+	return pyCryptoScope(key)
 }
 
 var cryptoCatalog = func() []cryptoRule {
@@ -188,6 +196,7 @@ var cryptoCatalog = func() []cryptoRule {
 	goXCatalog(named, byArg, op, none)
 	jvmCatalog(named, byArg, op, none)
 	nodeCatalog(named, byArg, op, none)
+	pyCatalog(named, byArg, op, none)
 	return r
 }()
 
@@ -208,6 +217,7 @@ const (
 	whyTypeName  = "a type's name; an asset of the type is listed where it is made"
 	whyOptions   = "options or details of a call that is classified on its own"
 	whyAlias     = "a type alias for data or encodings"
+	whySerial    = "a serialization version number, not cryptography"
 	whyKeyCodec  = "encodes or decodes a key or certificate whose algorithm was chosen elsewhere"
 )
 
@@ -278,10 +288,17 @@ func goCatalog(named namedFn, byArg byArgFn, op, none whyFn) {
 	}
 	goSHA3("go:crypto/sha3#")
 
+	// The hash is an argument: a constructor (sha256.New) the index
+	// records by the reference that names it.
 	named("go:crypto/hmac#", algorithm("HMAC", "mac"), "tag")
+	byArg("go:crypto/hmac#New", 0, hmacOf, algorithm("HMAC", "mac"), "tag")
 	none("go:crypto/hmac#Equal", whyCompare)
 	named("go:crypto/hkdf#", algorithm("HKDF", "kdf"), "keyderive")
+	for _, f := range []string{"Extract", "Expand", "Key"} {
+		byArg("go:crypto/hkdf#"+f, 0, hkdfOf, algorithm("HKDF", "kdf"), "keyderive")
+	}
 	named("go:crypto/pbkdf2#", algorithm("PBKDF2", "kdf"), "keyderive")
+	byArg("go:crypto/pbkdf2#Key", 0, pbkdf2Of, algorithm("PBKDF2", "kdf"), "keyderive")
 
 	// Ciphers.
 	named("go:crypto/aes#", algorithm("AES", "block-cipher"), "")
@@ -303,7 +320,9 @@ func goCatalog(named namedFn, byArg byArgFn, op, none whyFn) {
 		} else if strings.HasSuffix(f, "Decrypter") {
 			fn = "decrypt"
 		}
-		named("go:crypto/cipher#"+f, a, fn)
+		// The block cipher is the argument: AES-256-GCM when it comes
+		// from aes.NewCipher over a 32-byte key.
+		byArg("go:crypto/cipher#"+f, 0, blockMode(m), a, fn)
 	}
 	for _, t := range []string{"AEAD.", "Block.", "BlockMode.", "Stream.", "StreamReader", "StreamWriter"} {
 		op("go:crypto/cipher#"+t, whyMethod)
@@ -317,16 +336,21 @@ func goPublicKeyCatalog(named namedFn, byArg byArgFn, op, none whyFn) {
 	named("go:crypto/rsa#", rsa, "")
 	byArg("go:crypto/rsa#GenerateKey", 1, withParams(rsa), rsa, "keygen")
 	byArg("go:crypto/rsa#GenerateMultiPrimeKey", 2, withParams(rsa), rsa, "keygen")
-	for f, fn := range map[string]string{"SignPKCS1v15": "sign", "VerifyPKCS1v15": "verify"} {
-		named("go:crypto/rsa#"+f, algorithm("RSA-PKCS1-1.5", "signature"), fn)
+	// The hash is an argument: a crypto.Hash constant, or for OAEP a
+	// hash.Hash an earlier call made.
+	pkcs1 := CryptoAsset{Type: "algorithm", Name: "RSA-PKCS1-1.5", Primitive: "signature", Padding: "pkcs1v15"}
+	pss := algorithm("RSA-PSS", "signature")
+	oaep := CryptoAsset{Type: "algorithm", Name: "RSA-OAEP", Primitive: "pke", Padding: "oaep"}
+	byArg("go:crypto/rsa#SignPKCS1v15", 2, withGoHash(pkcs1), algorithm("RSA-PKCS1-1.5", "signature"), "sign")
+	byArg("go:crypto/rsa#VerifyPKCS1v15", 1, withGoHash(pkcs1), algorithm("RSA-PKCS1-1.5", "signature"), "verify")
+	byArg("go:crypto/rsa#SignPSS", 2, withGoHash(pss), pss, "sign")
+	byArg("go:crypto/rsa#VerifyPSS", 1, withGoHash(pss), pss, "verify")
+	for f, fn := range map[string]string{"PSSOptions": "sign", "PSSSaltLengthAuto": "sign", "PSSSaltLengthEqualsHash": "sign"} {
+		named("go:crypto/rsa#"+f, pss, fn)
 	}
-	for f, fn := range map[string]string{"SignPSS": "sign", "VerifyPSS": "verify", "PSSOptions": "sign",
-		"PSSSaltLengthAuto": "sign", "PSSSaltLengthEqualsHash": "sign"} {
-		named("go:crypto/rsa#"+f, algorithm("RSA-PSS", "signature"), fn)
-	}
-	for f, fn := range map[string]string{"EncryptOAEP": "encrypt", "DecryptOAEP": "decrypt", "OAEPOptions": "decrypt"} {
-		named("go:crypto/rsa#"+f, algorithm("RSA-OAEP", "pke"), fn)
-	}
+	byArg("go:crypto/rsa#EncryptOAEP", 0, withGoHash(oaep), algorithm("RSA-OAEP", "pke"), "encrypt")
+	byArg("go:crypto/rsa#DecryptOAEP", 0, withGoHash(oaep), algorithm("RSA-OAEP", "pke"), "decrypt")
+	named("go:crypto/rsa#OAEPOptions", algorithm("RSA-OAEP", "pke"), "decrypt")
 	for f, fn := range map[string]string{"EncryptPKCS1v15": "encrypt", "DecryptPKCS1v15": "decrypt",
 		"DecryptPKCS1v15SessionKey": "decrypt", "PKCS1v15DecryptOptions": "decrypt"} {
 		named("go:crypto/rsa#"+f, CryptoAsset{Type: "algorithm", Name: "RSA-PKCS1-1.5", Primitive: "pke", Padding: "pkcs1v15"}, fn)
@@ -485,7 +509,11 @@ func goXCatalog(named namedFn, byArg byArgFn, op, none whyFn) {
 	named(x+"curve25519#", CryptoAsset{Type: "algorithm", Name: "x25519", Primitive: "key-agree", Curve: "Curve25519"}, "")
 	named(x+"ed25519#", algorithm("Ed25519", "signature"), "")
 	named(x+"hkdf#", algorithm("HKDF", "kdf"), "keyderive")
+	for _, f := range []string{"New", "Extract", "Expand"} {
+		byArg(x+"hkdf#"+f, 0, hkdfOf, algorithm("HKDF", "kdf"), "keyderive")
+	}
 	named(x+"pbkdf2#", algorithm("PBKDF2", "kdf"), "keyderive")
+	byArg(x+"pbkdf2#Key", 4, pbkdf2Of, algorithm("PBKDF2", "kdf"), "keyderive")
 	named(x+"scrypt#", algorithm("scrypt", "kdf"), "keyderive")
 	named(x+"argon2#", algorithm("Argon2i", "kdf"), "keyderive")
 	named(x+"argon2#IDKey", algorithm("Argon2id", "kdf"), "keyderive")
@@ -904,7 +932,8 @@ var hashNames = map[string]string{
 	"sha384": "SHA-384", "sha512": "SHA-512", "sha512224": "SHA-512/224", "sha512256": "SHA-512/256",
 	"sha3224": "SHA3-224", "sha3256": "SHA3-256", "sha3384": "SHA3-384", "sha3512": "SHA3-512",
 	"shake128": "SHAKE128", "shake256": "SHAKE256", "ripemd160": "RIPEMD-160", "rmd160": "RIPEMD-160",
-	"ripemd": "RIPEMD-160", "blake2b512": "BLAKE2b-512", "blake2s256": "BLAKE2s-256", "sm3": "SM3",
+	"ripemd": "RIPEMD-160", "blake2b512": "BLAKE2b-512", "blake2s256": "BLAKE2s-256", "blake2b": "BLAKE2b-512",
+	"blake2s": "BLAKE2s-256", "sm3": "SM3",
 	"md5sha1": "MD5-SHA-1", "whirlpool": "Whirlpool",
 }
 
@@ -929,6 +958,50 @@ func parseHashName(s string) (CryptoAsset, bool) {
 		prim = "xof"
 	}
 	return algorithm(n, prim), true
+}
+
+// goHashValues: crypto.Hash's constants, by value.
+var goHashValues = map[string]string{"1": "MD4", "2": "MD5", "3": "SHA-1", "4": "SHA-224", "5": "SHA-256", "6": "SHA-384",
+	"7": "SHA-512", "8": "MD5-SHA-1", "9": "RIPEMD-160", "10": "SHA3-224", "11": "SHA3-256", "12": "SHA3-384", "13": "SHA3-512",
+	"14": "SHA-512/224", "15": "SHA-512/256", "16": "BLAKE2s-256", "17": "BLAKE2b-256", "18": "BLAKE2b-384", "19": "BLAKE2b-512"}
+
+// withGoHash names the hash a Go call is given with its scheme
+// (RSA-PKCS1-1.5-SHA-256): a crypto.Hash constant's value, or the name of
+// the hash an earlier call made. crypto.Hash(0), signing the message
+// unhashed, names the scheme alone.
+func withGoHash(a CryptoAsset) func(string) (CryptoAsset, bool) {
+	return func(s string) (CryptoAsset, bool) {
+		if s == "0" {
+			return a, true
+		}
+		h, ok := goHashValues[s]
+		if !ok {
+			if h, ok = hashName(s); !ok {
+				return CryptoAsset{}, false
+			}
+		}
+		r := a // a copy: a is shared by every call
+		r.Name += "-" + h
+		return r, true
+	}
+}
+
+var blockCipherName = regexp.MustCompile(`^(AES|3DES|DES|Blowfish|Twofish|CAST5|TEA|XTEA|SM4|ARIA|CAMELLIA)(?:-(128|192|256))?$`)
+
+// blockMode names a mode of operation with the block cipher it runs over,
+// read from the asset an earlier call made (AES-256 gives AES-256-GCM).
+func blockMode(mode string) func(string) (CryptoAsset, bool) {
+	return func(s string) (CryptoAsset, bool) {
+		m := blockCipherName.FindStringSubmatch(s)
+		if m == nil {
+			return CryptoAsset{}, false
+		}
+		prim := "block-cipher"
+		if mode == "gcm" {
+			prim = "ae"
+		}
+		return CryptoAsset{Type: "algorithm", Name: s + "-" + strings.ToUpper(mode), Primitive: prim, Mode: mode, Params: m[2]}, true
+	}
 }
 
 func hmacOf(s string) (CryptoAsset, bool) {

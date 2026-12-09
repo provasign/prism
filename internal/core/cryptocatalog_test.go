@@ -262,3 +262,19 @@ func TestCryptoParsersStateless(t *testing.T) {
 		}
 	}
 }
+
+// A Serializable type's version number is no algorithm use: every JDK key
+// and exception type inherits one (RSAPrivateKey.serialVersionUID was
+// reported as RSA).
+func TestCryptoSerialVersionUID(t *testing.T) {
+	for _, key := range []string{"jvm:java.security.interfaces#RSAPrivateKey.serialVersionUID",
+		"jvm:java.security.interfaces#ECPublicKey.serialVersionUID", "jvm:javax.crypto#SecretKey.serialVersionUID"} {
+		r, ok := classifyCrypto(key)
+		if !ok || r.Kind != cryptoNotAsset || r.Why != whySerial {
+			t.Errorf("%s: %+v, %v; want not an asset", key, r, ok)
+		}
+	}
+	if r, ok := classifyCrypto("jvm:java.security.interfaces#RSAPrivateKey.getPrivateExponent"); !ok || r.Kind != cryptoNamed {
+		t.Errorf("RSAPrivateKey.getPrivateExponent: %+v, %v; want the RSA asset", r, ok)
+	}
+}

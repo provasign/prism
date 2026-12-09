@@ -34,12 +34,17 @@ type DepGraph struct {
 	// version) -> its directory; its jar on a sibling's classpath is the
 	// module, not a third-party package.
 	Modules map[string]string
+	// POMOnly: Java packages Gradle resolved that have no artifact: a
+	// platform (BOM) or a POM-only module. They ship no code and are on no
+	// classpath, but they are part of the resolution (a BOM chooses
+	// versions), as gradle dependencies shows them.
+	POMOnly map[string]bool
 }
 
 // DependencyGraph reads the repository's dependency graph.
 func DependencyGraph(root string) DepGraph {
 	edges, gaps := grove.RepositoryDependencyGraph(root)
-	g := DepGraph{Edges: edges, Gaps: gaps, Files: map[string]string{}, Modules: map[string]string{}}
+	g := DepGraph{Edges: edges, Gaps: gaps, Files: map[string]string{}, Modules: map[string]string{}, POMOnly: map[string]bool{}}
 	mods, ok := grove.JavaModuleResolutions(root)
 	if !ok {
 		return g
@@ -190,7 +195,6 @@ func (jg *javaGraph) gradle(m grove.JavaModuleResolution) {
 		from, to string
 		test     bool
 	}
-	adj := map[string][]string{}
 	var edges []rec
 	inMain := map[[2]string]bool{}
 	var failed missing
@@ -203,34 +207,13 @@ func (jg *javaGraph) gradle(m grove.JavaModuleResolution) {
 		if !strings.HasPrefix(e.Config, "test") {
 			inMain[k] = true
 		}
-		adj[e.From] = append(adj[e.From], e.To)
 		edges = append(edges, rec{from: e.From, to: e.To})
-	}
-	// A module component with no file (a platform or BOM, a POM-only
-	// aggregate) is routed through: its dependents depend on what it
-	// brings in.
-	var through func(n string, seen map[string]bool) []string
-	through = func(n string, seen map[string]bool) []string {
-		if !strings.HasPrefix(n, "m:") || hasFile[n] != "" {
-			return []string{n}
-		}
-		if seen[n] {
-			return nil
-		}
-		seen[n] = true
-		var out []string
-		for _, c := range adj[n] {
-			out = append(out, through(c, seen)...)
-		}
-		return out
 	}
 	unmapped := 0
 	for _, e := range edges {
-		if strings.HasPrefix(e.from, "m:") && hasFile[e.from] == "" {
-			continue // its edges are its dependents'
-		}
 		from, ok := gradleNode(e.from)
-		if !ok {
+		to, ok2 := gradleNode(e.to)
+		if !ok || !ok2 {
 			unmapped++
 			continue
 		}
@@ -238,17 +221,19 @@ func (jg *javaGraph) gradle(m grove.JavaModuleResolution) {
 		if !inMain[[2]string{e.from, e.to}] {
 			kind = "dev"
 		}
-		for _, t := range through(e.to, map[string]bool{}) {
-			to, ok := gradleNode(t)
-			if !ok {
-				unmapped++
+		// A module component with no file is a platform (BOM) or a
+		// POM-only module: a node of the resolution without an artifact.
+		for raw, n := range map[string]grove.DependencyGraphNode{e.from: from, e.to: to} {
+			if !strings.HasPrefix(raw, "m:") {
 				continue
 			}
-			if f := hasFile[t]; f != "" {
-				jg.g.Files[mavenRef(to)] = f
+			if f := hasFile[raw]; f != "" {
+				jg.g.Files[mavenRef(n)] = f
+			} else {
+				jg.g.POMOnly[mavenRef(n)] = true
 			}
-			jg.add(grove.DependencyGraphEdge{Scope: m.Dir, From: from, To: to, Kind: kind, Source: source})
 		}
+		jg.add(grove.DependencyGraphEdge{Scope: m.Dir, From: from, To: to, Kind: kind, Source: source})
 	}
 	if failed.n() > 0 {
 		jg.gap(source, itoa(failed.n())+" dependencies Gradle could not resolve"+failed.list())

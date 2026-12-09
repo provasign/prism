@@ -1,0 +1,90 @@
+package core
+
+import (
+	"context"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/provasign/prism/v2/internal/grove"
+)
+
+// Swift packages and pods have their licenses read from the copies their
+// tools keep in the unit: SwiftPM's checkout, the Pods directory. A copy
+// of another version is not the dependency's.
+func TestLicensesOfMoreEcosystems(t *testing.T) {
+	isolateCaches(t)
+	root := t.TempDir()
+	w := func(name, body string) {
+		writeCacheFile(t, filepath.Join(root, filepath.FromSlash(name)), []byte(body))
+	}
+	w(".build/workspace-state.json", `{"object":{"dependencies":[{"packageRef":{"identity":"swift-nio","location":"https://github.com/apple/swift-nio.git"},"state":{"checkoutState":{"revision":"aaa","version":"2.62.0"}},"subpath":"swift-nio"}]}}`)
+	w(".build/checkouts/swift-nio/LICENSE.txt", mitText)
+	w("Pods/Manifest.lock", "PODS:\n  - Alamofire (5.8.1)\n  - Firebase/Core (10.0.0):\n    - Firebase/CoreOnly\n  - Local (1.0.0)\n")
+	w("Pods/Alamofire/LICENSE", mitText)
+	w("Pods/Local Podspecs/Local.podspec.json", `{"name":"Local","version":"1.0.0","license":{"type":"BSD-3-Clause","file":"LICENSE"}}`)
+
+	lr := newLicenseReader(root)
+	for _, tc := range []struct{ eco, name, version, want, note string }{
+		{"swift", "github.com/apple/swift-nio", "2.62.0", "MIT", ""},
+		{"swift", "github.com/apple/swift-nio", "2.63.0", "", "not checked out"},
+		{"cocoapods", "Alamofire", "5.8.1", "MIT", ""},
+		{"cocoapods", "Local", "1.0.0", "BSD-3-Clause", ""},
+		{"cocoapods", "Alamofire", "5.9.0", "", "not installed"},
+		{"conan", "zlib", "1.3.1", "", "not read for conan"},
+	} {
+		got, note := lr.licensesOf(grove.ResolvedDependency{Ecosystem: tc.eco, Name: tc.name, Version: tc.version})
+		if strings.Join(got, ",") != tc.want || !strings.Contains(note, tc.note) || (tc.note == "" && note != "") {
+			t.Errorf("%s %s@%s: licenses %v, note %q; want %q, note containing %q", tc.eco, tc.name, tc.version, got, note, tc.want, tc.note)
+		}
+	}
+}
+
+// The new ecosystems reach the SBOM with their package URLs, and a
+// repository whose only build files are theirs is complete when each is
+// locked.
+func TestSBOMMoreEcosystems(t *testing.T) {
+	isolateCaches(t)
+	dir := cbomFixture(t, map[string]string{
+		"ios/App.swift":        "print(1)\n",
+		"ios/Package.resolved": `{"pins":[{"identity":"swift-nio","kind":"remoteSourceControl","location":"https://github.com/apple/swift-nio.git","state":{"revision":"aaa","version":"2.62.0"}}],"version":2}`,
+		"ios/Podfile.lock":     "PODS:\n  - Alamofire (5.8.1)\n  - Firebase/Core (10.0.0):\n    - Alamofire\n\nDEPENDENCIES:\n  - Firebase/Core\n",
+		"native/conan.lock":    `{"version":"0.5","requires":["zlib/1.3.1#f52e%1708"]}`,
+		"native/vcpkg.json":    `{"dependencies":["fmt"],"overrides":[{"name":"fmt","version":"10.1.1"}]}`,
+	}, nil)
+	rep, err := SBOM(context.Background(), dir, SBOMOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	for _, c := range rep.Components {
+		got = append(got, c.PURL)
+	}
+	want := []string{"pkg:cocoapods/Alamofire@5.8.1", "pkg:cocoapods/Firebase@10.0.0", "pkg:conan/zlib@1.3.1",
+		"pkg:generic/fmt@10.1.1?repository_url=https://github.com/microsoft/vcpkg",
+		"pkg:swift/github.com/apple/swift-nio@2.62.0"}
+	if strings.Join(got, "\n") != strings.Join(want, "\n") {
+		t.Errorf("components:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
+	}
+	if !rep.Complete {
+		t.Errorf("incomplete: %s", rep.Incomplete)
+	}
+	edges := map[string]bool{}
+	for _, e := range rep.Edges {
+		edges[e.From+" -> "+e.To] = true
+	}
+	if !edges["pkg:cocoapods/Firebase@10.0.0 -> pkg:cocoapods/Alamofire@5.8.1"] {
+		t.Errorf("the pod's edge is missing: %v", edges)
+	}
+	// The document has the packages and one component per build unit.
+	bom := CycloneDXSBOM(rep, "more", "test")
+	libraries := 0
+	for _, c := range bom.Components {
+		if c.PURL != "" {
+			libraries++
+		}
+	}
+	if libraries != len(want) {
+		t.Errorf("CycloneDX has %d packages, want %d", libraries, len(want))
+	}
+}

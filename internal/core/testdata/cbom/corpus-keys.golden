@@ -19,10 +19,10 @@ go:crypto/cipher#Block.Decrypt	operation: a method of an object whose algorithm 
 go:crypto/cipher#Block.Encrypt	operation: a method of an object whose algorithm was chosen where it was made
 go:crypto/cipher#BlockMode.BlockSize	operation: a method of an object whose algorithm was chosen where it was made
 go:crypto/cipher#BlockMode.CryptBlocks	operation: a method of an object whose algorithm was chosen where it was made
-go:crypto/cipher#NewCBCDecrypter	asset CBC
-go:crypto/cipher#NewCBCEncrypter	asset CBC
-go:crypto/cipher#NewCTR	asset CTR
-go:crypto/cipher#NewGCM	asset GCM
+go:crypto/cipher#NewCBCDecrypter	asset from argument 0, else CBC
+go:crypto/cipher#NewCBCEncrypter	asset from argument 0, else CBC
+go:crypto/cipher#NewCTR	asset from argument 0, else CTR
+go:crypto/cipher#NewGCM	asset from argument 0, else GCM
 go:crypto/cipher#Stream.XORKeyStream	operation: a method of an object whose algorithm was chosen where it was made
 go:crypto/dsa#GenerateKey	asset DSA
 go:crypto/dsa#GenerateParameters	asset DSA
@@ -58,18 +58,18 @@ go:crypto/elliptic#P256	asset EC-P-256
 go:crypto/elliptic#P384	asset EC-P-384
 go:crypto/elliptic#P521	asset EC-P-521
 go:crypto/fips140#Enabled	not an asset: a FIPS 140 mode switch or query
-go:crypto/hkdf#Expand	asset HKDF
-go:crypto/hkdf#Extract	asset HKDF
+go:crypto/hkdf#Expand	asset from argument 0, else HKDF
+go:crypto/hkdf#Extract	asset from argument 0, else HKDF
 go:crypto/hmac#Equal	not an asset: a constant-time comparison
-go:crypto/hmac#New	asset HMAC
+go:crypto/hmac#New	asset from argument 0, else HMAC
 go:crypto/md5#Sum	asset MD5
-go:crypto/pbkdf2#Key	asset PBKDF2
+go:crypto/pbkdf2#Key	asset from argument 0, else PBKDF2
 go:crypto/rand#Int	asset system CSPRNG
 go:crypto/rand#Read	asset system CSPRNG
 go:crypto/rand#Reader	asset system CSPRNG
-go:crypto/rsa#DecryptOAEP	asset RSA-OAEP
+go:crypto/rsa#DecryptOAEP	asset from argument 0, else RSA-OAEP
 go:crypto/rsa#DecryptPKCS1v15SessionKey	asset RSA-PKCS1-1.5
-go:crypto/rsa#EncryptOAEP	asset RSA-OAEP
+go:crypto/rsa#EncryptOAEP	asset from argument 0, else RSA-OAEP
 go:crypto/rsa#EncryptPKCS1v15	asset RSA-PKCS1-1.5
 go:crypto/rsa#GenerateKey	asset from argument 1, else RSA
 go:crypto/rsa#PSSSaltLengthAuto	asset RSA-PSS
@@ -78,10 +78,10 @@ go:crypto/rsa#PrivateKey.Precompute	asset RSA
 go:crypto/rsa#PrivateKey.Public	asset RSA
 go:crypto/rsa#PrivateKey.Validate	asset RSA
 go:crypto/rsa#PublicKey.Size	asset RSA
-go:crypto/rsa#SignPKCS1v15	asset RSA-PKCS1-1.5
-go:crypto/rsa#SignPSS	asset RSA-PSS
-go:crypto/rsa#VerifyPKCS1v15	asset RSA-PKCS1-1.5
-go:crypto/rsa#VerifyPSS	asset RSA-PSS
+go:crypto/rsa#SignPKCS1v15	asset from argument 2, else RSA-PKCS1-1.5
+go:crypto/rsa#SignPSS	asset from argument 2, else RSA-PSS
+go:crypto/rsa#VerifyPKCS1v15	asset from argument 1, else RSA-PKCS1-1.5
+go:crypto/rsa#VerifyPSS	asset from argument 1, else RSA-PSS
 go:crypto/sha1#New	asset SHA-1
 go:crypto/sha1#Size	asset SHA-1
 go:crypto/sha1#Sum	asset SHA-1

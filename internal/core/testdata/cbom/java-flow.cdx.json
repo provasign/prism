@@ -1,0 +1,274 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "group": "provasign",
+          "name": "prism",
+          "version": "test"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "repository",
+      "name": "fl"
+    },
+    "properties": [
+      {
+        "name": "prism:cbom:scope",
+        "value": "the repository's own references to Go's crypto packages and golang.org/x/crypto; the JDK's java.security, javax.crypto and javax.net.ssl; Node's crypto and tls modules and WebCrypto; Python's hashlib, hmac, secrets and ssl and the cryptography, PyCryptodome, PyNaCl and bcrypt packages; the key, certificate and keystore files the repository holds, and the TLS and SSH settings of its configuration files"
+      },
+      {
+        "name": "prism:cbom:operation-sites",
+        "value": "6"
+      },
+      {
+        "name": "prism:cbom:not-asset-sites",
+        "value": "0"
+      },
+      {
+        "name": "prism:cbom:forwarded-sites",
+        "value": "1"
+      },
+      {
+        "name": "prism:cbom:incomplete",
+        "value": "java (partial)"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/AES-192",
+      "name": "AES-192",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "parameterSetIdentifier": "192",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/main/java/fl/Digests.java",
+            "line": 26,
+            "offset": 40,
+            "symbol": "javax.crypto.KeyGenerator.getInstance",
+            "additionalContext": "Digests.key arguments: [\"AES\"]"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/AES-256",
+      "name": "AES-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "parameterSetIdentifier": "256"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/main/java/fl/Digests.java",
+            "line": 45,
+            "offset": 29,
+            "symbol": "javax.crypto.spec.SecretKeySpec.SecretKeySpec",
+            "additionalContext": "Digests.open arguments: [\"\",\"AES\"]"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/AES-256-CBC-NoPadding",
+      "name": "AES-256-CBC-NoPadding",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "parameterSetIdentifier": "256",
+          "mode": "cbc",
+          "padding": "raw",
+          "cryptoFunctions": [
+            "decrypt"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/main/java/fl/Digests.java",
+            "line": 46,
+            "offset": 33,
+            "symbol": "javax.crypto.Cipher.getInstance",
+            "additionalContext": "Digests.open arguments: [\"AES/CBC/NoPadding\"]"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/MD5",
+      "name": "MD5",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "cryptoFunctions": [
+            "digest"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/main/java/fl/Digests.java",
+            "line": 21,
+            "offset": 58,
+            "symbol": "java.security.MessageDigest.getInstance",
+            "additionalContext": "Digests.md5 arguments: [\"MD5\"] reaches src/main/java/fl/Digests.java:12"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/RSA-4096",
+      "name": "RSA-4096",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "parameterSetIdentifier": "4096",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/main/java/fl/Digests.java",
+            "line": 32,
+            "offset": 49,
+            "symbol": "java.security.KeyPairGenerator.getInstance",
+            "additionalContext": "Digests.pair arguments: [\"RSA\"]"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/SHA-1",
+      "name": "SHA-1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "cryptoFunctions": [
+            "digest"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/main/java/fl/Digests.java",
+            "line": 23,
+            "offset": 59,
+            "symbol": "java.security.MessageDigest.getInstance",
+            "additionalContext": "Digests.sha1 arguments: [\"SHA-1\"] reaches src/main/java/fl/Digests.java:12"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/SHA-256",
+      "name": "SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "cryptoFunctions": [
+            "digest"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/main/java/fl/Digests.java",
+            "line": 19,
+            "offset": 61,
+            "symbol": "java.security.MessageDigest.getInstance",
+            "additionalContext": "Digests.sha256 arguments: [\"SHA-256\"] reaches src/main/java/fl/Digests.java:12"
+          },
+          {
+            "location": "src/main/java/fl/Digests.java",
+            "line": 42,
+            "offset": 31,
+            "symbol": "java.security.MessageDigest.getInstance",
+            "additionalContext": "Digests.open arguments: [\"SHA-256\"]"
+          }
+        ]
+      }
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "repository",
+      "dependsOn": [
+        "crypto/algorithm/AES-192",
+        "crypto/algorithm/AES-256",
+        "crypto/algorithm/AES-256-CBC-NoPadding",
+        "crypto/algorithm/MD5",
+        "crypto/algorithm/RSA-4096",
+        "crypto/algorithm/SHA-1",
+        "crypto/algorithm/SHA-256"
+      ]
+    },
+    {
+      "ref": "crypto/algorithm/AES-192"
+    },
+    {
+      "ref": "crypto/algorithm/AES-256"
+    },
+    {
+      "ref": "crypto/algorithm/AES-256-CBC-NoPadding"
+    },
+    {
+      "ref": "crypto/algorithm/MD5"
+    },
+    {
+      "ref": "crypto/algorithm/RSA-4096"
+    },
+    {
+      "ref": "crypto/algorithm/SHA-1"
+    },
+    {
+      "ref": "crypto/algorithm/SHA-256"
+    }
+  ],
+  "compositions": [
+    {
+      "aggregate": "incomplete",
+      "dependencies": [
+        "repository"
+      ]
+    }
+  ]
+}

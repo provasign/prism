@@ -113,7 +113,7 @@ func Discover(primary string, ws *Workspace) []Candidate {
 		if r := resolve(dir); r == primary || isInside(primary, r) || isInside(r, primary) {
 			continue
 		}
-		theirs := rootManifests(groveeng.ScanManifests(dir))
+		theirs := neighbourManifests(dir)
 		if len(theirs.Packages) == 0 && len(theirs.Requires) == 0 {
 			continue
 		}
@@ -134,6 +134,18 @@ func Discover(primary string, ws *Workspace) []Candidate {
 	}
 	sort.SliceStable(out, func(i, j int) bool { return out[i].Explicit && !out[j].Explicit })
 	return out
+}
+
+// neighbourManifests reads a directory beside the primary repository. It is
+// not the user's project: whatever its build files hold, reading them must
+// not fail the command, so a panic there reads as "nothing declared".
+func neighbourManifests(dir string) (m groveeng.Manifests) {
+	defer func() {
+		if recover() != nil {
+			m = groveeng.Manifests{}
+		}
+	}()
+	return rootManifests(groveeng.ScanManifests(dir))
 }
 
 // rootManifests keeps only what a directory declares in its own root

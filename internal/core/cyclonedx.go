@@ -88,11 +88,20 @@ type CDXAlgorithmProperties struct {
 }
 
 type CDXCertificateProps struct {
-	CertificateFormat string `json:"certificateFormat,omitempty"`
+	SubjectName           string `json:"subjectName,omitempty"`
+	IssuerName            string `json:"issuerName,omitempty"`
+	NotValidBefore        string `json:"notValidBefore,omitempty"`
+	NotValidAfter         string `json:"notValidAfter,omitempty"`
+	SignatureAlgorithmRef string `json:"signatureAlgorithmRef,omitempty"`
+	CertificateFormat     string `json:"certificateFormat,omitempty"`
+	CertificateExtension  string `json:"certificateExtension,omitempty"`
 }
 
 type CDXMaterialProps struct {
-	Type string `json:"type"`
+	Type         string `json:"type"`
+	AlgorithmRef string `json:"algorithmRef,omitempty"`
+	Size         int    `json:"size,omitempty"`
+	Format       string `json:"format,omitempty"`
 }
 
 type CDXProtocolProps struct {

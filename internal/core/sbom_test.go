@@ -125,7 +125,8 @@ func isolateCaches(t *testing.T) string {
 	t.Helper()
 	home := t.TempDir()
 	t.Setenv("HOME", home)
-	for _, v := range []string{"GOMODCACHE", "GOPATH", "CARGO_HOME", "NUGET_PACKAGES", "GRADLE_USER_HOME"} {
+	for _, v := range []string{"GOMODCACHE", "GOPATH", "CARGO_HOME", "NUGET_PACKAGES", "GRADLE_USER_HOME",
+		"npm_config_cache", "npm_config_store_dir", "PNPM_HOME", "YARN_CACHE_FOLDER", "XDG_DATA_HOME", "XDG_CACHE_HOME", "LOCALAPPDATA"} {
 		t.Setenv(v, "")
 	}
 	return home
@@ -135,7 +136,7 @@ func TestSBOM(t *testing.T) {
 	isolateCaches(t)
 	dir := sbomFixture(t)
 	writeClasspath(t, dir)
-	rep, err := SBOM(context.Background(), dir)
+	rep, err := SBOM(context.Background(), dir, SBOMOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -238,5 +239,77 @@ func TestPURL(t *testing.T) {
 		if got := purlOf(tc.c); got != tc.want {
 			t.Errorf("%+v: %q, want %q", tc.c, got, tc.want)
 		}
+	}
+}
+
+// A platform (BOM) Gradle resolved has no artifact and is on no classpath.
+// It is a component of the bill of materials all the same (purl type=pom),
+// with the edges that reach it: a BOM chooses versions.
+func TestSBOMGradlePlatform(t *testing.T) {
+	isolateCaches(t)
+	// Indexed without the Gradle files, so no Gradle runs; the resolution
+	// is the recorded one written below.
+	root := cbomFixture(t, map[string]string{"go.mod": "module example.com/app\n\ngo 1.26\n", "main.go": "package main\n\nfunc main() {}\n"}, nil)
+	writeFile(t, filepath.Join(root, "settings.gradle"), "include 'app'\n")
+	writeFile(t, filepath.Join(root, "app", "build.gradle"), "plugins { id 'java' }\n")
+	writeContexts(t, root, []map[string]any{{
+		"dir": "app", "scope": "main", "classpath": []string{},
+		"edges": []map[string]string{
+			{"config": "compileClasspath", "from": "p:app", "to": "m:g:lib:1"},
+			{"config": "compileClasspath", "from": "m:g:lib:1", "to": "m:g:bom:1"},
+		},
+		"artifacts": []map[string]string{{"config": "compileClasspath", "node": "m:g:lib:1", "file": "/c/lib-1.jar"}},
+	}})
+	rep, err := SBOM(context.Background(), root, SBOMOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var bom *SBOMComponent
+	for i, c := range rep.Components {
+		if c.Name == "bom" {
+			bom = &rep.Components[i]
+		}
+	}
+	if bom == nil || bom.PURL != "pkg:maven/g/bom@1?type=pom" || bom.Ref != "pkg:maven/g/bom@1" || !bom.POMOnly {
+		t.Fatalf("the platform component: %+v (all %+v)", bom, rep.Components)
+	}
+	found := false
+	for _, e := range rep.Edges {
+		found = found || e.From == "pkg:maven/g/lib@1" && e.To == bom.Ref
+	}
+	if !found {
+		t.Errorf("no edge lib -> bom: %+v", rep.Edges)
+	}
+	if strings.Contains(rep.GraphIncomplete, "not in the package list") {
+		t.Errorf("the platform is a listed node: %s", rep.GraphIncomplete)
+	}
+}
+
+// A Java classpath recorded empty or in part, with the reason (no Gradle
+// to ask, a module that did not resolve), makes the SBOM incomplete: the
+// packages the build would have named are not in it.
+func TestSBOMJavaClasspathNotWhole(t *testing.T) {
+	isolateCaches(t)
+	dir := cbomFixture(t, map[string]string{
+		"build.gradle":              "dependencies { implementation 'com.google.guava:guava:33.0.0-jre' }\n",
+		"src/main/java/A.java":      "class A {}\n",
+		"src/main/java/B/B.java":    "package B;\nclass B {}\n",
+		"gradle/libs.versions.toml": "",
+	}, nil)
+	const why = "no Gradle wrapper or gradle executable, so the Gradle classpath is unavailable"
+	rec, _ := json.Marshal(map[string]any{"classpath": []string{}, "note": why, "at": "2026-12-08T00:00:00Z"})
+	if err := os.WriteFile(filepath.Join(dir, ".grove", "java-classpath-used.json"), rec, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	rep, err := SBOM(context.Background(), dir, SBOMOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rep.Complete || !strings.Contains(rep.Incomplete, why) {
+		t.Errorf("complete=%v incomplete=%q; want incomplete, naming the reason", rep.Complete, rep.Incomplete)
+	}
+	bom := CycloneDXSBOM(rep, "x", "test")
+	if len(bom.Compositions) == 0 || bom.Compositions[0].Aggregate != "incomplete" {
+		t.Errorf("compositions: %+v", bom.Compositions)
 	}
 }

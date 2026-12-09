@@ -649,6 +649,59 @@ build with BOMs, `api`/`implementation`, `runtimeOnly` and test configurations),
 two-module reactor). Not checked against their own tools: pnpm, yarn, poetry, NuGet (the tools
 are not installed here).
 
+### After the comparison with other tools (2026-12-08)
+
+`prism sbom` and `prism cbom` were compared with Syft, Trivy and cdxgen (SBOM, 13 repositories)
+and with IBM CBOMkit and cdxgen (CBOM, 13 repositories). The gaps found were fixed, within one
+limit: Prism is not an SBOM tool. The two commands describe a source repository in the languages
+grove indexes. Container images, operating-system packages, binaries and lockfiles of languages
+grove does not index (Ruby, Dart) are out of scope, and so is a vulnerability database.
+
+Fixed:
+
+- **A crash.** A Gradle `includeBuild` that names its own directory, or two builds that include
+  each other, overflowed the stack in grove's manifest scan. Workspace discovery now also survives
+  a neighbour repository whose scan panics.
+- **A silent miss.** With no Gradle or Maven to ask, the Java classpath is recorded empty with the
+  reason. The SBOM listed no Java packages and still called itself complete. It is now incomplete
+  and gives the reason.
+- **SBOM correctness.** pnpm's package-manager document is not the project's lock; packages pip
+  installed by hand into a `.venv` are left out when a lockfile exists; a Gradle platform or BOM
+  stays in the graph (`?type=pom`); a Maven module whose siblings are not installed gets its
+  versions from `dependency:collect`. The C# graph reads each project file once (143 s to 4 s on
+  the C# repository of the comparison).
+- **Licenses.** npm packages are read from the npm, pnpm (store v3, v10 and v11) and yarn (classic
+  and berry) caches when `node_modules` is absent; a cached copy counts only when its name and
+  version are the dependency's. `--fetch-licenses` asks deps.dev for the rest, never for a local
+  package or one from a private npm registry.
+- **More build files**, for languages grove indexes: `Package.resolved`, `Cartfile.resolved`,
+  `Podfile.lock`, `conan.lock` and `vcpkg.json`.
+- **CBOM: arguments that are not constants.** grove records where such an argument comes from (a
+  parameter, another reference in the file, a byte array of known length, the alternatives of a
+  local). Prism follows it through callers and helpers, so `MessageDigest.getInstance(name)` in a
+  helper is named at each caller, and key sizes, cipher modes and the hash of an HMAC, HKDF, PBKDF2
+  or RSA scheme are filled in.
+- **CBOM: Python**, through the names a file imports (not compiler-resolved; the document says so
+  and is incomplete).
+- **CBOM: files.** Certificates, keys, keystores and cryptography settings in the repository's
+  files, with their algorithms as assets. A key's value is never written.
+- **CBOM: test code is marked**, and `serialVersionUID` is no asset.
+- **No index needed first.** Both commands build a missing index, as query commands do.
+
+Measured after the fixes, same corpora and ground truth (each ecosystem's own resolver):
+
+| | Before | After |
+|---|---|---|
+| SBOM package recall | 100% on 13 of 13 | 100% on 13 of 13 |
+| SBOM package precision below 100% | 3 repositories | 1 (7 exact NuGet pins without a lock, which the build does resolve) |
+| SBOM npm licenses known (3 repositories, nothing installed) | 0%, 0%, 0% | 57%, 39%, 18% from caches on this machine |
+| CBOM algorithms named, commons-codec | 2 | 15 |
+| CBOM algorithms named, go-jose | 19 | 33 |
+| CBOM algorithms named, pion/dtls | 41 | 46 |
+| CBOM algorithms named, jose (TypeScript) | 10 | 18 |
+
+The engine invariants (change-impact recall and precision, index determinism) are unchanged.
+
 ## Risks
 
 | Risk | Effect | Handling |
