@@ -412,8 +412,8 @@ func cbomComplete(cov []DepsCoverage) (bool, string) {
 			gaps = append(gaps, "python (read through imported names, not compiler-resolved)")
 		case !cbomLanguages[c.Language]:
 			gaps = append(gaps, c.Language+" (cryptography references not read)")
-		case c.Language == "go" && c.State == "partial":
-			gaps = append(gaps, "go ("+c.Detail+")")
+		case (c.Language == "go" || c.Language == "javascript" || c.Language == "typescript") && c.State == "partial":
+			gaps = append(gaps, c.Language+" ("+c.Detail+")")
 		case c.State != "complete":
 			gaps = append(gaps, c.Language+" ("+c.State+")")
 		}

@@ -361,7 +361,9 @@ func depsCoverageOf(ctx context.Context, root string, imports map[string][]strin
 	if cov == "" {
 		cov = javacErrorsNote(grove.JavaCompileErrors(root))
 	}
-	return depsCoverage(imports, complete, cov, javaRecorded), javaNote
+	out := depsCoverage(imports, complete, cov, javaRecorded)
+	markNotInstalled(root, out, imports)
+	return out, javaNote
 }
 
 // depsAttributor attributes reference sites to the dependency instances
