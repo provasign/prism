@@ -162,7 +162,16 @@ func TestLinkServerJavaConsumer(t *testing.T) {
 	if h := javaHome(); h != "" {
 		env = append(env, "JAVA_HOME="+h)
 	}
-	runIn(t, lib, env, "mvn", "-o", "-q", "-B", "install")
+	// Offline: a plugin the installed Maven wants but ~/.m2 lacks (a runner
+	// image's newer Maven) cannot be fetched, so the fixture cannot build.
+	install := exec.Command("mvn", "-o", "-q", "-B", "install")
+	install.Dir, install.Env = lib, append(os.Environ(), env...)
+	if out, err := install.CombinedOutput(); err != nil {
+		if strings.Contains(string(out), "in offline mode") {
+			t.Skipf("Maven needs an artifact ~/.m2 does not hold, offline:\n%s", out)
+		}
+		t.Fatalf("mvn install: %v\n%s", err, out)
+	}
 	if _, err := os.Stat(filepath.Join(m2, "com", "acme", "lib", "1.0", "lib-1.0.jar")); err != nil {
 		t.Fatalf("library jar not installed: %v", err)
 	}
