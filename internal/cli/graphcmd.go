@@ -119,6 +119,7 @@ func cmdGraph(args []string) int {
 	defer repos.Close()
 	srv.SetOpenRepo(repos.Open)
 	srv.SetPackages(packagesOf(root))
+	srv.SetBOMs(sbomOf(root), cbomOf(root), librarySitesOf(root))
 	meta := srv.Model().Meta()
 	if meta.Symbols == 0 {
 		fmt.Fprintln(os.Stderr, "graph: the index holds no code symbols for", root, "— run `prism index` and check `prism doctor`")

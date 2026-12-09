@@ -59,8 +59,11 @@ type Node struct {
 	// Detail describes another repository's node (type repo): its commit,
 	// and whether it was read.
 	Detail string `json:"detail,omitempty"`
-	In     int    `json:"in"`
-	Out    int    `json:"out"`
+	// Issue: on a library, what its SBOM entry lacks (a license, a locked
+	// version); on a cryptographic asset, why it is weak.
+	Issue string `json:"issue,omitempty"`
+	In    int    `json:"in"`
+	Out   int    `json:"out"`
 }
 
 // Site is one primitive edge behind a drawn link.

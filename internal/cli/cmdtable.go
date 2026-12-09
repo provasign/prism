@@ -135,8 +135,11 @@ var commandTable = []*command{
                                   directories -> files -> symbols -> one symbol's
                                   callers and callees, with search and the evidence
                                   behind each edge; Libraries: build units -> the
-                                  third-party packages they depend on, and why each is
-                                  in the build. Serves on localhost until Ctrl+C
+                                  third-party packages they depend on, why each is in
+                                  the build, its SBOM entry and the code that uses it;
+                                  Crypto: the CBOM's assets, weak ones marked, and
+                                  their code sites; downloads of the SBOM and CBOM.
+                                  Serves on localhost until Ctrl+C
                                   ([--port N] [--no-open] [--tests])
 `},
 	{name: "cycles", flags: "--depth= --tests --json --format=", run: cmdCycles, help: `  prism cycles [dir]              Dependency cycles with per-edge evidence

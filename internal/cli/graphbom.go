@@ -1,0 +1,193 @@
+package cli
+
+import (
+	"context"
+	"encoding/json"
+	"path/filepath"
+	"sort"
+	"strings"
+	"time"
+
+	"github.com/provasign/prism/v2/internal/core"
+	"github.com/provasign/prism/v2/internal/graphui"
+	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/version"
+)
+
+// The explorer's SBOM, CBOM and library sites: the reports `prism sbom`,
+// `prism cbom` and `prism deps <package> --sites` compute, offline.
+
+func sbomOf(root string) graphui.SBOMFunc {
+	return func(ctx context.Context) (*graphui.SBOMData, error) {
+		rep, err := core.SBOM(ctx, root, core.SBOMOptions{})
+		if err != nil {
+			return nil, err
+		}
+		doc, err := cdxJSON(core.CycloneDXSBOM(rep, filepath.Base(root), version.Version))
+		if err != nil {
+			return nil, err
+		}
+		return sbomData(rep, doc), nil
+	}
+}
+
+func sbomData(rep core.SBOMReport, doc []byte) *graphui.SBOMData {
+	d := &graphui.SBOMData{Complete: rep.Complete, Incomplete: rep.Incomplete, GraphIncomplete: rep.GraphIncomplete,
+		Components: len(rep.Components), Libraries: map[string]*graphui.LibraryInfo{}, CycloneDX: doc}
+	for _, nr := range rep.NotRead {
+		d.NotRead = append(d.NotRead, notReadText(nr))
+	}
+	for _, c := range rep.Components {
+		li := &graphui.LibraryInfo{PURL: c.PURL, Evidence: c.Evidence, Direct: c.Direct, Dev: c.Dev, Local: c.Local,
+			Licenses: c.Licenses, Scopes: c.Scopes, Sources: c.Sources, Notes: c.Notes}
+		if !c.Local {
+			if len(c.Licenses) == 0 {
+				li.Issues = append(li.Issues, graphui.IssueNoLicense)
+			}
+			if c.Evidence != grove.EvidenceLocked {
+				li.Issues = append(li.Issues, graphui.IssueUnlocked)
+			}
+		}
+		d.Libraries[graphui.LibraryKey(c.Ecosystem, graphName(c), c.Version)] = li
+	}
+	return d
+}
+
+// graphName is the name the dependency graph gives a component.
+func graphName(c core.SBOMComponent) string {
+	switch {
+	case c.Group == "":
+		return c.Name
+	case strings.HasPrefix(c.Group, "@"):
+		return c.Group + "/" + c.Name
+	}
+	return c.Group + ":" + c.Name
+}
+
+func notReadText(d grove.SkippedDir) string {
+	if d.Reason == "" {
+		return d.Dir
+	}
+	return d.Dir + ": " + d.Reason
+}
+
+func cbomOf(root string) graphui.CBOMFunc {
+	return func(ctx context.Context) (*graphui.CryptoData, error) {
+		rep, err := core.CBOM(ctx, root, core.CBOMOptions{})
+		if err != nil {
+			return nil, err
+		}
+		doc, err := cdxJSON(core.CycloneDXCBOM(rep, filepath.Base(root), version.Version))
+		if err != nil {
+			return nil, err
+		}
+		return cryptoData(rep, doc, time.Now()), nil
+	}
+}
+
+func cryptoData(rep core.CBOMReport, doc []byte, now time.Time) *graphui.CryptoData {
+	d := &graphui.CryptoData{Complete: rep.Complete, Incomplete: rep.Incomplete, Operations: rep.Operations,
+		NotAssets: rep.NotAssets, Assets: []graphui.CryptoAssetInfo{}, CycloneDX: doc}
+	for _, a := range rep.Assets {
+		x := a.Asset
+		var detail []string
+		for _, kv := range [][2]string{{"mode", x.Mode}, {"padding", x.Padding}, {"curve", x.Curve}, {"size", x.Params},
+			{"material", x.Material}, {"protocol", x.Protocol}, {"version", x.Version}} {
+			if kv[1] != "" {
+				detail = append(detail, kv[0]+" "+kv[1])
+			}
+		}
+		info := graphui.CryptoAssetInfo{Ref: a.Ref, Type: x.Type, Name: x.Name, Primitive: x.Primitive,
+			Detail: strings.Join(detail, " · "), Weak: core.CryptoWeakness(x), Unresolved: x.Unresolved, Sites: []graphui.CryptoSite{}}
+		for _, s := range a.Sites {
+			info.Sites = append(info.Sites, graphui.CryptoSite{File: s.File, Line: s.Line, From: s.From, Fn: s.Fn, Via: s.Via, Test: s.Test})
+		}
+		d.Assets = append(d.Assets, info)
+	}
+	sort.SliceStable(d.Assets, func(i, j int) bool {
+		a, b := d.Assets[i], d.Assets[j]
+		if a.Type != b.Type {
+			return a.Type < b.Type
+		}
+		return a.Name < b.Name
+	})
+	for _, m := range rep.Materials {
+		x := graphui.CryptoMaterial{Kind: m.Kind, Name: m.Name, File: m.File, Line: m.Line, Format: m.Format,
+			Algorithm: m.Algorithm, Subject: m.Subject, NotAfter: m.NotAfter, Encrypted: m.Encrypted, Unread: m.Unread, Test: m.Test}
+		if m.Algorithm != "" {
+			x.Weak = core.CryptoWeakness(core.CryptoAsset{Name: m.Algorithm})
+		}
+		if x.Weak == "" && m.SignatureAlgorithm != "" {
+			x.Weak = core.CryptoWeakness(core.CryptoAsset{Name: m.SignatureAlgorithm})
+		}
+		if x.Weak == "" && m.NotAfter != "" {
+			if t, err := time.Parse(time.RFC3339, m.NotAfter); err == nil && t.Before(now) {
+				x.Weak = "expired " + t.Format("2006-01-02")
+			}
+		}
+		d.Materials = append(d.Materials, x)
+	}
+	for _, s := range rep.Settings {
+		d.Settings = append(d.Settings, graphui.CryptoSetting{File: s.File, Line: s.Line, Kind: s.Kind, Key: s.Key, Value: s.Value, Test: s.Test})
+	}
+	return d
+}
+
+func cdxJSON(v core.CDXBOM) ([]byte, error) {
+	b, err := json.MarshalIndent(v, "", "  ")
+	if err != nil {
+		return nil, err
+	}
+	return append(b, '\n'), nil
+}
+
+// librarySitesOf answers where the code references one library, as
+// `prism deps <name> --sites` does, kept to that library's version.
+func librarySitesOf(root string) graphui.LibrarySitesFunc {
+	return func(ctx context.Context, eco, name, ver string) ([]graphui.LibrarySite, string, error) {
+		rep, err := core.Deps(ctx, root, core.DepsOptions{Package: name, Sites: true})
+		if err != nil {
+			return nil, "", err
+		}
+		exact := name + " " + ver
+		anyExact := false
+		for _, s := range rep.Sites {
+			if s.Dependency == exact {
+				anyExact = true
+				break
+			}
+		}
+		var out []graphui.LibrarySite
+		for _, s := range rep.Sites {
+			if anyExact && s.Dependency != exact {
+				continue
+			}
+			out = append(out, graphui.LibrarySite{File: s.File, Line: s.Line, From: s.From, Key: s.Key, Test: s.Test})
+		}
+		return out, depsSitesNote(rep, len(out)), nil
+	}
+}
+
+// depsSitesNote says what limits the list: the languages whose sites are
+// not recorded in full.
+func depsSitesNote(rep core.DepsReport, n int) string {
+	var gaps []string
+	for _, c := range rep.Coverage {
+		if c.State == "complete" || c.Files == 0 {
+			continue
+		}
+		g := c.Language + ": " + c.State
+		if c.Detail != "" {
+			g += " (" + c.Detail + ")"
+		}
+		gaps = append(gaps, g)
+	}
+	note := strings.Join(gaps, "; ")
+	if rep.Missing != "" {
+		note = strings.TrimPrefix(note+"; "+rep.Missing, "; ")
+	}
+	if n == 0 && note == "" {
+		note = "no reference sites: the code does not use it directly (a transitive dependency, or used only at build or run time)"
+	}
+	return note
+}

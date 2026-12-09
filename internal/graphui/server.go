@@ -57,6 +57,14 @@ type Server struct {
 	// packages, when set, serves the Packages view (packages.go).
 	packages PackagesFunc
 	pkgs     pkgCache
+
+	// sbom, cbom and libSites, when set, serve the SBOM details, the
+	// Crypto view, the downloads and the library sites (bom.go).
+	sbom      SBOMFunc
+	cbom      CBOMFunc
+	libSites  LibrarySitesFunc
+	sbomCache bomCache[SBOMData]
+	cbomCache bomCache[CryptoData]
 }
 
 // OpenRepoFunc starts (or finds running) the explorer for the other
@@ -113,6 +121,12 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/source", s.source)
 	mux.HandleFunc("GET /api/impact", s.impactView)
 	mux.HandleFunc("GET /api/packages", s.packagesView)
+	mux.HandleFunc("GET /api/sbom", s.sbomView)
+	mux.HandleFunc("GET /api/library", s.libraryView)
+	mux.HandleFunc("GET /api/library-sites", s.librarySitesView)
+	mux.HandleFunc("GET /api/crypto", s.cryptoView)
+	mux.HandleFunc("GET /api/sbom.cdx.json", s.download("sbom"))
+	mux.HandleFunc("GET /api/cbom.cdx.json", s.download("cbom"))
 	mux.HandleFunc("POST /api/reload", s.reload)
 	mux.HandleFunc("POST /api/open-repo", s.openRepoView)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -147,7 +161,11 @@ func (s *Server) meta(w http.ResponseWriter, _ *http.Request) {
 		CanImpact bool   `json:"canImpact"`
 		CanRepo   bool   `json:"canOpenRepo"`
 		CanPkgs   bool   `json:"canPackages"`
-	}{s.Model().Meta(), s.version, s.loadedAt.Load(), s.reindex != nil, s.impact != nil, s.openRepo != nil, s.packages != nil})
+		CanSBOM   bool   `json:"canSBOM"`
+		CanCBOM   bool   `json:"canCBOM"`
+		CanSites  bool   `json:"canLibrarySites"`
+	}{s.Model().Meta(), s.version, s.loadedAt.Load(), s.reindex != nil, s.impact != nil, s.openRepo != nil, s.packages != nil,
+		s.sbom != nil, s.cbom != nil, s.libSites != nil})
 }
 
 func boolParam(r *http.Request, name string) bool {

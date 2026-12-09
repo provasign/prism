@@ -95,6 +95,7 @@ func (s *Server) packagesView(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusNotFound, err)
 		return
 	}
+	s.libraryIssues(r.Context(), g, v)
 	writeJSON(w, http.StatusOK, v)
 }
 

@@ -176,6 +176,7 @@ ul.list li:hover { background: var(--surface-2); }
 .gl { width: 20px; height: 20px; border-radius: 6px; flex: none; display: flex; align-items: center; justify-content: center; font: 600 10.5px/1 var(--mono); color: #fff; }
 ul.list .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
 ul.list .nm small { display: block; color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
+ul.list .w.weak { color: var(--r-target); }
 ul.list .w { color: var(--muted); font-size: 11.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .more { color: var(--muted); font-size: 12px; margin-top: 6px; }
 .filegroup { border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; overflow: hidden; }
@@ -195,6 +196,15 @@ pre.code { background: var(--code-bg); border: 1px solid var(--line); border-rad
 pre.code div { display: flex; }
 pre.code .ln { flex: none; width: 50px; padding-right: 12px; text-align: right; color: var(--muted); user-select: none; }
 pre.code .tx { white-space: pre; padding-right: 12px; }
+.kv { display: grid; grid-template-columns: 92px 1fr; gap: 4px 10px; font-size: 12px; margin: 0 0 14px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.kv dd code { font: 11.5px var(--mono); }
+.issue { color: var(--warn); font-weight: 550; }
+.weak { color: var(--r-target); font-weight: 550; }
+.site .acts { grid-column: 2; display: flex; gap: 6px; margin-top: 3px; }
+.site .acts button { font-size: 11px; height: 22px; padding: 0 7px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); }
+.site .acts button:hover { border-color: var(--line-strong); }
 .hint { color: var(--muted); font-size: 12px; line-height: 1.8; }
 .hint kbd { font-size: 10.5px; padding: 2px 4px; }
 .empty { color: var(--muted); padding: 6px 0; margin: 0; }
@@ -242,6 +252,8 @@ pre.code .tx { white-space: pre; padding-right: 12px; }
   <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.5 9.5"/></symbol>
   <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4.5M12 17.5v.01"/></symbol>
   <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
   <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></symbol>
 </svg>
 
@@ -255,6 +267,8 @@ pre.code .tx { white-space: pre; padding-right: 12px; }
   <button class="cmdk" id="open-search" title="Search the index">
     <svg class="i"><use href="#i-search"/></svg><span>Search symbols, files, packages…</span><kbd>⌘K</kbd>
   </button>
+  <button class="iconbtn" id="dl-sbom" hidden title="Download the SBOM (CycloneDX JSON, the same file prism sbom writes)"><svg class="i"><use href="#i-download"/></svg><span>SBOM</span></button>
+  <button class="iconbtn" id="dl-cbom" hidden title="Download the CBOM (CycloneDX JSON, the same file prism cbom writes)"><svg class="i"><use href="#i-download"/></svg><span>CBOM</span></button>
   <button class="iconbtn" id="reload" title="Re-index changed files and reload"><svg class="i"><use href="#i-refresh"/></svg><span>Re-index</span></button>
 </div>
 
@@ -264,6 +278,7 @@ pre.code .tx { white-space: pre; padding-right: 12px; }
     <button id="mode-deps" aria-pressed="true" title="Dependencies between the things in this scope"><svg class="i"><use href="#i-graph"/></svg>Dependencies</button>
     <button id="mode-impact" aria-pressed="false" title="What a change to this symbol touches (i)"><span class="dot"></span>Change impact</button>
     <button id="mode-pkgs" aria-pressed="false" title="Third-party libraries: which build unit and library depends on which, and why a library is in the build"><svg class="i"><use href="#i-graph"/></svg>Libraries</button>
+    <button id="mode-crypto" aria-pressed="false" hidden title="Cryptography: the algorithms, keys, certificates and protocols the code uses (the CBOM), and where"><svg class="i"><use href="#i-lock"/></svg>Crypto</button>
   </div>
   <div class="ctl-group">
     <div class="seg" id="depth" role="group" aria-label="Impact depth" hidden>
@@ -325,9 +340,11 @@ const KIND = {
   module:      { c: "#14b8a6", g: "M" }, namespace: { c: "#14b8a6", g: "N" },
   repo:        { c: "#0f766e", g: "⇄" },
   unit:        { c: "#6366f1", g: "" },  pkg:       { c: "#f97316", g: "" },
+  crypto:      { c: "#0d9488", g: "" },  weak:      { c: "#e11d48", g: "" },
 };
+const CRYPTO_GLYPH = { algorithm: "A", certificate: "C", protocol: "P", "related-crypto-material": "K" };
 const ECO = { npm: "npm", go: "go", maven: "mvn", gradle: "grd", cargo: "rs", composer: "php", nuget: "nu", pypi: "py" };
-const kindOf = n => n.type === "symbol" ? (n.kind || "symbol") : n.type;
+const kindOf = n => n.type === "symbol" ? (n.kind || "symbol") : n.type === "crypto" && n.issue ? "weak" : n.type;
 const colorOf = n => (KIND[kindOf(n)] || { c: "#94a3b8" }).c;
 const LANG = { go: "go", typescript: "ts", tsx: "tsx", javascript: "js", python: "py", java: "jv", rust: "rs", csharp: "c#", c: "c", cpp: "c++", php: "php", kotlin: "kt", swift: "sw", ruby: "rb" };
 function glyphOf(n) {
@@ -335,6 +352,7 @@ function glyphOf(n) {
   if (n.type === "dir") return "";
   if (n.type === "repo") return "⇄";
   if (n.type === "unit" || n.type === "pkg") return ECO[n.kind] || (n.kind || "").slice(0, 3);
+  if (n.type === "crypto") return CRYPTO_GLYPH[n.kind] || "";
   return (KIND[n.kind] || { g: "•" }).g;
 }
 const ROLES = [
@@ -391,7 +409,7 @@ function readHash() {
   S.tests = p.get("t") === "1";
   S.flat = p.has("m") ? p.get("m") === "flat" : null;
   S.repos = p.get("r") !== "0";
-  S.mode = p.get("v") === "impact" && S.scope.startsWith("s:") ? "impact" : p.get("v") === "pkgs" ? "pkgs" : "deps";
+  S.mode = p.get("v") === "impact" && S.scope.startsWith("s:") ? "impact" : p.get("v") === "pkgs" ? "pkgs" : p.get("v") === "crypto" ? "crypto" : "deps";
   S.depth = Math.min(3, Math.max(1, +p.get("d") || 1));
 }
 function writeHash(push) {
@@ -399,6 +417,7 @@ function writeHash(push) {
   if (S.scope) p.set("s", S.scope);
   if (S.mode === "impact") { p.set("v", "impact"); if (S.depth > 1) p.set("d", S.depth); }
   if (S.mode === "pkgs") p.set("v", "pkgs");
+  if (S.mode === "crypto") p.set("v", "crypto");
   if (S.tests) p.set("t", "1");
   if (S.flat !== null) p.set("m", S.flat ? "flat" : "tree");
   if (S.repos === false) p.set("r", "0");
@@ -409,10 +428,13 @@ function writeHash(push) {
 }
 const isPkgId = id => !id || id.startsWith("pu:") || id.startsWith("pp:");
 function go(scope, mode) {
+  // In the Crypto view an asset is selected, not opened.
+  if (mode == null && S.mode === "crypto" && (scope || "").startsWith("ca:")) { const n = S.byId.get(scope); if (n) select(n, true); return; }
   S.scope = scope || "";
   // The Libraries view keeps its mode while its own nodes are opened.
   const pkgs = mode === "pkgs" || (mode == null && S.mode === "pkgs" && isPkgId(S.scope));
-  S.mode = mode === "impact" && S.scope.startsWith("s:") ? "impact" : pkgs ? "pkgs" : "deps";
+  S.mode = mode === "impact" && S.scope.startsWith("s:") ? "impact" : pkgs ? "pkgs" : mode === "crypto" ? "crypto" : "deps";
+  if (S.mode === "crypto") S.scope = "";
   if (!writeHash(true)) load();
 }
 const impactOf = id => go(id, "impact");
@@ -446,7 +468,7 @@ let loadSeq = 0;
 async function load() {
   const seq = ++loadSeq;
   syncTools();
-  const slow = setTimeout(() => { if (seq === loadSeq) overlay("loading", S.mode === "impact" ? "Computing change impact…" : "Loading graph…"); }, 160);
+  const slow = setTimeout(() => { if (seq === loadSeq) overlay("loading", S.mode === "impact" ? "Computing change impact…" : S.mode === "crypto" ? "Building the CBOM…" : "Loading graph…"); }, 160);
   let d;
   try {
     if (S.mode === "impact") {
@@ -455,6 +477,8 @@ async function load() {
       d = await api("/api/impact?" + p);
     } else if (S.mode === "pkgs") {
       d = await api("/api/packages?" + new URLSearchParams({ scope: S.scope }));
+    } else if (S.mode === "crypto") {
+      d = await api("/api/crypto" + (S.tests ? "?tests=1" : ""));
     } else {
       const p = new URLSearchParams({ scope: S.scope });
       if (S.tests) p.set("tests", "1");
@@ -467,6 +491,7 @@ async function load() {
     if (seq !== loadSeq) return;
     S.data = null; S.nodes = []; S.links = []; S.rings = null; S.sel = null; kick(0);
     if (S.mode === "impact") overlay("error", "No change impact for this symbol", e.message, [["Show its dependencies", () => go(S.scope)]]);
+    else if (S.mode === "crypto") overlay("error", "No cryptography view", e.message, [["Back to the code graph", () => go("", "deps")]]);
     else if (S.mode === "pkgs") overlay("error", "No libraries to show", e.message, [["All build units", () => go("", "pkgs")], ["Back to the code graph", () => go("", "deps")]]);
     else overlay("error", "Nothing to show", e.message, [["Go to the repository root", () => go("")]]);
     renderCrumbs(); renderLegend(); renderStatus(); renderPanel();
@@ -482,7 +507,7 @@ async function load() {
   // n= in the address selects a node once (a shared link to a selection).
   const want = new URLSearchParams(location.hash.slice(1)).get("n");
   if (want && S.byId.has(want)) select(S.byId.get(want), true);
-  document.title = `${d.scope.label}${S.mode === "impact" ? " · change impact" : S.mode === "pkgs" ? " · libraries" : ""} — Prism`;
+  document.title = `${d.scope.label}${S.mode === "impact" ? " · change impact" : S.mode === "pkgs" ? " · libraries" : S.mode === "crypto" ? " · cryptography" : ""} — Prism`;
 }
 
 function overlay(kind, title, text, actions) {
@@ -505,6 +530,7 @@ function radius(n) {
     return n.role === "transitive" ? 9 : Math.max(11, Math.min(18, 10 + 1.3 * Math.sqrt(n.in + n.out)));
   }
   if (n.type === "symbol") return Math.max(n.focus ? 18 : 9, Math.min(26, 8 + 1.8 * Math.sqrt(n.in + n.out)));
+  if (n.type === "crypto") return Math.max(13, Math.min(28, 11 + 2 * Math.sqrt(n.in || 0)));
   if (n.type === "repo") return Math.max(14, Math.min(30, 12 + 1.4 * Math.sqrt(n.in + n.out)));
   return Math.max(11, Math.min(n.outside ? 22 : 38, 10 + 1.6 * Math.sqrt(n.symbols || 0)));
 }
@@ -720,6 +746,7 @@ function nodePath(n, grow) {
   if (n.type === "dir" || n.type === "unit") roundRect(ctx, n.x - r, n.y - r, r * 2, r * 2, Math.min(9, r * 0.32));
   else if (n.type === "repo") roundRect(ctx, n.x - r * 1.25, n.y - r * 0.8, r * 2.5, r * 1.6, r * 0.5);
   else if (n.type === "file") roundRect(ctx, n.x - r, n.y - r, r * 2, r * 2, r * 0.62);
+  else if (n.type === "crypto") { const q = r * 1.22; ctx.moveTo(n.x, n.y - q); ctx.lineTo(n.x + q, n.y); ctx.lineTo(n.x, n.y + q); ctx.lineTo(n.x - q, n.y); ctx.closePath(); }
   else ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
 }
 
@@ -803,6 +830,9 @@ function draw() {
       ctx.font = `600 ${n.type === "file" ? n.r * 0.68 : n.r * 0.95}px ${MONO}`;
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText(g, n.x, n.y + 0.5 * px);
+    }
+    if (n.issue && n.type === "pkg") {
+      nodePath(n, 7 * lw); ctx.strokeStyle = css.warn; ctx.lineWidth = 2 * lw; ctx.setLineDash([3 * px, 2 * px]); ctx.stroke(); ctx.setLineDash([]);
     }
     if (n === S.sel || (n.focus && !impact)) {
       nodePath(n, (n.halo || 0) + 3.5 * lw);
@@ -928,6 +958,7 @@ canvas.addEventListener("dblclick", e => {
   const [wx, wy] = toWorld(e.offsetX, e.offsetY), n = nodeAt(wx, wy);
   if (!n || n.focus) return;
   if (n.type === "repo") { openRepo(n); return; }
+  if (n.type === "crypto") { select(n, true); return; }
   if (S.mode === "impact") { if (n.id.startsWith("s:")) impactOf(n.id); }
   else go(n.id);
 });
@@ -965,7 +996,8 @@ function describe(n) {
   if (n.role) bits.push(roleLabel(n.role));
   if (n.id && n.id.startsWith("g:")) bits.push(plural(n.symbols || 0, "declaration") + " in this file");
   else if (n.type === "unit") bits.push(`${n.kind} build unit`, plural(n.out || 0, "direct dependency"));
-  else if (n.type === "pkg") bits.push(`${n.kind} library ${n.detail || ""}`.trim(), `${fmt(n.in)} dependents`, plural(n.out || 0, "dependency"));
+  else if (n.type === "pkg") { bits.push(`${n.kind} library ${n.detail || ""}`.trim(), `${fmt(n.in)} dependents`, plural(n.out || 0, "dependency")); if (n.issue) bits.push(n.issue); }
+  else if (n.type === "crypto") { bits.push(n.kind || "crypto asset", plural(n.in || 0, "using symbol")); if (n.issue) bits.push("weak: " + n.issue); }
   else if (n.type === "dir") bits.push("package", plural(n.files || 0, "file"), plural(n.symbols || 0, "symbol"));
   else if (n.type === "file") bits.push(n.kind ? `${n.kind} file` : "file", plural(n.symbols || 0, "symbol"));
   else bits.push(n.kind || "symbol");
@@ -989,14 +1021,18 @@ function renderCrumbs() {
 }
 function parentScope() { const cs = S.data?.crumbs || []; return cs.length > 1 ? cs[cs.length - 2].id : null; }
 function syncTools() {
-  const atRoot = !S.scope, isSym = S.scope.startsWith("s:"), pk = S.mode === "pkgs";
+  const atRoot = !S.scope, isSym = S.scope.startsWith("s:"), pk = S.mode === "pkgs", cr = S.mode === "crypto";
   $("mode-pkgs").hidden = !(S.meta && S.meta.canPackages);
   $("mode-pkgs").setAttribute("aria-pressed", String(pk));
+  $("mode-crypto").hidden = !(S.meta && S.meta.canCBOM);
+  $("mode-crypto").setAttribute("aria-pressed", String(cr));
+  $("dl-sbom").hidden = !(S.meta && S.meta.canSBOM);
+  $("dl-cbom").hidden = !(S.meta && S.meta.canCBOM);
   $("tests").disabled = pk;
-  $("flat").disabled = !atRoot || S.mode === "impact" || pk;
-  $("flat").setAttribute("aria-checked", String(atRoot && isFlat()));
-  $("repos").disabled = !atRoot || S.mode === "impact" || pk;
-  $("repos").setAttribute("aria-checked", String(atRoot && S.repos !== false));
+  $("flat").disabled = !atRoot || S.mode === "impact" || pk || cr;
+  $("flat").setAttribute("aria-checked", String(atRoot && !pk && !cr && isFlat()));
+  $("repos").disabled = !atRoot || S.mode === "impact" || pk || cr;
+  $("repos").setAttribute("aria-checked", String(atRoot && !pk && !cr && S.repos !== false));
   $("tests").setAttribute("aria-checked", String(S.data ? !!S.data.includeTests : S.tests));
   $("mode-deps").setAttribute("aria-pressed", String(S.mode === "deps"));
   $("mode-impact").setAttribute("aria-pressed", String(S.mode === "impact"));
@@ -1005,7 +1041,25 @@ function syncTools() {
   $("depth").hidden = S.mode !== "impact";
   for (const b of $("depth").children) b.setAttribute("aria-pressed", String(+b.dataset.d === S.depth));
 }
-$("mode-deps").onclick = () => { if (S.mode !== "deps") go(S.mode === "pkgs" ? "" : S.scope, "deps"); };
+$("mode-deps").onclick = () => { if (S.mode !== "deps") go(S.mode === "pkgs" || S.mode === "crypto" ? "" : S.scope, "deps"); };
+$("mode-crypto").onclick = () => { if (S.mode !== "crypto") go("", "crypto"); };
+$("dl-sbom").onclick = () => download("sbom");
+$("dl-cbom").onclick = () => download("cbom");
+async function download(kind) {
+  const what = kind.toUpperCase(), b = $("dl-" + kind);
+  b.disabled = true; toast(`Building the ${what}…`);
+  try {
+    const r = await fetch(`/api/${kind}.cdx.json`, { headers: { "X-Prism-Token": TOKEN } });
+    if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error(e.error || `${r.status} ${r.statusText}`); }
+    const name = (/filename="([^"]+)"/.exec(r.headers.get("Content-Disposition") || "") || [])[1] || `${kind}.cdx.json`;
+    const url = URL.createObjectURL(await r.blob());
+    const a = el("a", { href: url, download: name, style: "display:none" });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    toast(`Downloaded ${name}`);
+  } catch (e) { toast(`${what} failed: ${e.message}`); }
+  b.disabled = false;
+}
 $("mode-pkgs").onclick = () => { if (S.mode !== "pkgs") go("", "pkgs"); };
 $("mode-impact").onclick = () => { if (S.mode !== "impact") impactOf(S.scope); };
 for (const b of $("depth").children) b.onclick = () => { S.depth = +b.dataset.d; writeHash(false); load(); };
@@ -1038,7 +1092,7 @@ function renderLegend() {
   const entries = impact
     ? ROLES.filter(r => counts.has(r[0])).map(([k, label]) => [k, label, roleColor(k), k === "transitive"])
     : [...counts.keys()].sort((a, b) => (["dir", "file"].indexOf(a) + 9) % 9 - (["dir", "file"].indexOf(b) + 9) % 9 || counts.get(b) - counts.get(a))
-        .map(k => [k, k === "dir" ? "package" : k === "repo" ? "other repository" : k === "unit" ? "build unit" : k === "pkg" ? "library" : k, (KIND[k] || { c: "#94a3b8" }).c, false]);
+        .map(k => [k, k === "dir" ? "package" : k === "repo" ? "other repository" : k === "unit" ? "build unit" : k === "pkg" ? "library" : k === "crypto" ? "crypto asset" : k === "weak" ? "weak crypto asset" : k, (KIND[k] || { c: "#94a3b8" }).c, false]);
   for (const [k, label, color, dashed] of entries) {
     const sw = el("span", { class: "sw" + (k === "dir" || k === "file" || k === "unit" ? " sq" : "") + (dashed ? " ring" : ""), style: dashed ? `border-color:${color}` : `background:${color}` });
     box.append(el("button", { class: S.hidden.has(k) ? "off" : "", title: "Show or hide", onclick: () => { S.hidden.has(k) ? S.hidden.delete(k) : S.hidden.add(k); if (S.sel && !S.sel.a && !visible(S.sel)) S.sel = null; renderLegend(); renderPanel(); kick(0); } },
@@ -1101,6 +1155,7 @@ function renderPanel() {
   const sel = S.sel;
   if (sel && sel.a) return renderLinkPanel(sel);
   if (S.mode === "impact") return renderImpactPanel(sel);
+  if (S.mode === "crypto") return sel ? renderCryptoNodePanel(sel) : renderCryptoScopePanel();
   const n = sel || S.nodes.find(x => x.focus) || null;
   if (!n && S.mode === "pkgs") return renderPkgScopePanel();
   if (!n) return renderScopePanel();
@@ -1201,6 +1256,7 @@ function renderPkgScopePanel() {
   setTabs([]);
   body.append(el("div", { class: "tiles" }, tile(d.units || 0, "build units"), tile(d.packages || 0, "libraries"), tile(S.links.length, "edges drawn")));
   body.append(el("p", { class: "doc" }, "Each build unit with the libraries it declares. Double-click a library to see what it depends on, what depends on it, and why it is in the build."));
+  if (S.meta?.canSBOM) { const h = el("div"); body.append(h); sbomSummaryInto(h); }
   if (d.gaps && d.gaps.length) body.append(sec("Not known", d.gaps.length, el("ul", { class: "list" }, d.gaps.slice(0, 40).map(g => el("li", { title: g }, el("span", { class: "nm" }, g))))));
   body.append(el("div", { class: "hint" }, "Read from the lockfiles, the Go module cache and the Maven or Gradle resolution the index recorded: the same graph as ", el("code", null, "prism deps --tree"), " and the SBOM."));
 }
@@ -1260,17 +1316,168 @@ function renderPkgNodePanel(n) {
   const why = n.focus && S.data.why ? S.data.why : [];
   const tabs = [["overview", "Overview"], ["in", "Depended on by", n.focus ? n.in : ins.length], ["out", "Depends on", n.focus ? n.out : outs.length]];
   if (why.length) tabs.push(["why", "Why", why.length]);
+  if (isPkg && S.meta?.canLibrarySites) tabs.push(["code", "Code"]);
   setTabs(tabs);
   const pick = it => select(it.node, true), meta = it => kindsText(it.l.kinds).replace(/^1 /, "").replace(", 1 ", ", ");
   if (S.tab === "overview") {
     body.append(el("div", { class: "tiles" }, tile(n.in || 0, "depended on by", S.css.in), tile(n.out || 0, "depends on", S.css.out)));
+    if (isPkg && S.meta?.canSBOM) { const h = el("div"); body.append(h); libraryInto(h, n.id); }
     if (why.length) body.append(sec("Why it is in the build", why.length, whyList(why.slice(0, 3))));
+    if (isPkg && S.meta?.canLibrarySites) { const h = el("div"); body.append(h); librarySitesInto(h, n.id, 8); }
     if (ins.length) body.append(sec("Depended on by", ins.length, ...listOf(ins, meta, pick, 8)));
     if (outs.length) body.append(sec("Depends on", outs.length, ...listOf(outs, meta, pick, 8)));
     if (!n.focus) body.append(el("p", { class: "doc" }, "Open it to see all its dependents and dependencies."));
   } else if (S.tab === "in") body.append(...(ins.length ? listOf(ins, meta, pick, 400) : [el("p", { class: "empty" }, "Nothing depends on it.")]));
   else if (S.tab === "out") body.append(...(outs.length ? listOf(outs, meta, pick, 400) : [el("p", { class: "empty" }, "It depends on nothing.")]));
   else if (S.tab === "why") body.append(whyList(why));
+  else if (S.tab === "code") { const h = el("div"); body.append(h); librarySitesInto(h, n.id, 0); }
+}
+
+/* ---------- SBOM details and library sites (Libraries view) ---------- */
+let bomSeq = 0;
+const dlist = rows => el("dl", { class: "kv" }, rows.filter(r => r && r[1] != null && r[1] !== "" && !(Array.isArray(r[1]) && !r[1].length))
+  .flatMap(([k, v]) => [el("dt", null, k), el("dd", null, v)]));
+function sbomSummaryInto(holder) {
+  const seq = ++bomSeq;
+  holder.append(el("p", { class: "empty" }, "Building the SBOM…"));
+  api("/api/sbom").then(d => {
+    if (seq !== bomSeq) return;
+    holder.replaceChildren();
+    const ok = d.complete && !d.graphIncomplete;
+    holder.append(el("div", { class: "verdict " + (ok ? "ok" : "warn") }, icon(ok ? "check" : "alert"), el("div", null,
+      el("b", null, d.complete ? (d.graphIncomplete ? "Every version known; some dependency edges are not" : "SBOM complete") : "SBOM incomplete"),
+      d.incomplete ? el("span", null, d.incomplete) : null,
+      d.graphIncomplete ? el("span", null, "Edges not all known: " + d.graphIncomplete) : null)));
+    holder.append(el("div", { class: "tiles" }, tile(d.components || 0, "SBOM components"), tile(d.noLicense || 0, "no license read", d.noLicense ? S.css.warn : null),
+      tile(d.unlocked || 0, "version not locked", d.unlocked ? S.css.warn : null)));
+    if (d.issues && d.issues.length) {
+      const items = d.issues.map(x => ({ node: { label: x.label, type: "pkg", kind: x.id.slice(3).split("|")[0], id: x.id }, sub: x.issues.join(" · ") }));
+      holder.append(sec("Libraries with an issue", d.issues.length, ...listOf(items, () => "", it => go(it.node.id, "pkgs"), 30)));
+    }
+    if (d.notRead && d.notRead.length) holder.append(sec("Not read on purpose", d.notRead.length, el("ul", { class: "list" }, d.notRead.slice(0, 30).map(t => el("li", { title: t }, el("span", { class: "nm" }, t))))));
+  }).catch(e => { if (seq === bomSeq) holder.replaceChildren(el("p", { class: "empty" }, "SBOM: " + e.message)); });
+}
+function libraryInto(holder, id) {
+  holder.append(el("p", { class: "empty" }, "Reading the SBOM entry…"));
+  api("/api/library?id=" + encodeURIComponent(id)).then(li => {
+    holder.replaceChildren();
+    if (!li.known) { holder.append(sec("SBOM entry", null, el("p", { class: "empty" }, "Not in the SBOM under this name and version."))); return; }
+    const lic = li.licenses && li.licenses.length ? li.licenses.join(", ") : el("span", { class: "issue" }, "not read");
+    const ev = li.evidence === "locked" || li.local ? li.evidence : el("span", { class: "issue" }, li.evidence || "unknown");
+    const flags = [li.direct ? "direct" : "transitive", li.dev ? "development only" : null, li.local ? "in this repository" : null].filter(Boolean).join(" · ");
+    holder.append(sec("SBOM entry", null, dlist([
+      ["License", lic], ["Version", ev], ["Dependency", flags],
+      ["purl", li.purl ? el("code", null, li.purl) : null],
+      ["Used by", (li.scopes || []).map(x => x === "." ? "(root)" : x).join(", ")],
+      ["Read from", (li.sources || []).join(", ")],
+      ["Notes", (li.notes || []).join("\n")],
+    ])));
+  }).catch(e => holder.replaceChildren(el("p", { class: "empty" }, "SBOM: " + e.message)));
+}
+let libSeq = 0;
+function librarySitesInto(holder, id, limit) {
+  const seq = ++libSeq;
+  holder.append(el("p", { class: "empty" }, "Finding where the code uses it…"));
+  api("/api/library-sites?id=" + encodeURIComponent(id)).then(r => {
+    if (seq !== libSeq) return;
+    holder.replaceChildren();
+    const sites = r.sites || [];
+    const body = sites.length ? codeSites(sites, limit) : el("p", { class: "empty" }, "No reference sites recorded.");
+    holder.append(sec("Used by code", sites.length, body, r.note ? el("div", { class: "more" }, r.note) : null));
+  }).catch(e => { if (seq === libSeq) holder.replaceChildren(sec("Used by code", null, el("p", { class: "empty" }, e.message))); });
+}
+/* Code sites grouped by file; each opens its symbol in the code graph or
+   its change impact. limit > 0 shows the first sites only. */
+function codeSites(sites, limit, extra) {
+  const wrap = el("div"), byFile = new Map();
+  const list = limit ? sites.slice(0, limit) : sites;
+  for (const s of list) { if (!byFile.has(s.file)) byFile.set(s.file, []); byFile.get(s.file).push(s); }
+  for (const [file, ss] of byFile) {
+    const g = el("div", { class: "filegroup" }, el("header", null, icon("file"), el("span", null, "‎" + file), el("em", null, ss.length)));
+    for (const s of ss) {
+      const acts = s.nodeId ? el("div", { class: "acts" },
+        el("button", { title: "Open this symbol in the code graph", onclick: ev => { ev.stopPropagation(); go(s.nodeId, "deps"); } }, "Code graph"),
+        S.meta?.canImpact ? el("button", { title: "What a change to this symbol touches", onclick: ev => { ev.stopPropagation(); impactOf(s.nodeId); } }, "Change impact") : null) : null;
+      const node = s.nodeId ? S.byId.get(s.nodeId) : null;
+      g.append(el("div", { class: "site", title: node ? "Show on the graph" : s.nodeId ? "Open in the code graph" : "No indexed symbol holds this line",
+        onclick: () => { if (node) select(node, true); else if (s.nodeId) go(s.nodeId, "deps"); } },
+        el("span", { class: "ln" }, s.line),
+        el("div", { class: "who" }, el("span", null, s.from || "—"), s.fn ? el("span", { class: "tag" }, s.fn) : null, s.test ? el("span", { class: "tag" }, "test") : null, extra ? extra(s) : null),
+        s.key ? el("code", null, s.key.replace(/^[a-z]+:/, "")) : s.via ? el("code", null, "via " + s.via) : null, acts));
+    }
+    wrap.append(g);
+  }
+  if (limit && sites.length > limit) wrap.append(el("div", { class: "more" }, `${fmt(sites.length - limit)} more · open the Used by code tab`));
+  return wrap;
+}
+
+/* ---------- Crypto view (the CBOM) ---------- */
+const assetOf = id => (S.data?.assets || []).find(a => "ca:" + a.ref === id);
+function renderCryptoScopePanel() {
+  const d = S.data, body = $("insp-body"), assets = d.assets || [];
+  headFor({ label: S.meta?.name || "Cryptography", type: "crypto" }, null, [chip("cryptography (CBOM)", KIND.crypto.c), d.includeTests ? chip("tests included") : null],
+    [el("button", { class: "btn", onclick: () => download("cbom") }, icon("download"), "Download CBOM"), el("button", { class: "btn", onclick: () => go("", "deps") }, icon("graph"), "Code graph")],
+    { color: KIND.crypto.c, text: "◆" });
+  setTabs([]);
+  const weak = assets.filter(a => a.weak), weakMat = (d.materials || []).filter(m => m.weak);
+  body.append(el("div", { class: "verdict " + (d.complete ? "ok" : "warn") }, icon(d.complete ? "check" : "alert"), el("div", null,
+    el("b", null, d.complete ? "CBOM complete" : "CBOM incomplete"),
+    d.incomplete ? el("span", null, d.incomplete) : null,
+    el("span", null, "Prism records cryptography in Go, Java, JavaScript/TypeScript and Python code."))));
+  body.append(el("div", { class: "tiles" }, tile(assets.length, "assets"), tile(weak.length + weakMat.length, "weak", weak.length + weakMat.length ? S.css["r-target"] : null),
+    tile((d.materials || []).length, "key and certificate files"), tile(d.operations || 0, "operations")));
+  if (weak.length) body.append(sec("Weak", weak.length, assetList(weak)));
+  const byType = new Map();
+  for (const a of assets) { if (!byType.has(a.type)) byType.set(a.type, []); byType.get(a.type).push(a); }
+  for (const [type, list] of byType) body.append(sec(type, list.length, assetList(list)));
+  if (d.materials && d.materials.length) {
+    const ul = el("ul", { class: "list" });
+    for (const m of d.materials.slice(0, 200)) ul.append(el("li", { title: `${m.file}${m.line ? ":" + m.line : ""}` },
+      el("span", { class: "nm" }, m.algorithm ? `${m.kind} · ${m.algorithm}` : m.kind, el("small", null, `${m.file}${m.line ? ":" + m.line : ""}${m.format ? " · " + m.format : ""}${m.notAfter ? " · until " + m.notAfter.slice(0, 10) : ""}${m.unread ? " · " + m.unread : ""}`)),
+      el("span", { class: "w" + (m.weak ? " weak" : "") }, m.weak || (m.test ? "test" : ""))));
+    body.append(sec("Key and certificate files", d.materials.length, ul));
+  }
+  if (d.settings && d.settings.length) {
+    const ul = el("ul", { class: "list" });
+    for (const t of d.settings.slice(0, 200)) ul.append(el("li", { title: `${t.file}:${t.line}` }, el("span", { class: "nm" }, `${t.key} = ${t.value}`, el("small", null, `${t.file}:${t.line} · ${t.kind}`)), el("span", { class: "w" }, t.test ? "test" : "")));
+    body.append(sec("Configuration settings", d.settings.length, ul));
+  }
+  if (!assets.length && !(d.materials || []).length) body.append(el("p", { class: "empty" }, "No cryptography found."));
+  body.append(el("div", { class: "hint" }, "Each ◆ is an asset, linked from the symbols that use it. Click one for its code sites; each site opens the code graph or its change impact. The same report as ", el("code", null, "prism cbom"), "."));
+}
+function assetList(list) {
+  const ul = el("ul", { class: "list" });
+  for (const a of list.slice(0, 200)) ul.append(el("li", { title: a.weak || a.name, onclick: () => { const n = S.byId.get("ca:" + a.ref); if (n) select(n, true); else renderCryptoAssetPanel(a, null); } },
+    el("span", { class: "gl", style: `background:${a.weak ? KIND.weak.c : KIND.crypto.c}` }, CRYPTO_GLYPH[a.type] || ""),
+    el("span", { class: "nm" }, a.name, el("small", null, [a.primitive, a.detail, a.weak].filter(Boolean).join(" · "))),
+    el("span", { class: "w" }, plural(a.sites.length, "site"))));
+  return list.length > 200 ? [ul, el("div", { class: "more" }, `${fmt(list.length - 200)} more`)] : ul;
+}
+function renderCryptoNodePanel(n) {
+  if (n.type === "crypto") return renderCryptoAssetPanel(assetOf(n.id), n);
+  const body = $("insp-body"), uses = [];
+  for (const l of S.links) if (l.a === n) uses.push({ node: l.b, l });
+  const acts = [el("button", { class: "btn primary", onclick: () => go(n.id, "deps") }, icon("graph"), "Code graph")];
+  if (S.meta?.canImpact && n.id.startsWith("s:")) acts.push(el("button", { class: "btn impact", onclick: () => impactOf(n.id) }, "Change impact"));
+  headFor(n, n.path ? `${n.path}:${n.line}` : null, [chip(n.kind || "symbol", colorOf(n)), n.test ? chip("test") : null], acts);
+  setTabs([["overview", "Overview"], ["source", "Source"]]);
+  if (S.tab === "source") { const h = el("div"); body.append(h); sourceInto(h, n.id); return; }
+  if (n.signature) body.append(sec("Signature", null, el("div", { class: "sig" }, n.signature)));
+  body.append(sec("Uses", uses.length, ...listOf(uses, it => it.node.issue ? "weak" : kindsText(it.l.kinds), it => select(it.node, true), 100)));
+}
+function renderCryptoAssetPanel(a, n) {
+  const body = $("insp-body");
+  if (!a) { headFor(n || { label: "?", type: "crypto" }, null, [], []); setTabs([]); return; }
+  const node = n || { label: a.name, type: "crypto", kind: a.type, issue: a.weak };
+  headFor(node, null, [chip(a.type, KIND.crypto.c), a.primitive ? chip(a.primitive) : null, a.unresolved ? chip("chosen at run time") : null, a.weak ? chip("weak", KIND.weak.c) : null], [],
+    { color: a.weak ? KIND.weak.c : KIND.crypto.c, text: CRYPTO_GLYPH[a.type] || "◆" });
+  setTabs([]);
+  if (a.weak) body.append(el("div", { class: "verdict warn" }, icon("alert"), el("div", null, el("b", null, "Weak"), el("span", null, a.weak))));
+  body.append(dlist([["Type", a.type], ["Primitive", a.primitive], ["Parameters", a.detail], ["bom-ref", el("code", null, a.ref)]]));
+  const shown = S.data.includeTests ? a.sites : a.sites.filter(s => !s.test);
+  const hidden = a.sites.length - shown.length;
+  body.append(sec("Code sites", shown.length, shown.length ? codeSites(shown, 0) : el("p", { class: "empty" }, "No sites outside tests."),
+    hidden ? el("div", { class: "more" }, `${plural(hidden, "test site")} hidden · turn on Tests`) : null));
 }
 function whyList(chains) {
   const box = el("div", { class: "why" });
