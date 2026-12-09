@@ -5,12 +5,13 @@ go 1.26
 require (
 	github.com/fsnotify/fsnotify v1.10.1
 	github.com/google/licensecheck v0.3.1
-	github.com/provasign/grove v0.66.0
+	github.com/provasign/grove v0.67.0
 	golang.org/x/tools v0.48.0
 	modernc.org/sqlite v1.59.0
 )
 
 require (
+	github.com/BurntSushi/toml v1.6.0 // indirect
 	github.com/dustin/go-humanize v1.0.1 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect

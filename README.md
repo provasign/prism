@@ -489,6 +489,9 @@ It opens on the repository's packages and the dependencies between them.
 | Include test files | Turn on **Tests**, or pass `--tests` |
 | Re-index changed files | **Re-index** |
 | See third-party libraries: which unit and library depends on which, and why one is in the build | **Libraries** |
+| See a library's SBOM entry (license, version evidence, purl) and the code that uses it | **Libraries**, then a library; its **Code** tab opens each site in the graph or its change impact |
+| See the cryptography: assets by type, weak ones marked, and where the code uses each | **Crypto** |
+| Download the SBOM or CBOM (the CycloneDX files `prism sbom` and `prism cbom` write) | **SBOM** or **CBOM**, top right |
 
 **Change impact** lays the symbol's `prism change-impact` answer onto the graph:
 
