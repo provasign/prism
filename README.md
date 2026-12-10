@@ -106,13 +106,13 @@ run, engine accuracy per language, and links to raw records in
 brew install provasign/tap/prism
 
 # macOS or Linux installer, pinned to a release
-curl -fsSL https://raw.githubusercontent.com/provasign/prism/v2.3.0/install.sh | VERSION=v2.3.0 bash
+curl -fsSL https://raw.githubusercontent.com/provasign/prism/v2.3.1/install.sh | VERSION=v2.3.1 bash
 
 # Windows PowerShell
-$env:VERSION="v2.3.0"; irm https://raw.githubusercontent.com/provasign/prism/v2.3.0/install.ps1 | iex
+$env:VERSION="v2.3.1"; irm https://raw.githubusercontent.com/provasign/prism/v2.3.1/install.ps1 | iex
 ```
 
-The current release is v2.3.0. It embeds Grove v0.68.0 (Astkit v0.16.11).
+The current release is v2.3.1. It embeds Grove v0.68.1 (Astkit v0.16.11).
 Upgrading from 1.x: see [Upgrading to 2.0](#upgrading-to-20).
 
 **About the standalone installer**
@@ -342,6 +342,8 @@ and Syft for Go modules, npm, Composer and Python packages, where both have one.
 comparison with Syft, Trivy, cdxgen and CBOMkit on 45 SBOM and 20 CBOM repositories, every
 difference adjudicated, is in
 [docs/research/sbom-cbom-comparison-2026-12-09](docs/research/sbom-cbom-comparison-2026-12-09/README.md).
+An independent re-check on v2.3.0, with what the figures do not show, is in
+[recheck-2026-12-10.md](docs/research/sbom-cbom-comparison-2026-12-09/recheck-2026-12-10.md).
 
 `prism cbom` lists the cryptographic assets the repository's own Go, Java,
 JavaScript/TypeScript and Python code names: algorithms (with primitive, mode, padding, curve and
