@@ -74,3 +74,104 @@ func TestMissingImplementationsPlannedMember(t *testing.T) {
 		t.Fatalf("planned member: %v", m)
 	}
 }
+
+// An implementation reached only through its interface: Go records the
+// method's overrides edge to the interface type, and calls land on the
+// interface's method. callers and path must cross that dispatch, or the
+// implementation reads as unreachable (age: EncryptedSSHIdentity.Unwrap,
+// reached only through age.Identity.Unwrap, showed 0 callers).
+func TestCallersThroughGoInterface(t *testing.T) {
+	dir := t.TempDir()
+	planWrite(t, dir, "go.mod", "module example.com/p\n\ngo 1.26\n")
+	planWrite(t, dir, "p.go", "package p\n\ntype Stanza struct{}\n\ntype Identity interface {\n\tUnwrap(s []*Stanza) ([]byte, error)\n}\n\nfunc Decrypt(id Identity) { id.Unwrap(nil) }\n")
+	planWrite(t, dir, "impl/impl.go", "package impl\n\nimport \"example.com/p\"\n\ntype SSH struct{}\n\nfunc (SSH) Unwrap(s []*p.Stanza) ([]byte, error) { return nil, nil }\n")
+	planWrite(t, dir, "cmd/tool/main.go", "package main\n\nimport (\n\t\"example.com/p\"\n\t\"example.com/p/impl\"\n)\n\nfunc main() { p.Decrypt(impl.SSH{}) }\n")
+	gc := grove.NewClient().WithTokenFromDir(dir)
+	if err := gc.EnsureRunning(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(gc.Shutdown)
+	h := NewHandler(config.Default(), dir, gc)
+	if _, err := h.Invoke("prism_index", map[string]any{}); err != nil {
+		t.Fatal(err)
+	}
+	out, err := h.Invoke("prism_callers", map[string]any{"name": "SSH.Unwrap"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := renderCallersText(out.(map[string]any))
+	if !strings.Contains(text, "<- Decrypt") || !strings.Contains(text, "via ") || !strings.Contains(text, "<- main") {
+		t.Fatalf("callers through the interface:\n%s", text)
+	}
+	out, err = h.Invoke("prism_call_path", map[string]any{"from": "main", "to": "SSH.Unwrap"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p := renderCallPathText(out.(map[string]any)); !strings.Contains(p, "-> Decrypt") {
+		t.Fatalf("path through the interface:\n%s", p)
+	}
+}
+
+func TestMemberNameOfID(t *testing.T) {
+	for id, want := range map[string]string{
+		"agessh/encrypted_keys.go::EncryptedSSHIdentity.Unwrap@3fd4": "Unwrap",
+		"a.go::Leaf@1": "Leaf",
+		"Leaf":         "Leaf",
+	} {
+		if got := memberNameOfID(id); got != want {
+			t.Errorf("memberNameOfID(%q) = %q, want %q", id, got, want)
+		}
+	}
+}
+
+// A method used as a value is called later through it: the function that
+// takes the value reaches the method (spiffe: watcher.Close takes
+// w.client.Close and passes it to closeBase, which calls it).
+func TestCallersThroughMethodValue(t *testing.T) {
+	dir := t.TempDir()
+	planWrite(t, dir, "go.mod", "module example.com/p\n\ngo 1.26\n")
+	planWrite(t, dir, "p.go", "package p\n\ntype Client struct{}\n\nfunc (c *Client) Close() error { return nil }\n\ntype Watcher struct{ c *Client }\n\nfunc closeBase(closer func() error) error { return closer() }\n\nfunc (w *Watcher) Close() error {\n\tcloser := w.c.Close\n\treturn closeBase(closer)\n}\n\nfunc Run() { (&Watcher{}).Close() }\n")
+	gc := grove.NewClient().WithTokenFromDir(dir)
+	if err := gc.EnsureRunning(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(gc.Shutdown)
+	h := NewHandler(config.Default(), dir, gc)
+	if _, err := h.Invoke("prism_index", map[string]any{}); err != nil {
+		t.Fatal(err)
+	}
+	out, err := h.Invoke("prism_callers", map[string]any{"name": "Client.Close"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := renderCallersText(out.(map[string]any))
+	if !strings.Contains(text, "<- Watcher.Close") || !strings.Contains(text, "[as a value]") || !strings.Contains(text, "<- Run") {
+		t.Fatalf("callers through a method value:\n%s", text)
+	}
+}
+
+// cobra's pattern: a package-level command whose RunE closure calls the
+// function; init reads the command. The walk reaches init through the
+// variable.
+func TestCallersThroughPackageInitializer(t *testing.T) {
+	dir := t.TempDir()
+	planWrite(t, dir, "go.mod", "module example.com/p\n\ngo 1.26\n")
+	planWrite(t, dir, "p.go", "package p\n\ntype Command struct{ RunE func() error }\n\nfunc client() error { return nil }\n\nvar stashCmd = &Command{RunE: func() error { return client() }}\n\nvar all []*Command\n\nfunc init() { all = append(all, stashCmd) }\n")
+	gc := grove.NewClient().WithTokenFromDir(dir)
+	if err := gc.EnsureRunning(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(gc.Shutdown)
+	h := NewHandler(config.Default(), dir, gc)
+	if _, err := h.Invoke("prism_index", map[string]any{}); err != nil {
+		t.Fatal(err)
+	}
+	out, err := h.Invoke("prism_callers", map[string]any{"name": "client"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := renderCallersText(out.(map[string]any))
+	if !strings.Contains(text, "<- stashCmd") || !strings.Contains(text, "<- init") || !strings.Contains(text, "[reads it]") {
+		t.Fatalf("callers through a package initializer:\n%s", text)
+	}
+}

@@ -267,7 +267,13 @@ func BuildModel(root string, symbols []grove.SymbolRecord, edges []grove.Edge) *
 		if hierarchyKinds[e.Type] {
 			continue
 		}
-		m.deps = append(m.deps, dep{from: from, to: to, kind: e.Type, tier: view.TierOf(e.Source)})
+		kind := e.Type
+		if kind == "reads" && isCallable(m.syms[to].Kind) {
+			// A function or method used as a value: passed, stored or
+			// assigned, to be called later through it.
+			kind = valueKind
+		}
+		m.deps = append(m.deps, dep{from: from, to: to, kind: kind, tier: view.TierOf(e.Source)})
 	}
 	// Symbols are sorted by file and line, so index order is site order.
 	sort.Slice(m.deps, func(i, j int) bool {
@@ -851,8 +857,78 @@ func (m *Model) symbolGraph(sym int32, o Options) *Graph {
 			}
 		}
 	}
+	// Calls through an interface or base method reach this implementation
+	// too: draw them as "calls via interface" into the focus, so its Used
+	// by list does not read as unreachable when every caller dispatches.
+	for _, i := range group {
+		for _, c := range m.dispatchCallers(i) {
+			if from, ok := rep(c.from); ok {
+				b.link(from, focus.ID, c)
+			}
+		}
+	}
 	b.finish(g)
 	return g
+}
+
+// dispatchKind labels a call that reaches a method through the interface
+// or base method it implements.
+const dispatchKind = "calls via interface"
+
+// valueKind labels a function or method used as a value by another symbol.
+const valueKind = "takes as a value"
+
+// dispatchCallers returns the calls that reach method i through what it
+// overrides or implements: calls to the overridden method itself, or, where
+// the edge names the interface type (Go), to that type's same-named member.
+// Each is returned as a dep into i, of kind dispatchKind.
+func (m *Model) dispatchCallers(i int32) []dep {
+	if !isCallable(m.syms[i].Kind) {
+		return nil
+	}
+	name := lastSegment(m.syms[i].Name)
+	var out []dep
+	seen := map[int32]bool{}
+	for _, di := range m.out[i] {
+		d := m.deps[di]
+		if d.kind != "overrides" && d.kind != "implements" {
+			continue
+		}
+		targets := []int32{d.to}
+		if !isCallable(m.syms[d.to].Kind) {
+			targets = targets[:0]
+			var sigs []string
+			for _, k := range m.kids[d.to] {
+				if lastSegment(m.syms[k].Name) == name {
+					targets = append(targets, k)
+					sigs = append(sigs, m.syms[k].Signature)
+				}
+			}
+			var picked []int32
+			for _, j := range view.PickOverloads(name, m.syms[i].Signature, sigs) {
+				picked = append(picked, targets[j])
+			}
+			targets = picked
+		}
+		for _, t := range targets {
+			for _, ci := range m.in[t] {
+				c := m.deps[ci]
+				if (c.kind != "calls" && c.kind != valueKind) || c.from == i || seen[c.from] {
+					continue
+				}
+				seen[c.from] = true
+				out = append(out, dep{from: c.from, to: i, kind: dispatchKind, tier: c.tier})
+			}
+		}
+	}
+	return out
+}
+
+func lastSegment(name string) string {
+	if j := strings.LastIndexByte(name, '.'); j >= 0 {
+		return name[j+1:]
+	}
+	return name
 }
 
 // Search finds symbols, files and directories whose name contains q
