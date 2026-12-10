@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/view"
 )
 
 // Transitive callers and call paths (GAP-03). CLI-only, like test-plan:
@@ -49,6 +50,19 @@ func (h *Handler) rootSymbol(ctx context.Context, name, file string) (id, label,
 		for _, c := range anyMaps(m["candidates"]) {
 			alts = append(alts, fmt.Sprintf("\n  %v  (%v:%v)", c["qualifiedName"], c["filePath"], c["line"]))
 		}
+		// lookup lists candidates as "Name (path:start-end)" strings.
+		switch cs := m["candidates"].(type) {
+		case []string:
+			for _, c := range cs {
+				alts = append(alts, "\n  "+c)
+			}
+		case []any:
+			for _, c := range cs {
+				if s, ok := c.(string); ok {
+					alts = append(alts, "\n  "+s)
+				}
+			}
+		}
 		return "", "", "", 0, fmt.Errorf("%q is ambiguous — %d candidates:%s\nre-run with a qualified name or path:line", name, len(alts), strings.Join(alts, ""))
 	}
 	switch s := m["symbol"].(type) {
@@ -64,33 +78,152 @@ func (h *Handler) rootSymbol(ctx context.Context, name, file string) (id, label,
 	return "", "", "", 0, errors.New("lookup returned no symbol")
 }
 
-// incomingCalls returns who calls id, plus callers of each interface or
-// base method id overrides, marked as dispatch.
+// incomingCalls returns who calls id, who takes id as a value (marked "as
+// a value") or reads a variable whose initializer holds code (marked
+// "reads it"), plus callers of each interface or base method id overrides,
+// marked as dispatch.
 func (h *Handler) incomingCalls(ctx context.Context, id string) ([]grove.EdgeRecord, map[string]string, error) {
 	direct, err := h.Grove.Edges(ctx, id, "in", []string{"calls"})
 	if err != nil {
 		return nil, nil, err
 	}
 	via := map[string]string{}
+	// A function or method used as a value (`closer = w.client.Close`,
+	// passed as a callback, stored in a field) is called later through
+	// that value: the function that takes it reaches it.
+	if values, err := h.Grove.Edges(ctx, id, "in", []string{"reads"}); err == nil && len(values) > 0 {
+		// A package-level variable whose initializer holds code
+		// (`var cmd = &cobra.Command{RunE: ...}`) is read, not taken.
+		label := "as a value"
+		if sym, ok := h.symbolOf(ctx, id); ok && !isCallableKind(sym.Kind) {
+			label = "reads it"
+		}
+		called := map[string]bool{}
+		for _, e := range direct {
+			called[e.ID] = true
+		}
+		for _, e := range values {
+			if e.ID == "" || called[e.ID] {
+				continue
+			}
+			if _, seen := via[e.ID]; !seen {
+				via[e.ID] = label
+			}
+			direct = append(direct, e)
+		}
+	}
 	supers, err := h.Grove.Edges(ctx, id, "out", []string{"overrides", "implements"})
 	if err == nil {
 		for _, s := range supers {
-			if s.ID == "" {
-				continue
-			}
-			through, err := h.Grove.Edges(ctx, s.ID, "in", []string{"calls"})
-			if err != nil {
-				continue
-			}
-			for _, e := range through {
-				if _, seen := via[e.ID]; !seen {
-					via[e.ID] = "via " + s.Name
+			for _, target := range h.dispatchTargets(ctx, s, id) {
+				// Calls through the interface method, and the interface
+				// method taken as a value (`closer = w.client.Close` on an
+				// interface-typed field).
+				through, err := h.Grove.Edges(ctx, target.ID, "in", []string{"calls", "reads"})
+				if err != nil {
+					continue
 				}
+				for _, e := range through {
+					if _, seen := via[e.ID]; !seen {
+						via[e.ID] = "via " + target.Name
+					}
+				}
+				direct = append(direct, through...)
 			}
-			direct = append(direct, through...)
 		}
 	}
 	return direct, via, nil
+}
+
+// dispatchTargets returns what a call through super lands on: super itself
+// when it is a method, or, when it is a type (Go records a method's
+// overrides edge to the interface type, not to the interface's method),
+// that type's members named member. Calls through an interface are
+// recorded on the interface's method, so asking the type for callers
+// found none and the implementation looked unreachable.
+func (h *Handler) dispatchTargets(ctx context.Context, super grove.EdgeRecord, impl string) []grove.EdgeRecord {
+	if super.ID == "" {
+		return nil
+	}
+	switch super.Kind {
+	case "interface", "class", "struct", "trait", "type", "enum":
+	default:
+		return []grove.EdgeRecord{super}
+	}
+	member := memberNameOfID(impl)
+	if member == "" {
+		return nil
+	}
+	kids, err := h.Grove.Edges(ctx, super.ID, "out", []string{"contains"})
+	if err != nil {
+		return nil
+	}
+	var out []grove.EdgeRecord
+	for _, k := range kids {
+		if k.ID != "" && memberNameOfID(k.ID) == member {
+			out = append(out, k)
+		}
+	}
+	if len(out) < 2 {
+		return out
+	}
+	// Overloads: keep the ones impl's parameters can override.
+	sigs := make([]string, len(out))
+	for i, k := range out {
+		sigs[i] = h.signatureOf(ctx, k.ID)
+	}
+	var picked []grove.EdgeRecord
+	for _, i := range view.PickOverloads(member, h.signatureOf(ctx, impl), sigs) {
+		picked = append(picked, out[i])
+	}
+	return picked
+}
+
+// signatureOf returns the indexed signature of the symbol id, or "".
+func (h *Handler) signatureOf(ctx context.Context, id string) string {
+	sym, _ := h.symbolOf(ctx, id)
+	return sym.Signature
+}
+
+// symbolOf returns the indexed symbol id names.
+func (h *Handler) symbolOf(ctx context.Context, id string) (grove.SymbolRecord, bool) {
+	file, _, ok := strings.Cut(id, "::")
+	if !ok {
+		return grove.SymbolRecord{}, false
+	}
+	syms, err := h.Grove.FileSymbols(ctx, file)
+	if err != nil {
+		return grove.SymbolRecord{}, false
+	}
+	for _, s := range syms {
+		if s.ID == id {
+			return s, true
+		}
+	}
+	return grove.SymbolRecord{}, false
+}
+
+func isCallableKind(kind string) bool {
+	switch kind {
+	case "function", "method", "constructor":
+		return true
+	}
+	return false
+}
+
+// memberNameOfID returns the last name segment of a symbol ID
+// ("path::Type.Method@hash" -> "Method").
+func memberNameOfID(id string) string {
+	if i := strings.LastIndexByte(id, '@'); i > 0 {
+		id = id[:i]
+	}
+	if _, name, ok := strings.Cut(id, "::"); ok {
+		id = name
+	}
+	if i := strings.LastIndexByte(id, '.'); i >= 0 {
+		id = id[i+1:]
+	}
+	return id
 }
 
 func (h *Handler) toolCallers(ctx context.Context, args map[string]any) (any, error) {

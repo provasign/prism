@@ -209,7 +209,7 @@ func (v *impactBuild) addTransitive(depth int) {
 		for _, s := range frontier {
 			for _, di := range m.in[s] {
 				dp := m.deps[di]
-				if dp.kind != "calls" {
+				if dp.kind != "calls" && dp.kind != valueKind {
 					continue
 				}
 				a := m.anchor[dp.from]

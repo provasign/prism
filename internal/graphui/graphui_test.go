@@ -651,3 +651,84 @@ func TestAddCrossRepoDrawsRepositoryNodes(t *testing.T) {
 		t.Fatalf("coverage %q, unplaced %d", g.CrossRepoCoverage, g.CrossRepoUnplaced)
 	}
 }
+
+// A method reached only through the interface it implements gets its
+// dispatch callers in Used by, whether the overrides edge names the
+// interface type (Go) or the interface's method.
+func TestSymbolViewShowsCallersThroughInterface(t *testing.T) {
+	iface := sym("age.go", "Identity", "interface", 5)
+	ifaceM := sym("age.go", "Identity.Unwrap", "method", 6)
+	decrypt := sym("age.go", "Decrypt", "function", 20)
+	st := sym("agessh/keys.go", "EncryptedSSHIdentity", "struct", 3)
+	impl := sym("agessh/keys.go", "EncryptedSSHIdentity.Unwrap", "method", 10)
+	m := BuildModel("/r", []grove.SymbolRecord{iface, ifaceM, decrypt, st, impl}, []grove.Edge{
+		edge(iface, ifaceM, "contains"), edge(st, impl, "contains"),
+		edge(decrypt, ifaceM, "calls"),
+		edge(impl, iface, "overrides"),
+	})
+	g := mustGraph(t, m, "s:"+impl.ID, Options{})
+	var found *Link
+	for i := range g.Links {
+		if g.Links[i].To == "s:"+impl.ID && g.Links[i].From == "s:"+decrypt.ID {
+			found = &g.Links[i]
+		}
+	}
+	if found == nil || found.Kinds[dispatchKind] != 1 {
+		t.Fatalf("no dispatch caller link from Decrypt: %+v", g.Links)
+	}
+	// The interface method's own view is unchanged: Decrypt calls it.
+	g = mustGraph(t, m, "s:"+ifaceM.ID, Options{})
+	for _, l := range g.Links {
+		if l.Kinds[dispatchKind] > 0 {
+			t.Fatalf("interface method gained a dispatch link: %+v", l)
+		}
+	}
+}
+
+// Java: the overrides edge names the base class, which declares several
+// overloads; only the overload the implementation overrides brings its
+// callers.
+func TestSymbolViewDispatchPicksTheOverload(t *testing.T) {
+	base := sym("BaseNCodec.java", "BaseNCodec", "class", 1)
+	enc1 := sym("BaseNCodec.java", "BaseNCodec.encode", "method", 10)
+	enc1.ID = "BaseNCodec.java::BaseNCodec.encode@1"
+	enc1.Signature = "public byte[] encode(final byte[] pArray)"
+	enc4 := sym("BaseNCodec.java", "BaseNCodec.encode", "method", 20)
+	enc4.ID = "BaseNCodec.java::BaseNCodec.encode@4"
+	enc4.Signature = "abstract void encode(byte[] pArray, int i, int length, Context context)"
+	one := sym("App.java", "App.one", "method", 5)
+	four := sym("Stream.java", "Stream.read", "method", 5)
+	b64 := sym("Base64.java", "Base64", "class", 1)
+	impl := sym("Base64.java", "Base64.encode", "method", 30)
+	impl.Signature = "void encode(final byte[] in, int inPos, final int inAvail, final Context context)"
+	m := BuildModel("/r", []grove.SymbolRecord{base, enc1, enc4, one, four, b64, impl}, []grove.Edge{
+		edge(base, enc1, "contains"), edge(base, enc4, "contains"), edge(b64, impl, "contains"),
+		edge(one, enc1, "calls"), edge(four, enc4, "calls"),
+		edge(impl, base, "overrides"),
+	})
+	g := mustGraph(t, m, "s:"+impl.ID, Options{})
+	from := map[string]bool{}
+	for _, l := range g.Links {
+		if l.Kinds[dispatchKind] > 0 {
+			from[l.From] = true
+		}
+	}
+	if !from["s:"+four.ID] || from["s:"+one.ID] {
+		t.Fatalf("dispatch callers %v: want Stream.read only", from)
+	}
+}
+
+// A method passed or stored as a value shows as a caller of it, labelled
+// so, not as a data read.
+func TestSymbolViewShowsMethodTakenAsValue(t *testing.T) {
+	cl := sym("c.go", "Client.Close", "method", 5)
+	w := sym("w.go", "watcher.Close", "method", 9)
+	m := BuildModel("/r", []grove.SymbolRecord{cl, w}, []grove.Edge{edge(w, cl, "reads")})
+	g := mustGraph(t, m, "s:"+cl.ID, Options{})
+	for _, l := range g.Links {
+		if l.From == "s:"+w.ID && l.Kinds[valueKind] > 0 {
+			return
+		}
+	}
+	t.Fatalf("no %q link from watcher.Close: %+v", valueKind, g.Links)
+}

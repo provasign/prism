@@ -417,3 +417,24 @@ func TestJavacErrorsNote(t *testing.T) {
 		}
 	}
 }
+
+// An advisory names the module that is built: a replaced Go module is
+// found by its replacement too.
+func TestDepsNameMatchesGoReplacement(t *testing.T) {
+	d := &DepsDependency{Ecosystem: "go", Name: "github.com/docker/docker",
+		Note: "replaced by github.com/docker/engine v0.0.0-20190822205725-ed20165a37b4"}
+	for want, ok := range map[string]bool{
+		"github.com/docker/docker":        true,
+		"github.com/docker/engine":        true,
+		"github.com/docker/engine/client": true,
+		"github.com/docker/engines":       false,
+	} {
+		if got := depsNameMatches(want, d); got != ok {
+			t.Errorf("%s: %v, want %v", want, got, ok)
+		}
+	}
+	local := &DepsDependency{Ecosystem: "go", Name: "example.com/x", Note: "replaced by ../x"}
+	if depsNameMatches("../x", local) {
+		t.Error("a local replacement directory is not a module name")
+	}
+}

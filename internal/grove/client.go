@@ -595,6 +595,9 @@ var edgeKindByName = map[string]groveeng.EdgeType{
 	"contains":   groveeng.EdgeContains,
 	"defines":    groveeng.EdgeDefines,
 	"imports":    groveeng.EdgeImports,
+	// reads: a data item read, or a function or method used as a value
+	// (passed, stored or assigned, not called).
+	"reads": groveeng.EdgeType("reads"),
 }
 
 // Edges returns a seed symbol's direct typed graph neighbors. direction is
@@ -621,7 +624,7 @@ func (c *Client) Edges(ctx context.Context, name, direction string, kinds []stri
 			// Neighbors return EVERY edge kind — the agent asked for a
 			// filter and would silently get the whole neighborhood
 			// (observed with the removed "tests" kind).
-			return nil, fmt.Errorf("unknown edge kind %q (valid: calls, uses-type, implements, extends, overrides, contains, defines, imports)", k)
+			return nil, fmt.Errorf("unknown edge kind %q (valid: calls, uses-type, implements, extends, overrides, contains, defines, imports, reads)", k)
 		}
 		types = append(types, t)
 	}
