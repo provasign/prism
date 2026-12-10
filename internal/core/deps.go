@@ -555,7 +555,36 @@ func depsMatches(opts DepsOptions, key string, d *DepsDependency) bool {
 }
 
 func depsNameMatches(want string, d *DepsDependency) bool {
-	return want != "" && (d.Name == want || (d.Ecosystem == "go" && strings.HasPrefix(want, d.Name+"/")))
+	if want == "" {
+		return false
+	}
+	if d.Name == want || (d.Ecosystem == "go" && strings.HasPrefix(want, d.Name+"/")) {
+		return true
+	}
+	// A Go module replaced by another (replace github.com/docker/docker =>
+	// github.com/docker/engine): advisories and govulncheck name the module
+	// that is built, the replacement.
+	if r := depsReplacement(d); r != "" {
+		return r == want || strings.HasPrefix(want, r+"/")
+	}
+	return false
+}
+
+// depsReplacement is the module a Go dependency is replaced by, from its
+// note ("replaced by github.com/docker/engine v0.0.0-..."), or "".
+func depsReplacement(d *DepsDependency) string {
+	if d.Ecosystem != "go" {
+		return ""
+	}
+	i := strings.Index(d.Note, "replaced by ")
+	if i < 0 {
+		return ""
+	}
+	f := strings.Fields(d.Note[i+len("replaced by "):])
+	if len(f) == 0 || strings.HasPrefix(f[0], ".") || strings.HasPrefix(f[0], "/") {
+		return "" // a local directory
+	}
+	return strings.TrimRight(f[0], ",;)")
 }
 
 func depsCoverage(imports map[string][]string, complete map[string]bool, javaNote string, javaRecorded bool) []DepsCoverage {
