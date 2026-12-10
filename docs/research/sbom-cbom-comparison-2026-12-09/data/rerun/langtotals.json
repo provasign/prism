@@ -931,9 +931,9 @@
    "prism": {
     "tp": 150,
     "fn": 0,
-    "fp": 383,
+    "fp": 3,
     "recall": 100.0,
-    "precision": 28.1
+    "precision": 98.0
    },
    "syft": {
     "tp": 0,
@@ -1152,7 +1152,7 @@
    "cdxgen": 0.0
   },
   "Go": {
-   "prism": 71.9,
+   "prism": 72.2,
    "syft": 100.0,
    "trivy": 0.0,
    "cdxgen": 0.0

@@ -247,7 +247,7 @@ Every command prints text by default. Pass `--format json` for machine-readable 
 (`go.mod`; a `go.work` above the repository is not applied), npm, pnpm and yarn locks, the
 classpath the Java pass gave javac, Cargo, Composer, NuGet and Python locks, and for Swift,
 Objective-C and C/C++ `Package.resolved` (also inside an Xcode project), `Cartfile.resolved`,
-`Podfile.lock`, `conan.lock` and `vcpkg.json`. Every directory is read, however deep, except
+`Podfile.lock`, `conan.lock` and `vcpkg.json` (its features' dependencies too). Every directory is read, however deep, except
 dependency, build output and test-fixture trees. Each component has a package URL, its version,
 and how the version is known (`locked`, `declared`, `observed`, `unknown`). Both commands build
 the index when the repository has none, as every query command does.
@@ -262,6 +262,10 @@ file do not count toward that, and neither report lists what they reference:
 
 Both reports say how many files they left out, and why (`prism:sbom:not-counted`,
 `prism:cbom:not-counted`). Packages still come from every build file the SBOM reads.
+
+A skipped directory that holds build files (a test-fixture tree, a dot-directory) is named in
+`prism:sbom:not-read`. So is a `pylock.toml` beside a `poetry.lock`, `uv.lock` or `Pipfile.lock`,
+which is the file read, when it pins a package that file does not.
 
 Licenses come from each package's own metadata on this machine: `package-lock.json` and
 `composer.lock` where they record them, else the installed or cached copy (`node_modules`, the

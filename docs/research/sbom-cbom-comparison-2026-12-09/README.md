@@ -6,6 +6,9 @@ scope choice. Prism candidate: local build of prism `302b1ee` with grove `992163
 
 ## Result
 
+An independent re-check on the released v2.3.0 is in [recheck-2026-12-10.md](recheck-2026-12-10.md):
+the figures below hold, and it lists what they do not show.
+
 After the SBOM fixes (items 1–17), a rerun split by language is in [by-language.md](by-language.md):
 prism 97.9% recall, 99.9% precision on project lockfiles.
 
@@ -23,7 +26,8 @@ Counting every lockfile in the repository, fixtures included, prism's recall is 
 95.8–98.5%. The gap is react's 3,911 packages in `fixtures/*/yarn.lock`, which prism skips by design.
 
 Totals are over the 43 repositories where all four tools wrote an SBOM. cdxgen wrote none for vite
-or poetry. Every one of prism's 16 extra packages is right; the truth missed them (see the verdicts).
+or poetry. Of prism's 16 extra packages, 14 are right and the truth missed them; 2 are vcpkg packages
+listed with an empty version (see the verdicts).
 
 Prism's 463 misses come from eight causes. Five are prism bugs or gaps:
 
@@ -78,7 +82,7 @@ held-out sample (100 sites, drawn after those fixes) gives **93.0% not wrong (95
 wrong. Four of the 7 wrong sites are in the Go fallback used only when `go list` fails (jwx); 2 more
 were fixed after the sample. These judges were stricter than the first adjudication (a type named
 only in a declaration counts as wrong), so the figure is not directly comparable with the 98.1%
-above. The same judges, blind to the tool, then checked every located CBOMkit and cdxgen finding:
+above. Three more fresh judges, also not told the tool, then checked every located CBOMkit and cdxgen finding:
 **CBOMkit 73.4% not wrong (109 findings; 81.7% if an HMAC's inner hash counts), cdxgen 5 of 5**,
 against prism's 93.0%. cdxgen types 30% of key and certificate files right (all are "certificate");
 prism types all 120 it reports right and misses 6 (4 OpenSSH certificates, 2 explicit-parameter EC
@@ -311,7 +315,7 @@ Each was found by a difference that turned out not to be a tool's fault.
 | axios | npm | 679 | 100 / 100 | 100 / 99 | 100 / 99 | 100 / 99 |
 | nest | npm | 1419 | 100 / 100 | 100 / 100 | 100 / 100 | 100 / 100 |
 | core | pnpm | 610 | 100 / 100 | 100 / 97 | 100 / 100 | 100 / 100 |
-| vite | pnpm | 1323 | 100 / 100 | 100 / 99 | 100 / 100 | no SBOM |
+| vite | pnpm | 1201 | 100 / 100 | 100 / 99 | 100 / 100 | no SBOM |
 | koel | pnpm, composer | 1108 | 100 / 100 | 96 / 100 | 100 / 100 | 100 / 100 |
 | prettier | yarn berry | 1048 | 100 / 100 | 100 / 100 | 100 / 99 | 100 / 100 |
 | jest | yarn berry | 2160 | 100 / 100 | 100 / 100 | 99 / 99 | 100 / 100 |

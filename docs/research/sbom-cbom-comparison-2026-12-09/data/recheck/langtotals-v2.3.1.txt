@@ -1,0 +1,56 @@
+
+== packages, scope project (recall / precision; TP FN FP)
+C#                     repos  3  prism 56.1/96.5 (384 301 14) | syft 37.4/100.0 (256 429 0) | trivy 56.5/98.0 (387 298 8) | cdxgen 70.7/96.2 (484 201 19)
+C/C++                  repos  4  prism 84.6/64.7 (11 2 6) | syft 53.8/77.8 (7 6 2) | trivy 53.8/100.0 (7 6 0) | cdxgen 53.8/100.0 (7 6 0)
+Go                     repos  5  prism 100.0/100.0 (533 0 0) | syft 100.0/100.0 (533 0 0) | trivy 100.0/100.0 (533 0 0) | cdxgen 99.2/100.0 (529 4 0)
+Java/Kotlin            repos  7  prism 90.3/100.0 (426 46 0) | syft 62.1/16.0 (293 179 1540) | trivy 25.6/99.2 (121 351 1) | cdxgen 87.9/85.7 (415 57 69)
+JavaScript/TypeScript  repos 14  prism 100.0/100.0 (12046 0 0) | syft 100.0/99.8 (12046 0 28) | trivy 99.9/99.6 (12029 17 46) | cdxgen 100.0/99.8 (12045 1 24)
+PHP                    repos  4  prism 100.0/100.0 (662 0 0) | syft 73.7/100.0 (488 174 0) | trivy 100.0/100.0 (662 0 0) | cdxgen 100.0/100.0 (662 0 0)
+Python                 repos  8  prism 100.0/100.0 (816 0 0) | syft 85.7/99.9 (699 117 1) | trivy 99.8/99.0 (814 2 8) | cdxgen 95.1/93.7 (776 40 52)
+Rust                   repos  7  prism 100.0/100.0 (1419 0 0) | syft 100.0/100.0 (1419 0 0) | trivy 90.1/100.0 (1279 140 0) | cdxgen 99.2/100.0 (1408 11 0)
+Swift                  repos  3  prism 100.0/100.0 (55 0 0) | syft 100.0/100.0 (55 0 0) | trivy 100.0/100.0 (55 0 0) | cdxgen 100.0/82.1 (55 0 12)
+
+== packages, scope all (recall / precision; TP FN FP)
+C#                     repos  3  prism 58.2/97.4 (518 372 14) | syft 42.2/100.0 (376 514 0) | trivy 58.5/98.5 (521 369 8) | cdxgen 73.7/97.2 (656 234 19)
+C/C++                  repos  4  prism 84.6/64.7 (11 2 6) | syft 53.8/77.8 (7 6 2) | trivy 53.8/100.0 (7 6 0) | cdxgen 53.8/100.0 (7 6 0)
+Go                     repos  5  prism 100.0/100.0 (537 0 0) | syft 100.0/100.0 (537 0 0) | trivy 100.0/100.0 (537 0 0) | cdxgen 98.9/100.0 (531 6 0)
+Java/Kotlin            repos  7  prism 90.3/100.0 (426 46 0) | syft 62.1/16.0 (293 179 1540) | trivy 25.6/99.2 (121 351 1) | cdxgen 87.9/85.7 (415 57 69)
+JavaScript/TypeScript  repos 14  prism 77.9/100.0 (13823 3911 0) | syft 100.0/99.8 (17734 0 28) | trivy 99.9/99.7 (17714 20 46) | cdxgen 100.0/99.9 (17732 2 24)
+PHP                    repos  4  prism 99.0/100.0 (662 7 0) | syft 74.0/100.0 (495 174 0) | trivy 100.0/100.0 (669 0 0) | cdxgen 100.0/100.0 (669 0 0)
+Python                 repos  8  prism 100.0/100.0 (846 0 0) | syft 85.6/99.9 (724 122 1) | trivy 99.2/99.1 (839 7 8) | cdxgen 91.8/93.7 (777 69 52)
+Rust                   repos  7  prism 100.0/100.0 (1776 0 0) | syft 100.0/100.0 (1776 0 0) | trivy 91.9/100.0 (1632 144 0) | cdxgen 99.4/100.0 (1765 11 0)
+Swift                  repos  3  prism 100.0/100.0 (86 0 0) | syft 100.0/100.0 (86 0 0) | trivy 100.0/100.0 (86 0 0) | cdxgen 100.0/87.8 (86 0 12)
+
+== edges (project scope; recall / precision)
+C#                     prism 32.0/100.0 | syft 32.0/100.0 | trivy 32.0/100.0 | cdxgen 42.0/93.9
+Go                     prism 100.0/100.0 | syft 0.0/None | trivy 0.0/None | cdxgen 3.9/100.0
+Java/Kotlin            prism 95.7/100.0 | syft 81.2/12.6 | trivy 46.9/100.0 | cdxgen 55.4/73.9
+JavaScript/TypeScript  prism 98.7/98.1 | syft 96.6/58.3 | trivy 98.7/96.6 | cdxgen 98.3/96.7
+PHP                    prism 100.0/99.7 | syft 0.0/None | trivy 94.6/100.0 | cdxgen 94.6/100.0
+Python                 prism 100.0/100.0 | syft 100.0/89.6 | trivy 99.1/97.0 | cdxgen 98.3/96.5
+Rust                   prism 100.0/100.0 | syft 100.0/100.0 | trivy 90.1/100.0 | cdxgen 95.5/100.0
+Swift                  prism None/None | syft None/None | trivy None/None | cdxgen None/0.0
+
+== direct (project scope; recall / precision)
+C#                     prism 98.6/92.8 | syft 95.7/100.0 | trivy 98.6/94.0 | cdxgen 98.6/90.1
+C/C++                  prism 50.0/13.3 | syft None/None | trivy None/0.0 | cdxgen None/None
+Go                     prism 100.0/98.0 | syft 0.0/None | trivy 100.0/28.1 | cdxgen 67.3/100.0
+Java/Kotlin            prism 98.5/100.0 | syft 97.3/69.5 | trivy 47.3/96.3 | cdxgen 93.1/92.4
+JavaScript/TypeScript  prism 99.2/98.9 | syft 45.7/80.2 | trivy 80.6/71.9 | cdxgen 87.3/14.0
+PHP                    prism 100.0/100.0 | syft 0.0/None | trivy 100.0/100.0 | cdxgen 100.0/100.0
+Python                 prism 100.0/97.6 | syft 21.0/100.0 | trivy 87.6/55.6 | cdxgen 35.3/68.8
+Rust                   prism 100.0/100.0 | syft 100.0/100.0 | trivy 89.7/100.0 | cdxgen 98.4/100.0
+Swift                  prism None/0.0 | syft None/None | trivy None/0.0 | cdxgen None/0.0
+
+== licensed share of correctly found packages (project scope)
+C#                     prism 0.0 | syft 0.0 | trivy 0.0 | cdxgen 0.0
+C/C++                  prism 0.0 | syft 0.0 | trivy 0.0 | cdxgen 0.0
+Go                     prism 72.2 | syft 100.0 | trivy 0.0 | cdxgen 0.0
+Java/Kotlin            prism 98.6 | syft 99.7 | trivy 100.0 | cdxgen 82.2
+JavaScript/TypeScript  prism 53.1 | syft 30.9 | trivy 31.0 | cdxgen 30.9
+PHP                    prism 100.0 | syft 100.0 | trivy 100.0 | cdxgen 100.0
+Python                 prism 0.0 | syft 0.0 | trivy 0.0 | cdxgen 0.0
+Rust                   prism 84.1 | syft 0.0 | trivy 0.0 | cdxgen 0.0
+Swift                  prism 0.0 | syft 0.0 | trivy 0.0 | cdxgen 0.0
+
+skipped (a tool wrote no SBOM): ['vite', 'poetry']

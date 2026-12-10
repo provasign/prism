@@ -195,6 +195,25 @@ func TestSBOM(t *testing.T) {
 }
 
 // The licenses CycloneDX takes: an SPDX id, an expression of ids, or a name.
+// CycloneDX takes a list of licenses or one expression, not both.
+func TestCDXLicensesNeverMixExpressionAndLicense(t *testing.T) {
+	for _, c := range []struct {
+		in   []string
+		want string
+	}{
+		{[]string{"MIT OR Apache-2.0"}, `[{"expression":"MIT OR Apache-2.0"}]`},
+		{[]string{"EPL-2.0", "GPL-2.0 WITH Classpath-exception-2.0"}, `[{"license":{"id":"EPL-2.0"}},{"license":{"name":"GPL-2.0 WITH Classpath-exception-2.0"}}]`},
+		{[]string{"CDDL 1.1", "MIT OR BSD-3-Clause"}, `[{"license":{"name":"CDDL 1.1"}},{"license":{"name":"MIT OR BSD-3-Clause"}}]`},
+		{[]string{"MIT", "Apache-2.0"}, `[{"license":{"id":"MIT"}},{"license":{"id":"Apache-2.0"}}]`},
+		{nil, `null`},
+	} {
+		b, _ := json.Marshal(cdxLicenses(c.in))
+		if string(b) != c.want {
+			t.Errorf("%q: %s, want %s", c.in, b, c.want)
+		}
+	}
+}
+
 func TestCDXLicense(t *testing.T) {
 	for in, want := range map[string]string{
 		"MIT":                 `[{"license":{"id":"MIT"}}]`,
@@ -365,6 +384,24 @@ func TestSBOMCountsFixturesDirByDefault(t *testing.T) {
 	}
 	if rep.Complete || !strings.Contains(rep.Incomplete, "c (dependencies not verified)") || rep.NotCounted != "" {
 		t.Errorf("complete=%v incomplete=%q notCounted=%q; want the C file counted", rep.Complete, rep.Incomplete, rep.NotCounted)
+	}
+}
+
+// A requirements.txt "==" pin has a version, stated by a build file: it
+// is not counted as a package without one.
+func TestSBOMDeclaredVersionIsNotCalledUnpinned(t *testing.T) {
+	isolateCaches(t)
+	dir := cbomFixture(t, map[string]string{
+		"app.py":           "import requests\n",
+		"requirements.txt": "requests==2.32.3\nflask\n",
+	}, nil)
+	rep, err := SBOM(context.Background(), dir, SBOMOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(rep.Incomplete, "1 package(s) at a version a build file states, not one a lockfile pins") ||
+		strings.Contains(rep.Incomplete, "without a pinned version") {
+		t.Errorf("incomplete = %q", rep.Incomplete)
 	}
 }
 
