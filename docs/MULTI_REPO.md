@@ -200,7 +200,10 @@ workspace_server: https://links.example        # in prism.yaml of a repository t
 ```
 
 A push uploads where the repository references other repositories' symbols, one source line per
-reference, and its declarations' signatures, at its commit. No source bodies, no machine paths.
+reference, and its declarations' signatures, at its commit. Since v2.1 it also uploads the
+dependency versions each build unit resolves and per-language coverage (bundle format 2, which
+needs a v2.1 or later server); `prism deps --symbol '<key>' --server .` then lists every uploaded
+site of one symbol with the version each repository uses. No source bodies, no machine paths.
 A tree with uncommitted changes is refused. Answers from the server are marked with the
 repository's commit and upload date. A repository linked locally is not listed again. Answers say
 how many uploaded repositories the token may not read. A server that cannot be reached, or

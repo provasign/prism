@@ -1,11 +1,11 @@
 # Engine benchmark: change-impact completeness
 
-Engine-only track (MKT-03): no model is involved. For each case, change-impact's sites are scored against
+Engine-only track: no model is involved. For each case, change-impact's sites are scored against
 committed ground truth: every site the merged upstream change had to touch. Recall is the share of
 required sites reported. Precision is the share of reported non-test sites that are required; sites in
 test files are neutral (harness/scoring/score.py).
 
-- prism: v2.0.0 (commit `4390490`), run by the release workflow's gate on the tag
+- prism: v2.2.0 (commit `67a13f0`), run by the release workflow's gate on the tag
 - invariant suite: `provasign/research` at `193af22a872b`, `harness/scoring/ci_invariants.py`
 - result: all invariants held
 
@@ -60,12 +60,12 @@ than one group (a declaration that is also a family member), which scoring count
 
 **Determinism (double cold index, byte-identical counts)**
 
-- gin: pass1=(2161, 11590) pass2=(2161, 11590): OK
+- gin: pass1=(2161, 12507) pass2=(2161, 12507): OK
 
 **Decoy invariant (comments must not change the graph)**
 
-- gin: 99 files decoyed; symbols 2161/2161, edges 11590/11590: OK
-- commons-collections: 661 files decoyed; symbols 12489/12489, edges 71837/71837: OK
+- gin: 99 files decoyed; symbols 2161/2161, edges 12507/12507: OK
+- commons-collections: 661 files decoyed; symbols 12489/12489, edges 71969/71969: OK
 - typeorm: 3159 files decoyed; symbols 18217/18217, edges 68539/68539: OK
 
 ## Corpus
@@ -88,7 +88,7 @@ than one group (a declaration that is also a family member), which scoring count
 git -C research checkout 193af22a872b
 python3 harness/scoring/ci_invariants.py --corpus-root /tmp/ci-corpus --prism ./prism \
   --decoy-injector $(go env GOPATH)/bin/decoy > ci.log
-python3 scripts/engine_benchmark.py ci.log --prism-commit 4390490 --research-commit 193af22a872b
+python3 scripts/engine_benchmark.py ci.log --prism-commit 67a13f0 --research-commit 193af22a872b
 ```
 
 Use a fresh corpus root: the harness treats any existing corpus directory as already fetched.

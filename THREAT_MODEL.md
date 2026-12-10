@@ -7,7 +7,8 @@ stores a Grove graph and delivery metadata, exposes CLI/MCP/optional loopback
 HTTP surfaces, and may modify coding-tool configuration during `prism init`.
 Optionally it reads other repositories linked to this one (local checkouts or
 read-only clones) and asks a link server that the organization hosts; `prism
-link-server` is that server.
+link-server` is that server. `prism sbom --fetch-licenses` is the one command
+that contacts a public service (deps.dev), and only when that flag is passed.
 
 ## Assets and boundaries
 
@@ -29,7 +30,8 @@ link-server` is that server.
 | Threat | Current control |
 |---|---|
 | Path traversal or symlink escape | Canonical roots and path-within-root checks |
-| Credential/key indexing | Security-sensitive extensions and bare `.env` are excluded from Grove's index |
+| Credential/key indexing | Security-sensitive extensions and bare `.env` are excluded from Grove's index. `prism cbom` reads certificate, key, keystore and TLS configuration files directly to describe them (type, size, subject, algorithms); it never writes a key's value |
+| Package names sent off the machine | Only with `prism sbom --fetch-licenses`: each package whose license is not on the machine is looked up at api.deps.dev by ecosystem, name and version. A package built from a directory of the repository, or an npm package from a registry other than the public one, is never sent |
 | Credentials returned by read or text search | A text search keeps ripgrep semantics but withholds the line text of matches in `.env*`, key, keystore and credential files (`internal/sensitive`); `read` refuses them. `--include-sensitive` (MCP `include_sensitive`) shows them; `sensitive_paths:` in prism.yaml adds patterns and cannot remove the defaults |
 | Hostile files in the tree | Indexing and `read` skip FIFOs, sockets and devices (opening a FIFO blocked forever); `read` reports binary files by size and never loads a file over 2 MB whole |
 | Cross-conversation under-delivery | Direct CLI handlers do not load persistent conversation caches |

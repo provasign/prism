@@ -14,7 +14,7 @@ import (
 // CrossRepo is the part of a component map that crosses the repository
 // boundary: edges between this repository's components and those of its
 // linked repositories and of repositories uploaded to the link server.
-// docs/design/cross-repo-map.md.
+// User-facing behaviour: docs/MULTI_REPO.md.
 type CrossRepo struct {
 	Repos    []CrossRepoInfo `json:"repos"`
 	Edges    []CrossEdge     `json:"edges"`

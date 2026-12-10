@@ -324,7 +324,8 @@ var commandTable = []*command{
                                   name); a verdict (breaking | additions-only |
                                   compatible) with in-repo callers. Exit 1 if breaking.
                                   Untracked files are left out; [--include-untracked]
-                                  [--format text|json] ([--json] = --format json)`},
+                                  [--format text|json] ([--json] = --format json)
+`},
 	{name: "deps", flags: "--symbol= --sites --unused --all --capabilities --tree --why --dir= --server= --format= --json", run: cmdDeps, help: `  prism deps [dir]                Dependencies each build unit uses, at the version it
                                   resolves (go.mod, go.work, npm, pnpm and yarn locks, the
                                   Java classpath per module, Cargo, Composer, NuGet, Python

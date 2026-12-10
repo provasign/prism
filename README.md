@@ -21,7 +21,7 @@ A change to a shared library reaches services you don't have checked out. The li
 | **Scale** | Any number of replicas on shared storage; p99 under 25 ms at 1,000 repositories and about a million references |
 | **Security** | TLS and mTLS, an audit log of every request, rate limits, no secrets or source bodies stored |
 | **Operations** | Container image and Helm chart, Prometheus metrics, retention, integrity check, backup and restore |
-| **Languages** | Go, Java, TypeScript / JavaScript, Python |
+| **Languages** | Go, Java, TypeScript / JavaScript (compiler-resolved); Kotlin (typed by the classpath); Python, Rust, PHP (import-scoped). C# references are not uploaded |
 
 ```sh
 prism link-server token create --tokens tokens.json --name ci-payments --upload github.com/acme/payments-api
@@ -46,13 +46,16 @@ Text search is excellent for locating a name. It cannot reliably distinguish ref
 | Evolve an interface | `prism missing-implementations` |
 | Check an agent-authored diff | `prism verify` |
 | Enforce component boundaries | `prism arch` |
+| See which dependency versions the code uses, and where | `prism deps` |
+| Find the code that calls a method from a vulnerable dependency | `prism deps --symbol`, then `prism callers` |
+| Write a software or cryptography bill of materials | `prism sbom` / `prism cbom` |
 
 Structural results report indexed coverage and known stale, partial, or heuristic evidence. A closed indexed result does not prove that every runtime caller or required edit is known.
 
 ## Benchmark
 
 Reference benchmark: [docs/benchmarks/prism-v1.9.1-2026-11-29.md](docs/benchmarks/prism-v1.9.1-2026-11-29.md)
-(2026-11-29), measured on v1.9.1; 2.0 gives the same answers apart from two fixes (see [Upgrading to 2.0](#upgrading-to-20)). Claude Code with Sonnet 5.5, native tools vs Prism through the CLI
+(2026-11-29), measured on v1.9.1. 2.x was not re-benchmarked: 2.0 changed two answers (see [Upgrading to 2.0](#upgrading-to-20)), and 2.1 and 2.2 added commands and moved to Grove v0.67.0. Claude Code with Sonnet 5.5, native tools vs Prism through the CLI
 interface (`prism init --interface cli`). Same tasks, checkouts and tests in both
 arms. Task cost is everything after the first request of a session, repriced at
 Sonnet 5.5's 5-minute-cache prices.
@@ -228,6 +231,11 @@ prism change-impact --diff --base main       # what the working-tree diff reache
 prism export --format scip -o index.scip     # the graph as a SCIP index (Sourcegraph, Glean, ...)
 prism sbom -o sbom.cdx.json                  # CycloneDX 1.6 software bill of materials
 prism cbom -o cbom.cdx.json                  # CycloneDX 1.6 cryptography bill of materials
+prism deps                                   # each build unit's dependencies, versions and use sites
+prism deps github.com/spf13/cobra --sites    # the symbols used from one dependency, every site
+prism deps --capabilities crypto             # standard-library crypto calls, weak algorithms flagged
+prism deps --unused                          # direct Go and npm dependencies with no source use
+prism deps --symbol 'go:example.com/lib#Client.Do' --server .   # every uploaded site, with the version each uses
 ```
 
 Every command prints text by default. Pass `--format json` for machine-readable output.
@@ -287,6 +295,23 @@ prism deps --tree                   # each build unit's tree
 prism deps --tree jackson-databind  # the part below one package
 ```
 
+**From an advisory to the code that reaches it.** Prism has no vulnerability database. Given a
+package and symbol from an advisory, it answers whether the build has the package, why, and
+which code calls the symbol:
+
+```sh
+prism deps --why github.com/google/licensecheck            # in the build? through which chain?
+prism deps github.com/google/licensecheck --sites          # which of its symbols the code uses, every site, per version
+prism deps --symbol 'go:github.com/google/licensecheck#Scan'   # the sites of one symbol, with the enclosing function
+prism callers classifyLicense --depth 5                    # what reaches that function, as a tree
+prism path cmdSBOM classifyLicense                         # one resolved call path from an entry point
+prism deps --symbol 'go:github.com/google/licensecheck#Scan' --server .   # the same, across every repository uploaded to the link server
+```
+
+Sites are compiler-resolved for Go, Java and TypeScript. Python, Rust and PHP sites are matched
+through imports and say so; a method called on an object a library returned is not attributed
+there. A symbol reached only by reflection or across a service boundary is not found.
+
 Checked edge for edge against each ecosystem's own tree: `npm ls`, `cargo metadata`, `composer
 show --tree`, `go mod graph`, `uv tree`, `gradle dependencies` and `mvn dependency:tree`, with no
 differences.
@@ -294,7 +319,10 @@ differences.
 Checked against independent tools on 22 repositories: package lists match Syft's for Go, npm,
 pnpm, yarn, Cargo, Composer, NuGet and Python locks; licenses match Maven's effective POM or
 Syft's parent-POM resolver for every Maven package, `cargo metadata` for every crate Cargo reads,
-and Syft for Go modules, npm, Composer and Python packages, where both have one.
+and Syft for Go modules, npm, Composer and Python packages, where both have one. A wider
+comparison with Syft, Trivy, cdxgen and CBOMkit on 45 SBOM and 20 CBOM repositories, every
+difference adjudicated, is in
+[docs/research/sbom-cbom-comparison-2026-12-09](docs/research/sbom-cbom-comparison-2026-12-09/README.md).
 
 `prism cbom` lists the cryptographic assets the repository's own Go, Java,
 JavaScript/TypeScript and Python code names: algorithms (with primitive, mode, padding, curve and
@@ -489,7 +517,7 @@ prism graph --no-open --port 9000 path/to/repo
 ```
 
 `prism graph` serves an interactive view of the indexed graph on localhost until you press Ctrl+C.
-It opens on the repository's packages and the dependencies between them.
+It opens on the **Code** view: the repository's packages and the dependencies between them.
 
 | To | Do |
 |---|---|
@@ -501,7 +529,7 @@ It opens on the repository's packages and the dependencies between them.
 | Re-index changed files | **Re-index** |
 | See third-party libraries: which unit and library depends on which, and why one is in the build | **Libraries** |
 | See a library's SBOM entry (license, version evidence, purl) and the code that uses it | **Libraries**, then a library; its **Code** tab opens each site in the graph or its change impact |
-| See the cryptography: assets by type, weak ones marked, and where the code uses each | **Crypto** |
+| See the cryptography: assets by type, weak ones marked, and where the code uses each | **Crypto**, then an asset; each code site opens in the graph (its callers and callees) or its change impact |
 | Download the SBOM or CBOM (the CycloneDX files `prism sbom` and `prism cbom` write) | **SBOM** or **CBOM**, top right |
 
 **Change impact** lays the symbol's `prism change-impact` answer onto the graph:
@@ -549,7 +577,12 @@ Indexing Java (Maven/Gradle), TypeScript and Rust runs the repository's own buil
 
 ## Upgrading to 2.0
 
-2.0 gives the same answers as 1.9.1 with two fixes: change-impact no longer rewrites `prism_*` names inside the source lines it quotes, and a renamed or dropped Go parameter name is no longer a signature change for `verify`, `test-plan` and `api-diff`. It removes compatibility paths and changes how a few commands read their arguments. Everything that changed for scripts and setups since 1.0:
+2.0 gives the same answers as 1.9.1 with two fixes: change-impact no longer rewrites `prism_*` names inside the source lines it quotes, and a renamed or dropped Go parameter name is no longer a signature change for `verify`, `test-plan` and `api-diff`. It removes compatibility paths and changes how a few commands read their arguments. Everything that changed for scripts and setups since 1.0, newest first:
+
+**In 2.1**
+
+- **`prism workspace push` uploads bundle format 2**, which carries each build unit's resolved dependency versions and per-language coverage. A link server older than 2.1.0 refuses it ("bundle format 2 is newer than this server accepts"), so upgrade the server before consumers' CI. A 2.1 server still reads formats 0 and 1.
+- **C# references into other repositories are not supported.** change-impact falls back to a labelled name search for them, and `workspace push` does not upload them.
 
 **In 2.0**
 
