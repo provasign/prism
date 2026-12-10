@@ -65,6 +65,20 @@ What is checked:
 | Metrics | ops-port `/metrics` counts the uploads, the 403, auth failures and rate-limited requests; `/metrics` is not on the API port |
 | Rate limit and mTLS | a replica with `--rate 2` and `--client-ca`: no client certificate is refused, `PRISM_LINK_CLIENT_CERT/KEY` works, 20 rapid requests get 429 with `Retry-After`, another token is unaffected |
 
+## Other storage backends
+
+`run-backends.sh` runs two replicas on one store for each emulated backend, through the container
+image: VersityGW, SeaweedFS and LocalStack (S3), Azurite (Azure Blob Storage) and fake-gcs-server
+(Google Cloud Storage). TLS, mTLS and rate limits do not depend on the backend; `run-e2e.sh`
+checks those on S3.
+
+```sh
+deploy/compose/run-backends.sh                     # all backends
+BACKENDS="azure gcs" deploy/compose/run-backends.sh
+```
+
+It needs Docker, curl, git and Go; its containers are named `prism-e2e-*` and removed at the end.
+
 ## Use it as a deployment starting point
 
 - Replace `versitygw` with your S3 service. Pass the keys as `AWS_ACCESS_KEY_ID` and

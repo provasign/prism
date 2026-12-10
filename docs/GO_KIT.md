@@ -1,7 +1,7 @@
 # Go library (`pkg/kit`)
 
 `github.com/provasign/prism/v2/pkg/kit` embeds Prism's engine in a Go program —
-the same internals the CLI and MCP server use, behind a four-method facade.
+the same internals the CLI and MCP server use, behind a small facade.
 Downstream agents (e.g. [mason](https://github.com/provasign/mason)) use it to
 invoke tools in-process instead of shelling out.
 
@@ -19,8 +19,9 @@ if err != nil {                     // engine, auto-indexes a never-indexed repo
 }
 defer k.Close() // persists the savings ledger, shuts the engine down
 
-// Invoke runs any tool by its MCP name — same dispatch as the MCP server
-// and the HTTP API. Argument names match the tool's MCP inputSchema.
+// Invoke runs any tool by its prism_* name — the same dispatch and argument
+// names as the HTTP API (the list is core.DispatchableTools; the argument
+// schemas are in internal/core/schema_tools.go).
 out, err := k.Invoke("prism_change_impact", map[string]any{
     "query": "ResponseWriter.Status",
 })
@@ -42,7 +43,7 @@ s := k.Savings() // OriginalTokens, DeliveredTokens, SavedPercent
 | Symbol | Purpose |
 |---|---|
 | `Open(dir) (*Kit, error)` | Open a session: load `prism.yaml`, start the embedded engine, auto-index if the repo has never been indexed, attach the per-root ledger |
-| `(*Kit).Invoke(tool, args) (any, error)` | Run one tool by its MCP name; returns the raw result value |
+| `(*Kit).Invoke(tool, args) (any, error)` | Run one tool by its `prism_*` name (the HTTP API's routes); returns the raw result value |
 | `(*Kit).FileSymbols(ctx, relPath)` | The engine's indexed symbols for one repo-relative file, as plain data (`Name`, `QualifiedName`, `Kind`, `Line`) |
 | `(*Kit).Savings()` | Ledger totals for this root as plain data |
 | `(*Kit).Root()` | The absolute repository root the Kit is bound to |
@@ -50,7 +51,7 @@ s := k.Savings() // OriginalTokens, DeliveredTokens, SavedPercent
 
 ## Notes
 
-- **Results are `any`** — the same JSON-shaped values the MCP server returns.
+- **Results are `any`** — the same JSON-shaped values the HTTP API returns.
   Type-assert to `map[string]any` / marshal as needed; there are no typed
   result structs at this layer.
 - **One Kit per root.** Open a second Kit for a second repository.

@@ -14,7 +14,7 @@ It is one of three ways to bring another repository into an answer
 | Cache clone (`prism workspace add https://host/org/app.git@ref`) | You can clone it, but don't work in it | Yes, read-only, at one commit |
 | Link server (`workspace_server:` in `prism.yaml`) | Many consumers, or ones you can't or shouldn't clone | No: one line per use, plus signatures |
 
-The link server shipped in v1.4.0; this guide is current for Prism 2.0. Differences from
+The link server shipped in v1.4.0; this guide is current for Prism 2.2. Differences from
 v1.3.x are marked; see also [Upgrading from v1.3](#upgrading-from-v13).
 
 ## Contents
@@ -40,6 +40,7 @@ v1.3.x are marked; see also [Upgrading from v1.3](#upgrading-from-v13).
 - [Sizing and performance](#sizing-and-performance)
 - [Security model](#security-model)
 - [Limits](#limits)
+- [Upgrading to 2.1 or later](#upgrading-to-21-or-later)
 - [Upgrading from v1.3](#upgrading-from-v13)
 - [Troubleshooting](#troubleshooting)
 - [What was tested](#what-was-tested)
@@ -125,7 +126,7 @@ before uploading anything.
 
 ```json
 {
-  "format": 1,
+  "format": 2,
   "repo": "github.com/acme/app",
   "sha": "68ba972628e85f3d795ba927a43260357fa9148d",
   "ref": "main",
@@ -140,18 +141,24 @@ before uploading anything.
   "defs": [{
     "key": "go:github.com/acme/app#main", "kind": "function", "name": "main",
     "signature": "func main()", "file": "main.go", "line": 5
-  }]
+  }],
+  "index": { "head": "68ba972628e85f3d795ba927a43260357fa9148d", "ref": "main" },
+  "coverage": [{ "language": "go", "files": 1, "state": "complete" }],
+  "dependencies": [{ "scope": "go.mod", "ecosystem": "go", "name": "github.com/acme/lib", "version": "v0.1.0", "evidence": "declared", "direct": true }]
 }
 ```
 
 | Field | What it holds |
 |---|---|
-| `format` | The bundle format version (1). v1.3.x bundles have none and are read as 0 |
+| `format` | The bundle format version: 2 since v2.1.0, 1 from v1.4.0 to v2.0.x. v1.3.x bundles have none and are read as 0 |
 | `repo` | Stable name: `host/org/repo` from the `origin` remote, else the directory name. `--repo` overrides it |
 | `sha`, `ref` | The commit, and the branch it was exported from (`--ref` overrides it) |
 | `packages`, `requires` | What the repository's build manifests declare and require: ecosystem, name, pinned version and manifest file. `local: true` means the dependency was built from a local directory, so the pinned version is not what it was built against. The directory itself is not uploaded |
 | `refs` | Each use of another repository's symbol: key, file, enclosing symbol, line, column, **the one source line**, and whether it is in a test file |
 | `defs` | Each symbol the repository declares, with its signature, file and line |
+| `index` | Format 2: the index snapshot the bundle was read from (commit, branch, and `stale` when the index could not be refreshed to the bundle's commit) |
+| `coverage` | Format 2: per language, whether reference sites into dependencies were recorded (`complete`, `partial`, `import-scoped`, `absent`, `not-recorded`, `unsupported`), as `prism deps` reports it |
+| `dependencies` | Format 2: each dependency instance a build unit resolves, with its version and how the version is known (`declared`, `locked`, `observed`, `unknown`); no machine-local path. Each entry of `refs` names its instance in `dep` (1-based), or `own` for the repository's own code |
 
 **Not uploaded:** function bodies, whole files, history, or any path from the uploading machine.
 The only source text is the one line per reference and each declaration's signature. That is
@@ -165,7 +172,12 @@ Keys by language:
 | Go | `go:<module path>/<package>#Name` | `go.mod` require |
 | Java | `jvm:<java package>#Type.member` | `pom.xml` / Gradle dependency (`maven:group:artifact`) |
 | TypeScript / JavaScript | `npm:<package>#Name` | `package.json` dependency |
-| Python | `py:<distribution>#name` | `pyproject.toml` dependency (`pypi:`); sites are labelled `[import-scoped]` |
+| Python | `py:<module>#name` | `pyproject.toml` dependency (`pypi:`); sites are labelled `[import-scoped]` |
+| Kotlin | `jvm:<package>#Type.member` | As Java; sites are labelled `[import-scoped]` (typed by the build's classpath, not kotlinc) |
+| Rust | `rs:<crate>#<path>` | `Cargo.toml` dependency; sites are labelled `[import-scoped]` |
+| PHP | `php:<Namespace>#<Class>.<member>` | `composer.json` dependency; sites are labelled `[import-scoped]` |
+
+C# references are not uploaded: Prism does not support them across repositories.
 
 ## Credentials and access
 
@@ -461,7 +473,7 @@ it to a private address.
 | `prism_link_heap_inuse_bytes` | gauge | Go heap in use |
 | `prism_link_uptime_seconds` | gauge | Seconds since start |
 
-`GET /health` returns `{"service":"prism-link","status":"ok","formats":[0,1]}` on both the public
+`GET /health` returns `{"service":"prism-link","status":"ok","formats":[0,1,2]}` on both the public
 port (no token needed) and the ops port. `formats` lists the bundle formats the server accepts.
 
 Suggested alerts:
@@ -687,8 +699,9 @@ When the server is not reached, or some repositories are not readable, `safeToCl
 `false`, so an agent cannot claim it found everything. With `--format json`, the server's sites
 are in `workspaceConsumers` and the coverage line in `workspaceScope`.
 
-Site tags: `[test]` for a test file; `[import-scoped]` for a Python site, which is matched by import
-and name rather than resolved by a compiler.
+Site tags: `[test]` for a test file; `[import-scoped]` for a Python, Rust or PHP site, which is matched
+by import and name rather than resolved by a compiler, and for a Kotlin site, typed by the build's
+classpath.
 
 ## HTTP API
 
@@ -699,7 +712,7 @@ Every endpoint except `/health` needs `Authorization: Bearer <token>`. Errors ar
 |---|---|---|---|
 | `GET /health` | none | | `{"service","status","formats"}` |
 | `POST /link/bundle` | upload | A bundle (up to `--max-bundle-mb`) | `{"stored":"<repo>@<sha>","refs":N,"defs":N}`; 400 bad bundle or newer format, 403 not allowed, 413 too large |
-| `POST /link/consumers` | read | `{"keys":[...], "excludePackages":[...], "packages":[...], "refs":{"<repo>":"<branch>"}}` | `{"repos":[{"repo","sha","ref","created","requires","sites":[...]}], "searched":N, "unreadable":N}` |
+| `POST /link/consumers` | read | `{"keys":[...], "excludePackages":[...], "packages":[...], "refs":{"<repo>":"<branch>"}}` | `{"repos":[{"repo","sha","ref","created","requires","sites":[...]}], "searched":N, "unreadable":N}`; a repository uploaded in format 2 also has `"dependencies","index","coverage"` |
 | `POST /link/define` | read | `{"key":"go:…#Name"}` or `{"name":"Name"}` | `{"repos":[{"repo","sha","ref","defs":[...]}], "unreadable":N}` |
 | `GET /link/repos` | read | | `{"repos":[{"repo","refs","latest","commits"}]}`, readable ones only |
 | `POST /link/delete` | admin | `{"repo":"…"}` or `{"repo":"…","sha":"…"}` | `{"deleted":…}` |
@@ -776,6 +789,17 @@ Answer size grows with how widely a symbol is used: in this test a consumers ans
 - S3 credentials: static keys or web identity; not EC2 or ECS instance credentials. GCS:
   metadata server or service-account keys; not `external_account` federation files.
 
+## Upgrading to 2.1 or later
+
+Clients from v2.1.0 upload bundle format 2. A server older than v2.1.0 refuses it with `bundle
+format 2 is newer than this server accepts`, so upgrade the server first, then the clients in CI.
+A v2.1 server still stores and answers format 0 and 1 bundles, with the declared requirement as
+the only version.
+
+Per symbol, `prism deps --symbol 'go:github.com/acme/lib#Normalize'
+--server .` lists every uploaded site of that symbol, per repository, with the dependency version
+each one uses (`.` means `workspace_server` in `prism.yaml`).
+
 ## Upgrading from v1.3
 
 | v1.3 | v1.4 |
@@ -801,7 +825,7 @@ but get no `unreadable` count and no pins for Java and Python.
 | `link-server: no credentials: pass --tokens …` | Create a token file, set `PRISM_LINK_TOKEN`, or pass `--no-auth` |
 | `workspace push: 401 Unauthorized: missing, unknown, revoked or expired token` | Wrong, revoked or expired token; check `token list` |
 | `workspace push: 403 …: token "ci-app" may not upload "…"` | The repository name doesn't match the token's `--upload`; check `--repo` and the token |
-| `workspace push: 400 …: bundle format 2 is newer than this server accepts` | Upgrade the server |
+| `workspace push: 400 …: bundle format 2 is newer than this server accepts` | A v2.1+ client against an older server: upgrade the server |
 | `workspace push: the tree has uncommitted changes …` | Commit, or push from a clean CI checkout |
 | `workspace push: HEAD is detached, so no branch is recorded …` | Add `--ref main` in CI |
 | `… NOT READABLE with this token, not searched` in an answer | Your read token doesn't cover those repositories; ask for a wider one if you need them |

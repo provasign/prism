@@ -1,8 +1,12 @@
 # External references, dependency versions and capability sites (design and plan, 2026-12-07)
 
-**Status (2026-12-07, end of day):** steps 1 to 6 are built and committed locally in grove and
-prism; nothing is pushed or released. Step 7 (agent-visible) is not started and waits for the A/B
-gate. Step 0's per-language measurement and the milestone fixtures are still open. See
+**Status (2026-12-10):** steps 0 to 6 shipped in Prism v2.1.0 (2026-12-09), with `prism sbom`
+and `prism cbom`; the explorer's Libraries, SBOM, CBOM and Crypto views shipped in v2.1.0 and
+v2.2.0. Step 7 (agent-visible pin line) is not started and waits for the A/B gate. Two answers
+did change outside step 7: C# cross-repository references became name-matched only, and Kotlin
+sites are labelled import-scoped. The one network call is the opt-in `prism sbom
+--fetch-licenses` (deps.dev). The rest of this document is the working record as written; dated
+statements such as "committed locally" describe that day. See
 [Status and limits found](#status-and-limits-found-2026-12-07).
 
 Revised 2026-12-07 after a Codex review: Java joins the first milestone, versions carry how they

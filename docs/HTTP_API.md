@@ -13,7 +13,7 @@ runs take the first automatically). The server indexes the project on startup.
 
 ## Security
 
-The listener binds to `127.0.0.1` and every request is checked (SEC-02):
+The listener binds to `127.0.0.1` and every request is checked:
 
 - `Host` must be a loopback name. This defeats DNS rebinding.
 - `Origin`, when sent, must be the server's own origin.
@@ -67,37 +67,44 @@ v2.0.0.
 
 ## Request / response contract
 
-- **Request body**: a single JSON object holding the tool's arguments — the
-  same argument names as the MCP `inputSchema` for that tool (see
-  `tools/list` output or the CLI help for each command). An empty body is
-  allowed for tools with no required arguments.
+- **Request body**: a single JSON object holding the tool's arguments. The
+  argument names and types are each tool's schema in
+  `internal/core/schema_tools.go` (since 2.0, MCP `tools/list` shows only the
+  `prism` tool, not these). An empty body is allowed for tools with no
+  required arguments.
 - **Responses**:
   - `200` — tool result as JSON (shape identical to the MCP result payload)
   - `400` — request body was not valid JSON: `{"error":"..."}`
   - `500` — the tool returned an error (bad arguments included):
     `{"error":"..."}`
+  - `401`, `403`, `415` — refused by the security checks below, as plain text:
+    a missing or wrong bearer token, a non-loopback `Host` or foreign
+    `Origin`, or a `POST` that is not `Content-Type: application/json`.
 
-There are no other status codes; argument validation errors surface as `500`
-with the tool's own message.
+Argument validation errors surface as `500` with the tool's own message.
 
 ## Examples
 
+Every request needs the token and the JSON content type:
+
 ```sh
+H=(-H "Authorization: Bearer $(cat .grove/serve.token)" -H "Content-Type: application/json")
+
 # Complete change set for a signature change
-curl -s localhost:8888/prism_change_impact \
+curl -s "${H[@]}" localhost:8888/prism_change_impact \
   -d '{"query": "ResponseWriter.Status"}'
 
 # Context around anchor terms (terms is REQUIRED)
-curl -s localhost:8888/prism_query \
+curl -s "${H[@]}" localhost:8888/prism_query \
   -d '{"terms": ["ledger"]}'
 
 # Pure grep over the repo
-curl -s localhost:8888/prism_search \
+curl -s "${H[@]}" localhost:8888/prism_search \
   -d '{"query": "TODO", "scope": "text", "limit": 50}'
 
 # Diff completeness gate (nonzero "missed" means incomplete)
-curl -s localhost:8888/prism_verify -d '{"base": "HEAD~1"}'
+curl -s "${H[@]}" localhost:8888/prism_verify -d '{"base": "HEAD~1"}'
 
 # No-argument tools take an empty body
-curl -s -X POST localhost:8888/prism_drift
+curl -s "${H[@]}" -X POST localhost:8888/prism_drift
 ```
