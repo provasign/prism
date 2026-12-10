@@ -1,19 +1,21 @@
 name: shale
 on:
-  pull_request_target:          # write-capable token for fork PRs — safe because
-    types: [opened, synchronize, reopened]   # we never check out PR code
+  # pull_request, not pull_request_target: GitHub blocks pull_request_target on
+  # public repositories by default (runs end in startup_failure). Same-repo PRs,
+  # Dependabot's included, get the write token the permissions below ask for.
+  pull_request:
+    types: [opened, synchronize, reopened]
 permissions:
   contents: read
   pull-requests: write
   checks: write
 jobs:
   card:
+    # A fork PR gets a read-only token on pull_request, so the card could not
+    # be posted. The card is advisory; skip forks instead of failing them.
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
-      # Pinned to a SHA, not the mutable v1 tag. This job runs on
-      # pull_request_target, so the action gets a write-capable token on FORK
-      # pull requests — whatever v1 happens to point at that day executes with
-      # permission to write to this repo. v1 is ours, but "ours" is not the
-      # property that matters when a tag can be moved.
+      # Pinned to a SHA, not the mutable v1 tag: a tag can be moved.
       # v1 = 3d4cb44c188a50518f716f176ecaf29fbbea73dd (shale-action default v0.2.9)
       - uses: provasign/shale-action@3d4cb44c188a50518f716f176ecaf29fbbea73dd   # no actions/checkout — everything via API
