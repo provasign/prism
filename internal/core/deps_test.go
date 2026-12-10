@@ -438,3 +438,21 @@ func TestDepsNameMatchesGoReplacement(t *testing.T) {
 		t.Error("a local replacement directory is not a module name")
 	}
 }
+
+// A package of one of the repository's own Go modules that no dependency
+// provides (under testdata, or not loaded with the module) is first-party
+// code, not an unknown dependency.
+func TestDepsOwnGoModulePackage(t *testing.T) {
+	o := depsOwn{goMods: []string{"example.com/app", "example.com/app/tools/v2"}}
+	for key, want := range map[string]bool{
+		"go:example.com/app/testdata/proto#Message": true,
+		"go:example.com/app#Run":                    true,
+		"go:example.com/app/tools/v2/gen#Main":      true,
+		"go:example.com/application#Run":            false,
+		"go:example.com/other/pkg#F":                false,
+	} {
+		if got := o.unresolved(key); got != want {
+			t.Errorf("unresolved(%s) = %v, want %v", key, got, want)
+		}
+	}
+}

@@ -498,3 +498,17 @@ func TestCBOMGoLeftOut(t *testing.T) {
 		t.Errorf("complete %v %q", ok, why)
 	}
 }
+
+// CycloneDX 1.6 has no PSS padding: the asset keeps its name and the
+// padding is "other".
+func TestCDXPaddingStaysInTheSchemaList(t *testing.T) {
+	for in, want := range map[string]string{"": "", "oaep": "oaep", "pkcs1v15": "pkcs1v15", "raw": "raw", "pss": "other"} {
+		if got := cdxPadding(in); got != want {
+			t.Errorf("cdxPadding(%q) = %q, want %q", in, got, want)
+		}
+	}
+	p := cdxCryptoProperties(CBOMAsset{Asset: CryptoAsset{Type: "algorithm", Name: "RSA-PSS-SHA-256", Primitive: "signature", Padding: "pss"}})
+	if p.AlgorithmProperties.Padding != "other" {
+		t.Errorf("padding = %q", p.AlgorithmProperties.Padding)
+	}
+}

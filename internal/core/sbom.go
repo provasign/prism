@@ -408,21 +408,40 @@ func SBOM(ctx context.Context, root string, opts SBOMOptions) (SBOMReport, error
 			rep.LicenseLookup = failed
 		}
 	}
-	unpinned := 0
 	for _, c := range byRef {
-		if c.Evidence != grove.EvidenceLocked && !(c.Ecosystem == "go" && c.Evidence == grove.EvidenceDeclared) && !c.Local {
-			unpinned++
-		}
 		rep.Components = append(rep.Components, *c)
 	}
-	if unpinned > 0 {
-		gaps = append(gaps, fmt.Sprintf("%d package(s) without a pinned version", unpinned))
-	}
+	gaps = append(gaps, unpinnedGaps(rep.Components)...)
 	sort.Slice(rep.Components, func(i, j int) bool { return rep.Components[i].Ref < rep.Components[j].Ref })
 	rep.Complete = len(gaps) == 0
 	rep.Incomplete = strings.Join(gaps, ", ")
 	rep.NotRead = grove.SkippedBuildDirs(root)
 	return rep, nil
+}
+
+// unpinnedGaps counts the packages no lockfile pins: with no version at
+// all, or at the version a build file states (a requirements.txt "==", a
+// csproj), which nothing holds the packages it brings in to.
+func unpinnedGaps(comps []SBOMComponent) []string {
+	unversioned, declared := 0, 0
+	for _, c := range comps {
+		if c.Evidence == grove.EvidenceLocked || (c.Ecosystem == "go" && c.Evidence == grove.EvidenceDeclared) || c.Local {
+			continue
+		}
+		if c.Version == "" {
+			unversioned++
+		} else {
+			declared++
+		}
+	}
+	var gaps []string
+	if unversioned > 0 {
+		gaps = append(gaps, fmt.Sprintf("%d package(s) without a pinned version", unversioned))
+	}
+	if declared > 0 {
+		gaps = append(gaps, fmt.Sprintf("%d package(s) at a version a build file states, not one a lockfile pins", declared))
+	}
+	return gaps
 }
 
 // gradleBesidePOM is the Gradle build file at root when root also has a
@@ -545,6 +564,25 @@ func cdxLicense(s string) []CDXLicenseChoice {
 	return []CDXLicenseChoice{{License: &CDXLicense{Name: s}}}
 }
 
+// cdxLicenses writes a package's licenses. CycloneDX takes a list of
+// licenses or one expression, never both in one list: with several
+// entries, an expression is written as a license named by it.
+func cdxLicenses(ls []string) []CDXLicenseChoice {
+	var out []CDXLicenseChoice
+	for _, l := range ls {
+		out = append(out, cdxLicense(l)...)
+	}
+	if len(out) < 2 {
+		return out
+	}
+	for i, c := range out {
+		if c.Expression != "" {
+			out[i] = CDXLicenseChoice{License: &CDXLicense{Name: c.Expression}}
+		}
+	}
+	return out
+}
+
 // spdxExpression reports a valid SPDX license expression (SPDX 2.3 annex
 // D) of known ids: compound := simple | compound (AND|OR) compound |
 // "(" compound ")", simple := id["+"] | LicenseRef-x, each optionally
@@ -616,9 +654,7 @@ func CycloneDXSBOM(rep SBOMReport, name, toolVersion string) CDXBOM {
 	var direct []string
 	for _, c := range rep.Components {
 		x := CDXComponent{Type: "library", BOMRef: c.Ref, Group: c.Group, Name: c.Name, Version: c.Version, PURL: c.PURL}
-		for _, l := range c.Licenses {
-			x.Licenses = append(x.Licenses, cdxLicense(l)...)
-		}
+		x.Licenses = cdxLicenses(c.Licenses)
 		if c.Dev {
 			x.Scope = "excluded"
 		}

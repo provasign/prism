@@ -431,11 +431,18 @@ func (a *depsAttributor) attribute(r grove.ExternalRef) (k instKey, ok, own, cou
 // depsOwn tells the repository's own code from a dependency's.
 type depsOwn struct {
 	py, javaDirs, javaTypes, ns, rustMods map[string]bool
+	goMods                                []string // the repository's own Go module paths
 }
 
 func newDepsOwn(root string, imports map[string][]string) depsOwn {
-	return depsOwn{py: pythonOwnModules(imports), javaDirs: javaOwnPackageDirs(imports), javaTypes: javaOwnTypeNames(imports),
+	o := depsOwn{py: pythonOwnModules(imports), javaDirs: javaOwnPackageDirs(imports), javaTypes: javaOwnTypeNames(imports),
 		ns: ownNamespaces(root, imports), rustMods: rustModuleNames(imports)}
+	for _, p := range grove.ManifestPackages(root) {
+		if p.Ecosystem == "go" && p.Name != "" {
+			o.goMods = append(o.goMods, p.Name)
+		}
+	}
+	return o
 }
 
 // known: key names the repository's own code before any lookup; count is
@@ -458,10 +465,22 @@ func (o depsOwn) known(key string) (own, count bool) {
 }
 
 // unresolved: a key no dependency provides names the repository's own
-// code: a Java package it has sources in (a class generated at build
-// time), or a Rust module (Rust 2018 paths are relative to the current
+// code: a package of one of its Go modules, a Java package it has
+// sources in (a class generated at build time), or a Rust module (Rust 2018 paths are relative to the current
 // module: `use media::X` names a module, not a crate).
 func (o depsOwn) unresolved(key string) bool {
+	if rest, ok := strings.CutPrefix(key, "go:"); ok {
+		// A package of one of the repository's own modules that the go
+		// command did not load with it (under testdata, or the module's
+		// packages did not load): first-party code, not a dependency.
+		pkg, _, _ := strings.Cut(rest, "#")
+		for _, m := range o.goMods {
+			if pkg == m || strings.HasPrefix(pkg, m+"/") {
+				return true
+			}
+		}
+		return false
+	}
 	if rest, ok := strings.CutPrefix(key, "rs:"); ok {
 		crate, _, _ := strings.Cut(rest, "#")
 		return o.rustMods[crate]

@@ -25,6 +25,7 @@ type bomScope struct {
 	root     string
 	patterns []string
 	goMod    map[string]bool // directory -> it or a parent holds go.mod
+	left     []string        // the files filter left out
 }
 
 const (
@@ -114,7 +115,22 @@ func (s *bomScope) filter(imports map[string][]string) (map[string][]string, str
 			left = append(left, f)
 		}
 	}
+	s.left = left
 	return out, s.note(left)
+}
+
+// noteWith is the note for the files filter left out and more, each file
+// counted once.
+func (s *bomScope) noteWith(more []string) string {
+	seen := map[string]bool{}
+	var all []string
+	for _, f := range append(append([]string{}, s.left...), more...) {
+		if !seen[f] {
+			seen[f] = true
+			all = append(all, f)
+		}
+	}
+	return s.note(all)
 }
 
 // note counts files left out by reason, naming the first directories.

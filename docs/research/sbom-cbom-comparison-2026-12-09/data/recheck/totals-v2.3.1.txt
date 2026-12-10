@@ -1,0 +1,10 @@
+all
+  prism   TP  18685 FN  4338 FP    20  recall  81.2  precision  99.9
+  syft    TP  22028 FN   995 FP  1571  recall  95.7  precision  93.3
+  trivy   TP  22126 FN   897 FP    63  recall  96.1  precision  99.7
+  cdxgen  TP  22638 FN   385 FP   176  recall  98.3  precision  99.2
+project
+  prism   TP  16352 FN   349 FP    20  recall  97.9  precision  99.9
+  syft    TP  15796 FN   905 FP  1571  recall  94.6  precision  91.0
+  trivy   TP  15887 FN   814 FP    63  recall  95.1  precision  99.6
+  cdxgen  TP  16381 FN   320 FP   176  recall  98.1  precision  98.9

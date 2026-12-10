@@ -52,3 +52,21 @@ func TestBOMScopeTestdataNeedsGoModule(t *testing.T) {
 		t.Errorf("leftOut = %q; a repository without go.mod has no Go testdata", got)
 	}
 }
+
+// A key or certificate file left out counts in the note with the source
+// files, each file once.
+func TestBOMScopeNoteWithFilesLeftOut(t *testing.T) {
+	root := t.TempDir()
+	if err := os.WriteFile(filepath.Join(root, "go.mod"), []byte("module example.com/m\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	s := newBOMScope(root)
+	counted, note := s.filter(map[string][]string{"main.go": nil, "a/testdata/x.go": nil})
+	if len(counted) != 1 || note != "1 file(s) under Go testdata (a/testdata)" {
+		t.Fatalf("filter = %v, %q", counted, note)
+	}
+	got := s.noteWith([]string{"b/testdata/key.pem", "b/testdata/cert.pem", "a/testdata/x.go"})
+	if want := "3 file(s) under Go testdata (a/testdata, b/testdata)"; got != want {
+		t.Errorf("noteWith = %q, want %q", got, want)
+	}
+}

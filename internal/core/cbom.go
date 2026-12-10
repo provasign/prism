@@ -119,7 +119,8 @@ type cbomAssetEntry struct {
 // cbomFileAssets reads the repository's files: a certificate's signature
 // algorithm, a key's algorithm and a protocol version a configuration
 // file enables are assets named at the file.
-func cbomFileAssets(rep *CBOMReport, assets map[CryptoAsset]*cbomAssetEntry, root string, noTests bool, scope *bomScope) {
+// It returns the files the scope leaves out, for the not-counted note.
+func cbomFileAssets(rep *CBOMReport, assets map[CryptoAsset]*cbomAssetEntry, root string, noTests bool, scope *bomScope) []string {
 	fileSite := func(a CryptoAsset, key, file string, line int, test bool) {
 		if a.Name == "" {
 			return
@@ -135,14 +136,19 @@ func cbomFileAssets(rep *CBOMReport, assets map[CryptoAsset]*cbomAssetEntry, roo
 	}
 	materials, settings := cbomScanFiles(root, noTests)
 	rep.Materials, rep.Settings = nil, nil
+	var left []string
 	for _, m := range materials {
 		if scope.leftOut(m.File) == "" {
 			rep.Materials = append(rep.Materials, m)
+		} else {
+			left = append(left, m.File)
 		}
 	}
 	for _, st := range settings {
 		if scope.leftOut(st.File) == "" {
 			rep.Settings = append(rep.Settings, st)
+		} else {
+			left = append(left, st.File)
 		}
 	}
 	for _, m := range rep.Materials {
@@ -154,6 +160,7 @@ func cbomFileAssets(rep *CBOMReport, assets map[CryptoAsset]*cbomAssetEntry, roo
 			fileSite(a, "file:"+st.Kind+"#"+st.Key, st.File, st.Line, st.Test)
 		}
 	}
+	return left
 }
 
 func CBOM(ctx context.Context, root string, opts CBOMOptions) (CBOMReport, error) {
@@ -268,7 +275,9 @@ func CBOM(ctx context.Context, root string, opts CBOMOptions) (CBOMReport, error
 		}
 		rep.Sites = append(rep.Sites, s)
 	}
-	cbomFileAssets(&rep, assets, root, opts.NoTests, scope)
+	if left := cbomFileAssets(&rep, assets, root, opts.NoTests, scope); len(left) > 0 {
+		rep.NotCounted = scope.noteWith(left)
+	}
 	for _, e := range assets {
 		for fn := range e.fns {
 			e.asset.Functions = append(e.asset.Functions, fn)
@@ -662,6 +671,16 @@ func cdxAnyArg(args []string) bool {
 	return false
 }
 
+// cdxPadding is a padding as CycloneDX 1.6 names it. Its list has no PSS:
+// a scheme outside the list is "other", and the asset's name carries it.
+func cdxPadding(p string) string {
+	switch p {
+	case "", "pkcs5", "pkcs7", "pkcs1v15", "oaep", "raw", "other", "unknown":
+		return p
+	}
+	return "other"
+}
+
 func cdxCryptoProperties(a CBOMAsset) *CDXCryptoProperties {
 	x := a.Asset
 	p := &CDXCryptoProperties{AssetType: x.Type}
@@ -672,7 +691,7 @@ func cdxCryptoProperties(a CBOMAsset) *CDXCryptoProperties {
 			prim = "unknown"
 		}
 		p.AlgorithmProperties = &CDXAlgorithmProperties{Primitive: prim, ParameterSetIdentifier: x.Params,
-			Curve: x.Curve, Mode: x.Mode, Padding: x.Padding, CryptoFunctions: a.Functions}
+			Curve: x.Curve, Mode: x.Mode, Padding: cdxPadding(x.Padding), CryptoFunctions: a.Functions}
 	case "certificate":
 		p.CertificateProperties = &CDXCertificateProps{CertificateFormat: "X.509"}
 	case "related-crypto-material":
