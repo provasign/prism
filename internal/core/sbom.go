@@ -155,13 +155,6 @@ func purlRefOf(c SBOMComponent) string {
 	return r
 }
 
-func graphRef(n grove.DependencyGraphNode) string {
-	if n.Unit != "" {
-		return unitRef(n.Unit)
-	}
-	return graphComponent(n).Ref
-}
-
 var evidenceRank = map[string]int{grove.EvidenceLocked: 0, grove.EvidenceDeclared: 1, grove.EvidenceObserved: 2, grove.EvidenceUnknown: 3}
 
 // sbomAdder records one component under a scope, path and source.

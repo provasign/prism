@@ -27,7 +27,7 @@ func (b *cbomBuild) goParse(rel string) (cbomGoParsed, bool) {
 		b.goFiles = map[string]*cbomGoParsed{}
 	}
 	if p, ok := b.goFiles[rel]; ok {
-		return *p, p != nil && p.file != nil
+		return *p, p.file != nil
 	}
 	fset := token.NewFileSet()
 	f, err := parser.ParseFile(fset, filepath.Join(b.root, rel), nil, 0)

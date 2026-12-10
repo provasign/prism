@@ -38,7 +38,8 @@ jobs:
         run: go test ./... -count=1 -race -timeout 900s
       - name: Test
         if: runner.os != 'Linux'
-        run: go test ./... -count=1 -timeout 600s
+        # macos-15-intel runs internal/core in about ten minutes.
+        run: go test ./... -count=1 -timeout 900s
       - run: go build ./...
       # The SBOM and CBOM documents the tests pin are valid CycloneDX 1.6
       # (its own module, so prism's go.mod carries no schema library).

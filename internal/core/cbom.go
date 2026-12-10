@@ -164,7 +164,10 @@ func CBOM(ctx context.Context, root string, opts CBOMOptions) (CBOMReport, error
 	if err != nil {
 		return rep, err
 	}
-	rep.Coverage, _ = depsCoverageOf(ctx, root, imports)
+	// Test fixtures (sample code in testdata/, fixtures/) are not the
+	// repository's product: their languages do not make the CBOM
+	// incomplete, as their build files are not in the SBOM.
+	rep.Coverage, _ = depsCoverageOf(ctx, root, withoutFixtures(imports))
 	caps = append(caps, cbomGoLeftOut(rep.Coverage, root, append(caps, ext...), opts.NoTests)...)
 	caps = append(caps, cbomGoUntyped(rep.Coverage, root)...)
 	rep.Complete, rep.Incomplete = cbomComplete(rep.Coverage)
@@ -774,4 +777,27 @@ func FormatCBOMText(rep CBOMReport, name string) string {
 		}
 	}
 	return b.String()
+}
+
+// withoutFixtures drops the files under a test-fixture directory:
+// testdata (Go's convention, which the go command ignores), fixtures or
+// __fixtures__.
+func withoutFixtures(imports map[string][]string) map[string][]string {
+	out := make(map[string][]string, len(imports))
+	for f, v := range imports {
+		if !inFixtureDir(f) {
+			out[f] = v
+		}
+	}
+	return out
+}
+
+func inFixtureDir(file string) bool {
+	parts := strings.Split(file, "/")
+	for _, d := range parts[:len(parts)-1] {
+		if d == "testdata" || d == "__fixtures__" || strings.EqualFold(d, "fixtures") {
+			return true
+		}
+	}
+	return false
 }
