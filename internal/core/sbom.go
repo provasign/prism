@@ -76,6 +76,9 @@ type SBOMReport struct {
 	// LicenseLookup: with SBOMOptions.FetchLicenses, what the lookup could
 	// not do; empty when it answered for every package asked.
 	LicenseLookup string `json:"licenseLookup,omitempty"`
+	// NotCounted: the source files left out of the report (bomScope), by
+	// reason; they do not make it incomplete.
+	NotCounted string `json:"notCounted,omitempty"`
 	// NotRead: directories holding build files that are left out on
 	// purpose (test fixtures, dot-directories other than .github and
 	// tools' own); they do not make the SBOM incomplete.
@@ -278,7 +281,8 @@ func SBOM(ctx context.Context, root string, opts SBOMOptions) (SBOMReport, error
 	if err != nil {
 		return rep, err
 	}
-	rep.Coverage, _ = depsCoverageOf(ctx, root, withoutFixtures(imports))
+	var scope *bomScope
+	rep.Coverage, scope, rep.NotCounted = bomCoverage(ctx, root, imports)
 	byRef := map[string]*SBOMComponent{}
 	var gaps []string
 	add := func(c SBOMComponent, scope, path, source, note string, direct, dev bool) {
@@ -367,9 +371,7 @@ func SBOM(ctx context.Context, root string, opts SBOMOptions) (SBOMReport, error
 		add(c, "", "", ".grove/java-classpath-used.json", e.Note, false, false)
 	}
 	sbomGraph(&rep, g, sbomGraphInput{root: root, byRef: byRef, unitComponent: unitComponent, add: add, lr: lr, javaRecorded: javaRecorded && hasJVMCode(rep.Coverage)})
-	for _, u := range grove.UnlockedManifests(root) {
-		gaps = append(gaps, u.File+" ("+u.Reason+")")
-	}
+	gaps = append(gaps, unlockedGaps(root, scope)...)
 	for _, c := range rep.Coverage {
 		if c.Files == 0 {
 			continue
@@ -597,6 +599,17 @@ func spdxExpression(s string) bool {
 	return compound() && i == len(toks)
 }
 
+// sbomScopeProps: what the SBOM does not cover, and what it left out.
+func sbomScopeProps(rep SBOMReport) []CDXProperty {
+	var props []CDXProperty
+	for _, p := range [][2]string{{"prism:sbom:incomplete", rep.Incomplete}, {"prism:sbom:not-read", notReadText(rep.NotRead)}, {"prism:sbom:not-counted", rep.NotCounted}} {
+		if p[1] != "" {
+			props = append(props, CDXProperty{Name: p[0], Value: p[1]})
+		}
+	}
+	return props
+}
+
 // CycloneDXSBOM writes the report as a CycloneDX 1.6 SBOM.
 func CycloneDXSBOM(rep SBOMReport, name, toolVersion string) CDXBOM {
 	bom := newCDXBOM(name, toolVersion)
@@ -641,12 +654,7 @@ func CycloneDXSBOM(rep SBOMReport, name, toolVersion string) CDXBOM {
 		agg = "incomplete"
 	}
 	bom.Compositions = []CDXComposition{{Aggregate: agg, Assemblies: []string{cdxRootRef}}}
-	if rep.Incomplete != "" {
-		bom.Metadata.Properties = append(bom.Metadata.Properties, CDXProperty{Name: "prism:sbom:incomplete", Value: rep.Incomplete})
-	}
-	if len(rep.NotRead) > 0 {
-		bom.Metadata.Properties = append(bom.Metadata.Properties, CDXProperty{Name: "prism:sbom:not-read", Value: notReadText(rep.NotRead)})
-	}
+	bom.Metadata.Properties = append(bom.Metadata.Properties, sbomScopeProps(rep)...)
 	if len(rep.Edges) == 0 {
 		// No graph: which package needs which is known only for the
 		// repository's direct dependencies.
@@ -767,6 +775,9 @@ func FormatSBOMText(rep SBOMReport, name string) string {
 	}
 	if len(rep.NotRead) > 0 {
 		fmt.Fprintf(&b, "not read, on purpose: %s\n", notReadText(rep.NotRead))
+	}
+	if rep.NotCounted != "" {
+		fmt.Fprintf(&b, "not counted: %s\n", rep.NotCounted)
 	}
 	licensed, third := 0, 0
 	for _, c := range rep.Components {

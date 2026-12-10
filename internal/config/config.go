@@ -48,6 +48,12 @@ type Config struct {
 	// SensitivePaths adds patterns to the files whose text is withheld from
 	// search and read, from `sensitive_paths: a, b` (additive only).
 	SensitivePaths []string
+	// BOMExclude lists paths the SBOM and CBOM leave out, from
+	// `bom_exclude: a, b` (repeatable). As in .gitignore, a pattern with
+	// no slash matches a file or directory name anywhere; one with a
+	// slash matches from the repository root. A directory's match covers
+	// everything under it.
+	BOMExclude []string
 
 	// Sources maps each key set by prism.yaml or the environment to where
 	// it came from ("prism.yaml:<line>" or "env PRISM_X").
@@ -60,6 +66,7 @@ type Config struct {
 var knownKeys = []string{
 	"version", "harnesses", "interface", "model", "profile", "port",
 	"arch_deny", "workspace_repo", "workspace_server", "ci_fail_on", "ci_comment", "sensitive_paths",
+	"bom_exclude",
 }
 
 // retiredKeys are accepted and ignored, so old files load without a warning.
@@ -147,6 +154,7 @@ func (c *Config) Keys() [][3]string {
 		"port": "", "arch_deny": strings.Join(c.ArchDeny, "; "),
 		"workspace_server": c.WorkspaceServer, "ci_comment": strconv.FormatBool(c.CIComment),
 		"sensitive_paths": strings.Join(c.SensitivePaths, ", "),
+		"bom_exclude":     strings.Join(c.BOMExclude, ", "),
 	}
 	if c.Port != 0 {
 		val["port"] = strconv.Itoa(c.Port)
@@ -302,6 +310,15 @@ func parseInto(c *Config, data []byte) {
 			}
 			for _, k := range strings.FieldsFunc(v, func(r rune) bool { return r == ',' || r == ' ' || r == '[' || r == ']' }) {
 				c.SensitivePaths = append(c.SensitivePaths, strings.Trim(k, `"'`))
+			}
+		case "bom_exclude":
+			if j := strings.IndexByte(v, '#'); j >= 0 {
+				v = v[:j]
+			}
+			for _, k := range strings.FieldsFunc(v, func(r rune) bool { return r == ',' || r == ' ' || r == '[' || r == ']' }) {
+				if k = strings.Trim(k, `"'`); k != "" {
+					c.BOMExclude = append(c.BOMExclude, k)
+				}
 			}
 		case "ci_comment":
 			switch stripComment(v) {

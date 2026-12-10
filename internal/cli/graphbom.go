@@ -32,7 +32,7 @@ func sbomOf(root string) graphui.SBOMFunc {
 }
 
 func sbomData(rep core.SBOMReport, doc []byte) *graphui.SBOMData {
-	d := &graphui.SBOMData{Complete: rep.Complete, Incomplete: rep.Incomplete, GraphIncomplete: rep.GraphIncomplete,
+	d := &graphui.SBOMData{Complete: rep.Complete, Incomplete: rep.Incomplete, GraphIncomplete: rep.GraphIncomplete, NotCounted: rep.NotCounted,
 		Components: len(rep.Components), Libraries: map[string]*graphui.LibraryInfo{}, CycloneDX: doc}
 	for _, nr := range rep.NotRead {
 		d.NotRead = append(d.NotRead, notReadText(nr))
@@ -86,7 +86,7 @@ func cbomOf(root string) graphui.CBOMFunc {
 }
 
 func cryptoData(rep core.CBOMReport, doc []byte, now time.Time) *graphui.CryptoData {
-	d := &graphui.CryptoData{Complete: rep.Complete, Incomplete: rep.Incomplete, Operations: rep.Operations,
+	d := &graphui.CryptoData{Complete: rep.Complete, Incomplete: rep.Incomplete, NotCounted: rep.NotCounted, Operations: rep.Operations,
 		NotAssets: rep.NotAssets, Assets: []graphui.CryptoAssetInfo{}, CycloneDX: doc}
 	for _, a := range rep.Assets {
 		x := a.Asset

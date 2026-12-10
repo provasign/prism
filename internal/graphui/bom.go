@@ -35,6 +35,7 @@ type SBOMData struct {
 	Incomplete      string   `json:"incomplete,omitempty"`
 	GraphIncomplete string   `json:"graphIncomplete,omitempty"`
 	NotRead         []string `json:"notRead,omitempty"`
+	NotCounted      string   `json:"notCounted,omitempty"`
 	Components      int      `json:"components"`
 	// Libraries is keyed by LibraryKey.
 	Libraries map[string]*LibraryInfo `json:"-"`
@@ -109,6 +110,7 @@ type CryptoSetting struct {
 type CryptoData struct {
 	Complete   bool              `json:"complete"`
 	Incomplete string            `json:"incomplete,omitempty"`
+	NotCounted string            `json:"notCounted,omitempty"`
 	Operations int               `json:"operations"`
 	NotAssets  int               `json:"notAssets"`
 	Assets     []CryptoAssetInfo `json:"assets"`

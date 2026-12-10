@@ -244,6 +244,17 @@ dependency, build output and test-fixture trees. Each component has a package UR
 and how the version is known (`locked`, `declared`, `observed`, `unknown`). Both commands build
 the index when the repository has none, as every query command does.
 
+A language present in the repository but not resolved makes a report incomplete. Two kinds of
+file do not count toward that, and neither report lists what they reference:
+
+- Files under a `testdata` directory of a Go module. The `go` command ignores those directories.
+- Paths `bom_exclude` in `prism.yaml` names, for example `bom_exclude: __fixtures__, tools/gen`.
+  As in `.gitignore`, a name with no slash matches anywhere and one with a slash matches from the
+  repository root. Unlike `.groveignore`, these paths stay indexed and searchable.
+
+Both reports say how many files they left out, and why (`prism:sbom:not-counted`,
+`prism:cbom:not-counted`). Packages still come from every build file the SBOM reads.
+
 Licenses come from each package's own metadata on this machine: `package-lock.json` and
 `composer.lock` where they record them, else the installed or cached copy (`node_modules`, the
 npm, pnpm and yarn caches, the Go module cache, Cargo's registry, the NuGet cache, a `.venv`, a

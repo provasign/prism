@@ -316,17 +316,18 @@ func TestSBOMJavaClasspathNotWhole(t *testing.T) {
 	}
 }
 
-// Fixtures in languages the repository does not build (a C file under
-// testdata, a Java tree with a classpath recorded as empty) do not make the
-// SBOM incomplete.
-func TestSBOMLeavesFixturesOut(t *testing.T) {
+// Go testdata and the paths bom_exclude names do not make the SBOM
+// incomplete; the SBOM says how many files it left out.
+func TestSBOMLeavesOutGoTestdataAndExcluded(t *testing.T) {
 	isolateCaches(t)
 	dir := cbomFixture(t, map[string]string{
 		"go.mod":                           "module example.com/m\n\ngo 1.22\n",
 		"main.go":                          "package main\n\nfunc main() {}\n",
+		"prism.yaml":                       "bom_exclude: __fixtures__, tools/gen\n",
 		"internal/x/testdata/a/z.c":        "#include <zlib.h>\nint f(void) { return 0; }\n",
 		"internal/x/testdata/j/src/A.java": "import com.google.common.base.Strings;\nclass A {}\n",
 		"web/__fixtures__/k.kt":            "import okhttp3.OkHttpClient\nclass K\n",
+		"tools/gen/g.cpp":                  "#include <vector>\nint g() { return 0; }\n",
 	}, nil)
 	rec, _ := json.Marshal(map[string]any{"classpath": []string{}, "note": "no Maven or Gradle build found", "at": "2026-12-08T00:00:00Z"})
 	if err := os.WriteFile(filepath.Join(dir, ".grove", "java-classpath-used.json"), rec, 0o644); err != nil {
@@ -337,7 +338,33 @@ func TestSBOMLeavesFixturesOut(t *testing.T) {
 		t.Fatal(err)
 	}
 	if !rep.Complete || rep.GraphIncomplete != "" {
-		t.Errorf("complete=%v incomplete=%q graph=%q; fixtures should not count", rep.Complete, rep.Incomplete, rep.GraphIncomplete)
+		t.Errorf("complete=%v incomplete=%q graph=%q; the files left out should not count", rep.Complete, rep.Incomplete, rep.GraphIncomplete)
+	}
+	for _, want := range []string{"2 file(s) under Go testdata (internal/x/testdata)", "2 file(s) excluded by bom_exclude in prism.yaml (tools/gen, web/__fixtures__)"} {
+		if !strings.Contains(rep.NotCounted, want) {
+			t.Errorf("not counted %q; want it to contain %q", rep.NotCounted, want)
+		}
+	}
+	if !strings.Contains(FormatSBOMText(rep, "m"), "not counted: ") {
+		t.Errorf("the text report does not say what was not counted")
+	}
+}
+
+// A directory named fixtures is not assumed to be test code: without
+// bom_exclude its files count.
+func TestSBOMCountsFixturesDirByDefault(t *testing.T) {
+	isolateCaches(t)
+	dir := cbomFixture(t, map[string]string{
+		"go.mod":            "module example.com/m\n\ngo 1.22\n",
+		"main.go":           "package main\n\nfunc main() {}\n",
+		"fixtures/native.c": "#include <zlib.h>\nint f(void) { return 0; }\n",
+	}, nil)
+	rep, err := SBOM(context.Background(), dir, SBOMOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rep.Complete || !strings.Contains(rep.Incomplete, "c (dependencies not verified)") || rep.NotCounted != "" {
+		t.Errorf("complete=%v incomplete=%q notCounted=%q; want the C file counted", rep.Complete, rep.Incomplete, rep.NotCounted)
 	}
 }
 

@@ -498,21 +498,3 @@ func TestCBOMGoLeftOut(t *testing.T) {
 		t.Errorf("complete %v %q", ok, why)
 	}
 }
-
-func TestCBOMCoverageLeavesFixturesOut(t *testing.T) {
-	imports := map[string][]string{
-		"main.go":                       {"crypto/sha256"},
-		"internal/x/testdata/a/Keys.cs": {"System"},
-		"pkg/fixtures/k.rs":             {"ring"},
-		"web/__fixtures__/x.js":         {"crypto"},
-		"testdata.go":                   {"fmt"},
-	}
-	got := withoutFixtures(imports)
-	if len(got) != 2 || got["main.go"] == nil || got["testdata.go"] == nil {
-		t.Errorf("without fixtures: %v", got)
-	}
-	cov := depsCoverage(got, map[string]bool{"go": true}, "", false)
-	if ok, why := cbomComplete(cov); !ok {
-		t.Errorf("a Go repository with C#, Rust and JS fixtures is incomplete: %s", why)
-	}
-}

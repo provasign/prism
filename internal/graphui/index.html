@@ -1348,6 +1348,7 @@ function sbomSummaryInto(holder) {
       el("b", null, d.complete ? (d.graphIncomplete ? "Every version known; some dependency edges are not" : "SBOM complete") : "SBOM incomplete"),
       d.incomplete ? el("span", null, d.incomplete) : null,
       d.graphIncomplete ? el("span", null, "Edges not all known: " + d.graphIncomplete) : null)));
+    if (d.notCounted) holder.append(el("p", { class: "doc" }, "Not counted: " + d.notCounted + "."));
     holder.append(el("div", { class: "tiles" }, tile(d.components || 0, "SBOM components"), tile(d.noLicense || 0, "no license read", d.noLicense ? S.css.warn : null),
       tile(d.unlocked || 0, "version not locked", d.unlocked ? S.css.warn : null)));
     if (d.issues && d.issues.length) {
@@ -1424,6 +1425,7 @@ function renderCryptoScopePanel() {
     el("b", null, d.complete ? "CBOM complete" : "CBOM incomplete"),
     d.incomplete ? el("span", null, d.incomplete) : null,
     el("span", null, "Prism records cryptography in Go, Java, JavaScript/TypeScript and Python code."))));
+  if (d.notCounted) body.append(el("p", { class: "doc" }, "Not counted: " + d.notCounted + "."));
   body.append(el("div", { class: "tiles" }, tile(assets.length, "assets"), tile(weak.length + weakMat.length, "weak", weak.length + weakMat.length ? S.css["r-target"] : null),
     tile((d.materials || []).length, "key and certificate files"), tile(d.operations || 0, "operations")));
   if (weak.length) body.append(sec("Weak", weak.length, assetList(weak)));

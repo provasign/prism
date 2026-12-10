@@ -86,6 +86,8 @@ type CBOMReport struct {
 	// and its compiler pass completed.
 	Complete   bool   `json:"complete"`
 	Incomplete string `json:"incomplete,omitempty"`
+	// NotCounted: the files left out of the report (bomScope), by reason.
+	NotCounted string `json:"notCounted,omitempty"`
 }
 
 // cbomLanguages are the languages whose cryptography references grove
@@ -117,7 +119,7 @@ type cbomAssetEntry struct {
 // cbomFileAssets reads the repository's files: a certificate's signature
 // algorithm, a key's algorithm and a protocol version a configuration
 // file enables are assets named at the file.
-func cbomFileAssets(rep *CBOMReport, assets map[CryptoAsset]*cbomAssetEntry, root string, noTests bool) {
+func cbomFileAssets(rep *CBOMReport, assets map[CryptoAsset]*cbomAssetEntry, root string, noTests bool, scope *bomScope) {
 	fileSite := func(a CryptoAsset, key, file string, line int, test bool) {
 		if a.Name == "" {
 			return
@@ -131,7 +133,18 @@ func cbomFileAssets(rep *CBOMReport, assets map[CryptoAsset]*cbomAssetEntry, roo
 		e.asset.Sites = append(e.asset.Sites, x)
 		rep.Sites = append(rep.Sites, x)
 	}
-	rep.Materials, rep.Settings = cbomScanFiles(root, noTests)
+	materials, settings := cbomScanFiles(root, noTests)
+	rep.Materials, rep.Settings = nil, nil
+	for _, m := range materials {
+		if scope.leftOut(m.File) == "" {
+			rep.Materials = append(rep.Materials, m)
+		}
+	}
+	for _, st := range settings {
+		if scope.leftOut(st.File) == "" {
+			rep.Settings = append(rep.Settings, st)
+		}
+	}
 	for _, m := range rep.Materials {
 		fileSite(m.key, "file:"+m.Kind+"#key", m.File, m.Line, m.Test)
 		fileSite(m.sig, "file:"+m.Kind+"#signature", m.File, m.Line, m.Test)
@@ -164,10 +177,8 @@ func CBOM(ctx context.Context, root string, opts CBOMOptions) (CBOMReport, error
 	if err != nil {
 		return rep, err
 	}
-	// Test fixtures (sample code in testdata/, fixtures/) are not the
-	// repository's product: their languages do not make the CBOM
-	// incomplete, as their build files are not in the SBOM.
-	rep.Coverage, _ = depsCoverageOf(ctx, root, withoutFixtures(imports))
+	var scope *bomScope
+	rep.Coverage, scope, rep.NotCounted = bomCoverage(ctx, root, imports)
 	caps = append(caps, cbomGoLeftOut(rep.Coverage, root, append(caps, ext...), opts.NoTests)...)
 	caps = append(caps, cbomGoUntyped(rep.Coverage, root)...)
 	rep.Complete, rep.Incomplete = cbomComplete(rep.Coverage)
@@ -181,7 +192,7 @@ func CBOM(ctx context.Context, root string, opts CBOMOptions) (CBOMReport, error
 		if !cryptoScope(r.Key) {
 			continue
 		}
-		if isTestFilePath(r.File) && opts.NoTests {
+		if (isTestFilePath(r.File) && opts.NoTests) || scope.leftOut(r.File) != "" {
 			continue
 		}
 		scoped = append(scoped, r)
@@ -257,7 +268,7 @@ func CBOM(ctx context.Context, root string, opts CBOMOptions) (CBOMReport, error
 		}
 		rep.Sites = append(rep.Sites, s)
 	}
-	cbomFileAssets(&rep, assets, root, opts.NoTests)
+	cbomFileAssets(&rep, assets, root, opts.NoTests, scope)
 	for _, e := range assets {
 		for fn := range e.fns {
 			e.asset.Functions = append(e.asset.Functions, fn)
@@ -598,6 +609,9 @@ func CycloneDXCBOM(rep CBOMReport, name, toolVersion string) CDXBOM {
 	if rep.Incomplete != "" {
 		props = append(props, CDXProperty{Name: "prism:cbom:incomplete", Value: rep.Incomplete})
 	}
+	if rep.NotCounted != "" {
+		props = append(props, CDXProperty{Name: "prism:cbom:not-counted", Value: rep.NotCounted})
+	}
 	for _, st := range rep.Settings {
 		props = append(props, CDXProperty{Name: "prism:cbom:setting",
 			Value: fmt.Sprintf("%s:%d %s %s = %s", st.File, st.Line, st.Kind, st.Key, st.Value)})
@@ -688,6 +702,9 @@ func FormatCBOMText(rep CBOMReport, name string) string {
 	if rep.Incomplete != "" {
 		fmt.Fprintf(&b, "not covered: %s\n", rep.Incomplete)
 	}
+	if rep.NotCounted != "" {
+		fmt.Fprintf(&b, "not counted: %s\n", rep.NotCounted)
+	}
 	for _, a := range rep.Assets {
 		kind := a.Asset.Primitive
 		if kind == "" {
@@ -777,28 +794,4 @@ func FormatCBOMText(rep CBOMReport, name string) string {
 		}
 	}
 	return b.String()
-}
-
-// withoutFixtures drops the files under a test-fixture directory:
-// testdata (Go's convention, which the go command ignores), fixtures or
-// __fixtures__. Fixtures are not the repository's code: one in a language
-// with no build here would make every SBOM and CBOM read incomplete.
-func withoutFixtures(imports map[string][]string) map[string][]string {
-	out := make(map[string][]string, len(imports))
-	for f, v := range imports {
-		if !inFixtureDir(f) {
-			out[f] = v
-		}
-	}
-	return out
-}
-
-func inFixtureDir(file string) bool {
-	parts := strings.Split(file, "/")
-	for _, d := range parts[:len(parts)-1] {
-		if d == "testdata" || d == "__fixtures__" || strings.EqualFold(d, "fixtures") {
-			return true
-		}
-	}
-	return false
 }
