@@ -312,6 +312,21 @@ Sites are compiler-resolved for Go, Java and TypeScript. Python, Rust and PHP si
 through imports and say so; a method called on an object a library returned is not attributed
 there. A symbol reached only by reflection or across a service boundary is not found.
 
+`callers` and `path` follow the ways code is reached without a direct call, and label them: a call
+through an interface or base method lands on its implementations (`[via Identity.Unwrap]`,
+overloads narrowed by parameter types), a function passed, stored or assigned is reached by the
+function that takes it (`[as a value]`), and a package-level variable whose initializer holds code,
+such as a cobra command, by the functions that read it (`[reads it]`). An advisory that names a
+replaced Go module (`replace a => b`) is found under either name.
+
+Checked against govulncheck and a VTA call graph on 12 Go repositories with real advisories: 64 of
+102 direct findings are a Prism site exactly; 5 more are named by their interface type, and the
+other 33 reach the vulnerable code by dynamic dispatch inside the dependency (`err.Error()`,
+`resp.Body.Close()`). Callers agree with VTA where VTA sees the path; where Prism lists more, they
+come through library interfaces such as `http.Handler`, which Prism includes. Prism does not read
+dependencies' own code, so a vulnerable function reached only inside a library, from a public
+function the code calls, shows as the call to that public function.
+
 Checked edge for edge against each ecosystem's own tree: `npm ls`, `cargo metadata`, `composer
 show --tree`, `go mod graph`, `uv tree`, `gradle dependencies` and `mvn dependency:tree`, with no
 differences.
