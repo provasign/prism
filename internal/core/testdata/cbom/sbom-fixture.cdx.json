@@ -25,7 +25,7 @@
       },
       {
         "name": "prism:dependencies:incomplete",
-        "value": "go.mod (2 required modules' go.mod not in the module cache (github.com/a/b@v1.2.3, golang.org/x/text@v0.3.0)), java (no per-module resolution recorded: run prism index)"
+        "value": "go.mod (2 required modules' go.mod not in the module cache (github.com/a/b@v1.2.3, golang.org/x/text@v0.3.0))"
       }
     ]
   },

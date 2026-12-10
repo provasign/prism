@@ -316,6 +316,31 @@ func TestSBOMJavaClasspathNotWhole(t *testing.T) {
 	}
 }
 
+// Fixtures in languages the repository does not build (a C file under
+// testdata, a Java tree with a classpath recorded as empty) do not make the
+// SBOM incomplete.
+func TestSBOMLeavesFixturesOut(t *testing.T) {
+	isolateCaches(t)
+	dir := cbomFixture(t, map[string]string{
+		"go.mod":                           "module example.com/m\n\ngo 1.22\n",
+		"main.go":                          "package main\n\nfunc main() {}\n",
+		"internal/x/testdata/a/z.c":        "#include <zlib.h>\nint f(void) { return 0; }\n",
+		"internal/x/testdata/j/src/A.java": "import com.google.common.base.Strings;\nclass A {}\n",
+		"web/__fixtures__/k.kt":            "import okhttp3.OkHttpClient\nclass K\n",
+	}, nil)
+	rec, _ := json.Marshal(map[string]any{"classpath": []string{}, "note": "no Maven or Gradle build found", "at": "2026-12-08T00:00:00Z"})
+	if err := os.WriteFile(filepath.Join(dir, ".grove", "java-classpath-used.json"), rec, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	rep, err := SBOM(context.Background(), dir, SBOMOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !rep.Complete || rep.GraphIncomplete != "" {
+		t.Errorf("complete=%v incomplete=%q graph=%q; fixtures should not count", rep.Complete, rep.Incomplete, rep.GraphIncomplete)
+	}
+}
+
 // A Gradle build beside the root pom.xml is not read (the index takes
 // Maven's classpath): the SBOM says so and is incomplete.
 func TestSBOMGradleBesidePOM(t *testing.T) {

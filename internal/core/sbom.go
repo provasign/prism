@@ -260,6 +260,17 @@ type SBOMOptions struct {
 	licenseAPI string // tests: the service's address
 }
 
+// hasJVMCode: the coverage counts Java or Kotlin files. Per-module
+// resolution matters only where there is JVM code to build.
+func hasJVMCode(cov []DepsCoverage) bool {
+	for _, c := range cov {
+		if c.Files > 0 && (c.Language == "java" || c.Language == "kotlin") {
+			return true
+		}
+	}
+	return false
+}
+
 // SBOM lists the repository's resolved third-party packages.
 func SBOM(ctx context.Context, root string, opts SBOMOptions) (SBOMReport, error) {
 	rep := SBOMReport{Components: []SBOMComponent{}}
@@ -267,7 +278,7 @@ func SBOM(ctx context.Context, root string, opts SBOMOptions) (SBOMReport, error
 	if err != nil {
 		return rep, err
 	}
-	rep.Coverage, _ = depsCoverageOf(ctx, root, imports)
+	rep.Coverage, _ = depsCoverageOf(ctx, root, withoutFixtures(imports))
 	byRef := map[string]*SBOMComponent{}
 	var gaps []string
 	add := func(c SBOMComponent, scope, path, source, note string, direct, dev bool) {
@@ -355,7 +366,7 @@ func SBOM(ctx context.Context, root string, opts SBOMOptions) (SBOMReport, error
 		}
 		add(c, "", "", ".grove/java-classpath-used.json", e.Note, false, false)
 	}
-	sbomGraph(&rep, g, sbomGraphInput{root: root, byRef: byRef, unitComponent: unitComponent, add: add, lr: lr, javaRecorded: javaRecorded})
+	sbomGraph(&rep, g, sbomGraphInput{root: root, byRef: byRef, unitComponent: unitComponent, add: add, lr: lr, javaRecorded: javaRecorded && hasJVMCode(rep.Coverage)})
 	for _, u := range grove.UnlockedManifests(root) {
 		gaps = append(gaps, u.File+" ("+u.Reason+")")
 	}

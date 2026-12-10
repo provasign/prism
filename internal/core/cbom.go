@@ -781,7 +781,8 @@ func FormatCBOMText(rep CBOMReport, name string) string {
 
 // withoutFixtures drops the files under a test-fixture directory:
 // testdata (Go's convention, which the go command ignores), fixtures or
-// __fixtures__.
+// __fixtures__. Fixtures are not the repository's code: one in a language
+// with no build here would make every SBOM and CBOM read incomplete.
 func withoutFixtures(imports map[string][]string) map[string][]string {
 	out := make(map[string][]string, len(imports))
 	for f, v := range imports {
