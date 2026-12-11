@@ -68,6 +68,10 @@ type Server struct {
 	askMu     sync.Mutex
 	ask       SBOMAsk
 	cbomCache bomCache[CryptoData]
+
+	// advisory, when set, serves the Vulnerability view (advisory.go).
+	advisory AdvisoryFunc
+	advCache advisoryCached
 }
 
 // OpenRepoFunc starts (or finds running) the explorer for the other
@@ -128,6 +132,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/library", s.libraryView)
 	mux.HandleFunc("GET /api/library-sites", s.librarySitesView)
 	mux.HandleFunc("GET /api/crypto", s.cryptoView)
+	mux.HandleFunc("GET /api/advisory", s.advisoryView)
 	mux.HandleFunc("GET /api/sbom.cdx.json", s.download("sbom"))
 	mux.HandleFunc("GET /api/cbom.cdx.json", s.download("cbom"))
 	mux.HandleFunc("POST /api/sbom/ask", s.sbomAsk)
@@ -168,8 +173,9 @@ func (s *Server) meta(w http.ResponseWriter, _ *http.Request) {
 		CanSBOM   bool   `json:"canSBOM"`
 		CanCBOM   bool   `json:"canCBOM"`
 		CanSites  bool   `json:"canLibrarySites"`
+		CanAdvise bool   `json:"canAdvisory"`
 	}{s.Model().Meta(), s.version, s.loadedAt.Load(), s.reindex != nil, s.impact != nil, s.openRepo != nil, s.packages != nil,
-		s.sbom != nil, s.cbom != nil, s.libSites != nil})
+		s.sbom != nil, s.cbom != nil, s.libSites != nil, s.advisory != nil})
 }
 
 func boolParam(r *http.Request, name string) bool {

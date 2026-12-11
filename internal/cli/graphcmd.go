@@ -110,16 +110,18 @@ func cmdGraph(args []string) int {
 	// prism map lists, at directory granularity.
 	srv.SetCrossRepo(crossRepoOf(handler))
 	// Double-clicking another repository starts its own explorer.
-	repos := newRepoGraphs(func() []workspace.Root {
+	linked := func() []workspace.Root {
 		if handler.Workspace == nil {
 			return nil
 		}
 		return handler.Workspace.Roots
-	})
+	}
+	repos := newRepoGraphs(linked)
 	defer repos.Close()
 	srv.SetOpenRepo(repos.Open)
 	srv.SetPackages(packagesOf(root))
 	srv.SetBOMs(sbomOf(root), cbomOf(root), librarySitesOf(root))
+	srv.SetAdvisory(advisoryOf(root, linked))
 	meta := srv.Model().Meta()
 	if meta.Symbols == 0 {
 		fmt.Fprintln(os.Stderr, "graph: the index holds no code symbols for", root, "— run `prism index` and check `prism doctor`")

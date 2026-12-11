@@ -632,6 +632,7 @@ It opens on the **Code** view: the repository's packages and the dependencies be
 | See third-party libraries: which unit and library depends on which, and why one is in the build | **Libraries** |
 | See a library's SBOM entry (license, version evidence, purl) and the code that uses it | **Libraries**, then a library; its **Code** tab opens each site in the graph or its change impact |
 | See the cryptography: assets by type, weak ones marked, and where the code uses each | **Crypto**, then an asset; each code site opens in the graph (its callers and callees) or its change impact |
+| Check whether the code calls a function an advisory names | **Vulnerability**, then the library and the function |
 | Download the SBOM or CBOM (the CycloneDX files `prism sbom` and `prism cbom` write) | **SBOM** or **CBOM**, top right |
 
 **Change impact** lays the symbol's `prism change-impact` answer onto the graph:
@@ -643,6 +644,30 @@ It opens on the **Code** view: the repository's packages and the dependencies be
 
 It shows whether the answer is complete for the repository, and can copy the site list. A change
 with more than 60 edit-site declarations is drawn one node per file.
+
+**Vulnerability** takes a library and, optionally, a function or method of it, as an advisory
+names them (`golang.org/x/crypto` and `bcrypt.GenerateFromPassword`; `ObjectMapper.readValue`;
+`Regex::new`). A type or a package matches every member of it. It draws:
+
+- the library at the centre, with the version in the build
+- the functions named
+- the functions in this repository that call them, each with its call line
+- optionally, the callers one or two hops further out
+
+The panel says which of four cases holds: the repository calls it, only tests call it, the
+library is in the build with no call recorded, or the library is not in the build. Each linked
+checkout gets the same answer in one row, and opens on the same check. A link server is asked
+by exact symbol key, so it is asked when a repository here references the function or when you
+enter the key (`go:golang.org/x/crypto/bcrypt#GenerateFromPassword`).
+
+What it does not see:
+
+- a call another library makes into the vulnerable function
+- a call through reflection, or under a name the library re-exports
+- whether the version in the build is one the advisory lists: it shows the version; you compare
+- calls in a language whose sites are not compiler-resolved (it names the language)
+
+The command-line form is `prism deps <library> --sites` and `prism deps --symbol <key> [--server .]`.
 
 The page is self-contained: it loads nothing from the network, and the server answers loopback
 requests only.
