@@ -3,6 +3,11 @@
   "specVersion": "1.6",
   "version": 1,
   "metadata": {
+    "lifecycles": [
+      {
+        "phase": "pre-build"
+      }
+    ],
     "tools": {
       "components": [
         {

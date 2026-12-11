@@ -2,6 +2,7 @@ package graphui
 
 import (
 	"context"
+	"encoding/json"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -30,7 +31,7 @@ func bomTestServer(t *testing.T, calls *int) *httptest.Server {
 	srv.SetPackages(func(context.Context) ([]grove.DependencyGraphEdge, []grove.DependencyGraphGap, error) {
 		return []grove.DependencyGraphEdge{{From: unit, To: a}, {From: a, To: c}}, nil, nil
 	})
-	srv.SetBOMs(func(context.Context) (*SBOMData, error) {
+	srv.SetBOMs(func(context.Context, SBOMAsk) (*SBOMData, error) {
 		*calls++
 		return &SBOMData{Complete: true, Components: 2, CycloneDX: []byte(`{"bomFormat":"CycloneDX"}`),
 			Libraries: map[string]*LibraryInfo{
@@ -172,5 +173,72 @@ func TestCryptoView(t *testing.T) {
 	}
 	if !found || !withTests.IncludeTests {
 		t.Error("tests on: the test symbol is not drawn")
+	}
+}
+
+// The page's permission: POST /api/sbom/ask sets what the SBOM may do
+// beyond reading this machine. It needs the header a cross-origin request
+// cannot set, the SBOM is computed again with it, and the answer says what
+// was allowed.
+func TestSBOMAsk(t *testing.T) {
+	snap := func(context.Context) ([]grove.SymbolRecord, []grove.Edge, error) {
+		return []grove.SymbolRecord{sym("a/a.go", "A", "function", 1)}, nil, nil
+	}
+	srv, err := NewServer(context.Background(), "/repo/demo", "test", snap, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var asks []SBOMAsk
+	srv.SetBOMs(func(_ context.Context, ask SBOMAsk) (*SBOMData, error) {
+		asks = append(asks, ask)
+		d := &SBOMData{Complete: true, Components: 1, Asked: ask, Unpinned: 2, Libraries: map[string]*LibraryInfo{
+			LibraryKey("npm", "a", "1.0.0"): {PURL: "pkg:npm/a@1.0.0", Evidence: "locked"}}}
+		if ask.Vulnerabilities {
+			v := VulnInfo{ID: "GHSA-aaaa", Severity: "high", Library: "a@1.0.0"}
+			d.Vulnerabilities = []VulnInfo{v}
+			d.Libraries[LibraryKey("npm", "a", "1.0.0")].Vulnerabilities = []VulnInfo{v}
+			d.Libraries[LibraryKey("npm", "a", "1.0.0")].Issues = []string{IssueVulnerable}
+		}
+		return d, nil
+	}, nil, nil)
+	ts := httptest.NewServer(srv.Handler())
+	defer ts.Close()
+
+	var sum SBOMSummary
+	getJSON(t, ts.URL+"/api/sbom", &sum)
+	if sum.Asked != (SBOMAsk{}) || sum.Vulnerable != 0 || len(sum.Vulnerabilities) != 0 {
+		t.Errorf("before asking: %+v", sum)
+	}
+	post := func(header bool, body string) (int, SBOMSummary) {
+		req, _ := http.NewRequest(http.MethodPost, ts.URL+"/api/sbom/ask", strings.NewReader(body))
+		if header {
+			req.Header.Set("X-Prism-Graph", "1")
+		}
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close()
+		var s SBOMSummary
+		_ = json.NewDecoder(resp.Body).Decode(&s)
+		return resp.StatusCode, s
+	}
+	if code, _ := post(false, `{"vulnerabilities":true}`); code != http.StatusForbidden {
+		t.Errorf("without the header: %d", code)
+	}
+	if len(asks) != 1 {
+		t.Fatalf("a refused request computed the SBOM: %v", asks)
+	}
+	code, s := post(true, `{"vulnerabilities":true}`)
+	if code != http.StatusOK || !s.Asked.Vulnerabilities || s.Asked.Resolve || s.Vulnerable != 1 || len(s.Vulnerabilities) != 1 {
+		t.Errorf("asked: %d %+v", code, s)
+	}
+	// It holds for later requests, and the same answer is not computed twice.
+	getJSON(t, ts.URL+"/api/sbom", &sum)
+	if !sum.Asked.Vulnerabilities || len(asks) != 2 || asks[1] != (SBOMAsk{Vulnerabilities: true}) {
+		t.Errorf("after asking: %+v, computed with %v", sum.Asked, asks)
+	}
+	if _, s := post(true, `{}`); s.Asked != (SBOMAsk{}) || len(s.Vulnerabilities) != 0 || len(asks) != 3 {
+		t.Errorf("turned off: %+v, computed with %v", s.Asked, asks)
 	}
 }

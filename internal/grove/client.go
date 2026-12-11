@@ -1141,6 +1141,20 @@ func RepositoryDependencies(root string) []ResolvedDependency {
 	return groveeng.RepositoryDependencies(root)
 }
 
+// BuildDirs lists the directories below root that hold a build file, as
+// RepositoryDependencies reads them (absolute; root itself is not listed).
+func BuildDirs(root string) []string { return groveeng.BuildDirs(root) }
+
+// GoModuleUsed and GoModules: the build list of a Go module whose go.mod
+// does not hold it; RecordGoModules writes it where RepositoryDependencies
+// reads it.
+type (
+	GoModuleUsed = groveeng.GoModuleUsed
+	GoModules    = groveeng.GoModules
+)
+
+func RecordGoModules(root string, rec GoModules) { groveeng.RecordGoModules(root, rec) }
+
 // UnlockedManifest is a build file whose dependencies no lockfile pins.
 type UnlockedManifest = groveeng.UnlockedManifest
 

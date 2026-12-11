@@ -8,7 +8,7 @@ permissions:
   contents: read
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
-  GO_VERSION: "1.26.11"
+  GO_VERSION: "1.26.12"
   # REL-09: no local paths in the binary, VCS stamp on, fixed ldflags.
   LDFLAGS_BASE: "-s -w -X github.com/provasign/prism/v2/internal/version.Version=${{ github.ref_name }}"
 jobs:

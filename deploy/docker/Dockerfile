@@ -13,7 +13,7 @@
 # Build arguments:
 #   VERSION     version stamped into the binary (internal/version.Version). Default "dev".
 #   GO_VERSION  Go toolchain image tag for the build stage. Keep it equal to
-#               GO_VERSION in .github/workflows/release.yml. Default 1.26.11.
+#               GO_VERSION in .github/workflows/release.yml. Default 1.26.12.
 #   TARGETARCH, BUILDARCH, BUILDPLATFORM
 #               set by BuildKit from --platform and the build host. Do not pass them.
 #
@@ -28,7 +28,7 @@
 #   docker run -p 8890:8890 -p 9890:9890 -v store:/data -v ./tokens:/etc/prism:ro prism:v1.4.0 \
 #     link-server --dir /data --tokens /etc/prism/tokens.json --ops-addr :9890
 
-ARG GO_VERSION=1.26.11
+ARG GO_VERSION=1.26.12
 
 FROM --platform=$BUILDPLATFORM golang:${GO_VERSION}-bookworm AS build
 ARG TARGETARCH

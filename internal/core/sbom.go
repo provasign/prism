@@ -10,6 +10,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/provasign/prism/v2/internal/grove"
 )
@@ -79,6 +80,16 @@ type SBOMReport struct {
 	// NotCounted: the source files left out of the report (bomScope), by
 	// reason; they do not make it incomplete.
 	NotCounted string `json:"notCounted,omitempty"`
+	// Resolved: with SBOMOptions.Resolve, the build files a package
+	// manager resolved now; ResolveFailed: the ones it could not, and why.
+	Resolved      []string `json:"resolved,omitempty"`
+	ResolveFailed []string `json:"resolveFailed,omitempty"`
+	// Vulnerabilities: with SBOMOptions.Vulnerabilities, the known
+	// vulnerabilities of the listed versions; VulnerabilityLookup says
+	// what was asked, of whom and when. Nil when not asked: unknown, not
+	// none.
+	Vulnerabilities     []SBOMVulnerability `json:"vulnerabilities,omitempty"`
+	VulnerabilityLookup *SBOMVulnLookup     `json:"vulnerabilityLookup,omitempty"`
 	// NotRead: directories holding build files that are left out on
 	// purpose (test fixtures, dot-directories other than .github and
 	// tools' own); they do not make the SBOM incomplete.
@@ -158,7 +169,11 @@ func purlRefOf(c SBOMComponent) string {
 	return r
 }
 
-var evidenceRank = map[string]int{grove.EvidenceLocked: 0, grove.EvidenceDeclared: 1, grove.EvidenceObserved: 2, grove.EvidenceUnknown: 3}
+// EvidenceResolved: the version a package manager chose when asked now
+// (SBOMOptions.Resolve); the repository pins none.
+const EvidenceResolved = "resolved"
+
+var evidenceRank = map[string]int{grove.EvidenceLocked: 0, EvidenceResolved: 1, grove.EvidenceDeclared: 2, grove.EvidenceObserved: 3, grove.EvidenceUnknown: 4}
 
 // sbomAdder records one component under a scope, path and source.
 type sbomAdder func(c SBOMComponent, scope, path, source, note string, direct, dev bool)
@@ -259,8 +274,26 @@ type SBOMOptions struct {
 	// license is not on this machine (sbomlicense_fetch.go). Off: nothing
 	// leaves the machine.
 	FetchLicenses bool
+	// Resolve asks each package manager, for a build file no lockfile
+	// pins and nothing installed answers for, which versions it would
+	// install now (sbomresolve.go). It runs in a temporary copy of the
+	// build files; the repository is not written to. Off: no package
+	// manager runs.
+	Resolve bool
+	// Vulnerabilities looks up, at OSV, the known vulnerabilities of each
+	// listed package version (sbomvuln.go). Off: nothing leaves the machine.
+	Vulnerabilities bool
 
-	licenseAPI string // tests: the service's address
+	licenseAPI string // tests: the services' addresses
+	vulnAPI    string
+	now        func() time.Time
+}
+
+func (o SBOMOptions) time() time.Time {
+	if o.now != nil {
+		return o.now()
+	}
+	return time.Now()
 }
 
 // hasJVMCode: the coverage counts Java or Kotlin files. Per-module
@@ -320,7 +353,58 @@ func SBOM(ctx context.Context, root string, opts SBOMOptions) (SBOMReport, error
 	}
 	lr := newLicenseReader(root)
 	unitComponent := map[string]string{} // unit dir -> the local component it is
-	for _, d := range grove.RepositoryDependencies(root) {
+	deps, g, unlocked := grove.RepositoryDependencies(root), DependencyGraph(root), grove.UnlockedManifests(root)
+	if opts.Resolve {
+		res := resolveUnpinned(ctx, root, deps, unlocked, opts.time())
+		deps, unlocked = res.deps, res.unlocked
+		res.graph(&g)
+		rep.Resolved, rep.ResolveFailed = res.done, res.failed
+	}
+	javaNamed, javaLocked := sbomPackages(deps, lr, add, unitComponent)
+	javaNote, javaRecorded := sbomJava(root, g, lr, add, unitComponent, javaNamed, javaLocked)
+	sbomGraph(&rep, g, sbomGraphInput{root: root, byRef: byRef, unitComponent: unitComponent, add: add, lr: lr, javaRecorded: javaRecorded && hasJVMCode(rep.Coverage)})
+	gaps = append(gaps, unlockedGaps(unlocked, scope)...)
+	for _, f := range rep.ResolveFailed {
+		gaps = append(gaps, "not resolved: "+f)
+	}
+	gaps = append(gaps, sbomLanguageGaps(root, rep.Coverage, javaNote, javaRecorded)...)
+	if opts.FetchLicenses || opts.Vulnerabilities {
+		comps := make([]*SBOMComponent, 0, len(byRef))
+		for _, c := range byRef {
+			comps = append(comps, c)
+		}
+		if opts.FetchLicenses {
+			rep.LicenseLookup = fetchLicenses(ctx, lr, opts.licenseAPI, comps)
+		}
+		if opts.Vulnerabilities {
+			rep.Vulnerabilities, rep.VulnerabilityLookup = lookupVulnerabilities(ctx, lr, opts.vulnAPI, comps, opts.time())
+		}
+	}
+	for _, c := range byRef {
+		rep.Components = append(rep.Components, *c)
+	}
+	gaps = append(gaps, unpinnedGaps(rep.Components)...)
+	sort.Slice(rep.Components, func(i, j int) bool { return rep.Components[i].Ref < rep.Components[j].Ref })
+	rep.Complete = len(gaps) == 0
+	rep.Incomplete = strings.Join(gaps, ", ")
+	rep.NotRead = grove.SkippedBuildDirs(root)
+	return rep, nil
+}
+
+// sbomPackages adds the packages the build files and lockfiles give. Java
+// packages come from the recorded classpath: what the build files name
+// (named) says which of them are direct, and is listed itself only where
+// the classpath does not hold the package; locked are gradle.lockfile's.
+func sbomPackages(deps []grove.ResolvedDependency, lr *licenseReader, add sbomAdder, unitComponent map[string]string) (javaNamed, javaLocked []grove.ResolvedDependency) {
+	for _, d := range deps {
+		if d.Ecosystem == "maven" {
+			if d.Asks != "" {
+				javaNamed = append(javaNamed, d)
+			} else {
+				javaLocked = append(javaLocked, d)
+			}
+			continue
+		}
 		c := SBOMComponent{Ecosystem: d.Ecosystem, Name: d.Name, Version: d.Version, Evidence: d.Evidence, Local: d.Local, Qualifiers: d.Qualifiers}
 		var licNote string
 		c.Licenses, licNote = lr.licensesOf(d)
@@ -329,6 +413,9 @@ func SBOM(ctx context.Context, root string, opts SBOMOptions) (SBOMReport, error
 			c.Group, c.Name, _ = strings.Cut(d.Name, "/")
 		}
 		note := d.Note
+		if d.Asks != "" {
+			note = asksNote(d)
+		}
 		unit := d.Scope
 		if unit == "" {
 			unit = "." // the repository's root build unit
@@ -342,12 +429,25 @@ func SBOM(ctx context.Context, root string, opts SBOMOptions) (SBOMReport, error
 			}
 		}
 	}
-	g := DependencyGraph(root)
+	return javaNamed, javaLocked
+}
+
+// sbomJava adds the recorded Java classpath's packages, then
+// gradle.lockfile's modules and the packages only a pom.xml or
+// build.gradle names where no classpath holds them. It returns the
+// classpath record's note and whether there is a record.
+func sbomJava(root string, g DepGraph, lr *licenseReader, add sbomAdder, unitComponent map[string]string, javaNamed, javaLocked []grove.ResolvedDependency) (string, bool) {
 	entries, javaNote, javaRecorded := grove.JavaClasspath(root)
+	javaDirect := map[string]bool{} // group:artifact a build file names
+	for _, d := range javaNamed {
+		javaDirect[d.Name] = true
+	}
+	onClasspath := map[string]bool{}
 	for _, e := range entries {
 		if e.Directory {
 			continue // a module's own build output
 		}
+		onClasspath[e.Group+":"+e.Artifact] = true
 		c := SBOMComponent{Ecosystem: "maven", Group: e.Group, Name: e.Artifact, Version: e.Version, Evidence: e.Evidence}
 		if c.Name == "" {
 			// Coordinates unknown: the jar's file name (its path is
@@ -368,11 +468,39 @@ func SBOM(ctx context.Context, root string, opts SBOMOptions) (SBOMReport, error
 				unitComponent[dir] = purlRefOf(c)
 			}
 		}
-		add(c, "", "", ".grove/java-classpath-used.json", e.Note, false, false)
+		add(c, "", "", ".grove/java-classpath-used.json", e.Note, javaDirect[e.Group+":"+e.Artifact] && !c.Local, false)
 	}
-	sbomGraph(&rep, g, sbomGraphInput{root: root, byRef: byRef, unitComponent: unitComponent, add: add, lr: lr, javaRecorded: javaRecorded && hasJVMCode(rep.Coverage)})
-	gaps = append(gaps, unlockedGaps(root, scope)...)
-	for _, c := range rep.Coverage {
+	// gradle.lockfile's modules, and the packages only a pom.xml or
+	// build.gradle names where no classpath holds them.
+	for _, d := range append(javaLocked, javaNamed...) {
+		if d.Asks != "" && onClasspath[d.Name] {
+			continue
+		}
+		c := SBOMComponent{Ecosystem: "maven", Version: d.Version, Evidence: d.Evidence}
+		c.Group, c.Name, _ = strings.Cut(d.Name, ":")
+		if _, own := g.Modules[purlRefOf(c)]; own {
+			continue // a module of this repository
+		}
+		note := d.Note
+		if d.Asks != "" {
+			note = asksNote(d)
+		} else {
+			onClasspath[d.Name] = true
+		}
+		unit := d.Scope
+		if unit == "" {
+			unit = "."
+		}
+		add(c, unit, "", d.Source, note, d.Direct || javaDirect[d.Name], d.Dev)
+	}
+	return javaNote, javaRecorded
+}
+
+// sbomLanguageGaps names the languages present whose packages are not
+// all known.
+func sbomLanguageGaps(root string, coverage []DepsCoverage, javaNote string, javaRecorded bool) []string {
+	var gaps []string
+	for _, c := range coverage {
 		if c.Files == 0 {
 			continue
 		}
@@ -384,6 +512,8 @@ func SBOM(ctx context.Context, root string, opts SBOMOptions) (SBOMReport, error
 			switch {
 			case !javaRecorded:
 				gaps = append(gaps, "java (no classpath recorded"+map[bool]string{true: ": " + javaNote, false: ""}[javaNote != ""]+")")
+			case strings.HasPrefix(javaNote, "no JDK"):
+				gaps = append(gaps, "java (no classpath: "+javaNote+")")
 			case javaNote != "":
 				// A classpath recorded empty or in part (no Gradle or
 				// Maven to ask, a module that did not resolve): the
@@ -399,38 +529,27 @@ func SBOM(ctx context.Context, root string, opts SBOMOptions) (SBOMReport, error
 			gaps = append(gaps, c.Language+" (dependencies not verified)")
 		}
 	}
-	if opts.FetchLicenses {
-		comps := make([]*SBOMComponent, 0, len(byRef))
-		for _, c := range byRef {
-			comps = append(comps, c)
-		}
-		if failed := fetchLicenses(ctx, lr, opts.licenseAPI, comps); failed != "" {
-			rep.LicenseLookup = failed
-		}
-	}
-	for _, c := range byRef {
-		rep.Components = append(rep.Components, *c)
-	}
-	gaps = append(gaps, unpinnedGaps(rep.Components)...)
-	sort.Slice(rep.Components, func(i, j int) bool { return rep.Components[i].Ref < rep.Components[j].Ref })
-	rep.Complete = len(gaps) == 0
-	rep.Incomplete = strings.Join(gaps, ", ")
-	rep.NotRead = grove.SkippedBuildDirs(root)
-	return rep, nil
+	return gaps
 }
 
 // unpinnedGaps counts the packages no lockfile pins: with no version at
-// all, or at the version a build file states (a requirements.txt "==", a
-// csproj), which nothing holds the packages it brings in to.
+// all (only a build file names them), at the version a build file states
+// (a requirements.txt "==", a csproj), at the version installed on this
+// machine, or at the version a package manager chose when asked now.
 func unpinnedGaps(comps []SBOMComponent) []string {
-	unversioned, declared := 0, 0
+	unversioned, declared, installed, resolved := 0, 0, 0, 0
 	for _, c := range comps {
 		if c.Evidence == grove.EvidenceLocked || (c.Ecosystem == "go" && c.Evidence == grove.EvidenceDeclared) || c.Local {
 			continue
 		}
-		if c.Version == "" {
+		switch {
+		case c.Version == "":
 			unversioned++
-		} else {
+		case c.Evidence == grove.EvidenceObserved:
+			installed++
+		case c.Evidence == EvidenceResolved:
+			resolved++
+		default:
 			declared++
 		}
 	}
@@ -441,7 +560,31 @@ func unpinnedGaps(comps []SBOMComponent) []string {
 	if declared > 0 {
 		gaps = append(gaps, fmt.Sprintf("%d package(s) at a version a build file states, not one a lockfile pins", declared))
 	}
+	if installed > 0 {
+		gaps = append(gaps, fmt.Sprintf("%d package(s) at the version installed on this machine, not one a lockfile pins", installed))
+	}
+	if resolved > 0 {
+		gaps = append(gaps, fmt.Sprintf("%d package(s) at the version a package manager chose now, not one a lockfile pins", resolved))
+	}
 	return gaps
+}
+
+// asksNote says what a build file asks for, for a package nothing pins.
+func asksNote(d grove.ResolvedDependency) string {
+	if d.Version != "" && d.Ecosystem == "maven" {
+		return "the build file asks for this version; no resolved classpath holds it, so the build may select another"
+	}
+	if d.Version != "" {
+		return "the build file asks for exactly this version; no lockfile pins it"
+	}
+	if d.Ecosystem == "maven" && d.Asks == "any version" {
+		// The version is a property, or a parent or imported BOM sets it.
+		return "the build file names it and sets its version elsewhere (a property, a parent or a BOM); no resolved classpath holds it"
+	}
+	if d.Ecosystem == "maven" {
+		return "the build file asks for " + d.Asks + "; no resolved classpath holds it"
+	}
+	return "the build file asks for " + d.Asks + "; no lockfile or installed copy says which version"
 }
 
 // gradleBesidePOM is the Gradle build file at root when root also has a
@@ -648,9 +791,26 @@ func sbomScopeProps(rep SBOMReport) []CDXProperty {
 	return props
 }
 
+// newSBOMDocument starts the document: an SBOM made before the build,
+// the vulnerabilities when they were looked up, and what was asked of a
+// package manager.
+func newSBOMDocument(rep SBOMReport, name, toolVersion string) CDXBOM {
+	bom := newCDXBOM(name, toolVersion)
+	bom.Metadata.Lifecycles = []CDXLifecycle{{Phase: "pre-build"}}
+	if rep.VulnerabilityLookup != nil {
+		v := cdxVulnerabilities(rep)
+		bom.Vulnerabilities = &v
+		bom.Metadata.Properties = append(bom.Metadata.Properties, vulnLookupProps(rep.VulnerabilityLookup)...)
+	}
+	if len(rep.Resolved) > 0 {
+		bom.Metadata.Properties = append(bom.Metadata.Properties, CDXProperty{Name: "prism:sbom:resolved", Value: strings.Join(rep.Resolved, ", ")})
+	}
+	return bom
+}
+
 // CycloneDXSBOM writes the report as a CycloneDX 1.6 SBOM.
 func CycloneDXSBOM(rep SBOMReport, name, toolVersion string) CDXBOM {
-	bom := newCDXBOM(name, toolVersion)
+	bom := newSBOMDocument(rep, name, toolVersion)
 	var direct []string
 	for _, c := range rep.Components {
 		x := CDXComponent{Type: "library", BOMRef: c.Ref, Group: c.Group, Name: c.Name, Version: c.Version, PURL: c.PURL}
@@ -831,6 +991,10 @@ func FormatSBOMText(rep SBOMReport, name string) string {
 		}
 		b.WriteString("\n")
 	}
+	if len(rep.Resolved) > 0 {
+		fmt.Fprintf(&b, "asked of the package manager: %s\n", strings.Join(rep.Resolved, ", "))
+	}
+	b.WriteString(formatVulnerabilities(rep))
 	if len(rep.Edges) > 0 {
 		fmt.Fprintf(&b, "dependency graph: %d build unit(s), %d edge(s)", len(rep.Units), len(rep.Edges))
 		if rep.GraphIncomplete != "" {

@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
-  GO_VERSION: "1.26.11"
+  GO_VERSION: "1.26.12"
   GOWORK: "off"
   RESEARCH_SHA: "193af22a872b900ef242afae5bfc1586f25bf9eb"
   ASTKIT_DECOY_VERSION: "v0.16.9"

@@ -637,6 +637,9 @@ func depsCoverage(imports map[string][]string, complete map[string]bool, javaNot
 			}
 		case !complete[p]:
 			c.State, c.Detail = "absent", "the "+p+" compiler pass has not completed (see prism doctor)"
+			if p == "java" && javaRecorded && strings.HasPrefix(javaNote, "no JDK") {
+				c.Detail = javaNote // the reason, and what to do about it
+			}
 		case p == "java" && javaRecorded && javaNote != "":
 			c.State, c.Detail = "partial", javaNote
 		case p == "java" && !javaRecorded:

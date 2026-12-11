@@ -64,6 +64,9 @@ type Server struct {
 	cbom      CBOMFunc
 	libSites  LibrarySitesFunc
 	sbomCache bomCache[SBOMData]
+	// ask: what the person viewing has allowed the SBOM to do.
+	askMu     sync.Mutex
+	ask       SBOMAsk
 	cbomCache bomCache[CryptoData]
 }
 
@@ -127,6 +130,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/crypto", s.cryptoView)
 	mux.HandleFunc("GET /api/sbom.cdx.json", s.download("sbom"))
 	mux.HandleFunc("GET /api/cbom.cdx.json", s.download("cbom"))
+	mux.HandleFunc("POST /api/sbom/ask", s.sbomAsk)
 	mux.HandleFunc("POST /api/reload", s.reload)
 	mux.HandleFunc("POST /api/open-repo", s.openRepoView)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
