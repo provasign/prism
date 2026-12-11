@@ -127,3 +127,67 @@ FetchContent_Declare(inhouse GIT_REPOSITORY https://git.example.com/libs/inhouse
 		t.Errorf("complete=%v incomplete=%q", rep.Complete, rep.Incomplete)
 	}
 }
+
+// A lockfile that no longer matches its build file, one cut short, and a
+// package manager that is not read each make the SBOM incomplete: none of
+// them reads as the whole list.
+func TestSBOMLockfileNotWhole(t *testing.T) {
+	isolateCaches(t)
+	for _, c := range []struct {
+		name  string
+		files map[string]string
+		why   string
+		lists string // a package the build file names and the lockfile does not hold
+	}{
+		{"a package added after the lockfile was written", map[string]string{
+			"index.js":     "module.exports = 1\n",
+			"package.json": `{"name":"app","dependencies":{"a":"^1","b":"^2"}}`,
+			"package-lock.json": `{"lockfileVersion":3,"packages":{"":{"name":"app","dependencies":{"a":"^1"}},
+				"node_modules/a":{"version":"1.0.0","resolved":"https://registry.npmjs.org/a/-/a-1.0.0.tgz"}}}`,
+		}, "names 1 package package-lock.json does not hold (b)", "pkg:npm/b"},
+		{"a lockfile cut short", map[string]string{
+			"src/main.rs": "fn main() {}\n",
+			"Cargo.toml":  "[package]\nname = \"demo\"\nversion = \"0.1.0\"\n[dependencies]\nserde = \"1\"\n",
+			"Cargo.lock": "version = 3\n\n[[package]]\nname = \"demo\"\nversion = \"0.1.0\"\ndependencies = [\"serde\"]\n\n[[package]]\nname = \"serde\"\nversion = \"1.0.200\"\n" +
+				"source = \"registry+https://github.com/rust-lang/crates.io-index\"\ndependencies = [\n \"serde_derive\",\n]\n",
+		}, "Cargo.lock (names 1 package it does not hold (serde_derive)", ""},
+		{"a go.mod that does not parse", map[string]string{
+			"main.go": "package main\n\nfunc main() {}\n",
+			"go.mod":  "module example.org/m\n\ngo 1.22\n\nrequire (\n\tgithub.com/a/b v1.0.0\n",
+		}, "go.mod (not readable", ""},
+		{"a package manager that is not read", map[string]string{
+			"main.go":      "package main\n\nfunc main() {}\n",
+			"go.mod":       "module example.org/m\n\ngo 1.22\n",
+			"Gemfile.lock": "GEM\n  specs:\n    rake (13.0.6)\n",
+		}, "Gemfile.lock (Ruby gems are not read", ""},
+	} {
+		dir := cbomFixture(t, c.files, nil)
+		rep, err := SBOM(context.Background(), dir, SBOMOptions{})
+		if err != nil {
+			t.Fatalf("%s: %v", c.name, err)
+		}
+		if rep.Complete || !strings.Contains(rep.Incomplete, c.why) {
+			t.Errorf("%s: complete=%v incomplete=%q, want %q", c.name, rep.Complete, rep.Incomplete, c.why)
+		}
+		if c.lists != "" {
+			found := false
+			for _, comp := range rep.Components {
+				found = found || strings.HasPrefix(comp.PURL, c.lists)
+			}
+			if !found {
+				t.Errorf("%s: %s is not listed", c.name, c.lists)
+			}
+		}
+	}
+}
+
+// A JavaScript project indexed without the TypeScript compiler has no
+// call sites: the CBOM says what reads them.
+func TestCBOMSaysWhatReadsJavaScript(t *testing.T) {
+	_, why := cbomComplete([]DepsCoverage{{Language: "javascript", Files: 3, State: "absent", Detail: "the js-ts compiler pass has not completed (see prism doctor)"}})
+	for _, want := range []string{"javascript (call sites not read", "typescript@5", "GROVE_TYPESCRIPT", "prism index --force"} {
+		if !strings.Contains(why, want) {
+			t.Errorf("no %q in %q", want, why)
+		}
+	}
+}

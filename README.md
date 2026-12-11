@@ -271,6 +271,25 @@ command when it is indexed; if that fails the SBOM says so. A `pom.xml` or Gradl
 root that the root build does not include is asked for its own classpath. With no JDK installed,
 the SBOM and CBOM say that, and what to install.
 
+A lockfile is held to its build file and to itself. The SBOM is marked incomplete, with the file
+and the reason, when:
+
+- a build file names a package its lockfile does not hold (`package-lock.json`, `pnpm-lock.yaml`,
+  `yarn.lock`, `Cargo.lock`, `composer.lock`, `uv.lock`, `poetry.lock`): the lockfile was not
+  regenerated after the build file changed, or does not cover that project. The package is listed
+  as the build file asks for it;
+- `package.json` asks for a range other than the one `package-lock.json`, `pnpm-lock.yaml` or
+  `yarn.lock` recorded;
+- a lockfile cannot be read, or names packages it does not hold, as one cut short does; or a
+  `go.mod` does not parse;
+- the repository uses a package manager Prism does not read: Ruby (`Gemfile.lock`), Dart
+  (`pubspec.yaml`), Elixir, Erlang, Bazel modules, Haskell, Deno, Nix, Zig, R, Perl, .NET tools.
+  The file is named and its packages are not listed.
+
+Not checked: a range changed in `Cargo.toml`, `composer.json` or `pyproject.toml` while the
+package stays in the lockfile; Bun's lockfile; a member of an npm workspace against the root
+lockfile; container images and CI workflow files, which are not read at all.
+
 CMake has no lockfile. A project a CMake file fetches is listed as `pkg:github/owner/repo` (or
 `pkg:generic` with the address as a qualifier) at the tag or commit the file names: `locked` for
 a full commit hash, `declared` for a tag, `unknown` for a branch or a variable the file does not
@@ -414,11 +433,20 @@ subject, issuer, validity and algorithms; a key with its type and size. A key's 
 written.
 
 Go, Java and TypeScript sites come from each language's compiler, so the name at a site is the
-declaration the compiler resolved. Python sites are read through the names a file imports
+declaration the compiler resolved. JavaScript and TypeScript call sites need the TypeScript
+compiler: the project's own `typescript` dependency, or a TypeScript 5 installed globally
+(`npm install -g typescript@5`) or named by `GROVE_TYPESCRIPT`. Without one, a JavaScript
+project's CBOM lists its key and certificate files and no call sites, is marked incomplete, and
+says what to install; `prism index --force` then reads them. Python sites are read through the names a file imports
 (`hashlib`, `hmac`, `ssl`, `secrets`, `cryptography`, PyCryptodome, PyNaCl, pyOpenSSL, bcrypt,
 argon2, `ecdsa`, `rsa`), which is less exact; a document with Python sites says so and is marked
-incomplete. An index an older engine wrote may lack sites and is rebuilt first. Other third-party cryptography libraries (BouncyCastle, npm packages) are not
-read; Kotlin is not covered.
+incomplete. An index an older engine wrote may lack sites and is rebuilt first.
+
+Not in a CBOM: cryptography done inside a third-party library the code calls (BouncyCastle, npm
+packages such as `jws`, Go modules such as certmagic or circl) is not followed into the library; a
+TLS cipher suite constant is listed under TLS without the algorithms it stands for; an algorithm
+named only by a string a library interprets (a JOSE `HS256`) is not listed; PEM encoding and
+decoding calls are not recorded; Kotlin is not covered.
 
 Both mark the document incomplete, in its `compositions` and a `prism:*:incomplete` property, when
 a language present is outside what they cover, a version is not pinned, or a build file declares
