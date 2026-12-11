@@ -1,0 +1,1197 @@
+{
+ "skipped": [
+  "vite",
+  "poetry"
+ ],
+ "repos": {
+  "Go": [
+   "age",
+   "etcd",
+   "ghcli",
+   "gin",
+   "spiffe"
+  ],
+  "JavaScript/TypeScript": [
+   "axios",
+   "bookstack",
+   "core",
+   "eshop",
+   "ghcli",
+   "jest",
+   "koel",
+   "monica",
+   "nest",
+   "prettier",
+   "pydantic",
+   "react",
+   "server",
+   "ts-jose"
+  ],
+  "Java/Kotlin": [
+   "commons-compress",
+   "guava",
+   "jackson-databind",
+   "jadx",
+   "jjwt",
+   "petclinic",
+   "rxjava"
+  ],
+  "PHP": [
+   "bookstack",
+   "composer",
+   "koel",
+   "monica"
+  ],
+  "Rust": [
+   "alacritty",
+   "axum",
+   "pydantic",
+   "rage",
+   "react",
+   "ripgrep",
+   "server"
+  ],
+  "Python": [
+   "fastapi",
+   "flask",
+   "httpx",
+   "pipenv",
+   "pydantic",
+   "resdata",
+   "textual",
+   "xtr"
+  ],
+  "C#": [
+   "eshop",
+   "jellyfin",
+   "server"
+  ],
+  "Swift": [
+   "sourcekitten",
+   "swiftlint",
+   "tca"
+  ],
+  "C/C++": [
+   "cppgraphqlgen",
+   "fixed-containers",
+   "resdata",
+   "xtr"
+  ]
+ },
+ "packages": {
+  "project": {
+   "C#": {
+    "prism": {
+     "tp": 684,
+     "fn": 1,
+     "fp": 14,
+     "recall": 99.9,
+     "precision": 98.0
+    },
+    "syft": {
+     "tp": 256,
+     "fn": 429,
+     "fp": 0,
+     "recall": 37.4,
+     "precision": 100.0
+    },
+    "trivy": {
+     "tp": 387,
+     "fn": 298,
+     "fp": 8,
+     "recall": 56.5,
+     "precision": 98.0
+    },
+    "cdxgen": {
+     "tp": 484,
+     "fn": 201,
+     "fp": 19,
+     "recall": 70.7,
+     "precision": 96.2
+    }
+   },
+   "C/C++": {
+    "prism": {
+     "tp": 11,
+     "fn": 2,
+     "fp": 6,
+     "recall": 84.6,
+     "precision": 64.7
+    },
+    "syft": {
+     "tp": 7,
+     "fn": 6,
+     "fp": 2,
+     "recall": 53.8,
+     "precision": 77.8
+    },
+    "trivy": {
+     "tp": 7,
+     "fn": 6,
+     "fp": 0,
+     "recall": 53.8,
+     "precision": 100.0
+    },
+    "cdxgen": {
+     "tp": 7,
+     "fn": 6,
+     "fp": 0,
+     "recall": 53.8,
+     "precision": 100.0
+    }
+   },
+   "Go": {
+    "prism": {
+     "tp": 533,
+     "fn": 0,
+     "fp": 0,
+     "recall": 100.0,
+     "precision": 100.0
+    },
+    "syft": {
+     "tp": 533,
+     "fn": 0,
+     "fp": 0,
+     "recall": 100.0,
+     "precision": 100.0
+    },
+    "trivy": {
+     "tp": 533,
+     "fn": 0,
+     "fp": 0,
+     "recall": 100.0,
+     "precision": 100.0
+    },
+    "cdxgen": {
+     "tp": 529,
+     "fn": 4,
+     "fp": 0,
+     "recall": 99.2,
+     "precision": 100.0
+    }
+   },
+   "Java/Kotlin": {
+    "prism": {
+     "tp": 472,
+     "fn": 0,
+     "fp": 0,
+     "recall": 100.0,
+     "precision": 100.0
+    },
+    "syft": {
+     "tp": 293,
+     "fn": 179,
+     "fp": 1540,
+     "recall": 62.1,
+     "precision": 16.0
+    },
+    "trivy": {
+     "tp": 121,
+     "fn": 351,
+     "fp": 1,
+     "recall": 25.6,
+     "precision": 99.2
+    },
+    "cdxgen": {
+     "tp": 415,
+     "fn": 57,
+     "fp": 69,
+     "recall": 87.9,
+     "precision": 85.7
+    }
+   },
+   "JavaScript/TypeScript": {
+    "prism": {
+     "tp": 12046,
+     "fn": 0,
+     "fp": 0,
+     "recall": 100.0,
+     "precision": 100.0
+    },
+    "syft": {
+     "tp": 12046,
+     "fn": 0,
+     "fp": 28,
+     "recall": 100.0,
+     "precision": 99.8
+    },
+    "trivy": {
+     "tp": 12029,
+     "fn": 17,
+     "fp": 46,
+     "recall": 99.9,
+     "precision": 99.6
+    },
+    "cdxgen": {
+     "tp": 12045,
+     "fn": 1,
+     "fp": 24,
+     "recall": 100.0,
+     "precision": 99.8
+    }
+   },
+   "PHP": {
+    "prism": {
+     "tp": 662,
+     "fn": 0,
+     "fp": 0,
+     "recall": 100.0,
+     "precision": 100.0
+    },
+    "syft": {
+     "tp": 488,
+     "fn": 174,
+     "fp": 0,
+     "recall": 73.7,
+     "precision": 100.0
+    },
+    "trivy": {
+     "tp": 662,
+     "fn": 0,
+     "fp": 0,
+     "recall": 100.0,
+     "precision": 100.0
+    },
+    "cdxgen": {
+     "tp": 662,
+     "fn": 0,
+     "fp": 0,
+     "recall": 100.0,
+     "precision": 100.0
+    }
+   },
+   "Python": {
+    "prism": {
+     "tp": 816,
+     "fn": 0,
+     "fp": 0,
+     "recall": 100.0,
+     "precision": 100.0
+    },
+    "syft": {
+     "tp": 699,
+     "fn": 117,
+     "fp": 1,
+     "recall": 85.7,
+     "precision": 99.9
+    },
+    "trivy": {
+     "tp": 814,
+     "fn": 2,
+     "fp": 8,
+     "recall": 99.8,
+     "precision": 99.0
+    },
+    "cdxgen": {
+     "tp": 776,
+     "fn": 40,
+     "fp": 52,
+     "recall": 95.1,
+     "precision": 93.7
+    }
+   },
+   "Rust": {
+    "prism": {
+     "tp": 1419,
+     "fn": 0,
+     "fp": 0,
+     "recall": 100.0,
+     "precision": 100.0
+    },
+    "syft": {
+     "tp": 1419,
+     "fn": 0,
+     "fp": 0,
+     "recall": 100.0,
+     "precision": 100.0
+    },
+    "trivy": {
+     "tp": 1279,
+     "fn": 140,
+     "fp": 0,
+     "recall": 90.1,
+     "precision": 100.0
+    },
+    "cdxgen": {
+     "tp": 1408,
+     "fn": 11,
+     "fp": 0,
+     "recall": 99.2,
+     "precision": 100.0
+    }
+   },
+   "Swift": {
+    "prism": {
+     "tp": 55,
+     "fn": 0,
+     "fp": 11,
+     "recall": 100.0,
+     "precision": 83.3
+    },
+    "syft": {
+     "tp": 55,
+     "fn": 0,
+     "fp": 0,
+     "recall": 100.0,
+     "precision": 100.0
+    },
+    "trivy": {
+     "tp": 55,
+     "fn": 0,
+     "fp": 0,
+     "recall": 100.0,
+     "precision": 100.0
+    },
+    "cdxgen": {
+     "tp": 55,
+     "fn": 0,
+     "fp": 12,
+     "recall": 100.0,
+     "precision": 82.1
+    }
+   }
+  },
+  "all": {
+   "C#": {
+    "prism": {
+     "tp": 889,
+     "fn": 1,
+     "fp": 14,
+     "recall": 99.9,
+     "precision": 98.4
+    },
+    "syft": {
+     "tp": 376,
+     "fn": 514,
+     "fp": 0,
+     "recall": 42.2,
+     "precision": 100.0
+    },
+    "trivy": {
+     "tp": 521,
+     "fn": 369,
+     "fp": 8,
+     "recall": 58.5,
+     "precision": 98.5
+    },
+    "cdxgen": {
+     "tp": 656,
+     "fn": 234,
+     "fp": 19,
+     "recall": 73.7,
+     "precision": 97.2
+    }
+   },
+   "C/C++": {
+    "prism": {
+     "tp": 11,
+     "fn": 2,
+     "fp": 6,
+     "recall": 84.6,
+     "precision": 64.7
+    },
+    "syft": {
+     "tp": 7,
+     "fn": 6,
+     "fp": 2,
+     "recall": 53.8,
+     "precision": 77.8
+    },
+    "trivy": {
+     "tp": 7,
+     "fn": 6,
+     "fp": 0,
+     "recall": 53.8,
+     "precision": 100.0
+    },
+    "cdxgen": {
+     "tp": 7,
+     "fn": 6,
+     "fp": 0,
+     "recall": 53.8,
+     "precision": 100.0
+    }
+   },
+   "Go": {
+    "prism": {
+     "tp": 537,
+     "fn": 0,
+     "fp": 0,
+     "recall": 100.0,
+     "precision": 100.0
+    },
+    "syft": {
+     "tp": 537,
+     "fn": 0,
+     "fp": 0,
+     "recall": 100.0,
+     "precision": 100.0
+    },
+    "trivy": {
+     "tp": 537,
+     "fn": 0,
+     "fp": 0,
+     "recall": 100.0,
+     "precision": 100.0
+    },
+    "cdxgen": {
+     "tp": 531,
+     "fn": 6,
+     "fp": 0,
+     "recall": 98.9,
+     "precision": 100.0
+    }
+   },
+   "Java/Kotlin": {
+    "prism": {
+     "tp": 472,
+     "fn": 0,
+     "fp": 0,
+     "recall": 100.0,
+     "precision": 100.0
+    },
+    "syft": {
+     "tp": 293,
+     "fn": 179,
+     "fp": 1540,
+     "recall": 62.1,
+     "precision": 16.0
+    },
+    "trivy": {
+     "tp": 121,
+     "fn": 351,
+     "fp": 1,
+     "recall": 25.6,
+     "precision": 99.2
+    },
+    "cdxgen": {
+     "tp": 415,
+     "fn": 57,
+     "fp": 69,
+     "recall": 87.9,
+     "precision": 85.7
+    }
+   },
+   "JavaScript/TypeScript": {
+    "prism": {
+     "tp": 17624,
+     "fn": 110,
+     "fp": 0,
+     "recall": 99.4,
+     "precision": 100.0
+    },
+    "syft": {
+     "tp": 17734,
+     "fn": 0,
+     "fp": 28,
+     "recall": 100.0,
+     "precision": 99.8
+    },
+    "trivy": {
+     "tp": 17714,
+     "fn": 20,
+     "fp": 46,
+     "recall": 99.9,
+     "precision": 99.7
+    },
+    "cdxgen": {
+     "tp": 17732,
+     "fn": 2,
+     "fp": 24,
+     "recall": 100.0,
+     "precision": 99.9
+    }
+   },
+   "PHP": {
+    "prism": {
+     "tp": 669,
+     "fn": 0,
+     "fp": 0,
+     "recall": 100.0,
+     "precision": 100.0
+    },
+    "syft": {
+     "tp": 495,
+     "fn": 174,
+     "fp": 0,
+     "recall": 74.0,
+     "precision": 100.0
+    },
+    "trivy": {
+     "tp": 669,
+     "fn": 0,
+     "fp": 0,
+     "recall": 100.0,
+     "precision": 100.0
+    },
+    "cdxgen": {
+     "tp": 669,
+     "fn": 0,
+     "fp": 0,
+     "recall": 100.0,
+     "precision": 100.0
+    }
+   },
+   "Python": {
+    "prism": {
+     "tp": 846,
+     "fn": 0,
+     "fp": 0,
+     "recall": 100.0,
+     "precision": 100.0
+    },
+    "syft": {
+     "tp": 724,
+     "fn": 122,
+     "fp": 1,
+     "recall": 85.6,
+     "precision": 99.9
+    },
+    "trivy": {
+     "tp": 839,
+     "fn": 7,
+     "fp": 8,
+     "recall": 99.2,
+     "precision": 99.1
+    },
+    "cdxgen": {
+     "tp": 777,
+     "fn": 69,
+     "fp": 52,
+     "recall": 91.8,
+     "precision": 93.7
+    }
+   },
+   "Rust": {
+    "prism": {
+     "tp": 1776,
+     "fn": 0,
+     "fp": 0,
+     "recall": 100.0,
+     "precision": 100.0
+    },
+    "syft": {
+     "tp": 1776,
+     "fn": 0,
+     "fp": 0,
+     "recall": 100.0,
+     "precision": 100.0
+    },
+    "trivy": {
+     "tp": 1632,
+     "fn": 144,
+     "fp": 0,
+     "recall": 91.9,
+     "precision": 100.0
+    },
+    "cdxgen": {
+     "tp": 1765,
+     "fn": 11,
+     "fp": 0,
+     "recall": 99.4,
+     "precision": 100.0
+    }
+   },
+   "Swift": {
+    "prism": {
+     "tp": 86,
+     "fn": 0,
+     "fp": 11,
+     "recall": 100.0,
+     "precision": 88.7
+    },
+    "syft": {
+     "tp": 86,
+     "fn": 0,
+     "fp": 0,
+     "recall": 100.0,
+     "precision": 100.0
+    },
+    "trivy": {
+     "tp": 86,
+     "fn": 0,
+     "fp": 0,
+     "recall": 100.0,
+     "precision": 100.0
+    },
+    "cdxgen": {
+     "tp": 86,
+     "fn": 0,
+     "fp": 12,
+     "recall": 100.0,
+     "precision": 87.8
+    }
+   }
+  }
+ },
+ "edges": {
+  "C#": {
+   "prism": {
+    "tp": 1680,
+    "fn": 0,
+    "fp": 0,
+    "recall": 100.0,
+    "precision": 100.0
+   },
+   "syft": {
+    "tp": 459,
+    "fn": 974,
+    "fp": 0,
+    "recall": 32.0,
+    "precision": 100.0
+   },
+   "trivy": {
+    "tp": 459,
+    "fn": 974,
+    "fp": 0,
+    "recall": 32.0,
+    "precision": 100.0
+   },
+   "cdxgen": {
+    "tp": 706,
+    "fn": 974,
+    "fp": 46,
+    "recall": 42.0,
+    "precision": 93.9
+   }
+  },
+  "Go": {
+   "prism": {
+    "tp": 2388,
+    "fn": 0,
+    "fp": 0,
+    "recall": 100.0,
+    "precision": 100.0
+   },
+   "syft": {
+    "tp": 0,
+    "fn": 971,
+    "fp": 0,
+    "recall": 0.0,
+    "precision": null
+   },
+   "trivy": {
+    "tp": 0,
+    "fn": 971,
+    "fp": 0,
+    "recall": 0.0,
+    "precision": null
+   },
+   "cdxgen": {
+    "tp": 41,
+    "fn": 1008,
+    "fp": 0,
+    "recall": 3.9,
+    "precision": 100.0
+   }
+  },
+  "Java/Kotlin": {
+   "prism": {
+    "tp": 715,
+    "fn": 30,
+    "fp": 0,
+    "recall": 96.0,
+    "precision": 100.0
+   },
+   "syft": {
+    "tp": 442,
+    "fn": 102,
+    "fp": 3076,
+    "recall": 81.2,
+    "precision": 12.6
+   },
+   "trivy": {
+    "tp": 201,
+    "fn": 228,
+    "fp": 0,
+    "recall": 46.9,
+    "precision": 100.0
+   },
+   "cdxgen": {
+    "tp": 382,
+    "fn": 308,
+    "fp": 135,
+    "recall": 55.4,
+    "precision": 73.9
+   }
+  },
+  "JavaScript/TypeScript": {
+   "prism": {
+    "tp": 23281,
+    "fn": 21,
+    "fp": 454,
+    "recall": 99.9,
+    "precision": 98.1
+   },
+   "syft": {
+    "tp": 22511,
+    "fn": 791,
+    "fp": 16114,
+    "recall": 96.6,
+    "precision": 58.3
+   },
+   "trivy": {
+    "tp": 23000,
+    "fn": 302,
+    "fp": 801,
+    "recall": 98.7,
+    "precision": 96.6
+   },
+   "cdxgen": {
+    "tp": 22907,
+    "fn": 395,
+    "fp": 775,
+    "recall": 98.3,
+    "precision": 96.7
+   }
+  },
+  "PHP": {
+   "prism": {
+    "tp": 1162,
+    "fn": 0,
+    "fp": 4,
+    "recall": 100.0,
+    "precision": 99.7
+   },
+   "syft": {
+    "tp": 0,
+    "fn": 1134,
+    "fp": 0,
+    "recall": 0.0,
+    "precision": null
+   },
+   "trivy": {
+    "tp": 1099,
+    "fn": 63,
+    "fp": 0,
+    "recall": 94.6,
+    "precision": 100.0
+   },
+   "cdxgen": {
+    "tp": 1099,
+    "fn": 63,
+    "fp": 0,
+    "recall": 94.6,
+    "precision": 100.0
+   }
+  },
+  "Python": {
+   "prism": {
+    "tp": 861,
+    "fn": 0,
+    "fp": 0,
+    "recall": 100.0,
+    "precision": 100.0
+   },
+   "syft": {
+    "tp": 975,
+    "fn": 0,
+    "fp": 113,
+    "recall": 100.0,
+    "precision": 89.6
+   },
+   "trivy": {
+    "tp": 966,
+    "fn": 9,
+    "fp": 30,
+    "recall": 99.1,
+    "precision": 97.0
+   },
+   "cdxgen": {
+    "tp": 1000,
+    "fn": 17,
+    "fp": 36,
+    "recall": 98.3,
+    "precision": 96.5
+   }
+  },
+  "Rust": {
+   "prism": {
+    "tp": 3156,
+    "fn": 0,
+    "fp": 0,
+    "recall": 100.0,
+    "precision": 100.0
+   },
+   "syft": {
+    "tp": 3156,
+    "fn": 0,
+    "fp": 0,
+    "recall": 100.0,
+    "precision": 100.0
+   },
+   "trivy": {
+    "tp": 2845,
+    "fn": 311,
+    "fp": 0,
+    "recall": 90.1,
+    "precision": 100.0
+   },
+   "cdxgen": {
+    "tp": 3015,
+    "fn": 141,
+    "fp": 0,
+    "recall": 95.5,
+    "precision": 100.0
+   }
+  },
+  "Swift": {
+   "prism": {
+    "tp": 0,
+    "fn": 0,
+    "fp": 29,
+    "recall": null,
+    "precision": 0.0
+   },
+   "syft": {
+    "tp": 0,
+    "fn": 0,
+    "fp": 0,
+    "recall": null,
+    "precision": null
+   },
+   "trivy": {
+    "tp": 0,
+    "fn": 0,
+    "fp": 0,
+    "recall": null,
+    "precision": null
+   },
+   "cdxgen": {
+    "tp": 0,
+    "fn": 0,
+    "fp": 64,
+    "recall": null,
+    "precision": 0.0
+   }
+  }
+ },
+ "direct": {
+  "C#": {
+   "prism": {
+    "tp": 220,
+    "fn": 1,
+    "fp": 17,
+    "recall": 99.5,
+    "precision": 92.8
+   },
+   "syft": {
+    "tp": 89,
+    "fn": 4,
+    "fp": 0,
+    "recall": 95.7,
+    "precision": 100.0
+   },
+   "trivy": {
+    "tp": 218,
+    "fn": 3,
+    "fp": 14,
+    "recall": 98.6,
+    "precision": 94.0
+   },
+   "cdxgen": {
+    "tp": 218,
+    "fn": 3,
+    "fp": 24,
+    "recall": 98.6,
+    "precision": 90.1
+   }
+  },
+  "C/C++": {
+   "prism": {
+    "tp": 2,
+    "fn": 2,
+    "fp": 13,
+    "recall": 50.0,
+    "precision": 13.3
+   },
+   "syft": {
+    "tp": 0,
+    "fn": 0,
+    "fp": 0,
+    "recall": null,
+    "precision": null
+   },
+   "trivy": {
+    "tp": 0,
+    "fn": 0,
+    "fp": 7,
+    "recall": null,
+    "precision": 0.0
+   },
+   "cdxgen": {
+    "tp": 0,
+    "fn": 0,
+    "fp": 0,
+    "recall": null,
+    "precision": null
+   }
+  },
+  "Go": {
+   "prism": {
+    "tp": 150,
+    "fn": 0,
+    "fp": 3,
+    "recall": 100.0,
+    "precision": 98.0
+   },
+   "syft": {
+    "tp": 0,
+    "fn": 63,
+    "fp": 0,
+    "recall": 0.0,
+    "precision": null
+   },
+   "trivy": {
+    "tp": 150,
+    "fn": 0,
+    "fp": 383,
+    "recall": 100.0,
+    "precision": 28.1
+   },
+   "cdxgen": {
+    "tp": 101,
+    "fn": 49,
+    "fp": 0,
+    "recall": 67.3,
+    "precision": 100.0
+   }
+  },
+  "Java/Kotlin": {
+   "prism": {
+    "tp": 140,
+    "fn": 2,
+    "fp": 0,
+    "recall": 98.6,
+    "precision": 100.0
+   },
+   "syft": {
+    "tp": 73,
+    "fn": 2,
+    "fp": 32,
+    "recall": 97.3,
+    "precision": 69.5
+   },
+   "trivy": {
+    "tp": 26,
+    "fn": 29,
+    "fp": 1,
+    "recall": 47.3,
+    "precision": 96.3
+   },
+   "cdxgen": {
+    "tp": 122,
+    "fn": 9,
+    "fp": 10,
+    "recall": 93.1,
+    "precision": 92.4
+   }
+  },
+  "JavaScript/TypeScript": {
+   "prism": {
+    "tp": 1085,
+    "fn": 0,
+    "fp": 12,
+    "recall": 100.0,
+    "precision": 98.9
+   },
+   "syft": {
+    "tp": 396,
+    "fn": 471,
+    "fp": 98,
+    "recall": 45.7,
+    "precision": 80.2
+   },
+   "trivy": {
+    "tp": 874,
+    "fn": 211,
+    "fp": 341,
+    "recall": 80.6,
+    "precision": 71.9
+   },
+   "cdxgen": {
+    "tp": 947,
+    "fn": 138,
+    "fp": 5798,
+    "recall": 87.3,
+    "precision": 14.0
+   }
+  },
+  "PHP": {
+   "prism": {
+    "tp": 162,
+    "fn": 0,
+    "fp": 0,
+    "recall": 100.0,
+    "precision": 100.0
+   },
+   "syft": {
+    "tp": 0,
+    "fn": 32,
+    "fp": 0,
+    "recall": 0.0,
+    "precision": null
+   },
+   "trivy": {
+    "tp": 162,
+    "fn": 0,
+    "fp": 0,
+    "recall": 100.0,
+    "precision": 100.0
+   },
+   "cdxgen": {
+    "tp": 162,
+    "fn": 0,
+    "fp": 0,
+    "recall": 100.0,
+    "precision": 100.0
+   }
+  },
+  "Python": {
+   "prism": {
+    "tp": 249,
+    "fn": 0,
+    "fp": 6,
+    "recall": 100.0,
+    "precision": 97.6
+   },
+   "syft": {
+    "tp": 34,
+    "fn": 128,
+    "fp": 0,
+    "recall": 21.0,
+    "precision": 100.0
+   },
+   "trivy": {
+    "tp": 218,
+    "fn": 31,
+    "fp": 174,
+    "recall": 87.6,
+    "precision": 55.6
+   },
+   "cdxgen": {
+    "tp": 88,
+    "fn": 161,
+    "fp": 40,
+    "recall": 35.3,
+    "precision": 68.8
+   }
+  },
+  "Rust": {
+   "prism": {
+    "tp": 243,
+    "fn": 0,
+    "fp": 0,
+    "recall": 100.0,
+    "precision": 100.0
+   },
+   "syft": {
+    "tp": 243,
+    "fn": 0,
+    "fp": 0,
+    "recall": 100.0,
+    "precision": 100.0
+   },
+   "trivy": {
+    "tp": 218,
+    "fn": 25,
+    "fp": 0,
+    "recall": 89.7,
+    "precision": 100.0
+   },
+   "cdxgen": {
+    "tp": 239,
+    "fn": 4,
+    "fp": 0,
+    "recall": 98.4,
+    "precision": 100.0
+   }
+  },
+  "Swift": {
+   "prism": {
+    "tp": 0,
+    "fn": 0,
+    "fp": 37,
+    "recall": null,
+    "precision": 0.0
+   },
+   "syft": {
+    "tp": 0,
+    "fn": 0,
+    "fp": 0,
+    "recall": null,
+    "precision": null
+   },
+   "trivy": {
+    "tp": 0,
+    "fn": 0,
+    "fp": 55,
+    "recall": null,
+    "precision": 0.0
+   },
+   "cdxgen": {
+    "tp": 0,
+    "fn": 0,
+    "fp": 37,
+    "recall": null,
+    "precision": 0.0
+   }
+  }
+ },
+ "licensed": {
+  "C#": {
+   "prism": 58.6,
+   "syft": 0.0,
+   "trivy": 0.0,
+   "cdxgen": 0.0
+  },
+  "C/C++": {
+   "prism": 0.0,
+   "syft": 0.0,
+   "trivy": 0.0,
+   "cdxgen": 0.0
+  },
+  "Go": {
+   "prism": 72.2,
+   "syft": 100.0,
+   "trivy": 0.0,
+   "cdxgen": 0.0
+  },
+  "Java/Kotlin": {
+   "prism": 97.7,
+   "syft": 99.7,
+   "trivy": 100.0,
+   "cdxgen": 82.2
+  },
+  "JavaScript/TypeScript": {
+   "prism": 55.1,
+   "syft": 30.9,
+   "trivy": 31.0,
+   "cdxgen": 30.9
+  },
+  "PHP": {
+   "prism": 100.0,
+   "syft": 100.0,
+   "trivy": 100.0,
+   "cdxgen": 100.0
+  },
+  "Python": {
+   "prism": 0.0,
+   "syft": 0.0,
+   "trivy": 0.0,
+   "cdxgen": 0.0
+  },
+  "Rust": {
+   "prism": 84.1,
+   "syft": 0.0,
+   "trivy": 0.0,
+   "cdxgen": 0.0
+  },
+  "Swift": {
+   "prism": 0.0,
+   "syft": 0.0,
+   "trivy": 0.0,
+   "cdxgen": 0.0
+  }
+ }
+}

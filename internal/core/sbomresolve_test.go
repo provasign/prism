@@ -182,3 +182,28 @@ func TestResolveCandidatesSharedProps(t *testing.T) {
 		t.Errorf("units %v file %v also %v", units, file, also)
 	}
 }
+
+// MSBuild reads Directory.Build.props from every directory above a
+// project, and such a directory need hold no project of its own. The copy
+// a package manager runs in has those files, and a shared .props a project
+// imports.
+func TestCopyBuildFilesParents(t *testing.T) {
+	root := t.TempDir()
+	planWrite(t, root, "Directory.Packages.props", `<Project><ItemGroup><PackageVersion Include="xunit" Version="2.9.0" /></ItemGroup></Project>`)
+	planWrite(t, root, "tests/Directory.Build.props", `<Project><PropertyGroup><TargetFramework>net8.0</TargetFramework></PropertyGroup></Project>`)
+	planWrite(t, root, "tests/shared/Common.props", `<Project />`)
+	planWrite(t, root, "tests/shared/unit/Unit.csproj", `<Project Sdk="Microsoft.NET.Sdk"><ItemGroup><PackageReference Include="xunit" /></ItemGroup></Project>`)
+	planWrite(t, root, "tests/shared/unit/Unit.cs", `class A {}`)
+	shadow := t.TempDir()
+	if err := copyBuildFiles(root, shadow); err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range []string{"Directory.Packages.props", "tests/Directory.Build.props", "tests/shared/Common.props", "tests/shared/unit/Unit.csproj"} {
+		if _, err := os.Stat(filepath.Join(shadow, f)); err != nil {
+			t.Errorf("%s was not copied", f)
+		}
+	}
+	if _, err := os.Stat(filepath.Join(shadow, "tests/shared/unit/Unit.cs")); err == nil {
+		t.Errorf("source was copied")
+	}
+}

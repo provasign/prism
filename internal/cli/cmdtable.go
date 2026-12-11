@@ -369,7 +369,7 @@ var commandTable = []*command{
                                   [--format cyclonedx|text|json] (json: each site's
                                   classification; [--json] = --format json)
 `},
-	{name: "sbom", flags: "--fetch-licenses --resolve --vulnerabilities --format= --json --output= -o= --dir=", run: cmdSBOM, help: `  prism sbom [dir]                A CycloneDX 1.6 software bill of materials: the packages
+	{name: "sbom", flags: "--fetch-licenses --resolve --vulnerabilities --fixtures --format= --json --output= -o= --dir=", run: cmdSBOM, help: `  prism sbom [dir]                A CycloneDX 1.6 software bill of materials: the packages
                                   the build units resolve (Go modules, npm locks, the Java
                                   classpath; Cargo, Composer, NuGet, Python, Swift,
                                   CocoaPods, Carthage and Conan locks, vcpkg.json), with
@@ -378,8 +378,10 @@ var commandTable = []*command{
                                   depends on which (the graph prism deps --tree prints; a
                                   dependencies composition says whether it is complete).
                                   Versions are the build files' own; a go.work above the
-                                  repository is not applied. Builds the index when the
-                                  repository has none.
+                                  repository is not applied. A repository with Java or
+                                  Kotlin is indexed first when it has no index (the
+                                  classpath comes from the index); any other is read
+                                  from its build files, with no index built.
                                   [-o|--output file] write there, not to stdout
                                   [--dir dir] the repository (as [dir])
                                   [--format cyclonedx|text|json] ([--json] = --format json)
@@ -395,6 +397,10 @@ var commandTable = []*command{
                                   written to and nothing is installed. The package
                                   manager contacts the project's registries. Those
                                   packages are marked resolved, with the date, not locked.
+                                  [--fixtures] also read the build files below test-fixture
+                                  directories (fixtures, __fixtures__). They are left out
+                                  otherwise and named in the output: a fixture's lockfile
+                                  lists what a test installs, not what the project ships.
                                   [--vulnerabilities] look up each listed package version
                                   at OSV (osv.dev) and add the known vulnerabilities, with
                                   severity and fixed versions (sends each package's

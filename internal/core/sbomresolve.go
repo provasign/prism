@@ -62,7 +62,8 @@ func resolveFile(name string) bool {
 		return true
 	}
 	ext := filepath.Ext(name)
-	return ext == ".csproj" || (strings.HasPrefix(name, "requirements") && (ext == ".txt" || ext == ".in")) ||
+	// MSBuild files a project imports (a shared .props or .targets).
+	return ext == ".csproj" || ext == ".props" || ext == ".targets" || (strings.HasPrefix(name, "requirements") && (ext == ".txt" || ext == ".in")) ||
 		(strings.HasPrefix(name, "constraints") && ext == ".txt") || (strings.HasPrefix(name, "pylock") && ext == ".toml")
 }
 
@@ -397,7 +398,18 @@ func lockAt(shadow, dir string, names []string) bool {
 // copyBuildFiles copies the repository's build files, and no source, to
 // shadow, each at its own relative path.
 func copyBuildFiles(root, shadow string) error {
-	dirs := append([]string{root}, grove.BuildDirs(root)...)
+	// A build file is read with the ones above it: MSBuild takes
+	// Directory.Build.props, Directory.Packages.props and nuget.config
+	// from every directory up to the root, and such a directory need hold
+	// no project of its own (tests/Directory.Build.props).
+	seen := map[string]bool{root: true}
+	dirs := []string{root}
+	for _, dir := range grove.BuildDirs(root) {
+		for d := dir; !seen[d] && strings.HasPrefix(d, root+string(filepath.Separator)); d = filepath.Dir(d) {
+			seen[d] = true
+			dirs = append(dirs, d)
+		}
+	}
 	for _, dir := range dirs {
 		rel, err := filepath.Rel(root, dir)
 		if err != nil {

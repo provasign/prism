@@ -11,6 +11,7 @@ import (
 
 	"github.com/provasign/prism/v2/internal/core"
 	"github.com/provasign/prism/v2/internal/version"
+	"github.com/provasign/prism/v2/internal/workspace"
 )
 
 // bomArgs are the flags prism cbom and prism sbom share.
@@ -25,6 +26,9 @@ type bomArgs struct {
 	resolve bool
 	// vulnerabilities (sbom): look up known vulnerabilities at OSV.
 	vulnerabilities bool
+	// fixtures (sbom): read the build files below test-fixture
+	// directories too.
+	fixtures bool
 }
 
 func parseBOMArgs(cmd string, args []string) (bomArgs, int) {
@@ -48,6 +52,11 @@ func parseBOMArgs(cmd string, args []string) (bomArgs, int) {
 				return b, it.unknown()
 			}
 			b.resolve = true
+		case "--fixtures":
+			if cmd != "sbom" {
+				return b, it.unknown()
+			}
+			b.fixtures = true
 		case "--vulnerabilities":
 			if cmd != "sbom" {
 				return b, it.unknown()
@@ -149,6 +158,17 @@ func cmdCBOM(args []string) int {
 	return writeBOM("cbom", b.output, core.CycloneDXCBOM(rep, name, version.Version))
 }
 
+// indexAbsent reports whether root is a project with no index. A
+// directory that is no project is not "absent": bomIndexReady says what
+// is wrong with it.
+func indexAbsent(root string) bool {
+	if !workspace.LooksLikeProject(root) {
+		return false
+	}
+	_, err := os.Stat(filepath.Join(root, ".grove", "grove.db"))
+	return err != nil
+}
+
 // bomIndexReady makes sure the repository has an index this build can
 // read, as every query command does: a repository never indexed is indexed
 // now, and an index an older engine wrote is rebuilt.
@@ -177,10 +197,18 @@ func cmdSBOM(args []string) int {
 		return rc
 	}
 	ctx := context.Background()
-	if rc := bomIndexReady(ctx, "sbom", b.root); rc != 0 {
-		return rc
+	// A repository with no index and no Java or Kotlin is read from its
+	// build files: building an index first adds nothing to its SBOM.
+	var sources map[string][]string
+	if indexAbsent(b.root) {
+		sources, _ = core.SBOMSourcesUnindexed(b.root)
 	}
-	rep, err := core.SBOM(ctx, b.root, core.SBOMOptions{FetchLicenses: b.fetchLicenses, Resolve: b.resolve, Vulnerabilities: b.vulnerabilities})
+	if sources == nil {
+		if rc := bomIndexReady(ctx, "sbom", b.root); rc != 0 {
+			return rc
+		}
+	}
+	rep, err := core.SBOM(ctx, b.root, core.SBOMOptions{FetchLicenses: b.fetchLicenses, Resolve: b.resolve, Vulnerabilities: b.vulnerabilities, Fixtures: b.fixtures, Sources: sources})
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "sbom:", err)
 		return exitInternal

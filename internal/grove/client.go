@@ -1268,3 +1268,22 @@ func JavaModuleResolutions(root string) ([]JavaModuleResolution, bool) {
 
 // JavaArtifactOf reads a jar's Maven coordinates.
 func JavaArtifactOf(entry string) JavaArtifact { return groveeng.JavaArtifactOf(entry) }
+
+// WalkFilter applies the indexer's rules for which directories and files
+// it reads (its skip list, .gitignore and .groveignore).
+type WalkFilter = groveeng.WalkFilter
+
+// NewWalkFilter loads root's ignore rules.
+func NewWalkFilter(root string) *WalkFilter { return groveeng.NewWalkFilter(root) }
+
+// ReadFixtureBuilds makes the repository's view of root (RepositoryDependencies,
+// BuildDirs, the dependency graph) read the build files below test-fixture
+// directories when on. They are left out otherwise.
+func ReadFixtureBuilds(root string, on bool) { groveeng.ReadFixtureBuilds(root, on) }
+
+// GradleBuildResolution asks the Gradle build at root now, as an index
+// pass asks one, and records nothing; note says why there is no or a
+// partial answer.
+func GradleBuildResolution(ctx context.Context, root string) ([]JavaModuleResolution, string) {
+	return groveeng.GradleBuildResolution(ctx, root)
+}
