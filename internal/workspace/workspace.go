@@ -67,7 +67,8 @@ func untrusted(root string) bool {
 // source repository rather than an arbitrary place on disk.
 var repositoryMarkers = []string{".git", ".grove", "prism.yaml", "go.mod", "go.work", "package.json", "pom.xml",
 	"build.gradle", "build.gradle.kts", "settings.gradle", "settings.gradle.kts", "Cargo.toml", "pyproject.toml",
-	"setup.py", "setup.cfg", "requirements.txt", "composer.json", "Gemfile", "CMakeLists.txt"}
+	"setup.py", "setup.cfg", "requirements.txt", "Pipfile", "composer.json", "Gemfile", "CMakeLists.txt", "Package.swift",
+	"Podfile", "vcpkg.json", "conanfile.txt", "conanfile.py"}
 
 // notARepository refuses link targets that would turn "read this other
 // repository" into "read anywhere": a directory that contains the primary

@@ -77,8 +77,10 @@ type resolveOutcome struct {
 	taken   map[unitKey]bool // the copy's units whose packages were taken
 	dropped map[unitKey]bool // the repository's units they replace
 	sources map[string]bool  // the build files of the dropped units
-	edges   []grove.DependencyGraphEdge
-	gaps    []grove.DependencyGraphGap
+	// licenses: what the copy's lockfiles recorded, by licenseKey.
+	licenses map[string][]string
+	edges    []grove.DependencyGraphEdge
+	gaps     []grove.DependencyGraphGap
 }
 
 // graph replaces, in g, the edges and gaps of the units that were
@@ -127,7 +129,7 @@ var resolveTools = map[string]resolveTool{
 // repository that nothing pins and nothing installed answers for.
 func resolveUnpinned(ctx context.Context, root string, deps []grove.ResolvedDependency, unlocked []grove.UnlockedManifest, now time.Time) resolveOutcome {
 	out := resolveOutcome{deps: deps, unlocked: unlocked, taken: map[unitKey]bool{}, dropped: map[unitKey]bool{}, sources: map[string]bool{}}
-	units, file := resolveCandidates(deps, unlocked)
+	units, file, also := resolveCandidates(deps, unlocked)
 	if len(units) == 0 {
 		return out
 	}
@@ -183,6 +185,9 @@ func resolveUnpinned(ctx context.Context, root string, deps []grove.ResolvedDepe
 			continue
 		}
 		out.dropped[k], out.sources[file[k]] = true, true
+		for _, f := range also[k] {
+			out.sources[f] = true
+		}
 		if !out.taken[at] {
 			out.taken[at], manifest[at] = true, file[k]
 			if k.eco == "go" {
@@ -193,7 +198,7 @@ func resolveUnpinned(ctx context.Context, root string, deps []grove.ResolvedDepe
 		}
 	}
 	if len(out.dropped) > 0 {
-		out.merge(deps, sdeps, unlocked, manifest, day)
+		out.merge(deps, sdeps, unlocked, manifest, day, shadow)
 		sedges, sgaps := grove.RepositoryDependencyGraph(shadow)
 		for _, e := range sedges {
 			if out.taken[unitKey{e.Scope, e.To.Ecosystem}] {
@@ -218,9 +223,10 @@ func resolveUnpinned(ctx context.Context, root string, deps []grove.ResolvedDepe
 // its members, and the build file of each. A unit qualifies when every
 // package of it is only named or stated by a build file; a Go module when
 // its go.mod does not hold its build list.
-func resolveCandidates(deps []grove.ResolvedDependency, unlocked []grove.UnlockedManifest) ([]unitKey, map[unitKey]string) {
+func resolveCandidates(deps []grove.ResolvedDependency, unlocked []grove.UnlockedManifest) ([]unitKey, map[unitKey]string, map[unitKey][]string) {
 	only := map[unitKey]bool{}
 	file := map[unitKey]string{}
+	also := map[unitKey][]string{} // a unit's other build files with a stated gap
 	for _, d := range deps {
 		k := unitKey{d.Scope, d.Ecosystem}
 		if _, ok := resolveTools[d.Ecosystem]; !ok || d.Ecosystem == "go" || d.Local {
@@ -241,6 +247,24 @@ func resolveCandidates(deps []grove.ResolvedDependency, unlocked []grove.Unlocke
 			k := unitKey{strings.TrimSuffix(strings.TrimSuffix(u.File, "go.mod"), "/"), "go"}
 			only[k], file[k] = true, u.File
 		}
+	}
+	// The file that names a unit's gap (a project file whose versions sit
+	// in a shared props file) is the unit's too.
+	for _, u := range unlocked {
+		dir := path.Dir(u.File)
+		if dir == "." {
+			dir = ""
+		}
+		k := unitKey{dir, buildFileEcosystem(path.Base(u.File))}
+		if !only[k] || u.File == file[k] {
+			continue
+		}
+		if buildFileEcosystem(path.Base(file[k])) != k.eco {
+			// Name the unit by its project file.
+			also[k], file[k] = append(also[k], file[k]), u.File
+			continue
+		}
+		also[k] = append(also[k], u.File)
 	}
 	var units []unitKey
 	for k, yes := range only {
@@ -263,7 +287,31 @@ func resolveCandidates(deps []grove.ResolvedDependency, unlocked []grove.Unlocke
 		}
 		return units[i].eco < units[j].eco
 	})
-	return units, file
+	return units, file, also
+}
+
+// buildFileEcosystem is the ecosystem a build file belongs to; "" for
+// another file.
+func buildFileEcosystem(name string) string {
+	switch name {
+	case "package.json":
+		return "npm"
+	case "Cargo.toml":
+		return "cargo"
+	case "composer.json":
+		return "composer"
+	case "pyproject.toml", "requirements.txt", "Pipfile":
+		return "pypi"
+	case "Package.swift":
+		return "swift"
+	case "go.mod":
+		return "go"
+	}
+	switch path.Ext(name) {
+	case ".csproj", ".fsproj", ".vbproj":
+		return "nuget"
+	}
+	return ""
 }
 
 // runResolvers runs each unit's package manager in the copy and returns
@@ -293,7 +341,9 @@ func runResolvers(ctx context.Context, shadow string, units []unitKey) map[unitK
 // merge replaces the repository's packages of the resolved units with the
 // copy's, marked resolved, and drops those units' build files from the
 // unlocked list.
-func (r *resolveOutcome) merge(deps, sdeps []grove.ResolvedDependency, unlocked []grove.UnlockedManifest, manifest map[unitKey]string, day string) {
+func (r *resolveOutcome) merge(deps, sdeps []grove.ResolvedDependency, unlocked []grove.UnlockedManifest, manifest map[unitKey]string, day, shadow string) {
+	lr := newLicenseReader(shadow) // the copy's lockfiles record licenses (npm, Composer)
+	r.licenses = map[string][]string{}
 	var merged []grove.ResolvedDependency
 	for _, d := range deps {
 		if !r.dropped[unitKey{d.Scope, d.Ecosystem}] {
@@ -311,6 +361,11 @@ func (r *resolveOutcome) merge(deps, sdeps []grove.ResolvedDependency, unlocked 
 			d.Evidence = EvidenceResolved
 			d.Note = strings.TrimPrefix(d.Note+"; resolved by "+resolveTools[d.Ecosystem].name+" on "+day+
 				": the repository pins no version, so a later install can differ", "; ")
+		}
+		if d.Ecosystem == "npm" || d.Ecosystem == "composer" {
+			if l, _ := lr.licensesOf(d); len(l) > 0 {
+				r.licenses[licenseKey(d)] = l
+			}
 		}
 		d.Source = manifest[k]
 		merged = append(merged, d)

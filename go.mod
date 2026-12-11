@@ -5,7 +5,7 @@ go 1.26
 require (
 	github.com/fsnotify/fsnotify v1.10.1
 	github.com/google/licensecheck v0.3.1
-	github.com/provasign/grove v0.69.0
+	github.com/provasign/grove v0.69.1
 	golang.org/x/tools v0.48.0
 	modernc.org/sqlite v1.59.0
 )

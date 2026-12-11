@@ -437,7 +437,11 @@ func cbomComplete(cov []DepsCoverage) (bool, string) {
 			gaps = append(gaps, c.Language+" (cryptography references not read)")
 		case (c.Language == "go" || c.Language == "javascript" || c.Language == "typescript") && c.State == "partial":
 			gaps = append(gaps, c.Language+" ("+c.Detail+")")
-		case c.State == "absent" && strings.HasPrefix(c.Detail, "no JDK"):
+		case (c.Language == "javascript" || c.Language == "typescript") && c.State == "absent":
+			// The commonest way a first run comes back without code
+			// sites: say what reads them, not only that they are absent.
+			gaps = append(gaps, c.Language+" (call sites not read: the TypeScript compiler pass did not run; with typescript@5 installed (npm install -g typescript@5, or GROVE_TYPESCRIPT naming one), prism index --force reads them)")
+		case c.State == "absent" && c.Detail != "":
 			gaps = append(gaps, c.Language+" (absent: "+c.Detail+")")
 		case c.State != "complete":
 			gaps = append(gaps, c.Language+" ("+c.State+")")

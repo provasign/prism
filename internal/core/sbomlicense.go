@@ -35,6 +35,13 @@ type licenseReader struct {
 	home     string
 	lockJSON map[string]map[string]json.RawMessage
 	caches   *npmCaches
+	// resolved: the licenses a lockfile recorded for a package that
+	// --resolve asked a package manager about (that lockfile is gone).
+	resolved map[string][]string
+}
+
+func licenseKey(d grove.ResolvedDependency) string {
+	return d.Ecosystem + "\x00" + d.Name + "\x00" + d.Version
 }
 
 func newLicenseReader(root string) *licenseReader {
@@ -48,6 +55,9 @@ func newLicenseReader(root string) *licenseReader {
 func (lr *licenseReader) licensesOf(d grove.ResolvedDependency) ([]string, string) {
 	if d.Local || d.Version == "" {
 		return nil, ""
+	}
+	if l := lr.resolved[licenseKey(d)]; len(l) > 0 {
+		return l, ""
 	}
 	unit := filepath.Join(lr.root, filepath.FromSlash(d.Scope))
 	switch d.Ecosystem {
@@ -69,6 +79,8 @@ func (lr *licenseReader) licensesOf(d grove.ResolvedDependency) ([]string, strin
 		return lr.pod(d.Name, d.Version, unit)
 	case "conan", "vcpkg":
 		return nil, "license: not read for " + d.Ecosystem + " packages"
+	case "github", "generic":
+		return nil, "license: not read for a project CMake fetches"
 	}
 	return nil, ""
 }
