@@ -1,0 +1,700 @@
+{
+ "totals": {
+  "all": {
+   "prism": [
+    3486,
+    0,
+    86
+   ],
+   "syft": [
+    3419,
+    67,
+    421
+   ],
+   "trivy": [
+    3454,
+    32,
+    73
+   ],
+   "cdxgen": [
+    3482,
+    4,
+    933
+   ]
+  },
+  "project": {
+   "prism": [
+    3482,
+    0,
+    86
+   ],
+   "syft": [
+    3415,
+    67,
+    421
+   ],
+   "trivy": [
+    3450,
+    32,
+    73
+   ],
+   "cdxgen": [
+    3482,
+    0,
+    933
+   ]
+  }
+ },
+ "per": [
+  {
+   "corpus": "caddy",
+   "scope": "all",
+   "truth": 168,
+   "prism": [
+    168,
+    0,
+    0
+   ],
+   "syft": [
+    168,
+    0,
+    0
+   ],
+   "trivy": [
+    168,
+    0,
+    0
+   ],
+   "cdxgen": [
+    168,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "caddy",
+   "scope": "project",
+   "truth": 168,
+   "prism": [
+    168,
+    0,
+    0
+   ],
+   "syft": [
+    168,
+    0,
+    0
+   ],
+   "trivy": [
+    168,
+    0,
+    0
+   ],
+   "cdxgen": [
+    168,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "mkcert",
+   "scope": "all",
+   "truth": 5,
+   "prism": [
+    5,
+    0,
+    0
+   ],
+   "syft": [
+    5,
+    0,
+    0
+   ],
+   "trivy": [
+    5,
+    0,
+    0
+   ],
+   "cdxgen": [
+    5,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "mkcert",
+   "scope": "project",
+   "truth": 5,
+   "prism": [
+    5,
+    0,
+    0
+   ],
+   "syft": [
+    5,
+    0,
+    0
+   ],
+   "trivy": [
+    5,
+    0,
+    0
+   ],
+   "cdxgen": [
+    5,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "fd",
+   "scope": "all",
+   "truth": 88,
+   "prism": [
+    88,
+    0,
+    0
+   ],
+   "syft": [
+    88,
+    0,
+    0
+   ],
+   "trivy": [
+    79,
+    9,
+    0
+   ],
+   "cdxgen": [
+    88,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "fd",
+   "scope": "project",
+   "truth": 88,
+   "prism": [
+    88,
+    0,
+    0
+   ],
+   "syft": [
+    88,
+    0,
+    0
+   ],
+   "trivy": [
+    79,
+    9,
+    0
+   ],
+   "cdxgen": [
+    88,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "svelte",
+   "scope": "all",
+   "truth": 450,
+   "prism": [
+    450,
+    0,
+    0
+   ],
+   "syft": [
+    450,
+    0,
+    0
+   ],
+   "trivy": [
+    450,
+    0,
+    0
+   ],
+   "cdxgen": [
+    450,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "svelte",
+   "scope": "project",
+   "truth": 450,
+   "prism": [
+    450,
+    0,
+    0
+   ],
+   "syft": [
+    450,
+    0,
+    0
+   ],
+   "trivy": [
+    450,
+    0,
+    0
+   ],
+   "cdxgen": [
+    450,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "jsonwebtoken",
+   "scope": "all",
+   "truth": 0,
+   "prism": [
+    0,
+    0,
+    0
+   ],
+   "syft": [
+    0,
+    0,
+    0
+   ],
+   "trivy": [
+    0,
+    0,
+    0
+   ],
+   "cdxgen": [
+    0,
+    0,
+    870
+   ]
+  },
+  {
+   "corpus": "jsonwebtoken",
+   "scope": "project",
+   "truth": 0,
+   "prism": [
+    0,
+    0,
+    0
+   ],
+   "syft": [
+    0,
+    0,
+    0
+   ],
+   "trivy": [
+    0,
+    0,
+    0
+   ],
+   "cdxgen": [
+    0,
+    0,
+    870
+   ]
+  },
+  {
+   "corpus": "panel",
+   "scope": "all",
+   "truth": 703,
+   "prism": [
+    703,
+    0,
+    0
+   ],
+   "syft": [
+    644,
+    59,
+    0
+   ],
+   "trivy": [
+    703,
+    0,
+    0
+   ],
+   "cdxgen": [
+    703,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "panel",
+   "scope": "project",
+   "truth": 703,
+   "prism": [
+    703,
+    0,
+    0
+   ],
+   "syft": [
+    644,
+    59,
+    0
+   ],
+   "trivy": [
+    703,
+    0,
+    0
+   ],
+   "cdxgen": [
+    703,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "rich",
+   "scope": "all",
+   "truth": 61,
+   "prism": [
+    61,
+    0,
+    0
+   ],
+   "syft": [
+    61,
+    0,
+    0
+   ],
+   "trivy": [
+    61,
+    0,
+    0
+   ],
+   "cdxgen": [
+    57,
+    4,
+    0
+   ]
+  },
+  {
+   "corpus": "rich",
+   "scope": "project",
+   "truth": 57,
+   "prism": [
+    57,
+    0,
+    0
+   ],
+   "syft": [
+    57,
+    0,
+    0
+   ],
+   "trivy": [
+    57,
+    0,
+    0
+   ],
+   "cdxgen": [
+    57,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "java-jwt",
+   "scope": "all",
+   "truth": 0,
+   "prism": [
+    0,
+    0,
+    13
+   ],
+   "syft": [
+    0,
+    0,
+    0
+   ],
+   "trivy": [
+    0,
+    0,
+    0
+   ],
+   "cdxgen": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "java-jwt",
+   "scope": "project",
+   "truth": 0,
+   "prism": [
+    0,
+    0,
+    13
+   ],
+   "syft": [
+    0,
+    0,
+    0
+   ],
+   "trivy": [
+    0,
+    0,
+    0
+   ],
+   "cdxgen": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "jsoup",
+   "scope": "all",
+   "truth": 21,
+   "prism": [
+    21,
+    0,
+    0
+   ],
+   "syft": [
+    14,
+    7,
+    420
+   ],
+   "trivy": [
+    0,
+    21,
+    0
+   ],
+   "cdxgen": [
+    21,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "jsoup",
+   "scope": "project",
+   "truth": 21,
+   "prism": [
+    21,
+    0,
+    0
+   ],
+   "syft": [
+    14,
+    7,
+    420
+   ],
+   "trivy": [
+    0,
+    21,
+    0
+   ],
+   "cdxgen": [
+    21,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "cleanarch",
+   "scope": "all",
+   "truth": 0,
+   "prism": [
+    0,
+    0,
+    65
+   ],
+   "syft": [
+    0,
+    0,
+    0
+   ],
+   "trivy": [
+    0,
+    0,
+    68
+   ],
+   "cdxgen": [
+    0,
+    0,
+    63
+   ]
+  },
+  {
+   "corpus": "cleanarch",
+   "scope": "project",
+   "truth": 0,
+   "prism": [
+    0,
+    0,
+    65
+   ],
+   "syft": [
+    0,
+    0,
+    0
+   ],
+   "trivy": [
+    0,
+    0,
+    68
+   ],
+   "cdxgen": [
+    0,
+    0,
+    63
+   ]
+  },
+  {
+   "corpus": "moya",
+   "scope": "all",
+   "truth": 13,
+   "prism": [
+    13,
+    0,
+    2
+   ],
+   "syft": [
+    13,
+    0,
+    0
+   ],
+   "trivy": [
+    13,
+    0,
+    0
+   ],
+   "cdxgen": [
+    13,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "moya",
+   "scope": "project",
+   "truth": 13,
+   "prism": [
+    13,
+    0,
+    2
+   ],
+   "syft": [
+    13,
+    0,
+    0
+   ],
+   "trivy": [
+    13,
+    0,
+    0
+   ],
+   "cdxgen": [
+    13,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "webpack",
+   "scope": "all",
+   "truth": 1977,
+   "prism": [
+    1977,
+    0,
+    6
+   ],
+   "syft": [
+    1976,
+    1,
+    1
+   ],
+   "trivy": [
+    1975,
+    2,
+    5
+   ],
+   "cdxgen": [
+    1977,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "webpack",
+   "scope": "project",
+   "truth": 1977,
+   "prism": [
+    1977,
+    0,
+    6
+   ],
+   "syft": [
+    1976,
+    1,
+    1
+   ],
+   "trivy": [
+    1975,
+    2,
+    5
+   ],
+   "cdxgen": [
+    1977,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "pyjwt",
+   "scope": "all",
+   "truth": 0,
+   "prism": [
+    0,
+    0,
+    0
+   ],
+   "syft": [
+    0,
+    0,
+    0
+   ],
+   "trivy": [
+    0,
+    0,
+    0
+   ],
+   "cdxgen": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "corpus": "pyjwt",
+   "scope": "project",
+   "truth": 0,
+   "prism": [
+    0,
+    0,
+    0
+   ],
+   "syft": [
+    0,
+    0,
+    0
+   ],
+   "trivy": [
+    0,
+    0,
+    0
+   ],
+   "cdxgen": [
+    0,
+    0,
+    0
+   ]
+  }
+ ]
+}
