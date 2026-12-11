@@ -153,6 +153,11 @@ aside { width: 404px; flex: none; background: var(--surface); border-left: 1px s
 .tile .v { font-size: 20px; font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.2; }
 .tile .k { color: var(--muted); font-size: 11.5px; display: flex; align-items: center; gap: 6px; }
 .tile .k i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex: none; }
+.vform { display: grid; gap: 8px; margin-bottom: 14px; }
+.vform label { display: grid; gap: 3px; font-size: 11px; font-weight: 600; color: var(--text-2); text-transform: uppercase; letter-spacing: .04em; }
+.vform input { font: 13px var(--mono); padding: 7px 9px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); min-width: 0; }
+.vform input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.vform .btn { justify-self: start; }
 .verdict { display: flex; gap: 10px; border-radius: 10px; padding: 10px 12px; border: 1px solid; margin-bottom: 14px; }
 .verdict.ok { background: var(--ok-bg); border-color: color-mix(in srgb, var(--ok) 35%, transparent); }
 .verdict.warn { background: var(--warn-bg); border-color: color-mix(in srgb, var(--warn) 35%, transparent); }
@@ -287,12 +292,13 @@ pre.code .tx { white-space: pre; padding-right: 12px; }
     <button id="mode-impact" aria-pressed="false" title="What a change to this symbol touches (i)"><span class="dot"></span>Change impact</button>
     <button id="mode-pkgs" aria-pressed="false" title="Third-party libraries: which build unit and library depends on which, and why a library is in the build"><svg class="i"><use href="#i-graph"/></svg>Libraries</button>
     <button id="mode-crypto" aria-pressed="false" hidden title="Cryptography: the algorithms, keys, certificates and protocols the code uses (the CBOM), and where"><svg class="i"><use href="#i-lock"/></svg>Crypto</button>
+    <button id="mode-vuln" aria-pressed="false" hidden title="Vulnerability check: name a library and a function of it, as an advisory does; see the code that calls it, what reaches that code, and which repositories call it"><svg class="i"><use href="#i-alert"/></svg>Vulnerability</button>
   </div>
   <div class="ctl-group">
-    <div class="seg" id="depth" role="group" aria-label="Impact depth" hidden>
-      <button data-d="1" title="Edit sites only">Direct</button>
-      <button data-d="2" title="Also the callers of the edit sites">+1 hop</button>
-      <button data-d="3" title="Two hops upstream of the edit sites">+2 hops</button>
+    <div class="seg" id="depth" role="group" aria-label="Depth" hidden>
+      <button data-d="1" title="The direct sites only">Direct</button>
+      <button data-d="2" title="Also the callers of the direct sites">+1 hop</button>
+      <button data-d="3" title="Two hops upstream of the direct sites">+2 hops</button>
     </div>
     <button class="switch" id="flat" role="switch" aria-checked="false" title="At the repository root: every package, not just top-level folders"><span class="track"></span>Packages</button>
     <button class="switch" id="repos" role="switch" aria-checked="true" title="At the repository root: linked and uploaded repositories, and the edges to them"><span class="track"></span>Other repos</button>
@@ -349,6 +355,7 @@ const KIND = {
   repo:        { c: "#0f766e", g: "⇄" },
   unit:        { c: "#6366f1", g: "" },  pkg:       { c: "#f97316", g: "" },
   crypto:      { c: "#0d9488", g: "" },  weak:      { c: "#e11d48", g: "" },
+  libfn:       { c: "#9333ea", g: "ƒ" },
 };
 const CRYPTO_GLYPH = { algorithm: "A", certificate: "C", protocol: "P", "related-crypto-material": "K" };
 const ECO = { npm: "npm", go: "go", maven: "mvn", gradle: "grd", cargo: "rs", composer: "php", nuget: "nu", pypi: "py" };
@@ -361,6 +368,7 @@ function glyphOf(n) {
   if (n.type === "repo") return "⇄";
   if (n.type === "unit" || n.type === "pkg") return ECO[n.kind] || (n.kind || "").slice(0, 3);
   if (n.type === "crypto") return CRYPTO_GLYPH[n.kind] || "";
+  if (n.type === "libfn") return "ƒ";
   return (KIND[n.kind] || { g: "•" }).g;
 }
 const ROLES = [
@@ -368,11 +376,18 @@ const ROLES = [
   ["caller", "Edit site · caller"], ["access", "Edit site · access"],
   ["transitive", "Reached, not an edit site"],
 ];
+// The Vulnerability view draws the same rings with its own meanings.
+const VROLES = [
+  ["target", "Library"], ["family", "Function named"],
+  ["caller", "Calls it"], ["transitive", "Reaches a caller"],
+];
+const ringed = () => S.mode === "impact" || S.mode === "vuln";
+const rolesNow = () => S.mode === "vuln" ? VROLES : ROLES;
 const ROLE_RING = { target: 0, family: 1, caller: 2, access: 2, transitive: 3 };
 const ROLE_VAR = { target: "r-target", family: "r-family", caller: "r-site", access: "r-site", transitive: "r-trans" };
 
 const S = {
-  scope: "", mode: "deps", depth: 1, tests: false, flat: null, meta: null,
+  scope: "", mode: "deps", depth: 1, tests: false, flat: null, meta: null, vlib: "", vfn: "",
   data: null, nodes: [], links: [], byId: new Map(), adj: new Map(),
   sel: null, hover: null, hidden: new Set(), tab: "overview",
   view: { x: 0, y: 0, k: 1 }, alpha: 0, raf: 0, anim: null, dirty: true, w: 0, h: 0, css: {}, rings: null,
@@ -402,7 +417,7 @@ const plural = (n, w) => `${fmt(n)} ${n === 1 ? w : w.endsWith("y") ? w.slice(0,
 const kindsText = kinds => Object.entries(kinds || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${v} ${k}`).join(", ");
 const glyphEl = n => el("span", { class: "gl", style: `background:${colorOf(n)}` }, glyphOf(n) || (n.type === "dir" ? "▤" : ""));
 const roleColor = r => S.css[ROLE_VAR[r]] || "#888";
-const roleLabel = r => (ROLES.find(x => x[0] === r) || [, r])[1];
+const roleLabel = r => (rolesNow().find(x => x[0] === r) || [, r])[1];
 let toastT = 0;
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 1800); }
 async function copy(text, what) {
@@ -417,7 +432,9 @@ function readHash() {
   S.tests = p.get("t") === "1";
   S.flat = p.has("m") ? p.get("m") === "flat" : null;
   S.repos = p.get("r") !== "0";
-  S.mode = p.get("v") === "impact" && S.scope.startsWith("s:") ? "impact" : p.get("v") === "pkgs" ? "pkgs" : p.get("v") === "crypto" ? "crypto" : "deps";
+  S.mode = p.get("v") === "impact" && S.scope.startsWith("s:") ? "impact" : p.get("v") === "pkgs" ? "pkgs" : p.get("v") === "crypto" ? "crypto" : p.get("v") === "vuln" ? "vuln" : "deps";
+  // The last check is kept while other views are open.
+  if (S.mode === "vuln") { S.vlib = p.get("lib") || ""; S.vfn = p.get("fn") || ""; S.scope = ""; }
   S.depth = Math.min(3, Math.max(1, +p.get("d") || 1));
 }
 function writeHash(push) {
@@ -426,6 +443,7 @@ function writeHash(push) {
   if (S.mode === "impact") { p.set("v", "impact"); if (S.depth > 1) p.set("d", S.depth); }
   if (S.mode === "pkgs") p.set("v", "pkgs");
   if (S.mode === "crypto") p.set("v", "crypto");
+  if (S.mode === "vuln") { p.set("v", "vuln"); if (S.vlib) p.set("lib", S.vlib); if (S.vfn) p.set("fn", S.vfn); if (S.depth > 1) p.set("d", S.depth); }
   if (S.tests) p.set("t", "1");
   if (S.flat !== null) p.set("m", S.flat ? "flat" : "tree");
   if (S.repos === false) p.set("r", "0");
@@ -441,11 +459,13 @@ function go(scope, mode) {
   S.scope = scope || "";
   // The Libraries view keeps its mode while its own nodes are opened.
   const pkgs = mode === "pkgs" || (mode == null && S.mode === "pkgs" && isPkgId(S.scope));
-  S.mode = mode === "impact" && S.scope.startsWith("s:") ? "impact" : pkgs ? "pkgs" : mode === "crypto" ? "crypto" : "deps";
-  if (S.mode === "crypto") S.scope = "";
+  S.mode = mode === "impact" && S.scope.startsWith("s:") ? "impact" : pkgs ? "pkgs" : mode === "crypto" ? "crypto" : mode === "vuln" ? "vuln" : "deps";
+  if (S.mode === "crypto" || S.mode === "vuln") S.scope = "";
   if (!writeHash(true)) load();
 }
 const impactOf = id => go(id, "impact");
+// advisory opens the Vulnerability view for a library and a function of it.
+const advisory = (lib, fn) => { S.vlib = (lib || "").trim(); S.vfn = (fn || "").trim(); go("", "vuln"); };
 window.addEventListener("hashchange", () => { readHash(); load(); });
 
 /* The access token arrives once in the address (k=) and is kept for this
@@ -476,7 +496,7 @@ let loadSeq = 0;
 async function load() {
   const seq = ++loadSeq;
   syncTools();
-  const slow = setTimeout(() => { if (seq === loadSeq) overlay("loading", S.mode === "impact" ? "Computing change impact…" : S.mode === "crypto" ? "Building the CBOM…" : "Loading graph…"); }, 160);
+  const slow = setTimeout(() => { if (seq === loadSeq) overlay("loading", S.mode === "impact" ? "Computing change impact…" : S.mode === "crypto" ? "Building the CBOM…" : S.mode === "vuln" ? "Finding the code that calls it…" : "Loading graph…"); }, 160);
   let d;
   try {
     if (S.mode === "impact") {
@@ -487,6 +507,14 @@ async function load() {
       d = await api("/api/packages?" + new URLSearchParams({ scope: S.scope }));
     } else if (S.mode === "crypto") {
       d = await api("/api/crypto" + (S.tests ? "?tests=1" : ""));
+    } else if (S.mode === "vuln") {
+      if (!S.vlib) d = { empty: true, scope: { id: "", label: "Vulnerability check", type: "pkg" }, crumbs: [{ id: "", label: S.meta?.name || "" }, { id: "al:", label: "Vulnerability check" }], nodes: [], links: [] };
+      else {
+        const p = new URLSearchParams({ lib: S.vlib, depth: S.depth });
+        if (S.vfn) p.set("fn", S.vfn);
+        if (S.tests) p.set("tests", "1");
+        d = await api("/api/advisory?" + p);
+      }
     } else {
       const p = new URLSearchParams({ scope: S.scope });
       if (S.tests) p.set("tests", "1");
@@ -500,6 +528,7 @@ async function load() {
     S.data = null; S.nodes = []; S.links = []; S.rings = null; S.sel = null; kick(0);
     if (S.mode === "impact") overlay("error", "No change impact for this symbol", e.message, [["Show its dependencies", () => go(S.scope)]]);
     else if (S.mode === "crypto") overlay("error", "No cryptography view", e.message, [["Back to the code graph", () => go("", "deps")]]);
+    else if (S.mode === "vuln") overlay("error", "No answer for this library", e.message, [["Name another", () => advisory("", "")], ["Back to the code graph", () => go("", "deps")]]);
     else if (S.mode === "pkgs") overlay("error", "No libraries to show", e.message, [["All build units", () => go("", "pkgs")], ["Back to the code graph", () => go("", "deps")]]);
     else overlay("error", "Nothing to show", e.message, [["Go to the repository root", () => go("")]]);
     renderCrumbs(); renderLegend(); renderStatus(); renderPanel();
@@ -515,7 +544,7 @@ async function load() {
   // n= in the address selects a node once (a shared link to a selection).
   const want = new URLSearchParams(location.hash.slice(1)).get("n");
   if (want && S.byId.has(want)) select(S.byId.get(want), true);
-  document.title = `${d.scope.label}${S.mode === "impact" ? " · change impact" : S.mode === "pkgs" ? " · libraries" : S.mode === "crypto" ? " · cryptography" : ""} — Prism`;
+  document.title = `${d.scope.label}${S.mode === "impact" ? " · change impact" : S.mode === "pkgs" ? " · libraries" : S.mode === "crypto" ? " · cryptography" : S.mode === "vuln" && !d.empty ? " · vulnerability check" : ""} — Prism`;
 }
 
 function overlay(kind, title, text, actions) {
@@ -532,7 +561,7 @@ function overlay(kind, title, text, actions) {
 
 /* ---------- build + layout ---------- */
 function radius(n) {
-  if (S.mode === "impact") {
+  if (ringed()) {
     if (n.focus) return 22;
     if (n.id.startsWith("g:")) return Math.max(11, Math.min(26, 9 + 2.4 * Math.sqrt(n.symbols || 1)));
     return n.role === "transitive" ? 9 : Math.max(11, Math.min(18, 10 + 1.3 * Math.sqrt(n.in + n.out)));
@@ -558,7 +587,7 @@ function build(g) {
     S.adj.get(a.id).add(b.id); S.adj.get(b.id).add(a.id);
     a.deg++; b.deg++;
   }
-  if (S.mode === "impact") layoutRings();
+  if (ringed()) layoutRings();
   else layoutForce(isSym);
   fit(false);
   kick(0);
@@ -587,7 +616,7 @@ function layoutRings() {
     });
   }
   for (const n of rings[0]) { n.x = 0; n.y = 0; }
-  S.rings = [1, 2, 3].filter(i => rings[i].length).map(i => ({ r: radii[i], label: i === 1 ? "Changes with it" : i === 2 ? "Edit sites" : "Reached" }));
+  S.rings = [1, 2, 3].filter(i => rings[i].length).map(i => ({ r: radii[i], label: S.mode === "vuln" ? (i === 1 ? "Functions named" : i === 2 ? "Calls it" : "Reaches a caller") : i === 1 ? "Changes with it" : i === 2 ? "Edit sites" : "Reached" }));
   S.alpha = 0;
 }
 
@@ -678,7 +707,7 @@ function step() {
   S.alpha *= 0.985;
 }
 function kick(alpha) {
-  if (alpha && S.mode !== "impact") S.alpha = Math.max(S.alpha, alpha);
+  if (alpha && !ringed()) S.alpha = Math.max(S.alpha, alpha);
   S.dirty = true;
   if (!S.raf) S.raf = requestAnimationFrame(frame);
 }
@@ -696,7 +725,7 @@ function frame(t) {
 }
 
 /* ---------- view transform ---------- */
-const visible = n => !S.hidden.has(S.mode === "impact" ? n.role : kindOf(n));
+const visible = n => !S.hidden.has(ringed() ? n.role : kindOf(n));
 function bounds(ns) {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const n of ns) { x0 = Math.min(x0, n.x - n.r); y0 = Math.min(y0, n.y - n.r); x1 = Math.max(x1, n.x + n.r); y1 = Math.max(y1, n.y + n.r + 22); }
@@ -759,7 +788,7 @@ function nodePath(n, grow) {
 }
 
 function draw() {
-  const dpr = window.devicePixelRatio || 1, { x, y, k } = S.view, css = S.css, impact = S.mode === "impact";
+  const dpr = window.devicePixelRatio || 1, { x, y, k } = S.view, css = S.css, impact = ringed();
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, S.w, S.h);
   ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * x, dpr * y);
@@ -888,7 +917,7 @@ function drawMinimap() {
   mctx.beginPath();
   for (const l of S.links) if (visible(l.a) && visible(l.b)) { mctx.moveTo(ox + l.a.x * k, oy + l.a.y * k); mctx.lineTo(ox + l.b.x * k, oy + l.b.y * k); }
   mctx.stroke(); mctx.globalAlpha = 1;
-  for (const n of ns) { mctx.fillStyle = S.mode === "impact" && n.role ? roleColor(n.role) : colorOf(n); mctx.beginPath(); mctx.arc(ox + n.x * k, oy + n.y * k, Math.max(1.4, n.r * k), 0, 7); mctx.fill(); }
+  for (const n of ns) { mctx.fillStyle = ringed() && n.role ? roleColor(n.role) : colorOf(n); mctx.beginPath(); mctx.arc(ox + n.x * k, oy + n.y * k, Math.max(1.4, n.r * k), 0, 7); mctx.fill(); }
   const [vx0, vy0] = toWorld(0, 0), [vx1, vy1] = toWorld(S.w, S.h);
   mctx.fillStyle = S.css.accent; mctx.globalAlpha = 0.08;
   mctx.fillRect(ox + vx0 * k, oy + vy0 * k, (vx1 - vx0) * k, (vy1 - vy0) * k); mctx.globalAlpha = 1;
@@ -967,6 +996,7 @@ canvas.addEventListener("dblclick", e => {
   if (!n || n.focus) return;
   if (n.type === "repo") { openRepo(n); return; }
   if (n.type === "crypto") { select(n, true); return; }
+  if (S.mode === "vuln") { if (/^[sf]:/.test(n.id)) go(n.id, "deps"); else select(n, true); return; }
   if (S.mode === "impact") { if (n.id.startsWith("s:")) impactOf(n.id); }
   else go(n.id);
 });
@@ -991,7 +1021,7 @@ function showTip(h, x, y) {
   else {
     tip.append(el("b", null, h.label), el("span", null, describe(h)));
     if (h.type === "symbol" && h.path) tip.append(el("span", null, `${h.path}:${h.line}`));
-    if (!h.focus) tip.append(el("em", null, S.mode === "impact" ? (h.id.startsWith("s:") ? "Double-click for its own change impact" : "") : "Double-click to open"));
+    if (!h.focus) tip.append(el("em", null, S.mode === "impact" ? (h.id.startsWith("s:") ? "Double-click for its own change impact" : "") : S.mode === "vuln" ? (/^[sf]:/.test(h.id) ? "Double-click to open it in the code graph" : "") : "Double-click to open"));
   }
   tip.style.display = "block";
   const tw = tip.offsetWidth, th = tip.offsetHeight;
@@ -1004,8 +1034,10 @@ function describe(n) {
   if (n.role) bits.push(roleLabel(n.role));
   if (n.id && n.id.startsWith("g:")) bits.push(plural(n.symbols || 0, "declaration") + " in this file");
   else if (n.type === "unit") bits.push(`${n.kind} build unit`, plural(n.out || 0, "direct dependency"));
+  else if (n.type === "pkg" && S.mode === "vuln") bits.push(`${n.kind || ""} library ${n.detail || ""}`.trim());
   else if (n.type === "pkg") { bits.push(`${n.kind} library ${n.detail || ""}`.trim(), `${fmt(n.in)} dependents`, plural(n.out || 0, "dependency")); if (n.issue) bits.push(n.issue); }
   else if (n.type === "crypto") { bits.push(n.kind || "crypto asset", plural(n.in || 0, "using symbol")); if (n.issue) bits.push("weak: " + n.issue); }
+  else if (n.type === "libfn") bits.push("function of the library", plural(n.in || 0, "call site"));
   else if (n.type === "dir") bits.push("package", plural(n.files || 0, "file"), plural(n.symbols || 0, "symbol"));
   else if (n.type === "file") bits.push(n.kind ? `${n.kind} file` : "file", plural(n.symbols || 0, "symbol"));
   else bits.push(n.kind || "symbol");
@@ -1029,28 +1061,31 @@ function renderCrumbs() {
 }
 function parentScope() { const cs = S.data?.crumbs || []; return cs.length > 1 ? cs[cs.length - 2].id : null; }
 function syncTools() {
-  const atRoot = !S.scope, isSym = S.scope.startsWith("s:"), pk = S.mode === "pkgs", cr = S.mode === "crypto";
+  const atRoot = !S.scope, isSym = S.scope.startsWith("s:"), pk = S.mode === "pkgs", cr = S.mode === "crypto", vu = S.mode === "vuln";
   $("mode-pkgs").hidden = !(S.meta && S.meta.canPackages);
   $("mode-pkgs").setAttribute("aria-pressed", String(pk));
   $("mode-crypto").hidden = !(S.meta && S.meta.canCBOM);
   $("mode-crypto").setAttribute("aria-pressed", String(cr));
+  $("mode-vuln").hidden = !(S.meta && S.meta.canAdvisory);
+  $("mode-vuln").setAttribute("aria-pressed", String(vu));
   $("dl-sbom").hidden = !(S.meta && S.meta.canSBOM);
   $("dl-cbom").hidden = !(S.meta && S.meta.canCBOM);
   $("tests").disabled = pk;
-  $("flat").disabled = !atRoot || S.mode === "impact" || pk || cr;
+  $("flat").disabled = !atRoot || S.mode === "impact" || pk || cr || vu;
   $("flat").setAttribute("aria-checked", String(atRoot && !pk && !cr && isFlat()));
-  $("repos").disabled = !atRoot || S.mode === "impact" || pk || cr;
+  $("repos").disabled = !atRoot || S.mode === "impact" || pk || cr || vu;
   $("repos").setAttribute("aria-checked", String(atRoot && !pk && !cr && S.repos !== false));
   $("tests").setAttribute("aria-checked", String(S.data ? !!S.data.includeTests : S.tests));
   $("mode-deps").setAttribute("aria-pressed", String(S.mode === "deps"));
   $("mode-impact").setAttribute("aria-pressed", String(S.mode === "impact"));
   $("mode-impact").disabled = !isSym || !!(S.meta && !S.meta.canImpact);
   $("mode-impact").title = isSym ? "What a change to this symbol touches (i)" : "Open a symbol to see its change impact";
-  $("depth").hidden = S.mode !== "impact";
+  $("depth").hidden = !ringed();
   for (const b of $("depth").children) b.setAttribute("aria-pressed", String(+b.dataset.d === S.depth));
 }
-$("mode-deps").onclick = () => { if (S.mode !== "deps") go(S.mode === "pkgs" || S.mode === "crypto" ? "" : S.scope, "deps"); };
+$("mode-deps").onclick = () => { if (S.mode !== "deps") go(S.mode === "pkgs" || S.mode === "crypto" || S.mode === "vuln" ? "" : S.scope, "deps"); };
 $("mode-crypto").onclick = () => { if (S.mode !== "crypto") go("", "crypto"); };
+$("mode-vuln").onclick = () => { if (S.mode !== "vuln") go("", "vuln"); };
 $("dl-sbom").onclick = () => download("sbom");
 $("dl-cbom").onclick = () => download("cbom");
 async function download(kind) {
@@ -1093,12 +1128,12 @@ function renderLegend() {
   const box = $("legend"); box.replaceChildren();
   if (!S.nodes.length) { box.style.display = "none"; return; }
   box.style.display = "";
-  const impact = S.mode === "impact", counts = new Map();
+  const impact = ringed(), counts = new Map();
   for (const n of S.nodes) { const k = impact ? n.role : kindOf(n); counts.set(k, (counts.get(k) || 0) + 1); }
   for (const k of [...S.hidden]) if (!counts.has(k)) S.hidden.delete(k);
-  box.append(el("h4", null, impact ? "Change impact" : "Legend"));
+  box.append(el("h4", null, S.mode === "vuln" ? "Vulnerability check" : impact ? "Change impact" : "Legend"));
   const entries = impact
-    ? ROLES.filter(r => counts.has(r[0])).map(([k, label]) => [k, label, roleColor(k), k === "transitive"])
+    ? rolesNow().filter(r => counts.has(r[0])).map(([k, label]) => [k, label, roleColor(k), k === "transitive"])
     : [...counts.keys()].sort((a, b) => (["dir", "file"].indexOf(a) + 9) % 9 - (["dir", "file"].indexOf(b) + 9) % 9 || counts.get(b) - counts.get(a))
         .map(k => [k, k === "dir" ? "package" : k === "repo" ? "other repository" : k === "unit" ? "build unit" : k === "pkg" ? "library" : k === "crypto" ? "crypto asset" : k === "weak" ? "weak crypto asset" : k, (KIND[k] || { c: "#94a3b8" }).c, false]);
   for (const [k, label, color, dashed] of entries) {
@@ -1107,11 +1142,11 @@ function renderLegend() {
       sw, el("span", { class: "lbl" }, label), el("span", { class: "n" }, fmt(counts.get(k)))));
   }
   if (!impact && S.nodes.some(n => n.outside)) box.append(el("div", { class: "note" }, el("i"), "outside this scope"));
-  if (S.links.some(l => l.contains || l.synthetic)) box.append(el("div", { class: "note" }, el("i"), impact ? "relation from change impact" : "declared inside"));
+  if (S.links.some(l => l.contains || l.synthetic)) box.append(el("div", { class: "note" }, el("i"), S.mode === "vuln" ? "function of the library" : impact ? "relation from change impact" : "declared inside"));
 }
 function renderStatus() {
   const d = S.data, bits = [];
-  if (d && S.mode === "impact") {
+  if (d && ringed()) {
     if (d.hidden) bits.push(`${fmt(d.hidden)} more not drawn`);
     if (d.testsHidden && !d.includeTests) bits.push(`${plural(d.testsHidden, "test node")} hidden · turn on Tests`);
   } else if (d) {
@@ -1164,6 +1199,7 @@ function renderPanel() {
   if (sel && sel.a) return renderLinkPanel(sel);
   if (S.mode === "impact") return renderImpactPanel(sel);
   if (S.mode === "crypto") return sel ? renderCryptoNodePanel(sel) : renderCryptoScopePanel();
+  if (S.mode === "vuln") return sel && !sel.id.startsWith("al:") ? renderVulnNodePanel(sel) : renderVulnScopePanel();
   const n = sel || S.nodes.find(x => x.focus) || null;
   if (!n && S.mode === "pkgs") return renderPkgScopePanel();
   if (!n) return renderScopePanel();
@@ -1214,7 +1250,7 @@ function openRepoHint(n) {
 }
 // openRepo starts that repository's explorer and opens it in a new tab. The
 // tab is opened before the request so a popup blocker lets it through.
-async function openRepo(n) {
+async function openRepo(n, extra) {
   const why = openRepoHint(n);
   if (why) { toast(why); return; }
   const w = window.open("about:blank", "_blank");
@@ -1224,7 +1260,8 @@ async function openRepo(n) {
     const p = new URLSearchParams({ id: n.label });
     if (S.tests) p.set("tests", "1");
     const r = await api("/api/open-repo?" + p, { method: "POST", headers: { "X-Prism-Graph": "1" } });
-    if (w && !w.closed) { w.opener = null; w.location.href = r.url; } else window.open(r.url, "_blank", "noopener");
+    const url = extra ? r.url + (r.url.includes("#") ? "&" : "#") + extra : r.url;
+    if (w && !w.closed) { w.opener = null; w.location.href = url; } else window.open(url, "_blank", "noopener");
   } catch (e) {
     if (w && !w.closed) w.close();
     toast(n.label + ": " + e.message);
@@ -1316,6 +1353,7 @@ function renderPkgNodePanel(n) {
   if (isPkg && n.detail) chips.push(chip(n.detail));
   const acts = [];
   if (!n.focus) acts.push(el("button", { class: "btn primary", onclick: () => go(n.id, "pkgs") }, "Open"));
+  if (isPkg && S.meta?.canAdvisory) acts.push(el("button", { class: "btn", title: "Name a function of this library, as an advisory does, and see the code that calls it", onclick: () => advisory(n.label, "") }, icon("alert"), "Vulnerability check"));
   headFor(n, isPkg ? `${n.label}@${n.detail || ""}` : n.path, chips, acts);
   const outs = [], ins = [];
   for (const l of S.links) { if (l.a === n) outs.push({ node: l.b, l }); else if (l.b === n) ins.push({ node: l.a, l }); }
@@ -1452,6 +1490,153 @@ function codeSites(sites, limit, extra) {
   }
   if (limit && sites.length > limit) wrap.append(el("div", { class: "more" }, `${fmt(sites.length - limit)} more · open the Used by code tab`));
   return wrap;
+}
+
+/* ---------- Vulnerability check ---------- */
+function vulnForm() {
+  const d = S.data || {};
+  const lib = el("input", { type: "text", id: "v-lib", placeholder: "golang.org/x/crypto, lodash, com.fasterxml.jackson.core:jackson-databind", list: "v-libs", spellcheck: "false", autocomplete: "off", autocapitalize: "off" });
+  const fn = el("input", { type: "text", id: "v-fn", placeholder: "bcrypt.GenerateFromPassword, ObjectMapper.readValue (optional)", list: "v-fns", spellcheck: "false", autocomplete: "off", autocapitalize: "off" });
+  lib.value = S.vlib; fn.value = S.vfn;
+  const libs = el("datalist", { id: "v-libs" }), fns = el("datalist", { id: "v-fns" });
+  for (const s of (d.symbols || []).slice(0, 300)) fns.append(el("option", { value: s.key.replace(/^[a-z]+:/, "") }));
+  let t = 0;
+  lib.addEventListener("input", () => {
+    clearTimeout(t);
+    const text = lib.value.trim();
+    if (text.length < 2) return;
+    t = setTimeout(async () => {
+      try {
+        const r = await api("/api/search?limit=30&pkgs=1&q=" + encodeURIComponent(text));
+        const names = [...new Set((r.hits || []).map(h => { const i = h.label.lastIndexOf("@"); return i > 0 ? h.label.slice(0, i) : h.label; }))];
+        libs.replaceChildren(...names.map(v => el("option", { value: v })));
+      } catch (e) {}
+    }, 150);
+  });
+  return el("form", { class: "vform", onsubmit: ev => { ev.preventDefault(); if (!lib.value.trim()) { lib.focus(); return; } advisory(lib.value, fn.value); } },
+    el("label", null, "Library", lib), el("label", null, "Function or method", fn), libs, fns,
+    el("button", { class: "btn primary", type: "submit" }, "Check"));
+}
+const VULN_LIMITS = "Prism sees a call this repository's own code makes. It does not see a call another library makes, a call through reflection, or a function reached under a name the library re-exports. It does not compare the version in the build with the versions an advisory lists.";
+function renderVulnScopePanel() {
+  const d = S.data, body = $("insp-body"), c = d.counts || {};
+  const acts = [el("button", { class: "btn", onclick: () => go("", "deps") }, icon("graph"), "Code graph")];
+  if (!d.empty && S.meta?.canPackages) acts.push(el("button", { class: "btn", onclick: () => go("", "pkgs") }, icon("graph"), "Libraries"));
+  headFor({ label: d.empty ? "Vulnerability check" : d.library, type: "pkg" }, d.empty ? null : (d.function || null),
+    [chip("vulnerability check", S.css["r-target"]), d.includeTests ? chip("tests included") : null], acts, { color: S.css["r-target"], text: "!" });
+  setTabs([]);
+  body.append(vulnForm());
+  if (d.empty) {
+    body.append(el("div", { class: "hint" }, "Name the library and the function an advisory lists. The graph shows the library, the function, the code that calls it and what reaches that code; the panel says whether this repository and the repositories linked to it call it. Leave the function empty for every use of the library. ", VULN_LIMITS));
+    return;
+  }
+  const what = d.function ? d.function : d.library, versions = [...new Set((d.deps || []).map(x => x.version).filter(Boolean))].join(", ");
+  const matched = (d.symbols || []).filter(s => s.matched);
+  let cls = "warn", title, lines = [];
+  if (d.verdict === "calls") {
+    title = d.function ? "This repository calls it" : "This repository uses it";
+    lines.push(`${plural(c.sites || 0, "site")} in ${plural(c.callers || 0, "function")}${c.testSites ? `, and ${plural(c.testSites, "site")} in tests` : ""}.`);
+    if (d.depth > 1) lines.push(`${plural(c.reached || 0, "more function")} reach${(c.reached || 0) === 1 ? "es" : ""} them within ${d.depth - 1} hop${d.depth > 2 ? "s" : ""}.`);
+  } else if (d.verdict === "tests-only") {
+    title = "Only tests call it";
+    lines.push(`${plural(c.testSites || 0, "site")} in test files; none in the rest of the code.${d.includeTests ? "" : " Turn on Tests to draw them."}`);
+  } else if (d.verdict === "unreferenced") {
+    cls = d.note ? "warn" : "ok";
+    title = d.function ? "In the build; no call to it recorded" : "In the build; no use of it recorded";
+    lines.push(d.function ? `No code in this repository references ${what}.` : "No code in this repository references it: a transitive dependency, or one used only at build or run time.");
+    if (d.function && (d.symbols || []).length) lines.push(`The code references ${plural(d.symbols.length, "other symbol")} of ${d.library}; check the spelling against the list below.`);
+  } else {
+    cls = d.sbomIncomplete ? "warn" : "ok";
+    title = "Not in the build";
+    lines.push(`${d.library} is not a package Prism lists for this repository. Check the name: it is matched as the package manager writes it.`);
+    if (d.sbomIncomplete) lines.push("The package list is incomplete: " + d.sbomIncomplete);
+  }
+  // A name that is not a package: offer the packages that contain it.
+  const near = el("div");
+  if (d.verdict === "absent" && S.meta?.canPackages) {
+    const words = d.library.split(/[\/:@\s]+/).filter(w => w.length > 1), word = words[words.length - 1] || d.library, seq = loadSeq;
+    api("/api/search?limit=40&pkgs=1&q=" + encodeURIComponent(word)).then(r => {
+      if (seq !== loadSeq) return;
+      const names = [...new Set((r.hits || []).map(h => { const i = h.label.lastIndexOf("@"); return i > 0 ? h.label.slice(0, i) : h.label; }))];
+      if (!names.length) return;
+      const ul = el("ul", { class: "list" });
+      for (const name of names.slice(0, 20)) ul.append(el("li", { title: "Check " + name, onclick: () => advisory(name, d.function || "") },
+        el("span", { class: "gl", style: `background:${KIND.pkg.c}` }, ""), el("span", { class: "nm" }, name), el("span", { class: "w" }, "check")));
+      near.append(sec(`Packages in the build named like "${word}"`, names.length, ul));
+      // A near name: "not in the build" may be a misspelling.
+      const vd = body.querySelector(".verdict.ok");
+      if (vd) { vd.className = "verdict warn"; vd.querySelector("svg use")?.setAttribute("href", "#i-alert"); }
+    }).catch(() => {});
+  }
+  if (versions) lines.push(`Version in the build: ${versions}. Compare it with the advisory's affected versions.`);
+  if (d.note && d.verdict !== "absent") lines.push("Sites not read in full: " + d.note + ".");
+  body.append(el("div", { class: "verdict " + cls }, icon(cls === "ok" ? "check" : "alert"), el("div", null, el("b", null, title), lines.map(x => el("span", null, x)))));
+  body.append(near);
+  const tiles = [tile(c.sites || 0, "call sites", S.css["r-site"]), tile(c.callers || 0, "functions that call it")];
+  if (d.depth > 1) tiles.push(tile(c.reached || 0, `reach them in ${d.depth - 1} more hop${d.depth > 2 ? "s" : ""}`, S.css["r-trans"]));
+  tiles.push(tile(c.testSites || 0, "sites in tests"));
+  body.append(el("div", { class: "tiles" }, tiles));
+  if ((d.deps || []).length) {
+    const ul = el("ul", { class: "list" });
+    for (const x of d.deps.slice(0, 40)) ul.append(el("li", { title: `${x.name} ${x.version || ""}` },
+      el("span", { class: "gl", style: `background:${KIND.pkg.c}` }, ECO[x.ecosystem] || (x.ecosystem || "").slice(0, 3)),
+      el("span", { class: "nm" }, `${x.name} ${x.version || ""}`.trim(), el("small", null, [x.scope && x.scope !== "." ? x.scope : "(root)", x.direct ? "direct" : "transitive", x.dev ? "development only" : null].filter(Boolean).join(" · "))),
+      el("span", { class: "w" + (x.evidence === "locked" ? "" : " weak") }, x.evidence || "")));
+    body.append(sec("In the build", d.deps.length, ul));
+  }
+  if (d.function) {
+    const fnList = list => {
+      const ul = el("ul", { class: "list" });
+      for (const s of list.slice(0, 60)) ul.append(el("li", { title: s.key, onclick: () => { const n = S.byId.get("af:" + s.key); if (n) select(n, true); else advisory(d.library, s.key.replace(/^[a-z]+:/, "")); } },
+        el("span", { class: "gl", style: `background:${KIND.libfn.c}` }, "ƒ"),
+        el("span", { class: "nm" }, s.key.includes("#") ? s.key.slice(s.key.indexOf("#") + 1) : s.key, el("small", null, s.key.replace(/^[a-z]+:/, "").split("#")[0])),
+        el("span", { class: "w" }, plural(s.sites - (s.testSites || 0), "site") + (s.testSites ? ` · ${fmt(s.testSites)} in tests` : ""))));
+      return list.length > 60 ? [ul, el("div", { class: "more" }, `${fmt(list.length - 60)} more`)] : [ul];
+    };
+    if (matched.length) body.append(sec("Functions matched", matched.length, ...fnList(matched)));
+    else if ((d.symbols || []).length) body.append(sec(`What the code does reference in ${d.library}`, d.symbols.length, ...fnList(d.symbols)));
+  }
+  const shown = (d.sites || []).filter(s => d.includeTests || !s.test);
+  if (shown.length) body.append(sec("Call sites", shown.length, codeSites(shown, 200)));
+  if ((d.repos || []).length || d.reposNote) {
+    const ul = el("ul", { class: "list" });
+    for (const r of d.repos || []) {
+      const state = r.error ? "not read" : r.sites ? plural(r.sites, "site") : r.testSites ? "tests only" : r.inBuild ? "no call" : "not in the build";
+      const sub = [r.where === "server" ? "link server" : "linked checkout", (r.versions || []).join(", "), r.testSites && r.sites ? `${fmt(r.testSites)} more in tests` : null, r.error || r.note].filter(Boolean).join(" · ");
+      ul.append(el("li", { title: r.canOpen ? "Open this repository's graph on the same check" : sub, onclick: r.canOpen ? () => openRepo({ label: r.id, kind: "linked" }, new URLSearchParams({ v: "vuln", lib: d.library, fn: d.function || "" }).toString()) : null },
+        el("span", { class: "gl", style: `background:${KIND.repo.c}` }, "⇄"),
+        el("span", { class: "nm" }, r.id, el("small", null, sub)),
+        el("span", { class: "w" + (r.sites ? " weak" : "") }, state)));
+    }
+    const calling = (d.repos || []).filter(r => r.sites).length;
+    body.append(sec("Other repositories", (d.repos || []).length, (d.repos || []).length ? el("p", { class: "doc" }, `${fmt(calling)} of ${fmt(d.repos.length)} call it outside tests.`) : null, ul, d.reposNote ? el("div", { class: "more" }, d.reposNote) : null));
+  } else body.append(el("div", { class: "more" }, "No other repository is linked: link checkouts or name a link server in prism.yaml to ask them the same question."));
+  body.append(el("div", { class: "hint" }, VULN_LIMITS, " The same sites as ", el("code", null, "prism deps " + d.library + " --sites"), "."));
+}
+function renderVulnNodePanel(n) {
+  const d = S.data, body = $("insp-body");
+  if (n.type === "libfn") {
+    const key = n.id.slice(3), sites = (d.sites || []).filter(s => s.key === key && (d.includeTests || !s.test));
+    headFor(n, key.replace(/^[a-z]+:/, ""), [chip("function of " + d.library, roleColor("family"))],
+      [el("button", { class: "btn", title: "Check this function alone", onclick: () => advisory(d.library, key.replace(/^[a-z]+:/, "")) }, icon("alert"), "Only this function")]);
+    setTabs([]);
+    body.append(sec("Call sites", sites.length, sites.length ? codeSites(sites, 200) : el("p", { class: "empty" }, "None drawn.")));
+    return;
+  }
+  const acts = [el("button", { class: "btn primary", onclick: () => go(n.id, "deps") }, icon("graph"), "Code graph")];
+  if (S.meta?.canImpact && n.id.startsWith("s:")) acts.push(el("button", { class: "btn impact", onclick: () => impactOf(n.id) }, "Change impact"));
+  headFor(n, n.path ? (n.line ? `${n.path}:${n.line}` : n.path) : null, [chip(roleLabel(n.role), roleColor(n.role)), chip(n.kind || n.type, colorOf(n)), n.test ? chip("test") : null], acts);
+  const isSym = n.id.startsWith("s:");
+  setTabs(isSym ? [["overview", "Overview"], ["source", "Source"]] : []);
+  if (isSym && S.tab === "source") { const h = el("div"); body.append(h); sourceInto(h, n.id); return; }
+  if (n.signature) body.append(sec("Signature", null, el("div", { class: "sig" }, n.signature)));
+  const sites = (d.sites || []).filter(s => s.nodeId === n.id);
+  if (sites.length) body.append(sec(`Its calls into ${d.library}`, sites.length, codeSites(sites, 100)));
+  const ins = [], outs = [];
+  for (const l of S.links) { if (l.b === n) ins.push({ node: l.a, l }); else if (l.a === n && l.b.type !== "libfn" && l.b.type !== "pkg") outs.push({ node: l.b, l }); }
+  if (outs.length) body.append(sec("Reaches it through", outs.length, ...listOf(outs, it => kindsText(it.l.kinds), it => select(it.node, true), 100)));
+  if (ins.length) body.append(sec("Called by", ins.length, ...listOf(ins, it => kindsText(it.l.kinds), it => select(it.node, true), 100)));
+  else if (d.depth < 3) body.append(el("div", { class: "more" }, "Raise the depth to draw its callers."));
 }
 
 /* ---------- Crypto view (the CBOM) ---------- */

@@ -138,7 +138,10 @@ var commandTable = []*command{
                                   third-party packages they depend on, why each is in
                                   the build, its SBOM entry and the code that uses it;
                                   Crypto: the CBOM's assets, weak ones marked, and
-                                  their code sites; downloads of the SBOM and CBOM.
+                                  their code sites; Vulnerability: name a library and
+                                  a function of it, see the code that calls it, what
+                                  reaches that code, and which linked repositories
+                                  call it; downloads of the SBOM and CBOM.
                                   Serves on localhost until Ctrl+C
                                   ([--port N] [--no-open] [--tests])
 `},
