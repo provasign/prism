@@ -366,7 +366,7 @@ var commandTable = []*command{
                                   [--format cyclonedx|text|json] (json: each site's
                                   classification; [--json] = --format json)
 `},
-	{name: "sbom", flags: "--fetch-licenses --format= --json --output= -o= --dir=", run: cmdSBOM, help: `  prism sbom [dir]                A CycloneDX 1.6 software bill of materials: the packages
+	{name: "sbom", flags: "--fetch-licenses --resolve --vulnerabilities --format= --json --output= -o= --dir=", run: cmdSBOM, help: `  prism sbom [dir]                A CycloneDX 1.6 software bill of materials: the packages
                                   the build units resolve (Go modules, npm locks, the Java
                                   classpath; Cargo, Composer, NuGet, Python, Swift,
                                   CocoaPods, Carthage and Conan locks, vcpkg.json), with
@@ -384,6 +384,21 @@ var commandTable = []*command{
                                   this machine, ask deps.dev (sends the package's
                                   ecosystem, name and version; never a package built from
                                   a directory or taken from a private npm registry)
+                                  [--resolve] for a build file with no lockfile and nothing
+                                  installed, ask its package manager which versions it
+                                  would install now (npm, pnpm, cargo, composer, uv, dotnet,
+                                  swift, go). It runs in a temporary copy of the build
+                                  files, with install scripts off: the repository is not
+                                  written to and nothing is installed. The package
+                                  manager contacts the project's registries. Those
+                                  packages are marked resolved, with the date, not locked.
+                                  [--vulnerabilities] look up each listed package version
+                                  at OSV (osv.dev) and add the known vulnerabilities, with
+                                  severity and fixed versions (sends each package's
+                                  ecosystem, name and version; never a package built from
+                                  a directory, taken from a private npm registry, or a Go
+                                  module GOPRIVATE covers). Without it the SBOM says
+                                  nothing about vulnerabilities.
 `},
 	{name: "export", flags: "--format= --output= -o=", run: cmdExport, help: `  prism export --format scip [dir] [-o index.scip]  The indexed graph as a SCIP index
                                   (definitions, resolved references, implementation

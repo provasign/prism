@@ -196,9 +196,9 @@ func bomCoverage(ctx context.Context, root string, imports map[string][]string) 
 
 // unlockedGaps names the build files no lockfile pins, other than those
 // the scope leaves out.
-func unlockedGaps(root string, scope *bomScope) []string {
+func unlockedGaps(unlocked []grove.UnlockedManifest, scope *bomScope) []string {
 	var gaps []string
-	for _, u := range grove.UnlockedManifests(root) {
+	for _, u := range unlocked {
 		if scope.leftOut(u.File) == "" {
 			gaps = append(gaps, u.File+" ("+u.Reason+")")
 		}

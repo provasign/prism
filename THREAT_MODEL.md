@@ -7,8 +7,11 @@ stores a Grove graph and delivery metadata, exposes CLI/MCP/optional loopback
 HTTP surfaces, and may modify coding-tool configuration during `prism init`.
 Optionally it reads other repositories linked to this one (local checkouts or
 read-only clones) and asks a link server that the organization hosts; `prism
-link-server` is that server. `prism sbom --fetch-licenses` is the one command
-that contacts a public service (deps.dev), and only when that flag is passed.
+link-server` is that server. `prism sbom` contacts a public service only when
+a flag asks for it: `--fetch-licenses` (deps.dev), `--vulnerabilities` (OSV),
+and `--resolve`, which runs the project's package managers against the
+registries the project is configured for. `prism graph` offers the last two as
+buttons and does neither until one is pressed.
 
 ## Assets and boundaries
 
@@ -31,7 +34,8 @@ that contacts a public service (deps.dev), and only when that flag is passed.
 |---|---|
 | Path traversal or symlink escape | Canonical roots and path-within-root checks |
 | Credential/key indexing | Security-sensitive extensions and bare `.env` are excluded from Grove's index. `prism cbom` reads certificate, key, keystore and TLS configuration files directly to describe them (type, size, subject, algorithms); it never writes a key's value |
-| Package names sent off the machine | Only with `prism sbom --fetch-licenses`: each package whose license is not on the machine is looked up at api.deps.dev by ecosystem, name and version. A package built from a directory of the repository, or an npm package from a registry other than the public one, is never sent |
+| Package names sent off the machine | Only with `prism sbom --fetch-licenses`: each package whose license is not on the machine is looked up at api.deps.dev by ecosystem, name and version. A package built from a directory of the repository, or an npm package from a registry other than the public one, is never sent. Only with `--vulnerabilities`: each listed package version is looked up at api.osv.dev by package URL (ecosystem, name, version), with the same exclusions plus Go modules `GOPRIVATE` covers and packages with no version. A private package under an ordinary name in another ecosystem is sent by name |
+| A package manager run on the repository's build files | Only with `prism sbom --resolve`, never for a repository marked untrusted. It runs in a temporary copy holding the build files alone, with install scripts and plugins off (`--ignore-scripts`, `--no-scripts --no-plugins`, `UV_NO_BUILD`), resolves versions without installing, and is removed afterwards; the repository is not written to. `swift package resolve` evaluates `Package.swift` and `dotnet restore` evaluates the project file, as building them does: the trust is the one indexing already asks for. The package manager contacts the registries the project is configured for, with the user's own credentials for them |
 | Credentials returned by read or text search | A text search keeps ripgrep semantics but withholds the line text of matches in `.env*`, key, keystore and credential files (`internal/sensitive`); `read` refuses them. `--include-sensitive` (MCP `include_sensitive`) shows them; `sensitive_paths:` in prism.yaml adds patterns and cannot remove the defaults |
 | Hostile files in the tree | Indexing and `read` skip FIFOs, sockets and devices (opening a FIFO blocked forever); `read` reports binary files by size and never loads a file over 2 MB whole |
 | Cross-conversation under-delivery | Direct CLI handlers do not load persistent conversation caches |

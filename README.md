@@ -230,6 +230,8 @@ prism test-plan --format targets             # runner targets: Go -run patterns,
 prism change-impact --diff --base main       # what the working-tree diff reaches
 prism export --format scip -o index.scip     # the graph as a SCIP index (Sourcegraph, Glean, ...)
 prism sbom -o sbom.cdx.json                  # CycloneDX 1.6 software bill of materials
+prism sbom --vulnerabilities --format text   # the same, with known vulnerabilities from OSV
+prism sbom --resolve                         # ask the package manager where no lockfile pins versions
 prism cbom -o cbom.cdx.json                  # CycloneDX 1.6 cryptography bill of materials
 prism deps                                   # each build unit's dependencies, versions and use sites
 prism deps github.com/spf13/cobra --sites    # the symbols used from one dependency, every site
@@ -249,8 +251,51 @@ classpath the Java pass gave javac, Cargo, Composer, NuGet and Python locks, and
 Objective-C and C/C++ `Package.resolved` (also inside an Xcode project), `Cartfile.resolved`,
 `Podfile.lock`, `conan.lock` and `vcpkg.json` (its features' dependencies too). Every directory is read, however deep, except
 dependency, build output and test-fixture trees. Each component has a package URL, its version,
-and how the version is known (`locked`, `declared`, `observed`, `unknown`). Both commands build
-the index when the repository has none, as every query command does.
+and how the version is known (`locked`, `declared`, `observed`, `resolved`, `unknown`). Both
+commands build the index when the repository has none, as every query command does.
+
+Where a build unit has no lockfile, Prism reads what else is on disk, and says which it read:
+
+| What is there | What is listed | Evidence |
+|---|---|---|
+| A lockfile (`npm-shrinkwrap.json` and pip-compile or `uv pip compile` output included), `packages.config`, `gradle.lockfile`, `vendor/modules.txt` | every package, with edges where the file has them | `locked` |
+| An installed tree: `node_modules` (npm's hidden lockfile, pnpm's, or each package's own `package.json`), `vendor/composer/installed.json`, a `.venv`, SwiftPM's `.build`, `Pods/Manifest.lock`, `obj/project.assets.json` | every installed package, with edges | `observed` |
+| Only the build file (`package.json`, `Cargo.toml`, `composer.json`, `pyproject.toml`, `requirements.txt`, `Package.swift`, `Podfile`, a `pom.xml` or `build.gradle` with no classpath) | the packages it names, with the versions it asks for | `declared` when it asks for one exact version, else `unknown` |
+
+Only `locked` is called complete. For anything else the SBOM is marked incomplete and
+`prism:sbom:incomplete` gives the build file and the reason: its packages were read as installed
+on this machine, or only the packages it names are listed and what they bring in is not. A Go
+module written for Go below 1.17, or one that is not tidy, has its build list asked of the `go`
+command when it is indexed; if that fails the SBOM says so. A `pom.xml` or Gradle build below the
+root that the root build does not include is asked for its own classpath. With no JDK installed,
+the SBOM and CBOM say that, and what to install.
+
+Two options do more, and only when you pass them:
+
+- `--resolve` asks each package manager, for a build file with no lockfile and nothing
+  installed, which versions it would install now: `npm install --package-lock-only`
+  (`pnpm install --lockfile-only` in a pnpm workspace), `cargo generate-lockfile`,
+  `composer update --no-install`, `uv lock` or `uv pip compile`, `dotnet restore --use-lock-file`,
+  `swift package resolve`, `go list -m all`. It runs in a temporary copy of the build files with
+  install scripts and plugins off (SwiftPM and `dotnet` evaluate the project's own manifest, as a
+  build does). The repository is not written to and nothing is installed. The
+  package manager contacts the registries the project is configured for. The packages are marked
+  `resolved` with the date, and the SBOM stays incomplete: a later install can choose other
+  versions. A package manager that is missing or fails is named. Nothing runs for a repository
+  marked untrusted.
+- `--vulnerabilities` looks up each listed package version at [OSV](https://osv.dev) and adds
+  the known vulnerabilities as CycloneDX `vulnerabilities`: id, aliases (the CVE), severity, CVSS
+  vector, the versions that fix it, and the components affected. It sends each package's
+  ecosystem, name and version (npm, Go, Maven, PyPI, Cargo, NuGet, Composer, Swift). Never sent:
+  a package built from a directory, an npm package from a registry other than the public one, a
+  Go module `GOPRIVATE` covers, a package with no version. `prism:vulnerabilities:lookup` records
+  when OSV was asked and about how many packages, and `prism:vulnerabilities:not-asked` what was
+  left out. Without the flag the SBOM has no `vulnerabilities` entry, which means not looked up.
+  A private package under an ordinary name in another ecosystem is asked about by name: leave the
+  flag off where package names are confidential.
+
+In `prism graph` the same two are buttons under "With your permission" in the Libraries view.
+Nothing runs and nothing is sent until one is pressed.
 
 A language present in the repository but not resolved makes a report incomplete. Two kinds of
 file do not count toward that, and neither report lists what they reference:

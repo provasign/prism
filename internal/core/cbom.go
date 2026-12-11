@@ -437,6 +437,8 @@ func cbomComplete(cov []DepsCoverage) (bool, string) {
 			gaps = append(gaps, c.Language+" (cryptography references not read)")
 		case (c.Language == "go" || c.Language == "javascript" || c.Language == "typescript") && c.State == "partial":
 			gaps = append(gaps, c.Language+" ("+c.Detail+")")
+		case c.State == "absent" && strings.HasPrefix(c.Detail, "no JDK"):
+			gaps = append(gaps, c.Language+" (absent: "+c.Detail+")")
 		case c.State != "complete":
 			gaps = append(gaps, c.Language+" ("+c.State+")")
 		}

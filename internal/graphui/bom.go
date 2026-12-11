@@ -2,6 +2,7 @@ package graphui
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -25,8 +26,31 @@ type LibraryInfo struct {
 	Scopes   []string `json:"scopes,omitempty"`
 	Sources  []string `json:"sources,omitempty"`
 	Notes    []string `json:"notes,omitempty"`
-	// Issues: no license read; the version is not locked.
+	// Issues: no license read; the version is not locked; a known
+	// vulnerability.
 	Issues []string `json:"issues,omitempty"`
+	// Vulnerabilities: with SBOMAsk.Vulnerabilities, the ones known for
+	// this version.
+	Vulnerabilities []VulnInfo `json:"vulnerabilities,omitempty"`
+}
+
+// SBOMAsk is what the person viewing has allowed the SBOM to do beyond
+// reading this machine: run package managers for build files nothing pins
+// (in a temporary copy), and look vulnerabilities up at OSV.
+type SBOMAsk struct {
+	Resolve         bool `json:"resolve"`
+	Vulnerabilities bool `json:"vulnerabilities"`
+}
+
+// VulnInfo is one known vulnerability of a library.
+type VulnInfo struct {
+	ID       string   `json:"id"`
+	Aliases  []string `json:"aliases,omitempty"`
+	Severity string   `json:"severity"`
+	Summary  string   `json:"summary,omitempty"`
+	Fixed    []string `json:"fixed,omitempty"`
+	// Library: the package and version it affects, for the summary's list.
+	Library string `json:"library,omitempty"`
 }
 
 // SBOMData is the SBOM the explorer serves.
@@ -37,6 +61,17 @@ type SBOMData struct {
 	NotRead         []string `json:"notRead,omitempty"`
 	NotCounted      string   `json:"notCounted,omitempty"`
 	Components      int      `json:"components"`
+	// Asked: what this SBOM was allowed to do; Resolved and ResolveFailed
+	// the build files a package manager was asked about; VulnLookup what
+	// the vulnerability lookup covered, Vulnerabilities what it found.
+	Asked           SBOMAsk    `json:"asked"`
+	Resolved        []string   `json:"resolved,omitempty"`
+	ResolveFailed   []string   `json:"resolveFailed,omitempty"`
+	VulnLookup      string     `json:"vulnLookup,omitempty"`
+	Vulnerabilities []VulnInfo `json:"vulnerabilities,omitempty"`
+	// Unpinned: packages only a build file names or states; resolving
+	// could say more about them.
+	Unpinned int `json:"unpinned"`
 	// Libraries is keyed by LibraryKey.
 	Libraries map[string]*LibraryInfo `json:"-"`
 	CycloneDX []byte                  `json:"-"`
@@ -123,7 +158,7 @@ type CryptoData struct {
 // code sites that reference one library, with a note when none could be
 // recorded.
 type (
-	SBOMFunc         func(ctx context.Context) (*SBOMData, error)
+	SBOMFunc         func(ctx context.Context, ask SBOMAsk) (*SBOMData, error)
 	CBOMFunc         func(ctx context.Context) (*CryptoData, error)
 	LibrarySitesFunc func(ctx context.Context, eco, name, version string) ([]LibrarySite, string, error)
 )
@@ -159,7 +194,41 @@ func (s *Server) sbomData(ctx context.Context) (*SBOMData, error) {
 	if s.sbom == nil {
 		return nil, errors.New("the SBOM is not available in this server")
 	}
-	return s.sbomCache.get(s.loadedAt.Load(), func() (*SBOMData, error) { return s.sbom(ctx) })
+	s.askMu.Lock()
+	ask := s.ask
+	s.askMu.Unlock()
+	return s.sbomCache.get(s.loadedAt.Load(), func() (*SBOMData, error) { return s.sbom(ctx, ask) })
+}
+
+// sbomAsk answers POST /api/sbom/ask {"resolve":bool,"vulnerabilities":bool}:
+// the person's permission for the SBOM to run package managers or to ask
+// OSV. It holds until changed or the server stops; the SBOM is computed
+// again and its summary returned. Like reload, it needs a header a
+// cross-origin request cannot set.
+func (s *Server) sbomAsk(w http.ResponseWriter, r *http.Request) {
+	if r.Header.Get("X-Prism-Graph") == "" {
+		writeErr(w, http.StatusForbidden, errors.New("missing X-Prism-Graph header"))
+		return
+	}
+	var ask SBOMAsk
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&ask); err != nil {
+		writeErr(w, http.StatusBadRequest, err)
+		return
+	}
+	s.askMu.Lock()
+	changed := s.ask != ask
+	s.ask = ask
+	s.askMu.Unlock()
+	if changed {
+		s.sbomCache.reset()
+	}
+	s.sbomView(w, r)
+}
+
+func (c *bomCache[T]) reset() {
+	c.mu.Lock()
+	c.val = nil
+	c.mu.Unlock()
 }
 
 func (s *Server) cbomData(ctx context.Context) (*CryptoData, error) {
@@ -207,9 +276,10 @@ func (s *Server) download(kind string) http.HandlerFunc {
 type SBOMSummary struct {
 	*SBOMData
 	Issues []SBOMIssue `json:"issues,omitempty"`
-	// NoLicense, Unlocked count the libraries with each issue.
-	NoLicense int `json:"noLicense"`
-	Unlocked  int `json:"unlocked"`
+	// NoLicense, Unlocked, Vulnerable count the libraries with each issue.
+	NoLicense  int `json:"noLicense"`
+	Unlocked   int `json:"unlocked"`
+	Vulnerable int `json:"vulnerable"`
 }
 
 // SBOMIssue is one library with an issue.
@@ -251,6 +321,8 @@ func (s *Server) sbomView(w http.ResponseWriter, r *http.Request) {
 				out.NoLicense++
 			case IssueUnlocked:
 				out.Unlocked++
+			case IssueVulnerable:
+				out.Vulnerable++
 			}
 		}
 	}
@@ -261,6 +333,8 @@ func (s *Server) sbomView(w http.ResponseWriter, r *http.Request) {
 const (
 	IssueNoLicense = "no license read"
 	IssueUnlocked  = "version not locked"
+	// IssueVulnerable is first among a library's issues when it has one.
+	IssueVulnerable = "known vulnerability"
 )
 
 // LibraryView is /api/library: one library's SBOM entry.

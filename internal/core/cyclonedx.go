@@ -15,12 +15,56 @@ type CDXBOM struct {
 	Components   []CDXComponent   `json:"components"`
 	Dependencies []CDXDependency  `json:"dependencies,omitempty"`
 	Compositions []CDXComposition `json:"compositions,omitempty"`
+	// Vulnerabilities: absent when not looked up; an empty list says the
+	// lookup found none.
+	Vulnerabilities *[]CDXVulnerability `json:"vulnerabilities,omitempty"`
+}
+
+// CDXLifecycle is the stage of the software's life the BOM describes.
+type CDXLifecycle struct {
+	Phase string `json:"phase"`
+}
+
+type CDXVulnerability struct {
+	ID             string             `json:"id"`
+	Source         *CDXVulnSource     `json:"source,omitempty"`
+	References     []CDXVulnReference `json:"references,omitempty"`
+	Ratings        []CDXVulnRating    `json:"ratings,omitempty"`
+	Description    string             `json:"description,omitempty"`
+	Recommendation string             `json:"recommendation,omitempty"`
+	Published      string             `json:"published,omitempty"`
+	Updated        string             `json:"updated,omitempty"`
+	Affects        []CDXVulnAffects   `json:"affects,omitempty"`
+}
+
+type CDXVulnSource struct {
+	Name string `json:"name,omitempty"`
+	URL  string `json:"url,omitempty"`
+}
+
+type CDXVulnReference struct {
+	ID     string        `json:"id"`
+	Source CDXVulnSource `json:"source"`
+}
+
+type CDXVulnRating struct {
+	Source   *CDXVulnSource `json:"source,omitempty"`
+	Severity string         `json:"severity,omitempty"`
+	Method   string         `json:"method,omitempty"`
+	Vector   string         `json:"vector,omitempty"`
+}
+
+type CDXVulnAffects struct {
+	Ref string `json:"ref"`
 }
 
 type CDXMetadata struct {
-	Tools      *CDXTools     `json:"tools,omitempty"`
-	Component  *CDXComponent `json:"component,omitempty"`
-	Properties []CDXProperty `json:"properties,omitempty"`
+	// Lifecycles: an SBOM is made before the build, from the source tree
+	// (CISA's "source" SBOM): "pre-build".
+	Lifecycles []CDXLifecycle `json:"lifecycles,omitempty"`
+	Tools      *CDXTools      `json:"tools,omitempty"`
+	Component  *CDXComponent  `json:"component,omitempty"`
+	Properties []CDXProperty  `json:"properties,omitempty"`
 }
 
 type CDXTools struct {

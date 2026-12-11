@@ -399,9 +399,15 @@ func TestSBOMDeclaredVersionIsNotCalledUnpinned(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// requests is stated at one version; flask is named with none.
 	if !strings.Contains(rep.Incomplete, "1 package(s) at a version a build file states, not one a lockfile pins") ||
-		strings.Contains(rep.Incomplete, "without a pinned version") {
+		!strings.Contains(rep.Incomplete, "1 package(s) without a pinned version") {
 		t.Errorf("incomplete = %q", rep.Incomplete)
+	}
+	for _, c := range rep.Components {
+		if c.Name == "flask" && (c.Evidence != "unknown" || !c.Direct || !strings.Contains(strings.Join(c.Notes, " "), "the build file asks for any version")) {
+			t.Errorf("flask: %+v", c)
+		}
 	}
 }
 
@@ -453,4 +459,62 @@ func TestCDXIndirectGoEdges(t *testing.T) {
 		}
 	}
 	t.Fatal("no unit entry")
+}
+
+// What a pom.xml names says which classpath packages are direct; a package
+// it names that no classpath holds is listed as named only, and
+// gradle.lockfile's modules are listed as locked. With only a
+// package.json, its packages are listed with what it asks for and the
+// SBOM says the rest is not known.
+func TestSBOMNamedOnlyPackages(t *testing.T) {
+	isolateCaches(t)
+	dir := cbomFixture(t, map[string]string{
+		"pom.xml": `<project><modelVersion>4.0.0</modelVersion><groupId>x</groupId><artifactId>a</artifactId><version>1</version><dependencies>
+<dependency><groupId>org.example</groupId><artifactId>codec</artifactId><version>1.0</version></dependency>
+<dependency><groupId>org.example</groupId><artifactId>absent</artifactId><version>3.0</version></dependency></dependencies></project>
+`,
+		"jvm/build.gradle":    "plugins { id 'java' }\n",
+		"jvm/gradle.lockfile": "com.google.guava:guava:33.2.1-jre=compileClasspath,runtimeClasspath\nempty=\n",
+		"web/package.json":    `{"name":"web","version":"1.0.0","dependencies":{"express":"^4.19.0","left-pad":"1.3.0"}}`,
+		"web/index.js":        "require('express')\n",
+	}, nil)
+	writeClasspath(t, dir)
+	rep, err := SBOM(context.Background(), dir, SBOMOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]string{}
+	for _, c := range rep.Components {
+		l := c.Evidence
+		if c.Direct {
+			l += " direct"
+		}
+		got[c.Ref] = l + " | " + strings.Join(c.Notes, "; ")
+	}
+	for ref, want := range map[string]string{
+		"pkg:maven/org.example/codec@1.0":             "locked direct | ",
+		"pkg:maven/org.example/util@2.1":              "locked | ",
+		"pkg:maven/org.example/absent@3.0":            "declared direct | the build file asks for this version; no resolved classpath holds it, so the build may select another",
+		"pkg:maven/com.google.guava/guava@33.2.1-jre": "locked | ",
+		"pkg:npm/express":                             "unknown direct | the build file asks for ^4.19.0; no lockfile or installed copy says which version",
+		"pkg:npm/left-pad@1.3.0":                      "declared direct | the build file asks for exactly this version; no lockfile pins it",
+	} {
+		flags, note, _ := strings.Cut(want, " | ")
+		gotFlags, gotNotes, _ := strings.Cut(got[ref], " | ")
+		if gotFlags != flags || !strings.Contains(gotNotes, note) || (note == "" && strings.Contains(gotNotes, "asks for")) {
+			t.Errorf("%s = %q, want %q", ref, got[ref], want)
+		}
+	}
+	for _, want := range []string{
+		"web/package.json (no package-lock.json, npm-shrinkwrap.json, pnpm-lock.yaml, yarn.lock or bun.lock covers it: the 2 packages it names are listed, the packages they bring in are not)",
+		// express, and the classpath's jar of unknown coordinates.
+		"2 package(s) without a pinned version", "2 package(s) at a version a build file states, not one a lockfile pins",
+	} {
+		if !strings.Contains(rep.Incomplete, want) {
+			t.Errorf("incomplete lacks %q:\n%s", want, rep.Incomplete)
+		}
+	}
+	if rep.Complete {
+		t.Error("complete with packages only a build file names")
+	}
 }

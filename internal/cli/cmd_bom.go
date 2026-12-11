@@ -21,6 +21,10 @@ type bomArgs struct {
 	noTests bool
 	// fetchLicenses (sbom): look up licenses that are not on this machine.
 	fetchLicenses bool
+	// resolve (sbom): ask package managers about build files nothing pins.
+	resolve bool
+	// vulnerabilities (sbom): look up known vulnerabilities at OSV.
+	vulnerabilities bool
 }
 
 func parseBOMArgs(cmd string, args []string) (bomArgs, int) {
@@ -39,6 +43,16 @@ func parseBOMArgs(cmd string, args []string) (bomArgs, int) {
 				return b, it.unknown()
 			}
 			b.fetchLicenses = true
+		case "--resolve":
+			if cmd != "sbom" {
+				return b, it.unknown()
+			}
+			b.resolve = true
+		case "--vulnerabilities":
+			if cmd != "sbom" {
+				return b, it.unknown()
+			}
+			b.vulnerabilities = true
 		case "--format":
 			v, err := choiceFlag(cmd, it.args, it.i, "cyclonedx", "text", "json")
 			it.i++
@@ -166,7 +180,7 @@ func cmdSBOM(args []string) int {
 	if rc := bomIndexReady(ctx, "sbom", b.root); rc != 0 {
 		return rc
 	}
-	rep, err := core.SBOM(ctx, b.root, core.SBOMOptions{FetchLicenses: b.fetchLicenses})
+	rep, err := core.SBOM(ctx, b.root, core.SBOMOptions{FetchLicenses: b.fetchLicenses, Resolve: b.resolve, Vulnerabilities: b.vulnerabilities})
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "sbom:", err)
 		return exitInternal

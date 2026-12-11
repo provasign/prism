@@ -169,10 +169,18 @@ aside { width: 404px; flex: none; background: var(--surface); border-left: 1px s
 .why button.link:hover { color: var(--accent, #6366f1); }
 .sig { font: 12px/1.55 var(--mono); background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; overflow-wrap: anywhere; color: var(--text); }
 .doc { color: var(--text-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ask { margin: 8px 0 14px; }
+.ask > button { font: inherit; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--line, #d4d4d8); background: var(--surface); color: var(--text); cursor: pointer; }
+.ask > button:hover { border-color: var(--accent, #6366f1); color: var(--accent, #6366f1); }
+.ask > .doc { margin: 6px 0 0; font-size: 12px; }
+p.doc > button.link { font: inherit; background: none; border: 0; padding: 0; color: var(--text); cursor: pointer; text-decoration: underline dotted; }
+.list li .sub { display: block; color: var(--text-2); font-size: 12px; white-space: normal; }
 ul.list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
 ul.list li { display: flex; gap: 9px; align-items: center; padding: 7px 10px; cursor: pointer; border-top: 1px solid var(--line); }
 ul.list li:first-child { border-top: 0; }
 ul.list li:hover { background: var(--surface-2); }
+ul.list li.plain { cursor: default; }
+ul.list li.plain:hover { background: none; }
 .gl { width: 20px; height: 20px; border-radius: 6px; flex: none; display: flex; align-items: center; justify-content: center; font: 600 10.5px/1 var(--mono); color: #fff; }
 ul.list .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
 ul.list .nm small { display: block; color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
@@ -1349,8 +1357,41 @@ function sbomSummaryInto(holder) {
       d.incomplete ? el("span", null, d.incomplete) : null,
       d.graphIncomplete ? el("span", null, "Edges not all known: " + d.graphIncomplete) : null)));
     if (d.notCounted) holder.append(el("p", { class: "doc" }, "Not counted: " + d.notCounted + "."));
-    holder.append(el("div", { class: "tiles" }, tile(d.components || 0, "SBOM components"), tile(d.noLicense || 0, "no license read", d.noLicense ? S.css.warn : null),
-      tile(d.unlocked || 0, "version not locked", d.unlocked ? S.css.warn : null)));
+    const tiles = [tile(d.components || 0, "SBOM components"), tile(d.noLicense || 0, "no license read", d.noLicense ? S.css.warn : null),
+      tile(d.unlocked || 0, "version not locked", d.unlocked ? S.css.warn : null)];
+    const asked = d.asked || {};
+    if (asked.vulnerabilities) tiles.push(tile(d.vulnerable || 0, "with a known vulnerability", d.vulnerable ? S.css.warn : null));
+    holder.append(el("div", { class: "tiles" }, ...tiles));
+    /* Nothing runs and nothing leaves this machine until a button here is pressed. */
+    const ask = (next, busy) => {
+      const seq2 = ++bomSeq;
+      holder.replaceChildren(el("p", { class: "empty" }, busy));
+      api("/api/sbom/ask", { method: "POST", headers: { "X-Prism-Graph": "1", "Content-Type": "application/json" }, body: JSON.stringify(next) })
+        .then(() => { if (seq2 === bomSeq) { holder.replaceChildren(); sbomSummaryInto(holder); load(); } })
+        .catch(e => { if (seq2 === bomSeq) holder.replaceChildren(el("p", { class: "empty" }, "SBOM: " + e.message)); });
+    };
+    const perm = [];
+    if (!asked.vulnerabilities) perm.push(el("div", { class: "ask" },
+      el("button", { onclick: () => ask({ resolve: !!asked.resolve, vulnerabilities: true }, "Asking OSV about known vulnerabilities…") }, "Check for known vulnerabilities"),
+      el("p", { class: "doc" }, "Sends each package's ecosystem, name and version to OSV (osv.dev), a public vulnerability database. Not sent: packages built from a directory, npm packages from a private registry, Go modules GOPRIVATE covers. Nothing else leaves this machine.")));
+    if (!asked.resolve && d.unpinned) perm.push(el("div", { class: "ask" },
+      el("button", { onclick: () => ask({ resolve: true, vulnerabilities: !!asked.vulnerabilities }, "Asking the package managers which versions they would install…") }, "Resolve the " + fmt(d.unpinned) + " unpinned package(s)"),
+      el("p", { class: "doc" }, "Runs the project's package manager (npm, cargo, composer, uv, dotnet, swift, go) in a temporary copy of the build files, with install scripts off, to see which versions it would install today and what they bring in. It contacts the project's package registries. The repository is not changed and nothing is installed.")));
+    if (perm.length) holder.append(sec("With your permission", null, ...perm));
+    if (asked.resolve || asked.vulnerabilities) holder.append(el("p", { class: "doc" },
+      [asked.resolve ? "Package managers were asked" + (d.resolved && d.resolved.length ? ": " + d.resolved.join(", ") : " and resolved nothing") + (d.resolveFailed && d.resolveFailed.length ? "; not resolved: " + d.resolveFailed.join(", ") : "") + "." : null,
+       asked.vulnerabilities ? (d.vulnLookup || "") + "." : null].filter(Boolean).join(" "),
+      " ", el("button", { class: "link", onclick: () => ask({ resolve: false, vulnerabilities: false }, "Building the SBOM…") }, "Turn off")));
+    if (d.vulnerabilities && d.vulnerabilities.length) {
+      const order = { critical: 0, high: 1, medium: 2, low: 3, unknown: 4 };
+      const vs = d.vulnerabilities.slice().sort((a, b) => (order[a.severity] ?? 4) - (order[b.severity] ?? 4) || a.id.localeCompare(b.id));
+      holder.append(sec("Known vulnerabilities", vs.length, el("ul", { class: "list" }, vs.slice(0, 200).map(v => {
+        const cve = (v.aliases || []).find(a => a.startsWith("CVE-"));
+        const sub = v.id + (cve ? " (" + cve + ")" : "") + (v.fixed && v.fixed.length ? " · fixed in " + v.fixed.join(", ") : "") + (v.summary ? " · " + v.summary : "");
+        return el("li", { class: "plain", title: v.summary || "" }, el("span", { class: "nm" }, v.library, el("small", null, sub)),
+          el("span", { class: "w" + (v.severity === "critical" || v.severity === "high" ? " weak" : "") }, v.severity));
+      }))));
+    }
     if (d.issues && d.issues.length) {
       const items = d.issues.map(x => ({ node: { label: x.label, type: "pkg", kind: x.id.slice(3).split("|")[0], id: x.id }, sub: x.issues.join(" · ") }));
       holder.append(sec("Libraries with an issue", d.issues.length, ...listOf(items, () => "", it => go(it.node.id, "pkgs"), 30)));
@@ -1372,6 +1413,7 @@ function libraryInto(holder, id) {
       ["Used by", (li.scopes || []).map(x => x === "." ? "(root)" : x).join(", ")],
       ["Read from", (li.sources || []).join(", ")],
       ["Notes", (li.notes || []).join("\n")],
+      ["Vulnerabilities", (li.vulnerabilities || []).map(v => v.severity + " " + v.id + (v.fixed && v.fixed.length ? " (fixed in " + v.fixed.join(", ") + ")" : "") + (v.summary ? ": " + v.summary : "")).join("\n")],
     ])));
   }).catch(e => holder.replaceChildren(el("p", { class: "empty" }, "SBOM: " + e.message)));
 }

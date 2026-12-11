@@ -18,8 +18,10 @@ import (
 // `prism cbom` and `prism deps <package> --sites` compute, offline.
 
 func sbomOf(root string) graphui.SBOMFunc {
-	return func(ctx context.Context) (*graphui.SBOMData, error) {
-		rep, err := core.SBOM(ctx, root, core.SBOMOptions{})
+	return func(ctx context.Context, ask graphui.SBOMAsk) (*graphui.SBOMData, error) {
+		// Nothing runs and nothing leaves the machine unless the person
+		// viewing asked for it in the page.
+		rep, err := core.SBOM(ctx, root, core.SBOMOptions{Resolve: ask.Resolve, Vulnerabilities: ask.Vulnerabilities})
 		if err != nil {
 			return nil, err
 		}
@@ -27,7 +29,9 @@ func sbomOf(root string) graphui.SBOMFunc {
 		if err != nil {
 			return nil, err
 		}
-		return sbomData(rep, doc), nil
+		d := sbomData(rep, doc)
+		d.Asked = ask
+		return d, nil
 	}
 }
 
@@ -37,10 +41,33 @@ func sbomData(rep core.SBOMReport, doc []byte) *graphui.SBOMData {
 	for _, nr := range rep.NotRead {
 		d.NotRead = append(d.NotRead, notReadText(nr))
 	}
+	d.Resolved, d.ResolveFailed = rep.Resolved, rep.ResolveFailed
+	vulns := map[string][]graphui.VulnInfo{} // component ref -> its vulnerabilities
+	label := map[string]string{}
+	for _, c := range rep.Components {
+		label[c.Ref] = graphName(c) + "@" + c.Version
+	}
+	for _, v := range rep.Vulnerabilities {
+		for _, a := range v.Affects {
+			info := graphui.VulnInfo{ID: v.ID, Aliases: v.Aliases, Severity: v.Severity, Summary: v.Summary, Fixed: a.Fixed}
+			vulns[a.Ref] = append(vulns[a.Ref], info)
+			info.Library = label[a.Ref]
+			d.Vulnerabilities = append(d.Vulnerabilities, info)
+		}
+	}
+	if l := rep.VulnerabilityLookup; l != nil {
+		d.VulnLookup = core.VulnLookupText(l)
+	}
 	for _, c := range rep.Components {
 		li := &graphui.LibraryInfo{PURL: c.PURL, Evidence: c.Evidence, Direct: c.Direct, Dev: c.Dev, Local: c.Local,
-			Licenses: c.Licenses, Scopes: c.Scopes, Sources: c.Sources, Notes: c.Notes}
+			Licenses: c.Licenses, Scopes: c.Scopes, Sources: c.Sources, Notes: c.Notes, Vulnerabilities: vulns[c.Ref]}
+		if !c.Local && (c.Evidence == grove.EvidenceDeclared || c.Evidence == grove.EvidenceUnknown) && c.Ecosystem != "maven" {
+			d.Unpinned++
+		}
 		if !c.Local {
+			if len(li.Vulnerabilities) > 0 {
+				li.Issues = append(li.Issues, graphui.IssueVulnerable)
+			}
 			if len(c.Licenses) == 0 {
 				li.Issues = append(li.Issues, graphui.IssueNoLicense)
 			}
