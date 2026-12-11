@@ -58,10 +58,17 @@ func TestResolveUnpinned(t *testing.T) {
 	}
 	before := repoFiles(t, root)
 	bin := t.TempDir()
+	// The repository by both of its names (a temporary directory can sit
+	// behind a link). Its whole path: the copy's random name can contain
+	// the repository's last element.
+	realRoot, err := filepath.EvalSymlinks(root)
+	if err != nil {
+		t.Fatal(err)
+	}
 	// npm resolves; it must be asked for the lockfile only, scripts off,
 	// and must not be run in the repository itself.
 	fakeTool(t, bin, "npm", `case "$*" in *--package-lock-only*--ignore-scripts*) ;; *) echo "npm ERR! wrong arguments: $*" >&2; exit 2;; esac
-case "$PWD" in *`+filepath.Base(root)+`*) echo "npm ERR! run in the repository" >&2; exit 3;; esac
+case "$PWD" in "`+root+`"*|"`+realRoot+`"*) echo "npm ERR! run in the repository" >&2; exit 3;; esac
 [ -f index.js ] && { echo "npm ERR! source was copied" >&2; exit 4; }
 printf '%s' '{"name":"web","lockfileVersion":3,"packages":{"":{"name":"web","dependencies":{"a":"^1.0.0"}},"node_modules/a":{"version":"1.4.0","dependencies":{"c":"^3.0.0"}},"node_modules/c":{"version":"3.0.2"}}}' > package-lock.json`)
 	fakeTool(t, bin, "composer", `echo "Your requirements could not be resolved to an installable set of packages." >&2; echo "  Problem 1" >&2; exit 2`)
