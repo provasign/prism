@@ -1,0 +1,1192 @@
+[
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/automation_test.go",
+  "line": 241,
+  "symbol": "crypto/ecdsa.GenerateKey",
+  "asset": "ECDSA-P-256",
+  "assetType": "algorithm",
+  "primitive": "signature",
+  "id": 1
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/matchers_quantifier_test.go",
+  "line": 37,
+  "symbol": "crypto/tls.VersionTLS12",
+  "asset": "TLS 1.2",
+  "assetType": "protocol",
+  "primitive": "",
+  "id": 2
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/capools.go",
+  "line": 611,
+  "symbol": "crypto/tls.RenegotiateNever",
+  "asset": "TLS",
+  "assetType": "protocol",
+  "primitive": "",
+  "id": 3
+ },
+ {
+  "repo": "caddy",
+  "file": "caddytest/integration/acme_test.go",
+  "line": 146,
+  "symbol": "crypto/ecdsa.GenerateKey",
+  "asset": "ECDSA-P-256",
+  "assetType": "algorithm",
+  "primitive": "signature",
+  "id": 4
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/caddyauth/bcrypt.go",
+  "line": 65,
+  "symbol": "golang.org/x/crypto/bcrypt.MaxCost",
+  "asset": "bcrypt",
+  "assetType": "algorithm",
+  "primitive": "kdf",
+  "id": 5
+ },
+ {
+  "repo": "caddy",
+  "file": "admin.go",
+  "line": 557,
+  "symbol": "crypto/x509.CertPool.AddCert",
+  "asset": "X.509 certificate",
+  "assetType": "certificate",
+  "primitive": "",
+  "id": 6
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/crypto.go",
+  "line": 44,
+  "symbol": "crypto/x509.ParseCertificate",
+  "asset": "X.509 certificate",
+  "assetType": "certificate",
+  "primitive": "",
+  "id": 7
+ },
+ {
+  "repo": "caddy",
+  "file": "caddytest/integration/ech_test.go",
+  "line": 94,
+  "symbol": "crypto/tls.Dial",
+  "asset": "TLS",
+  "assetType": "protocol",
+  "primitive": "",
+  "id": 8
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/values.go",
+  "line": 54,
+  "symbol": "crypto/tls.TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+  "asset": "TLS",
+  "assetType": "protocol",
+  "primitive": "",
+  "id": 9
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/httptransport.go",
+  "line": 886,
+  "symbol": "crypto/tls.RenegotiateFreelyAsClient",
+  "asset": "TLS",
+  "assetType": "protocol",
+  "primitive": "",
+  "id": 10
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/connpolicy_verifyconnection_test.go",
+  "line": 265,
+  "symbol": "crypto/tls.Dial",
+  "asset": "TLS",
+  "assetType": "protocol",
+  "primitive": "",
+  "id": 11
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyevents/handshake_bench_test.go",
+  "line": 46,
+  "symbol": "crypto/rand.Reader",
+  "asset": "system CSPRNG",
+  "assetType": "algorithm",
+  "primitive": "drbg",
+  "id": 12
+ },
+ {
+  "repo": "caddy",
+  "file": "caddytest/integration/acme_test.go",
+  "line": 146,
+  "symbol": "crypto/elliptic.P256",
+  "asset": "EC-P-256",
+  "assetType": "algorithm",
+  "primitive": "other",
+  "id": 13
+ },
+ {
+  "repo": "caddy",
+  "file": "caddytest/integration/acme_test.go",
+  "line": 77,
+  "symbol": "crypto/ecdsa.GenerateKey",
+  "asset": "ECDSA-P-256",
+  "assetType": "algorithm",
+  "primitive": "signature",
+  "id": 14
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/capools.go",
+  "line": 613,
+  "symbol": "crypto/tls.RenegotiateOnceAsClient",
+  "asset": "TLS",
+  "assetType": "protocol",
+  "primitive": "",
+  "id": 15
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/connpolicy_verifyconnection_test.go",
+  "line": 178,
+  "symbol": "crypto/tls.RequireAnyClientCert",
+  "asset": "TLS",
+  "assetType": "protocol",
+  "primitive": "",
+  "id": 16
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/values.go",
+  "line": 138,
+  "symbol": "crypto/x509.ECDSA",
+  "asset": "ECDSA",
+  "assetType": "algorithm",
+  "primitive": "signature",
+  "id": 17
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/connpolicy_test.go",
+  "line": 566,
+  "symbol": "crypto/tls.VersionTLS12",
+  "asset": "TLS 1.2",
+  "assetType": "protocol",
+  "primitive": "",
+  "id": 18
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/fastcgi/fastcgi.go",
+  "line": 582,
+  "symbol": "crypto/tls.VersionTLS11",
+  "asset": "TLS 1.1",
+  "assetType": "protocol",
+  "primitive": "",
+  "id": 19
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/capools.go",
+  "line": 169,
+  "symbol": "crypto/x509.CertPool.AddCert",
+  "asset": "X.509 certificate",
+  "assetType": "certificate",
+  "primitive": "",
+  "id": 20
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/storageloader.go",
+  "line": 100,
+  "symbol": "crypto/tls.X509KeyPair",
+  "asset": "X.509 certificate",
+  "assetType": "certificate",
+  "primitive": "",
+  "id": 21
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/internalissuer_test.go",
+  "line": 64,
+  "symbol": "crypto/x509.CreateCertificate",
+  "asset": "X.509 certificate",
+  "assetType": "certificate",
+  "primitive": "",
+  "id": 22
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/celmatcher_test.go",
+  "line": 688,
+  "symbol": "crypto/x509.ParseCertificate",
+  "asset": "X.509 certificate",
+  "assetType": "certificate",
+  "primitive": "",
+  "id": 23
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/tls_automation_test.go",
+  "line": 67,
+  "symbol": "crypto/x509.Certificate.CheckSignatureFrom",
+  "asset": "X.509 certificate",
+  "assetType": "certificate",
+  "primitive": "",
+  "id": 24
+ },
+ {
+  "repo": "caddy",
+  "file": "caddytest/integration/acme_test.go",
+  "line": 77,
+  "symbol": "crypto/elliptic.P256",
+  "asset": "EC-P-256",
+  "assetType": "algorithm",
+  "primitive": "other",
+  "id": 25
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/capools.go",
+  "line": 246,
+  "symbol": "crypto/x509.NewCertPool",
+  "asset": "X.509 certificate",
+  "assetType": "certificate",
+  "primitive": "",
+  "id": 26
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/sessiontickets.go",
+  "line": 220,
+  "symbol": "crypto/rand.Reader",
+  "asset": "system CSPRNG",
+  "assetType": "algorithm",
+  "primitive": "drbg",
+  "id": 27
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/capools.go",
+  "line": 148,
+  "symbol": "crypto/x509.NewCertPool",
+  "asset": "X.509 certificate",
+  "assetType": "certificate",
+  "primitive": "",
+  "id": 28
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyevents/handshake_bench_test.go",
+  "line": 86,
+  "symbol": "crypto/tls.ECDSAWithP256AndSHA256",
+  "asset": "ECDSA-P-256-SHA-256",
+  "assetType": "algorithm",
+  "primitive": "signature",
+  "id": 29
+ },
+ {
+  "repo": "caddy",
+  "file": "caddytest/integration/acmeserver_test.go",
+  "line": 194,
+  "symbol": "crypto/ecdsa.GenerateKey",
+  "asset": "ECDSA-P-256",
+  "assetType": "algorithm",
+  "primitive": "signature",
+  "id": 30
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 125,
+  "symbol": "crypto/x509.ParseCertificate",
+  "asset": "X.509 certificate",
+  "assetType": "certificate",
+  "primitive": "",
+  "id": 31
+ },
+ {
+  "repo": "mkcert",
+  "file": "truststore_windows.go",
+  "line": 122,
+  "symbol": "crypto/x509.ParseCertificate",
+  "asset": "X.509 certificate",
+  "assetType": "certificate",
+  "primitive": "",
+  "id": 32
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 173,
+  "symbol": "crypto/rand.Reader",
+  "asset": "system CSPRNG",
+  "assetType": "algorithm",
+  "primitive": "drbg",
+  "id": 33
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 350,
+  "symbol": "crypto/x509.CreateCertificate",
+  "asset": "X.509 certificate",
+  "assetType": "certificate",
+  "primitive": "",
+  "id": 34
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 126,
+  "symbol": "crypto/rand.Reader",
+  "asset": "system CSPRNG",
+  "assetType": "algorithm",
+  "primitive": "drbg",
+  "id": 35
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 168,
+  "symbol": "crypto/ecdsa.GenerateKey",
+  "asset": "ECDSA-P-256",
+  "assetType": "algorithm",
+  "primitive": "signature",
+  "id": 36
+ },
+ {
+  "repo": "mkcert",
+  "file": "truststore_java.go",
+  "line": 77,
+  "symbol": "crypto/sha1.New",
+  "asset": "SHA-1",
+  "assetType": "algorithm",
+  "primitive": "hash",
+  "id": 37
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 168,
+  "symbol": "crypto/elliptic.P256",
+  "asset": "EC-P-256",
+  "assetType": "algorithm",
+  "primitive": "other",
+  "id": 38
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 224,
+  "symbol": "crypto/x509.ParseCertificateRequest",
+  "asset": "X.509 certificate",
+  "assetType": "certificate",
+  "primitive": "",
+  "id": 39
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 325,
+  "symbol": "crypto/sha1.Sum",
+  "asset": "SHA-1",
+  "assetType": "algorithm",
+  "primitive": "hash",
+  "id": 40
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 306,
+  "symbol": "crypto/x509.ParsePKCS8PrivateKey",
+  "asset": "private key",
+  "assetType": "related-crypto-material",
+  "primitive": "",
+  "id": 41
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 173,
+  "symbol": "crypto/rsa.GenerateKey",
+  "asset": "RSA-2048",
+  "assetType": "algorithm",
+  "primitive": "pke",
+  "id": 42
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 350,
+  "symbol": "crypto/rand.Reader",
+  "asset": "system CSPRNG",
+  "assetType": "algorithm",
+  "primitive": "drbg",
+  "id": 43
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 204,
+  "symbol": "crypto/rand.Int",
+  "asset": "system CSPRNG",
+  "assetType": "algorithm",
+  "primitive": "drbg",
+  "id": 44
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 293,
+  "symbol": "crypto/x509.ParseCertificate",
+  "asset": "X.509 certificate",
+  "assetType": "certificate",
+  "primitive": "",
+  "id": 45
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/test/java/com/auth0/jwt/algorithms/ECDSABouncyCastleProviderTests.java",
+  "line": 309,
+  "symbol": "java.security.SecureRandom.SecureRandom",
+  "asset": "SecureRandom",
+  "assetType": "algorithm",
+  "primitive": "drbg",
+  "id": 46
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/test/java/com/auth0/jwt/ConcurrentVerifyTest.java",
+  "line": 127,
+  "symbol": "java.security.KeyFactory.getInstance",
+  "asset": "RSA",
+  "assetType": "algorithm",
+  "primitive": "pke",
+  "id": 47
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/test/java/com/auth0/jwt/algorithms/ECDSABouncyCastleProviderTests.java",
+  "line": 876,
+  "symbol": "java.security.KeyFactory.getInstance",
+  "asset": "EC",
+  "assetType": "algorithm",
+  "primitive": "other",
+  "id": 48
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/test/java/com/auth0/jwt/algorithms/ECDSAAlgorithmTest.java",
+  "line": 224,
+  "symbol": "java.security.KeyFactory.getInstance",
+  "asset": "EC",
+  "assetType": "algorithm",
+  "primitive": "other",
+  "id": 49
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/test/java/com/auth0/jwt/algorithms/ECDSAAlgorithmTest.java",
+  "line": 1296,
+  "symbol": "java.security.KeyFactory.getInstance",
+  "asset": "EC",
+  "assetType": "algorithm",
+  "primitive": "other",
+  "id": 50
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/test/java/com/auth0/jwt/algorithms/ECDSAAlgorithmTest.java",
+  "line": 917,
+  "symbol": "java.security.KeyFactory.getInstance",
+  "asset": "EC",
+  "assetType": "algorithm",
+  "primitive": "other",
+  "id": 51
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/test/java/com/auth0/jwt/algorithms/ECDSAAlgorithmTest.java",
+  "line": 295,
+  "symbol": "java.security.KeyFactory.getInstance",
+  "asset": "EC",
+  "assetType": "algorithm",
+  "primitive": "other",
+  "id": 52
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/CryptoHelper.java",
+  "line": 256,
+  "symbol": "javax.crypto.spec.SecretKeySpec.SecretKeySpec",
+  "asset": "unspecified algorithm",
+  "assetType": "algorithm",
+  "primitive": "other",
+  "id": 53
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/test/java/com/auth0/jwt/algorithms/ECDSAAlgorithmTest.java",
+  "line": 628,
+  "symbol": "java.security.KeyFactory.getInstance",
+  "asset": "EC",
+  "assetType": "algorithm",
+  "primitive": "other",
+  "id": 54
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/test/java/com/auth0/jwt/algorithms/ECDSAAlgorithmTest.java",
+  "line": 430,
+  "symbol": "java.security.SecureRandom.SecureRandom",
+  "asset": "SecureRandom",
+  "assetType": "algorithm",
+  "primitive": "drbg",
+  "id": 55
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java",
+  "line": 411,
+  "symbol": "java.security.Signature.getInstance",
+  "asset": "ECDSA-SHA-512",
+  "assetType": "algorithm",
+  "primitive": "signature",
+  "id": 56
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/test/java/com/auth0/jwt/JWTTest.java",
+  "line": 510,
+  "symbol": "java.security.KeyFactory.getInstance",
+  "asset": "EC",
+  "assetType": "algorithm",
+  "primitive": "other",
+  "id": 57
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/test/java/com/auth0/jwt/algorithms/ECDSAAlgorithmTest.java",
+  "line": 529,
+  "symbol": "java.security.KeyFactory.getInstance",
+  "asset": "EC",
+  "assetType": "algorithm",
+  "primitive": "other",
+  "id": 58
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java",
+  "line": 279,
+  "symbol": "javax.crypto.spec.SecretKeySpec.SecretKeySpec",
+  "asset": "HMAC-SHA-256",
+  "assetType": "algorithm",
+  "primitive": "mac",
+  "id": 59
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/test/java/com/auth0/jwt/algorithms/ECDSAAlgorithmTest.java",
+  "line": 131,
+  "symbol": "java.security.KeyFactory.getInstance",
+  "asset": "EC",
+  "assetType": "algorithm",
+  "primitive": "other",
+  "id": 60
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/test/java/com/auth0/jwt/algorithms/ECDSABouncyCastleProviderTests.java",
+  "line": 796,
+  "symbol": "java.security.KeyFactory.getInstance",
+  "asset": "EC",
+  "assetType": "algorithm",
+  "primitive": "other",
+  "id": 61
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/test/java/com/auth0/jwt/algorithms/RSAAlgorithmTest.java",
+  "line": 402,
+  "symbol": "java.security.KeyFactory.getInstance",
+  "asset": "RSA",
+  "assetType": "algorithm",
+  "primitive": "pke",
+  "id": 62
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/test/java/com/auth0/jwt/JWTTest.java",
+  "line": 134,
+  "symbol": "java.security.KeyFactory.getInstance",
+  "asset": "RSA",
+  "assetType": "algorithm",
+  "primitive": "pke",
+  "id": 63
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/test/java/com/auth0/jwt/JWTTest.java",
+  "line": 157,
+  "symbol": "java.security.KeyFactory.getInstance",
+  "asset": "RSA",
+  "assetType": "algorithm",
+  "primitive": "pke",
+  "id": 64
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/test/java/com/auth0/jwt/algorithms/ECDSAAlgorithmTest.java",
+  "line": 267,
+  "symbol": "java.security.KeyFactory.getInstance",
+  "asset": "EC",
+  "assetType": "algorithm",
+  "primitive": "other",
+  "id": 65
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/test/java/com/auth0/jwt/algorithms/RSAAlgorithmTest.java",
+  "line": 106,
+  "symbol": "java.security.KeyFactory.getInstance",
+  "asset": "RSA",
+  "assetType": "algorithm",
+  "primitive": "pke",
+  "id": 66
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/test/java/com/auth0/jwt/algorithms/RSAAlgorithmTest.java",
+  "line": 206,
+  "symbol": "java.security.KeyFactory.getInstance",
+  "asset": "RSA",
+  "assetType": "algorithm",
+  "primitive": "pke",
+  "id": 67
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/test/java/com/auth0/jwt/algorithms/ECDSAAlgorithmTest.java",
+  "line": 880,
+  "symbol": "java.security.KeyFactory.getInstance",
+  "asset": "EC",
+  "assetType": "algorithm",
+  "primitive": "other",
+  "id": 68
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/test/java/com/auth0/jwt/algorithms/ECDSABouncyCastleProviderTests.java",
+  "line": 437,
+  "symbol": "java.security.KeyFactory.getInstance",
+  "asset": "EC",
+  "assetType": "algorithm",
+  "primitive": "other",
+  "id": 69
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/test/java/com/auth0/jwt/algorithms/ECDSAAlgorithmTest.java",
+  "line": 1321,
+  "symbol": "java.security.KeyFactory.getInstance",
+  "asset": "EC",
+  "assetType": "algorithm",
+  "primitive": "other",
+  "id": 70
+ },
+ {
+  "repo": "pyjwt",
+  "file": "tests/test_jwks_client.py",
+  "line": 793,
+  "symbol": "ssl.SSLContext",
+  "asset": "TLS",
+  "assetType": "protocol",
+  "primitive": "",
+  "id": 71
+ },
+ {
+  "repo": "pyjwt",
+  "file": "tests/test_api_jws.py",
+  "line": 1123,
+  "symbol": "hashlib.sha256",
+  "asset": "SHA-256",
+  "assetType": "algorithm",
+  "primitive": "hash",
+  "id": 72
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 894,
+  "symbol": "cryptography.hazmat.primitives.asymmetric.ec.EllipticCurvePublicNumbers",
+  "asset": "EC",
+  "assetType": "algorithm",
+  "primitive": "other",
+  "id": 73
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 935,
+  "symbol": "cryptography.hazmat.primitives.asymmetric.padding.MGF1",
+  "asset": "MGF1",
+  "assetType": "algorithm",
+  "primitive": "other",
+  "id": 74
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 200,
+  "symbol": "cryptography.hazmat.primitives.hashes.Hash",
+  "asset": "unspecified hash",
+  "assetType": "algorithm",
+  "primitive": "hash",
+  "id": 75
+ },
+ {
+  "repo": "pyjwt",
+  "file": "tests/test_jwks_client.py",
+  "line": 793,
+  "symbol": "ssl.PROTOCOL_TLS_CLIENT",
+  "asset": "TLS",
+  "assetType": "protocol",
+  "primitive": "",
+  "id": 76
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 320,
+  "symbol": "hashlib.sha256",
+  "asset": "SHA-256",
+  "assetType": "algorithm",
+  "primitive": "hash",
+  "id": 77
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 865,
+  "symbol": "cryptography.hazmat.primitives.asymmetric.ec.SECP256R1",
+  "asset": "EC-P-256",
+  "assetType": "algorithm",
+  "primitive": "other",
+  "id": 78
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 508,
+  "symbol": "cryptography.hazmat.primitives.hashes.SHA256",
+  "asset": "SHA-256",
+  "assetType": "algorithm",
+  "primitive": "hash",
+  "id": 79
+ },
+ {
+  "repo": "pyjwt",
+  "file": "tests/keys/testkey_rsa.priv",
+  "line": 1,
+  "symbol": "",
+  "asset": "RSA-2048 private key",
+  "assetType": "related-crypto-material",
+  "primitive": "",
+  "id": 80
+ },
+ {
+  "repo": "pyjwt",
+  "file": "tests/keys/testkey_ed25519",
+  "line": 1,
+  "symbol": "private-key.key",
+  "asset": "Ed25519",
+  "assetType": "algorithm",
+  "primitive": "signature",
+  "id": 81
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 675,
+  "symbol": "cryptography.hazmat.primitives.asymmetric.rsa.RSAPublicNumbers",
+  "asset": "RSA",
+  "assetType": "algorithm",
+  "primitive": "pke",
+  "id": 82
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 148,
+  "symbol": "hmac.new",
+  "asset": "HMAC-SHA-256",
+  "assetType": "algorithm",
+  "primitive": "mac",
+  "id": 83
+ },
+ {
+  "repo": "pyjwt",
+  "file": "tests/test_algorithms.py",
+  "line": 1824,
+  "symbol": "cryptography.hazmat.primitives.asymmetric.rsa.generate_private_key",
+  "asset": "RSA-1024",
+  "assetType": "algorithm",
+  "primitive": "pke",
+  "id": 84
+ },
+ {
+  "repo": "pyjwt",
+  "file": "tests/test_api_jws.py",
+  "line": 1146,
+  "symbol": "hmac.new",
+  "asset": "HMAC-SHA-256",
+  "assetType": "algorithm",
+  "primitive": "mac",
+  "id": 85
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 921,
+  "symbol": "cryptography.hazmat.primitives.asymmetric.padding.PSS",
+  "asset": "RSA-PSS",
+  "assetType": "algorithm",
+  "primitive": "signature",
+  "id": 86
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 509,
+  "symbol": "cryptography.hazmat.primitives.hashes.SHA384",
+  "asset": "SHA-384",
+  "assetType": "algorithm",
+  "primitive": "hash",
+  "id": 87
+ },
+ {
+  "repo": "pyjwt",
+  "file": "tests/keys/testkey_ec.priv",
+  "line": 1,
+  "symbol": "",
+  "asset": "EC-P-256 private key",
+  "assetType": "related-crypto-material",
+  "primitive": "",
+  "id": 88
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 340,
+  "symbol": "cryptography.x509.load_der_x509_certificate",
+  "asset": "X.509 certificate",
+  "assetType": "certificate",
+  "primitive": "",
+  "id": 89
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 666,
+  "symbol": "cryptography.hazmat.primitives.asymmetric.rsa.rsa_crt_dmp1",
+  "asset": "RSA",
+  "assetType": "algorithm",
+  "primitive": "pke",
+  "id": 90
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 872,
+  "symbol": "cryptography.hazmat.primitives.asymmetric.ec.SECP384R1",
+  "asset": "EC-P-384",
+  "assetType": "algorithm",
+  "primitive": "other",
+  "id": 91
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 700,
+  "symbol": "cryptography.hazmat.primitives.hashes.SHA384",
+  "asset": "SHA-384",
+  "assetType": "algorithm",
+  "primitive": "hash",
+  "id": 92
+ },
+ {
+  "repo": "pyjwt",
+  "file": "tests/test_api_jws.py",
+  "line": 1146,
+  "symbol": "hashlib.sha256",
+  "asset": "SHA-256",
+  "assetType": "algorithm",
+  "primitive": "hash",
+  "id": 93
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 688,
+  "symbol": "cryptography.hazmat.primitives.asymmetric.padding.PKCS1v15",
+  "asset": "RSA-PKCS1-1.5",
+  "assetType": "algorithm",
+  "primitive": "pke",
+  "id": 94
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 667,
+  "symbol": "cryptography.hazmat.primitives.asymmetric.rsa.rsa_crt_dmq1",
+  "asset": "RSA",
+  "assetType": "algorithm",
+  "primitive": "pke",
+  "id": 95
+ },
+ {
+  "repo": "jsonwebtoken-ts5",
+  "file": "test/jwt.malicious.tests.js",
+  "line": 19,
+  "symbol": "node:crypto.generateKeyPairSync",
+  "asset": "RSA-2048",
+  "assetType": "algorithm",
+  "primitive": "pke",
+  "id": 96
+ },
+ {
+  "repo": "jsonwebtoken-ts5",
+  "file": "test/async_sign.tests.js",
+  "line": 64,
+  "symbol": "node:crypto.generateKeyPairSync",
+  "asset": "RSA-1024",
+  "assetType": "algorithm",
+  "primitive": "pke",
+  "id": 97
+ },
+ {
+  "repo": "jsonwebtoken-ts5",
+  "file": "test/rsa-public-key.tests.js",
+  "line": 29,
+  "symbol": "node:crypto.generateKeyPairSync",
+  "asset": "RSA-1024",
+  "assetType": "algorithm",
+  "primitive": "pke",
+  "id": 98
+ },
+ {
+  "repo": "jsonwebtoken-ts5",
+  "file": "verify.js",
+  "line": 122,
+  "symbol": "node:crypto.createPublicKey",
+  "asset": "public key",
+  "assetType": "related-crypto-material",
+  "primitive": "",
+  "id": 99
+ },
+ {
+  "repo": "jsonwebtoken-ts5",
+  "file": "sign.js",
+  "line": 116,
+  "symbol": "node:crypto.createPrivateKey",
+  "asset": "private key",
+  "assetType": "related-crypto-material",
+  "primitive": "",
+  "id": 100
+ },
+ {
+  "repo": "jsonwebtoken-ts5",
+  "file": "test/validateAsymmetricKey.tests.js",
+  "line": 11,
+  "symbol": "node:crypto.createPrivateKey",
+  "asset": "private key",
+  "assetType": "related-crypto-material",
+  "primitive": "",
+  "id": 101
+ },
+ {
+  "repo": "jsonwebtoken-ts5",
+  "file": "test/async_sign.tests.js",
+  "line": 73,
+  "symbol": "node:crypto.generateKeyPairSync",
+  "asset": "RSA-1024",
+  "assetType": "algorithm",
+  "primitive": "pke",
+  "id": 102
+ },
+ {
+  "repo": "jsonwebtoken-ts5",
+  "file": "verify.js",
+  "line": 125,
+  "symbol": "node:crypto.createSecretKey",
+  "asset": "secret key",
+  "assetType": "related-crypto-material",
+  "primitive": "",
+  "id": 103
+ },
+ {
+  "repo": "jsonwebtoken-ts5",
+  "file": "test/jwt.hs.tests.js",
+  "line": 12,
+  "symbol": "node:crypto.generateKeyPairSync",
+  "asset": "RSA-2048",
+  "assetType": "algorithm",
+  "primitive": "pke",
+  "id": 104
+ },
+ {
+  "repo": "jsonwebtoken-ts5",
+  "file": "test/rsa-public-key.tests.js",
+  "line": 19,
+  "symbol": "node:crypto.generateKeyPairSync",
+  "asset": "RSA-1024",
+  "assetType": "algorithm",
+  "primitive": "pke",
+  "id": 105
+ },
+ {
+  "repo": "jsonwebtoken-ts5",
+  "file": "sign.js",
+  "line": 119,
+  "symbol": "node:crypto.createSecretKey",
+  "asset": "secret key",
+  "assetType": "related-crypto-material",
+  "primitive": "",
+  "id": 106
+ },
+ {
+  "repo": "jsoup",
+  "file": "src/test/java11/org/jsoup/helper/HttpClientExecutorTest.java",
+  "line": 79,
+  "symbol": "javax.net.ssl.SSLContext.setDefault",
+  "asset": "TLS",
+  "assetType": "protocol",
+  "primitive": "",
+  "id": 107
+ },
+ {
+  "repo": "jsoup",
+  "file": "src/test/java11/org/jsoup/helper/HttpClientExecutorTest.java",
+  "line": 107,
+  "symbol": "javax.net.ssl.SSLContext.getInstance",
+  "asset": "TLS",
+  "assetType": "protocol",
+  "primitive": "",
+  "id": 108
+ },
+ {
+  "repo": "jsoup",
+  "file": "src/test/java/org/jsoup/integration/TestTls.java",
+  "line": 60,
+  "symbol": "javax.net.ssl.TrustManagerFactory.init",
+  "asset": "X.509 certificate",
+  "assetType": "certificate",
+  "primitive": "",
+  "id": 109
+ },
+ {
+  "repo": "jsoup",
+  "file": "src/test/java/org/jsoup/integration/TestTls.java",
+  "line": 42,
+  "symbol": "javax.net.ssl.KeyManagerFactory.getDefaultAlgorithm",
+  "asset": "TLS",
+  "assetType": "protocol",
+  "primitive": "",
+  "id": 110
+ },
+ {
+  "repo": "jsoup",
+  "file": "src/test/java/org/jsoup/integration/TestTls.java",
+  "line": 42,
+  "symbol": "javax.net.ssl.KeyManagerFactory.getInstance",
+  "asset": "TLS",
+  "assetType": "protocol",
+  "primitive": "",
+  "id": 111
+ },
+ {
+  "repo": "jsoup",
+  "file": "src/test/java/org/jsoup/integration/TestTls.java",
+  "line": 64,
+  "symbol": "javax.net.ssl.SSLContext.setDefault",
+  "asset": "TLS",
+  "assetType": "protocol",
+  "primitive": "",
+  "id": 112
+ },
+ {
+  "repo": "jsoup",
+  "file": "src/main/java/org/jsoup/helper/UrlConnectionExecutor.java",
+  "line": 95,
+  "symbol": "javax.net.ssl.HttpsURLConnection.setSSLSocketFactory",
+  "asset": "TLS",
+  "assetType": "protocol",
+  "primitive": "",
+  "id": 113
+ },
+ {
+  "repo": "jsoup",
+  "file": "src/test/java/org/jsoup/integration/TestTls.java",
+  "line": 43,
+  "symbol": "javax.net.ssl.KeyManagerFactory.init",
+  "asset": "TLS",
+  "assetType": "protocol",
+  "primitive": "",
+  "id": 114
+ },
+ {
+  "repo": "jsoup",
+  "file": "src/test/java/org/jsoup/integration/TestTls.java",
+  "line": 59,
+  "symbol": "javax.net.ssl.TrustManagerFactory.getInstance",
+  "asset": "X.509 certificate",
+  "assetType": "certificate",
+  "primitive": "",
+  "id": 115
+ },
+ {
+  "repo": "jsoup",
+  "file": "src/test/java/org/jsoup/integration/TestTls.java",
+  "line": 61,
+  "symbol": "javax.net.ssl.TrustManagerFactory.getTrustManagers",
+  "asset": "X.509 certificate",
+  "assetType": "certificate",
+  "primitive": "",
+  "id": 116
+ },
+ {
+  "repo": "jsoup",
+  "file": "src/test/java/org/jsoup/integration/TestTls.java",
+  "line": 62,
+  "symbol": "javax.net.ssl.SSLContext.getInstance",
+  "asset": "TLS",
+  "assetType": "protocol",
+  "primitive": "",
+  "id": 117
+ },
+ {
+  "repo": "jsoup",
+  "file": "src/test/java11/org/jsoup/helper/HttpClientExecutorTest.java",
+  "line": 67,
+  "symbol": "javax.net.ssl.SSLContext.getDefault",
+  "asset": "TLS",
+  "assetType": "protocol",
+  "primitive": "",
+  "id": 118
+ },
+ {
+  "repo": "jsoup",
+  "file": "src/test/java/org/jsoup/integration/TestTls.java",
+  "line": 72,
+  "symbol": "java.security.KeyStore.getInstance",
+  "asset": "PKCS12 key store",
+  "assetType": "related-crypto-material",
+  "primitive": "",
+  "id": 119
+ }
+]

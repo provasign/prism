@@ -1,0 +1,3908 @@
+[
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 57,
+  "api": "crypto.Signer.Public",
+  "what": "public key of generated leaf key (RSA 2048 or ECDSA P-256)"
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 64,
+  "api": "crypto/x509.Certificate",
+  "what": "leaf certificate template (KeyUsage KeyEncipherment|DigitalSignature, 128-bit random serial)"
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 89,
+  "api": "crypto/x509.ExtKeyUsageClientAuth",
+  "what": "leaf certificate EKU client auth"
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 92,
+  "api": "crypto/x509.ExtKeyUsageServerAuth",
+  "what": "leaf certificate EKU server auth"
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 95,
+  "api": "crypto/x509.ExtKeyUsageEmailProtection",
+  "what": "leaf certificate EKU email protection"
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 104,
+  "api": "crypto/x509.CreateCertificate",
+  "what": "leaf X.509 certificate signed by CA key (crypto/rand)"
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 110,
+  "api": "encoding/pem.EncodeToMemory",
+  "what": "PEM CERTIFICATE encoding"
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 111,
+  "api": "crypto/x509.MarshalPKCS8PrivateKey",
+  "what": "PKCS#8 private key serialization"
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 113,
+  "api": "encoding/pem.EncodeToMemory",
+  "what": "PEM PRIVATE KEY (PKCS#8) encoding"
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 125,
+  "api": "crypto/x509.ParseCertificate",
+  "what": "X.509 certificate parsing"
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 126,
+  "api": "software.sslmate.com/src/go-pkcs12.Encode",
+  "what": "PKCS#12 keystore with password \"changeit\" (crypto/rand)"
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 168,
+  "api": "crypto/ecdsa.GenerateKey",
+  "what": "ECDSA P-256 key generation"
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 168,
+  "api": "crypto/elliptic.P256",
+  "what": "ECDSA P-256 curve"
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 171,
+  "api": "crypto/rsa.GenerateKey",
+  "what": "RSA 3072 key generation (root CA)"
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 173,
+  "api": "crypto/rsa.GenerateKey",
+  "what": "RSA 2048 key generation (leaf)"
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 204,
+  "api": "crypto/rand.Int",
+  "what": "128-bit random certificate serial number"
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 216,
+  "api": "encoding/pem.Decode",
+  "what": "PEM CSR decoding"
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 224,
+  "api": "crypto/x509.ParseCertificateRequest",
+  "what": "X.509 CSR parsing"
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 226,
+  "api": "crypto/x509.CertificateRequest.CheckSignature",
+  "what": "CSR signature verification"
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 229,
+  "api": "crypto/x509.Certificate",
+  "what": "leaf certificate template from CSR (KeyEncipherment|DigitalSignature, EKU server auth)"
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 244,
+  "api": "crypto/x509.ExtKeyUsageServerAuth",
+  "what": "CSR leaf EKU server auth"
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 248,
+  "api": "crypto/x509.ExtKeyUsageClientAuth",
+  "what": "CSR leaf EKU client auth"
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 251,
+  "api": "crypto/x509.ExtKeyUsageEmailProtection",
+  "what": "CSR leaf EKU email protection"
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 254,
+  "api": "crypto/x509.CreateCertificate",
+  "what": "X.509 certificate from CSR public key signed by CA key"
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 256,
+  "api": "crypto/x509.ParseCertificate",
+  "what": "X.509 certificate parsing"
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 270,
+  "api": "encoding/pem.EncodeToMemory",
+  "what": "PEM CERTIFICATE encoding"
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 289,
+  "api": "encoding/pem.Decode",
+  "what": "PEM CA certificate decoding"
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 293,
+  "api": "crypto/x509.ParseCertificate",
+  "what": "CA X.509 certificate parsing"
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 302,
+  "api": "encoding/pem.Decode",
+  "what": "PEM CA private key decoding"
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 306,
+  "api": "crypto/x509.ParsePKCS8PrivateKey",
+  "what": "PKCS#8 CA private key parsing"
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 313,
+  "api": "crypto.Signer.Public",
+  "what": "CA public key (RSA 3072 or ECDSA P-256)"
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 315,
+  "api": "crypto/x509.MarshalPKIXPublicKey",
+  "what": "PKIX SubjectPublicKeyInfo serialization"
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 325,
+  "api": "crypto/sha1.Sum",
+  "what": "SHA-1 subject key identifier"
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 327,
+  "api": "crypto/x509.Certificate",
+  "what": "root CA certificate template (IsCA, KeyUsageCertSign, MaxPathLenZero, 10 years)"
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 350,
+  "api": "crypto/x509.CreateCertificate",
+  "what": "self-signed root CA X.509 certificate"
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 353,
+  "api": "crypto/x509.MarshalPKCS8PrivateKey",
+  "what": "PKCS#8 CA private key serialization"
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 355,
+  "api": "encoding/pem.EncodeToMemory",
+  "what": "PEM PRIVATE KEY encoding (CA key)"
+ },
+ {
+  "repo": "mkcert",
+  "file": "cert.go",
+  "line": 359,
+  "api": "encoding/pem.EncodeToMemory",
+  "what": "PEM CERTIFICATE encoding (CA cert)"
+ },
+ {
+  "repo": "mkcert",
+  "file": "main.go",
+  "line": 341,
+  "api": "crypto/x509.Certificate.Verify",
+  "what": "X.509 chain verification against system roots"
+ },
+ {
+  "repo": "mkcert",
+  "file": "truststore_java.go",
+  "line": 77,
+  "api": "crypto/sha1.New",
+  "what": "SHA-1 certificate fingerprint"
+ },
+ {
+  "repo": "mkcert",
+  "file": "truststore_java.go",
+  "line": 77,
+  "api": "crypto/sha256.New",
+  "what": "SHA-256 certificate fingerprint"
+ },
+ {
+  "repo": "mkcert",
+  "file": "truststore_windows.go",
+  "line": 40,
+  "api": "encoding/pem.Decode",
+  "what": "PEM CERTIFICATE decoding"
+ },
+ {
+  "repo": "mkcert",
+  "file": "truststore_windows.go",
+  "line": 122,
+  "api": "crypto/x509.ParseCertificate",
+  "what": "X.509 certificate parsing (Windows cert store)"
+ },
+ {
+  "repo": "jw2",
+  "file": "sign.js",
+  "line": 14,
+  "api": "JWS algorithm allow-list",
+  "what": "RS256/384/512 (RSA PKCS#1 v1.5 SHA-2), ES256/384/512 (ECDSA), HS256/384/512 (HMAC-SHA-2), none"
+ },
+ {
+  "repo": "jw2",
+  "file": "sign.js",
+  "line": 16,
+  "api": "JWS algorithm allow-list",
+  "what": "PS256/384/512 (RSA-PSS SHA-2)"
+ },
+ {
+  "repo": "jw2",
+  "file": "sign.js",
+  "line": 98,
+  "api": "JWS default algorithm",
+  "what": "HS256 (HMAC-SHA-256)"
+ },
+ {
+  "repo": "jw2",
+  "file": "sign.js",
+  "line": 114,
+  "api": "crypto.KeyObject",
+  "what": "key object type check"
+ },
+ {
+  "repo": "jw2",
+  "file": "sign.js",
+  "line": 116,
+  "api": "crypto.createPrivateKey",
+  "what": "private key parsing (RSA/EC/RSA-PSS)"
+ },
+ {
+  "repo": "jw2",
+  "file": "sign.js",
+  "line": 119,
+  "api": "crypto.createSecretKey",
+  "what": "HMAC secret key"
+ },
+ {
+  "repo": "jw2",
+  "file": "sign.js",
+  "line": 135,
+  "api": "KeyObject.asymmetricKeyDetails.modulusLength",
+  "what": "RSA minimum key size 2048"
+ },
+ {
+  "repo": "jw2",
+  "file": "sign.js",
+  "line": 179,
+  "api": "validateAsymmetricKey",
+  "what": "key type / curve / PSS parameter validation"
+ },
+ {
+  "repo": "jw2",
+  "file": "sign.js",
+  "line": 232,
+  "api": "jws.createSign",
+  "what": "JWS signing (async), algorithm from header.alg"
+ },
+ {
+  "repo": "jw2",
+  "file": "sign.js",
+  "line": 240,
+  "api": "signature length check",
+  "what": "RSA minimum key size 2048 (signature >= 256 bytes)"
+ },
+ {
+  "repo": "jw2",
+  "file": "sign.js",
+  "line": 246,
+  "api": "jws.sign",
+  "what": "JWS signing (sync), algorithm from header.alg"
+ },
+ {
+  "repo": "jw2",
+  "file": "sign.js",
+  "line": 248,
+  "api": "signature length check",
+  "what": "RSA minimum key size 2048 (signature >= 256 bytes)"
+ },
+ {
+  "repo": "jw2",
+  "file": "verify.js",
+  "line": 11,
+  "api": "JWS algorithm list",
+  "what": "RS256/384/512 (public-key algorithms)"
+ },
+ {
+  "repo": "jw2",
+  "file": "verify.js",
+  "line": 12,
+  "api": "JWS algorithm list",
+  "what": "ES256/384/512 (ECDSA)"
+ },
+ {
+  "repo": "jw2",
+  "file": "verify.js",
+  "line": 13,
+  "api": "JWS algorithm list",
+  "what": "RS256/384/512 (RSA)"
+ },
+ {
+  "repo": "jw2",
+  "file": "verify.js",
+  "line": 14,
+  "api": "JWS algorithm list",
+  "what": "HS256/384/512 (HMAC-SHA-2)"
+ },
+ {
+  "repo": "jw2",
+  "file": "verify.js",
+  "line": 17,
+  "api": "JWS algorithm list",
+  "what": "PS256/384/512 (RSA-PSS)"
+ },
+ {
+  "repo": "jw2",
+  "file": "verify.js",
+  "line": 18,
+  "api": "JWS algorithm list",
+  "what": "PS256/384/512 (RSA-PSS)"
+ },
+ {
+  "repo": "jw2",
+  "file": "verify.js",
+  "line": 120,
+  "api": "crypto.KeyObject",
+  "what": "key object type check"
+ },
+ {
+  "repo": "jw2",
+  "file": "verify.js",
+  "line": 122,
+  "api": "crypto.createPublicKey",
+  "what": "public key parsing (RSA/EC/RSA-PSS)"
+ },
+ {
+  "repo": "jw2",
+  "file": "verify.js",
+  "line": 125,
+  "api": "crypto.createSecretKey",
+  "what": "HMAC secret key"
+ },
+ {
+  "repo": "jw2",
+  "file": "verify.js",
+  "line": 135,
+  "api": "KeyObject.asymmetricKeyType",
+  "what": "default algorithms by key type (rsa/rsa-pss -> RS/PS, ec -> ES, secret -> HS)"
+ },
+ {
+  "repo": "jw2",
+  "file": "verify.js",
+  "line": 156,
+  "api": "validateAsymmetricKey",
+  "what": "key type / curve / PSS parameter validation"
+ },
+ {
+  "repo": "jw2",
+  "file": "verify.js",
+  "line": 165,
+  "api": "jws.verify",
+  "what": "JWS signature verification, algorithm from header.alg"
+ },
+ {
+  "repo": "jw2",
+  "file": "lib/validateAsymmetricKey.js",
+  "line": 5,
+  "api": "key-type to algorithm table",
+  "what": "ec -> ES256/384/512"
+ },
+ {
+  "repo": "jw2",
+  "file": "lib/validateAsymmetricKey.js",
+  "line": 6,
+  "api": "key-type to algorithm table",
+  "what": "rsa -> RS256/PS256/RS384/PS384/RS512/PS512"
+ },
+ {
+  "repo": "jw2",
+  "file": "lib/validateAsymmetricKey.js",
+  "line": 7,
+  "api": "key-type to algorithm table",
+  "what": "rsa-pss -> PS256/384/512"
+ },
+ {
+  "repo": "jw2",
+  "file": "lib/validateAsymmetricKey.js",
+  "line": 11,
+  "api": "algorithm to curve table",
+  "what": "ES256 -> prime256v1 (P-256)"
+ },
+ {
+  "repo": "jw2",
+  "file": "lib/validateAsymmetricKey.js",
+  "line": 12,
+  "api": "algorithm to curve table",
+  "what": "ES384 -> secp384r1 (P-384)"
+ },
+ {
+  "repo": "jw2",
+  "file": "lib/validateAsymmetricKey.js",
+  "line": 13,
+  "api": "algorithm to curve table",
+  "what": "ES512 -> secp521r1 (P-521)"
+ },
+ {
+  "repo": "jw2",
+  "file": "lib/validateAsymmetricKey.js",
+  "line": 42,
+  "api": "KeyObject.asymmetricKeyDetails.namedCurve",
+  "what": "EC curve check against algorithm"
+ },
+ {
+  "repo": "jw2",
+  "file": "lib/validateAsymmetricKey.js",
+  "line": 53,
+  "api": "KeyObject.asymmetricKeyDetails",
+  "what": "RSA-PSS hashAlgorithm/mgf1HashAlgorithm/saltLength check"
+ },
+ {
+  "repo": "jw2",
+  "file": "lib/validateAsymmetricKey.js",
+  "line": 55,
+  "api": "RSA-PSS parameter check",
+  "what": "RSA-PSS hash sha256/384/512 and MGF1 hash must match alg"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 148,
+  "api": "HMACAlgorithm(HMACAlgorithm.SHA256)",
+  "what": "HS256 = HMAC-SHA-256"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 149,
+  "api": "HMACAlgorithm(HMACAlgorithm.SHA384)",
+  "what": "HS384 = HMAC-SHA-384"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 150,
+  "api": "HMACAlgorithm(HMACAlgorithm.SHA512)",
+  "what": "HS512 = HMAC-SHA-512"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 156,
+  "api": "RSAAlgorithm(RSAAlgorithm.SHA256)",
+  "what": "RS256 = RSA PKCS#1 v1.5 SHA-256"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 157,
+  "api": "RSAAlgorithm(RSAAlgorithm.SHA384)",
+  "what": "RS384 = RSA PKCS#1 v1.5 SHA-384"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 158,
+  "api": "RSAAlgorithm(RSAAlgorithm.SHA512)",
+  "what": "RS512 = RSA PKCS#1 v1.5 SHA-512"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 159,
+  "api": "ECAlgorithm(ECAlgorithm.SHA256, SECP256R1)",
+  "what": "ES256 = ECDSA P-256 SHA-256"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 160,
+  "api": "ECAlgorithm(ECAlgorithm.SHA256, SECP256K1)",
+  "what": "ES256K = ECDSA secp256k1 SHA-256"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 161,
+  "api": "ECAlgorithm(ECAlgorithm.SHA384, SECP384R1)",
+  "what": "ES384 = ECDSA P-384 SHA-384"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 162,
+  "api": "ECAlgorithm(ECAlgorithm.SHA512, SECP521R1)",
+  "what": "ES521 = ECDSA P-521 SHA-512"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 163,
+  "api": "ECAlgorithm(ECAlgorithm.SHA512, SECP521R1)",
+  "what": "ES512 = ECDSA P-521 SHA-512 (args on line 164)"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 166,
+  "api": "RSAPSSAlgorithm(RSAPSSAlgorithm.SHA256)",
+  "what": "PS256 = RSA-PSS SHA-256 MGF1"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 167,
+  "api": "RSAPSSAlgorithm(RSAPSSAlgorithm.SHA384)",
+  "what": "PS384 = RSA-PSS SHA-384 MGF1"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 168,
+  "api": "RSAPSSAlgorithm(RSAPSSAlgorithm.SHA512)",
+  "what": "PS512 = RSA-PSS SHA-512 MGF1"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 169,
+  "api": "OKPAlgorithm()",
+  "what": "EdDSA = Ed25519/Ed448"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 200,
+  "api": "cryptography.hazmat.primitives.hashes.Hash",
+  "what": "hash digest with algorithm's hash (SHA-256/384/512)"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 204,
+  "api": "hashlib hash constructor (hash_alg(bytestr).digest())",
+  "what": "hash digest with algorithm's hashlib hash (SHA-256/384/512)"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 320,
+  "api": "hashlib.sha256",
+  "what": "SHA-256 (HMAC hash)"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 321,
+  "api": "hashlib.sha384",
+  "what": "SHA-384 (HMAC hash)"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 322,
+  "api": "hashlib.sha512",
+  "what": "SHA-512 (HMAC hash)"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 333,
+  "api": "cryptography...serialization.load_der_public_key",
+  "what": "DER public key parsing (reject asymmetric key as HMAC secret)"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 340,
+  "api": "cryptography.x509.load_der_x509_certificate",
+  "what": "DER X.509 certificate parsing (reject as HMAC secret)"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 483,
+  "api": "hash_alg().digest_size",
+  "what": "HMAC minimum key length = hash digest size"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 494,
+  "api": "hmac.new",
+  "what": "HMAC with SHA-256/384/512"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 497,
+  "api": "hmac.compare_digest",
+  "what": "constant-time HMAC comparison"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 508,
+  "api": "cryptography.hazmat.primitives.hashes.SHA256",
+  "what": "SHA-256 (RSA)"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 509,
+  "api": "cryptography.hazmat.primitives.hashes.SHA384",
+  "what": "SHA-384 (RSA)"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 510,
+  "api": "cryptography.hazmat.primitives.hashes.SHA512",
+  "what": "SHA-512 (RSA)"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 516,
+  "api": "RSAAlgorithm._MIN_KEY_SIZE",
+  "what": "RSA minimum key size 2048"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 522,
+  "api": "RSAPrivateKey/RSAPublicKey.key_size",
+  "what": "RSA key size check (< 2048 warns)"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 544,
+  "api": "cryptography...serialization.load_ssh_public_key",
+  "what": "ssh-rsa public key parsing"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 548,
+  "api": "cryptography...serialization.load_pem_private_key",
+  "what": "PEM RSA private key parsing"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 555,
+  "api": "cryptography...serialization.load_pem_public_key",
+  "what": "PEM RSA public key parsing"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 577,
+  "api": "RSAPrivateKey.private_numbers",
+  "what": "RSA private key export to JWK"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 594,
+  "api": "RSAPublicKey.public_numbers",
+  "what": "RSA public key export to JWK"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 641,
+  "api": "cryptography...rsa.RSAPublicNumbers",
+  "what": "RSA public numbers from JWK"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 647,
+  "api": "cryptography...rsa.RSAPrivateNumbers",
+  "what": "RSA private numbers from JWK (CRT params)"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 658,
+  "api": "cryptography...rsa.rsa_recover_prime_factors",
+  "what": "RSA prime factor recovery from d"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 662,
+  "api": "cryptography...rsa.RSAPrivateNumbers",
+  "what": "RSA private numbers from JWK (recovered primes)"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 666,
+  "api": "cryptography...rsa.rsa_crt_dmp1",
+  "what": "RSA CRT exponent dp"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 667,
+  "api": "cryptography...rsa.rsa_crt_dmq1",
+  "what": "RSA CRT exponent dq"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 668,
+  "api": "cryptography...rsa.rsa_crt_iqmp",
+  "what": "RSA CRT coefficient qi"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 672,
+  "api": "RSAPrivateNumbers.private_key",
+  "what": "RSA private key construction"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 675,
+  "api": "RSAPublicNumbers(...).public_key",
+  "what": "RSA public key construction (call ends line 678)"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 683,
+  "api": "RSAPrivateKey.sign",
+  "what": "RSA PKCS#1 v1.5 signature with SHA-256/384/512"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 683,
+  "api": "cryptography...padding.PKCS1v15",
+  "what": "RSA PKCS#1 v1.5 padding"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 688,
+  "api": "RSAPublicKey.verify",
+  "what": "RSA PKCS#1 v1.5 verification with SHA-256/384/512"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 688,
+  "api": "cryptography...padding.PKCS1v15",
+  "what": "RSA PKCS#1 v1.5 padding"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 699,
+  "api": "cryptography.hazmat.primitives.hashes.SHA256",
+  "what": "SHA-256 (ECDSA)"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 700,
+  "api": "cryptography.hazmat.primitives.hashes.SHA384",
+  "what": "SHA-384 (ECDSA)"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 701,
+  "api": "cryptography.hazmat.primitives.hashes.SHA512",
+  "what": "SHA-512 (ECDSA)"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 721,
+  "api": "EllipticCurvePublicKey/PrivateKey.curve",
+  "what": "EC key curve must match algorithm's expected curve"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 744,
+  "api": "cryptography...serialization.load_ssh_public_key",
+  "what": "ecdsa-sha2-* SSH public key parsing"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 746,
+  "api": "cryptography...serialization.load_pem_public_key",
+  "what": "PEM EC public key parsing"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 757,
+  "api": "cryptography...serialization.load_pem_private_key",
+  "what": "PEM EC private key parsing"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 766,
+  "api": "EllipticCurvePrivateKey.sign + ec.ECDSA",
+  "what": "ECDSA signature with SHA-256/384/512"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 768,
+  "api": "jwt.utils.der_to_raw_signature",
+  "what": "ECDSA DER to raw (r||s) signature conversion"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 772,
+  "api": "jwt.utils.raw_to_der_signature",
+  "what": "ECDSA raw (r||s) to DER signature conversion"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 778,
+  "api": "EllipticCurvePrivateKey.public_key",
+  "what": "EC public key derivation"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 782,
+  "api": "EllipticCurvePublicKey.verify + ec.ECDSA",
+  "what": "ECDSA verification with SHA-256/384/512"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 798,
+  "api": "EllipticCurvePrivateKey.public_key().public_numbers",
+  "what": "EC public key export to JWK"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 800,
+  "api": "EllipticCurvePublicKey.public_numbers",
+  "what": "EC public key export to JWK"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 804,
+  "api": "isinstance(curve, SECP256R1)",
+  "what": "EC curve P-256 -> JWK crv P-256"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 806,
+  "api": "isinstance(curve, SECP384R1)",
+  "what": "EC curve P-384 -> JWK crv P-384"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 808,
+  "api": "isinstance(curve, SECP521R1)",
+  "what": "EC curve P-521 -> JWK crv P-521"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 810,
+  "api": "isinstance(curve, SECP256K1)",
+  "what": "EC curve secp256k1 -> JWK crv secp256k1"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 830,
+  "api": "EllipticCurvePrivateKey.private_numbers",
+  "what": "EC private key export to JWK"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 865,
+  "api": "cryptography...ec.SECP256R1",
+  "what": "JWK crv P-256 -> SECP256R1"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 872,
+  "api": "cryptography...ec.SECP384R1",
+  "what": "JWK crv P-384 -> SECP384R1"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 879,
+  "api": "cryptography...ec.SECP521R1",
+  "what": "JWK crv P-521 -> SECP521R1"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 886,
+  "api": "cryptography...ec.SECP256K1",
+  "what": "JWK crv secp256k1 -> SECP256K1"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 894,
+  "api": "cryptography...ec.EllipticCurvePublicNumbers",
+  "what": "EC public key from JWK"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 901,
+  "api": "EllipticCurvePublicNumbers.public_key",
+  "what": "EC public key construction"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 909,
+  "api": "cryptography...ec.EllipticCurvePrivateNumbers(...).private_key",
+  "what": "EC private key construction from JWK"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 919,
+  "api": "RSAPrivateKey.sign",
+  "what": "RSA-PSS signature, SHA-256/384/512"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 921,
+  "api": "cryptography...padding.PSS",
+  "what": "RSA-PSS padding, salt length = digest size"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 922,
+  "api": "cryptography...padding.MGF1",
+  "what": "MGF1 with SHA-256/384/512"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 931,
+  "api": "RSAPublicKey.verify",
+  "what": "RSA-PSS verification, SHA-256/384/512"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 934,
+  "api": "cryptography...padding.PSS",
+  "what": "RSA-PSS padding, salt length = digest size"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 935,
+  "api": "cryptography...padding.MGF1",
+  "what": "MGF1 with SHA-256/384/512"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 976,
+  "api": "cryptography...serialization.load_pem_public_key",
+  "what": "PEM Ed25519/Ed448 public key parsing"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 978,
+  "api": "cryptography...serialization.load_pem_private_key",
+  "what": "PEM Ed25519/Ed448 private key parsing"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 980,
+  "api": "cryptography...serialization.load_ssh_public_key",
+  "what": "SSH Ed25519 public key parsing"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 999,
+  "api": "Ed25519PrivateKey/Ed448PrivateKey.sign",
+  "what": "EdDSA signature (Ed25519/Ed448)"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 1019,
+  "api": "Ed25519PrivateKey/Ed448PrivateKey.public_key",
+  "what": "EdDSA public key derivation"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 1023,
+  "api": "Ed25519PublicKey/Ed448PublicKey.verify",
+  "what": "EdDSA verification (Ed25519/Ed448)"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 1039,
+  "api": "Ed25519PublicKey/Ed448PublicKey.public_bytes",
+  "what": "raw OKP public key export (Encoding.Raw)"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 1057,
+  "api": "Ed25519PrivateKey/Ed448PrivateKey.private_bytes",
+  "what": "raw OKP private key export (NoEncryption)"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 1063,
+  "api": "public_key().public_bytes",
+  "what": "raw OKP public key export"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 1109,
+  "api": "Ed25519PublicKey.from_public_bytes",
+  "what": "Ed25519 public key from JWK"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 1110,
+  "api": "Ed448PublicKey.from_public_bytes",
+  "what": "Ed448 public key from JWK"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 1114,
+  "api": "Ed25519PrivateKey.from_private_bytes",
+  "what": "Ed25519 private key from JWK"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 1116,
+  "api": "Ed448PrivateKey.from_private_bytes",
+  "what": "Ed448 private key from JWK"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/algorithms.py",
+  "line": 1118,
+  "api": "public_key().public_bytes",
+  "what": "OKP public key consistency check (Raw)"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/utils.py",
+  "line": 78,
+  "api": "cryptography...asymmetric.utils.decode_dss_signature",
+  "what": "ECDSA DER signature decoding (r, s)"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/utils.py",
+  "line": 93,
+  "api": "cryptography...asymmetric.utils.encode_dss_signature",
+  "what": "ECDSA DER signature encoding (r, s)"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/api_jwk.py",
+  "line": 45,
+  "api": "JWK crv -> alg mapping",
+  "what": "EC P-256 (or no crv) -> ES256"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/api_jwk.py",
+  "line": 47,
+  "api": "JWK crv -> alg mapping",
+  "what": "EC P-384 -> ES384"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/api_jwk.py",
+  "line": 49,
+  "api": "JWK crv -> alg mapping",
+  "what": "EC P-521 -> ES512"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/api_jwk.py",
+  "line": 51,
+  "api": "JWK crv -> alg mapping",
+  "what": "EC secp256k1 -> ES256K"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/api_jwk.py",
+  "line": 55,
+  "api": "JWK kty -> alg mapping",
+  "what": "RSA -> RS256"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/api_jwk.py",
+  "line": 57,
+  "api": "JWK kty -> alg mapping",
+  "what": "oct -> HS256"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/api_jwk.py",
+  "line": 62,
+  "api": "JWK crv -> alg mapping",
+  "what": "OKP Ed25519 -> EdDSA"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/api_jws.py",
+  "line": 140,
+  "api": "JWS default algorithm",
+  "what": "HS256 (HMAC-SHA-256)"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/api_jws.py",
+  "line": 211,
+  "api": "Algorithm.sign",
+  "what": "JWS signing with selected algorithm"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/api_jws.py",
+  "line": 445,
+  "api": "Algorithm.verify",
+  "what": "JWS signature verification with selected algorithm"
+ },
+ {
+  "repo": "pyjwt",
+  "file": "jwt/jwks_client.py",
+  "line": 165,
+  "api": "urllib.request.HTTPSHandler(context=ssl.SSLContext)",
+  "what": "caller-supplied TLS context for JWKS fetch"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java",
+  "line": 32,
+  "api": "new RSAAlgorithm(\"RS256\",\"SHA256withRSA\")",
+  "what": "RS256 = SHA256withRSA (RSA PKCS#1 v1.5 SHA-256)"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java",
+  "line": 68,
+  "api": "new RSAAlgorithm(\"RS384\",\"SHA384withRSA\")",
+  "what": "RS384 = SHA384withRSA"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java",
+  "line": 104,
+  "api": "new RSAAlgorithm(\"RS512\",\"SHA512withRSA\")",
+  "what": "RS512 = SHA512withRSA"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java",
+  "line": 143,
+  "api": "new RSAAlgorithm(\"PS256\",\"RSASSA-PSS\", pssParams(SHA-256, MGF1 SHA256, 32))",
+  "what": "PS256 = RSASSA-PSS SHA-256, MGF1-SHA-256, salt 32"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java",
+  "line": 183,
+  "api": "new RSAAlgorithm(\"PS384\",\"RSASSA-PSS\", pssParams(SHA-384, MGF1 SHA384, 48))",
+  "what": "PS384 = RSASSA-PSS SHA-384, MGF1-SHA-384, salt 48"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java",
+  "line": 223,
+  "api": "new RSAAlgorithm(\"PS512\",\"RSASSA-PSS\", pssParams(SHA-512, MGF1 SHA512, 64))",
+  "what": "PS512 = RSASSA-PSS SHA-512, MGF1-SHA-512, salt 64"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java",
+  "line": 255,
+  "api": "java.security.spec.PSSParameterSpec",
+  "what": "RSA-PSS parameters (hash, MGF1, salt length, trailer 1)"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java",
+  "line": 267,
+  "api": "new HMACAlgorithm(\"HS256\",\"HmacSHA256\")",
+  "what": "HS256 = HMAC-SHA-256"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java",
+  "line": 279,
+  "api": "new HMACAlgorithm(\"HS256\",\"HmacSHA256\")",
+  "what": "HS256 = HMAC-SHA-256"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java",
+  "line": 291,
+  "api": "new HMACAlgorithm(\"HS384\",\"HmacSHA384\")",
+  "what": "HS384 = HMAC-SHA-384"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java",
+  "line": 303,
+  "api": "new HMACAlgorithm(\"HS384\",\"HmacSHA384\")",
+  "what": "HS384 = HMAC-SHA-384"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java",
+  "line": 315,
+  "api": "new HMACAlgorithm(\"HS512\",\"HmacSHA512\")",
+  "what": "HS512 = HMAC-SHA-512"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java",
+  "line": 327,
+  "api": "new HMACAlgorithm(\"HS512\",\"HmacSHA512\")",
+  "what": "HS512 = HMAC-SHA-512"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java",
+  "line": 339,
+  "api": "new ECDSAAlgorithm(\"ES256\",\"SHA256withECDSA\",32)",
+  "what": "ES256 = SHA256withECDSA (P-256, 32-byte r/s)"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java",
+  "line": 375,
+  "api": "new ECDSAAlgorithm(\"ES384\",\"SHA384withECDSA\",48)",
+  "what": "ES384 = SHA384withECDSA (P-384, 48-byte r/s)"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java",
+  "line": 411,
+  "api": "new ECDSAAlgorithm(\"ES512\",\"SHA512withECDSA\",66)",
+  "what": "ES512 = SHA512withECDSA (P-521, 66-byte r/s)"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/CryptoHelper.java",
+  "line": 62,
+  "api": "java.security.MessageDigest.isEqual",
+  "what": "constant-time HMAC comparison"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/CryptoHelper.java",
+  "line": 157,
+  "api": "java.security.Signature.getInstance",
+  "what": "signature algorithm from caller (SHA*withRSA, RSASSA-PSS, SHA*withECDSA)"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/CryptoHelper.java",
+  "line": 159,
+  "api": "java.security.Signature.initVerify",
+  "what": "signature verification with public key"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/CryptoHelper.java",
+  "line": 163,
+  "api": "java.security.Signature.verify",
+  "what": "signature verification"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/CryptoHelper.java",
+  "line": 209,
+  "api": "java.security.Signature.getInstance",
+  "what": "signature algorithm from caller (SHA*withRSA, RSASSA-PSS, SHA*withECDSA)"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/CryptoHelper.java",
+  "line": 211,
+  "api": "java.security.Signature.initSign",
+  "what": "signing with private key"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/CryptoHelper.java",
+  "line": 215,
+  "api": "java.security.Signature.sign",
+  "what": "signature generation"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/CryptoHelper.java",
+  "line": 235,
+  "api": "javax.crypto.Mac.getInstance",
+  "what": "HMAC algorithm from caller (HmacSHA256/384/512)"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/CryptoHelper.java",
+  "line": 236,
+  "api": "javax.crypto.Mac.init + javax.crypto.spec.SecretKeySpec",
+  "what": "HMAC secret key"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/CryptoHelper.java",
+  "line": 239,
+  "api": "javax.crypto.Mac.doFinal",
+  "what": "HMAC computation"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/CryptoHelper.java",
+  "line": 255,
+  "api": "javax.crypto.Mac.getInstance",
+  "what": "HMAC algorithm from caller (HmacSHA256/384/512)"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/CryptoHelper.java",
+  "line": 256,
+  "api": "javax.crypto.Mac.init + javax.crypto.spec.SecretKeySpec",
+  "what": "HMAC secret key"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/CryptoHelper.java",
+  "line": 257,
+  "api": "javax.crypto.Mac.doFinal",
+  "what": "HMAC computation"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/CryptoHelper.java",
+  "line": 302,
+  "api": "java.security.Signature.getInstance",
+  "what": "signature algorithm from caller (SHA*withRSA, RSASSA-PSS, SHA*withECDSA)"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/CryptoHelper.java",
+  "line": 304,
+  "api": "java.security.Signature.initSign",
+  "what": "signing with private key"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/CryptoHelper.java",
+  "line": 306,
+  "api": "java.security.Signature.sign",
+  "what": "signature generation"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/CryptoHelper.java",
+  "line": 313,
+  "api": "java.security.Signature.setParameter",
+  "what": "RSA-PSS AlgorithmParameterSpec"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/RSAAlgorithm.java",
+  "line": 62,
+  "api": "CryptoHelper.verifySignatureFor",
+  "what": "RSA (PKCS#1 v1.5 or PSS) verification"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/RSAAlgorithm.java",
+  "line": 80,
+  "api": "CryptoHelper.createSignatureFor",
+  "what": "RSA (PKCS#1 v1.5 or PSS) signing"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/RSAAlgorithm.java",
+  "line": 93,
+  "api": "CryptoHelper.createSignatureFor",
+  "what": "RSA (PKCS#1 v1.5 or PSS) signing"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/ECDSAAlgorithm.java",
+  "line": 52,
+  "api": "ECDSAAlgorithm.validateSignatureStructure",
+  "what": "ECDSA JOSE signature structure check (r,s < curve order)"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/ECDSAAlgorithm.java",
+  "line": 53,
+  "api": "CryptoHelper.verifySignatureFor",
+  "what": "ECDSA verification"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/ECDSAAlgorithm.java",
+  "line": 54,
+  "api": "ECDSAAlgorithm.JOSEToDER",
+  "what": "ECDSA raw (r||s) to DER signature conversion"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/ECDSAAlgorithm.java",
+  "line": 72,
+  "api": "CryptoHelper.createSignatureFor",
+  "what": "ECDSA signing"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/ECDSAAlgorithm.java",
+  "line": 73,
+  "api": "ECDSAAlgorithm.DERToJOSE",
+  "what": "ECDSA DER to raw (r||s) signature conversion"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/ECDSAAlgorithm.java",
+  "line": 86,
+  "api": "CryptoHelper.createSignatureFor",
+  "what": "ECDSA signing"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/ECDSAAlgorithm.java",
+  "line": 87,
+  "api": "ECDSAAlgorithm.DERToJOSE",
+  "what": "ECDSA DER to raw (r||s) signature conversion"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/ECDSAAlgorithm.java",
+  "line": 194,
+  "api": "java.security.interfaces.ECPublicKey.getParams().getOrder()",
+  "what": "EC curve order for r/s range check"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/HMACAlgorithm.java",
+  "line": 54,
+  "api": "CryptoHelper.verifySignatureFor",
+  "what": "HMAC verification"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/HMACAlgorithm.java",
+  "line": 67,
+  "api": "CryptoHelper.createSignatureFor",
+  "what": "HMAC signing"
+ },
+ {
+  "repo": "java-jwt",
+  "file": "lib/src/main/java/com/auth0/jwt/algorithms/HMACAlgorithm.java",
+  "line": 76,
+  "api": "CryptoHelper.createSignatureFor",
+  "what": "HMAC signing"
+ },
+ {
+  "repo": "jsoup",
+  "file": "src/main/java11/org/jsoup/helper/HttpClientExecutor.java",
+  "line": 55,
+  "api": "javax.net.ssl.SSLContext",
+  "what": "per-request SSLContext or JVM default"
+ },
+ {
+  "repo": "jsoup",
+  "file": "src/main/java11/org/jsoup/helper/HttpClientExecutor.java",
+  "line": 91,
+  "api": "java.net.http.HttpClient.Builder.sslContext",
+  "what": "TLS context for HttpClient"
+ },
+ {
+  "repo": "jsoup",
+  "file": "src/main/java11/org/jsoup/helper/HttpClientExecutor.java",
+  "line": 97,
+  "api": "javax.net.ssl.SSLContext.getDefault",
+  "what": "JVM default TLS context"
+ },
+ {
+  "repo": "jsoup",
+  "file": "src/main/java/org/jsoup/helper/UrlConnectionExecutor.java",
+  "line": 95,
+  "api": "HttpsURLConnection.setSSLSocketFactory(SSLContext.getSocketFactory())",
+  "what": "caller-supplied TLS context"
+ },
+ {
+  "repo": "jsoup",
+  "file": "src/main/java/org/jsoup/helper/UrlConnectionExecutor.java",
+  "line": 97,
+  "api": "HttpsURLConnection.setSSLSocketFactory",
+  "what": "caller-supplied SSLSocketFactory"
+ },
+ {
+  "repo": "jsoup",
+  "file": "src/main/java/org/jsoup/helper/HttpConnection.java",
+  "line": 229,
+  "api": "Connection.Request.sslContext",
+  "what": "caller-supplied SSLContext (stored on request)"
+ },
+ {
+  "repo": "jsoup",
+  "file": "src/main/java/org/jsoup/helper/HttpConnection.java",
+  "line": 738,
+  "api": "Connection.Request.sslContext (setter)",
+  "what": "caller-supplied SSLContext stored"
+ },
+ {
+  "repo": "caddy",
+  "file": "admin.go",
+  "line": 549,
+  "api": "crypto/x509.NewCertPool",
+  "what": "client CA pool for remote admin mTLS"
+ },
+ {
+  "repo": "caddy",
+  "file": "admin.go",
+  "line": 557,
+  "api": "crypto/x509.CertPool.AddCert",
+  "what": "trusted admin client certificate"
+ },
+ {
+  "repo": "caddy",
+  "file": "admin.go",
+  "line": 578,
+  "api": "certmagic.Config.TLSConfig",
+  "what": "TLS server config for remote admin (certmagic-managed identity cert)"
+ },
+ {
+  "repo": "caddy",
+  "file": "admin.go",
+  "line": 580,
+  "api": "crypto/tls.Config.ClientAuth",
+  "what": "TLS client auth RequireAndVerifyClientCert (admin mTLS)"
+ },
+ {
+  "repo": "caddy",
+  "file": "admin.go",
+  "line": 581,
+  "api": "crypto/tls.Config.ClientCAs",
+  "what": "TLS client CA pool (admin mTLS)"
+ },
+ {
+  "repo": "caddy",
+  "file": "admin.go",
+  "line": 609,
+  "api": "crypto/tls.NewListener",
+  "what": "TLS listener for remote admin"
+ },
+ {
+  "repo": "caddy",
+  "file": "admin.go",
+  "line": 657,
+  "api": "certmagic.New",
+  "what": "certificate manager for admin identity certificates (ACME/internal issuers)"
+ },
+ {
+  "repo": "caddy",
+  "file": "admin.go",
+  "line": 675,
+  "api": "certmagic.Config.ClientCredentials",
+  "what": "TLS client identity certificates"
+ },
+ {
+  "repo": "caddy",
+  "file": "admin.go",
+  "line": 695,
+  "api": "crypto.PublicKey.Equal",
+  "what": "admin client certificate public key match"
+ },
+ {
+  "repo": "caddy",
+  "file": "admin.go",
+  "line": 1459,
+  "api": "crypto/x509.ParseCertificate",
+  "what": "X.509 certificate parsing (base64 DER admin access key)"
+ },
+ {
+  "repo": "caddy",
+  "file": "listeners.go",
+  "line": 489,
+  "api": "crypto/tls.Config",
+  "what": "QUIC/HTTP3 TLS config (GetConfigForClient, ECH keys)"
+ },
+ {
+  "repo": "caddy",
+  "file": "listeners.go",
+  "line": 507,
+  "api": "http3.ConfigureTLSConfig",
+  "what": "TLS config for QUIC (HTTP/3)"
+ },
+ {
+  "repo": "caddy",
+  "file": "listeners.go",
+  "line": 588,
+  "api": "crypto/tls.Config.GetEncryptedClientHelloKeys",
+  "what": "ECH keys for QUIC"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/values.go",
+  "line": 46,
+  "api": "crypto/tls.CipherSuites",
+  "what": "supported TLS cipher suites"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/values.go",
+  "line": 53,
+  "api": "crypto/tls.TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+  "what": "TLS cipher suite ECDHE-ECDSA-AES256-GCM-SHA384 (AES-NI default)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/values.go",
+  "line": 54,
+  "api": "crypto/tls.TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+  "what": "TLS cipher suite ECDHE-RSA-AES256-GCM-SHA384 (AES-NI default)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/values.go",
+  "line": 55,
+  "api": "crypto/tls.TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+  "what": "TLS cipher suite ECDHE-ECDSA-AES128-GCM-SHA256 (AES-NI default)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/values.go",
+  "line": 56,
+  "api": "crypto/tls.TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+  "what": "TLS cipher suite ECDHE-RSA-AES128-GCM-SHA256 (AES-NI default)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/values.go",
+  "line": 57,
+  "api": "crypto/tls.TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305",
+  "what": "TLS cipher suite ECDHE-ECDSA-CHACHA20-POLY1305 (AES-NI default)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/values.go",
+  "line": 58,
+  "api": "crypto/tls.TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305",
+  "what": "TLS cipher suite ECDHE-RSA-CHACHA20-POLY1305 (AES-NI default)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/values.go",
+  "line": 65,
+  "api": "crypto/tls.TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305",
+  "what": "TLS cipher suite ECDHE-ECDSA-CHACHA20-POLY1305 (no AES-NI default)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/values.go",
+  "line": 66,
+  "api": "crypto/tls.TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305",
+  "what": "TLS cipher suite ECDHE-RSA-CHACHA20-POLY1305 (no AES-NI default)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/values.go",
+  "line": 67,
+  "api": "crypto/tls.TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+  "what": "TLS cipher suite ECDHE-ECDSA-AES256-GCM-SHA384 (no AES-NI default)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/values.go",
+  "line": 68,
+  "api": "crypto/tls.TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+  "what": "TLS cipher suite ECDHE-RSA-AES256-GCM-SHA384 (no AES-NI default)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/values.go",
+  "line": 69,
+  "api": "crypto/tls.TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+  "what": "TLS cipher suite ECDHE-ECDSA-AES128-GCM-SHA256 (no AES-NI default)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/values.go",
+  "line": 70,
+  "api": "crypto/tls.TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+  "what": "TLS cipher suite ECDHE-RSA-AES128-GCM-SHA256 (no AES-NI default)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/values.go",
+  "line": 78,
+  "api": "cpuid.CPU.Supports(cpuid.AESNI)",
+  "what": "AES-NI detection selects cipher suite order"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/values.go",
+  "line": 88,
+  "api": "crypto/tls.X25519MLKEM768",
+  "what": "TLS key exchange X25519MLKEM768 (supported)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/values.go",
+  "line": 89,
+  "api": "crypto/tls.X25519",
+  "what": "TLS key exchange X25519 (supported)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/values.go",
+  "line": 90,
+  "api": "crypto/tls.CurveP256",
+  "what": "TLS curve secp256r1 (supported)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/values.go",
+  "line": 91,
+  "api": "crypto/tls.CurveP384",
+  "what": "TLS curve secp384r1 (supported)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/values.go",
+  "line": 92,
+  "api": "crypto/tls.CurveP521",
+  "what": "TLS curve secp521r1 (supported)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/values.go",
+  "line": 98,
+  "api": "certmagic.RSA2048",
+  "what": "certificate key type RSA 2048"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/values.go",
+  "line": 99,
+  "api": "certmagic.RSA4096",
+  "what": "certificate key type RSA 4096"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/values.go",
+  "line": 100,
+  "api": "certmagic.P256",
+  "what": "certificate key type ECDSA P-256"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/values.go",
+  "line": 101,
+  "api": "certmagic.P384",
+  "what": "certificate key type ECDSA P-384"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/values.go",
+  "line": 102,
+  "api": "certmagic.ED25519",
+  "what": "certificate key type Ed25519"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/values.go",
+  "line": 114,
+  "api": "crypto/tls.X25519MLKEM768",
+  "what": "TLS default key exchange X25519MLKEM768"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/values.go",
+  "line": 115,
+  "api": "crypto/tls.X25519",
+  "what": "TLS default key exchange X25519"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/values.go",
+  "line": 116,
+  "api": "crypto/tls.CurveP256",
+  "what": "TLS default curve P-256"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/values.go",
+  "line": 121,
+  "api": "crypto/tls.VersionTLS12",
+  "what": "TLS 1.2 (supported protocol)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/values.go",
+  "line": 122,
+  "api": "crypto/tls.VersionTLS13",
+  "what": "TLS 1.3 (supported protocol)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/values.go",
+  "line": 129,
+  "api": "crypto/tls.VersionSSL30",
+  "what": "SSL 3.0 (unsupported, recognized for logging)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/values.go",
+  "line": 130,
+  "api": "crypto/tls.VersionTLS10",
+  "what": "TLS 1.0 (unsupported, recognized for logging)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/values.go",
+  "line": 131,
+  "api": "crypto/tls.VersionTLS11",
+  "what": "TLS 1.1 (unsupported, recognized for logging)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/values.go",
+  "line": 136,
+  "api": "crypto/x509.RSA",
+  "what": "public key algorithm RSA (cert selection)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/values.go",
+  "line": 137,
+  "api": "crypto/x509.DSA",
+  "what": "public key algorithm DSA (cert selection)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/values.go",
+  "line": 138,
+  "api": "crypto/x509.ECDSA",
+  "what": "public key algorithm ECDSA (cert selection)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/connpolicy.go",
+  "line": 167,
+  "api": "crypto/tls.Config",
+  "what": "TLS server config wrapper (GetConfigForClient)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/connpolicy.go",
+  "line": 168,
+  "api": "crypto/tls.Config.MinVersion",
+  "what": "TLS min version 1.2"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/connpolicy.go",
+  "line": 206,
+  "api": "crypto/tls.Config.GetEncryptedClientHelloKeys",
+  "what": "ECH (Encrypted Client Hello) keys"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/connpolicy.go",
+  "line": 209,
+  "api": "crypto/tls.Config.GetEncryptedClientHelloKeys",
+  "what": "ECH keys on per-policy config"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/connpolicy.go",
+  "line": 333,
+  "api": "crypto/tls.Config",
+  "what": "TLS server config per connection policy"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/connpolicy.go",
+  "line": 370,
+  "api": "certmagic.Config.GetCertificateWithContext",
+  "what": "TLS server certificate selection"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/connpolicy.go",
+  "line": 372,
+  "api": "crypto/tls.Config.MinVersion",
+  "what": "TLS min version 1.2"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/connpolicy.go",
+  "line": 373,
+  "api": "crypto/tls.Config.MaxVersion",
+  "what": "TLS max version 1.3"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/connpolicy.go",
+  "line": 378,
+  "api": "crypto/tls.Config.SessionTicketsDisabled",
+  "what": "TLS session tickets on/off"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/connpolicy.go",
+  "line": 381,
+  "api": "SessionTicketService.register",
+  "what": "session ticket key rotation registration"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/connpolicy.go",
+  "line": 396,
+  "api": "CipherSuiteID",
+  "what": "configured TLS cipher suite lookup"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/connpolicy.go",
+  "line": 402,
+  "api": "crypto/tls.Config.CipherSuites",
+  "what": "configured TLS cipher suites"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/connpolicy.go",
+  "line": 409,
+  "api": "SupportedCurves",
+  "what": "configured TLS curve lookup"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/connpolicy.go",
+  "line": 415,
+  "api": "crypto/tls.Config.CurvePreferences",
+  "what": "configured TLS curves"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/connpolicy.go",
+  "line": 431,
+  "api": "crypto/tls.Config.MinVersion",
+  "what": "configured TLS min version (1.2 or 1.3)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/connpolicy.go",
+  "line": 438,
+  "api": "crypto/tls.Config.MaxVersion",
+  "what": "configured TLS max version (1.2 or 1.3)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/connpolicy.go",
+  "line": 466,
+  "api": "crypto/tls.Config.SessionTicketsDisabled",
+  "what": "session tickets disabled when client auth is on"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/connpolicy.go",
+  "line": 487,
+  "api": "crypto/tls.Config.KeyLogWriter",
+  "what": "TLS secrets key log (insecure_secrets_log)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/connpolicy.go",
+  "line": 831,
+  "api": "encoding/pem.Decode",
+  "what": "PEM CERTIFICATE decoding (client CA files)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/connpolicy.go",
+  "line": 906,
+  "api": "crypto/tls.Config.ClientAuth",
+  "what": "TLS client auth NoClientCert"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/connpolicy.go",
+  "line": 914,
+  "api": "crypto/tls.Config.ClientAuth",
+  "what": "TLS client auth RequestClientCert"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/connpolicy.go",
+  "line": 916,
+  "api": "crypto/tls.Config.ClientAuth",
+  "what": "TLS client auth RequireAnyClientCert"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/connpolicy.go",
+  "line": 918,
+  "api": "crypto/tls.Config.ClientAuth",
+  "what": "TLS client auth VerifyClientCertIfGiven"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/connpolicy.go",
+  "line": 920,
+  "api": "crypto/tls.Config.ClientAuth",
+  "what": "TLS client auth RequireAndVerifyClientCert"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/connpolicy.go",
+  "line": 929,
+  "api": "crypto/tls.Config.ClientAuth",
+  "what": "TLS client auth RequireAndVerifyClientCert (default with CA)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/connpolicy.go",
+  "line": 931,
+  "api": "crypto/tls.Config.ClientAuth",
+  "what": "TLS client auth RequireAnyClientCert (default without CA)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/connpolicy.go",
+  "line": 943,
+  "api": "crypto/tls.Config.ClientCAs",
+  "what": "TLS client CA pool"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/connpolicy.go",
+  "line": 962,
+  "api": "crypto/tls.Config.VerifyPeerCertificate",
+  "what": "existing peer certificate verifier wrapped"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/connpolicy.go",
+  "line": 963,
+  "api": "crypto/tls.Config.VerifyConnection",
+  "what": "custom client certificate verification"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/connpolicy.go",
+  "line": 1005,
+  "api": "crypto/x509.ParseCertificate",
+  "what": "X.509 certificate parsing (base64 DER)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/connpolicy.go",
+  "line": 1013,
+  "api": "crypto/tls.Config.CipherSuites",
+  "what": "default TLS cipher suites (AES-GCM/ChaCha20-Poly1305 ECDHE)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/connpolicy.go",
+  "line": 1018,
+  "api": "crypto/tls.TLS_FALLBACK_SCSV",
+  "what": "TLS_FALLBACK_SCSV prepended"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/connpolicy.go",
+  "line": 1021,
+  "api": "crypto/tls.Config.CurvePreferences",
+  "what": "default TLS curves X25519MLKEM768, X25519, P-256"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/connpolicy.go",
+  "line": 1027,
+  "api": "crypto/tls.Config.MinVersion",
+  "what": "TLS min version 1.3 when ECH keys set"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/connpolicy.go",
+  "line": 1116,
+  "api": "crypto/x509.ParseCertificate",
+  "what": "client leaf certificate parsing"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/connpolicy.go",
+  "line": 1121,
+  "api": "crypto/x509.Certificate.Equal",
+  "what": "trusted client leaf certificate match"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/certselection.go",
+  "line": 85,
+  "api": "crypto/x509.Certificate.PublicKeyAlgorithm",
+  "what": "certificate selection by public key algorithm"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/certselection.go",
+  "line": 113,
+  "api": "certmagic.DefaultCertificateSelector",
+  "what": "TLS certificate selection"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/certmanagers.go",
+  "line": 55,
+  "api": "tscert.GetCertificateWithContext",
+  "what": "TLS certificate from Tailscale"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/certmanagers.go",
+  "line": 176,
+  "api": "tlsCertFromCertAndKeyPEMBundle",
+  "what": "TLS certificate+key from PEM bundle (HTTP cert getter)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/capools.go",
+  "line": 72,
+  "api": "crypto/x509.NewCertPool",
+  "what": "inline CA pool"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/capools.go",
+  "line": 75,
+  "api": "decodeBase64DERCert",
+  "what": "X.509 certificate parsing (base64 DER)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/capools.go",
+  "line": 79,
+  "api": "crypto/x509.CertPool.AddCert",
+  "what": "inline CA certificate"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/capools.go",
+  "line": 148,
+  "api": "crypto/x509.NewCertPool",
+  "what": "file CA pool"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/capools.go",
+  "line": 158,
+  "api": "encoding/pem.Decode",
+  "what": "PEM CA certificate decoding"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/capools.go",
+  "line": 165,
+  "api": "crypto/x509.ParseCertificate",
+  "what": "X.509 CA certificate parsing"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/capools.go",
+  "line": 169,
+  "api": "crypto/x509.CertPool.AddCert",
+  "what": "file CA certificate"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/capools.go",
+  "line": 246,
+  "api": "crypto/x509.NewCertPool",
+  "what": "PKI root CA pool"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/capools.go",
+  "line": 253,
+  "api": "crypto/x509.CertPool.AddCert",
+  "what": "PKI root certificate"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/capools.go",
+  "line": 331,
+  "api": "crypto/x509.NewCertPool",
+  "what": "PKI intermediate CA pool"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/capools.go",
+  "line": 338,
+  "api": "crypto/x509.CertPool.AddCert",
+  "what": "PKI intermediate certificate"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/capools.go",
+  "line": 424,
+  "api": "crypto/x509.NewCertPool",
+  "what": "storage CA pool"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/capools.go",
+  "line": 435,
+  "api": "encoding/pem.Decode",
+  "what": "PEM CA certificate decoding"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/capools.go",
+  "line": 442,
+  "api": "crypto/x509.ParseCertificate",
+  "what": "X.509 CA certificate parsing"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/capools.go",
+  "line": 446,
+  "api": "crypto/x509.CertPool.AddCert",
+  "what": "storage CA certificate"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/capools.go",
+  "line": 597,
+  "api": "crypto/tls.Config",
+  "what": "TLS client config (CA pool fetch)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/capools.go",
+  "line": 605,
+  "api": "crypto/tls.Config.RootCAs",
+  "what": "TLS client root CAs"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/capools.go",
+  "line": 611,
+  "api": "crypto/tls.Config.Renegotiation",
+  "what": "TLS renegotiation never"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/capools.go",
+  "line": 613,
+  "api": "crypto/tls.Config.Renegotiation",
+  "what": "TLS renegotiation once as client"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/capools.go",
+  "line": 615,
+  "api": "crypto/tls.Config.Renegotiation",
+  "what": "TLS renegotiation freely as client"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/capools.go",
+  "line": 621,
+  "api": "crypto/tls.Config.ServerName",
+  "what": "TLS client server name for verification"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/capools.go",
+  "line": 624,
+  "api": "crypto/tls.Config.InsecureSkipVerify",
+  "what": "TLS certificate verification disabled (configurable)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/capools.go",
+  "line": 661,
+  "api": "crypto/x509.NewCertPool",
+  "what": "HTTP CA pool"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/capools.go",
+  "line": 697,
+  "api": "encoding/pem.Decode",
+  "what": "PEM CA certificate decoding"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/capools.go",
+  "line": 704,
+  "api": "crypto/x509.ParseCertificate",
+  "what": "X.509 CA certificate parsing"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/capools.go",
+  "line": 708,
+  "api": "crypto/x509.CertPool.AddCert",
+  "what": "HTTP CA certificate"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/capools.go",
+  "line": 800,
+  "api": "crypto/x509.SystemCertPool",
+  "what": "system root CA pool"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/capools.go",
+  "line": 861,
+  "api": "crypto/x509.NewCertPool",
+  "what": "combined CA pool"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/capools.go",
+  "line": 884,
+  "api": "crypto/x509.CertPool.AddCert",
+  "what": "combined CA certificate"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/acmeissuer.go",
+  "line": 234,
+  "api": "crypto/x509.NewCertPool",
+  "what": "ACME CA trusted roots pool"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/acmeissuer.go",
+  "line": 240,
+  "api": "crypto/x509.CertPool.AppendCertsFromPEM",
+  "what": "ACME CA trusted roots (PEM)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/acmeissuer.go",
+  "line": 263,
+  "api": "certmagic.ACMEIssuer.TrustedRoots",
+  "what": "ACME client TLS trusted roots"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/acmeissuer.go",
+  "line": 264,
+  "api": "certmagic.ACMEIssuer.ExternalAccount",
+  "what": "ACME external account binding (HMAC key)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/acmeissuer.go",
+  "line": 303,
+  "api": "certmagic.ChainPreference",
+  "what": "ACME preferred certificate chain"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/acmeissuer.go",
+  "line": 331,
+  "api": "certmagic.NewACMEIssuer",
+  "what": "ACME certificate issuer"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/acmeissuer.go",
+  "line": 421,
+  "api": "acme.EAB",
+  "what": "ZeroSSL EAB credentials (HMAC MAC key)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/automation.go",
+  "line": 262,
+  "api": "certmagic.New",
+  "what": "certificate manager per automation policy"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/automation.go",
+  "line": 324,
+  "api": "certmagic.StandardKeyGenerator",
+  "what": "certificate private key generator"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/automation.go",
+  "line": 325,
+  "api": "certmagic.KeyType",
+  "what": "configured certificate key type (rsa2048/rsa4096/p256/p384/ed25519; default certmagic)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/automation.go",
+  "line": 444,
+  "api": "certmagic.New",
+  "what": "certificate manager per automation policy (rebuild)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/tls.go",
+  "line": 257,
+  "api": "certmagic.New",
+  "what": "certificate manager for unmanaged certificates"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/tls.go",
+  "line": 262,
+  "api": "certmagic.OCSPConfig",
+  "what": "OCSP stapling configuration"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/tls.go",
+  "line": 274,
+  "api": "certmagic.Config.CacheUnmanagedTLSCertificate",
+  "what": "cache manually loaded TLS certificate"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/tls.go",
+  "line": 630,
+  "api": "certmagic.Config.ManageAsync",
+  "what": "automated certificate issuance/renewal"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/fileloader.go",
+  "line": 104,
+  "api": "crypto/tls.X509KeyPair",
+  "what": "TLS certificate+key from PEM files"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/folderloader.go",
+  "line": 113,
+  "api": "encoding/pem.Decode",
+  "what": "PEM bundle decoding"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/folderloader.go",
+  "line": 120,
+  "api": "encoding/pem.Encode",
+  "what": "PEM CERTIFICATE re-encoding"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/folderloader.go",
+  "line": 128,
+  "api": "encoding/pem.Encode",
+  "what": "PEM EC PARAMETERS re-encoding"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/folderloader.go",
+  "line": 133,
+  "api": "encoding/pem.Decode",
+  "what": "PEM EC PRIVATE KEY decoding"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/folderloader.go",
+  "line": 137,
+  "api": "encoding/pem.Encode",
+  "what": "PEM EC PRIVATE KEY re-encoding"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/folderloader.go",
+  "line": 145,
+  "api": "encoding/pem.Encode",
+  "what": "PEM PRIVATE KEY re-encoding"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/folderloader.go",
+  "line": 169,
+  "api": "crypto/tls.X509KeyPair",
+  "what": "TLS certificate+key from PEM bundle"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/pemloader.go",
+  "line": 78,
+  "api": "crypto/tls.X509KeyPair",
+  "what": "TLS certificate+key from inline PEM"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/storageloader.go",
+  "line": 100,
+  "api": "crypto/tls.X509KeyPair",
+  "what": "TLS certificate+key from storage PEM"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/leaffileloader.go",
+  "line": 71,
+  "api": "crypto/x509.ParseCertificates",
+  "what": "leaf X.509 certificates parsing"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/leaffileloader.go",
+  "line": 87,
+  "api": "encoding/pem.Decode",
+  "what": "PEM leaf certificate decoding"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/leaffolderloader.go",
+  "line": 86,
+  "api": "crypto/x509.ParseCertificate",
+  "what": "leaf X.509 certificate parsing"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/leafpemloader.go",
+  "line": 71,
+  "api": "crypto/x509.ParseCertificate",
+  "what": "leaf X.509 certificate parsing"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/leafstorageloader.go",
+  "line": 97,
+  "api": "crypto/x509.ParseCertificates",
+  "what": "leaf X.509 certificates parsing"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/leafstorageloader.go",
+  "line": 109,
+  "api": "encoding/pem.Decode",
+  "what": "PEM leaf certificate decoding"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/internalissuer.go",
+  "line": 108,
+  "api": "caddypki.CA.NewAuthority",
+  "what": "internal CA signing authority (smallstep)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/internalissuer.go",
+  "line": 133,
+  "api": "authority.SignWithContext",
+  "what": "certificate issuance from CSR by internal CA"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/internalissuer.go",
+  "line": 140,
+  "api": "encoding/pem.Encode",
+  "what": "PEM CERTIFICATE chain encoding"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/internalissuer.go",
+  "line": 196,
+  "api": "crypto/x509.Certificate.NotAfter",
+  "what": "issued certificate lifetime (default 12h)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/zerosslissuer.go",
+  "line": 99,
+  "api": "certmagic.ZeroSSLIssuer",
+  "what": "ZeroSSL certificate issuer"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/sessiontickets.go",
+  "line": 141,
+  "api": "crypto/tls.Config.SetSessionTicketKeys",
+  "what": "TLS session ticket keys rotation"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/sessiontickets.go",
+  "line": 169,
+  "api": "crypto/tls.Config.SetSessionTicketKeys",
+  "what": "TLS session ticket keys"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/sessiontickets.go",
+  "line": 220,
+  "api": "crypto/rand.Reader",
+  "what": "32-byte TLS session ticket key generation"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/standardstek/stek.go",
+  "line": 60,
+  "api": "SessionTicketService.RotateSTEKs",
+  "what": "session ticket key rotation (12h default, max 4 keys)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/standardstek/stek.go",
+  "line": 100,
+  "api": "SessionTicketService.RotateSTEKs",
+  "what": "session ticket key rotation"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/distributedstek/distributedstek.go",
+  "line": 188,
+  "api": "SessionTicketService.RotateSTEKs",
+  "what": "distributed session ticket key rotation"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/ech.go",
+  "line": 323,
+  "api": "crypto/tls.EncryptedClientHelloKey",
+  "what": "ECH config + private key for TLS server"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/ech.go",
+  "line": 667,
+  "api": "cloudflare/circl/hpke.KEM_X25519_HKDF_SHA256",
+  "what": "HPKE KEM DHKEM(X25519, HKDF-SHA256)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/ech.go",
+  "line": 668,
+  "api": "kem.Scheme.GenerateKeyPair",
+  "what": "X25519 HPKE key pair generation (ECH)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/ech.go",
+  "line": 687,
+  "api": "hpke.KDF_HKDF_SHA256",
+  "what": "HPKE KDF HKDF-SHA256"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/ech.go",
+  "line": 688,
+  "api": "hpke.AEAD_AES128GCM",
+  "what": "HPKE AEAD AES-128-GCM"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/ech.go",
+  "line": 691,
+  "api": "hpke.KDF_HKDF_SHA256",
+  "what": "HPKE KDF HKDF-SHA256"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/ech.go",
+  "line": 692,
+  "api": "hpke.AEAD_AES256GCM",
+  "what": "HPKE AEAD AES-256-GCM"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/ech.go",
+  "line": 695,
+  "api": "hpke.KDF_HKDF_SHA256",
+  "what": "HPKE KDF HKDF-SHA256"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/ech.go",
+  "line": 696,
+  "api": "hpke.AEAD_ChaCha20Poly1305",
+  "what": "HPKE AEAD ChaCha20-Poly1305"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/ech.go",
+  "line": 704,
+  "api": "kem.PrivateKey.MarshalBinary",
+  "what": "ECH X25519 private key serialization"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/ech.go",
+  "line": 1036,
+  "api": "hpke.KEM.IsValid",
+  "what": "ECH config KEM ID validation"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/ech.go",
+  "line": 1041,
+  "api": "kem.Scheme.UnmarshalBinaryPublicKey",
+  "what": "ECH HPKE public key parsing"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/ech.go",
+  "line": 1053,
+  "api": "hpke.KDF.IsValid",
+  "what": "ECH config KDF ID validation"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/ech.go",
+  "line": 1056,
+  "api": "hpke.AEAD.IsValid",
+  "what": "ECH config AEAD ID validation"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/ech.go",
+  "line": 1084,
+  "api": "kem.PublicKey.MarshalBinary",
+  "what": "ECH HPKE public key serialization"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/automation.go",
+  "line": 405,
+  "api": "certmagic.Config.MustStaple",
+  "what": "OCSP Must-Staple certificate extension (configurable)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/automation.go",
+  "line": 407,
+  "api": "certmagic.Config.KeySource",
+  "what": "certificate private key generator"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/automation.go",
+  "line": 411,
+  "api": "certmagic.Config.ReusePrivateKeys",
+  "what": "reuse certificate private keys on renewal (configurable)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddytls/automation.go",
+  "line": 412,
+  "api": "certmagic.OCSPConfig",
+  "what": "OCSP stapling / responder overrides"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/crypto.go",
+  "line": 34,
+  "api": "encoding/pem.Decode",
+  "what": "PEM CERTIFICATE decoding"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/crypto.go",
+  "line": 44,
+  "api": "crypto/x509.ParseCertificate",
+  "what": "X.509 certificate parsing"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/crypto.go",
+  "line": 48,
+  "api": "go.step.sm/crypto/pemutil.ParseCertificateBundle",
+  "what": "PEM certificate chain parsing"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/crypto.go",
+  "line": 62,
+  "api": "encoding/pem.Encode",
+  "what": "PEM encoding (CERTIFICATE)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/crypto.go",
+  "line": 67,
+  "api": "crypto/x509.Certificate.Verify",
+  "what": "X.509 chain verification against system roots (root trusted check)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/crypto.go",
+  "line": 109,
+  "api": "certmagic.PEMDecodePrivateKey",
+  "what": "PEM private key parsing (CA key)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/crypto.go",
+  "line": 113,
+  "api": "verifyKeysMatch",
+  "what": "CA certificate / private key match check"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/crypto.go",
+  "line": 130,
+  "api": "crypto.Signer.Public",
+  "what": "RSA public key from signer"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/crypto.go",
+  "line": 134,
+  "api": "crypto/rsa.PublicKey.Equal",
+  "what": "RSA public key comparison"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/crypto.go",
+  "line": 138,
+  "api": "crypto.Signer.Public",
+  "what": "ECDSA public key from signer"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/crypto.go",
+  "line": 142,
+  "api": "crypto/ecdsa.PublicKey.Equal",
+  "what": "ECDSA public key comparison"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/crypto.go",
+  "line": 146,
+  "api": "crypto.Signer.Public",
+  "what": "Ed25519 public key from signer"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/crypto.go",
+  "line": 150,
+  "api": "crypto/ed25519.PublicKey.Equal",
+  "what": "Ed25519 public key comparison"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/certificates.go",
+  "line": 27,
+  "api": "newCert(x509util.DefaultRootTemplate)",
+  "what": "root CA certificate template (10-year lifetime)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/certificates.go",
+  "line": 31,
+  "api": "go.step.sm/crypto/x509util.CreateCertificate",
+  "what": "self-signed root CA X.509 certificate"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/certificates.go",
+  "line": 39,
+  "api": "newCert(x509util.DefaultIntermediateTemplate)",
+  "what": "intermediate CA certificate template (default 7 days)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/certificates.go",
+  "line": 43,
+  "api": "go.step.sm/crypto/x509util.CreateCertificate",
+  "what": "intermediate CA X.509 certificate signed by root key"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/certificates.go",
+  "line": 51,
+  "api": "go.step.sm/crypto/keyutil.GenerateDefaultSigner",
+  "what": "CA key generation (step default: ECDSA P-256)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/certificates.go",
+  "line": 55,
+  "api": "go.step.sm/crypto/x509util.CreateCertificateRequest",
+  "what": "CSR signed by generated key"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/certificates.go",
+  "line": 59,
+  "api": "go.step.sm/crypto/x509util.NewCertificate",
+  "what": "certificate from CSR and template"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/certificates.go",
+  "line": 65,
+  "api": "crypto/x509.Certificate.NotBefore",
+  "what": "certificate validity start"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/certificates.go",
+  "line": 66,
+  "api": "crypto/x509.Certificate.NotAfter",
+  "what": "certificate validity end (lifetime)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/ca.go",
+  "line": 154,
+  "api": "KeyPair.Load",
+  "what": "configured root certificate chain + private key loading"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/ca.go",
+  "line": 168,
+  "api": "KeyPair.Load",
+  "what": "configured intermediate certificate chain + private key loading"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/ca.go",
+  "line": 240,
+  "api": "smallstep authority.WithX509Signer",
+  "what": "X.509 signer = root certificate + key"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/ca.go",
+  "line": 245,
+  "api": "smallstep authority.WithX509SignerFunc",
+  "what": "X.509 signer = intermediate certificate + key"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/ca.go",
+  "line": 262,
+  "api": "smallstep authority.WithX509RootCerts",
+  "what": "CA root certificate"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/ca.go",
+  "line": 269,
+  "api": "smallstep authority.NewEmbedded",
+  "what": "embedded X.509 certificate authority"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/ca.go",
+  "line": 279,
+  "api": "KeyPair.Load",
+  "what": "root certificate + key loading"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/ca.go",
+  "line": 299,
+  "api": "pemDecodeCertificate",
+  "what": "root CA certificate PEM parsing"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/ca.go",
+  "line": 309,
+  "api": "certmagic.PEMDecodePrivateKey",
+  "what": "root CA private key PEM parsing"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/ca.go",
+  "line": 321,
+  "api": "generateRoot",
+  "what": "root CA key + certificate generation"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/ca.go",
+  "line": 325,
+  "api": "pemEncodeCert",
+  "what": "root CA certificate PEM encoding"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/ca.go",
+  "line": 333,
+  "api": "certmagic.PEMEncodePrivateKey",
+  "what": "root CA private key PEM encoding"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/ca.go",
+  "line": 363,
+  "api": "pemDecodeCertificateChain",
+  "what": "intermediate CA certificate chain PEM parsing"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/ca.go",
+  "line": 374,
+  "api": "certmagic.PEMDecodePrivateKey",
+  "what": "intermediate CA private key PEM parsing"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/ca.go",
+  "line": 386,
+  "api": "generateIntermediate",
+  "what": "intermediate CA key + certificate generation"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/ca.go",
+  "line": 390,
+  "api": "pemEncodeCert",
+  "what": "intermediate CA certificate PEM encoding"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/ca.go",
+  "line": 398,
+  "api": "certmagic.PEMEncodePrivateKey",
+  "what": "intermediate CA private key PEM encoding"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/ca.go",
+  "line": 441,
+  "api": "trusted",
+  "what": "root CA trusted check (x509 Verify)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/ca.go",
+  "line": 450,
+  "api": "smallstep truststore.Install",
+  "what": "install root CA certificate in system/Firefox/Java trust stores"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/ca.go",
+  "line": 475,
+  "api": "defaultRootLifetime",
+  "what": "root CA lifetime 10 years"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/ca.go",
+  "line": 476,
+  "api": "defaultIntermediateLifetime",
+  "what": "intermediate CA lifetime 7 days"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/maintain.go",
+  "line": 89,
+  "api": "CA.genIntermediate",
+  "what": "intermediate CA certificate renewal"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/maintain.go",
+  "line": 111,
+  "api": "crypto/x509.Certificate.NotAfter/NotBefore",
+  "what": "certificate renewal window"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/command.go",
+  "line": 166,
+  "api": "smallstep truststore.UninstallFile",
+  "what": "remove root CA certificate from trust stores"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/command.go",
+  "line": 195,
+  "api": "smallstep truststore.Uninstall",
+  "what": "remove root CA certificate from trust stores"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/command.go",
+  "line": 225,
+  "api": "encoding/pem.Decode",
+  "what": "PEM root certificate decoding"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/command.go",
+  "line": 229,
+  "api": "crypto/x509.ParseCertificate",
+  "what": "root X.509 certificate parsing"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/adminapi.go",
+  "line": 221,
+  "api": "pemEncodeCert",
+  "what": "root CA certificate PEM encoding"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/adminapi.go",
+  "line": 227,
+  "api": "pemEncodeCert",
+  "what": "intermediate CA certificate PEM encoding"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/acmeserver/acmeserver.go",
+  "line": 174,
+  "api": "smallstep provisioner.ACME",
+  "what": "ACME CA provisioner"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/acmeserver/acmeserver.go",
+  "line": 182,
+  "api": "smallstep provisioner.Claims.MinTLSDur",
+  "what": "issued TLS certificate min lifetime 5 minutes"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/acmeserver/acmeserver.go",
+  "line": 183,
+  "api": "smallstep provisioner.Claims.MaxTLSDur",
+  "what": "issued TLS certificate max lifetime 1 year"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/acmeserver/acmeserver.go",
+  "line": 184,
+  "api": "smallstep provisioner.Claims.DefaultTLSDur",
+  "what": "issued TLS certificate default lifetime (configurable)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/acmeserver/acmeserver.go",
+  "line": 192,
+  "api": "caddypki.CA.NewAuthority",
+  "what": "ACME server certificate authority"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/acmeserver/policy.go",
+  "line": 78,
+  "api": "smallstep provisioner.X509Options",
+  "what": "X.509 name allow/deny policy for issued certificates"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddypki/acmeserver/challenges.go",
+  "line": 17,
+  "api": "ACME challenge tls-alpn-01",
+  "what": "TLS-ALPN-01 challenge type"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/caddyauth/argon2id.go",
+  "line": 36,
+  "api": "defaultArgon2idTime",
+  "what": "Argon2id default time cost 1"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/caddyauth/argon2id.go",
+  "line": 37,
+  "api": "defaultArgon2idMemory",
+  "what": "Argon2id default memory 46 MiB"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/caddyauth/argon2id.go",
+  "line": 38,
+  "api": "defaultArgon2idThreads",
+  "what": "Argon2id default parallelism 1"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/caddyauth/argon2id.go",
+  "line": 39,
+  "api": "defaultArgon2idKeylen",
+  "what": "Argon2id default key length 32 bytes"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/caddyauth/argon2id.go",
+  "line": 40,
+  "api": "defaultSaltLength",
+  "what": "Argon2id salt length 16 bytes"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/caddyauth/argon2id.go",
+  "line": 67,
+  "api": "golang.org/x/crypto/argon2.IDKey",
+  "what": "Argon2id password hash verification (params from stored hash)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/caddyauth/argon2id.go",
+  "line": 76,
+  "api": "crypto/subtle.ConstantTimeCompare",
+  "what": "constant-time password hash comparison"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/caddyauth/argon2id.go",
+  "line": 82,
+  "api": "generateSalt",
+  "what": "16-byte random salt (crypto/rand)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/caddyauth/argon2id.go",
+  "line": 89,
+  "api": "golang.org/x/crypto/argon2.IDKey",
+  "what": "Argon2id password hashing"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/caddyauth/argon2id.go",
+  "line": 100,
+  "api": "golang.org/x/crypto/argon2.Version",
+  "what": "Argon2 version 19 in PHC string"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/caddyauth/argon2id.go",
+  "line": 126,
+  "api": "golang.org/x/crypto/argon2.Version",
+  "what": "Argon2 version check"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/caddyauth/argon2id.go",
+  "line": 184,
+  "api": "crypto/rand.Read",
+  "what": "random salt generation"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/caddyauth/bcrypt.go",
+  "line": 32,
+  "api": "defaultBcryptCost",
+  "what": "bcrypt default cost 14"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/caddyauth/bcrypt.go",
+  "line": 52,
+  "api": "golang.org/x/crypto/bcrypt.CompareHashAndPassword",
+  "what": "bcrypt password verification"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/caddyauth/bcrypt.go",
+  "line": 65,
+  "api": "golang.org/x/crypto/bcrypt.MinCost/MaxCost",
+  "what": "bcrypt cost bounds"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/caddyauth/bcrypt.go",
+  "line": 69,
+  "api": "golang.org/x/crypto/bcrypt.GenerateFromPassword",
+  "what": "bcrypt password hashing (cost 14 default)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/caddyauth/basicauth.go",
+  "line": 81,
+  "api": "basic auth hash module default",
+  "what": "bcrypt (default password hash algorithm)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/caddyauth/basicauth.go",
+  "line": 168,
+  "api": "Comparer.Compare",
+  "what": "password hash comparison (bcrypt/argon2id module)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/caddyauth/command.go",
+  "line": 157,
+  "api": "BcryptHash.Hash",
+  "what": "bcrypt password hashing (hash-password command)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/caddyauth/command.go",
+  "line": 177,
+  "api": "Argon2idHash.Hash",
+  "what": "Argon2id password hashing (hash-password command; call ends line 182)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/caddyauth/command.go",
+  "line": 221,
+  "api": "Hasher.Hash",
+  "what": "password hashing via installed hash module"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/httptransport.go",
+  "line": 420,
+  "api": "net/http.Transport.TLSHandshakeTimeout",
+  "what": "TLS handshake timeout to upstream"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/httptransport.go",
+  "line": 422,
+  "api": "TLSConfig.MakeTLSClientConfig",
+  "what": "TLS client config to upstream"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/httptransport.go",
+  "line": 442,
+  "api": "crypto/tls.Config.Clone",
+  "what": "per-connection upstream TLS config"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/httptransport.go",
+  "line": 445,
+  "api": "crypto/tls.Config.ServerName",
+  "what": "upstream TLS SNI from placeholder"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/httptransport.go",
+  "line": 455,
+  "api": "crypto/tls.Client",
+  "what": "TLS client connection to upstream"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/httptransport.go",
+  "line": 463,
+  "api": "crypto/tls.Conn.HandshakeContext",
+  "what": "TLS handshake to upstream"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/httptransport.go",
+  "line": 509,
+  "api": "http3.Transport.TLSClientConfig",
+  "what": "HTTP/3 upstream TLS client config"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/httptransport.go",
+  "line": 521,
+  "api": "crypto/tls.Config.ServerName",
+  "what": "HTTP/3 upstream TLS SNI from placeholder"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/httptransport.go",
+  "line": 799,
+  "api": "crypto/tls.Config",
+  "what": "TLS client config to upstream"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/httptransport.go",
+  "line": 809,
+  "api": "crypto/tls.LoadX509KeyPair",
+  "what": "TLS client certificate+key from files (upstream mTLS)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/httptransport.go",
+  "line": 813,
+  "api": "crypto/tls.Config.Certificates",
+  "what": "TLS client certificate (upstream mTLS)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/httptransport.go",
+  "line": 822,
+  "api": "caddytls.TLS.Manage",
+  "what": "automated TLS client certificate"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/httptransport.go",
+  "line": 826,
+  "api": "crypto/tls.Config.GetClientCertificate",
+  "what": "TLS client certificate selection (automated cert)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/httptransport.go",
+  "line": 827,
+  "api": "caddytls.AllMatchingCertificates",
+  "what": "TLS client certificate lookup"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/httptransport.go",
+  "line": 831,
+  "api": "crypto/tls.CertificateRequestInfo.SupportsCertificate",
+  "what": "TLS client certificate compatibility check"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/httptransport.go",
+  "line": 846,
+  "api": "crypto/x509.NewCertPool",
+  "what": "upstream TLS root CA pool (deprecated options)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/httptransport.go",
+  "line": 848,
+  "api": "decodeBase64DERCert",
+  "what": "X.509 CA certificate parsing (base64 DER)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/httptransport.go",
+  "line": 852,
+  "api": "crypto/x509.CertPool.AddCert",
+  "what": "upstream root CA certificate"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/httptransport.go",
+  "line": 859,
+  "api": "crypto/x509.CertPool.AppendCertsFromPEM",
+  "what": "upstream root CA certificates (PEM files)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/httptransport.go",
+  "line": 861,
+  "api": "crypto/tls.Config.RootCAs",
+  "what": "upstream TLS root CAs"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/httptransport.go",
+  "line": 876,
+  "api": "crypto/tls.Config.RootCAs",
+  "what": "upstream TLS root CAs from CA pool module"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/httptransport.go",
+  "line": 882,
+  "api": "crypto/tls.Config.Renegotiation",
+  "what": "TLS renegotiation never"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/httptransport.go",
+  "line": 884,
+  "api": "crypto/tls.Config.Renegotiation",
+  "what": "TLS renegotiation once as client"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/httptransport.go",
+  "line": 886,
+  "api": "crypto/tls.Config.Renegotiation",
+  "what": "TLS renegotiation freely as client"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/httptransport.go",
+  "line": 892,
+  "api": "crypto/tls.Config.ServerName",
+  "what": "upstream TLS server name"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/httptransport.go",
+  "line": 895,
+  "api": "crypto/tls.Config.InsecureSkipVerify",
+  "what": "upstream TLS certificate verification disabled (configurable)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/httptransport.go",
+  "line": 899,
+  "api": "caddytls.SupportedCurves",
+  "what": "configured upstream TLS curve lookup"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/httptransport.go",
+  "line": 905,
+  "api": "crypto/tls.Config.CurvePreferences",
+  "what": "configured upstream TLS curves"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/httptransport.go",
+  "line": 978,
+  "api": "crypto/x509.ParseCertificate",
+  "what": "X.509 certificate parsing (base64 DER)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/selectionpolicies.go",
+  "line": 713,
+  "api": "hashCookie",
+  "what": "HMAC-SHA-256 sticky-session cookie"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/selectionpolicies.go",
+  "line": 714,
+  "api": "crypto/hmac.Equal",
+  "what": "constant-time cookie MAC comparison"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/selectionpolicies.go",
+  "line": 783,
+  "api": "crypto/hmac.New(crypto/sha256.New)",
+  "what": "HMAC-SHA-256"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/selectionpolicies.go",
+  "line": 788,
+  "api": "hash.Hash.Sum",
+  "what": "HMAC-SHA-256 digest"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/reverseproxy.go",
+  "line": 700,
+  "api": "crypto/rand.Read",
+  "what": "16-byte random Sec-WebSocket-Key"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/webtransport_transport.go",
+  "line": 117,
+  "api": "http3.Transport.TLSClientConfig",
+  "what": "WebTransport upstream TLS client config"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/webtransport_transport.go",
+  "line": 119,
+  "api": "crypto/tls.Config",
+  "what": "empty WebTransport TLS client config"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/webtransport_transport.go",
+  "line": 128,
+  "api": "crypto/tls.Config.Clone",
+  "what": "WebTransport TLS config clone"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/webtransport_transport.go",
+  "line": 129,
+  "api": "crypto/tls.Config.ServerName",
+  "what": "WebTransport upstream TLS SNI"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/webtransport_transport.go",
+  "line": 223,
+  "api": "webtransport.Transport.TLSClientConfig",
+  "what": "WebTransport upstream TLS client config"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/fastcgi/fastcgi.go",
+  "line": 443,
+  "api": "crypto/tls.ConnectionState.Version",
+  "what": "TLS version exposed to FastCGI (SSL_PROTOCOL)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/fastcgi/fastcgi.go",
+  "line": 448,
+  "api": "caddytls.SupportedCipherSuites",
+  "what": "TLS cipher suite name exposed to FastCGI (SSL_CIPHER)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/fastcgi/fastcgi.go",
+  "line": 581,
+  "api": "crypto/tls.VersionTLS10",
+  "what": "TLS 1.0 name mapping"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/fastcgi/fastcgi.go",
+  "line": 582,
+  "api": "crypto/tls.VersionTLS11",
+  "what": "TLS 1.1 name mapping"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/fastcgi/fastcgi.go",
+  "line": 583,
+  "api": "crypto/tls.VersionTLS12",
+  "what": "TLS 1.2 name mapping"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/reverseproxy/fastcgi/fastcgi.go",
+  "line": 584,
+  "api": "crypto/tls.VersionTLS13",
+  "what": "TLS 1.3 name mapping"
+ },
+ {
+  "repo": "caddy",
+  "file": "caddyconfig/httploader.go",
+  "line": 186,
+  "api": "crypto/tls.Config.Certificates",
+  "what": "TLS client certificates from server identity (config loader)"
+ },
+ {
+  "repo": "caddy",
+  "file": "caddyconfig/httploader.go",
+  "line": 188,
+  "api": "crypto/tls.LoadX509KeyPair",
+  "what": "TLS client certificate+key from files (config loader)"
+ },
+ {
+  "repo": "caddy",
+  "file": "caddyconfig/httploader.go",
+  "line": 193,
+  "api": "crypto/tls.Config.Certificates",
+  "what": "TLS client certificate (config loader)"
+ },
+ {
+  "repo": "caddy",
+  "file": "caddyconfig/httploader.go",
+  "line": 198,
+  "api": "crypto/x509.NewCertPool",
+  "what": "TLS root CA pool (config loader)"
+ },
+ {
+  "repo": "caddy",
+  "file": "caddyconfig/httploader.go",
+  "line": 204,
+  "api": "crypto/x509.CertPool.AppendCertsFromPEM",
+  "what": "TLS root CA certificates from PEM files"
+ },
+ {
+  "repo": "caddy",
+  "file": "caddyconfig/httploader.go",
+  "line": 209,
+  "api": "crypto/tls.Config.RootCAs",
+  "what": "TLS client root CAs (config loader)"
+ },
+ {
+  "repo": "caddy",
+  "file": "caddyconfig/httploader.go",
+  "line": 212,
+  "api": "net/http.Transport.TLSClientConfig",
+  "what": "TLS client config for config loader HTTP client"
+ },
+ {
+  "repo": "caddy",
+  "file": "cmd/commandfuncs.go",
+  "line": 109,
+  "api": "crypto/rand.Read",
+  "what": "32 random confirmation bytes for child process"
+ },
+ {
+  "repo": "caddy",
+  "file": "cmd/x509rootsfallback.go",
+  "line": 32,
+  "api": "golang.org/x/crypto/x509roots/fallback (import)",
+  "what": "embedded fallback X.509 trusted roots (x509.SetFallbackRoots)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/app.go",
+  "line": 540,
+  "api": "caddytls.ConnectionPolicies.TLSConfig",
+  "what": "HTTP server TLS config"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/app.go",
+  "line": 601,
+  "api": "crypto/tls.NewListener",
+  "what": "HTTP server TLS listener"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/replacer.go",
+  "line": 580,
+  "api": "crypto/sha256.Sum256",
+  "what": "SHA-256 client certificate fingerprint"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/replacer.go",
+  "line": 590,
+  "api": "crypto/sha256.Sum256",
+  "what": "SHA-256 client public key hash"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/replacer.go",
+  "line": 601,
+  "api": "encoding/pem.EncodeToMemory",
+  "what": "PEM CERTIFICATE encoding (client cert placeholder)"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/replacer.go",
+  "line": 613,
+  "api": "crypto/tls.CipherSuiteName",
+  "what": "negotiated TLS cipher suite name"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/replacer.go",
+  "line": 633,
+  "api": "encoding/asn1.Marshal(*rsa.PublicKey)",
+  "what": "RSA public key PKCS#1 DER encoding"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/replacer.go",
+  "line": 635,
+  "api": "crypto/ecdsa.PublicKey.ECDH",
+  "what": "ECDSA public key to ECDH encoding"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/caddyhttp/replacer.go",
+  "line": 640,
+  "api": "crypto/ed25519.PublicKey",
+  "what": "Ed25519 public key bytes"
+ },
+ {
+  "repo": "caddy",
+  "file": "modules/logging/filters.go",
+  "line": 140,
+  "api": "crypto/sha256.Sum256",
+  "what": "SHA-256 hash of log field (first 4 bytes, hex)"
+ }
+]

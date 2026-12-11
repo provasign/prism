@@ -1,0 +1,13 @@
+caddy https://github.com/caddyserver/caddy
+mkcert https://github.com/FiloSottile/mkcert
+fd https://github.com/sharkdp/fd
+svelte https://github.com/sveltejs/svelte
+jsonwebtoken https://github.com/auth0/node-jsonwebtoken
+panel https://github.com/pterodactyl/panel
+rich https://github.com/Textualize/rich
+java-jwt https://github.com/auth0/java-jwt
+jsoup https://github.com/jhy/jsoup
+cleanarch https://github.com/ardalis/CleanArchitecture
+moya https://github.com/Moya/Moya
+webpack https://github.com/webpack/webpack
+pyjwt https://github.com/jpadilla/pyjwt

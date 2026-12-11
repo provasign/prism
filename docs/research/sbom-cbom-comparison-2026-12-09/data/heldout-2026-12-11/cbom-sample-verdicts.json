@@ -1,0 +1,597 @@
+[
+ {
+  "id": 1,
+  "verdict": "CORRECT",
+  "reason": "ecdsa.GenerateKey(elliptic.P256(), rand.Reader) generates a P-256 ECDSA key."
+ },
+ {
+  "id": 2,
+  "verdict": "CORRECT",
+  "reason": "tls.Config MinVersion: tls.VersionTLS12 sets TLS 1.2 as the minimum."
+ },
+ {
+  "id": 3,
+  "verdict": "CORRECT",
+  "reason": "cfg.Renegotiation = tls.RenegotiateNever configures TLS renegotiation."
+ },
+ {
+  "id": 4,
+  "verdict": "CORRECT",
+  "reason": "ecdsa.GenerateKey(elliptic.P256(), rand.Reader) generates a P-256 ECDSA key."
+ },
+ {
+  "id": 5,
+  "verdict": "CORRECT",
+  "reason": "Bcrypt hash function checks cost against bcrypt.MinCost/MaxCost before bcrypt hashing."
+ },
+ {
+  "id": 6,
+  "verdict": "CORRECT",
+  "reason": "clientCertPool.AddCert(cert) adds a parsed X.509 certificate to the client CA pool."
+ },
+ {
+  "id": 7,
+  "verdict": "CORRECT",
+  "reason": "x509.ParseCertificate parses a PEM CERTIFICATE block."
+ },
+ {
+  "id": 8,
+  "verdict": "CORRECT",
+  "reason": "tls.Dial opens a TLS client connection."
+ },
+ {
+  "id": 9,
+  "verdict": "PARTIAL",
+  "reason": "Line names the specific cipher suite tls.TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 in the default cipher-suite list; the code fixes the suite (ECDHE-RSA, AES-256-GCM, SHA-384) but the asset is only 'TLS'."
+ },
+ {
+  "id": 10,
+  "verdict": "CORRECT",
+  "reason": "cfg.Renegotiation = tls.RenegotiateFreelyAsClient configures TLS renegotiation."
+ },
+ {
+  "id": 11,
+  "verdict": "CORRECT",
+  "reason": "tls.Dial opens a TLS client connection to the test server."
+ },
+ {
+  "id": 12,
+  "verdict": "CORRECT",
+  "reason": "rand.Reader is the randomness source for x509.CreateCertificate."
+ },
+ {
+  "id": 13,
+  "verdict": "CORRECT",
+  "reason": "elliptic.P256() selects the P-256 curve for ecdsa.GenerateKey."
+ },
+ {
+  "id": 14,
+  "verdict": "CORRECT",
+  "reason": "ecdsa.GenerateKey(elliptic.P256(), rand.Reader) generates a P-256 ECDSA key."
+ },
+ {
+  "id": 15,
+  "verdict": "CORRECT",
+  "reason": "cfg.Renegotiation = tls.RenegotiateOnceAsClient configures TLS renegotiation."
+ },
+ {
+  "id": 16,
+  "verdict": "CORRECT",
+  "reason": "tls.RequireAnyClientCert is the expected TLS client-auth mode in a test table."
+ },
+ {
+  "id": 17,
+  "verdict": "CORRECT",
+  "reason": "x509.ECDSA is mapped as the 'ecdsa' public key algorithm; no curve is determined there."
+ },
+ {
+  "id": 18,
+  "verdict": "CORRECT",
+  "reason": "Test case expects min version tls.VersionTLS12 (max TLS 1.3)."
+ },
+ {
+  "id": 19,
+  "verdict": "CORRECT",
+  "reason": "tls.VersionTLS11 is mapped to 'TLSv1.1' in the protocol-name table."
+ },
+ {
+  "id": 20,
+  "verdict": "CORRECT",
+  "reason": "caPool.AddCert(cert) adds a parsed CA certificate to the pool."
+ },
+ {
+  "id": 21,
+  "verdict": "CORRECT",
+  "reason": "tls.X509KeyPair builds a certificate/key pair from PEM data."
+ },
+ {
+  "id": 22,
+  "verdict": "CORRECT",
+  "reason": "x509.CreateCertificate creates an intermediate CA certificate."
+ },
+ {
+  "id": 23,
+  "verdict": "CORRECT",
+  "reason": "x509.ParseCertificate parses the decoded client certificate."
+ },
+ {
+  "id": 24,
+  "verdict": "CORRECT",
+  "reason": "cert.Leaf.CheckSignatureFrom verifies the certificate's signature against the issuer root."
+ },
+ {
+  "id": 25,
+  "verdict": "CORRECT",
+  "reason": "elliptic.P256() selects the P-256 curve for ecdsa.GenerateKey."
+ },
+ {
+  "id": 26,
+  "verdict": "CORRECT",
+  "reason": "x509.NewCertPool creates the CA certificate pool."
+ },
+ {
+  "id": 27,
+  "verdict": "CORRECT",
+  "reason": "io.ReadFull(rand.Reader, ...) fills session-ticket key material from the system CSPRNG."
+ },
+ {
+  "id": 28,
+  "verdict": "CORRECT",
+  "reason": "x509.NewCertPool creates the CA certificate pool from PEM files."
+ },
+ {
+  "id": 29,
+  "verdict": "CORRECT",
+  "reason": "tls.ECDSAWithP256AndSHA256 is the offered signature scheme in the ClientHello."
+ },
+ {
+  "id": 30,
+  "verdict": "CORRECT",
+  "reason": "ecdsa.GenerateKey(elliptic.P256(), rand.Reader) generates a P-256 ECDSA key."
+ },
+ {
+  "id": 31,
+  "verdict": "CORRECT",
+  "reason": "x509.ParseCertificate parses the generated leaf certificate for PKCS#12 export."
+ },
+ {
+  "id": 32,
+  "verdict": "CORRECT",
+  "reason": "x509.ParseCertificate parses a certificate from the Windows store."
+ },
+ {
+  "id": 33,
+  "verdict": "CORRECT",
+  "reason": "rand.Reader is the randomness source for rsa.GenerateKey(rand.Reader, 2048)."
+ },
+ {
+  "id": 34,
+  "verdict": "CORRECT",
+  "reason": "x509.CreateCertificate creates the self-signed CA certificate."
+ },
+ {
+  "id": 35,
+  "verdict": "CORRECT",
+  "reason": "rand.Reader is the randomness source for pkcs12.Encode."
+ },
+ {
+  "id": 36,
+  "verdict": "CORRECT",
+  "reason": "ecdsa.GenerateKey(elliptic.P256(), rand.Reader) generates a P-256 ECDSA key."
+ },
+ {
+  "id": 37,
+  "verdict": "CORRECT",
+  "reason": "sha1.New() creates a SHA-1 hasher for certificate fingerprint matching."
+ },
+ {
+  "id": 38,
+  "verdict": "CORRECT",
+  "reason": "elliptic.P256() selects the P-256 curve for ecdsa.GenerateKey."
+ },
+ {
+  "id": 39,
+  "verdict": "PARTIAL",
+  "reason": "x509.ParseCertificateRequest parses a PKCS#10 certificate signing request (followed by csr.CheckSignature), not an X.509 certificate; family right, asset name/type wrong."
+ },
+ {
+  "id": 40,
+  "verdict": "CORRECT",
+  "reason": "sha1.Sum computes the SHA-1 subject key identifier."
+ },
+ {
+  "id": 41,
+  "verdict": "CORRECT",
+  "reason": "x509.ParsePKCS8PrivateKey parses the CA private key, whose type comes from the file at runtime."
+ },
+ {
+  "id": 42,
+  "verdict": "CORRECT",
+  "reason": "rsa.GenerateKey(rand.Reader, 2048) generates a 2048-bit RSA key."
+ },
+ {
+  "id": 43,
+  "verdict": "CORRECT",
+  "reason": "rand.Reader is the randomness source for x509.CreateCertificate."
+ },
+ {
+  "id": 44,
+  "verdict": "CORRECT",
+  "reason": "rand.Int(rand.Reader, ...) draws a random serial number from the CSPRNG."
+ },
+ {
+  "id": 45,
+  "verdict": "CORRECT",
+  "reason": "x509.ParseCertificate parses the CA certificate."
+ },
+ {
+  "id": 46,
+  "verdict": "CORRECT",
+  "reason": "new SecureRandom().nextBytes(bytes) generates random bytes."
+ },
+ {
+  "id": 47,
+  "verdict": "CORRECT",
+  "reason": "readPublicKeyFromFile(..., \"RSA\") passes 'RSA' to KeyFactory.getInstance(algorithm) in PemUtils; key size comes from the file."
+ },
+ {
+  "id": 48,
+  "verdict": "CORRECT",
+  "reason": "readPublicKeyFromFile/readPrivateKeyFromFile(..., \"EC\") pass 'EC' to KeyFactory.getInstance in PemUtils; the curve comes from the key file."
+ },
+ {
+  "id": 49,
+  "verdict": "CORRECT",
+  "reason": "'EC' flows to KeyFactory.getInstance in PemUtils; curve comes from the key file."
+ },
+ {
+  "id": 50,
+  "verdict": "CORRECT",
+  "reason": "readPrivateKeyFromFile(..., \"EC\") flows 'EC' to KeyFactory.getInstance; curve from the key file."
+ },
+ {
+  "id": 51,
+  "verdict": "CORRECT",
+  "reason": "'EC' flows to KeyFactory.getInstance in PemUtils; curve from the key file."
+ },
+ {
+  "id": 52,
+  "verdict": "CORRECT",
+  "reason": "readPublicKeyFromFile(..., \"EC\") flows 'EC' to KeyFactory.getInstance; curve from the key file."
+ },
+ {
+  "id": 53,
+  "verdict": "PARTIAL",
+  "reason": "SecretKeySpec is built for a Mac (Mac.getInstance(algorithm) on the line above) with the algorithm name passed in by HMACAlgorithm callers; leaving the name unspecified is fair, but the primitive is labeled 'other' when the code plainly makes it a MAC."
+ },
+ {
+  "id": 54,
+  "verdict": "CORRECT",
+  "reason": "readPrivateKeyFromFile(..., \"EC\") flows 'EC' to KeyFactory.getInstance; curve from the key file."
+ },
+ {
+  "id": 55,
+  "verdict": "CORRECT",
+  "reason": "new SecureRandom().nextBytes(bytes) generates random bytes."
+ },
+ {
+  "id": 56,
+  "verdict": "CORRECT",
+  "reason": "new ECDSAAlgorithm(\"ES512\", \"SHA512withECDSA\", ...) passes SHA512withECDSA to Signature.getInstance; curve comes from the provided key."
+ },
+ {
+  "id": 57,
+  "verdict": "CORRECT",
+  "reason": "readPrivateKeyFromFile(..., \"EC\") flows 'EC' to KeyFactory.getInstance; curve from the key file."
+ },
+ {
+  "id": 58,
+  "verdict": "CORRECT",
+  "reason": "readPublicKeyFromFile(..., \"EC\") flows 'EC' to KeyFactory.getInstance; curve from the key file."
+ },
+ {
+  "id": 59,
+  "verdict": "CORRECT",
+  "reason": "HMAC256 passes \"HmacSHA256\" to HMACAlgorithm, which uses it for Mac.getInstance and SecretKeySpec."
+ },
+ {
+  "id": 60,
+  "verdict": "CORRECT",
+  "reason": "readPublicKeyFromFile(..., \"EC\") flows 'EC' to KeyFactory.getInstance; curve from the key file."
+ },
+ {
+  "id": 61,
+  "verdict": "CORRECT",
+  "reason": "'EC' flows to KeyFactory.getInstance in PemUtils; curve from the key file."
+ },
+ {
+  "id": 62,
+  "verdict": "CORRECT",
+  "reason": "readPublicKeyFromFile(..., \"RSA\") flows 'RSA' to KeyFactory.getInstance; key size from the file."
+ },
+ {
+  "id": 63,
+  "verdict": "CORRECT",
+  "reason": "PemUtils.readPublicKeyFromFile(..., \"RSA\") flows 'RSA' to KeyFactory.getInstance."
+ },
+ {
+  "id": 64,
+  "verdict": "CORRECT",
+  "reason": "PemUtils.readPublicKeyFromFile(..., \"RSA\") flows 'RSA' to KeyFactory.getInstance."
+ },
+ {
+  "id": 65,
+  "verdict": "CORRECT",
+  "reason": "readPrivateKeyFromFile(..., \"EC\") flows 'EC' to KeyFactory.getInstance; curve from the key file."
+ },
+ {
+  "id": 66,
+  "verdict": "CORRECT",
+  "reason": "readPublicKeyFromFile/readPrivateKeyFromFile(..., \"RSA\") flow 'RSA' to KeyFactory.getInstance."
+ },
+ {
+  "id": 67,
+  "verdict": "CORRECT",
+  "reason": "readPrivateKeyFromFile(..., \"RSA\") flows 'RSA' to KeyFactory.getInstance."
+ },
+ {
+  "id": 68,
+  "verdict": "CORRECT",
+  "reason": "'EC' flows to KeyFactory.getInstance in PemUtils; curve from the key file."
+ },
+ {
+  "id": 69,
+  "verdict": "CORRECT",
+  "reason": "readPublicKeyFromFile(..., \"EC\") flows 'EC' to KeyFactory.getInstance; curve from the key file."
+ },
+ {
+  "id": 70,
+  "verdict": "CORRECT",
+  "reason": "readPublicKeyFromFile(..., \"EC\") flows 'EC' to KeyFactory.getInstance; curve from the key file."
+ },
+ {
+  "id": 71,
+  "verdict": "CORRECT",
+  "reason": "ssl.SSLContext(protocol=ssl.PROTOCOL_TLS_CLIENT) creates a TLS client context."
+ },
+ {
+  "id": 72,
+  "verdict": "CORRECT",
+  "reason": "hmac.new(..., hashlib.sha256) uses SHA-256 as the HMAC digest."
+ },
+ {
+  "id": 73,
+  "verdict": "CORRECT",
+  "reason": "EllipticCurvePublicNumbers builds an EC public key whose curve is chosen from the JWK 'crv' at runtime."
+ },
+ {
+  "id": 74,
+  "verdict": "CORRECT",
+  "reason": "padding.MGF1(self.hash_alg()) builds MGF1 for PSS; the hash is a runtime attribute."
+ },
+ {
+  "id": 75,
+  "verdict": "CORRECT",
+  "reason": "hashes.Hash(hash_alg()) hashes with a hash class passed in at runtime."
+ },
+ {
+  "id": 76,
+  "verdict": "CORRECT",
+  "reason": "ssl.PROTOCOL_TLS_CLIENT selects the TLS client protocol for SSLContext."
+ },
+ {
+  "id": 77,
+  "verdict": "CORRECT",
+  "reason": "HMACAlgorithm.SHA256 = hashlib.sha256 names SHA-256 as an HMAC hash."
+ },
+ {
+  "id": 78,
+  "verdict": "CORRECT",
+  "reason": "SECP256R1() is chosen for JWK crv 'P-256'."
+ },
+ {
+  "id": 79,
+  "verdict": "CORRECT",
+  "reason": "RSAAlgorithm.SHA256 = hashes.SHA256 names SHA-256."
+ },
+ {
+  "id": 80,
+  "verdict": "CORRECT",
+  "reason": "PEM RSA private key; modulus header (02 82 01 01 00...) gives a 2048-bit key."
+ },
+ {
+  "id": 81,
+  "verdict": "PARTIAL",
+  "reason": "File is a PKCS#8 Ed25519 private key (OID 1.3.101.112); Ed25519 is right, but the asset is typed as a signature algorithm, not as private-key material (related-crypto-material) like the RSA/EC key files."
+ },
+ {
+  "id": 82,
+  "verdict": "CORRECT",
+  "reason": "RSAPublicNumbers(e, n).public_key() builds an RSA public key from a JWK; size from runtime data."
+ },
+ {
+  "id": 83,
+  "verdict": "CORRECT",
+  "reason": "'HS256': HMACAlgorithm(HMACAlgorithm.SHA256) registers HMAC with SHA-256."
+ },
+ {
+  "id": 84,
+  "verdict": "CORRECT",
+  "reason": "rsa.generate_private_key(public_exponent=65537, key_size=1024) generates an RSA-1024 key."
+ },
+ {
+  "id": 85,
+  "verdict": "CORRECT",
+  "reason": "hmac.new(secret, input, hashlib.sha256) computes HMAC-SHA-256."
+ },
+ {
+  "id": 86,
+  "verdict": "CORRECT",
+  "reason": "padding.PSS(mgf=MGF1(...)) in sign() is RSA-PSS; hash is runtime."
+ },
+ {
+  "id": 87,
+  "verdict": "CORRECT",
+  "reason": "RSAAlgorithm.SHA384 = hashes.SHA384 names SHA-384."
+ },
+ {
+  "id": 88,
+  "verdict": "CORRECT",
+  "reason": "PKCS#8 EC private key with curve OID 1.2.840.10045.3.1.7 (P-256)."
+ },
+ {
+  "id": 89,
+  "verdict": "CORRECT",
+  "reason": "x509.load_der_x509_certificate parses DER bytes as an X.509 certificate."
+ },
+ {
+  "id": 90,
+  "verdict": "CORRECT",
+  "reason": "rsa_crt_dmp1(d, p) computes an RSA private-key CRT parameter."
+ },
+ {
+  "id": 91,
+  "verdict": "CORRECT",
+  "reason": "SECP384R1() is chosen for JWK crv 'P-384'."
+ },
+ {
+  "id": 92,
+  "verdict": "CORRECT",
+  "reason": "ECAlgorithm.SHA384 = hashes.SHA384 names SHA-384."
+ },
+ {
+  "id": 93,
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha256 is the digest for hmac.new."
+ },
+ {
+  "id": 94,
+  "verdict": "PARTIAL",
+  "reason": "key.verify(sig, msg, padding.PKCS1v15(), self.hash_alg()) is RSASSA-PKCS1-v1_5 signature verification; the name is right (hash comes from runtime) but the primitive is labeled pke, not signature."
+ },
+ {
+  "id": 95,
+  "verdict": "CORRECT",
+  "reason": "rsa_crt_dmq1(d, q) computes an RSA private-key CRT parameter."
+ },
+ {
+  "id": 96,
+  "verdict": "CORRECT",
+  "reason": "generateKeyPairSync('rsa', {modulusLength: 2048}) generates RSA-2048."
+ },
+ {
+  "id": 97,
+  "verdict": "CORRECT",
+  "reason": "generateKeyPairSync('rsa', {modulusLength: 1024}) generates RSA-1024."
+ },
+ {
+  "id": 98,
+  "verdict": "CORRECT",
+  "reason": "generateKeyPairSync('rsa', {modulusLength: 1024}) generates RSA-1024."
+ },
+ {
+  "id": 99,
+  "verdict": "CORRECT",
+  "reason": "createPublicKey(secretOrPublicKey) builds a public KeyObject from caller-supplied material."
+ },
+ {
+  "id": 100,
+  "verdict": "CORRECT",
+  "reason": "createPrivateKey(secretOrPrivateKey) builds a private KeyObject from caller-supplied material."
+ },
+ {
+  "id": 101,
+  "verdict": "CORRECT",
+  "reason": "createPrivateKey(fs.readFileSync(...)) loads a private key whose type comes from the file argument."
+ },
+ {
+  "id": 102,
+  "verdict": "CORRECT",
+  "reason": "generateKeyPairSync('rsa', {modulusLength: 1024}) generates RSA-1024."
+ },
+ {
+  "id": 103,
+  "verdict": "CORRECT",
+  "reason": "createSecretKey(...) builds a secret KeyObject for HMAC verification."
+ },
+ {
+  "id": 104,
+  "verdict": "CORRECT",
+  "reason": "generateKeyPairSync('rsa', {modulusLength: 2048}) generates RSA-2048."
+ },
+ {
+  "id": 105,
+  "verdict": "CORRECT",
+  "reason": "generateKeyPairSync('rsa', {modulusLength: 1024}) generates RSA-1024."
+ },
+ {
+  "id": 106,
+  "verdict": "CORRECT",
+  "reason": "createSecretKey(...) builds a secret KeyObject for HMAC signing."
+ },
+ {
+  "id": 107,
+  "verdict": "CORRECT",
+  "reason": "SSLContext.setDefault(original) restores the default TLS context."
+ },
+ {
+  "id": 108,
+  "verdict": "CORRECT",
+  "reason": "SSLContext.getInstance(\"TLS\") creates a TLS context."
+ },
+ {
+  "id": 109,
+  "verdict": "CORRECT",
+  "reason": "trustManagerFactory.init(trustStore) loads trusted certificates from the key store."
+ },
+ {
+  "id": 110,
+  "verdict": "PARTIAL",
+  "reason": "KeyManagerFactory.getDefaultAlgorithm() selects the key-manager algorithm for a TLS server's private key and certificate from a PKCS12 store; this is key material for TLS, mislabeled as the TLS protocol."
+ },
+ {
+  "id": 111,
+  "verdict": "PARTIAL",
+  "reason": "KeyManagerFactory.getInstance(...) creates the key manager for the TLS server's private key/certificate; this is key material for TLS, mislabeled as the TLS protocol."
+ },
+ {
+  "id": 112,
+  "verdict": "CORRECT",
+  "reason": "SSLContext.setDefault(tls) installs the configured TLS context."
+ },
+ {
+  "id": 113,
+  "verdict": "CORRECT",
+  "reason": "scon.setSSLSocketFactory(req.sslContext.getSocketFactory()) configures TLS for HTTPS connections."
+ },
+ {
+  "id": 114,
+  "verdict": "PARTIAL",
+  "reason": "keyManagerFactory.init(keyStore, password) loads the private key/certificate for the TLS server; key material for TLS, mislabeled as the TLS protocol."
+ },
+ {
+  "id": 115,
+  "verdict": "CORRECT",
+  "reason": "TrustManagerFactory.getInstance(getDefaultAlgorithm()) creates the X.509 (PKIX) trust manager factory."
+ },
+ {
+  "id": 116,
+  "verdict": "CORRECT",
+  "reason": "getTrustManagers() returns the X.509 trust managers for the TLS context."
+ },
+ {
+  "id": 117,
+  "verdict": "CORRECT",
+  "reason": "SSLContext.getInstance(\"TLS\") creates a TLS context."
+ },
+ {
+  "id": 118,
+  "verdict": "CORRECT",
+  "reason": "SSLContext.getDefault() fetches the default TLS context."
+ },
+ {
+  "id": 119,
+  "verdict": "CORRECT",
+  "reason": "KeyStore.getInstance(\"PKCS12\") creates a PKCS12 key store."
+ }
+]

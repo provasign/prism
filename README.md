@@ -414,6 +414,8 @@ difference adjudicated, is in
 [docs/research/sbom-cbom-comparison-2026-12-09](docs/research/sbom-cbom-comparison-2026-12-09/README.md).
 An independent re-check on v2.3.0, with what the figures do not show, is in
 [recheck-2026-12-10.md](docs/research/sbom-cbom-comparison-2026-12-09/recheck-2026-12-10.md).
+A check on 13 repositories used for neither, with the cases v2.4.1 fixed, is in
+[heldout-2026-12-11.md](docs/research/sbom-cbom-comparison-2026-12-09/heldout-2026-12-11.md).
 
 `prism cbom` lists the cryptographic assets the repository's own Go, Java,
 JavaScript/TypeScript and Python code names: algorithms (with primitive, mode, padding, curve and
