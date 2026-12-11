@@ -249,7 +249,8 @@ Every command prints text by default. Pass `--format json` for machine-readable 
 (`go.mod`; a `go.work` above the repository is not applied), npm, pnpm and yarn locks, the
 classpath the Java pass gave javac, Cargo, Composer, NuGet and Python locks, and for Swift,
 Objective-C and C/C++ `Package.resolved` (also inside an Xcode project), `Cartfile.resolved`,
-`Podfile.lock`, `conan.lock` and `vcpkg.json` (its features' dependencies too). Every directory is read, however deep, except
+`Podfile.lock`, `conan.lock`, `vcpkg.json` (its features' dependencies too) and the projects a CMake file
+fetches (`FetchContent_Declare`, `ExternalProject_Add`, `CPMAddPackage`). Every directory is read, however deep, except
 dependency, build output and test-fixture trees. Each component has a package URL, its version,
 and how the version is known (`locked`, `declared`, `observed`, `resolved`, `unknown`). Both
 commands build the index when the repository has none, as every query command does.
@@ -259,7 +260,7 @@ Where a build unit has no lockfile, Prism reads what else is on disk, and says w
 | What is there | What is listed | Evidence |
 |---|---|---|
 | A lockfile (`npm-shrinkwrap.json` and pip-compile or `uv pip compile` output included), `packages.config`, `gradle.lockfile`, `vendor/modules.txt` | every package, with edges where the file has them | `locked` |
-| An installed tree: `node_modules` (npm's hidden lockfile, pnpm's, or each package's own `package.json`), `vendor/composer/installed.json`, a `.venv`, SwiftPM's `.build`, `Pods/Manifest.lock`, `obj/project.assets.json` | every installed package, with edges | `observed` |
+| An installed tree: `node_modules` (npm's hidden lockfile, pnpm's, or each package's own `package.json`), `vendor/composer/installed.json`, a `.venv`, SwiftPM's `.build`, `Pods/Manifest.lock`, `obj/project.assets.json`, `vcpkg_installed` beside `vcpkg.json` | every installed package, with edges | `observed` |
 | Only the build file (`package.json`, `Cargo.toml`, `composer.json`, `pyproject.toml`, `requirements.txt`, `Package.swift`, `Podfile`, a `pom.xml` or `build.gradle` with no classpath) | the packages it names, with the versions it asks for | `declared` when it asks for one exact version, else `unknown` |
 
 Only `locked` is called complete. For anything else the SBOM is marked incomplete and
@@ -269,6 +270,11 @@ module written for Go below 1.17, or one that is not tidy, has its build list as
 command when it is indexed; if that fails the SBOM says so. A `pom.xml` or Gradle build below the
 root that the root build does not include is asked for its own classpath. With no JDK installed,
 the SBOM and CBOM say that, and what to install.
+
+CMake has no lockfile. A project a CMake file fetches is listed as `pkg:github/owner/repo` (or
+`pkg:generic` with the address as a qualifier) at the tag or commit the file names: `locked` for
+a full commit hash, `declared` for a tag, `unknown` for a branch or a variable the file does not
+set. What a fetched project fetches in turn is not listed, and the SBOM says so.
 
 Two options do more, and only when you pass them:
 

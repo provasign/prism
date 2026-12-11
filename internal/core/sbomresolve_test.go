@@ -70,13 +70,17 @@ func TestResolveUnpinned(t *testing.T) {
 	fakeTool(t, bin, "npm", `case "$*" in *--package-lock-only*--ignore-scripts*) ;; *) echo "npm ERR! wrong arguments: $*" >&2; exit 2;; esac
 case "$PWD" in "`+root+`"*|"`+realRoot+`"*) echo "npm ERR! run in the repository" >&2; exit 3;; esac
 [ -f index.js ] && { echo "npm ERR! source was copied" >&2; exit 4; }
-printf '%s' '{"name":"web","lockfileVersion":3,"packages":{"":{"name":"web","dependencies":{"a":"^1.0.0"}},"node_modules/a":{"version":"1.4.0","dependencies":{"c":"^3.0.0"}},"node_modules/c":{"version":"3.0.2"}}}' > package-lock.json`)
+printf '%s' '{"name":"web","lockfileVersion":3,"packages":{"":{"name":"web","dependencies":{"a":"^1.0.0"}},"node_modules/a":{"version":"1.4.0","license":"MIT","dependencies":{"c":"^3.0.0"}},"node_modules/c":{"version":"3.0.2"}}}' > package-lock.json`)
 	fakeTool(t, bin, "composer", `echo "Your requirements could not be resolved to an installable set of packages." >&2; echo "  Problem 1" >&2; exit 2`)
 	t.Setenv("PATH", bin) // no cargo
 	deps, unlocked := grove.RepositoryDependencies(root), grove.UnlockedManifests(root)
 	now := time.Date(2026, 12, 11, 9, 0, 0, 0, time.UTC)
 	res := resolveUnpinned(context.Background(), root, deps, unlocked, now)
 
+	// The license the temporary lockfile recorded outlives it.
+	if l := res.licenses["npm\x00a\x001.4.0"]; len(l) != 1 || l[0] != "MIT" {
+		t.Errorf("licenses: %v", res.licenses)
+	}
 	if got := repoFiles(t, root); strings.Join(got, " ") != strings.Join(before, " ") {
 		t.Errorf("the repository changed:\n%v\nwas:\n%v", got, before)
 	}
@@ -161,5 +165,20 @@ func TestResolveNothingUnpinned(t *testing.T) {
 	res := resolveUnpinned(context.Background(), root, deps, nil, time.Now())
 	if len(res.done)+len(res.failed) != 0 || len(res.deps) != len(deps) {
 		t.Errorf("done %v failed %v", res.done, res.failed)
+	}
+}
+
+// A C# project whose versions sit in Directory.Packages.props is one unit:
+// it is named by its project file, and both files leave the unlocked list
+// when it resolves.
+func TestResolveCandidatesSharedProps(t *testing.T) {
+	deps := []grove.ResolvedDependency{
+		{Scope: "app", Ecosystem: "nuget", Name: "Serilog", Version: "4.0.0", Evidence: grove.EvidenceDeclared, Source: "app/Directory.Packages.props"},
+	}
+	unlocked := []grove.UnlockedManifest{{File: "app/demo.csproj", Reason: "no packages.lock.json"}}
+	units, file, also := resolveCandidates(deps, unlocked)
+	k := unitKey{"app", "nuget"}
+	if len(units) != 1 || units[0] != k || file[k] != "app/demo.csproj" || len(also[k]) != 1 || also[k][0] != "app/Directory.Packages.props" {
+		t.Errorf("units %v file %v also %v", units, file, also)
 	}
 }

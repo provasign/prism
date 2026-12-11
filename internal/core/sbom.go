@@ -359,6 +359,7 @@ func SBOM(ctx context.Context, root string, opts SBOMOptions) (SBOMReport, error
 		deps, unlocked = res.deps, res.unlocked
 		res.graph(&g)
 		rep.Resolved, rep.ResolveFailed = res.done, res.failed
+		lr.resolved = res.licenses
 	}
 	javaNamed, javaLocked := sbomPackages(deps, lr, add, unitComponent)
 	javaNote, javaRecorded := sbomJava(root, g, lr, add, unitComponent, javaNamed, javaLocked)
@@ -666,6 +667,13 @@ func purlOf(c SBOMComponent) string {
 		return "pkg:conan/" + esc(c.Name) + ver
 	case "vcpkg":
 		return "pkg:vcpkg/" + esc(c.Name) + ver
+	case "github":
+		// A repository CMake fetches: the name is owner/repo, the version
+		// the tag or commit.
+		return "pkg:github/" + esc(c.Name) + ver
+	case "generic":
+		// Fetched from elsewhere: the address is a qualifier.
+		return "pkg:generic/" + esc(c.Name) + ver
 	}
 	return ""
 }
@@ -960,7 +968,7 @@ func FormatSBOMText(rep SBOMReport, name string) string {
 		eco[c.Ecosystem]++
 	}
 	var parts []string
-	for _, e := range []string{"go", "npm", "maven", "cargo", "composer", "nuget", "pypi", "swift", "cocoapods", "conan", "vcpkg"} {
+	for _, e := range []string{"go", "npm", "maven", "cargo", "composer", "nuget", "pypi", "swift", "cocoapods", "conan", "vcpkg", "github", "generic"} {
 		if eco[e] > 0 {
 			parts = append(parts, fmt.Sprintf("%s %d", e, eco[e]))
 		}

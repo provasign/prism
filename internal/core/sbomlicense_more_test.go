@@ -93,3 +93,37 @@ func TestSBOMMoreEcosystems(t *testing.T) {
 		t.Errorf("CycloneDX has %d packages, want %d", libraries, len(want))
 	}
 }
+
+// The projects a CMake file fetches reach the SBOM: a GitHub repository as
+// pkg:github, another address as pkg:generic with the address a qualifier.
+// The SBOM is not complete: what a fetched project fetches is not known.
+func TestSBOMCMakeFetch(t *testing.T) {
+	isolateCaches(t)
+	dir := cbomFixture(t, map[string]string{
+		"main.cpp": "int main() { return 0; }\n",
+		"CMakeLists.txt": `include(FetchContent)
+FetchContent_Declare(fmt GIT_REPOSITORY https://github.com/fmtlib/fmt.git GIT_TAG 10.2.1)
+FetchContent_Declare(gtest GIT_REPOSITORY https://github.com/google/googletest.git GIT_TAG 52eb8108c5bdec04579160ae17225d66034bd723)
+FetchContent_Declare(inhouse GIT_REPOSITORY https://git.example.com/libs/inhouse.git GIT_TAG v2)
+`,
+	}, nil)
+	rep, err := SBOM(context.Background(), dir, SBOMOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	for _, c := range rep.Components {
+		got = append(got, c.PURL+" "+c.Evidence)
+	}
+	want := []string{
+		"pkg:generic/inhouse@v2?vcs_url=git%2Bhttps%3A%2F%2Fgit.example.com%2Flibs%2Finhouse.git declared",
+		"pkg:github/fmtlib/fmt@10.2.1 declared",
+		"pkg:github/google/googletest@52eb8108c5bdec04579160ae17225d66034bd723 locked",
+	}
+	if strings.Join(got, "\n") != strings.Join(want, "\n") {
+		t.Errorf("components:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
+	}
+	if rep.Complete || !strings.Contains(rep.Incomplete, "CMake fetches the 3 projects it names") {
+		t.Errorf("complete=%v incomplete=%q", rep.Complete, rep.Incomplete)
+	}
+}
