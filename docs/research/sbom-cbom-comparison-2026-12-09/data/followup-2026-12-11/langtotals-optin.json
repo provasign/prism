@@ -204,9 +204,9 @@
     "prism": {
      "tp": 12046,
      "fn": 0,
-     "fp": 0,
+     "fp": 529,
      "recall": 100.0,
-     "precision": 100.0
+     "precision": 95.8
     },
     "syft": {
      "tp": 12046,
@@ -234,9 +234,9 @@
     "prism": {
      "tp": 662,
      "fn": 0,
-     "fp": 0,
+     "fp": 1,
      "recall": 100.0,
-     "precision": 100.0
+     "precision": 99.8
     },
     "syft": {
      "tp": 488,
@@ -476,9 +476,9 @@
     "prism": {
      "tp": 17624,
      "fn": 110,
-     "fp": 0,
+     "fp": 529,
      "recall": 99.4,
-     "precision": 100.0
+     "precision": 97.1
     },
     "syft": {
      "tp": 17734,
@@ -506,9 +506,9 @@
     "prism": {
      "tp": 669,
      "fn": 0,
-     "fp": 0,
+     "fp": 1,
      "recall": 100.0,
-     "precision": 100.0
+     "precision": 99.9
     },
     "syft": {
      "tp": 495,
@@ -719,9 +719,9 @@
    "prism": {
     "tp": 23281,
     "fn": 21,
-    "fp": 454,
+    "fp": 1627,
     "recall": 99.9,
-    "precision": 98.1
+    "precision": 93.5
    },
    "syft": {
     "tp": 22511,
@@ -991,9 +991,9 @@
    "prism": {
     "tp": 1085,
     "fn": 0,
-    "fp": 12,
+    "fp": 96,
     "recall": 100.0,
-    "precision": 98.9
+    "precision": 91.9
    },
    "syft": {
     "tp": 396,
@@ -1021,9 +1021,9 @@
    "prism": {
     "tp": 162,
     "fn": 0,
-    "fp": 0,
+    "fp": 1,
     "recall": 100.0,
-    "precision": 100.0
+    "precision": 99.4
    },
    "syft": {
     "tp": 0,
@@ -1164,7 +1164,7 @@
    "cdxgen": 82.2
   },
   "JavaScript/TypeScript": {
-   "prism": 55.1,
+   "prism": 55.3,
    "syft": 30.9,
    "trivy": 31.0,
    "cdxgen": 30.9
