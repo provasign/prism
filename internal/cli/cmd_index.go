@@ -80,20 +80,7 @@ func cmdIndex(args []string) int {
 			"       (Go build cache, javac, the TypeScript checker). If the project was never built on this\n"+
 			"       machine this can take several minutes; later indexes are incremental.")
 	}
-	done := make(chan struct{})
-	defer close(done)
-	go func(start time.Time) {
-		tick := time.NewTicker(30 * time.Second)
-		defer tick.Stop()
-		for {
-			select {
-			case <-done:
-				return
-			case <-tick.C:
-				fmt.Fprintf(os.Stderr, "prism: still indexing (%s elapsed)\n", time.Since(start).Round(time.Second))
-			}
-		}
-	}(time.Now())
+	// Where the run is goes to stderr as it happens (indexprogress.go).
 	res, err := client.Index(ctx, mustAbs(dir))
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "index:", err)

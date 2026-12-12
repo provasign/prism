@@ -69,13 +69,6 @@ func cmdGraph(args []string) int {
 	}
 	defer client.Shutdown()
 	ctx := context.Background()
-	// Bring the index up to date with the working tree (a delta run; a
-	// first run indexes everything). A failed refresh is not fatal: the
-	// stored graph is still worth looking at.
-	fmt.Fprintln(os.Stderr, "prism graph: checking the index…")
-	if _, err := client.Index(ctx, root); err != nil {
-		fmt.Fprintln(os.Stderr, "graph: warning: index refresh failed, showing the stored graph:", err)
-	}
 	snapshot := func(ctx context.Context) ([]grove.SymbolRecord, []grove.Edge, error) {
 		return client.SnapshotGraph(ctx)
 	}
@@ -101,11 +94,10 @@ func cmdGraph(args []string) int {
 		}
 		return m, nil
 	}
-	srv, err := graphui.NewServer(ctx, root, version.Version, snapshot, reindex, impact)
-	if err != nil {
-		fmt.Fprintln(os.Stderr, "graph:", err)
-		return 1
-	}
+	// The page is served before the index is ready and shows where the
+	// index run is: a first index can take minutes.
+	srv := graphui.NewPendingServer(root, version.Version, snapshot, reindex, impact)
+	srv.SetIndexProgress(client.IndexProgress)
 	// Other repositories on the root view: the same cross-repository edges
 	// prism map lists, at directory granularity.
 	srv.SetCrossRepo(crossRepoOf(handler))
@@ -122,11 +114,6 @@ func cmdGraph(args []string) int {
 	srv.SetPackages(packagesOf(root))
 	srv.SetBOMs(sbomOf(root), cbomOf(root), librarySitesOf(root))
 	srv.SetAdvisory(advisoryOf(root, linked))
-	meta := srv.Model().Meta()
-	if meta.Symbols == 0 {
-		fmt.Fprintln(os.Stderr, "graph: the index holds no code symbols for", root, "— run `prism index` and check `prism doctor`")
-		return 1
-	}
 
 	ln, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", port))
 	if err != nil && !portSet {
@@ -143,8 +130,18 @@ func cmdGraph(args []string) int {
 	}
 	srv.SetToken(token)
 	page := graphURL(ln.Addr().(*net.TCPAddr).Port, sub, tests, token)
-	fmt.Fprintf(os.Stderr, "prism graph: %d files, %d symbols, %d dependency edges in %s\n",
-		meta.Files, meta.Symbols, meta.Edges, root)
+	return serveGraph(ctx, ln, srv, client, root, page, open)
+}
+
+// serveGraph serves the page, opens it, and brings the index up to date
+// behind it. It returns when interrupted (0), when there is no graph to
+// show (1) or when the server stops.
+func serveGraph(ctx context.Context, ln net.Listener, srv *graphui.Server, client *grove.Client, root, page string, open bool) int {
+	server := &http.Server{Handler: srv.Handler(), ReadHeaderTimeout: 10 * time.Second}
+	stop := make(chan os.Signal, 1)
+	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)
+	done := make(chan error, 1)
+	go func() { done <- server.Serve(ln) }()
 	fmt.Fprintln(os.Stderr, "open", page, " (Ctrl+C to stop)")
 	fmt.Println(page)
 	if open {
@@ -152,25 +149,66 @@ func cmdGraph(args []string) int {
 			fmt.Fprintln(os.Stderr, "graph: could not open a browser:", err)
 		}
 	}
-
-	server := &http.Server{Handler: srv.Handler(), ReadHeaderTimeout: 10 * time.Second}
-	stop := make(chan os.Signal, 1)
-	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)
-	done := make(chan error, 1)
-	go func() { done <- server.Serve(ln) }()
-	select {
-	case <-stop:
+	ready := make(chan error, 1)
+	go func() { ready <- prepareGraph(ctx, srv, client, root) }()
+	shutdown := func() {
 		shut, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 		defer cancel()
 		_ = server.Shutdown(shut)
-		return 0
-	case err := <-done:
-		if err != nil && !errors.Is(err, http.ErrServerClosed) {
-			fmt.Fprintln(os.Stderr, "graph:", err)
-			return 1
-		}
-		return 0
 	}
+	for {
+		select {
+		case <-stop:
+			shutdown()
+			return 0
+		case err := <-ready:
+			if err == nil {
+				ready = nil // keep serving
+				continue
+			}
+			fmt.Fprintln(os.Stderr, "graph:", err)
+			// A page that is watching is told why before the server goes.
+			if shown, watching := srv.FailureShown(); watching {
+				select {
+				case <-shown:
+					time.Sleep(200 * time.Millisecond) // let the answer leave
+				case <-time.After(3 * time.Second):
+				case <-stop:
+				}
+			}
+			shutdown()
+			return 1
+		case err := <-done:
+			if err != nil && !errors.Is(err, http.ErrServerClosed) {
+				fmt.Fprintln(os.Stderr, "graph:", err)
+				return 1
+			}
+			return 0
+		}
+	}
+}
+
+// prepareGraph brings the index up to date with the working tree (a delta
+// run; a first run indexes everything) and loads the graph into srv. A
+// failed refresh is not fatal: the stored graph is still worth looking
+// at. An error is also recorded on srv, for the page.
+func prepareGraph(ctx context.Context, srv *graphui.Server, client *grove.Client, root string) error {
+	fmt.Fprintln(os.Stderr, "prism graph: checking the index…")
+	if _, err := client.Index(ctx, root); err != nil {
+		fmt.Fprintln(os.Stderr, "graph: warning: index refresh failed, showing the stored graph:", err)
+	}
+	err := srv.Load(ctx)
+	if errors.Is(err, graphui.ErrNoSymbols) {
+		err = fmt.Errorf("the index holds no code symbols for %s — run `prism index` and check `prism doctor`", root)
+	}
+	if err != nil {
+		srv.Fail(err.Error())
+		return err
+	}
+	meta := srv.Model().Meta()
+	fmt.Fprintf(os.Stderr, "prism graph: %d files, %d symbols, %d dependency edges in %s\n",
+		meta.Files, meta.Symbols, meta.Edges, root)
+	return nil
 }
 
 // graphURL builds the page address. View state lives in the URL fragment,

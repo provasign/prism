@@ -152,7 +152,11 @@ From the root of a repository:
    prism index .
    ```
 
-   This is optional: the first query builds the index if it is missing.
+   This is optional: the first query builds the index if it is missing. A run reports where it
+   is on stderr: the step (of 6: listing files, parsing, storing, compiler passes, building
+   edges, writing edges), the files or symbols done, and the time spent. On a terminal that is
+   one line redrawn in place; in a pipe or an agent's shell it is a line per step once a run
+   passes ten seconds, so a short run prints nothing. `PRISM_NO_PROGRESS=1` turns it off.
 3. **Restart or reload your coding agent.** In Claude Code with MCP, approve the `.mcp.json`
    servers if asked, then check with `claude mcp list`.
 4. **Commit the files init wrote.**
@@ -261,6 +265,11 @@ Maven or Gradle build, the classpath comes from the index, and the index is buil
 the repository has none. For a Gradle build that is every source set's classpath: main and
 test, and others such as `jmh` or `integrationTest` as development dependencies. `prism cbom`
 reads the code and always uses the index.
+
+The package list needs no index. Which of your code uses a package does: `prism deps <package>
+--sites`, the Vulnerability view of `prism graph`, callers and change impact all read the code
+index. They build it on first use and show their progress. After an SBOM made without an index,
+and after one that lists vulnerabilities, `prism sbom` says so on stderr.
 
 Directories named `fixtures` or `__fixtures__` are left out and named in the output: a
 fixture's lockfile lists what a test installs, not what the project ships. `--fixtures` reads
@@ -386,7 +395,8 @@ prism deps --tree jackson-databind  # the part below one package
 
 **From an advisory to the code that reaches it.** Prism has no vulnerability database. Given a
 package and symbol from an advisory, it answers whether the build has the package, why, and
-which code calls the symbol:
+which code calls the symbol. Whether the build has the package comes from the build files; which
+code calls it comes from the code index, built on first use when the repository has none:
 
 ```sh
 prism deps --why github.com/google/licensecheck            # in the build? through which chain?
@@ -638,6 +648,9 @@ prism graph --no-open --port 9000 path/to/repo
 
 `prism graph` serves an interactive view of the indexed graph on localhost until you press Ctrl+C.
 It opens on the **Code** view: the repository's packages and the dependencies between them.
+The page opens at once. While the index is built or brought up to date it shows the step, a
+progress bar and the time spent, and the graph when the index is ready; **Re-index** shows the
+step it is on.
 
 | To | Do |
 |---|---|

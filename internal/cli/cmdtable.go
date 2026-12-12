@@ -106,7 +106,13 @@ var commandTable = []*command{
                                   every analyzer now, skipping retry waits;
                                   [--rebuild] deletes the index and builds it
                                   from scratch (repair for a broken index);
-                                  [--untrusted|--trusted] for this run (see prism trust)
+                                  [--untrusted|--trusted] for this run (see prism trust).
+                                  Progress goes to stderr: the step (of 6), the
+                                  files or symbols done and the time spent, on
+                                  one line redrawn in place on a terminal, and
+                                  elsewhere a line per step once a run passes
+                                  ten seconds. Any command that builds the index
+                                  reports the same. PRISM_NO_PROGRESS=1 turns it off
 `},
 	{name: "watch", flags: "--debounce=", run: cmdWatch, help: `  prism watch [dir]               Keep the index warm: delta-reindex on file save
                                   (push model; [--debounce 2s], Ctrl+C to stop)
@@ -381,7 +387,8 @@ var commandTable = []*command{
                                   repository is not applied. A repository with Java or
                                   Kotlin is indexed first when it has no index (the
                                   classpath comes from the index); any other is read
-                                  from its build files, with no index built.
+                                  from its build files, with no index built. The package
+                                  list needs no index; which code uses a package does.
                                   [-o|--output file] write there, not to stdout
                                   [--dir dir] the repository (as [dir])
                                   [--format cyclonedx|text|json] ([--json] = --format json)
@@ -408,6 +415,10 @@ var commandTable = []*command{
                                   a directory, taken from a private npm registry, or a Go
                                   module GOPRIVATE covers). Without it the SBOM says
                                   nothing about vulnerabilities.
+                                  The SBOM names the affected packages. Whether your code
+                                  calls one is not in it: prism deps <package> --sites and
+                                  the Vulnerability view of prism graph answer that from
+                                  the code index, which they build on first use.
 `},
 	{name: "export", flags: "--format= --output= -o=", run: cmdExport, help: `  prism export --format scip [dir] [-o index.scip]  The indexed graph as a SCIP index
                                   (definitions, resolved references, implementation

@@ -214,11 +214,46 @@ func cmdSBOM(args []string) int {
 		return exitInternal
 	}
 	name := filepath.Base(b.root)
+	rc = 0
 	switch b.format {
 	case "text":
-		return writeBOMText("sbom", b.output, core.FormatSBOMText(rep, name))
+		rc = writeBOMText("sbom", b.output, core.FormatSBOMText(rep, name))
 	case "json":
-		return writeBOM("sbom", b.output, rep)
+		rc = writeBOM("sbom", b.output, rep)
+	default:
+		rc = writeBOM("sbom", b.output, core.CycloneDXSBOM(rep, name, version.Version))
 	}
-	return writeBOM("sbom", b.output, core.CycloneDXSBOM(rep, name, version.Version))
+	if note := sbomImpactNote(rep, sources == nil); rc == 0 && note != "" {
+		fmt.Fprintln(os.Stderr, note)
+	}
+	return rc
+}
+
+// sbomImpactNote says what the SBOM does not: which of the repository's
+// code uses a package. That comes from the code index, which an SBOM
+// read from the build files alone never built. It is said when the SBOM
+// lists vulnerabilities (the next question is "does my code call it?")
+// and when no index exists.
+func sbomImpactNote(rep core.SBOMReport, indexed bool) string {
+	const how = "`prism deps <package> --sites` lists the code that uses a package, and the Vulnerability view of\n" +
+		"       `prism graph` draws the code that calls one of its functions and what reaches that code."
+	needs := "Both read the code index."
+	if !indexed {
+		needs = "Both read the code index, which this repository does not have yet: they build it on first use\n" +
+			"       and show their progress, or run `prism index` now."
+	}
+	if n := len(rep.Vulnerabilities); n > 0 {
+		hit := map[string]bool{}
+		for _, v := range rep.Vulnerabilities {
+			for _, a := range v.Affects {
+				hit[a.Ref] = true
+			}
+		}
+		return fmt.Sprintf("prism: %d known vulnerabilities in %d package(s). The SBOM names the packages; it does not say whether\n"+
+			"       your code calls the vulnerable part. %s\n       %s", n, len(hit), how, needs)
+	}
+	if !indexed {
+		return "prism: this SBOM was read from the build files; no index was built.\n       " + how + "\n       " + needs
+	}
+	return ""
 }

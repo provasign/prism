@@ -35,6 +35,9 @@ type Client struct {
 
 	mu  sync.Mutex
 	eng *groveeng.Engine
+
+	// progress: where an index run is (indexprogress.go).
+	progress indexTracker
 }
 
 // NewClient returns a Client. baseURL and groveBin are accepted for API
@@ -114,7 +117,7 @@ func (c *Client) EnsureRunning(ctx context.Context) error {
 	}
 	// SEC-01: the user's trust decision for this root, never the repo's.
 	eng, err := groveeng.Open(ctx, groveeng.Config{RepoRoot: c.root, OneShot: c.oneShot, ForceIndex: c.force, LinkedRoots: c.linked,
-		Untrusted: Trust.Untrusted(c.root)})
+		Untrusted: Trust.Untrusted(c.root), OnIndexProgress: c.progress.on})
 	if err != nil {
 		return fmt.Errorf("grove open: %w", err)
 	}

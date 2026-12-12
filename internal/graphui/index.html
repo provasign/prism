@@ -116,6 +116,10 @@ main { flex: 1; display: flex; min-height: 0; }
 #overlay .card { max-width: 440px; padding: 22px 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-md); }
 #overlay .card h3 { margin: 10px 0 6px; font-size: 15px; }
 #overlay .card p { margin: 0 0 14px; color: var(--text-2); overflow-wrap: anywhere; }
+#overlay .bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; margin: 12px 0 8px; min-width: 300px; }
+#overlay .bar i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 3px; transition: width .4s; }
+#overlay .card p.step { margin: 0 0 6px; color: var(--text); font-variant-numeric: tabular-nums; }
+#overlay .card p.note { margin: 0; font-size: 12px; }
 #overlay .badge { width: 40px; height: 40px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; background: var(--warn-bg); color: var(--warn); }
 .spinner { width: 26px; height: 26px; border-radius: 50%; border: 2.5px solid var(--line-strong); border-top-color: var(--accent); animation: spin .8s linear infinite; display: inline-block; }
 
@@ -557,6 +561,48 @@ function overlay(kind, title, text, actions) {
     for (const [label, fn] of actions || []) card.append(el("button", { class: "btn primary", onclick: fn }, label));
   }
   box.classList.add("on");
+}
+
+/* ---------- index progress ---------- */
+const elapsed = sec => sec < 60 ? `${sec}s` : `${Math.floor(sec / 60)}m ${String(sec % 60).padStart(2, "0")}s`;
+/* share of the whole run done, 0..1: the steps weigh the same */
+function progressShare(p) {
+  if (!p.step || !p.steps) return 0;
+  return Math.min(1, (p.step - 1 + (p.percent >= 0 ? p.percent / 100 : 0)) / p.steps);
+}
+function progressLine(p) {
+  if (!p.running) return "checking the index";
+  let t = p.text || "indexing";
+  if (p.percent >= 0) t += ` (${p.percent}%)`;
+  return t;
+}
+/* the overlay while the index is built: step, bar, elapsed time */
+function overlayProgress(p) {
+  const box = $("overlay"), card = box.firstElementChild;
+  let bar = card.querySelector(".bar i");
+  if (!bar) {
+    card.replaceChildren(el("div", { class: "spinner" }), el("h3", null, "Indexing this repository"),
+      el("p", { class: "step" }), el("div", { class: "bar" }, el("i")),
+      el("p", { class: "note" }, "The graph, change impact and the Vulnerability view read this index. A first index can take minutes; later ones read only the files that changed."));
+    bar = card.querySelector(".bar i");
+    box.classList.add("on");
+  }
+  const step = p.running && p.step ? `Step ${p.step} of ${p.steps} · ` : "";
+  card.querySelector(".step").textContent = step + progressLine(p) + (p.running ? ` · ${elapsed(p.seconds)}` : "");
+  bar.style.width = Math.round(progressShare(p) * 100) + "%";
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+/* waits until the server has a graph; false when it has none to show */
+async function waitReady() {
+  for (let shown = false; ; ) {
+    let p;
+    try { p = await api("/api/index-progress"); }
+    catch (e) { overlay("error", "Cannot reach the Prism graph server", e.message + " — is `prism graph` still running?"); return false; }
+    if (p.ready) { if (shown) overlay(); return true; }
+    if (p.failed) { overlay("error", "No graph to show", p.failed); return false; }
+    overlayProgress(p); shown = true;
+    await sleep(500);
+  }
 }
 
 /* ---------- build + layout ---------- */
@@ -1113,10 +1159,20 @@ $("fit").onclick = () => fit(true);
 $("zin").onclick = () => zoomBy(1.35);
 $("zout").onclick = () => zoomBy(1 / 1.35);
 $("reload").onclick = async () => {
-  const b = $("reload"), lbl = b.querySelector("span"); b.disabled = true; b.classList.add("spin"); lbl.textContent = "Indexing…";
+  const b = $("reload"), lbl = b.querySelector("span"), tip = b.title; b.disabled = true; b.classList.add("spin"); lbl.textContent = "Indexing…";
+  /* the button says which step the run is on, with its share done */
+  const watch = setInterval(async () => {
+    try {
+      const p = await api("/api/index-progress");
+      if (!p.running || !b.disabled) return;
+      lbl.textContent = p.step ? `Indexing ${p.step}/${p.steps}` + (p.percent >= 0 ? ` · ${p.percent}%` : "") : "Indexing…";
+      b.title = progressLine(p) + ` · ${elapsed(p.seconds)}`;
+    } catch { /* the reload reports its own failure */ }
+  }, 500);
   try { S.meta = await api("/api/reload", { method: "POST", headers: { "X-Prism-Graph": "1" } }); renderRepo(); await load(); toast("Index up to date"); }
   catch (e) { toast("Re-index failed: " + e.message); }
-  b.disabled = false; b.classList.remove("spin"); lbl.textContent = "Re-index";
+  clearInterval(watch);
+  b.disabled = false; b.classList.remove("spin"); lbl.textContent = "Re-index"; b.title = tip;
 };
 function renderRepo() {
   $("repo-name").textContent = S.meta.name;
@@ -1921,6 +1977,7 @@ window.addEventListener("keydown", e => {
 (async function start() {
   readHash();
   syncTools();
+  if (!await waitReady()) return;
   try { S.meta = await api("/api/meta"); }
   catch (e) { overlay("error", "Cannot reach the Prism graph server", e.message + " — is `prism graph` still running?"); return; }
   renderRepo(); renderCrumbs(); syncTools();

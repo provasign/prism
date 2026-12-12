@@ -5,6 +5,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/provasign/prism/v2/internal/core"
 )
 
 // --resolve and --vulnerabilities are prism sbom's, off unless given.
@@ -83,5 +85,30 @@ func TestSBOMWithoutIndex(t *testing.T) {
 	// A later run without the flag leaves them out again.
 	if got = run(); strings.Contains(got, "is-odd") {
 		t.Errorf("after --fixtures:\n%s", got)
+	}
+}
+
+// The SBOM does not say which code uses a package; the note after it says
+// what does, and that it needs the index when there is none.
+func TestSBOMImpactNote(t *testing.T) {
+	vuln := core.SBOMReport{Vulnerabilities: []core.SBOMVulnerability{
+		{ID: "GHSA-1", Affects: []core.SBOMVulnAffects{{Ref: "pkg:npm/a@1.0.0"}}},
+		{ID: "GHSA-2", Affects: []core.SBOMVulnAffects{{Ref: "pkg:npm/a@1.0.0"}, {Ref: "pkg:npm/b@2.0.0"}}},
+	}}
+	if got := sbomImpactNote(core.SBOMReport{}, true); got != "" {
+		t.Errorf("indexed, no vulnerabilities: %q", got)
+	}
+	got := sbomImpactNote(core.SBOMReport{}, false)
+	for _, want := range []string{"no index was built", "prism deps <package> --sites", "Vulnerability view", "does not have yet", "`prism index`"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("no index: %q lacks %q", got, want)
+		}
+	}
+	got = sbomImpactNote(vuln, true)
+	if !strings.Contains(got, "2 known vulnerabilities in 2 package(s)") || !strings.Contains(got, "Both read the code index.") || strings.Contains(got, "does not have yet") {
+		t.Errorf("vulnerabilities, indexed: %q", got)
+	}
+	if got = sbomImpactNote(vuln, false); !strings.Contains(got, "2 known vulnerabilities") || !strings.Contains(got, "does not have yet") {
+		t.Errorf("vulnerabilities, no index: %q", got)
 	}
 }

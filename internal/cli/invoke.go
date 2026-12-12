@@ -73,6 +73,7 @@ func newClientOpts(dir string, oneShot, force bool) (*config.Config, *grove.Clie
 	if force {
 		client.Force()
 	}
+	attachIndexProgress(client)
 	if err := client.EnsureRunning(context.Background()); err != nil {
 		if msg := err.Error(); strings.Contains(msg, "file is not a database") || strings.Contains(msg, "malformed") {
 			return nil, nil, fmt.Errorf("grove: %w\n  fix: the index is damaged; run `prism index --rebuild`", err)
