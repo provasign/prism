@@ -62,7 +62,8 @@ func resolveFile(name string) bool {
 		return true
 	}
 	ext := filepath.Ext(name)
-	return ext == ".csproj" || (strings.HasPrefix(name, "requirements") && (ext == ".txt" || ext == ".in")) ||
+	// MSBuild files a project imports (a shared .props or .targets).
+	return ext == ".csproj" || ext == ".props" || ext == ".targets" || (strings.HasPrefix(name, "requirements") && (ext == ".txt" || ext == ".in")) ||
 		(strings.HasPrefix(name, "constraints") && ext == ".txt") || (strings.HasPrefix(name, "pylock") && ext == ".toml")
 }
 
@@ -151,7 +152,11 @@ func resolveUnpinned(ctx context.Context, root string, deps []grove.ResolvedDepe
 	if err := copyBuildFiles(root, shadow); err != nil {
 		return failAll(err.Error())
 	}
-	failedWhy := runResolvers(ctx, shadow, units)
+	failedWhy := runResolvers(ctx, shadow, units, lockfilesIn(shadow))
+	candidate := map[unitKey]bool{}
+	for _, k := range units {
+		candidate[k] = true
+	}
 	// Read the copy as the repository is read.
 	sdeps := grove.RepositoryDependencies(shadow)
 	pinned := map[unitKey]int{}
@@ -163,14 +168,18 @@ func resolveUnpinned(ctx context.Context, root string, deps []grove.ResolvedDepe
 	day := now.UTC().Format("2006-01-02")
 	manifest := map[unitKey]string{} // a unit taken from the copy -> the build file it answers for
 	for _, k := range units {
-		// The unit's own lockfile, or the workspace's above it.
+		// The unit's own lockfile, or the one of a workspace above it
+		// that was resolved now. A unit above that the repository's own
+		// lockfile pins does not answer for this one: it did not when
+		// the repository was read (a sample project below a locked
+		// root is no member of it).
 		at, found := k, false
 		for s := k.scope; ; s = path.Dir(s) {
 			if s == "." {
 				s = ""
 			}
-			if pinned[unitKey{s, k.eco}] > 0 {
-				at, found = unitKey{s, k.eco}, true
+			if u := (unitKey{s, k.eco}); pinned[u] > 0 && (u == k || candidate[u]) {
+				at, found = u, true
 				break
 			}
 			if s == "" {
@@ -316,13 +325,16 @@ func buildFileEcosystem(name string) string {
 
 // runResolvers runs each unit's package manager in the copy and returns
 // why, for the units it could not resolve.
-func runResolvers(ctx context.Context, shadow string, units []unitKey) map[unitKey]string {
+func runResolvers(ctx context.Context, shadow string, units []unitKey, had map[string]bool) map[unitKey]string {
 	failedWhy := map[unitKey]string{}
 	for _, k := range units {
 		tool := resolveTools[k.eco]
 		dir := filepath.Join(shadow, filepath.FromSlash(k.scope))
-		if lockAt(shadow, dir, tool.locks) {
-			continue // resolved with the workspace above it
+		// A lockfile a resolver wrote above the unit answers for it (its
+		// workspace was resolved first). One the repository came with
+		// does not: the unit is here because nothing pins it.
+		if lock := lockAt(shadow, dir, tool.locks); lock != "" && !had[lock] {
+			continue
 		}
 		if _, err := exec.LookPath(tool.name); err != nil {
 			failedWhy[k] = tool.name + " is not installed"
@@ -332,10 +344,21 @@ func runResolvers(ctx context.Context, shadow string, units []unitKey) map[unitK
 		err := tool.run(rctx, shadow, dir)
 		cancel()
 		if err != nil {
-			failedWhy[k] = tool.name + ": " + err.Error()
+			failedWhy[k] = tool.name + ": " + resolveError(err)
 		}
 	}
 	return failedWhy
+}
+
+// resolveError is err's text, with npm's ERESOLVE said in words: the
+// build file asks for versions that cannot be installed together, so
+// there is no answer to give, and `npm install` stops the same way.
+func resolveError(err error) string {
+	msg := err.Error()
+	if strings.Contains(msg, "ERESOLVE") {
+		return "ERESOLVE: the versions the build file asks for conflict, so npm install stops the same way"
+	}
+	return msg
 }
 
 // merge replaces the repository's packages of the resolved units with the
@@ -380,24 +403,55 @@ func (r *resolveOutcome) merge(deps, sdeps []grove.ResolvedDependency, unlocked 
 	r.unlocked = still
 }
 
-// lockAt: one of names exists in dir or a directory above it in shadow.
-func lockAt(shadow, dir string, names []string) bool {
+// lockAt is the path of the first of names found in dir or a directory
+// above it in shadow; "" when there is none.
+func lockAt(shadow, dir string, names []string) string {
 	for d := dir; ; d = filepath.Dir(d) {
 		for _, n := range names {
 			if _, err := os.Stat(filepath.Join(d, n)); err == nil {
-				return true
+				return filepath.Join(d, n)
 			}
 		}
 		if d == shadow || !strings.HasPrefix(d, shadow) {
-			return false
+			return ""
 		}
 	}
+}
+
+// lockfilesIn lists the lockfiles the copy starts with: the repository's
+// own, before any package manager ran.
+func lockfilesIn(shadow string) map[string]bool {
+	names := map[string]bool{}
+	for _, t := range resolveTools {
+		for _, n := range t.locks {
+			names[n] = true
+		}
+	}
+	had := map[string]bool{}
+	_ = filepath.WalkDir(shadow, func(p string, d os.DirEntry, err error) error {
+		if err == nil && !d.IsDir() && names[d.Name()] {
+			had[p] = true
+		}
+		return nil
+	})
+	return had
 }
 
 // copyBuildFiles copies the repository's build files, and no source, to
 // shadow, each at its own relative path.
 func copyBuildFiles(root, shadow string) error {
-	dirs := append([]string{root}, grove.BuildDirs(root)...)
+	// A build file is read with the ones above it: MSBuild takes
+	// Directory.Build.props, Directory.Packages.props and nuget.config
+	// from every directory up to the root, and such a directory need hold
+	// no project of its own (tests/Directory.Build.props).
+	seen := map[string]bool{root: true}
+	dirs := []string{root}
+	for _, dir := range grove.BuildDirs(root) {
+		for d := dir; !seen[d] && strings.HasPrefix(d, root+string(filepath.Separator)); d = filepath.Dir(d) {
+			seen[d] = true
+			dirs = append(dirs, d)
+		}
+	}
 	for _, dir := range dirs {
 		rel, err := filepath.Rel(root, dir)
 		if err != nil {

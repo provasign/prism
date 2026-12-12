@@ -72,6 +72,9 @@ type Server struct {
 	// advisory, when set, serves the Vulnerability view (advisory.go).
 	advisory AdvisoryFunc
 	advCache advisoryCached
+
+	// idx: the index run the page can watch (indexing.go).
+	idx indexing
 }
 
 // OpenRepoFunc starts (or finds running) the explorer for the other
@@ -104,12 +107,17 @@ func (s *Server) load(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	s.model.Store(BuildModel(s.root, syms, edges))
+	s.serve(BuildModel(s.root, syms, edges))
+	return nil
+}
+
+// serve makes m the model the server answers from.
+func (s *Server) serve(m *Model) {
+	s.model.Store(m)
 	s.impactMu.Lock()
 	s.impactCache = lru.New[string, map[string]any](impactCacheLimit)
 	s.impactMu.Unlock()
 	s.loadedAt.Store(time.Now().Unix())
-	return nil
 }
 
 // Model returns the model currently served.
@@ -136,6 +144,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/sbom.cdx.json", s.download("sbom"))
 	mux.HandleFunc("GET /api/cbom.cdx.json", s.download("cbom"))
 	mux.HandleFunc("POST /api/sbom/ask", s.sbomAsk)
+	mux.HandleFunc("GET /api/index-progress", s.indexProgressView)
 	mux.HandleFunc("POST /api/reload", s.reload)
 	mux.HandleFunc("POST /api/open-repo", s.openRepoView)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -148,6 +157,10 @@ func (s *Server) Handler() http.Handler {
 		if s.token != "" && strings.HasPrefix(r.URL.Path, "/api/") &&
 			subtle.ConstantTimeCompare([]byte(r.Header.Get("X-Prism-Token")), []byte(s.token)) != 1 {
 			http.Error(w, "missing or wrong token: open the address prism graph printed", http.StatusUnauthorized)
+			return
+		}
+		if s.idx.pending && s.Model() == nil && strings.HasPrefix(r.URL.Path, "/api/") && r.URL.Path != "/api/index-progress" {
+			writeErr(w, http.StatusServiceUnavailable, errNotReady)
 			return
 		}
 		mux.ServeHTTP(w, r)

@@ -152,7 +152,11 @@ From the root of a repository:
    prism index .
    ```
 
-   This is optional: the first query builds the index if it is missing.
+   This is optional: the first query builds the index if it is missing. A run reports where it
+   is on stderr: the step (of 6: listing files, parsing, storing, compiler passes, building
+   edges, writing edges), the files or symbols done, and the time spent. On a terminal that is
+   one line redrawn in place; in a pipe or an agent's shell it is a line per step once a run
+   passes ten seconds, so a short run prints nothing. `PRISM_NO_PROGRESS=1` turns it off.
 3. **Restart or reload your coding agent.** In Claude Code with MCP, approve the `.mcp.json`
    servers if asked, then check with `claude mcp list`.
 4. **Commit the files init wrote.**
@@ -232,6 +236,7 @@ prism export --format scip -o index.scip     # the graph as a SCIP index (Source
 prism sbom -o sbom.cdx.json                  # CycloneDX 1.6 software bill of materials
 prism sbom --vulnerabilities --format text   # the same, with known vulnerabilities from OSV
 prism sbom --resolve                         # ask the package manager where no lockfile pins versions
+prism sbom --fixtures                        # also read the lockfiles below test-fixture directories
 prism cbom -o cbom.cdx.json                  # CycloneDX 1.6 cryptography bill of materials
 prism deps                                   # each build unit's dependencies, versions and use sites
 prism deps github.com/spf13/cobra --sites    # the symbols used from one dependency, every site
@@ -252,8 +257,23 @@ Objective-C and C/C++ `Package.resolved` (also inside an Xcode project), `Cartfi
 `Podfile.lock`, `conan.lock`, `vcpkg.json` (its features' dependencies too) and the projects a CMake file
 fetches (`FetchContent_Declare`, `ExternalProject_Add`, `CPMAddPackage`). Every directory is read, however deep, except
 dependency, build output and test-fixture trees. Each component has a package URL, its version,
-and how the version is known (`locked`, `declared`, `observed`, `resolved`, `unknown`). Both
-commands build the index when the repository has none, as every query command does.
+and how the version is known (`locked`, `declared`, `observed`, `resolved`, `unknown`).
+
+`prism sbom` needs no index for a repository without Java or Kotlin: the packages come from the
+build files, so a first run takes seconds and builds nothing. With Java or Kotlin code, or a
+Maven or Gradle build, the classpath comes from the index, and the index is built first when
+the repository has none. For a Gradle build that is every source set's classpath: main and
+test, and others such as `jmh` or `integrationTest` as development dependencies. `prism cbom`
+reads the code and always uses the index.
+
+The package list needs no index. Which of your code uses a package does: `prism deps <package>
+--sites`, the Vulnerability view of `prism graph`, callers and change impact all read the code
+index. They build it on first use and show their progress. After an SBOM made without an index,
+and after one that lists vulnerabilities, `prism sbom` says so on stderr.
+
+Directories named `fixtures` or `__fixtures__` are left out and named in the output: a
+fixture's lockfile lists what a test installs, not what the project ships. `--fixtures` reads
+them too.
 
 Where a build unit has no lockfile, Prism reads what else is on disk, and says which it read:
 
@@ -307,7 +327,11 @@ Two options do more, and only when you pass them:
   package manager contacts the registries the project is configured for. The packages are marked
   `resolved` with the date, and the SBOM stays incomplete: a later install can choose other
   versions. A package manager that is missing or fails is named. Nothing runs for a repository
-  marked untrusted.
+  marked untrusted. A C# project is restored with the `Directory.Build.props`,
+  `Directory.Packages.props` and other `.props` and `.targets` files of the directories above it.
+  Where a `pom.xml` and a Gradle build sit side by side, the index asks Maven; `--resolve` asks
+  the Gradle build too, in place as the index asks one (Gradle's project cache stays outside the
+  repository), and adds the packages only Gradle resolves.
 - `--vulnerabilities` looks up each listed package version at [OSV](https://osv.dev) and adds
   the known vulnerabilities as CycloneDX `vulnerabilities`: id, aliases (the CVE), severity, CVSS
   vector, the versions that fix it, and the components affected. It sends each package's
@@ -371,7 +395,8 @@ prism deps --tree jackson-databind  # the part below one package
 
 **From an advisory to the code that reaches it.** Prism has no vulnerability database. Given a
 package and symbol from an advisory, it answers whether the build has the package, why, and
-which code calls the symbol:
+which code calls the symbol. Whether the build has the package comes from the build files; which
+code calls it comes from the code index, built on first use when the repository has none:
 
 ```sh
 prism deps --why github.com/google/licensecheck            # in the build? through which chain?
@@ -416,6 +441,9 @@ An independent re-check on v2.3.0, with what the figures do not show, is in
 [recheck-2026-12-10.md](docs/research/sbom-cbom-comparison-2026-12-09/recheck-2026-12-10.md).
 A check on 13 repositories used for neither, with the cases v2.4.1 fixed, is in
 [heldout-2026-12-11.md](docs/research/sbom-cbom-comparison-2026-12-09/heldout-2026-12-11.md).
+What was behind the weakest figures (C#, Java, fixture lockfiles, licenses, the first run), and
+the figures with `--resolve`, `--fixtures` and `--fetch-licenses`, is in
+[followup-2026-12-11.md](docs/research/sbom-cbom-comparison-2026-12-09/followup-2026-12-11.md).
 
 `prism cbom` lists the cryptographic assets the repository's own Go, Java,
 JavaScript/TypeScript and Python code names: algorithms (with primitive, mode, padding, curve and
@@ -620,6 +648,9 @@ prism graph --no-open --port 9000 path/to/repo
 
 `prism graph` serves an interactive view of the indexed graph on localhost until you press Ctrl+C.
 It opens on the **Code** view: the repository's packages and the dependencies between them.
+The page opens at once. While the index is built or brought up to date it shows the step, a
+progress bar and the time spent, and the graph when the index is ready; **Re-index** shows the
+step it is on.
 
 | To | Do |
 |---|---|

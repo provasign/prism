@@ -121,7 +121,12 @@ func sortGraph(g *DepGraph) {
 		}
 		return key(a.To) < key(b.To)
 	})
-	sort.SliceStable(g.Gaps, func(i, j int) bool { return g.Gaps[i].File < g.Gaps[j].File })
+	sort.SliceStable(g.Gaps, func(i, j int) bool {
+		if g.Gaps[i].File != g.Gaps[j].File {
+			return g.Gaps[i].File < g.Gaps[j].File
+		}
+		return g.Gaps[i].Reason < g.Gaps[j].Reason
+	})
 }
 
 type javaGraph struct {
@@ -214,7 +219,7 @@ func (jg *javaGraph) gradle(m grove.JavaModuleResolution) {
 			continue
 		}
 		k := [2]string{e.From, e.To}
-		if !strings.HasPrefix(e.Config, "test") {
+		if gradleMainConfig(e.Config) {
 			inMain[k] = true
 		}
 		edges = append(edges, rec{from: e.From, to: e.To})

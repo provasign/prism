@@ -2,6 +2,7 @@ package core
 
 import (
 	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -180,5 +181,85 @@ func TestResolveCandidatesSharedProps(t *testing.T) {
 	k := unitKey{"app", "nuget"}
 	if len(units) != 1 || units[0] != k || file[k] != "app/demo.csproj" || len(also[k]) != 1 || also[k][0] != "app/Directory.Packages.props" {
 		t.Errorf("units %v file %v also %v", units, file, also)
+	}
+}
+
+// MSBuild reads Directory.Build.props from every directory above a
+// project, and such a directory need hold no project of its own. The copy
+// a package manager runs in has those files, and a shared .props a project
+// imports.
+func TestCopyBuildFilesParents(t *testing.T) {
+	root := t.TempDir()
+	planWrite(t, root, "Directory.Packages.props", `<Project><ItemGroup><PackageVersion Include="xunit" Version="2.9.0" /></ItemGroup></Project>`)
+	planWrite(t, root, "tests/Directory.Build.props", `<Project><PropertyGroup><TargetFramework>net8.0</TargetFramework></PropertyGroup></Project>`)
+	planWrite(t, root, "tests/shared/Common.props", `<Project />`)
+	planWrite(t, root, "tests/shared/unit/Unit.csproj", `<Project Sdk="Microsoft.NET.Sdk"><ItemGroup><PackageReference Include="xunit" /></ItemGroup></Project>`)
+	planWrite(t, root, "tests/shared/unit/Unit.cs", `class A {}`)
+	shadow := t.TempDir()
+	if err := copyBuildFiles(root, shadow); err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range []string{"Directory.Packages.props", "tests/Directory.Build.props", "tests/shared/Common.props", "tests/shared/unit/Unit.csproj"} {
+		if _, err := os.Stat(filepath.Join(shadow, f)); err != nil {
+			t.Errorf("%s was not copied", f)
+		}
+	}
+	if _, err := os.Stat(filepath.Join(shadow, "tests/shared/unit/Unit.cs")); err == nil {
+		t.Errorf("source was copied")
+	}
+}
+
+// A project below a root that has its own lockfile, and is no member of
+// it (a sample, an example): the root's lockfile does not answer for it.
+// It is resolved on its own, and the root's packages stay locked.
+func TestResolveBelowLockedRoot(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the fake package managers are shell scripts")
+	}
+	root := t.TempDir()
+	planWrite(t, root, "package.json", `{"name":"lib","version":"1.0.0","dependencies":{"b":"^2.0.0"}}`)
+	planWrite(t, root, "package-lock.json", `{"name":"lib","lockfileVersion":3,"packages":{"":{"name":"lib","dependencies":{"b":"^2.0.0"}},"node_modules/b":{"version":"2.1.0"}}}`)
+	planWrite(t, root, "sample/app/package.json", `{"name":"app","version":"1.0.0","dependencies":{"a":"^1.0.0"}}`)
+	planWrite(t, root, "sample/broken/package.json", `{"name":"broken","version":"1.0.0","dependencies":{"z":"^9.0.0"}}`)
+	bin := t.TempDir()
+	fakeTool(t, bin, "npm", `case "$PWD" in */sample/app) ;; *) echo "npm ERR! notarget No matching version found for z@^9.0.0." >&2; exit 1;; esac
+printf '%s' '{"name":"app","lockfileVersion":3,"packages":{"":{"name":"app","dependencies":{"a":"^1.0.0"}},"node_modules/a":{"version":"1.4.0"}}}' > package-lock.json`)
+	t.Setenv("PATH", bin)
+	deps, unlocked := grove.RepositoryDependencies(root), grove.UnlockedManifests(root)
+	res := resolveUnpinned(context.Background(), root, deps, unlocked, time.Date(2026, 12, 11, 9, 0, 0, 0, time.UTC))
+	var lines []string
+	for _, d := range res.deps {
+		lines = append(lines, d.Scope+" "+d.Name+"@"+d.Version+" "+d.Evidence+" "+d.Source)
+	}
+	sort.Strings(lines)
+	want := []string{
+		" b@2.1.0 locked package-lock.json",
+		"sample/app a@1.4.0 resolved sample/app/package.json",
+		"sample/broken z@ declared sample/broken/package.json",
+	}
+	if strings.Join(lines, "\n") != strings.Join(want, "\n") {
+		t.Errorf("dependencies:\n%s\nwant:\n%s", strings.Join(lines, "\n"), strings.Join(want, "\n"))
+	}
+	if got := strings.Join(res.done, "; "); got != "sample/app/package.json (npm, versions as of 2026-12-11)" {
+		t.Errorf("done: %s", got)
+	}
+	if len(res.failed) != 1 || !strings.HasPrefix(res.failed[0], "sample/broken/package.json (npm: ") {
+		t.Errorf("failed: %v", res.failed)
+	}
+	var files []string
+	for _, u := range res.unlocked {
+		files = append(files, u.File)
+	}
+	if got := strings.Join(files, " "); got != "sample/broken/package.json" {
+		t.Errorf("still unlocked: %s", got)
+	}
+}
+
+func TestResolveErrorERESOLVE(t *testing.T) {
+	if got := resolveError(errors.New("npm error code ERESOLVE")); !strings.Contains(got, "conflict") || !strings.Contains(got, "ERESOLVE") {
+		t.Errorf("got %q", got)
+	}
+	if got := resolveError(errors.New("exit status 1")); got != "exit status 1" {
+		t.Errorf("got %q", got)
 	}
 }

@@ -283,8 +283,18 @@ type SBOMOptions struct {
 	// Vulnerabilities looks up, at OSV, the known vulnerabilities of each
 	// listed package version (sbomvuln.go). Off: nothing leaves the machine.
 	Vulnerabilities bool
+	// Fixtures reads the build files below test-fixture directories
+	// (fixtures, __fixtures__) too. Off: they are left out and named in
+	// NotRead, since a fixture's lockfile lists what a test installs, not
+	// what the project ships.
+	Fixtures bool
+	// Sources, when not nil, is the repository's source files as
+	// SBOMSourcesUnindexed listed them: the repository has no index and
+	// its SBOM needs none, so nothing is read from one.
+	Sources map[string][]string
 
-	licenseAPI string // tests: the services' addresses
+	gradle     gradleAsk // tests: the Gradle build's answer
+	licenseAPI string    // tests: the services' addresses
 	vulnAPI    string
 	now        func() time.Time
 }
@@ -310,12 +320,19 @@ func hasJVMCode(cov []DepsCoverage) bool {
 // SBOM lists the repository's resolved third-party packages.
 func SBOM(ctx context.Context, root string, opts SBOMOptions) (SBOMReport, error) {
 	rep := SBOMReport{Components: []SBOMComponent{}}
-	imports, err := grove.ReadFileImports(ctx, root)
-	if err != nil {
-		return rep, err
+	grove.ReadFixtureBuilds(root, opts.Fixtures)
+	imports := opts.Sources
+	if imports == nil {
+		var err error
+		if imports, err = grove.ReadFileImports(ctx, root); err != nil {
+			return rep, err
+		}
 	}
 	var scope *bomScope
 	rep.Coverage, scope, rep.NotCounted = bomCoverage(ctx, root, imports)
+	if opts.Sources != nil {
+		unindexedCoverage(rep.Coverage)
+	}
 	byRef := map[string]*SBOMComponent{}
 	var gaps []string
 	add := func(c SBOMComponent, scope, path, source, note string, direct, dev bool) {
@@ -363,12 +380,27 @@ func SBOM(ctx context.Context, root string, opts SBOMOptions) (SBOMReport, error
 	}
 	javaNamed, javaLocked := sbomPackages(deps, lr, add, unitComponent)
 	javaNote, javaRecorded := sbomJava(root, g, lr, add, unitComponent, javaNamed, javaLocked)
+	gradleRead := false
+	if file := gradleBesidePOM(root); opts.Resolve && file != "" {
+		ask := opts.gradle
+		if ask == nil {
+			ask = grove.GradleBuildResolution
+		}
+		done, failed := sbomGradleBeside(ctx, root, file, ask, lr, byRef, add, opts.time())
+		if gradleRead = done != ""; gradleRead {
+			rep.Resolved = append(rep.Resolved, done)
+			g.Gaps = append(g.Gaps, grove.DependencyGraphGap{File: file, Reason: "the edges are Maven's, from pom.xml: what the Gradle build's packages depend on is not in the graph"})
+			sortGraph(&g)
+		} else {
+			rep.ResolveFailed = append(rep.ResolveFailed, failed)
+		}
+	}
 	sbomGraph(&rep, g, sbomGraphInput{root: root, byRef: byRef, unitComponent: unitComponent, add: add, lr: lr, javaRecorded: javaRecorded && hasJVMCode(rep.Coverage)})
 	gaps = append(gaps, unlockedGaps(unlocked, scope)...)
 	for _, f := range rep.ResolveFailed {
 		gaps = append(gaps, "not resolved: "+f)
 	}
-	gaps = append(gaps, sbomLanguageGaps(root, rep.Coverage, javaNote, javaRecorded)...)
+	gaps = append(gaps, sbomLanguageGaps(root, rep.Coverage, javaNote, javaRecorded, gradleRead)...)
 	if opts.FetchLicenses || opts.Vulnerabilities {
 		comps := make([]*SBOMComponent, 0, len(byRef))
 		for _, c := range byRef {
@@ -499,7 +531,7 @@ func sbomJava(root string, g DepGraph, lr *licenseReader, add sbomAdder, unitCom
 
 // sbomLanguageGaps names the languages present whose packages are not
 // all known.
-func sbomLanguageGaps(root string, coverage []DepsCoverage, javaNote string, javaRecorded bool) []string {
+func sbomLanguageGaps(root string, coverage []DepsCoverage, javaNote string, javaRecorded, gradleRead bool) []string {
 	var gaps []string
 	for _, c := range coverage {
 		if c.Files == 0 {
@@ -523,8 +555,9 @@ func sbomLanguageGaps(root string, coverage []DepsCoverage, javaNote string, jav
 			}
 			// The index takes Maven's classpath when the root has a
 			// pom.xml; a Gradle build beside it can bring other packages.
-			if g := gradleBesidePOM(root); g != "" {
-				gaps = append(gaps, "java (the Gradle build "+g+" is not read: the classpath is Maven's, from pom.xml)")
+			// --resolve asks it (sbomGradleBeside).
+			if g := gradleBesidePOM(root); g != "" && !gradleRead {
+				gaps = append(gaps, "java (the Gradle build "+g+" is not read: the classpath is Maven's, from pom.xml; --resolve asks Gradle too)")
 			}
 		default:
 			gaps = append(gaps, c.Language+" (dependencies not verified)")

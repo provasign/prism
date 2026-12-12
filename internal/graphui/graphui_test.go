@@ -3,7 +3,9 @@ package graphui
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -731,4 +733,85 @@ func TestSymbolViewShowsMethodTakenAsValue(t *testing.T) {
 		}
 	}
 	t.Fatalf("no %q link from watcher.Close: %+v", valueKind, g.Links)
+}
+
+// A server started before its index is ready serves the page and the
+// index progress, refuses the rest, and serves the graph once loaded. An
+// index without code symbols is never served.
+func TestPendingServer(t *testing.T) {
+	var syms []grove.SymbolRecord
+	snap := func(context.Context) ([]grove.SymbolRecord, []grove.Edge, error) { return syms, nil, nil }
+	srv := NewPendingServer("/repo/demo", "test", snap, nil, nil)
+	progress := grove.IndexProgress{Running: true, Step: 2, Steps: 6, Text: "parsing files: 1 of 4", Percent: 25, Seconds: 3}
+	srv.SetIndexProgress(func() grove.IndexProgress { return progress })
+	ts := httptest.NewServer(srv.Handler())
+	defer ts.Close()
+	get := func(path string) (int, string) {
+		resp, err := http.Get(ts.URL + path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close()
+		b, _ := io.ReadAll(resp.Body)
+		return resp.StatusCode, string(b)
+	}
+	if code, _ := get("/"); code != 200 {
+		t.Errorf("page while indexing: %d", code)
+	}
+	if code, body := get("/api/meta"); code != 503 || !strings.Contains(body, "not ready") {
+		t.Errorf("meta while indexing: %d %s", code, body)
+	}
+	code, body := get("/api/index-progress")
+	for _, want := range []string{`"ready":false`, `"running":true`, `"step":2`, `"steps":6`, `"text":"parsing files: 1 of 4"`, `"percent":25`} {
+		if code != 200 || !strings.Contains(body, want) {
+			t.Errorf("progress: %d %s, want %s", code, body, want)
+		}
+	}
+	if err := srv.Load(context.Background()); !errors.Is(err, ErrNoSymbols) {
+		t.Fatalf("Load of an empty index = %v, want ErrNoSymbols", err)
+	}
+	if srv.Model() != nil {
+		t.Fatal("an empty graph is served")
+	}
+	shown, watching := srv.FailureShown()
+	if !watching {
+		t.Error("a page asked for the progress; FailureShown says none did")
+	}
+	srv.Fail("the index holds no code symbols")
+	progress = grove.IndexProgress{Percent: -1}
+	if _, body := get("/api/index-progress"); !strings.Contains(body, `"failed":"the index holds no code symbols"`) {
+		t.Errorf("failure not reported: %s", body)
+	}
+	select {
+	case <-shown:
+	default:
+		t.Error("the failure was served but FailureShown is still open")
+	}
+
+	syms = []grove.SymbolRecord{sym("a/a.go", "A", "function", 1)}
+	if err := srv.Load(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if code, body := get("/api/meta"); code != 200 || !strings.Contains(body, `"name":"demo"`) {
+		t.Errorf("meta once loaded: %d %s", code, body)
+	}
+}
+
+// An index run that failed is not "no graph": the stored graph may still
+// load, so the page keeps waiting until Load or Fail.
+func TestPendingServerRunFailed(t *testing.T) {
+	snap := func(context.Context) ([]grove.SymbolRecord, []grove.Edge, error) { return nil, nil, nil }
+	srv := NewPendingServer("/repo/demo", "test", snap, nil, nil)
+	srv.SetIndexProgress(func() grove.IndexProgress { return grove.IndexProgress{Failed: "disk full", Percent: -1} })
+	ts := httptest.NewServer(srv.Handler())
+	defer ts.Close()
+	resp, err := http.Get(ts.URL + "/api/index-progress")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	b, _ := io.ReadAll(resp.Body)
+	if strings.Contains(string(b), `"failed"`) || !strings.Contains(string(b), `"ready":false`) {
+		t.Errorf("got %s", b)
+	}
 }

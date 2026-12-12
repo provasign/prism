@@ -106,7 +106,13 @@ var commandTable = []*command{
                                   every analyzer now, skipping retry waits;
                                   [--rebuild] deletes the index and builds it
                                   from scratch (repair for a broken index);
-                                  [--untrusted|--trusted] for this run (see prism trust)
+                                  [--untrusted|--trusted] for this run (see prism trust).
+                                  Progress goes to stderr: the step (of 6), the
+                                  files or symbols done and the time spent, on
+                                  one line redrawn in place on a terminal, and
+                                  elsewhere a line per step once a run passes
+                                  ten seconds. Any command that builds the index
+                                  reports the same. PRISM_NO_PROGRESS=1 turns it off
 `},
 	{name: "watch", flags: "--debounce=", run: cmdWatch, help: `  prism watch [dir]               Keep the index warm: delta-reindex on file save
                                   (push model; [--debounce 2s], Ctrl+C to stop)
@@ -369,7 +375,7 @@ var commandTable = []*command{
                                   [--format cyclonedx|text|json] (json: each site's
                                   classification; [--json] = --format json)
 `},
-	{name: "sbom", flags: "--fetch-licenses --resolve --vulnerabilities --format= --json --output= -o= --dir=", run: cmdSBOM, help: `  prism sbom [dir]                A CycloneDX 1.6 software bill of materials: the packages
+	{name: "sbom", flags: "--fetch-licenses --resolve --vulnerabilities --fixtures --format= --json --output= -o= --dir=", run: cmdSBOM, help: `  prism sbom [dir]                A CycloneDX 1.6 software bill of materials: the packages
                                   the build units resolve (Go modules, npm locks, the Java
                                   classpath; Cargo, Composer, NuGet, Python, Swift,
                                   CocoaPods, Carthage and Conan locks, vcpkg.json), with
@@ -378,8 +384,11 @@ var commandTable = []*command{
                                   depends on which (the graph prism deps --tree prints; a
                                   dependencies composition says whether it is complete).
                                   Versions are the build files' own; a go.work above the
-                                  repository is not applied. Builds the index when the
-                                  repository has none.
+                                  repository is not applied. A repository with Java or
+                                  Kotlin is indexed first when it has no index (the
+                                  classpath comes from the index); any other is read
+                                  from its build files, with no index built. The package
+                                  list needs no index; which code uses a package does.
                                   [-o|--output file] write there, not to stdout
                                   [--dir dir] the repository (as [dir])
                                   [--format cyclonedx|text|json] ([--json] = --format json)
@@ -395,6 +404,10 @@ var commandTable = []*command{
                                   written to and nothing is installed. The package
                                   manager contacts the project's registries. Those
                                   packages are marked resolved, with the date, not locked.
+                                  [--fixtures] also read the build files below test-fixture
+                                  directories (fixtures, __fixtures__). They are left out
+                                  otherwise and named in the output: a fixture's lockfile
+                                  lists what a test installs, not what the project ships.
                                   [--vulnerabilities] look up each listed package version
                                   at OSV (osv.dev) and add the known vulnerabilities, with
                                   severity and fixed versions (sends each package's
@@ -402,6 +415,10 @@ var commandTable = []*command{
                                   a directory, taken from a private npm registry, or a Go
                                   module GOPRIVATE covers). Without it the SBOM says
                                   nothing about vulnerabilities.
+                                  The SBOM names the affected packages. Whether your code
+                                  calls one is not in it: prism deps <package> --sites and
+                                  the Vulnerability view of prism graph answer that from
+                                  the code index, which they build on first use.
 `},
 	{name: "export", flags: "--format= --output= -o=", run: cmdExport, help: `  prism export --format scip [dir] [-o index.scip]  The indexed graph as a SCIP index
                                   (definitions, resolved references, implementation
