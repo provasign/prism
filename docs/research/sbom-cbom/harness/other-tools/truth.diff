@@ -1,0 +1,17 @@
+31,37d30
+<     if eco == "pypi":  # PEP 440: 0.20 == 0.20.0
+<         m = re.match(r"^(\d+(?:\.\d+)*)(.*)$", ver)
+<         if m:
+<             parts = m.group(1).split(".")
+<             while len(parts) > 1 and parts[-1] == "0":
+<                 parts.pop()
+<             ver = ".".join(parts) + m.group(2)
+790,797d782
+< 
+< 
+< def canon(key):
+<     eco, rest = key.split(":", 1)
+<     if eco != "pypi" or "@" not in rest:
+<         return key
+<     name, ver = rest.rsplit("@", 1)
+<     return norm(eco, name, ver)

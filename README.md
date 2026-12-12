@@ -433,17 +433,13 @@ differences.
 Checked against independent tools on 22 repositories: package lists match Syft's for Go, npm,
 pnpm, yarn, Cargo, Composer, NuGet and Python locks; licenses match Maven's effective POM or
 Syft's parent-POM resolver for every Maven package, `cargo metadata` for every crate Cargo reads,
-and Syft for Go modules, npm, Composer and Python packages, where both have one. A wider
-comparison with Syft, Trivy, cdxgen and CBOMkit on 45 SBOM and 20 CBOM repositories, every
-difference adjudicated, is in
-[docs/research/sbom-cbom-comparison-2026-12-09](docs/research/sbom-cbom-comparison-2026-12-09/README.md).
-An independent re-check on v2.3.0, with what the figures do not show, is in
-[recheck-2026-12-10.md](docs/research/sbom-cbom-comparison-2026-12-09/recheck-2026-12-10.md).
-A check on 13 repositories used for neither, with the cases v2.4.1 fixed, is in
-[heldout-2026-12-11.md](docs/research/sbom-cbom-comparison-2026-12-09/heldout-2026-12-11.md).
-What was behind the weakest figures (C#, Java, fixture lockfiles, licenses, the first run), and
-the figures with `--resolve`, `--fixtures` and `--fetch-licenses`, is in
-[followup-2026-12-11.md](docs/research/sbom-cbom-comparison-2026-12-09/followup-2026-12-11.md).
+and Syft for Go modules, npm, Composer and Python packages, where both have one.
+
+How Prism v2.5.0 compares with cdxgen, OSV-Scanner, Trivy, Syft, GitHub's dependency graph,
+Microsoft sbom-tool and CBOMkit, on 43 repositories and 13 held-out ones, with and without
+`--resolve`, and what it still misses, is in [docs/research/sbom-cbom](docs/research/sbom-cbom/README.md).
+With defaults, Prism finds 97.9% of the packages the projects' lockfiles pin at 99.5% precision
+(cdxgen 98.1% and 98.9%); with `--resolve`, 99.8%.
 
 `prism cbom` lists the cryptographic assets the repository's own Go, Java,
 JavaScript/TypeScript and Python code names: algorithms (with primitive, mode, padding, curve and
