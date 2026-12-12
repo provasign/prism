@@ -4,8 +4,11 @@
 and `prism cbom`; the explorer's Libraries, SBOM, CBOM and Crypto views shipped in v2.1.0 and
 v2.2.0. Step 7 (agent-visible pin line) is not started and waits for the A/B gate. Two answers
 did change outside step 7: C# cross-repository references became name-matched only, and Kotlin
-sites are labelled import-scoped. The one network call is the opt-in `prism sbom
---fetch-licenses` (deps.dev). The rest of this document is the working record as written; dated
+sites are labelled import-scoped. Network calls and package-manager runs are opt-in only:
+`prism sbom --fetch-licenses` (deps.dev), and since v2.4.0 `--vulnerabilities` (OSV) and
+`--resolve` (the package manager, in a temporary copy). Statements below that Prism runs no
+package manager and makes no network call describe the default. Measured results are in
+[docs/research/sbom-cbom](../research/sbom-cbom/README.md). The rest of this document is the working record as written; dated
 statements such as "committed locally" describe that day. See
 [Status and limits found](#status-and-limits-found-2026-12-07).
 

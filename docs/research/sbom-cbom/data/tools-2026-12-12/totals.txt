@@ -1,0 +1,16 @@
+all
+  prism   TP  18685 FN  4338 FP    77  recall  81.2  precision  99.6
+  syft    TP  22028 FN   995 FP  1571  recall  95.7  precision  93.3
+  trivy   TP  22126 FN   897 FP    63  recall  96.1  precision  99.7
+  cdxgen  TP  22638 FN   385 FP   176  recall  98.3  precision  99.2
+  osv     TP  22193 FN   830 FP   257  recall  96.4  precision  98.9
+  sbomtool TP  15942 FN  7081 FP   138  recall  69.2  precision  99.1
+  github  TP  20815 FN  2208 FP  1268  recall  90.4  precision  94.3
+project
+  prism   TP  16352 FN   349 FP    77  recall  97.9  precision  99.5
+  syft    TP  15796 FN   905 FP  1571  recall  94.6  precision  91.0
+  trivy   TP  15887 FN   814 FP    63  recall  95.1  precision  99.6
+  cdxgen  TP  16381 FN   320 FP   176  recall  98.1  precision  98.9
+  osv     TP  15987 FN   714 FP   257  recall  95.7  precision  98.4
+  sbomtool TP   9938 FN  6763 FP   138  recall  59.5  precision  98.6
+  github  TP  14780 FN  1921 FP  1268  recall  88.5  precision  92.1

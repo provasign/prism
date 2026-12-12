@@ -1,0 +1,42 @@
+same-commit subset: 18 repos: axios cppgraphqlgen eshop fixed-containers flask gin httpx jjwt koel petclinic rage resdata ripgrep sourcekitten swiftlint tca textual xtr
+  prism      93.2 /  99.6  (2912/3126, +13)
+  syft       89.4 /  75.5  (2795/3126, +908)
+  trivy      87.4 /  99.7  (2731/3126, +9)
+  cdxgen     92.6 /  98.9  (2895/3126, +31)
+  osv        89.4 /  97.3  (2796/3126, +79)
+  sbomtool   69.2 /  97.0  (2164/3126, +67)
+  github     84.7 /  98.4  (2647/3126, +44)
+
+per ecosystem, project scope: recall / precision
+  cargo     truth  1419 prism=100% syft=100% trivy=90% cdxgen=99% osv=100% sbomtool=97% github=100%
+  composer  truth   662 prism=100% syft=74% trivy=100% cdxgen=100% osv=100% sbomtool=0% github=90%
+  conan     truth     9 prism=100% syft=78% trivy=78% cdxgen=78% osv=100% sbomtool=0% github=0%
+  go        truth   533 prism=100% syft=100% trivy=100% cdxgen=99% osv=100% sbomtool=55% github=96%
+  maven     truth   472 prism=90% syft=62% trivy=26% cdxgen=88% osv=51% sbomtool=66% github=6%
+  npm       truth 12046 prism=100% syft=100% trivy=100% cdxgen=100% osv=100% sbomtool=65% github=94%
+  nuget     truth   685 prism=56% syft=37% trivy=56% cdxgen=71% osv=38% sbomtool=0% github=13%
+  pypi      truth   816 prism=100% syft=86% trivy=100% cdxgen=95% osv=100% sbomtool=8% github=95%
+  swift     truth    55 prism=100% syft=100% trivy=100% cdxgen=100% osv=0% sbomtool=0% github=47%
+  vcpkg     truth     4 prism=50% syft=0% trivy=0% cdxgen=0% osv=0% sbomtool=0% github=0%
+
+osv
+      45  extra: another version of a true package
+     104  extra: package the lockfiles do not hold
+     108  extra: range or bracket, not a version
+      55  miss: ecosystem not read in this repo
+       1  miss: listed at another version
+     335  miss: package absent
+     323  miss: tool found no package source
+sbomtool
+      48  extra: another version of a true package
+      90  extra: package the lockfiles do not hold
+    4046  miss: ecosystem not read in this repo
+     539  miss: listed at another version
+    2178  miss: package absent
+github
+     494  extra: another version of a true package
+     368  extra: package the lockfiles do not hold
+     406  extra: range or bracket, not a version
+     332  miss: ecosystem not read in this repo
+     380  miss: listed at another version
+    1209  miss: package absent

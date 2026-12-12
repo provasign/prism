@@ -1,0 +1,31 @@
+11,13c11,12
+< N = "/private/tmp/claude-501/s/105085785202/scratchpad"
+< sys.path.insert(0, N + "/h")
+< from truth import norm, corpora, canon  # noqa: E402
+---
+> sys.path.insert(0, S + "/h")
+> from truth import norm, corpora  # noqa: E402
+17c16
+< TOOLS = ["prism", "syft", "trivy", "cdxgen", "osv", "sbomtool", "github"]
+---
+> TOOLS = ["prism", "syft", "trivy", "cdxgen"]
+77c76
+<     f = f"{N}/out/{n}.{tool}.json"
+---
+>     f = f"{S}/out/{n}.{tool}.json"
+126,128d124
+<     tr["packages"] = {canon(k): v for k, v in tr["packages"].items()}
+<     tr["edges"] = [[canon(a), canon(b)] for a, b in tr["edges"]]
+<     tr["direct"] = [canon(k) for k in tr["direct"]]
+181c177
+<     os.makedirs(N + "/cmp", exist_ok=True)
+---
+>     os.makedirs(S + "/cmp", exist_ok=True)
+187c183
+<         json.dump(r, open(f"{N}/cmp/{n}.json", "w"), indent=1, default=list)
+---
+>         json.dump(r, open(f"{S}/cmp/{n}.json", "w"), indent=1, default=list)
+196c192
+<     json.dump(summ, open(f"{N}/cmp/summary.json", "w"), indent=1)
+---
+>     json.dump(summ, open(f"{S}/cmp/summary.json", "w"), indent=1)
