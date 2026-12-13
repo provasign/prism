@@ -475,9 +475,12 @@ forward secrecy).
 Go, Java and TypeScript sites come from each language's compiler, so the name at a site is the
 declaration the compiler resolved. JavaScript and TypeScript call sites need the TypeScript
 compiler: the project's own `typescript` dependency, or a TypeScript 5 installed globally
-(`npm install -g typescript@5`) or named by `GROVE_TYPESCRIPT`. Without one, a JavaScript
-project's CBOM lists its key and certificate files and no call sites, is marked incomplete, and
-says what to install; `prism index --force` then reads them. Python sites are read through the names a file imports
+(`npm install -g typescript@5`) or named by `GROVE_TYPESCRIPT`. Without one, Node `crypto` and
+WebCrypto calls are read by name, with their constant arguments; the CBOM is marked incomplete and
+says what to install, and `prism index --force` then reads them with the compiler. A call on a value
+the compiler cannot type (a helper module's getter, a Deno project) is read by name too. A method
+called on a Python crypto object held in a local name (`h.finalize()`) is an operation on its
+algorithm, and every operation on a value whose algorithm is known is listed as a use of that asset. Python sites are read through the names a file imports
 (`hashlib`, `hmac`, `ssl`, `secrets`, `cryptography`, PyCryptodome, PyNaCl, pyOpenSSL, bcrypt,
 argon2, `ecdsa`, `rsa`), which is less exact; a document with Python sites says so and is marked
 incomplete. An index an older engine wrote may lack sites and is rebuilt first.
