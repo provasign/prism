@@ -468,7 +468,8 @@ func goTLSCatalog(named namedFn, byArg byArgFn, op, none whyFn) {
 			named("go:crypto/tls#"+c, s.asset(), "")
 		}
 	}
-	none("go:crypto/tls#TLS_FALLBACK_SCSV", "a signal in the handshake, not a cipher suite")
+	// TLS_FALLBACK_SCSV is not a cipher suite: it is TLS's downgrade
+	// protection, so its site names TLS (the crypto/tls prefix rule).
 	op("go:crypto/tls#Conn.", "a method of a TLS connection")
 	op("go:crypto/tls#ConnectionState.", "a method of a TLS connection's state")
 	op("go:crypto/tls#QUICConn.", "a method of a TLS connection")
