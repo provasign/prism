@@ -18,6 +18,9 @@ func cbomAssetSites(rep CBOMReport) []string {
 	var out []string
 	for _, a := range rep.Assets {
 		for _, s := range a.Sites {
+			if s.Decision == "operation" {
+				continue // a use of the asset, checked by TestCBOMPythonValueCalls
+			}
 			line := s.File + ":" + strconv.Itoa(s.Line) + " " + a.Asset.Name
 			if len(a.Functions) > 0 {
 				line += " (" + strings.Join(a.Functions, ",") + ")"

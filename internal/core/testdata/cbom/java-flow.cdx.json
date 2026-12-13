@@ -64,6 +64,20 @@
             "offset": 40,
             "symbol": "javax.crypto.KeyGenerator.getInstance",
             "additionalContext": "Digests.key arguments: [\"AES\"]"
+          },
+          {
+            "location": "src/main/java/fl/Digests.java",
+            "line": 27,
+            "offset": 12,
+            "symbol": "javax.crypto.KeyGenerator.init",
+            "additionalContext": "Digests.key uses the value made at its asset's first site"
+          },
+          {
+            "location": "src/main/java/fl/Digests.java",
+            "line": 28,
+            "offset": 19,
+            "symbol": "javax.crypto.KeyGenerator.generateKey",
+            "additionalContext": "Digests.key uses the value made at its asset's first site"
           }
         ]
       }
@@ -115,6 +129,13 @@
             "offset": 33,
             "symbol": "javax.crypto.Cipher.getInstance",
             "additionalContext": "Digests.open arguments: [\"AES/CBC/NoPadding\"]"
+          },
+          {
+            "location": "src/main/java/fl/Digests.java",
+            "line": 47,
+            "offset": 11,
+            "symbol": "javax.crypto.Cipher.init",
+            "additionalContext": "Digests.open uses the value made at its asset's first site"
           }
         ]
       }
@@ -172,6 +193,13 @@
             "offset": 49,
             "symbol": "java.security.KeyPairGenerator.getInstance",
             "additionalContext": "Digests.pair arguments: [\"RSA\"]"
+          },
+          {
+            "location": "src/main/java/fl/Digests.java",
+            "line": 33,
+            "offset": 13,
+            "symbol": "java.security.KeyPairGenerator.initialize",
+            "additionalContext": "Digests.pair uses the value made at its asset's first site"
           }
         ]
       }
@@ -235,6 +263,13 @@
             "offset": 31,
             "symbol": "java.security.MessageDigest.getInstance",
             "additionalContext": "Digests.open arguments: [\"SHA-256\"]"
+          },
+          {
+            "location": "src/main/java/fl/Digests.java",
+            "line": 43,
+            "offset": 21,
+            "symbol": "java.security.MessageDigest.digest",
+            "additionalContext": "Digests.open uses the value made at its asset's first site"
           }
         ]
       }

@@ -212,6 +212,15 @@ func pyStdlibCatalog(named namedFn, byArg byArgFn, op, none whyFn) {
 		byArg("py:hmac."+f, 2, hmacOf, algorithm("HMAC", "mac"), "tag")
 	}
 	none("py:hmac.compare_digest", whyCompare)
+	// A method on the object a constructor made (h = hashlib.sha256();
+	// h.hexdigest()): the algorithm is the constructor's.
+	for f := range pyHashNames {
+		op(h+f+".", whyMethod)
+	}
+	op(h+"new.", whyMethod)
+	for _, f := range []string{"new.", "HMAC."} {
+		op("py:hmac."+f, whyMethod)
+	}
 	named("py:secrets", systemRandom, "generate")
 	none("py:secrets.compare_digest", whyCompare)
 	named("py:os.urandom", systemRandom, "generate")
@@ -260,6 +269,8 @@ func pyCryptographyCatalog(named namedFn, byArg byArgFn, op, none whyFn) {
 	op(p+"hashes.HashContext", whyTypeName)
 	named(p+"hmac", algorithm("HMAC", "mac"), "tag")
 	byArg(p+"hmac.HMAC", 1, hmacOf, algorithm("HMAC", "mac"), "tag")
+	op(p+"hmac.HMAC.", whyMethod)
+	op(p+"hashes.Hash.", whyMethod)
 	named(p+"cmac", algorithm("CMAC", "mac"), "tag")
 	named(p+"poly1305", algorithm("Poly1305", "mac"), "tag")
 	none(p+"constant_time", whyCompare)
@@ -273,6 +284,7 @@ func pyCryptographyCatalog(named namedFn, byArg byArgFn, op, none whyFn) {
 	ci := p + "ciphers."
 	byArg(ci+"Cipher", 0, sameAsset(pyCipherNames, pyCipherAsset), unresolved("block-cipher"), "")
 	op(ci+"CipherContext", whyTypeName)
+	op(ci+"Cipher.", whyMethod)
 	op(ci+"modes", "a mode of operation, named with its cipher where the Cipher is made")
 	op(ci+"algorithms", whyPyHelper)
 	for n, a := range map[string]string{"AES": "AES", "AES128": "AES-128", "AES256": "AES-256", "Camellia": "CAMELLIA",

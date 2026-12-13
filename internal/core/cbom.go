@@ -213,7 +213,7 @@ func CBOM(ctx context.Context, root string, opts CBOMOptions) (CBOMReport, error
 	var scope *bomScope
 	rep.Coverage, scope, rep.NotCounted = bomCoverage(ctx, root, imports)
 	caps = append(caps, cbomGoLeftOut(rep.Coverage, root, append(caps, ext...), opts.NoTests)...)
-	caps = append(caps, cbomGoUntyped(rep.Coverage, root)...)
+	caps = append(caps, cbomByName(rep.Coverage, root, caps, ext)...)
 	rep.Complete, rep.Incomplete = cbomComplete(rep.Coverage)
 
 	assets := map[CryptoAsset]*cbomAssetEntry{}
@@ -230,7 +230,7 @@ func CBOM(ctx context.Context, root string, opts CBOMOptions) (CBOMReport, error
 		}
 		scoped = append(scoped, r)
 	}
-	scoped = append(scoped, b.pyUnrecordedReads(scoped)...)
+	scoped = b.pyUnread(scoped)
 	for _, r := range scoped {
 		b.add(r, isTestFilePath(r.File))
 	}
@@ -302,6 +302,7 @@ func CBOM(ctx context.Context, root string, opts CBOMOptions) (CBOMReport, error
 		}
 		rep.Sites = append(rep.Sites, s)
 	}
+	cbomOperationUses(b, assets)
 	if left := cbomFileAssets(&rep, assets, root, opts.NoTests, scope); len(left) > 0 {
 		rep.NotCounted = scope.noteWith(left)
 	}
@@ -588,6 +589,9 @@ func CycloneDXCBOM(rep CBOMReport, name, toolVersion string) CDXBOM {
 			if cdxAnyArg(s.Args) {
 				js, _ := json.Marshal(s.Args)
 				ctx = strings.TrimSpace(ctx + " arguments: " + string(js))
+			}
+			if s.Decision == "operation" {
+				ctx = strings.TrimSpace(ctx + " uses the value made at its asset's first site")
 			}
 			if s.Via != "" {
 				// Named here, used by the call the argument reaches.
@@ -885,4 +889,42 @@ func FormatCBOMText(rep CBOMReport, name string) string {
 		}
 	}
 	return b.String()
+}
+
+// cbomOperationUses lists a method called on a cryptographic value as an
+// occurrence of the asset the value was made as: aead.Seal on the AEAD
+// made by cipher.NewGCM, h.finalize() on hmac.HMAC(key, SHA256). The
+// site stays an operation; it is where the asset is used.
+func cbomOperationUses(b *cbomBuild, assets map[CryptoAsset]*cbomAssetEntry) {
+	for _, w := range b.work {
+		if !w.known || w.rule.Kind != cryptoOperation || w.recv.line == 0 {
+			continue
+		}
+		a, ok := b.assetAt(w.recv)
+		if !ok {
+			continue
+		}
+		e := assets[a]
+		if e == nil {
+			continue
+		}
+		x := w.site
+		x.Decision, x.Why, x.asset = "operation", w.rule.Why, a
+		e.asset.Sites = append(e.asset.Sites, x)
+	}
+}
+
+// cbomByName is the cryptography read by name where the compiler pass
+// did not record it: Go the build did not load, and JavaScript and
+// TypeScript calls on values the checker could not type.
+func cbomByName(cov []DepsCoverage, root string, caps, ext []grove.ExternalRef) []grove.ExternalRef {
+	out := cbomGoUntyped(cov, root)
+	return append(out, cbomJSUntyped(cov, root, append(append(caps, out...), ext...))...)
+}
+
+// pyUnread adds the Python reads and method calls the index does not
+// record to refs.
+func (b *cbomBuild) pyUnread(refs []grove.ExternalRef) []grove.ExternalRef {
+	refs = append(refs, b.pyUnrecordedReads(refs)...)
+	return append(refs, b.pyValueCalls(refs)...)
 }
