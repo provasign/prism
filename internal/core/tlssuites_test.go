@@ -303,3 +303,12 @@ func Config() *tls.Config {
 	}
 	checkCBOMGolden(t, "go-suites", CycloneDXCBOM(rep, "s", "test"))
 }
+
+// TLS_FALLBACK_SCSV is TLS's downgrade signal: its site names TLS, not a
+// suite.
+func TestTLSFallbackSCSVIsTLS(t *testing.T) {
+	r, ok := classifyCrypto("go:crypto/tls#TLS_FALLBACK_SCSV")
+	if !ok || r.Kind != cryptoNamed || r.Asset != tlsProtocol {
+		t.Errorf("rule %+v", r)
+	}
+}
