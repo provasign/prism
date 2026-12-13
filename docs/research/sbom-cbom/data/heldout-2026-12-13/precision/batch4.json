@@ -1,0 +1,561 @@
+[
+ {
+  "id": "c140",
+  "repo": "authlib",
+  "file": "authlib/oidc/core/util.py",
+  "line": 17,
+  "claim": {
+   "name": "SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  }
+ },
+ {
+  "id": "c141",
+  "repo": "jwcrypto",
+  "file": "jwcrypto/jwa.py",
+  "line": 262,
+  "claim": {
+   "name": "SHA-512",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  }
+ },
+ {
+  "id": "c142",
+  "repo": "jwcrypto",
+  "file": "jwcrypto/jwk.py",
+  "line": 946,
+  "claim": {
+   "name": "private-key@8d596a0a-1e5a-4c37-a6c2-0ac6fd4218e6",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "private-key"
+   }
+  }
+ },
+ {
+  "id": "c143",
+  "repo": "jwcrypto",
+  "file": "jwcrypto/jwk.py",
+  "line": 946,
+  "claim": {
+   "name": "RSA",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  }
+ },
+ {
+  "id": "c144",
+  "repo": "jwcrypto",
+  "file": "jwcrypto/jwa.py",
+  "line": 664,
+  "claim": {
+   "name": "SHA-384",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  }
+ },
+ {
+  "id": "c145",
+  "repo": "armadillo",
+  "file": "armadillo/src/main/java/at/favre/lib/armadillo/AesGcmEncryption.java",
+  "line": 102,
+  "claim": {
+   "name": "secret-key@fb0ef87e-4f45-40d4-bf69-ebd527794c84",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "secret-key"
+   }
+  }
+ },
+ {
+  "id": "c146",
+  "repo": "jwcrypto",
+  "file": "jwcrypto/jwk.py",
+  "line": 599,
+  "claim": {
+   "name": "Ed25519",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "curve": "Edwards25519",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  }
+ },
+ {
+  "id": "c147",
+  "repo": "armadillo",
+  "file": "armadillo/src/main/java/at/favre/lib/armadillo/PBKDF2KeyStretcher.java",
+  "line": 75,
+  "claim": {
+   "name": "PBKDF2-HMAC-SHA-1",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "kdf",
+    "cryptoFunctions": [
+     "keyderive"
+    ]
+   }
+  }
+ },
+ {
+  "id": "c148",
+  "repo": "sshj",
+  "file": "src/main/java/net/schmizz/sshj/transport/kex/ECDH.java",
+  "line": 58,
+  "claim": {
+   "name": "key@d1c1f169-8f51-4386-ba24-6d64be3c5f51",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "secret-key"
+   }
+  }
+ },
+ {
+  "id": "c149",
+  "repo": "armadillo",
+  "file": "armadillo/src/main/java/at/favre/lib/armadillo/AesCbcEncryption.java",
+  "line": 133,
+  "claim": {
+   "name": "SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "parameterSetIdentifier": "256",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  }
+ },
+ {
+  "id": "c150",
+  "repo": "authlib",
+  "file": "authlib/jose/rfc7518/jwe_algs.py",
+  "line": 106,
+  "claim": {
+   "name": "AES-128",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "other",
+    "parameterSetIdentifier": "128",
+    "cryptoFunctions": [
+     "encapsulate"
+    ]
+   }
+  }
+ },
+ {
+  "id": "c151",
+  "repo": "simplewebauthn",
+  "file": "packages/server/src/services/defaultRootCerts/android-key.ts",
+  "line": 100,
+  "claim": {
+   "name": "RSA-PKCS1-1.5-SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "padding": "pkcs1v15"
+   }
+  }
+ },
+ {
+  "id": "c152",
+  "repo": "armadillo",
+  "file": "armadillo/src/main/java/at/favre/lib/armadillo/AesGcmEncryption.java",
+  "line": 45,
+  "claim": {
+   "name": "SecureRandom",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  }
+ },
+ {
+  "id": "c153",
+  "repo": "jwcrypto",
+  "file": "jwcrypto/jwa.py",
+  "line": 162,
+  "claim": {
+   "name": "HMAC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac",
+    "cryptoFunctions": [
+     "tag"
+    ]
+   }
+  }
+ },
+ {
+  "id": "c154",
+  "repo": "jwcrypto",
+  "file": "jwcrypto/jwk.py",
+  "line": 642,
+  "claim": {
+   "name": "Ed448",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "curve": "Edwards448",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  }
+ },
+ {
+  "id": "c155",
+  "repo": "sio",
+  "file": "examples_test.go",
+  "line": 80,
+  "claim": {
+   "name": "HKDF-SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "kdf",
+    "cryptoFunctions": [
+     "keyderive"
+    ]
+   }
+  }
+ },
+ {
+  "id": "c156",
+  "repo": "gokrb5",
+  "file": "v8/types/Authenticator.go",
+  "line": 34,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  }
+ },
+ {
+  "id": "c157",
+  "repo": "armadillo",
+  "file": "armadillo/src/main/java/at/favre/lib/armadillo/AesGcmEncryption.java",
+  "line": 102,
+  "claim": {
+   "name": "AES-128",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "block-cipher",
+    "parameterSetIdentifier": "128",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  }
+ },
+ {
+  "id": "c158",
+  "repo": "sops",
+  "file": "pgp/sops_functional_tests_key.asc",
+  "line": 59,
+  "claim": {
+   "name": "OpenPGP private key",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "private-key",
+    "format": "OpenPGP"
+   }
+  }
+ },
+ {
+  "id": "c159",
+  "repo": "jose",
+  "file": "src/lib/key_management.ts",
+  "line": 69,
+  "claim": {
+   "name": "AES-KW",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "other",
+    "mode": "other",
+    "cryptoFunctions": [
+     "decrypt",
+     "encrypt",
+     "keygen"
+    ]
+   }
+  }
+ },
+ {
+  "id": "c160",
+  "repo": "authlib",
+  "file": "authlib/jose/rfc7517/jwk.py",
+  "line": 21,
+  "claim": {
+   "name": "secret-key@3cb33d9a-3739-474f-a449-e95276d36f62",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "secret-key"
+   }
+  }
+ },
+ {
+  "id": "c161",
+  "repo": "simplewebauthn",
+  "file": "packages/server/src/services/defaultRootCerts/android-key.ts",
+  "line": 143,
+  "claim": {
+   "name": "Key Attestation CA1",
+   "assetType": "certificate",
+   "certificateProperties": {
+    "subjectName": "CN=Key Attestation CA1,OU=Android,O=Google LLC,C=US",
+    "issuerName": "CN=Key Attestation CA1,OU=Android,O=Google LLC,C=US",
+    "notValidBefore": "2025-07-17T22:32:18Z",
+    "notValidAfter": "2035-07-15T22:32:18Z",
+    "signatureAlgorithmRef": "crypto/algorithm/ECDSA-SHA-384",
+    "certificateFormat": "X.509",
+    "certificateExtension": "ts"
+   }
+  }
+ },
+ {
+  "id": "c162",
+  "repo": "jose",
+  "file": "src/key/generate_secret.ts",
+  "line": 99,
+  "claim": {
+   "name": "HMAC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac",
+    "cryptoFunctions": [
+     "keygen",
+     "sign",
+     "verify"
+    ]
+   }
+  }
+ },
+ {
+  "id": "c163",
+  "repo": "jwcrypto",
+  "file": "jwcrypto/jwa.py",
+  "line": 517,
+  "claim": {
+   "name": "AES-128",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "other",
+    "parameterSetIdentifier": "128",
+    "cryptoFunctions": [
+     "encapsulate"
+    ]
+   }
+  }
+ },
+ {
+  "id": "c164",
+  "repo": "sshj",
+  "file": "src/main/java/net/schmizz/sshj/transport/cipher/AES128CBC.java",
+  "line": 50,
+  "claim": {
+   "name": "AES-CBC-NoPadding",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "block-cipher",
+    "mode": "cbc",
+    "padding": "raw"
+   }
+  }
+ },
+ {
+  "id": "c165",
+  "repo": "authlib",
+  "file": "authlib/jose/rfc7517/jwk.py",
+  "line": 21,
+  "claim": {
+   "name": "ChaCha20-Poly1305",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "ae",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  }
+ },
+ {
+  "id": "c166",
+  "repo": "password4j",
+  "file": "src/test/com/password4j/MessageDigestFunctionTest.java",
+  "line": 326,
+  "claim": {
+   "name": "SHA-1",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  }
+ },
+ {
+  "id": "c167",
+  "repo": "sio",
+  "file": "cmd/ncrypt/main.go",
+  "line": 245,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  }
+ },
+ {
+  "id": "c168",
+  "repo": "sshj",
+  "file": "src/test/java/net/schmizz/sshj/keyprovider/PuTTYKeyFileTest.java",
+  "line": 512,
+  "claim": {
+   "name": "RSA",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  }
+ },
+ {
+  "id": "c169",
+  "repo": "armadillo",
+  "file": "armadillo/src/main/java/at/favre/lib/armadillo/AesGcmEncryption.java",
+  "line": 103,
+  "claim": {
+   "name": "GCM",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "ae",
+    "mode": "gcm"
+   }
+  }
+ },
+ {
+  "id": "c170",
+  "repo": "authlib",
+  "file": "authlib/jose/rfc7519/jwt.py",
+  "line": 157,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  }
+ },
+ {
+  "id": "c171",
+  "repo": "sshj",
+  "file": "src/itest/docker-image/test-container/host_keys/ssh_host_ed25519_384_key",
+  "line": 1,
+  "claim": {
+   "name": "Ed25519",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "cryptoFunctions": [
+     "keygen",
+     "sign"
+    ]
+   }
+  }
+ },
+ {
+  "id": "c172",
+  "repo": "sshj",
+  "file": "src/main/java/com/hierynomus/sshj/transport/mac/Macs.java",
+  "line": 27,
+  "claim": {
+   "name": "HMAC-MD5",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac",
+    "cryptoFunctions": [
+     "tag"
+    ]
+   }
+  }
+ },
+ {
+  "id": "c173",
+  "repo": "authlib",
+  "file": "authlib/jose/rfc8037/okp_key.py",
+  "line": 96,
+  "claim": {
+   "name": "Ed448",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "curve": "Edwards448",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  }
+ },
+ {
+  "id": "c174",
+  "repo": "jose",
+  "file": "src/lib/content_encryption.ts",
+  "line": 115,
+  "claim": {
+   "name": "HMAC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac",
+    "cryptoFunctions": [
+     "keygen",
+     "sign",
+     "verify"
+    ]
+   }
+  }
+ }
+]

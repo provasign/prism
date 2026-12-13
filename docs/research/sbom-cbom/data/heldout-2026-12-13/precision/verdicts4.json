@@ -1,0 +1,177 @@
+[
+ {
+  "id": "c140",
+  "verdict": "CORRECT",
+  "reason": "ES256K mapped to hashlib.sha256"
+ },
+ {
+  "id": "c141",
+  "verdict": "CORRECT",
+  "reason": "HS512 passes hashes.SHA512() to HMAC"
+ },
+ {
+  "id": "c142",
+  "verdict": "CORRECT",
+  "reason": "RSAPrivateNumbers builds RSA private key"
+ },
+ {
+  "id": "c143",
+  "verdict": "PARTIAL",
+  "reason": "RSA private key construction from JWK, not keygen"
+ },
+ {
+  "id": "c144",
+  "verdict": "CORRECT",
+  "reason": "PBES2 selects SHA384 for 384 hashsize"
+ },
+ {
+  "id": "c145",
+  "verdict": "CORRECT",
+  "reason": "AES SecretKeySpec used for GCM decrypt"
+ },
+ {
+  "id": "c146",
+  "verdict": "PARTIAL",
+  "reason": "Generic OKP keygen; curve chosen from crv, not fixed Ed25519"
+ },
+ {
+  "id": "c147",
+  "verdict": "CORRECT",
+  "reason": "PBKDF2WithHmacSHA1 constant"
+ },
+ {
+  "id": "c148",
+  "verdict": "PARTIAL",
+  "reason": "Line is EC public KeyFactory; ECDH shared secret derived nearby"
+ },
+ {
+  "id": "c149",
+  "verdict": "PARTIAL",
+  "reason": "Mac HmacSHA256: it is HMAC, SHA-256 only underlying"
+ },
+ {
+  "id": "c150",
+  "verdict": "PARTIAL",
+  "reason": "AES key wrap with variable 128/192/256 key_size"
+ },
+ {
+  "id": "c151",
+  "verdict": "CORRECT",
+  "reason": "Certificate signed sha256WithRSAEncryption"
+ },
+ {
+  "id": "c152",
+  "verdict": "CORRECT",
+  "reason": "new SecureRandom()"
+ },
+ {
+  "id": "c153",
+  "verdict": "CORRECT",
+  "reason": "hmac.HMAC used"
+ },
+ {
+  "id": "c154",
+  "verdict": "WRONG",
+  "reason": "AKP keygen is ML-DSA, not Ed448"
+ },
+ {
+  "id": "c155",
+  "verdict": "CORRECT",
+  "reason": "hkdf.New with sha256"
+ },
+ {
+  "id": "c156",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand Reader used"
+ },
+ {
+  "id": "c157",
+  "verdict": "PARTIAL",
+  "reason": "AES with key length unfixed (>=16 bytes), not 128"
+ },
+ {
+  "id": "c158",
+  "verdict": "CORRECT",
+  "reason": "PGP private key block"
+ },
+ {
+  "id": "c159",
+  "verdict": "CORRECT",
+  "reason": "Web Crypto unwrapKey with AES-KW"
+ },
+ {
+  "id": "c160",
+  "verdict": "PARTIAL",
+  "reason": "Generic JWK keygen by kty; secret key only for oct"
+ },
+ {
+  "id": "c161",
+  "verdict": "CORRECT",
+  "reason": "Cert subject, dates and ecdsa-with-SHA384 verified"
+ },
+ {
+  "id": "c162",
+  "verdict": "CORRECT",
+  "reason": "HMAC key generation with SHA hash"
+ },
+ {
+  "id": "c163",
+  "verdict": "PARTIAL",
+  "reason": "AES key wrap; key size 128/192/256 set by subclass"
+ },
+ {
+  "id": "c164",
+  "verdict": "CORRECT",
+  "reason": "AES/CBC/NoPadding"
+ },
+ {
+  "id": "c165",
+  "verdict": "WRONG",
+  "reason": "Generic JWK generate_key; no ChaCha20-Poly1305"
+ },
+ {
+  "id": "c166",
+  "verdict": "WRONG",
+  "reason": "Test passes \"SHA1\" name string to equals check; no digest"
+ },
+ {
+  "id": "c167",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand Reader generates salt"
+ },
+ {
+  "id": "c168",
+  "verdict": "PARTIAL",
+  "reason": "RSA key modulus comparison in test, no keygen"
+ },
+ {
+  "id": "c169",
+  "verdict": "CORRECT",
+  "reason": "GCMParameterSpec with AES GCM"
+ },
+ {
+  "id": "c170",
+  "verdict": "CORRECT",
+  "reason": "secrets.choice uses system CSPRNG"
+ },
+ {
+  "id": "c171",
+  "verdict": "CORRECT",
+  "reason": "OpenSSH ed25519 private key"
+ },
+ {
+  "id": "c172",
+  "verdict": "CORRECT",
+  "reason": "HmacMD5 factory"
+ },
+ {
+  "id": "c173",
+  "verdict": "PARTIAL",
+  "reason": "Generic OKP keygen by crv; Ed448 only one option"
+ },
+ {
+  "id": "c174",
+  "verdict": "CORRECT",
+  "reason": "HMAC SHA-256 keygen, sign, verify"
+ }
+]

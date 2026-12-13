@@ -57,29 +57,48 @@ counts a right algorithm missing a parameter (for example, AES without its mode)
 | after further fixes, 2026-12-09 | 100 | 66% | 91.0% (84–95%) |
 | v2.3.0 re-check, 2026-12-10 | 180 | 70% | 92.8% (88–96%) |
 | held-out repositories, v2.4.0, 2026-12-11 | 119 | 93% | 100% |
+| 12 new held-out repositories, v2.6.0, 2026-12-13 | 150 | 84.7% (78–90%) | 96.0% (92–98%) |
 
-CBOMkit was 72% fully correct (73.4% correct or under-specified) on its 109 located findings.
+CBOMkit was 72% fully correct (73.4% correct or under-specified) on its 109 located findings on 2026-12-11, and
+28.3% (65.0%) on 60 findings on 2026-12-13. cdxgen ties no finding to a line of code.
 
-Recall: on the 6 held-out repositories with cryptography, an independent reviewer read the source and listed 558
-sites, 290 of them calls into standard crypto APIs ([crypto-reference.json](data/heldout-2026-12-11/crypto-reference.json)).
-A site is found when the tool reports one in the same file within one line. Families count only when the tool ties
-the family to a line of code. Run on 2026-12-13
-([cbom_recall.py](data/heldout-2026-12-11/cbom_recall.py)):
+Recall: reviewers read the source of 18 repositories used in no earlier work and listed every cryptographic site.
+A site is found when the tool reports one in the same file within one line. "Standard-API sites" are calls into a
+standard crypto API (Go `crypto/*`, Java JCA, Python `hashlib`/`hmac`/`cryptography`, Node `crypto`, WebCrypto).
+Families count only when the tool ties the family to a line of code.
 
-| tool | standard-API sites | every listed site | algorithm families |
-|---|---|---|---|
-| Prism v2.6.0, all recorded sites | 82.4% (239/290) | 50.2% (280/558) | 85.7% (36/42) |
-| Prism v2.6.0, CBOM assets only | 68.3% (198/290) | 41.8% (233/558) | 85.7% (36/42) |
-| CBOMkit | 1.0% (3/290) | 0.7% (4/558) | 2.4% (1/42) |
-| cdxgen `--include-crypto` | 0% | 0% | 0% |
+| set | standard-API sites | Prism v2.7.0, all recorded sites | Prism v2.7.0, CBOM assets only | CBOMkit | cdxgen `--include-crypto` |
+|---|---|---|---|---|---|
+| 6 repositories, 2026-12-11 | 290 | 82.4% (239) | 68.6% (199) | 1.0% (3) | 0% |
+| 12 repositories, 2026-12-13 | 469 | 86.8% (407) | 65.9% (309) | 7.2% (34) | 0% |
+| both | 759 | **85.1%** (646) | **66.9%** (508) | 4.9% (37) | 0% |
 
-"All recorded sites" adds lines Prism records but does not list as an asset, such as an operation on a key made
-elsewhere. Most of the 558 not counted as standard API are algorithms named by a string a library reads (JWS
-`"RS256"`); no tool reads those. CBOMkit reads Java, Python and C# only, so caddy, mkcert and jsonwebtoken count as
-misses; on java-jwt, jsoup and pyjwt it found 3 of 69 standard-API sites (Prism 67 of 69, or 45 assets). It found
-nothing in java-jwt or jsoup, though a one-file Java control showed its Java scanning works: java-jwt passes
-algorithm names through constructors. cdxgen lists key and certificate files by name and no line of code. Limits:
-6 repositories, one reviewer, one run per tool.
+Prism v2.6.0 on the 12-repository set was 69.5% all recorded sites and 48.0% assets only. The set showed three
+gaps, fixed in v2.7.0, and was then rerun unchanged: Node crypto and WebCrypto reached through values the
+type checker cannot follow (node-jose 1 → 67 of 78, simplewebauthn 0 → 7 of 7); Python methods on a crypto object
+held in a local name (jwcrypto 9 → 17 of 17); and operations on a value whose algorithm is known, now listed as
+uses of that asset. On 71 earlier repositories the fixes added 124 sites and removed or relabelled none; every
+added site was read against its source.
+
+12-repository set, every listed site (1,893): Prism v2.7.0 40.5% (assets only 30.9%), CBOMkit 4.2%, cdxgen 0%.
+Algorithm families: Prism 71.1% (96/135), CBOMkit 20.0%, cdxgen 0%. Data and scorers:
+[heldout-2026-12-11](data/heldout-2026-12-11/cbom_recall.py), [heldout-2026-12-13](data/heldout-2026-12-13/cbom_recall.py),
+with the reference lists, each tool's extracted sites, and the blind precision sample with its verdicts and key.
+
+What Prism still misses:
+
+- sshj, 42 of 141: calls on sshj's own `Signature`, `Cipher` and `MAC` interfaces. The scorer counts them as
+  standard API because the names match; they are the library's wrappers, and Prism lists the JCA calls inside them.
+- Assets only: a constant-time compare (`hmac.Equal`, `compare_digest`) names no algorithm and is not an asset
+  (gokrb5's 24 misses); an operation on a key or cipher held in a struct field or passed as a parameter is
+  recorded but not tied to its asset.
+- Algorithms named by a string a library reads (JWS `"RS256"`, a table of signature methods). No tool reads those.
+
+CBOMkit reads Java, Python and C# only, so Go and JavaScript repositories count as misses; its 34 on the
+12-repository set are in armadillo and sshj (Java). On java-jwt, jsoup and pyjwt (2026-12-11) it found 3 of 69.
+cdxgen lists key and certificate files by name and no line of code. Limits: one run per tool; the 12-repository
+reference was built by two reviewers per repository with an adjudicator for disagreements, the 6-repository one by
+one reviewer.
 
 ## By ecosystem (recall, project lockfiles)
 

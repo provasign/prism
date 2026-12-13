@@ -1,0 +1,177 @@
+[
+ {
+  "id": "c105",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha512 passed as digest method"
+ },
+ {
+  "id": "c106",
+  "verdict": "PARTIAL",
+  "reason": "AES with GCM mode fixed by GCMParameterSpec; claim omits mode"
+ },
+ {
+  "id": "c107",
+  "verdict": "WRONG",
+  "reason": "only aes.BlockSize constant, no cipher use"
+ },
+ {
+  "id": "c108",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha1 digest method"
+ },
+ {
+  "id": "c109",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha1 digest method"
+ },
+ {
+  "id": "c110",
+  "verdict": "CORRECT",
+  "reason": "Mac.getInstance(\"HmacSHA256\") via constant"
+ },
+ {
+  "id": "c111",
+  "verdict": "PARTIAL",
+  "reason": "DSA KeyFactory; private key built on later lines"
+ },
+ {
+  "id": "c112",
+  "verdict": "CORRECT",
+  "reason": "AES with GCM mode, 96-bit IV"
+ },
+ {
+  "id": "c113",
+  "verdict": "CORRECT",
+  "reason": "MessageDigestFunction for MD5"
+ },
+ {
+  "id": "c114",
+  "verdict": "CORRECT",
+  "reason": "hkdf.New with sha256"
+ },
+ {
+  "id": "c115",
+  "verdict": "PARTIAL",
+  "reason": "PBKDF2WithHmacSHA1; HMAC-SHA-1 only implicit as PRF, PBKDF2 unnamed"
+ },
+ {
+  "id": "c116",
+  "verdict": "CORRECT",
+  "reason": "returns sha1.New"
+ },
+ {
+  "id": "c117",
+  "verdict": "PARTIAL",
+  "reason": "subtle.verify signature, algorithm chosen from JWS alg, unspecified here"
+ },
+ {
+  "id": "c118",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha256 digest"
+ },
+ {
+  "id": "c119",
+  "verdict": "PARTIAL",
+  "reason": "RSA private key loaded from components, not generated"
+ },
+ {
+  "id": "c120",
+  "verdict": "PARTIAL",
+  "reason": "3DES, CBC mode zero IV fixed on following lines"
+ },
+ {
+  "id": "c121",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand Reader read for key"
+ },
+ {
+  "id": "c122",
+  "verdict": "CORRECT",
+  "reason": "RSA public key built from n,e"
+ },
+ {
+  "id": "c123",
+  "verdict": "CORRECT",
+  "reason": "hmac.New with md5"
+ },
+ {
+  "id": "c124",
+  "verdict": "PARTIAL",
+  "reason": "generate() over Ed25519/Ed448/X25519/X448 chosen by crv"
+ },
+ {
+  "id": "c125",
+  "verdict": "CORRECT",
+  "reason": "MessageDigestFunction MD5"
+ },
+ {
+  "id": "c126",
+  "verdict": "CORRECT",
+  "reason": "AES-GCM WebCrypto algorithm for encrypt/decrypt"
+ },
+ {
+  "id": "c127",
+  "verdict": "WRONG",
+  "reason": "builds EC public key, not a secret key"
+ },
+ {
+  "id": "c128",
+  "verdict": "PARTIAL",
+  "reason": "EC curve parameter spec lookup, not key generation"
+ },
+ {
+  "id": "c129",
+  "verdict": "WRONG",
+  "reason": "AKP generate is ML-DSA, not Ed25519"
+ },
+ {
+  "id": "c130",
+  "verdict": "CORRECT",
+  "reason": "PEM EC private key on secp521r1"
+ },
+ {
+  "id": "c131",
+  "verdict": "PARTIAL",
+  "reason": "subtle.importKey; algorithm is a runtime parameter"
+ },
+ {
+  "id": "c132",
+  "verdict": "CORRECT",
+  "reason": "sha512.New384"
+ },
+ {
+  "id": "c133",
+  "verdict": "CORRECT",
+  "reason": "chacha20poly1305.New AEAD"
+ },
+ {
+  "id": "c134",
+  "verdict": "CORRECT",
+  "reason": "hmac.New(md5.New) uses MD5"
+ },
+ {
+  "id": "c135",
+  "verdict": "CORRECT",
+  "reason": "sha256.Sum256"
+ },
+ {
+  "id": "c136",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand Reader"
+ },
+ {
+  "id": "c137",
+  "verdict": "CORRECT",
+  "reason": "scrypt.Key"
+ },
+ {
+  "id": "c138",
+  "verdict": "CORRECT",
+  "reason": "SecureRandom.getInstanceStrong"
+ },
+ {
+  "id": "c139",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha256 digest"
+ }
+]

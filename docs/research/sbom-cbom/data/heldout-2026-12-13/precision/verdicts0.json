@@ -1,0 +1,177 @@
+[
+ {
+  "id": "c000",
+  "verdict": "CORRECT",
+  "reason": "new SecureRandom() instantiated."
+ },
+ {
+  "id": "c001",
+  "verdict": "CORRECT",
+  "reason": "Embedded root cert is sha256WithRSAEncryption."
+ },
+ {
+  "id": "c002",
+  "verdict": "CORRECT",
+  "reason": "hashes.SHA384 bound for RS384."
+ },
+ {
+  "id": "c003",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha1 call."
+ },
+ {
+  "id": "c004",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha256 passed as digest_method."
+ },
+ {
+  "id": "c005",
+  "verdict": "CORRECT",
+  "reason": "WebCrypto AES-CBC encrypt, PKCS#7 padding."
+ },
+ {
+  "id": "c006",
+  "verdict": "CORRECT",
+  "reason": "ML-KEM-768 key pair generator."
+ },
+ {
+  "id": "c007",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand Reader read."
+ },
+ {
+  "id": "c008",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand.Read for GCM nonce."
+ },
+ {
+  "id": "c009",
+  "verdict": "CORRECT",
+  "reason": "Certificate holds 4096-bit RSA public key."
+ },
+ {
+  "id": "c010",
+  "verdict": "WRONG",
+  "reason": "Only an \"X25519\" name constant; no secret key material."
+ },
+ {
+  "id": "c011",
+  "verdict": "CORRECT",
+  "reason": "SHA256 used in PSS and as hash."
+ },
+ {
+  "id": "c012",
+  "verdict": "PARTIAL",
+  "reason": "PBKDF2WithHmac+algorithm; PBKDF2 fixed, claim unspecified."
+ },
+ {
+  "id": "c013",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand.Read generates 32-byte data key."
+ },
+ {
+  "id": "c014",
+  "verdict": "PARTIAL",
+  "reason": "Hash is parameter, default SHA-256; claim unspecified."
+ },
+ {
+  "id": "c015",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand.Read for confounder."
+ },
+ {
+  "id": "c016",
+  "verdict": "CORRECT",
+  "reason": "sha512.New()."
+ },
+ {
+  "id": "c017",
+  "verdict": "CORRECT",
+  "reason": "ecdsa-sha2-nistp256 public key line."
+ },
+ {
+  "id": "c018",
+  "verdict": "PARTIAL",
+  "reason": "AES/GCM/NoPadding, but key size 128 or 256 by strength."
+ },
+ {
+  "id": "c019",
+  "verdict": "WRONG",
+  "reason": "EC public key from KeyFactory; not a secret key."
+ },
+ {
+  "id": "c020",
+  "verdict": "CORRECT",
+  "reason": "AES GCM via NewGCMWithNonceSize."
+ },
+ {
+  "id": "c021",
+  "verdict": "CORRECT",
+  "reason": "crypto.getRandomValues."
+ },
+ {
+  "id": "c022",
+  "verdict": "WRONG",
+  "reason": "EC public key from KeyFactory; not a secret key."
+ },
+ {
+  "id": "c023",
+  "verdict": "CORRECT",
+  "reason": "ec.BrainpoolP256R1() for BP-256."
+ },
+ {
+  "id": "c024",
+  "verdict": "CORRECT",
+  "reason": "X.509 cert, ecdsa-with-SHA256, dates match."
+ },
+ {
+  "id": "c025",
+  "verdict": "CORRECT",
+  "reason": "AES/CBC/PKCS5Padding cipher."
+ },
+ {
+  "id": "c026",
+  "verdict": "PARTIAL",
+  "reason": "AES-CTS decrypt (mode fixed, 128/256 key); claim only AES."
+ },
+ {
+  "id": "c027",
+  "verdict": "CORRECT",
+  "reason": "hmac.new with digestmod."
+ },
+ {
+  "id": "c028",
+  "verdict": "CORRECT",
+  "reason": "PBKDF2WithHmacSHA1 SecretKeyFactory."
+ },
+ {
+  "id": "c029",
+  "verdict": "WRONG",
+  "reason": "Generic generate_key dispatch; no Poly1305."
+ },
+ {
+  "id": "c030",
+  "verdict": "CORRECT",
+  "reason": "OKP private key generated."
+ },
+ {
+  "id": "c031",
+  "verdict": "CORRECT",
+  "reason": "AKP private key generated."
+ },
+ {
+  "id": "c032",
+  "verdict": "WRONG",
+  "reason": "RSA private key via generatePrivate, not a secret key."
+ },
+ {
+  "id": "c033",
+  "verdict": "PARTIAL",
+  "reason": "Constructs SHA1 function only for toString; no digest performed."
+ },
+ {
+  "id": "c034",
+  "verdict": "CORRECT",
+  "reason": "hmac.new with hashlib.sha256."
+ }
+]

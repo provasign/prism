@@ -8,7 +8,7 @@ independent reviewer made by reading the source:
   families - algorithm families per repository, counted for a tool only when it
              ties the family to a line of source code (not a key file).
 cbom-recall-occurrences.json holds each tool's sites and families, extracted
-from its CycloneDX output: Prism v2.6.0 (cbom --format cyclonedx for assets
+from its CycloneDX output: Prism v2.6.0 and v2.7.0 (cbom --format cyclonedx for assets
 only, --format json for all recorded sites), CBOMkit (cbomkit-action, image of
 2026-12-08) and cdxgen --include-crypto --spec-version 1.6 (image of 2026-10).
 Run: python3 cbom_recall.py

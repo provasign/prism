@@ -2310,6 +2310,2298 @@
 }
 }
 },
+"Prism v2.7.0 (all sites)": {
+"caddy": {
+"families": [
+"AES",
+"Argon2",
+"CSPRNG",
+"ChaCha20",
+"ECDH",
+"ECDSA",
+"EdDSA",
+"HMAC",
+"MD5",
+"RSA",
+"SHA-1",
+"SHA-2",
+"SHA-3",
+"TLS",
+"X.509",
+"bcrypt"
+],
+"sites": {
+"admin.go": [
+549,
+557,
+580,
+609,
+1459
+],
+"caddyconfig/httpcaddyfile/named_routes_test.go": [
+64
+],
+"caddyconfig/httploader.go": [
+188,
+198,
+204
+],
+"caddytest/a.caddy.localhost.crt": [
+1
+],
+"caddytest/a.caddy.localhost.key": [
+1
+],
+"caddytest/caddy.ca.cer": [
+1
+],
+"caddytest/caddy.localhost.crt": [
+1
+],
+"caddytest/caddy.localhost.key": [
+1
+],
+"caddytest/integration/acme_test.go": [
+61,
+77,
+130,
+146
+],
+"caddytest/integration/acmeserver_test.go": [
+89,
+105,
+178,
+194
+],
+"caddytest/integration/ech_test.go": [
+69,
+70,
+80,
+85,
+94,
+107,
+111
+],
+"caddytest/integration/reverseproxy_extended_connect_test.go": [
+117
+],
+"caddytest/integration/reverseproxy_test.go": [
+1261,
+1288
+],
+"caddytest/integration/stream_test.go": [
+417
+],
+"caddytest/integration/webtransport_test.go": [
+1381,
+1390,
+1391,
+1396,
+1400
+],
+"caddytest/leafcert.pem": [
+1
+],
+"cmd/commandfuncs.go": [
+109
+],
+"modules/caddyevents/handshake_bench_test.go": [
+35,
+46,
+50,
+82,
+83,
+85,
+86
+],
+"modules/caddyhttp/app.go": [
+601
+],
+"modules/caddyhttp/caddyauth/argon2id.go": [
+67,
+76,
+89,
+100,
+126,
+184
+],
+"modules/caddyhttp/caddyauth/bcrypt.go": [
+52,
+53,
+65,
+69
+],
+"modules/caddyhttp/caddyauth/command_test.go": [
+80
+],
+"modules/caddyhttp/celmatcher.go": [
+355,
+362
+],
+"modules/caddyhttp/celmatcher_test.go": [
+635,
+688
+],
+"modules/caddyhttp/replacer.go": [
+580,
+590,
+613,
+635,
+639
+],
+"modules/caddyhttp/replacer_test.go": [
+116,
+122,
+125,
+253
+],
+"modules/caddyhttp/reverseproxy/fastcgi/client_test.go": [
+70,
+94,
+197,
+250,
+267
+],
+"modules/caddyhttp/reverseproxy/fastcgi/fastcgi.go": [
+581,
+582,
+583,
+584
+],
+"modules/caddyhttp/reverseproxy/httptransport.go": [
+442,
+455,
+463,
+465,
+509,
+809,
+831,
+846,
+852,
+859,
+882,
+884,
+886,
+978
+],
+"modules/caddyhttp/reverseproxy/httptransport_test.go": [
+397
+],
+"modules/caddyhttp/reverseproxy/reverseproxy.go": [
+700
+],
+"modules/caddyhttp/reverseproxy/selectionpolicies.go": [
+714,
+783
+],
+"modules/caddyhttp/reverseproxy/webtransport_transport.go": [
+128
+],
+"modules/caddyhttp/reverseproxy/webtransport_transport_test.go": [
+153,
+162,
+163,
+168,
+172,
+181,
+182
+],
+"modules/caddypki/certificates.go": [
+31,
+43
+],
+"modules/caddypki/command.go": [
+229
+],
+"modules/caddypki/crypto.go": [
+44,
+67,
+130,
+132,
+134,
+138,
+140,
+142,
+146,
+148,
+150
+],
+"modules/caddypki/crypto_test.go": [
+42,
+47,
+57,
+62,
+67,
+183,
+187,
+255,
+259
+],
+"modules/caddytls/acmeissuer.go": [
+234,
+240
+],
+"modules/caddytls/acmeissuer_test.go": [
+110,
+114,
+118
+],
+"modules/caddytls/automation_test.go": [
+241,
+252,
+254,
+258,
+275,
+276,
+278
+],
+"modules/caddytls/capools.go": [
+72,
+79,
+148,
+165,
+169,
+246,
+253,
+331,
+338,
+424,
+442,
+446,
+611,
+613,
+615,
+661,
+704,
+708,
+800,
+861,
+884
+],
+"modules/caddytls/capools_test.go": [
+115
+],
+"modules/caddytls/certselection.go": [
+84
+],
+"modules/caddytls/connpolicy.go": [
+168,
+362,
+372,
+373,
+906,
+914,
+916,
+918,
+920,
+929,
+931,
+936,
+1005,
+1018,
+1026,
+1027,
+1116,
+1121
+],
+"modules/caddytls/connpolicy_test.go": [
+33,
+50,
+566,
+567,
+568
+],
+"modules/caddytls/connpolicy_verifyconnection_test.go": [
+94,
+95,
+96,
+98,
+99,
+119,
+144,
+147,
+171,
+172,
+173,
+174,
+175,
+176,
+177,
+178,
+179,
+207,
+208,
+209,
+260,
+261,
+262,
+265,
+268,
+269,
+278,
+282,
+292,
+298,
+303,
+307
+],
+"modules/caddytls/ech.go": [
+998,
+1002,
+1010,
+1011,
+1013,
+1020,
+1024,
+1027,
+1028,
+1029,
+1030,
+1031,
+1047,
+1049,
+1066,
+1067,
+1068,
+1069,
+1070,
+1071,
+1083,
+1092,
+1093,
+1094,
+1095,
+1096,
+1097,
+1099,
+1101,
+1102,
+1105,
+1106,
+1107,
+1109,
+1110,
+1125,
+1129,
+1140
+],
+"modules/caddytls/fileloader.go": [
+104
+],
+"modules/caddytls/folderloader.go": [
+169
+],
+"modules/caddytls/internalissuer_test.go": [
+49,
+54,
+64,
+70,
+75,
+85,
+91,
+96,
+139,
+146
+],
+"modules/caddytls/leaffileloader.go": [
+71
+],
+"modules/caddytls/leaffolderloader.go": [
+86
+],
+"modules/caddytls/leafpemloader.go": [
+71
+],
+"modules/caddytls/leafpemloader_test.go": [
+15
+],
+"modules/caddytls/leafstorageloader.go": [
+97
+],
+"modules/caddytls/matchers.go": [
+64,
+284
+],
+"modules/caddytls/matchers_quantifier_test.go": [
+35,
+37,
+38,
+39
+],
+"modules/caddytls/pemloader.go": [
+78
+],
+"modules/caddytls/sessiontickets.go": [
+141,
+169,
+220
+],
+"modules/caddytls/storageloader.go": [
+100
+],
+"modules/caddytls/tls_automation_test.go": [
+67,
+70
+],
+"modules/caddytls/values.go": [
+46,
+53,
+54,
+55,
+56,
+57,
+58,
+65,
+66,
+67,
+68,
+69,
+70,
+88,
+89,
+90,
+91,
+92,
+114,
+115,
+116,
+121,
+122,
+129,
+130,
+131,
+136,
+137,
+138
+],
+"modules/logging/filters.go": [
+140
+]
+}
+},
+"java-jwt": {
+"families": [
+"CSPRNG",
+"ECDSA",
+"HMAC",
+"RSA",
+"RSA-PSS",
+"SHA-2",
+"SHA-3"
+],
+"sites": {
+"lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java": [
+32,
+68,
+104,
+143,
+183,
+223,
+255,
+267,
+279,
+291,
+303,
+315,
+327,
+339,
+375,
+411
+],
+"lib/src/main/java/com/auth0/jwt/algorithms/CryptoHelper.java": [
+62,
+157,
+159,
+160,
+161,
+162,
+163,
+209,
+211,
+212,
+213,
+214,
+215,
+235,
+236,
+237,
+238,
+239,
+255,
+256,
+257,
+302,
+304,
+305,
+306,
+313,
+318
+],
+"lib/src/main/java/com/auth0/jwt/algorithms/ECDSAAlgorithm.java": [
+103,
+118,
+127,
+140,
+162,
+166,
+173,
+180,
+191,
+194,
+200,
+204
+],
+"lib/src/test/java/com/auth0/jwt/ConcurrentVerifyTest.java": [
+109,
+118,
+127,
+136,
+146,
+156
+],
+"lib/src/test/java/com/auth0/jwt/JWTCreatorTest.java": [
+193,
+209,
+226,
+242
+],
+"lib/src/test/java/com/auth0/jwt/JWTTest.java": [
+82,
+134,
+146,
+157,
+169,
+180,
+191,
+430,
+439,
+446,
+455,
+462,
+471,
+478,
+487,
+494,
+503,
+510,
+519
+],
+"lib/src/test/java/com/auth0/jwt/PemUtils.java": [
+35,
+36,
+37,
+50,
+51,
+52
+],
+"lib/src/test/java/com/auth0/jwt/algorithms/ECDSAAlgorithmTest.java": [
+66,
+79,
+87,
+99,
+106,
+131,
+142,
+154,
+157,
+167,
+170,
+181,
+184,
+191,
+204,
+212,
+224,
+231,
+256,
+267,
+279,
+282,
+292,
+295,
+305,
+309,
+316,
+329,
+337,
+349,
+356,
+381,
+392,
+404,
+407,
+417,
+420,
+430,
+434,
+446,
+450,
+453,
+468,
+471,
+490,
+493,
+512,
+515,
+529,
+548,
+549,
+558,
+570,
+571,
+602,
+608,
+609,
+618,
+628,
+629,
+660,
+666,
+667,
+677,
+689,
+690,
+721,
+800,
+810,
+823,
+834,
+845,
+846,
+856,
+868,
+880,
+892,
+917,
+942,
+967,
+992,
+1017,
+1172,
+1223,
+1224,
+1225,
+1241,
+1242,
+1243,
+1257,
+1259,
+1269,
+1270,
+1295,
+1296,
+1321,
+1322,
+1339,
+1340
+],
+"lib/src/test/java/com/auth0/jwt/algorithms/ECDSABouncyCastleProviderTests.java": [
+56,
+67,
+72,
+77,
+83,
+96,
+104,
+116,
+123,
+148,
+159,
+171,
+174,
+184,
+187,
+198,
+201,
+208,
+221,
+229,
+241,
+248,
+273,
+284,
+296,
+299,
+309,
+312,
+322,
+326,
+333,
+346,
+354,
+366,
+373,
+398,
+409,
+421,
+424,
+434,
+437,
+447,
+451,
+463,
+467,
+470,
+485,
+488,
+507,
+510,
+529,
+532,
+548,
+549,
+558,
+568,
+569,
+600,
+606,
+607,
+616,
+626,
+627,
+658,
+664,
+665,
+675,
+686,
+687,
+717,
+796,
+806,
+819,
+830,
+841,
+842,
+852,
+864,
+876,
+888,
+913,
+938,
+963,
+988,
+1013
+],
+"lib/src/test/java/com/auth0/jwt/algorithms/RSAAlgorithmTest.java": [
+42,
+49,
+56,
+81,
+92,
+99,
+106,
+113,
+138,
+149,
+156,
+163,
+170,
+195,
+206,
+273,
+274,
+286,
+299,
+300,
+331,
+337,
+338,
+350,
+363,
+364,
+395,
+401,
+402,
+414,
+427,
+428,
+459,
+535,
+536,
+576
+],
+"lib/src/test/java/com/auth0/jwt/algorithms/RSAPSSAlgorithmTest.java": [
+45,
+49,
+54,
+60,
+61,
+71,
+72,
+83,
+84,
+95,
+96,
+107,
+108,
+126,
+129,
+138,
+141,
+150,
+153,
+167,
+170,
+171,
+178
+],
+"lib/src/test/resources/ec256-key-pair.pem": [
+1
+],
+"lib/src/test/resources/ec256-key-private.pem": [
+1
+],
+"lib/src/test/resources/ec256-key-public-invalid.pem": [
+1
+],
+"lib/src/test/resources/ec256-key-public.pem": [
+1
+],
+"lib/src/test/resources/ec384-key-pair.pem": [
+1
+],
+"lib/src/test/resources/ec384-key-private.pem": [
+1
+],
+"lib/src/test/resources/ec384-key-public-invalid.pem": [
+1
+],
+"lib/src/test/resources/ec384-key-public.pem": [
+1
+],
+"lib/src/test/resources/ec512-key-pair.pem": [
+1
+],
+"lib/src/test/resources/ec512-key-private.pem": [
+1
+],
+"lib/src/test/resources/ec512-key-public-invalid.pem": [
+1
+],
+"lib/src/test/resources/ec512-key-public.pem": [
+1
+],
+"lib/src/test/resources/rsa-private.pem": [
+1
+],
+"lib/src/test/resources/rsa-public.pem": [
+1
+],
+"lib/src/test/resources/rsa-public_invalid.pem": [
+1
+]
+}
+},
+"jsoup": {
+"families": [
+"TLS",
+"X.509"
+],
+"sites": {
+"src/main/java/org/jsoup/helper/UrlConnectionExecutor.java": [
+95,
+97
+],
+"src/main/java11/org/jsoup/helper/HttpClientExecutor.java": [
+97
+],
+"src/test/java/org/jsoup/helper/HttpConnectionTest.java": [
+384
+],
+"src/test/java/org/jsoup/integration/TestTls.java": [
+42,
+43,
+59,
+60,
+61,
+62,
+63,
+64,
+72,
+74
+],
+"src/test/java11/org/jsoup/helper/HttpClientExecutorTest.java": [
+67,
+68,
+69,
+74,
+79,
+106,
+107,
+108,
+109
+],
+"src/test/java11/org/jsoup/integration/MultiReleaseJarIT.java": [
+34
+],
+"src/test/resources/local-cert/server.crt": [
+1
+],
+"src/test/resources/local-cert/server.key": [
+1
+]
+}
+},
+"jw2": {
+"families": [
+"RSA"
+],
+"sites": {
+"sign.js": [
+114,
+116,
+119
+],
+"test/async_sign.tests.js": [
+64,
+73
+],
+"test/dsa-private.pem": [
+1
+],
+"test/dsa-public.pem": [
+1
+],
+"test/ecdsa-private.pem": [
+9
+],
+"test/ecdsa-public-invalid.pem": [
+1
+],
+"test/ecdsa-public-x509.pem": [
+1
+],
+"test/ecdsa-public.pem": [
+1
+],
+"test/invalid_pub.pem": [
+1
+],
+"test/jwt.hs.tests.js": [
+12
+],
+"test/jwt.malicious.tests.js": [
+18,
+19,
+30
+],
+"test/prime256v1-private.pem": [
+1
+],
+"test/priv.pem": [
+1
+],
+"test/pub.pem": [
+1
+],
+"test/rsa-private.pem": [
+1
+],
+"test/rsa-pss-invalid-salt-length-private.pem": [
+1
+],
+"test/rsa-pss-private.pem": [
+1
+],
+"test/rsa-public-key.pem": [
+1
+],
+"test/rsa-public-key.tests.js": [
+19,
+29
+],
+"test/rsa-public.pem": [
+1
+],
+"test/secp384r1-private.pem": [
+1
+],
+"test/secp521r1-private.pem": [
+1
+],
+"test/validateAsymmetricKey.tests.js": [
+11
+],
+"verify.js": [
+120,
+122,
+125
+]
+}
+},
+"mkcert": {
+"families": [
+"CSPRNG",
+"ECDSA",
+"RSA",
+"SHA-1",
+"SHA-2",
+"X.509"
+],
+"sites": {
+"cert.go": [
+57,
+73,
+89,
+92,
+95,
+104,
+111,
+125,
+126,
+168,
+171,
+173,
+204,
+224,
+226,
+243,
+244,
+248,
+251,
+254,
+256,
+293,
+306,
+313,
+315,
+325,
+343,
+350,
+353
+],
+"main.go": [
+341
+],
+"truststore_darwin.go": [
+74
+],
+"truststore_java.go": [
+77
+],
+"truststore_windows.go": [
+122
+]
+}
+},
+"pyjwt": {
+"families": [
+"ECDSA",
+"EdDSA",
+"HMAC",
+"RSA",
+"RSA-PSS",
+"SHA-2",
+"SHA-3",
+"TLS",
+"X.509"
+],
+"sites": {
+"jwt/algorithms.py": [
+148,
+149,
+150,
+159,
+160,
+161,
+162,
+163,
+198,
+200,
+201,
+202,
+320,
+321,
+322,
+333,
+340,
+494,
+497,
+508,
+509,
+510,
+544,
+548,
+555,
+641,
+647,
+658,
+662,
+666,
+667,
+668,
+675,
+683,
+688,
+699,
+700,
+701,
+744,
+746,
+757,
+766,
+782,
+865,
+872,
+879,
+886,
+894,
+909,
+921,
+922,
+934,
+935,
+976,
+978,
+980,
+1040,
+1041,
+1059,
+1060,
+1109,
+1110,
+1114,
+1116,
+1119
+],
+"jwt/help.py": [
+10
+],
+"jwt/utils.py": [
+78,
+93
+],
+"tests/keys/__init__.py": [
+35,
+38
+],
+"tests/keys/testkey2_rsa.pub.pem": [
+1
+],
+"tests/keys/testkey_ec.priv": [
+1
+],
+"tests/keys/testkey_ec.pub": [
+1
+],
+"tests/keys/testkey_ec_ssh.pub": [
+1
+],
+"tests/keys/testkey_ed25519": [
+1
+],
+"tests/keys/testkey_ed25519.pem": [
+1
+],
+"tests/keys/testkey_ed25519.pub": [
+1
+],
+"tests/keys/testkey_ed25519.pub.pem": [
+1
+],
+"tests/keys/testkey_pkcs1.pub.pem": [
+1
+],
+"tests/keys/testkey_rsa.cer": [
+1
+],
+"tests/keys/testkey_rsa.priv": [
+1
+],
+"tests/keys/testkey_rsa.pub": [
+1
+],
+"tests/test_algorithms.py": [
+342,
+352,
+353,
+1666,
+1774,
+1788,
+1807,
+1824,
+1829
+],
+"tests/test_api_jws.py": [
+221,
+223,
+236,
+238,
+798,
+805,
+1123,
+1146
+],
+"tests/test_jwks_client.py": [
+771,
+793,
+798
+],
+"tests/utils.py": [
+36
+]
+}
+}
+},
+"Prism v2.7.0 (assets only)": {
+"caddy": {
+"families": [
+"AES",
+"Argon2",
+"CSPRNG",
+"ChaCha20",
+"ECDH",
+"ECDSA",
+"EdDSA",
+"HMAC",
+"MD5",
+"RSA",
+"SHA-1",
+"SHA-2",
+"SHA-3",
+"TLS",
+"X.509",
+"bcrypt"
+],
+"sites": {
+"admin.go": [
+549,
+557,
+580,
+609,
+1459
+],
+"caddyconfig/httpcaddyfile/named_routes_test.go": [
+64
+],
+"caddyconfig/httploader.go": [
+188,
+198,
+204
+],
+"caddytest/a.caddy.localhost.crt": [
+1
+],
+"caddytest/a.caddy.localhost.key": [
+1
+],
+"caddytest/caddy.ca.cer": [
+1
+],
+"caddytest/caddy.localhost.crt": [
+1
+],
+"caddytest/caddy.localhost.key": [
+1
+],
+"caddytest/integration/acme_test.go": [
+61,
+77,
+130,
+146
+],
+"caddytest/integration/acmeserver_test.go": [
+89,
+105,
+178,
+194
+],
+"caddytest/integration/ech_test.go": [
+69,
+70,
+80,
+85,
+94,
+107,
+111
+],
+"caddytest/integration/reverseproxy_extended_connect_test.go": [
+117
+],
+"caddytest/integration/reverseproxy_test.go": [
+1261,
+1288
+],
+"caddytest/integration/stream_test.go": [
+417
+],
+"caddytest/integration/webtransport_test.go": [
+1381,
+1396,
+1400
+],
+"caddytest/leafcert.pem": [
+1
+],
+"cmd/commandfuncs.go": [
+109
+],
+"modules/caddyevents/handshake_bench_test.go": [
+35,
+46,
+50,
+82,
+83,
+85,
+86
+],
+"modules/caddyhttp/app.go": [
+601
+],
+"modules/caddyhttp/caddyauth/argon2id.go": [
+67,
+89,
+184
+],
+"modules/caddyhttp/caddyauth/bcrypt.go": [
+52,
+65,
+69
+],
+"modules/caddyhttp/caddyauth/command_test.go": [
+80
+],
+"modules/caddyhttp/celmatcher.go": [
+355
+],
+"modules/caddyhttp/celmatcher_test.go": [
+635,
+688
+],
+"modules/caddyhttp/replacer.go": [
+580,
+590,
+613,
+635,
+639
+],
+"modules/caddyhttp/replacer_test.go": [
+116,
+122,
+125,
+253
+],
+"modules/caddyhttp/reverseproxy/fastcgi/client_test.go": [
+70,
+94,
+197,
+250,
+267
+],
+"modules/caddyhttp/reverseproxy/fastcgi/fastcgi.go": [
+581,
+582,
+583,
+584
+],
+"modules/caddyhttp/reverseproxy/httptransport.go": [
+442,
+455,
+463,
+465,
+509,
+809,
+831,
+846,
+852,
+859,
+882,
+884,
+886,
+978
+],
+"modules/caddyhttp/reverseproxy/httptransport_test.go": [
+397
+],
+"modules/caddyhttp/reverseproxy/reverseproxy.go": [
+700
+],
+"modules/caddyhttp/reverseproxy/selectionpolicies.go": [
+783
+],
+"modules/caddyhttp/reverseproxy/webtransport_transport.go": [
+128
+],
+"modules/caddyhttp/reverseproxy/webtransport_transport_test.go": [
+153,
+168,
+172,
+181,
+182
+],
+"modules/caddypki/command.go": [
+229
+],
+"modules/caddypki/crypto.go": [
+44,
+67,
+134,
+142,
+150
+],
+"modules/caddypki/crypto_test.go": [
+42,
+47,
+57,
+67,
+183,
+187,
+255,
+259
+],
+"modules/caddytls/acmeissuer.go": [
+234,
+240
+],
+"modules/caddytls/acmeissuer_test.go": [
+110,
+114,
+118
+],
+"modules/caddytls/automation_test.go": [
+241,
+254,
+258,
+278
+],
+"modules/caddytls/capools.go": [
+72,
+79,
+148,
+165,
+169,
+246,
+253,
+331,
+338,
+424,
+442,
+446,
+611,
+613,
+615,
+661,
+704,
+708,
+800,
+861,
+884
+],
+"modules/caddytls/capools_test.go": [
+115
+],
+"modules/caddytls/connpolicy.go": [
+168,
+362,
+372,
+373,
+906,
+914,
+916,
+918,
+920,
+929,
+931,
+1005,
+1018,
+1026,
+1027,
+1116,
+1121
+],
+"modules/caddytls/connpolicy_test.go": [
+33,
+50,
+566,
+567,
+568
+],
+"modules/caddytls/connpolicy_verifyconnection_test.go": [
+98,
+99,
+119,
+144,
+147,
+171,
+172,
+173,
+174,
+175,
+176,
+177,
+178,
+179,
+260,
+261,
+262,
+265,
+268,
+269,
+278,
+282,
+303,
+307
+],
+"modules/caddytls/fileloader.go": [
+104
+],
+"modules/caddytls/folderloader.go": [
+169
+],
+"modules/caddytls/internalissuer_test.go": [
+49,
+54,
+64,
+75,
+85,
+96,
+139,
+146
+],
+"modules/caddytls/leaffileloader.go": [
+71
+],
+"modules/caddytls/leaffolderloader.go": [
+86
+],
+"modules/caddytls/leafpemloader.go": [
+71
+],
+"modules/caddytls/leafpemloader_test.go": [
+15
+],
+"modules/caddytls/leafstorageloader.go": [
+97
+],
+"modules/caddytls/matchers.go": [
+64,
+284
+],
+"modules/caddytls/matchers_quantifier_test.go": [
+35,
+37,
+38,
+39
+],
+"modules/caddytls/pemloader.go": [
+78
+],
+"modules/caddytls/sessiontickets.go": [
+141,
+169,
+220
+],
+"modules/caddytls/storageloader.go": [
+100
+],
+"modules/caddytls/tls_automation_test.go": [
+67,
+70
+],
+"modules/caddytls/values.go": [
+46,
+53,
+54,
+55,
+56,
+57,
+58,
+65,
+66,
+67,
+68,
+69,
+70,
+88,
+89,
+90,
+91,
+92,
+114,
+115,
+116,
+121,
+122,
+129,
+130,
+131,
+136,
+137,
+138
+],
+"modules/logging/filters.go": [
+140
+]
+}
+},
+"java-jwt": {
+"families": [
+"CSPRNG",
+"ECDSA",
+"HMAC",
+"RSA",
+"RSA-PSS",
+"SHA-2",
+"SHA-3"
+],
+"sites": {
+"lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java": [
+32,
+68,
+104,
+143,
+183,
+223,
+255,
+267,
+279,
+291,
+303,
+315,
+327,
+339,
+375,
+411
+],
+"lib/src/main/java/com/auth0/jwt/algorithms/CryptoHelper.java": [
+157,
+209,
+235,
+236,
+255,
+256,
+302
+],
+"lib/src/main/java/com/auth0/jwt/algorithms/ECDSAAlgorithm.java": [
+194
+],
+"lib/src/test/java/com/auth0/jwt/ConcurrentVerifyTest.java": [
+109,
+118,
+127,
+136,
+146,
+156
+],
+"lib/src/test/java/com/auth0/jwt/JWTCreatorTest.java": [
+193,
+209,
+226,
+242
+],
+"lib/src/test/java/com/auth0/jwt/JWTTest.java": [
+82,
+134,
+146,
+157,
+169,
+180,
+191,
+430,
+439,
+446,
+455,
+462,
+471,
+478,
+487,
+494,
+503,
+510,
+519
+],
+"lib/src/test/java/com/auth0/jwt/PemUtils.java": [
+36,
+51
+],
+"lib/src/test/java/com/auth0/jwt/algorithms/ECDSAAlgorithmTest.java": [
+66,
+79,
+87,
+99,
+106,
+131,
+142,
+154,
+157,
+167,
+170,
+181,
+184,
+191,
+204,
+212,
+224,
+231,
+256,
+267,
+279,
+282,
+292,
+295,
+305,
+309,
+316,
+329,
+337,
+349,
+356,
+381,
+392,
+404,
+407,
+417,
+420,
+430,
+434,
+446,
+450,
+453,
+468,
+471,
+490,
+493,
+512,
+515,
+529,
+548,
+549,
+558,
+570,
+571,
+602,
+608,
+609,
+618,
+628,
+629,
+660,
+666,
+667,
+677,
+689,
+690,
+721,
+800,
+810,
+823,
+834,
+845,
+846,
+856,
+868,
+880,
+892,
+917,
+942,
+967,
+992,
+1017,
+1172,
+1223,
+1224,
+1225,
+1241,
+1242,
+1243,
+1257,
+1259,
+1269,
+1270,
+1295,
+1296,
+1321,
+1322,
+1339,
+1340
+],
+"lib/src/test/java/com/auth0/jwt/algorithms/ECDSABouncyCastleProviderTests.java": [
+83,
+96,
+104,
+116,
+123,
+148,
+159,
+171,
+174,
+184,
+187,
+198,
+201,
+208,
+221,
+229,
+241,
+248,
+273,
+284,
+296,
+299,
+309,
+312,
+322,
+326,
+333,
+346,
+354,
+366,
+373,
+398,
+409,
+421,
+424,
+434,
+437,
+447,
+451,
+463,
+467,
+470,
+485,
+488,
+507,
+510,
+529,
+532,
+548,
+549,
+558,
+568,
+569,
+600,
+606,
+607,
+616,
+626,
+627,
+658,
+664,
+665,
+675,
+686,
+687,
+717,
+796,
+806,
+819,
+830,
+841,
+842,
+852,
+864,
+876,
+888,
+913,
+938,
+963,
+988,
+1013
+],
+"lib/src/test/java/com/auth0/jwt/algorithms/RSAAlgorithmTest.java": [
+42,
+49,
+56,
+81,
+92,
+99,
+106,
+113,
+138,
+149,
+156,
+163,
+170,
+195,
+206,
+273,
+274,
+286,
+299,
+300,
+331,
+337,
+338,
+350,
+363,
+364,
+395,
+401,
+402,
+414,
+427,
+428,
+459,
+535,
+536,
+576
+],
+"lib/src/test/java/com/auth0/jwt/algorithms/RSAPSSAlgorithmTest.java": [
+60,
+61,
+71,
+72,
+83,
+84,
+95,
+96,
+107,
+108,
+126,
+129,
+138,
+141,
+150,
+153,
+170,
+171
+],
+"lib/src/test/resources/ec256-key-pair.pem": [
+1
+],
+"lib/src/test/resources/ec256-key-private.pem": [
+1
+],
+"lib/src/test/resources/ec256-key-public-invalid.pem": [
+1
+],
+"lib/src/test/resources/ec256-key-public.pem": [
+1
+],
+"lib/src/test/resources/ec384-key-pair.pem": [
+1
+],
+"lib/src/test/resources/ec384-key-private.pem": [
+1
+],
+"lib/src/test/resources/ec384-key-public-invalid.pem": [
+1
+],
+"lib/src/test/resources/ec384-key-public.pem": [
+1
+],
+"lib/src/test/resources/ec512-key-pair.pem": [
+1
+],
+"lib/src/test/resources/ec512-key-private.pem": [
+1
+],
+"lib/src/test/resources/ec512-key-public-invalid.pem": [
+1
+],
+"lib/src/test/resources/ec512-key-public.pem": [
+1
+],
+"lib/src/test/resources/rsa-private.pem": [
+1
+],
+"lib/src/test/resources/rsa-public.pem": [
+1
+],
+"lib/src/test/resources/rsa-public_invalid.pem": [
+1
+]
+}
+},
+"jsoup": {
+"families": [
+"TLS",
+"X.509"
+],
+"sites": {
+"src/main/java/org/jsoup/helper/UrlConnectionExecutor.java": [
+95,
+97
+],
+"src/main/java11/org/jsoup/helper/HttpClientExecutor.java": [
+97
+],
+"src/test/java/org/jsoup/helper/HttpConnectionTest.java": [
+384
+],
+"src/test/java/org/jsoup/integration/TestTls.java": [
+42,
+43,
+59,
+60,
+61,
+62,
+63,
+64,
+72,
+74
+],
+"src/test/java11/org/jsoup/helper/HttpClientExecutorTest.java": [
+67,
+68,
+69,
+74,
+79,
+106,
+107,
+108,
+109
+],
+"src/test/resources/local-cert/server.crt": [
+1
+],
+"src/test/resources/local-cert/server.key": [
+1
+]
+}
+},
+"jw2": {
+"families": [
+"RSA"
+],
+"sites": {
+"sign.js": [
+116,
+119
+],
+"test/async_sign.tests.js": [
+64,
+73
+],
+"test/dsa-private.pem": [
+1
+],
+"test/dsa-public.pem": [
+1
+],
+"test/ecdsa-private.pem": [
+9
+],
+"test/ecdsa-public-invalid.pem": [
+1
+],
+"test/ecdsa-public-x509.pem": [
+1
+],
+"test/ecdsa-public.pem": [
+1
+],
+"test/invalid_pub.pem": [
+1
+],
+"test/jwt.hs.tests.js": [
+12
+],
+"test/jwt.malicious.tests.js": [
+19
+],
+"test/prime256v1-private.pem": [
+1
+],
+"test/priv.pem": [
+1
+],
+"test/pub.pem": [
+1
+],
+"test/rsa-private.pem": [
+1
+],
+"test/rsa-pss-invalid-salt-length-private.pem": [
+1
+],
+"test/rsa-pss-private.pem": [
+1
+],
+"test/rsa-public-key.pem": [
+1
+],
+"test/rsa-public-key.tests.js": [
+19,
+29
+],
+"test/rsa-public.pem": [
+1
+],
+"test/secp384r1-private.pem": [
+1
+],
+"test/secp521r1-private.pem": [
+1
+],
+"test/validateAsymmetricKey.tests.js": [
+11
+],
+"verify.js": [
+122,
+125
+]
+}
+},
+"mkcert": {
+"families": [
+"CSPRNG",
+"ECDSA",
+"RSA",
+"SHA-1",
+"SHA-2",
+"X.509"
+],
+"sites": {
+"cert.go": [
+104,
+111,
+125,
+126,
+168,
+171,
+173,
+204,
+224,
+226,
+254,
+256,
+293,
+306,
+315,
+325,
+350,
+353
+],
+"main.go": [
+341
+],
+"truststore_darwin.go": [
+74
+],
+"truststore_java.go": [
+77
+],
+"truststore_windows.go": [
+122
+]
+}
+},
+"pyjwt": {
+"families": [
+"ECDSA",
+"EdDSA",
+"HMAC",
+"RSA",
+"RSA-PSS",
+"SHA-2",
+"SHA-3",
+"TLS",
+"X.509"
+],
+"sites": {
+"jwt/algorithms.py": [
+148,
+149,
+150,
+159,
+160,
+161,
+162,
+163,
+200,
+320,
+321,
+322,
+340,
+494,
+508,
+509,
+510,
+641,
+647,
+658,
+662,
+666,
+667,
+668,
+675,
+683,
+688,
+699,
+700,
+701,
+766,
+782,
+865,
+872,
+879,
+886,
+894,
+909,
+921,
+922,
+934,
+935,
+1109,
+1110,
+1114,
+1116
+],
+"tests/keys/__init__.py": [
+35,
+38
+],
+"tests/keys/testkey2_rsa.pub.pem": [
+1
+],
+"tests/keys/testkey_ec.priv": [
+1
+],
+"tests/keys/testkey_ec.pub": [
+1
+],
+"tests/keys/testkey_ec_secp192r1.priv": [
+1
+],
+"tests/keys/testkey_ec_ssh.pub": [
+1
+],
+"tests/keys/testkey_ed25519": [
+1
+],
+"tests/keys/testkey_ed25519.pem": [
+1
+],
+"tests/keys/testkey_ed25519.pub": [
+1
+],
+"tests/keys/testkey_ed25519.pub.pem": [
+1
+],
+"tests/keys/testkey_pkcs1.pub.pem": [
+1
+],
+"tests/keys/testkey_rsa.cer": [
+1
+],
+"tests/keys/testkey_rsa.priv": [
+1
+],
+"tests/keys/testkey_rsa.pub": [
+1
+],
+"tests/test_algorithms.py": [
+352,
+1774,
+1788,
+1807,
+1824
+],
+"tests/test_api_jws.py": [
+1123,
+1146
+],
+"tests/test_jwks_client.py": [
+771,
+793
+],
+"tests/utils.py": [
+36
+]
+}
+}
+},
 "cdxgen --include-crypto": {
 "caddy": {
 "families": [],

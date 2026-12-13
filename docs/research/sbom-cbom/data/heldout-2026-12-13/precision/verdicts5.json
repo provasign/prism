@@ -1,0 +1,177 @@
+[
+ {
+  "id": "c175",
+  "verdict": "WRONG",
+  "reason": "BigInteger modInverse in a test; no RSA keygen"
+ },
+ {
+  "id": "c176",
+  "verdict": "WRONG",
+  "reason": "EC ephemeral key generation; no AES-CBC here"
+ },
+ {
+  "id": "c177",
+  "verdict": "CORRECT",
+  "reason": "ConcatKDFHash with hashes.SHA256()"
+ },
+ {
+  "id": "c178",
+  "verdict": "CORRECT",
+  "reason": "PGP public key block begins here"
+ },
+ {
+  "id": "c179",
+  "verdict": "PARTIAL",
+  "reason": "Generic OKP keygen; curve chosen by crv, Ed448 only one option"
+ },
+ {
+  "id": "c180",
+  "verdict": "CORRECT",
+  "reason": "RSAPublicNumbers builds RSA public key"
+ },
+ {
+  "id": "c181",
+  "verdict": "CORRECT",
+  "reason": "sha256.New() file hash"
+ },
+ {
+  "id": "c182",
+  "verdict": "CORRECT",
+  "reason": "new SecureRandom() passed to encryption"
+ },
+ {
+  "id": "c183",
+  "verdict": "CORRECT",
+  "reason": "new SecureRandom() passed to BCrypt"
+ },
+ {
+  "id": "c184",
+  "verdict": "WRONG",
+  "reason": "Only assigns subtle.importKey reference; no keygen"
+ },
+ {
+  "id": "c185",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand Read fills key"
+ },
+ {
+  "id": "c186",
+  "verdict": "CORRECT",
+  "reason": "m is \"SHA-256\", passed to BalloonHashingFunction"
+ },
+ {
+  "id": "c187",
+  "verdict": "CORRECT",
+  "reason": "AES block cipher wrapped in GCM"
+ },
+ {
+  "id": "c188",
+  "verdict": "CORRECT",
+  "reason": "PGP public key block begins here"
+ },
+ {
+  "id": "c189",
+  "verdict": "WRONG",
+  "reason": "RSA public key generated, not secret key"
+ },
+ {
+  "id": "c190",
+  "verdict": "CORRECT",
+  "reason": "AES/GCM cipher init with GCMParameterSpec"
+ },
+ {
+  "id": "c191",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha256 digest"
+ },
+ {
+  "id": "c192",
+  "verdict": "CORRECT",
+  "reason": "\"SHA-512\" passed as hash algorithm to constructor"
+ },
+ {
+  "id": "c193",
+  "verdict": "CORRECT",
+  "reason": "2048-bit RSA PKCS8 private key literal"
+ },
+ {
+  "id": "c194",
+  "verdict": "CORRECT",
+  "reason": "MessageDigest.getInstance(\"MD5\")"
+ },
+ {
+  "id": "c195",
+  "verdict": "WRONG",
+  "reason": "AKP keygen for ML-DSA style algs; no SHAKE256 here"
+ },
+ {
+  "id": "c196",
+  "verdict": "CORRECT",
+  "reason": "SecureRandom.getInstanceStrong()"
+ },
+ {
+  "id": "c197",
+  "verdict": "PARTIAL",
+  "reason": "PBKDF2WithHmacSHA1 key derivation; SHA-1 is HMAC inside PBKDF2"
+ },
+ {
+  "id": "c198",
+  "verdict": "CORRECT",
+  "reason": "hashes.SHA256() instantiated in registry"
+ },
+ {
+  "id": "c199",
+  "verdict": "CORRECT",
+  "reason": "Certificate with 4096-bit RSA key"
+ },
+ {
+  "id": "c200",
+  "verdict": "PARTIAL",
+  "reason": "Returns SECP256R1 curve; keygen use not fixed on line"
+ },
+ {
+  "id": "c201",
+  "verdict": "CORRECT",
+  "reason": "hmac.new with configured digest"
+ },
+ {
+  "id": "c202",
+  "verdict": "CORRECT",
+  "reason": "Private OKP key generated"
+ },
+ {
+  "id": "c203",
+  "verdict": "CORRECT",
+  "reason": "new SecureRandom() fallback"
+ },
+ {
+  "id": "c204",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand Reader read for nonce"
+ },
+ {
+  "id": "c205",
+  "verdict": "CORRECT",
+  "reason": "MessageDigest.getInstance(algorithm), hash unspecified"
+ },
+ {
+  "id": "c206",
+  "verdict": "CORRECT",
+  "reason": "new SecureRandom() in constructor"
+ },
+ {
+  "id": "c207",
+  "verdict": "CORRECT",
+  "reason": "md4.New() hashes key bytes"
+ },
+ {
+  "id": "c208",
+  "verdict": "CORRECT",
+  "reason": "new SecureRandom() passed to BCrypt"
+ },
+ {
+  "id": "c209",
+  "verdict": "CORRECT",
+  "reason": "AES with GCM mode decrypt"
+ }
+]

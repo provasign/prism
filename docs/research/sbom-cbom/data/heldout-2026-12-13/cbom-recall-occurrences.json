@@ -1,0 +1,10663 @@
+{
+"CBOMkit": {
+"armadillo": {
+"families": [
+"AES",
+"HMAC",
+"PBKDF2",
+"SHA-1",
+"SHA-2"
+],
+"sites": {
+"armadillo/src/main/java/at/favre/lib/armadillo/AesCbcEncryption.java": [
+53,
+127,
+133,
+203,
+205
+],
+"armadillo/src/main/java/at/favre/lib/armadillo/AesGcmEncryption.java": [
+45,
+70,
+102,
+125,
+127
+],
+"armadillo/src/main/java/at/favre/lib/armadillo/Armadillo.java": [
+80
+],
+"armadillo/src/main/java/at/favre/lib/armadillo/BrokenBcryptKeyStretcher.java": [
+80
+],
+"armadillo/src/main/java/at/favre/lib/armadillo/EncryptionFingerprint.java": [
+43
+],
+"armadillo/src/main/java/at/favre/lib/armadillo/PBKDF2KeyStretcher.java": [
+75
+]
+}
+},
+"authlib": {
+"families": [
+"AES",
+"ChaCha20",
+"ECDH",
+"EdDSA",
+"HMAC",
+"RSA",
+"SHA-2"
+],
+"sites": {
+"authlib/jose/drafts/_jwe_algorithms.py": [
+117
+],
+"authlib/jose/rfc7517/jwk.py": [
+21
+],
+"authlib/jose/rfc7518/jwe_algs.py": [
+106,
+256
+],
+"authlib/jose/rfc7518/rsa_key.py": [
+50,
+54,
+67
+],
+"authlib/jose/rfc8037/okp_key.py": [
+96
+]
+}
+},
+"gokrb5": {
+"families": [],
+"sites": {}
+},
+"itsdangerous": {
+"families": [],
+"sites": {}
+},
+"jose": {
+"families": [],
+"sites": {}
+},
+"jwcrypto": {
+"families": [
+"AES",
+"ECDH",
+"EdDSA",
+"RSA",
+"SHA-2"
+],
+"sites": {
+"jwcrypto/jwa.py": [
+517
+],
+"jwcrypto/jwk.py": [
+599,
+642,
+937,
+946
+]
+}
+},
+"node-jose": {
+"families": [],
+"sites": {}
+},
+"password4j": {
+"families": [],
+"sites": {
+"src/main/java/com/password4j/AlgorithmFinder.java": [
+401,
+407
+]
+}
+},
+"simplewebauthn": {
+"families": [],
+"sites": {}
+},
+"sio": {
+"families": [],
+"sites": {}
+},
+"sops": {
+"families": [],
+"sites": {}
+},
+"sshj": {
+"families": [
+"AES",
+"ChaCha20",
+"DSA",
+"ECDH",
+"EdDSA",
+"HMAC",
+"MD5",
+"RSA",
+"SHA-1",
+"SHA-2"
+],
+"sites": {
+"src/main/java/com/hierynomus/sshj/signature/AbstractSecurityKeySignature.java": [
+178
+],
+"src/main/java/com/hierynomus/sshj/signature/SignatureEdDSA.java": [
+48
+],
+"src/main/java/com/hierynomus/sshj/signature/SignatureMLDSA.java": [
+94
+],
+"src/main/java/com/hierynomus/sshj/transport/cipher/ChachaPolyCipher.java": [
+91
+],
+"src/main/java/com/hierynomus/sshj/userauth/fido/SecurityKeySigningRequest.java": [
+139
+],
+"src/main/java/com/hierynomus/sshj/userauth/keyprovider/OpenSSHKeyV1KeyFile.java": [
+325
+],
+"src/main/java/com/hierynomus/sshj/userauth/keyprovider/bcrypt/BCrypt.java": [
+469
+],
+"src/main/java/net/schmizz/sshj/common/BouncyCastleKEMImpl.java": [
+50
+],
+"src/main/java/net/schmizz/sshj/common/ECDSAKeyFactory.java": [
+57,
+76
+],
+"src/main/java/net/schmizz/sshj/common/Ed25519KeyFactory.java": [
+62,
+84
+],
+"src/main/java/net/schmizz/sshj/common/KeyType.java": [
+58,
+89
+],
+"src/main/java/net/schmizz/sshj/common/SecurityUtils.java": [
+93,
+94,
+127
+],
+"src/main/java/net/schmizz/sshj/transport/kex/Curve25519DH.java": [
+35
+],
+"src/main/java/net/schmizz/sshj/transport/kex/DH.java": [
+57
+],
+"src/main/java/net/schmizz/sshj/transport/kex/ECDH.java": [
+58
+],
+"src/main/java/net/schmizz/sshj/transport/kex/MLKEM768.java": [
+62
+],
+"src/main/java/net/schmizz/sshj/transport/kex/SNTRUP761Impl.java": [
+43,
+78,
+82
+],
+"src/main/java/net/schmizz/sshj/transport/random/SecureRandomProvider.java": [
+39
+],
+"src/main/java/net/schmizz/sshj/transport/verification/OpenSSHKnownHosts.java": [
+329
+],
+"src/main/java/net/schmizz/sshj/userauth/keyprovider/Pkcs8KeyPairParser.java": [
+141,
+163,
+373
+],
+"src/main/java/net/schmizz/sshj/userauth/keyprovider/PuTTYKeyPairParser.java": [
+98,
+120,
+340,
+348,
+359,
+375
+],
+"src/main/java/net/schmizz/sshj/userauth/keyprovider/V1PuTTYSecretKeyDerivationFunction.java": [
+35,
+65
+],
+"src/main/java/net/schmizz/sshj/userauth/keyprovider/V3PuTTYSecretKeyDerivationFunction.java": [
+57
+]
+}
+}
+},
+"Prism v2.6.0 (all sites)": {
+"armadillo": {
+"families": [
+"AES",
+"CSPRNG",
+"HMAC",
+"PBKDF2",
+"SHA-1",
+"SHA-2",
+"bcrypt"
+],
+"sites": {
+"armadillo/src/androidTest/java/at/favre/lib/armadillo/BcryptMicroBenchmark.java": [
+147
+],
+"armadillo/src/androidTest/java/at/favre/lib/armadillo/DerivedPasswordCacheTest.java": [
+21,
+40
+],
+"armadillo/src/androidTest/java/at/favre/lib/armadillo/SecureSharedPreferencesTest.java": [
+104
+],
+"armadillo/src/main/java/at/favre/lib/armadillo/AesCbcEncryption.java": [
+53,
+74,
+77,
+78,
+101,
+109,
+110,
+111,
+118,
+121,
+127,
+133,
+165,
+166,
+203,
+205
+],
+"armadillo/src/main/java/at/favre/lib/armadillo/AesGcmEncryption.java": [
+45,
+67,
+70,
+73,
+76,
+102,
+103,
+106,
+109,
+125,
+127
+],
+"armadillo/src/main/java/at/favre/lib/armadillo/Armadillo.java": [
+80
+],
+"armadillo/src/main/java/at/favre/lib/armadillo/BrokenBcryptKeyStretcher.java": [
+80
+],
+"armadillo/src/main/java/at/favre/lib/armadillo/EncryptionFingerprint.java": [
+43
+],
+"armadillo/src/main/java/at/favre/lib/armadillo/PBKDF2KeyStretcher.java": [
+74,
+75,
+76
+],
+"armadillo/src/sharedTest/java/at/favre/lib/armadillo/ASecureSharedPreferencesTest.java": [
+272
+],
+"armadillo/src/test/java/at/favre/lib/armadillo/AuthenticatedEncryptionTest.java": [
+24,
+25
+],
+"armadillo/src/test/java/at/favre/lib/armadillo/ByteArrayObfuscatorTest.java": [
+46
+],
+"armadillo/src/test/java/at/favre/lib/armadillo/DefaultEncryptionProtocolTest.java": [
+116
+]
+}
+},
+"authlib": {
+"families": [
+"AES",
+"CSPRNG",
+"ChaCha20",
+"ECDH",
+"ECDSA",
+"EdDSA",
+"HMAC",
+"RSA",
+"RSA-PSS",
+"SHA-1",
+"SHA-2",
+"SHA-3",
+"X.509"
+],
+"sites": {
+"authlib/common/security.py": [
+11
+],
+"authlib/integrations/sqla_oauth2/client_mixin.py": [
+148
+],
+"authlib/jose/drafts/_jwe_algorithms.py": [
+74,
+75,
+78
+],
+"authlib/jose/drafts/_jwe_enc_cryptodome.py": [
+34,
+50
+],
+"authlib/jose/drafts/_jwe_enc_cryptography.py": [
+34,
+49
+],
+"authlib/jose/rfc7516/models.py": [
+67,
+70
+],
+"authlib/jose/rfc7517/_cryptography_key.py": [
+14,
+17,
+20,
+23,
+26,
+29,
+33,
+35
+],
+"authlib/jose/rfc7517/asymmetric_key.py": [
+124,
+126,
+135,
+137,
+140,
+145
+],
+"authlib/jose/rfc7517/base_key.py": [
+109
+],
+"authlib/jose/rfc7518/ec_key.py": [
+50,
+62,
+67,
+70,
+74,
+79,
+102,
+104
+],
+"authlib/jose/rfc7518/jwe_algs.py": [
+44,
+82,
+106,
+119,
+121,
+157,
+159,
+184,
+188,
+242,
+243,
+246,
+325,
+329,
+334
+],
+"authlib/jose/rfc7518/jwe_encs.py": [
+44,
+60,
+63,
+84,
+85,
+87,
+90,
+115,
+132
+],
+"authlib/jose/rfc7518/jws_algs.py": [
+48,
+49,
+50,
+63,
+67,
+68,
+79,
+80,
+81,
+87,
+113,
+114,
+115,
+133,
+134,
+147,
+151,
+165,
+166,
+167,
+182,
+183,
+194,
+195
+],
+"authlib/jose/rfc7518/oct_key.py": [
+31,
+126
+],
+"authlib/jose/rfc7518/rsa_key.py": [
+50,
+54,
+64,
+67,
+70,
+78,
+81
+],
+"authlib/jose/rfc7519/jwt.py": [
+144,
+157
+],
+"authlib/jose/rfc8037/okp_key.py": [
+77,
+85
+],
+"authlib/oauth1/rfc5849/client_auth.py": [
+148
+],
+"authlib/oauth1/rfc5849/models.py": [
+121
+],
+"authlib/oauth1/rfc5849/rsa.py": [
+12,
+13,
+15,
+19,
+21
+],
+"authlib/oauth1/rfc5849/signature.py": [
+279,
+362,
+381
+],
+"authlib/oauth2/rfc6749/grants/base.py": [
+254
+],
+"authlib/oauth2/rfc7591/endpoint.py": [
+181
+],
+"authlib/oauth2/rfc7636/challenge.py": [
+20,
+27,
+32
+],
+"authlib/oidc/core/claims.py": [
+312
+],
+"authlib/oidc/core/util.py": [
+7,
+8,
+9,
+10,
+11,
+12,
+13,
+14,
+15,
+16,
+17,
+18,
+19,
+21,
+22
+],
+"tests/clients/keys/rsa_private.pem": [
+1
+],
+"tests/files/ed25519-pkcs8.pem": [
+1
+],
+"tests/files/ed25519-pub.pem": [
+1
+],
+"tests/files/ed25519-ssh.pub": [
+1
+],
+"tests/files/rsa_private.pem": [
+1
+],
+"tests/files/rsa_public.pem": [
+1
+],
+"tests/files/ssh_private.pem": [
+1
+],
+"tests/files/ssh_public.pem": [
+1
+],
+"tests/flask/test_oauth2/test_form_post.py": [
+273
+],
+"tests/jose/test_jwe.py": [
+210,
+238
+],
+"tests/jose/test_jwt.py": [
+46,
+61,
+64,
+67,
+81,
+84,
+86,
+96,
+107,
+108,
+116,
+176
+]
+}
+},
+"gokrb5": {
+"families": [
+"3DES",
+"AES",
+"CSPRNG",
+"DES",
+"HMAC",
+"MD4",
+"MD5",
+"PBKDF2",
+"RC4",
+"SHA-1",
+"SHA-2",
+"SHA-3"
+],
+"sites": {
+"crypto/aes128-cts-hmac-sha1-96.go": [
+44,
+59,
+69,
+128
+],
+"crypto/aes128-cts-hmac-sha256-128.go": [
+43,
+58,
+68,
+131
+],
+"crypto/aes256-cts-hmac-sha1-96.go": [
+44,
+59,
+69,
+128
+],
+"crypto/aes256-cts-hmac-sha384-192.go": [
+43,
+58,
+68,
+131
+],
+"crypto/common/common.go": [
+76,
+97
+],
+"crypto/des3-cbc-sha1-kd.go": [
+44,
+50,
+61,
+71,
+138
+],
+"crypto/rc4-hmac.go": [
+43,
+63,
+79,
+132
+],
+"crypto/rfc3961/encryption.go": [
+23,
+29,
+32,
+42,
+78,
+81,
+86,
+87,
+118
+],
+"crypto/rfc3962/encryption.go": [
+31
+],
+"crypto/rfc4757/checksum.go": [
+14,
+21,
+30,
+37
+],
+"crypto/rfc4757/encryption.go": [
+19,
+39,
+79
+],
+"crypto/rfc4757/keyDerivation.go": [
+27
+],
+"crypto/rfc8009/encryption.go": [
+26,
+44,
+83,
+124
+],
+"crypto/rfc8009/keyDerivation.go": [
+86,
+104
+],
+"gssapi/MICToken.go": [
+118
+],
+"gssapi/wrapToken.go": [
+121
+],
+"messages/KDCReq.go": [
+106,
+180
+],
+"messages/Ticket.go": [
+65
+],
+"spnego/http_test.go": [
+265
+],
+"types/Authenticator.go": [
+34,
+52,
+59
+],
+"v8/crypto/aes128-cts-hmac-sha1-96.go": [
+44,
+59,
+69,
+128
+],
+"v8/crypto/aes128-cts-hmac-sha256-128.go": [
+43,
+58,
+68,
+131
+],
+"v8/crypto/aes256-cts-hmac-sha1-96.go": [
+44,
+59,
+69,
+128
+],
+"v8/crypto/aes256-cts-hmac-sha384-192.go": [
+43,
+58,
+68,
+131
+],
+"v8/crypto/common/common.go": [
+76,
+97
+],
+"v8/crypto/des3-cbc-sha1-kd.go": [
+44,
+50,
+61,
+71,
+138
+],
+"v8/crypto/rc4-hmac.go": [
+43,
+63,
+79,
+132
+],
+"v8/crypto/rfc3961/encryption.go": [
+23,
+29,
+32,
+42,
+78,
+81,
+86,
+87,
+118
+],
+"v8/crypto/rfc3962/encryption.go": [
+31
+],
+"v8/crypto/rfc4757/checksum.go": [
+14,
+21,
+30,
+37
+],
+"v8/crypto/rfc4757/encryption.go": [
+19,
+39,
+79
+],
+"v8/crypto/rfc4757/keyDerivation.go": [
+27
+],
+"v8/crypto/rfc8009/encryption.go": [
+26,
+44,
+83,
+124
+],
+"v8/crypto/rfc8009/keyDerivation.go": [
+87,
+105
+],
+"v8/gssapi/MICToken.go": [
+118
+],
+"v8/gssapi/wrapToken.go": [
+121
+],
+"v8/messages/KDCReq.go": [
+106,
+180
+],
+"v8/spnego/http_test.go": [
+304
+],
+"v8/types/Authenticator.go": [
+34,
+52,
+59
+],
+"v8/types/Cryptosystem.go": [
+66
+]
+}
+},
+"itsdangerous": {
+"families": [
+"HMAC",
+"MD5",
+"SHA-1",
+"SHA-2"
+],
+"sites": {
+"src/itsdangerous/signer.py": [
+28,
+45,
+63,
+207
+],
+"tests/test_itsdangerous/test_serializer.py": [
+156,
+160,
+168,
+173,
+189,
+190
+],
+"tests/test_itsdangerous/test_signer.py": [
+81
+]
+}
+},
+"jose": {
+"families": [
+"AES",
+"CSPRNG",
+"ECDH",
+"ECDSA",
+"EdDSA",
+"HMAC",
+"PBKDF2",
+"RSA",
+"SHA-2"
+],
+"sites": {
+"src/jwk/embedded.ts": [
+79
+],
+"src/jwks/local.ts": [
+55
+],
+"src/key/export.ts": [
+102,
+105
+],
+"src/key/generate_key_pair.ts": [
+156
+],
+"src/key/generate_secret.ts": [
+99,
+106,
+112,
+123,
+130
+],
+"src/key/import.ts": [
+106
+],
+"src/lib/asn1.ts": [
+49,
+53,
+58,
+214
+],
+"src/lib/buffer_utils.ts": [
+106
+],
+"src/lib/content_encryption.ts": [
+11,
+26,
+46,
+53,
+73,
+93,
+113,
+115,
+116,
+138,
+186,
+237
+],
+"src/lib/jws_sign.ts": [
+99
+],
+"src/lib/jws_verify.ts": [
+180
+],
+"src/lib/key.ts": [
+209,
+218,
+233,
+314,
+331
+],
+"src/lib/key_management.ts": [
+31,
+50,
+58,
+69,
+79,
+118,
+147,
+191,
+193,
+197,
+200,
+211,
+216,
+317,
+408,
+409,
+411,
+413,
+419,
+444,
+451,
+459
+],
+"tap/aes.ts": [
+35
+],
+"tap/aeskw.ts": [
+28
+],
+"tap/encrypt.ts": [
+76,
+81,
+104
+],
+"tap/fixtures.ts": [
+10,
+14,
+18,
+39,
+45,
+50,
+68,
+75,
+81,
+100,
+109,
+116,
+141,
+170,
+180,
+205,
+209
+],
+"tap/general.ts": [
+12,
+13,
+18
+],
+"tap/generate_options.ts": [
+16,
+24,
+25,
+36
+],
+"tap/hmac.ts": [
+18,
+25,
+26
+],
+"tap/jwks.ts": [
+34,
+160,
+171,
+183,
+196,
+211
+],
+"tap/sign.ts": [
+57
+],
+"test/jwe/flattened.encrypt.test.ts": [
+506,
+514,
+515,
+541,
+542,
+550,
+551,
+563,
+565
+],
+"test/jwe/integrated_encryption.test.ts": [
+133
+],
+"test/jwk/embedded.test.ts": [
+64
+],
+"test/jwk/generate_key_pair.test.ts": [
+58
+],
+"test/jwk/jwk2key.test.ts": [
+178
+],
+"test/jwk/key_input.test.ts": [
+23,
+25,
+137,
+139
+],
+"test/jwk/raw_import.test.ts": [
+22,
+23,
+39,
+44,
+45,
+62,
+71,
+87,
+88
+],
+"test/jwk/thumbprint.test.ts": [
+138
+],
+"test/jwks/local.test.ts": [
+8,
+10,
+220,
+255,
+256
+],
+"test/jwks/remote.test.ts": [
+158,
+174
+],
+"test/jws/crit.test.ts": [
+112,
+123
+],
+"test/jwt/verify.test.ts": [
+679,
+681
+],
+"test/root_facades.test.ts": [
+169,
+364,
+374
+],
+"test/unit/error_cause.test.ts": [
+47
+]
+}
+},
+"jwcrypto": {
+"families": [
+"AES",
+"BLAKE2",
+"CSPRNG",
+"ECDH",
+"ECDSA",
+"HMAC",
+"PBKDF2",
+"RSA",
+"RSA-PSS",
+"SHA-1",
+"SHA-2",
+"SHA-3",
+"X.509"
+],
+"sites": {
+"jwcrypto/jwa.py": [
+127,
+155,
+162,
+203,
+204,
+211,
+214,
+216,
+226,
+238,
+250,
+262,
+274,
+286,
+298,
+310,
+322,
+334,
+346,
+358,
+359,
+360,
+372,
+373,
+374,
+386,
+387,
+388,
+447,
+477,
+478,
+491,
+492,
+500,
+517,
+524,
+562,
+580,
+600,
+643,
+662,
+664,
+666,
+670,
+785,
+821,
+822,
+827,
+1054,
+1056,
+1061,
+1088,
+1091,
+1118,
+1119,
+1122,
+1126,
+1139,
+1151,
+1163,
+1171,
+1186,
+1205,
+1252,
+1268,
+1284
+],
+"jwcrypto/jwk.py": [
+269,
+275,
+276,
+277,
+278,
+279,
+280,
+281,
+283,
+465,
+487,
+542,
+544,
+546,
+548,
+550,
+552,
+554,
+569,
+613,
+614,
+615,
+618,
+627,
+628,
+937,
+946,
+951,
+959,
+968,
+972,
+977,
+984,
+1113,
+1115,
+1117,
+1119,
+1155,
+1156,
+1162,
+1163,
+1166,
+1167,
+1194,
+1198,
+1200,
+1202,
+1212,
+1252
+],
+"jwcrypto/tests.py": [
+496,
+502
+]
+}
+},
+"node-jose": {
+"families": [],
+"sites": {
+"lib/algorithms/helpers.js": [
+38,
+39,
+40
+]
+}
+},
+"password4j": {
+"families": [
+"CSPRNG",
+"MD5",
+"SHA-1",
+"SHA-2"
+],
+"sites": {
+"examples/MigrateFromMD5.java": [
+86
+],
+"src/main/java/com/password4j/AlgorithmFinder.java": [
+359,
+363,
+365,
+367,
+369,
+379,
+401,
+407
+],
+"src/main/java/com/password4j/BalloonHashingFunction.java": [
+146,
+183,
+270
+],
+"src/main/java/com/password4j/BcryptFunction.java": [
+479,
+494
+],
+"src/main/java/com/password4j/MessageDigestFunction.java": [
+123,
+131
+],
+"src/main/java/com/password4j/PBKDF2Function.java": [
+129,
+130,
+133,
+137,
+177
+],
+"src/main/java/com/password4j/SaltGenerator.java": [
+63
+],
+"src/main/java/com/password4j/ScryptFunction.java": [
+413,
+422
+],
+"src/main/java/com/password4j/Utils.java": [
+543,
+548,
+554,
+570,
+574,
+589
+],
+"src/test/com/password4j/BalloonHashingFunctionTest.java": [
+93,
+98,
+99,
+102,
+103,
+104,
+105,
+106,
+113,
+114
+],
+"src/test/com/password4j/BcryptFunctionTest.java": [
+230
+],
+"src/test/com/password4j/IssuesTest.java": [
+104,
+110
+],
+"src/test/com/password4j/MessageDigestFunctionTest.java": [
+40,
+56,
+70,
+71,
+303,
+317,
+322,
+323,
+326,
+327,
+335,
+336
+],
+"src/test/com/password4j/PasswordTest.java": [
+130,
+211,
+1111,
+1114,
+1116,
+1118,
+1129,
+1131,
+1163,
+1164,
+1178,
+1193,
+1210,
+1245,
+1250,
+1251
+],
+"src/test/com/password4j/SaltGeneratorTest.java": [
+107,
+129,
+142,
+149,
+155,
+156
+]
+}
+},
+"simplewebauthn": {
+"families": [
+"ECDSA",
+"RSA",
+"SHA-2",
+"SHA-3"
+],
+"sites": {
+"packages/server/src/services/defaultRootCerts/android-key.ts": [
+56,
+100,
+143
+]
+}
+},
+"sio": {
+"families": [
+"AES",
+"CSPRNG",
+"ChaCha20",
+"HKDF",
+"SHA-2",
+"scrypt"
+],
+"sites": {
+"cmd/ncrypt/main.go": [
+245,
+254
+],
+"dare.go": [
+113,
+153,
+206,
+264,
+272
+],
+"dare_test.go": [
+113,
+141,
+204,
+232
+],
+"examples_test.go": [
+41,
+48,
+80,
+112,
+119,
+152,
+159
+],
+"fuzz_test.go": [
+37,
+72,
+104,
+135,
+189,
+194
+],
+"sio.go": [
+81,
+85,
+120,
+124,
+418
+],
+"sio_test.go": [
+85,
+93,
+115,
+126,
+180,
+303,
+339,
+348,
+406,
+501,
+505,
+552
+]
+}
+},
+"sops": {
+"families": [
+"AES",
+"CSPRNG",
+"SHA-2"
+],
+"sites": {
+"aes/cipher.go": [
+88,
+93,
+98,
+145,
+152,
+159,
+196,
+198,
+200
+],
+"aes/cipher_test.go": [
+40
+],
+"age/encrypted_keys.go": [
+135
+],
+"age/keysource.go": [
+599
+],
+"age/ssh_parse.go": [
+27,
+38,
+59,
+60
+],
+"cmd/sops/edit.go": [
+310
+],
+"shamir/shamir.go": [
+42
+],
+"sops.go": [
+559,
+624,
+688,
+704
+]
+}
+},
+"sshj": {
+"families": [
+"3DES",
+"AES",
+"Argon2",
+"Blowfish",
+"CSPRNG",
+"ChaCha20",
+"DES",
+"DSA",
+"ECDH",
+"ECDSA",
+"EdDSA",
+"HMAC",
+"MD5",
+"RC4",
+"RSA",
+"SHA-1",
+"SHA-2",
+"SHA-3"
+],
+"sites": {
+"src/itest/docker-image/authorized_keys": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ecdsa_256_key": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ecdsa_256_key-cert.pub": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ecdsa_256_key.pub": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ecdsa_384_key": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ecdsa_384_key-cert.pub": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ecdsa_384_key.pub": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ecdsa_521_key": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ecdsa_521_key-cert.pub": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ecdsa_521_key.pub": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ed25519_384_key": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ed25519_384_key-cert.pub": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ed25519_384_key.pub": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_rsa_2048_key": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_rsa_2048_key-cert.pub": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_rsa_2048_key.pub": [
+1
+],
+"src/itest/docker-image/test-container/ssh_host_ecdsa_key": [
+1
+],
+"src/itest/docker-image/test-container/ssh_host_ecdsa_key.pub": [
+1
+],
+"src/itest/docker-image/test-container/ssh_host_ed25519_key": [
+1
+],
+"src/itest/docker-image/test-container/ssh_host_ed25519_key.pub": [
+1
+],
+"src/itest/docker-image/test-container/trusted_ca_keys": [
+1,
+2,
+3,
+4
+],
+"src/itest/docker-image/test-container/users_rsa_ca.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/CA_ecdsa.pem": [
+1
+],
+"src/itest/resources/keyfiles/certificates/CA_ecdsa.pem.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/CA_ed25519.pem": [
+1
+],
+"src/itest/resources/keyfiles/certificates/CA_ed25519.pem.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/CA_rsa.pem": [
+1
+],
+"src/itest/resources/keyfiles/certificates/CA_rsa.pem.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_ecdsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_ecdsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_ecdsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_ecdsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_ed25519": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_ed25519-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_ed25519.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_ed25519_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_rsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_rsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_rsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_rsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_ecdsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_ecdsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_ecdsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_ecdsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_ed25519": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_ed25519-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_ed25519.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_ed25519_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_rsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_rsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_rsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_rsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_ecdsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_ecdsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_ecdsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_ecdsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_ed25519": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_ed25519-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_ed25519.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_ed25519_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_rsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_rsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_rsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_rsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_ecdsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_ecdsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_ecdsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_ecdsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_ed25519": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_ed25519-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_ed25519.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_ed25519_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_rsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_rsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_rsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_rsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_ecdsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_ecdsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_ecdsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_ecdsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_ed25519": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_ed25519-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_ed25519.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_ed25519_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_rsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_rsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_rsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_rsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_ecdsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_ecdsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_ecdsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_ecdsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_ed25519": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_ed25519-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_ed25519.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_ed25519_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_rsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_rsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_rsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_rsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_ecdsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_ecdsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_ecdsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_ecdsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_ed25519": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_ed25519-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_ed25519.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_ed25519_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_rsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_rsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_rsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_rsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_ecdsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_ecdsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_ecdsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_ecdsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_ed25519": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_ed25519-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_ed25519.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_ed25519_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_rsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_rsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_rsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_rsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_rsa_host_no_principal-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_rsa_host_principal_wildcard_example_com-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_rsa_host_valid_after_future-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_rsa_host_valid_before_past-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_ecdsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_ecdsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_ecdsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_ecdsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_ed25519": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_ed25519-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_ed25519.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_ed25519_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_rsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_rsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_rsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_rsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_ecdsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_ecdsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_ecdsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_ecdsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_ed25519": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_ed25519-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_ed25519.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_ed25519_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_rsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_rsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_rsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_rsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/id_ecdsa_nistp256": [
+1
+],
+"src/itest/resources/keyfiles/id_ecdsa_nistp384_opensshv1": [
+1
+],
+"src/itest/resources/keyfiles/id_ecdsa_nistp521_opensshv1": [
+1
+],
+"src/itest/resources/keyfiles/id_ecdsa_opensshv1": [
+1
+],
+"src/itest/resources/keyfiles/id_ed25519_opensshv1": [
+1
+],
+"src/itest/resources/keyfiles/id_ed25519_opensshv1_aes128cbc.pem": [
+1
+],
+"src/itest/resources/keyfiles/id_ed25519_opensshv1_aes256cbc.pem": [
+1
+],
+"src/itest/resources/keyfiles/id_ed25519_opensshv1_protected": [
+1
+],
+"src/itest/resources/keyfiles/id_rsa": [
+1
+],
+"src/itest/resources/keyfiles/id_rsa2": [
+1
+],
+"src/itest/resources/keyfiles/id_rsa2-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/id_rsa2.pub": [
+1
+],
+"src/itest/resources/keyfiles/id_rsa_opensshv1": [
+1
+],
+"src/itest/resources/keyfiles/id_unknown_key": [
+1
+],
+"src/itest/resources/users_rsa_ca": [
+1
+],
+"src/main/java/com/hierynomus/sshj/secg/SecgUtils.java": [
+38,
+49,
+50,
+66
+],
+"src/main/java/com/hierynomus/sshj/signature/AbstractSecurityKeySignature.java": [
+156,
+157,
+178
+],
+"src/main/java/com/hierynomus/sshj/signature/SignatureEdDSA.java": [
+48,
+62
+],
+"src/main/java/com/hierynomus/sshj/signature/SignatureMLDSA.java": [
+89,
+94,
+99,
+102,
+109,
+113,
+169
+],
+"src/main/java/com/hierynomus/sshj/signature/SignatureSkEcdsa.java": [
+55
+],
+"src/main/java/com/hierynomus/sshj/signature/SignatureSkEd25519.java": [
+40
+],
+"src/main/java/com/hierynomus/sshj/transport/cipher/BlockCiphers.java": [
+39,
+42,
+45,
+48,
+51,
+54,
+57,
+60,
+114,
+117
+],
+"src/main/java/com/hierynomus/sshj/transport/cipher/ChachaPolyCipher.java": [
+63,
+66,
+67,
+72,
+73,
+75,
+115,
+145,
+147,
+153,
+160
+],
+"src/main/java/com/hierynomus/sshj/transport/cipher/ChachaPolyCiphers.java": [
+23
+],
+"src/main/java/com/hierynomus/sshj/transport/cipher/GcmCipher.java": [
+48,
+59,
+67,
+80,
+102
+],
+"src/main/java/com/hierynomus/sshj/transport/cipher/GcmCiphers.java": [
+25,
+29
+],
+"src/main/java/com/hierynomus/sshj/transport/cipher/StreamCipher.java": [
+31
+],
+"src/main/java/com/hierynomus/sshj/transport/cipher/StreamCiphers.java": [
+30,
+33,
+36
+],
+"src/main/java/com/hierynomus/sshj/transport/kex/DHG.java": [
+42
+],
+"src/main/java/com/hierynomus/sshj/transport/mac/Macs.java": [
+24,
+27,
+30,
+33,
+36,
+39,
+42,
+45,
+48,
+51,
+54,
+57,
+60,
+63,
+66,
+69
+],
+"src/main/java/com/hierynomus/sshj/userauth/agent/AgentIdentity.java": [
+51
+],
+"src/main/java/com/hierynomus/sshj/userauth/certificate/Certificate.java": [
+119,
+124,
+129
+],
+"src/main/java/com/hierynomus/sshj/userauth/fido/SecurityKeyPublicKey.java": [
+60,
+65,
+72
+],
+"src/main/java/com/hierynomus/sshj/userauth/fido/SecurityKeySigningRequest.java": [
+139
+],
+"src/main/java/com/hierynomus/sshj/userauth/keyprovider/OpenSSHKeyV1KeyFile.java": [
+321,
+325,
+326,
+329,
+332,
+335,
+380,
+407
+],
+"src/main/java/com/hierynomus/sshj/userauth/keyprovider/bcrypt/BCrypt.java": [
+469,
+472,
+485,
+486,
+487,
+488,
+494,
+495,
+496
+],
+"src/main/java/net/schmizz/sshj/common/BouncyCastleKEM.java": [
+57,
+61
+],
+"src/main/java/net/schmizz/sshj/common/BouncyCastleKEMImpl.java": [
+50,
+57,
+59,
+60,
+61,
+62,
+63,
+68,
+70,
+72,
+74,
+76,
+88,
+90,
+92,
+94,
+95,
+98
+],
+"src/main/java/net/schmizz/sshj/common/ECDSACurve.java": [
+23,
+26,
+29
+],
+"src/main/java/net/schmizz/sshj/common/ECDSAKeyFactory.java": [
+55,
+57,
+58,
+74,
+76,
+77,
+81,
+82,
+83,
+84
+],
+"src/main/java/net/schmizz/sshj/common/ECDSAVariationsAdapter.java": [
+63,
+74,
+79,
+83,
+89,
+96,
+102
+],
+"src/main/java/net/schmizz/sshj/common/Ed25519KeyFactory.java": [
+60,
+62,
+63,
+82,
+84,
+85
+],
+"src/main/java/net/schmizz/sshj/common/JcaKEM.java": [
+93,
+108,
+113,
+132,
+136,
+145,
+149,
+161
+],
+"src/main/java/net/schmizz/sshj/common/KeyType.java": [
+56,
+58,
+59,
+65,
+66,
+71,
+87,
+89,
+90,
+96,
+97,
+98,
+99,
+104,
+195,
+209,
+276,
+309,
+316,
+328,
+585,
+750
+],
+"src/main/java/net/schmizz/sshj/common/SecurityUtils.java": [
+88,
+89,
+93,
+94,
+95,
+112,
+114,
+127,
+131,
+132,
+152,
+154,
+169,
+171,
+186,
+188,
+235,
+270,
+272,
+276,
+295,
+297,
+312,
+314,
+331,
+333,
+344,
+346
+],
+"src/main/java/net/schmizz/sshj/signature/AbstractSignature.java": [
+57,
+66,
+80,
+89
+],
+"src/main/java/net/schmizz/sshj/signature/SignatureDSA.java": [
+51,
+89
+],
+"src/main/java/net/schmizz/sshj/signature/SignatureECDSA.java": [
+40,
+55,
+70,
+112
+],
+"src/main/java/net/schmizz/sshj/signature/SignatureRSA.java": [
+36,
+51,
+65,
+80,
+96,
+111,
+133,
+135,
+151
+],
+"src/main/java/net/schmizz/sshj/transport/cipher/AES128CBC.java": [
+50
+],
+"src/main/java/net/schmizz/sshj/transport/cipher/AES128CTR.java": [
+50
+],
+"src/main/java/net/schmizz/sshj/transport/cipher/AES192CBC.java": [
+50
+],
+"src/main/java/net/schmizz/sshj/transport/cipher/AES192CTR.java": [
+50
+],
+"src/main/java/net/schmizz/sshj/transport/cipher/AES256CBC.java": [
+50
+],
+"src/main/java/net/schmizz/sshj/transport/cipher/AES256CTR.java": [
+50
+],
+"src/main/java/net/schmizz/sshj/transport/cipher/BaseCipher.java": [
+85,
+89,
+95
+],
+"src/main/java/net/schmizz/sshj/transport/cipher/BlockCipher.java": [
+28,
+29
+],
+"src/main/java/net/schmizz/sshj/transport/cipher/BlowfishCBC.java": [
+50
+],
+"src/main/java/net/schmizz/sshj/transport/cipher/TripleDESCBC.java": [
+50
+],
+"src/main/java/net/schmizz/sshj/transport/digest/BaseDigest.java": [
+46,
+70
+],
+"src/main/java/net/schmizz/sshj/transport/digest/MD5.java": [
+39
+],
+"src/main/java/net/schmizz/sshj/transport/digest/SHA1.java": [
+39
+],
+"src/main/java/net/schmizz/sshj/transport/digest/SHA256.java": [
+38
+],
+"src/main/java/net/schmizz/sshj/transport/digest/SHA384.java": [
+40
+],
+"src/main/java/net/schmizz/sshj/transport/digest/SHA512.java": [
+40
+],
+"src/main/java/net/schmizz/sshj/transport/kex/AbstractDHGex.java": [
+112,
+115
+],
+"src/main/java/net/schmizz/sshj/transport/kex/Curve25519DH.java": [
+53,
+64,
+66,
+68,
+69,
+96,
+97,
+98,
+102,
+122
+],
+"src/main/java/net/schmizz/sshj/transport/kex/DH.java": [
+39,
+47,
+48,
+49,
+50,
+51,
+52,
+57,
+58,
+59,
+60
+],
+"src/main/java/net/schmizz/sshj/transport/kex/DHG1.java": [
+55
+],
+"src/main/java/net/schmizz/sshj/transport/kex/DHG14.java": [
+56
+],
+"src/main/java/net/schmizz/sshj/transport/kex/ECDH.java": [
+42,
+46,
+47,
+48,
+49,
+50,
+51,
+52,
+58,
+59,
+60,
+61,
+62
+],
+"src/main/java/net/schmizz/sshj/transport/kex/ECDHNistP.java": [
+36,
+51,
+66,
+82
+],
+"src/main/java/net/schmizz/sshj/transport/kex/MLKEM768.java": [
+111,
+112,
+114,
+133,
+136,
+139,
+154,
+160,
+161
+],
+"src/main/java/net/schmizz/sshj/transport/kex/SNTRUP761.java": [
+91,
+108,
+111,
+128,
+135
+],
+"src/main/java/net/schmizz/sshj/transport/kex/SNTRUP761Impl.java": [
+43,
+45,
+47,
+55,
+56,
+57,
+58,
+59,
+60,
+61,
+62,
+63,
+70,
+71,
+72,
+73,
+74,
+78,
+82,
+83,
+85
+],
+"src/main/java/net/schmizz/sshj/transport/mac/BaseMAC.java": [
+50,
+55,
+62,
+65,
+93,
+96,
+104,
+109
+],
+"src/main/java/net/schmizz/sshj/transport/mac/HMACMD5.java": [
+43
+],
+"src/main/java/net/schmizz/sshj/transport/mac/HMACMD596.java": [
+43
+],
+"src/main/java/net/schmizz/sshj/transport/mac/HMACRIPEMD160.java": [
+41
+],
+"src/main/java/net/schmizz/sshj/transport/mac/HMACSHA1.java": [
+43
+],
+"src/main/java/net/schmizz/sshj/transport/mac/HMACSHA196.java": [
+43
+],
+"src/main/java/net/schmizz/sshj/transport/mac/HMACSHA2256.java": [
+43
+],
+"src/main/java/net/schmizz/sshj/transport/mac/HMACSHA2512.java": [
+43
+],
+"src/main/java/net/schmizz/sshj/transport/random/SecureRandomProvider.java": [
+39,
+47,
+60,
+64,
+72
+],
+"src/main/java/net/schmizz/sshj/transport/verification/FingerprintVerifier.java": [
+52,
+56,
+113,
+115
+],
+"src/main/java/net/schmizz/sshj/transport/verification/OpenSSHKnownHosts.java": [
+329,
+330
+],
+"src/main/java/net/schmizz/sshj/userauth/keyprovider/BaseFileKeyProvider.java": [
+95,
+101
+],
+"src/main/java/net/schmizz/sshj/userauth/keyprovider/KeyPairWrapper.java": [
+33,
+37,
+42,
+47
+],
+"src/main/java/net/schmizz/sshj/userauth/keyprovider/Pkcs8KeyPairParser.java": [
+138,
+139,
+141,
+142,
+143,
+144,
+162,
+163,
+164,
+166,
+167,
+169,
+187,
+193,
+226,
+249,
+250,
+252,
+253,
+254,
+257,
+267,
+272,
+278,
+279,
+280,
+305,
+306,
+307,
+308,
+309,
+312,
+313,
+314,
+315,
+316,
+318,
+319,
+320,
+323,
+339,
+342,
+345,
+349,
+351,
+355,
+356,
+357,
+370,
+371,
+373,
+374
+],
+"src/main/java/net/schmizz/sshj/userauth/keyprovider/PuTTYKeyPairParser.java": [
+98,
+103,
+104,
+120,
+125,
+126,
+139,
+164,
+279,
+284,
+289,
+294,
+303,
+330,
+340,
+341,
+344,
+347,
+348,
+349,
+359,
+360,
+375,
+377
+],
+"src/main/java/net/schmizz/sshj/userauth/keyprovider/V1PuTTYSecretKeyDerivationFunction.java": [
+50,
+51,
+52,
+55,
+56,
+57,
+65,
+70
+],
+"src/main/java/net/schmizz/sshj/userauth/keyprovider/V3PuTTYSecretKeyDerivationFunction.java": [
+50,
+51,
+52,
+55,
+57,
+64,
+72,
+73,
+74,
+75,
+76,
+77,
+78,
+86,
+88,
+90
+],
+"src/test/groovy/com/hierynomus/sshj/common/KeyTypeSpec.groovy": [
+39,
+48,
+67
+],
+"src/test/java/com/hierynomus/sshj/sftp/RemoteFileTest.java": [
+206
+],
+"src/test/java/com/hierynomus/sshj/signature/SecurityKeyMiddlewareSignerTest.java": [
+131,
+133,
+134,
+135,
+137
+],
+"src/test/java/com/hierynomus/sshj/signature/SecurityKeyMinaInteropTest.java": [
+56,
+57,
+58,
+61,
+62,
+78,
+79,
+80,
+84,
+130,
+131,
+132,
+133,
+141
+],
+"src/test/java/com/hierynomus/sshj/signature/SecurityKeySignatureTest.java": [
+58,
+59,
+60,
+63,
+66,
+73,
+76,
+79,
+86,
+88,
+91,
+98,
+101,
+110,
+118,
+119,
+120,
+123,
+124,
+140,
+143,
+144,
+181,
+183,
+188,
+190,
+195,
+196,
+214,
+215,
+229,
+231,
+239,
+246,
+253,
+261,
+282,
+304,
+334,
+335,
+336,
+337,
+345
+],
+"src/test/java/com/hierynomus/sshj/signature/SignatureMLDSATest.java": [
+50,
+51,
+53,
+60,
+70,
+71,
+81,
+82,
+92,
+103,
+112
+],
+"src/test/java/com/hierynomus/sshj/transport/verification/KnownHostsRevocationTest.java": [
+124
+],
+"src/test/java/com/hierynomus/sshj/userauth/agent/AuthAgentTest.java": [
+56,
+61,
+62,
+63,
+68
+],
+"src/test/java/com/hierynomus/sshj/userauth/fido/SecurityKeyPublicKeyTest.java": [
+52,
+53,
+54,
+56,
+78,
+80,
+101,
+104,
+113,
+114,
+115,
+123,
+124,
+125,
+131,
+132,
+133,
+134,
+140,
+141,
+142,
+148,
+149,
+156,
+157,
+158,
+159,
+164,
+165
+],
+"src/test/java/com/hierynomus/sshj/userauth/fido/SecurityKeySignatureDataTest.java": [
+99,
+100,
+101,
+103
+],
+"src/test/java/com/hierynomus/sshj/userauth/fido/SecurityKeySigningRequestTest.java": [
+39
+],
+"src/test/java/com/hierynomus/sshj/userauth/fido/SoftwareSecurityKeyMiddleware.java": [
+123,
+124,
+125,
+126,
+129,
+130,
+131,
+132,
+149
+],
+"src/test/java/com/hierynomus/sshj/userauth/keyprovider/OpenSSHKeyV1SecurityKeyTest.java": [
+55,
+56,
+60,
+88,
+144,
+145,
+146,
+147,
+156
+],
+"src/test/java/com/hierynomus/sshj/userauth/method/AuthPublickeyExtInfoTest.java": [
+78,
+79,
+80,
+85,
+90
+],
+"src/test/java/com/hierynomus/sshj/userauth/method/AuthPublickeySigningFailureTest.java": [
+67,
+68,
+69,
+74,
+81,
+88,
+141,
+146
+],
+"src/test/java/com/hierynomus/sshj/userauth/method/AuthSecurityKeyTest.java": [
+75,
+76,
+77,
+86,
+87,
+88,
+138,
+139,
+140,
+141,
+163,
+167,
+208,
+209,
+210,
+211,
+220
+],
+"src/test/java/net/schmizz/sshj/DefaultSecurityProviderConfigTest.java": [
+41,
+43,
+50,
+93,
+94
+],
+"src/test/java/net/schmizz/sshj/common/BouncyCastleKEMTest.java": [
+47,
+51,
+56,
+89,
+92
+],
+"src/test/java/net/schmizz/sshj/common/ECDSAKeyFactoryTest.java": [
+72,
+81,
+93,
+94,
+106,
+107,
+119,
+120,
+121,
+122,
+124,
+125,
+126,
+127,
+137,
+138,
+139,
+140,
+143,
+144,
+145,
+146,
+156,
+166,
+192,
+197,
+198,
+199,
+200,
+201
+],
+"src/test/java/net/schmizz/sshj/common/JcaKEMTest.java": [
+83,
+88,
+96,
+97,
+103,
+104,
+141,
+151,
+155,
+156
+],
+"src/test/java/net/schmizz/sshj/common/PublicKeyLengthTest.java": [
+94,
+95,
+96,
+101
+],
+"src/test/java/net/schmizz/sshj/common/SecurityUtilsKEMTest.java": [
+42,
+45,
+46
+],
+"src/test/java/net/schmizz/sshj/keyprovider/OpenSSHKeyFileTest.java": [
+308,
+324,
+325,
+327,
+329,
+330,
+332,
+333,
+336,
+337,
+345,
+412,
+419,
+443,
+480,
+562,
+592
+],
+"src/test/java/net/schmizz/sshj/keyprovider/PKCS8KeyFileTest.java": [
+61,
+62,
+69,
+70,
+86,
+87,
+95,
+96,
+104,
+105,
+143,
+144,
+151,
+152,
+159,
+160
+],
+"src/test/java/net/schmizz/sshj/keyprovider/PuTTYKeyFileTest.java": [
+511,
+512,
+513,
+529,
+530,
+531,
+545,
+546,
+547
+],
+"src/test/java/net/schmizz/sshj/signature/SignatureDSATest.java": [
+39,
+56,
+62
+],
+"src/test/java/net/schmizz/sshj/signature/SignatureRSATest.java": [
+58,
+59,
+60,
+70,
+76
+],
+"src/test/java/net/schmizz/sshj/transport/DecoderDecryptGcmCipherSshPacketTest.java": [
+99
+],
+"src/test/java/net/schmizz/sshj/transport/kex/Curve25519DHTest.java": [
+84
+],
+"src/test/java/net/schmizz/sshj/transport/kex/DHGexHostCertificateTest.java": [
+151
+],
+"src/test/java/net/schmizz/sshj/transport/kex/KexHostKeyCertificateVerifierTest.java": [
+84
+],
+"src/test/java/net/schmizz/sshj/transport/kex/MLKEM768X25519SHA256WireFormatTest.java": [
+200,
+201,
+203
+],
+"src/test/java/net/schmizz/sshj/transport/kex/SNTRUP761X25519SHA512Test.java": [
+201,
+202,
+229,
+230,
+231,
+232
+],
+"src/test/java/net/schmizz/sshj/userauth/PublickeySuccessBeforeSignatureTest.java": [
+57,
+58,
+59,
+75
+],
+"src/test/java/net/schmizz/sshj/util/KeyUtil.java": [
+50,
+60,
+70,
+78
+],
+"src/test/resources/hostkey.pem": [
+1
+],
+"src/test/resources/id_dsa": [
+1
+],
+"src/test/resources/id_dsa.pub": [
+1
+],
+"src/test/resources/id_rsa": [
+1
+],
+"src/test/resources/id_rsa.pub": [
+1
+],
+"src/test/resources/keyformats/ecdsa_opensshv1": [
+1
+],
+"src/test/resources/keyformats/ecdsa_opensshv1.pub": [
+1
+],
+"src/test/resources/keyformats/openssh": [
+1
+],
+"src/test/resources/keyformats/openssh.pub": [
+1
+],
+"src/test/resources/keyformats/pkcs1-rsa": [
+1
+],
+"src/test/resources/keyformats/pkcs1-rsa-encrypted": [
+1
+],
+"src/test/resources/keyformats/pkcs8": [
+1
+],
+"src/test/resources/keyformats/pkcs8-blanks": [
+5
+],
+"src/test/resources/keyformats/pkcs8-ecdsa": [
+1
+],
+"src/test/resources/keyformats/pkcs8-rsa-2048": [
+1
+],
+"src/test/resources/keyformats/rsa_opensshv1": [
+1
+],
+"src/test/resources/keyformats/rsa_opensshv1.pub": [
+1
+],
+"src/test/resources/keyformats/signed": [
+1
+],
+"src/test/resources/keyformats/signed-cert.pub": [
+1
+],
+"src/test/resources/keytypes/certificate/test_dsa": [
+1
+],
+"src/test/resources/keytypes/certificate/test_dsa-cert.pub": [
+1
+],
+"src/test/resources/keytypes/certificate/test_rsa": [
+1
+],
+"src/test/resources/keytypes/certificate/test_rsa-cert.pub": [
+1
+],
+"src/test/resources/keytypes/certificate/test_rsa.pub": [
+1
+],
+"src/test/resources/keytypes/certificate/test_rsa_max_date": [
+1
+],
+"src/test/resources/keytypes/certificate/test_rsa_max_date-cert.pub": [
+1
+],
+"src/test/resources/keytypes/ed25519_aes128cbc.pem": [
+1
+],
+"src/test/resources/keytypes/ed25519_aes128cbc.pem.pub": [
+1
+],
+"src/test/resources/keytypes/ed25519_aes256-gcm": [
+1
+],
+"src/test/resources/keytypes/ed25519_aes256-gcm.pub": [
+1
+],
+"src/test/resources/keytypes/ed25519_aes256cbc.pem": [
+1
+],
+"src/test/resources/keytypes/ed25519_aes256cbc.pem.pub": [
+1
+],
+"src/test/resources/keytypes/ed25519_chacha20-poly1305": [
+1
+],
+"src/test/resources/keytypes/ed25519_chacha20-poly1305.pub": [
+1
+],
+"src/test/resources/keytypes/ed25519_protected": [
+1
+],
+"src/test/resources/keytypes/ed25519_protected.pub": [
+1
+],
+"src/test/resources/keytypes/test_ecdsa_nistp256": [
+1
+],
+"src/test/resources/keytypes/test_ecdsa_nistp256.pub": [
+1
+],
+"src/test/resources/keytypes/test_ecdsa_nistp384.pub": [
+1
+],
+"src/test/resources/keytypes/test_ecdsa_nistp384_2": [
+1
+],
+"src/test/resources/keytypes/test_ecdsa_nistp384_2.pub": [
+1
+],
+"src/test/resources/keytypes/test_ecdsa_nistp521.pub": [
+1
+],
+"src/test/resources/keytypes/test_ecdsa_nistp521_2": [
+1
+],
+"src/test/resources/keytypes/test_ecdsa_nistp521_2.pub": [
+1
+],
+"src/test/resources/keytypes/test_ed25519": [
+1
+],
+"src/test/resources/keytypes/test_ed25519.pub": [
+1
+],
+"src/test/resources/keytypes/test_rsa_putty_priv.openssh2": [
+1
+]
+}
+}
+},
+"Prism v2.6.0 (assets only)": {
+"armadillo": {
+"families": [
+"AES",
+"CSPRNG",
+"HMAC",
+"PBKDF2",
+"SHA-1",
+"SHA-2",
+"bcrypt"
+],
+"sites": {
+"armadillo/src/androidTest/java/at/favre/lib/armadillo/BcryptMicroBenchmark.java": [
+147
+],
+"armadillo/src/androidTest/java/at/favre/lib/armadillo/DerivedPasswordCacheTest.java": [
+21,
+40
+],
+"armadillo/src/androidTest/java/at/favre/lib/armadillo/SecureSharedPreferencesTest.java": [
+104
+],
+"armadillo/src/main/java/at/favre/lib/armadillo/AesCbcEncryption.java": [
+53,
+77,
+101,
+127,
+133,
+165,
+203,
+205
+],
+"armadillo/src/main/java/at/favre/lib/armadillo/AesGcmEncryption.java": [
+45,
+70,
+102,
+103,
+125,
+127
+],
+"armadillo/src/main/java/at/favre/lib/armadillo/Armadillo.java": [
+80
+],
+"armadillo/src/main/java/at/favre/lib/armadillo/BrokenBcryptKeyStretcher.java": [
+80
+],
+"armadillo/src/main/java/at/favre/lib/armadillo/EncryptionFingerprint.java": [
+43
+],
+"armadillo/src/main/java/at/favre/lib/armadillo/PBKDF2KeyStretcher.java": [
+74,
+75
+],
+"armadillo/src/sharedTest/java/at/favre/lib/armadillo/ASecureSharedPreferencesTest.java": [
+272
+],
+"armadillo/src/test/java/at/favre/lib/armadillo/AuthenticatedEncryptionTest.java": [
+24,
+25
+],
+"armadillo/src/test/java/at/favre/lib/armadillo/ByteArrayObfuscatorTest.java": [
+46
+],
+"armadillo/src/test/java/at/favre/lib/armadillo/DefaultEncryptionProtocolTest.java": [
+116
+]
+}
+},
+"authlib": {
+"families": [
+"AES",
+"CSPRNG",
+"ChaCha20",
+"ECDH",
+"ECDSA",
+"EdDSA",
+"HMAC",
+"RSA",
+"RSA-PSS",
+"SHA-1",
+"SHA-2",
+"SHA-3",
+"X.509"
+],
+"sites": {
+"authlib/common/security.py": [
+11
+],
+"authlib/jose/drafts/_jwe_algorithms.py": [
+74,
+75
+],
+"authlib/jose/drafts/_jwe_enc_cryptodome.py": [
+34,
+50
+],
+"authlib/jose/drafts/_jwe_enc_cryptography.py": [
+34,
+49
+],
+"authlib/jose/rfc7516/models.py": [
+67,
+70
+],
+"authlib/jose/rfc7517/_cryptography_key.py": [
+29
+],
+"authlib/jose/rfc7517/base_key.py": [
+109
+],
+"authlib/jose/rfc7518/ec_key.py": [
+50,
+62,
+67,
+74,
+102
+],
+"authlib/jose/rfc7518/jwe_algs.py": [
+44,
+82,
+106,
+119,
+121,
+157,
+159,
+184,
+188,
+242,
+243,
+325,
+329,
+334
+],
+"authlib/jose/rfc7518/jwe_encs.py": [
+44,
+60,
+63,
+87,
+90,
+115,
+132
+],
+"authlib/jose/rfc7518/jws_algs.py": [
+48,
+49,
+50,
+63,
+67,
+79,
+80,
+81,
+87,
+113,
+114,
+115,
+133,
+151,
+165,
+166,
+167,
+182,
+183,
+194,
+195
+],
+"authlib/jose/rfc7518/oct_key.py": [
+126
+],
+"authlib/jose/rfc7518/rsa_key.py": [
+50,
+54,
+67,
+78
+],
+"authlib/jose/rfc7519/jwt.py": [
+144,
+157
+],
+"authlib/oauth1/rfc5849/client_auth.py": [
+148
+],
+"authlib/oauth1/rfc5849/rsa.py": [
+15,
+21
+],
+"authlib/oauth1/rfc5849/signature.py": [
+279
+],
+"authlib/oauth2/rfc6749/grants/base.py": [
+254
+],
+"authlib/oauth2/rfc7591/endpoint.py": [
+181
+],
+"authlib/oauth2/rfc7636/challenge.py": [
+20
+],
+"authlib/oidc/core/util.py": [
+7,
+8,
+9,
+10,
+11,
+12,
+13,
+14,
+15,
+16,
+17,
+18,
+19,
+21,
+22
+],
+"tests/clients/keys/rsa_private.pem": [
+1
+],
+"tests/files/ed25519-pkcs8.pem": [
+1
+],
+"tests/files/ed25519-pub.pem": [
+1
+],
+"tests/files/ed25519-ssh.pub": [
+1
+],
+"tests/files/rsa_private.pem": [
+1
+],
+"tests/files/rsa_public.pem": [
+1
+],
+"tests/files/secp256k1-private.pem": [
+1
+],
+"tests/files/ssh_private.pem": [
+1
+],
+"tests/files/ssh_public.pem": [
+1
+],
+"tests/flask/test_oauth2/test_form_post.py": [
+273
+],
+"tests/jose/test_jwe.py": [
+210,
+238
+],
+"tests/jose/test_jwt.py": [
+46,
+61,
+81,
+84,
+86,
+116,
+176
+]
+}
+},
+"gokrb5": {
+"families": [
+"3DES",
+"AES",
+"CSPRNG",
+"DES",
+"HMAC",
+"MD4",
+"MD5",
+"PBKDF2",
+"RC4",
+"SHA-1",
+"SHA-2",
+"SHA-3"
+],
+"sites": {
+"crypto/aes128-cts-hmac-sha1-96.go": [
+44,
+59,
+69
+],
+"crypto/aes128-cts-hmac-sha256-128.go": [
+43,
+58,
+68
+],
+"crypto/aes256-cts-hmac-sha1-96.go": [
+44,
+59,
+69
+],
+"crypto/aes256-cts-hmac-sha384-192.go": [
+43,
+58,
+68
+],
+"crypto/common/common.go": [
+76
+],
+"crypto/des3-cbc-sha1-kd.go": [
+44,
+50,
+61,
+71
+],
+"crypto/rc4-hmac.go": [
+43,
+63,
+79
+],
+"crypto/rfc3961/encryption.go": [
+23,
+29,
+32,
+42,
+78,
+81,
+86,
+87
+],
+"crypto/rfc3962/encryption.go": [
+31
+],
+"crypto/rfc4757/checksum.go": [
+14,
+21,
+30,
+37
+],
+"crypto/rfc4757/encryption.go": [
+19,
+39
+],
+"crypto/rfc4757/keyDerivation.go": [
+27
+],
+"crypto/rfc8009/encryption.go": [
+26,
+44,
+83
+],
+"crypto/rfc8009/keyDerivation.go": [
+86,
+104
+],
+"messages/KDCReq.go": [
+106,
+180
+],
+"messages/Ticket.go": [
+65
+],
+"spnego/http_test.go": [
+265
+],
+"types/Authenticator.go": [
+34,
+52,
+59
+],
+"v8/crypto/aes128-cts-hmac-sha1-96.go": [
+44,
+59,
+69
+],
+"v8/crypto/aes128-cts-hmac-sha256-128.go": [
+43,
+58,
+68
+],
+"v8/crypto/aes256-cts-hmac-sha1-96.go": [
+44,
+59,
+69
+],
+"v8/crypto/aes256-cts-hmac-sha384-192.go": [
+43,
+58,
+68
+],
+"v8/crypto/common/common.go": [
+76
+],
+"v8/crypto/des3-cbc-sha1-kd.go": [
+44,
+50,
+61,
+71
+],
+"v8/crypto/rc4-hmac.go": [
+43,
+63,
+79
+],
+"v8/crypto/rfc3961/encryption.go": [
+23,
+29,
+32,
+42,
+78,
+81,
+86,
+87
+],
+"v8/crypto/rfc3962/encryption.go": [
+31
+],
+"v8/crypto/rfc4757/checksum.go": [
+14,
+21,
+30,
+37
+],
+"v8/crypto/rfc4757/encryption.go": [
+19,
+39
+],
+"v8/crypto/rfc4757/keyDerivation.go": [
+27
+],
+"v8/crypto/rfc8009/encryption.go": [
+26,
+44,
+83
+],
+"v8/crypto/rfc8009/keyDerivation.go": [
+87,
+105
+],
+"v8/messages/KDCReq.go": [
+106,
+180
+],
+"v8/spnego/http_test.go": [
+304
+],
+"v8/types/Authenticator.go": [
+34,
+52,
+59
+],
+"v8/types/Cryptosystem.go": [
+66
+]
+}
+},
+"itsdangerous": {
+"families": [
+"HMAC",
+"MD5",
+"SHA-1",
+"SHA-2"
+],
+"sites": {
+"src/itsdangerous/signer.py": [
+45,
+63,
+207
+],
+"tests/test_itsdangerous/test_serializer.py": [
+156,
+160,
+168,
+173,
+189,
+190
+],
+"tests/test_itsdangerous/test_signer.py": [
+81
+]
+}
+},
+"jose": {
+"families": [
+"AES",
+"CSPRNG",
+"ECDH",
+"ECDSA",
+"EdDSA",
+"HMAC",
+"PBKDF2",
+"RSA",
+"SHA-2"
+],
+"sites": {
+"src/key/generate_key_pair.ts": [
+156
+],
+"src/key/generate_secret.ts": [
+99,
+106,
+112,
+123
+],
+"src/key/import.ts": [
+106
+],
+"src/lib/asn1.ts": [
+214
+],
+"src/lib/buffer_utils.ts": [
+106
+],
+"src/lib/content_encryption.ts": [
+11,
+26,
+46,
+53,
+73,
+93,
+113,
+115,
+116,
+138,
+186,
+237
+],
+"src/lib/jws_sign.ts": [
+99
+],
+"src/lib/jws_verify.ts": [
+180
+],
+"src/lib/key.ts": [
+314,
+331
+],
+"src/lib/key_management.ts": [
+50,
+58,
+69,
+118,
+147,
+191,
+317,
+408,
+444,
+451,
+459
+],
+"tap/aes.ts": [
+35
+],
+"tap/aeskw.ts": [
+28
+],
+"tap/encrypt.ts": [
+76,
+81,
+104
+],
+"tap/fixtures.ts": [
+10,
+14,
+18,
+39,
+45,
+50,
+68,
+75,
+81,
+100,
+109,
+116,
+141,
+170,
+180,
+205,
+209
+],
+"tap/general.ts": [
+12,
+13,
+18
+],
+"tap/hmac.ts": [
+18,
+25,
+26
+],
+"tap/sign.ts": [
+57
+],
+"test/jwe/flattened.encrypt.test.ts": [
+514,
+550
+],
+"test/jwe/integrated_encryption.test.ts": [
+133
+],
+"test/jwk/key_input.test.ts": [
+25,
+139
+],
+"test/jwk/thumbprint.test.ts": [
+138
+],
+"test/jwks/local.test.ts": [
+10
+],
+"test/jws/crit.test.ts": [
+112,
+123
+],
+"test/jwt/verify.test.ts": [
+679,
+681
+],
+"test/root_facades.test.ts": [
+169,
+364,
+374
+]
+}
+},
+"jwcrypto": {
+"families": [
+"AES",
+"BLAKE2",
+"CSPRNG",
+"ECDH",
+"ECDSA",
+"HMAC",
+"PBKDF2",
+"RSA",
+"RSA-PSS",
+"SHA-1",
+"SHA-2",
+"SHA-3",
+"X.509"
+],
+"sites": {
+"jwcrypto/jwa.py": [
+127,
+162,
+203,
+216,
+238,
+250,
+262,
+274,
+286,
+298,
+310,
+322,
+334,
+346,
+358,
+359,
+360,
+372,
+373,
+374,
+386,
+387,
+388,
+447,
+477,
+478,
+491,
+492,
+517,
+524,
+580,
+600,
+662,
+664,
+666,
+670,
+822,
+827,
+1056,
+1061,
+1088,
+1122,
+1139,
+1151,
+1163,
+1186,
+1205,
+1252,
+1268,
+1284
+],
+"jwcrypto/jwk.py": [
+269,
+275,
+276,
+277,
+278,
+279,
+280,
+281,
+283,
+465,
+487,
+542,
+544,
+546,
+548,
+550,
+552,
+554,
+569,
+937,
+946,
+968,
+972,
+1166,
+1252
+],
+"jwcrypto/tests.py": [
+496,
+502
+]
+}
+},
+"node-jose": {
+"families": [],
+"sites": {}
+},
+"password4j": {
+"families": [
+"CSPRNG",
+"MD5",
+"SHA-1",
+"SHA-2"
+],
+"sites": {
+"examples/MigrateFromMD5.java": [
+86
+],
+"src/main/java/com/password4j/AlgorithmFinder.java": [
+401,
+407
+],
+"src/main/java/com/password4j/BalloonHashingFunction.java": [
+183
+],
+"src/main/java/com/password4j/MessageDigestFunction.java": [
+131
+],
+"src/main/java/com/password4j/PBKDF2Function.java": [
+129,
+130,
+137
+],
+"src/main/java/com/password4j/Utils.java": [
+570,
+574
+],
+"src/test/com/password4j/BalloonHashingFunctionTest.java": [
+93,
+98,
+99,
+102,
+103,
+104,
+105,
+106,
+113,
+114
+],
+"src/test/com/password4j/BcryptFunctionTest.java": [
+230
+],
+"src/test/com/password4j/MessageDigestFunctionTest.java": [
+40,
+56,
+70,
+71,
+303,
+317,
+322,
+323,
+326,
+327,
+335,
+336
+],
+"src/test/com/password4j/PasswordTest.java": [
+130,
+211,
+1163,
+1164,
+1178,
+1193,
+1210
+],
+"src/test/com/password4j/SaltGeneratorTest.java": [
+107,
+129
+]
+}
+},
+"simplewebauthn": {
+"families": [
+"ECDSA",
+"RSA",
+"SHA-2",
+"SHA-3"
+],
+"sites": {
+"packages/server/src/services/defaultRootCerts/android-key.ts": [
+56,
+100,
+143
+]
+}
+},
+"sio": {
+"families": [
+"AES",
+"CSPRNG",
+"ChaCha20",
+"HKDF",
+"SHA-2",
+"scrypt"
+],
+"sites": {
+"cmd/ncrypt/main.go": [
+245,
+254
+],
+"dare_test.go": [
+113,
+141,
+204,
+232
+],
+"examples_test.go": [
+41,
+48,
+80,
+112,
+119,
+152,
+159
+],
+"fuzz_test.go": [
+37,
+72,
+104,
+135,
+189,
+194
+],
+"sio.go": [
+81,
+85,
+120,
+124,
+418
+],
+"sio_test.go": [
+85,
+93,
+115,
+126,
+180,
+303,
+339,
+348,
+406,
+501,
+505,
+552
+]
+}
+},
+"sops": {
+"families": [
+"AES",
+"CSPRNG",
+"SHA-2"
+],
+"sites": {
+"aes/cipher.go": [
+88,
+93,
+145,
+152,
+159,
+198,
+200
+],
+"aes/cipher_test.go": [
+40
+],
+"age/encrypted_keys.go": [
+135
+],
+"age/ssh_parse.go": [
+38
+],
+"cmd/sops/edit.go": [
+310
+],
+"pgp/sops_functional_tests_key.asc": [
+1,
+59,
+93,
+124,
+144
+],
+"shamir/shamir.go": [
+42
+],
+"sops.go": [
+559,
+624,
+688,
+704
+]
+}
+},
+"sshj": {
+"families": [
+"3DES",
+"AES",
+"Argon2",
+"Blowfish",
+"CSPRNG",
+"ChaCha20",
+"DES",
+"DSA",
+"ECDH",
+"ECDSA",
+"EdDSA",
+"HMAC",
+"MD5",
+"RC4",
+"RSA",
+"SHA-1",
+"SHA-2",
+"SHA-3"
+],
+"sites": {
+"src/itest/docker-image/authorized_keys": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ecdsa_256_key": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ecdsa_256_key-cert.pub": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ecdsa_256_key.pub": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ecdsa_384_key": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ecdsa_384_key-cert.pub": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ecdsa_384_key.pub": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ecdsa_521_key": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ecdsa_521_key-cert.pub": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ecdsa_521_key.pub": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ed25519_384_key": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ed25519_384_key-cert.pub": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ed25519_384_key.pub": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_rsa_2048_key": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_rsa_2048_key-cert.pub": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_rsa_2048_key.pub": [
+1
+],
+"src/itest/docker-image/test-container/ssh_host_ecdsa_key": [
+1
+],
+"src/itest/docker-image/test-container/ssh_host_ecdsa_key.pub": [
+1
+],
+"src/itest/docker-image/test-container/ssh_host_ed25519_key": [
+1
+],
+"src/itest/docker-image/test-container/ssh_host_ed25519_key.pub": [
+1
+],
+"src/itest/docker-image/test-container/trusted_ca_keys": [
+1,
+2,
+3,
+4
+],
+"src/itest/docker-image/test-container/users_rsa_ca.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/CA_ecdsa.pem": [
+1
+],
+"src/itest/resources/keyfiles/certificates/CA_ecdsa.pem.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/CA_ed25519.pem": [
+1
+],
+"src/itest/resources/keyfiles/certificates/CA_ed25519.pem.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/CA_rsa.pem": [
+1
+],
+"src/itest/resources/keyfiles/certificates/CA_rsa.pem.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_ecdsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_ecdsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_ecdsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_ecdsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_ed25519": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_ed25519-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_ed25519.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_ed25519_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_rsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_rsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_rsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_rsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_ecdsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_ecdsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_ecdsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_ecdsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_ed25519": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_ed25519-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_ed25519.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_ed25519_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_rsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_rsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_rsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_rsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_ecdsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_ecdsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_ecdsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_ecdsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_ed25519": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_ed25519-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_ed25519.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_ed25519_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_rsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_rsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_rsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_rsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_ecdsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_ecdsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_ecdsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_ecdsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_ed25519": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_ed25519-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_ed25519.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_ed25519_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_rsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_rsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_rsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_rsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_ecdsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_ecdsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_ecdsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_ecdsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_ed25519": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_ed25519-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_ed25519.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_ed25519_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_rsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_rsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_rsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_rsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_ecdsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_ecdsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_ecdsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_ecdsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_ed25519": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_ed25519-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_ed25519.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_ed25519_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_rsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_rsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_rsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_rsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_ecdsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_ecdsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_ecdsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_ecdsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_ed25519": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_ed25519-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_ed25519.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_ed25519_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_rsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_rsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_rsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_rsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_ecdsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_ecdsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_ecdsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_ecdsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_ed25519": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_ed25519-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_ed25519.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_ed25519_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_rsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_rsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_rsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_rsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_rsa_host_no_principal-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_rsa_host_principal_wildcard_example_com-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_rsa_host_valid_after_future-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_rsa_host_valid_before_past-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_ecdsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_ecdsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_ecdsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_ecdsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_ed25519": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_ed25519-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_ed25519.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_ed25519_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_rsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_rsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_rsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_rsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_ecdsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_ecdsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_ecdsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_ecdsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_ed25519": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_ed25519-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_ed25519.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_ed25519_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_rsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_rsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_rsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_rsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/id_ecdsa_nistp256": [
+1
+],
+"src/itest/resources/keyfiles/id_ecdsa_nistp384_opensshv1": [
+1
+],
+"src/itest/resources/keyfiles/id_ecdsa_nistp521_opensshv1": [
+1
+],
+"src/itest/resources/keyfiles/id_ecdsa_opensshv1": [
+1
+],
+"src/itest/resources/keyfiles/id_ed25519_opensshv1": [
+1
+],
+"src/itest/resources/keyfiles/id_ed25519_opensshv1_aes128cbc.pem": [
+1
+],
+"src/itest/resources/keyfiles/id_ed25519_opensshv1_aes256cbc.pem": [
+1
+],
+"src/itest/resources/keyfiles/id_ed25519_opensshv1_protected": [
+1
+],
+"src/itest/resources/keyfiles/id_rsa": [
+1
+],
+"src/itest/resources/keyfiles/id_rsa2": [
+1
+],
+"src/itest/resources/keyfiles/id_rsa2-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/id_rsa2.pub": [
+1
+],
+"src/itest/resources/keyfiles/id_rsa_opensshv1": [
+1
+],
+"src/itest/resources/keyfiles/id_unknown_key": [
+1
+],
+"src/itest/resources/users_rsa_ca": [
+1
+],
+"src/main/java/com/hierynomus/sshj/secg/SecgUtils.java": [
+38,
+49,
+50,
+66
+],
+"src/main/java/com/hierynomus/sshj/signature/AbstractSecurityKeySignature.java": [
+178
+],
+"src/main/java/com/hierynomus/sshj/signature/SignatureEdDSA.java": [
+48
+],
+"src/main/java/com/hierynomus/sshj/signature/SignatureMLDSA.java": [
+94
+],
+"src/main/java/com/hierynomus/sshj/signature/SignatureSkEcdsa.java": [
+55
+],
+"src/main/java/com/hierynomus/sshj/signature/SignatureSkEd25519.java": [
+40
+],
+"src/main/java/com/hierynomus/sshj/transport/cipher/BlockCiphers.java": [
+39,
+42,
+45,
+48,
+51,
+54,
+57,
+60,
+114,
+117
+],
+"src/main/java/com/hierynomus/sshj/transport/cipher/ChachaPolyCipher.java": [
+63
+],
+"src/main/java/com/hierynomus/sshj/transport/cipher/ChachaPolyCiphers.java": [
+23
+],
+"src/main/java/com/hierynomus/sshj/transport/cipher/GcmCiphers.java": [
+25,
+29
+],
+"src/main/java/com/hierynomus/sshj/transport/cipher/StreamCiphers.java": [
+30,
+33,
+36
+],
+"src/main/java/com/hierynomus/sshj/transport/kex/DHG.java": [
+42
+],
+"src/main/java/com/hierynomus/sshj/transport/mac/Macs.java": [
+24,
+27,
+30,
+33,
+36,
+39,
+42,
+45,
+48,
+51,
+54,
+57,
+60,
+63,
+66,
+69
+],
+"src/main/java/com/hierynomus/sshj/userauth/fido/SecurityKeySigningRequest.java": [
+139
+],
+"src/main/java/com/hierynomus/sshj/userauth/keyprovider/OpenSSHKeyV1KeyFile.java": [
+325,
+407
+],
+"src/main/java/com/hierynomus/sshj/userauth/keyprovider/bcrypt/BCrypt.java": [
+469
+],
+"src/main/java/net/schmizz/sshj/common/BouncyCastleKEMImpl.java": [
+50
+],
+"src/main/java/net/schmizz/sshj/common/ECDSACurve.java": [
+23,
+26,
+29
+],
+"src/main/java/net/schmizz/sshj/common/ECDSAKeyFactory.java": [
+55,
+57,
+74,
+76,
+81,
+82
+],
+"src/main/java/net/schmizz/sshj/common/ECDSAVariationsAdapter.java": [
+79,
+89,
+102
+],
+"src/main/java/net/schmizz/sshj/common/Ed25519KeyFactory.java": [
+60,
+62,
+82,
+84
+],
+"src/main/java/net/schmizz/sshj/common/KeyType.java": [
+58,
+59,
+65,
+66,
+89,
+90,
+96,
+97,
+98,
+99
+],
+"src/main/java/net/schmizz/sshj/common/SecurityUtils.java": [
+93,
+94,
+112,
+114,
+127,
+169,
+171,
+186,
+188,
+295,
+297,
+312,
+314,
+331,
+333
+],
+"src/main/java/net/schmizz/sshj/signature/SignatureDSA.java": [
+51
+],
+"src/main/java/net/schmizz/sshj/signature/SignatureECDSA.java": [
+40,
+55,
+70
+],
+"src/main/java/net/schmizz/sshj/signature/SignatureRSA.java": [
+36,
+51,
+65,
+80,
+96,
+111
+],
+"src/main/java/net/schmizz/sshj/transport/cipher/AES128CBC.java": [
+50
+],
+"src/main/java/net/schmizz/sshj/transport/cipher/AES128CTR.java": [
+50
+],
+"src/main/java/net/schmizz/sshj/transport/cipher/AES192CBC.java": [
+50
+],
+"src/main/java/net/schmizz/sshj/transport/cipher/AES192CTR.java": [
+50
+],
+"src/main/java/net/schmizz/sshj/transport/cipher/AES256CBC.java": [
+50
+],
+"src/main/java/net/schmizz/sshj/transport/cipher/AES256CTR.java": [
+50
+],
+"src/main/java/net/schmizz/sshj/transport/cipher/BaseCipher.java": [
+85
+],
+"src/main/java/net/schmizz/sshj/transport/cipher/BlockCipher.java": [
+29
+],
+"src/main/java/net/schmizz/sshj/transport/cipher/BlowfishCBC.java": [
+50
+],
+"src/main/java/net/schmizz/sshj/transport/cipher/TripleDESCBC.java": [
+50
+],
+"src/main/java/net/schmizz/sshj/transport/digest/MD5.java": [
+39
+],
+"src/main/java/net/schmizz/sshj/transport/digest/SHA1.java": [
+39
+],
+"src/main/java/net/schmizz/sshj/transport/digest/SHA256.java": [
+38
+],
+"src/main/java/net/schmizz/sshj/transport/digest/SHA384.java": [
+40
+],
+"src/main/java/net/schmizz/sshj/transport/digest/SHA512.java": [
+40
+],
+"src/main/java/net/schmizz/sshj/transport/kex/AbstractDHGex.java": [
+115
+],
+"src/main/java/net/schmizz/sshj/transport/kex/Curve25519DH.java": [
+53,
+64,
+122
+],
+"src/main/java/net/schmizz/sshj/transport/kex/DH.java": [
+39,
+47,
+48,
+57,
+58
+],
+"src/main/java/net/schmizz/sshj/transport/kex/DHG1.java": [
+55
+],
+"src/main/java/net/schmizz/sshj/transport/kex/DHG14.java": [
+56
+],
+"src/main/java/net/schmizz/sshj/transport/kex/ECDH.java": [
+42,
+50,
+51,
+52,
+58,
+59
+],
+"src/main/java/net/schmizz/sshj/transport/kex/ECDHNistP.java": [
+36,
+51,
+66
+],
+"src/main/java/net/schmizz/sshj/transport/kex/MLKEM768.java": [
+111,
+160,
+161
+],
+"src/main/java/net/schmizz/sshj/transport/kex/SNTRUP761Impl.java": [
+43
+],
+"src/main/java/net/schmizz/sshj/transport/mac/BaseMAC.java": [
+93
+],
+"src/main/java/net/schmizz/sshj/transport/mac/HMACMD5.java": [
+43
+],
+"src/main/java/net/schmizz/sshj/transport/mac/HMACMD596.java": [
+43
+],
+"src/main/java/net/schmizz/sshj/transport/mac/HMACRIPEMD160.java": [
+41
+],
+"src/main/java/net/schmizz/sshj/transport/mac/HMACSHA1.java": [
+43
+],
+"src/main/java/net/schmizz/sshj/transport/mac/HMACSHA196.java": [
+43
+],
+"src/main/java/net/schmizz/sshj/transport/mac/HMACSHA2256.java": [
+43
+],
+"src/main/java/net/schmizz/sshj/transport/mac/HMACSHA2512.java": [
+43
+],
+"src/main/java/net/schmizz/sshj/transport/random/SecureRandomProvider.java": [
+39,
+47
+],
+"src/main/java/net/schmizz/sshj/transport/verification/FingerprintVerifier.java": [
+52,
+56
+],
+"src/main/java/net/schmizz/sshj/transport/verification/OpenSSHKnownHosts.java": [
+329,
+330
+],
+"src/main/java/net/schmizz/sshj/userauth/keyprovider/Pkcs8KeyPairParser.java": [
+138,
+139,
+141,
+162,
+163,
+166,
+187,
+226,
+249,
+250,
+253,
+257,
+278,
+279,
+305,
+306,
+307,
+312,
+313,
+314,
+315,
+316,
+318,
+323,
+349,
+355,
+356,
+357,
+370,
+371,
+373
+],
+"src/main/java/net/schmizz/sshj/userauth/keyprovider/PuTTYKeyPairParser.java": [
+98,
+103,
+104,
+120,
+125,
+126,
+279,
+289,
+294,
+340,
+348,
+349,
+359,
+360,
+375
+],
+"src/main/java/net/schmizz/sshj/userauth/keyprovider/V1PuTTYSecretKeyDerivationFunction.java": [
+65,
+70
+],
+"src/main/java/net/schmizz/sshj/userauth/keyprovider/V3PuTTYSecretKeyDerivationFunction.java": [
+51,
+57,
+86,
+88,
+90
+],
+"src/test/groovy/com/hierynomus/sshj/common/KeyTypeSpec.groovy": [
+39,
+48,
+67
+],
+"src/test/java/com/hierynomus/sshj/sftp/RemoteFileTest.java": [
+206
+],
+"src/test/java/com/hierynomus/sshj/signature/SecurityKeyMiddlewareSignerTest.java": [
+131,
+133,
+134
+],
+"src/test/java/com/hierynomus/sshj/signature/SecurityKeyMinaInteropTest.java": [
+56,
+57,
+78,
+79,
+130,
+141
+],
+"src/test/java/com/hierynomus/sshj/signature/SecurityKeySignatureTest.java": [
+58,
+59,
+73,
+86,
+98,
+118,
+119,
+140,
+181,
+188,
+195,
+214,
+229,
+239,
+253,
+282,
+304,
+334,
+345
+],
+"src/test/java/com/hierynomus/sshj/userauth/agent/AuthAgentTest.java": [
+56,
+61,
+62
+],
+"src/test/java/com/hierynomus/sshj/userauth/fido/SecurityKeyPublicKeyTest.java": [
+52,
+53,
+78,
+101,
+113,
+123,
+131,
+132,
+140,
+148,
+156,
+164
+],
+"src/test/java/com/hierynomus/sshj/userauth/fido/SecurityKeySignatureDataTest.java": [
+99,
+100
+],
+"src/test/java/com/hierynomus/sshj/userauth/fido/SecurityKeySigningRequestTest.java": [
+39
+],
+"src/test/java/com/hierynomus/sshj/userauth/fido/SoftwareSecurityKeyMiddleware.java": [
+123,
+129,
+149
+],
+"src/test/java/com/hierynomus/sshj/userauth/keyprovider/OpenSSHKeyV1SecurityKeyTest.java": [
+55,
+144,
+156
+],
+"src/test/java/com/hierynomus/sshj/userauth/method/AuthPublickeyExtInfoTest.java": [
+78
+],
+"src/test/java/com/hierynomus/sshj/userauth/method/AuthPublickeySigningFailureTest.java": [
+67,
+68
+],
+"src/test/java/com/hierynomus/sshj/userauth/method/AuthSecurityKeyTest.java": [
+75,
+76,
+77,
+86,
+87,
+138,
+139,
+220
+],
+"src/test/java/net/schmizz/sshj/common/BouncyCastleKEMTest.java": [
+47,
+89
+],
+"src/test/java/net/schmizz/sshj/common/ECDSAKeyFactoryTest.java": [
+93,
+106,
+119,
+124,
+137,
+143,
+156,
+166,
+197,
+198,
+200,
+201
+],
+"src/test/java/net/schmizz/sshj/common/JcaKEMTest.java": [
+151
+],
+"src/test/java/net/schmizz/sshj/common/PublicKeyLengthTest.java": [
+94,
+95,
+101
+],
+"src/test/java/net/schmizz/sshj/common/SecurityUtilsKEMTest.java": [
+42
+],
+"src/test/java/net/schmizz/sshj/keyprovider/OpenSSHKeyFileTest.java": [
+324,
+325,
+327,
+329,
+330,
+332,
+333,
+336,
+337
+],
+"src/test/java/net/schmizz/sshj/keyprovider/PKCS8KeyFileTest.java": [
+61,
+62
+],
+"src/test/java/net/schmizz/sshj/keyprovider/PuTTYKeyFileTest.java": [
+511,
+512,
+513,
+529,
+530,
+531,
+545,
+546,
+547
+],
+"src/test/java/net/schmizz/sshj/signature/SignatureDSATest.java": [
+39,
+56,
+62
+],
+"src/test/java/net/schmizz/sshj/signature/SignatureRSATest.java": [
+58
+],
+"src/test/java/net/schmizz/sshj/transport/DecoderDecryptGcmCipherSshPacketTest.java": [
+99
+],
+"src/test/java/net/schmizz/sshj/transport/kex/DHGexHostCertificateTest.java": [
+151
+],
+"src/test/java/net/schmizz/sshj/transport/kex/KexHostKeyCertificateVerifierTest.java": [
+84
+],
+"src/test/java/net/schmizz/sshj/transport/kex/MLKEM768X25519SHA256WireFormatTest.java": [
+200
+],
+"src/test/java/net/schmizz/sshj/transport/kex/SNTRUP761X25519SHA512Test.java": [
+201,
+229
+],
+"src/test/java/net/schmizz/sshj/userauth/PublickeySuccessBeforeSignatureTest.java": [
+57,
+58
+],
+"src/test/java/net/schmizz/sshj/util/KeyUtil.java": [
+50,
+60,
+70,
+78
+],
+"src/test/resources/hostkey.pem": [
+1
+],
+"src/test/resources/id_dsa": [
+1
+],
+"src/test/resources/id_dsa.pub": [
+1
+],
+"src/test/resources/id_rsa": [
+1
+],
+"src/test/resources/id_rsa.pub": [
+1
+],
+"src/test/resources/keyformats/ecdsa_opensshv1": [
+1
+],
+"src/test/resources/keyformats/ecdsa_opensshv1.pub": [
+1
+],
+"src/test/resources/keyformats/openssh": [
+1
+],
+"src/test/resources/keyformats/openssh.pub": [
+1
+],
+"src/test/resources/keyformats/pkcs1-rsa": [
+1
+],
+"src/test/resources/keyformats/pkcs1-rsa-encrypted": [
+1
+],
+"src/test/resources/keyformats/pkcs8": [
+1
+],
+"src/test/resources/keyformats/pkcs8-blanks": [
+5
+],
+"src/test/resources/keyformats/pkcs8-dsa": [
+1
+],
+"src/test/resources/keyformats/pkcs8-ecdsa": [
+1
+],
+"src/test/resources/keyformats/pkcs8-rsa-2048": [
+1
+],
+"src/test/resources/keyformats/pkcs8-rsa-2048-encrypted": [
+1
+],
+"src/test/resources/keyformats/pkcs8-rsa-2048-encrypted-pbe-sha1-3des": [
+1
+],
+"src/test/resources/keyformats/rsa_opensshv1": [
+1
+],
+"src/test/resources/keyformats/rsa_opensshv1.pub": [
+1
+],
+"src/test/resources/keyformats/signed": [
+1
+],
+"src/test/resources/keyformats/signed-cert.pub": [
+1
+],
+"src/test/resources/keytypes/certificate/test_dsa": [
+1
+],
+"src/test/resources/keytypes/certificate/test_dsa-cert.pub": [
+1
+],
+"src/test/resources/keytypes/certificate/test_rsa": [
+1
+],
+"src/test/resources/keytypes/certificate/test_rsa-cert.pub": [
+1
+],
+"src/test/resources/keytypes/certificate/test_rsa.pub": [
+1
+],
+"src/test/resources/keytypes/certificate/test_rsa_max_date": [
+1
+],
+"src/test/resources/keytypes/certificate/test_rsa_max_date-cert.pub": [
+1
+],
+"src/test/resources/keytypes/ed25519_aes128cbc.pem": [
+1
+],
+"src/test/resources/keytypes/ed25519_aes128cbc.pem.pub": [
+1
+],
+"src/test/resources/keytypes/ed25519_aes256-gcm": [
+1
+],
+"src/test/resources/keytypes/ed25519_aes256-gcm.pub": [
+1
+],
+"src/test/resources/keytypes/ed25519_aes256cbc.pem": [
+1
+],
+"src/test/resources/keytypes/ed25519_aes256cbc.pem.pub": [
+1
+],
+"src/test/resources/keytypes/ed25519_chacha20-poly1305": [
+1
+],
+"src/test/resources/keytypes/ed25519_chacha20-poly1305.pub": [
+1
+],
+"src/test/resources/keytypes/ed25519_protected": [
+1
+],
+"src/test/resources/keytypes/ed25519_protected.pub": [
+1
+],
+"src/test/resources/keytypes/test_ecdsa_nistp256": [
+1
+],
+"src/test/resources/keytypes/test_ecdsa_nistp256.pub": [
+1
+],
+"src/test/resources/keytypes/test_ecdsa_nistp384.pub": [
+1
+],
+"src/test/resources/keytypes/test_ecdsa_nistp384_2": [
+1
+],
+"src/test/resources/keytypes/test_ecdsa_nistp384_2.pub": [
+1
+],
+"src/test/resources/keytypes/test_ecdsa_nistp521.pub": [
+1
+],
+"src/test/resources/keytypes/test_ecdsa_nistp521_2": [
+1
+],
+"src/test/resources/keytypes/test_ecdsa_nistp521_2.pub": [
+1
+],
+"src/test/resources/keytypes/test_ed25519": [
+1
+],
+"src/test/resources/keytypes/test_ed25519.pub": [
+1
+],
+"src/test/resources/keytypes/test_rsa_putty_priv.openssh2": [
+1
+]
+}
+}
+},
+"Prism v2.7.0 (all sites)": {
+"armadillo": {
+"families": [
+"AES",
+"CSPRNG",
+"HMAC",
+"PBKDF2",
+"SHA-1",
+"SHA-2",
+"bcrypt"
+],
+"sites": {
+"armadillo/src/androidTest/java/at/favre/lib/armadillo/BcryptMicroBenchmark.java": [
+147
+],
+"armadillo/src/androidTest/java/at/favre/lib/armadillo/DerivedPasswordCacheTest.java": [
+21,
+40
+],
+"armadillo/src/androidTest/java/at/favre/lib/armadillo/SecureSharedPreferencesTest.java": [
+104
+],
+"armadillo/src/main/java/at/favre/lib/armadillo/AesCbcEncryption.java": [
+53,
+74,
+77,
+78,
+101,
+109,
+110,
+111,
+118,
+121,
+127,
+133,
+165,
+166,
+203,
+205
+],
+"armadillo/src/main/java/at/favre/lib/armadillo/AesGcmEncryption.java": [
+45,
+67,
+70,
+73,
+76,
+102,
+103,
+106,
+109,
+125,
+127
+],
+"armadillo/src/main/java/at/favre/lib/armadillo/Armadillo.java": [
+80
+],
+"armadillo/src/main/java/at/favre/lib/armadillo/BrokenBcryptKeyStretcher.java": [
+80
+],
+"armadillo/src/main/java/at/favre/lib/armadillo/EncryptionFingerprint.java": [
+43
+],
+"armadillo/src/main/java/at/favre/lib/armadillo/PBKDF2KeyStretcher.java": [
+74,
+75,
+76
+],
+"armadillo/src/sharedTest/java/at/favre/lib/armadillo/ASecureSharedPreferencesTest.java": [
+272
+],
+"armadillo/src/test/java/at/favre/lib/armadillo/AuthenticatedEncryptionTest.java": [
+24,
+25
+],
+"armadillo/src/test/java/at/favre/lib/armadillo/ByteArrayObfuscatorTest.java": [
+46
+],
+"armadillo/src/test/java/at/favre/lib/armadillo/DefaultEncryptionProtocolTest.java": [
+116
+]
+}
+},
+"authlib": {
+"families": [
+"AES",
+"CSPRNG",
+"ChaCha20",
+"ECDH",
+"ECDSA",
+"EdDSA",
+"HMAC",
+"RSA",
+"RSA-PSS",
+"SHA-1",
+"SHA-2",
+"SHA-3",
+"X.509"
+],
+"sites": {
+"authlib/common/security.py": [
+11
+],
+"authlib/integrations/sqla_oauth2/client_mixin.py": [
+148
+],
+"authlib/jose/drafts/_jwe_algorithms.py": [
+74,
+75,
+78
+],
+"authlib/jose/drafts/_jwe_enc_cryptodome.py": [
+34,
+50
+],
+"authlib/jose/drafts/_jwe_enc_cryptography.py": [
+34,
+49
+],
+"authlib/jose/rfc7516/models.py": [
+67,
+70
+],
+"authlib/jose/rfc7517/_cryptography_key.py": [
+14,
+17,
+20,
+23,
+26,
+29,
+33,
+35
+],
+"authlib/jose/rfc7517/asymmetric_key.py": [
+124,
+126,
+135,
+137,
+140,
+145
+],
+"authlib/jose/rfc7517/base_key.py": [
+109
+],
+"authlib/jose/rfc7518/ec_key.py": [
+50,
+62,
+67,
+70,
+74,
+79,
+102,
+104
+],
+"authlib/jose/rfc7518/jwe_algs.py": [
+44,
+82,
+106,
+119,
+121,
+157,
+159,
+160,
+184,
+185,
+188,
+242,
+243,
+246,
+325,
+329,
+334
+],
+"authlib/jose/rfc7518/jwe_encs.py": [
+44,
+60,
+63,
+64,
+84,
+85,
+87,
+88,
+90,
+115,
+116,
+132,
+133
+],
+"authlib/jose/rfc7518/jws_algs.py": [
+48,
+49,
+50,
+63,
+67,
+68,
+79,
+80,
+81,
+87,
+113,
+114,
+115,
+133,
+134,
+147,
+151,
+165,
+166,
+167,
+182,
+183,
+194,
+195
+],
+"authlib/jose/rfc7518/oct_key.py": [
+31,
+126
+],
+"authlib/jose/rfc7518/rsa_key.py": [
+50,
+54,
+64,
+67,
+70,
+78,
+81
+],
+"authlib/jose/rfc7519/jwt.py": [
+144,
+157
+],
+"authlib/jose/rfc8037/okp_key.py": [
+77,
+85
+],
+"authlib/oauth1/rfc5849/client_auth.py": [
+148
+],
+"authlib/oauth1/rfc5849/models.py": [
+121
+],
+"authlib/oauth1/rfc5849/rsa.py": [
+12,
+13,
+15,
+19,
+21
+],
+"authlib/oauth1/rfc5849/signature.py": [
+279,
+286,
+362,
+381
+],
+"authlib/oauth2/rfc6749/grants/base.py": [
+254
+],
+"authlib/oauth2/rfc7591/endpoint.py": [
+181
+],
+"authlib/oauth2/rfc7636/challenge.py": [
+20,
+27,
+32
+],
+"authlib/oidc/core/claims.py": [
+312
+],
+"authlib/oidc/core/util.py": [
+7,
+8,
+9,
+10,
+11,
+12,
+13,
+14,
+15,
+16,
+17,
+18,
+19,
+21,
+22
+],
+"tests/clients/keys/rsa_private.pem": [
+1
+],
+"tests/files/ed25519-pkcs8.pem": [
+1
+],
+"tests/files/ed25519-pub.pem": [
+1
+],
+"tests/files/ed25519-ssh.pub": [
+1
+],
+"tests/files/rsa_private.pem": [
+1
+],
+"tests/files/rsa_public.pem": [
+1
+],
+"tests/files/ssh_private.pem": [
+1
+],
+"tests/files/ssh_public.pem": [
+1
+],
+"tests/flask/test_oauth2/test_form_post.py": [
+273
+],
+"tests/jose/test_jwe.py": [
+210,
+238
+],
+"tests/jose/test_jwt.py": [
+46,
+61,
+64,
+67,
+81,
+84,
+86,
+96,
+107,
+108,
+116,
+176
+]
+}
+},
+"gokrb5": {
+"families": [
+"3DES",
+"AES",
+"CSPRNG",
+"DES",
+"HMAC",
+"MD4",
+"MD5",
+"PBKDF2",
+"RC4",
+"SHA-1",
+"SHA-2",
+"SHA-3"
+],
+"sites": {
+"crypto/aes128-cts-hmac-sha1-96.go": [
+44,
+59,
+69,
+128
+],
+"crypto/aes128-cts-hmac-sha256-128.go": [
+43,
+58,
+68,
+131
+],
+"crypto/aes256-cts-hmac-sha1-96.go": [
+44,
+59,
+69,
+128
+],
+"crypto/aes256-cts-hmac-sha384-192.go": [
+43,
+58,
+68,
+131
+],
+"crypto/common/common.go": [
+76,
+97
+],
+"crypto/des3-cbc-sha1-kd.go": [
+44,
+50,
+61,
+71,
+138
+],
+"crypto/rc4-hmac.go": [
+43,
+63,
+79,
+132
+],
+"crypto/rfc3961/encryption.go": [
+23,
+29,
+32,
+42,
+78,
+81,
+86,
+87,
+118
+],
+"crypto/rfc3962/encryption.go": [
+31
+],
+"crypto/rfc4757/checksum.go": [
+14,
+21,
+30,
+37
+],
+"crypto/rfc4757/encryption.go": [
+19,
+39,
+79
+],
+"crypto/rfc4757/keyDerivation.go": [
+27
+],
+"crypto/rfc8009/encryption.go": [
+26,
+44,
+83,
+124
+],
+"crypto/rfc8009/keyDerivation.go": [
+86,
+104
+],
+"gssapi/MICToken.go": [
+118
+],
+"gssapi/wrapToken.go": [
+121
+],
+"messages/KDCReq.go": [
+106,
+180
+],
+"messages/Ticket.go": [
+65
+],
+"spnego/http_test.go": [
+265
+],
+"types/Authenticator.go": [
+34,
+52,
+59
+],
+"v8/crypto/aes128-cts-hmac-sha1-96.go": [
+44,
+59,
+69,
+128
+],
+"v8/crypto/aes128-cts-hmac-sha256-128.go": [
+43,
+58,
+68,
+131
+],
+"v8/crypto/aes256-cts-hmac-sha1-96.go": [
+44,
+59,
+69,
+128
+],
+"v8/crypto/aes256-cts-hmac-sha384-192.go": [
+43,
+58,
+68,
+131
+],
+"v8/crypto/common/common.go": [
+76,
+97
+],
+"v8/crypto/des3-cbc-sha1-kd.go": [
+44,
+50,
+61,
+71,
+138
+],
+"v8/crypto/rc4-hmac.go": [
+43,
+63,
+79,
+132
+],
+"v8/crypto/rfc3961/encryption.go": [
+23,
+29,
+32,
+42,
+78,
+81,
+86,
+87,
+118
+],
+"v8/crypto/rfc3962/encryption.go": [
+31
+],
+"v8/crypto/rfc4757/checksum.go": [
+14,
+21,
+30,
+37
+],
+"v8/crypto/rfc4757/encryption.go": [
+19,
+39,
+79
+],
+"v8/crypto/rfc4757/keyDerivation.go": [
+27
+],
+"v8/crypto/rfc8009/encryption.go": [
+26,
+44,
+83,
+124
+],
+"v8/crypto/rfc8009/keyDerivation.go": [
+87,
+105
+],
+"v8/gssapi/MICToken.go": [
+118
+],
+"v8/gssapi/wrapToken.go": [
+121
+],
+"v8/messages/KDCReq.go": [
+106,
+180
+],
+"v8/spnego/http_test.go": [
+304
+],
+"v8/types/Authenticator.go": [
+34,
+52,
+59
+],
+"v8/types/Cryptosystem.go": [
+66
+]
+}
+},
+"itsdangerous": {
+"families": [
+"HMAC",
+"MD5",
+"SHA-1",
+"SHA-2"
+],
+"sites": {
+"src/itsdangerous/signer.py": [
+28,
+45,
+63,
+64,
+207,
+208,
+209
+],
+"tests/test_itsdangerous/test_serializer.py": [
+156,
+160,
+168,
+173,
+189,
+190
+],
+"tests/test_itsdangerous/test_signer.py": [
+81
+]
+}
+},
+"jose": {
+"families": [
+"AES",
+"CSPRNG",
+"ECDH",
+"ECDSA",
+"EdDSA",
+"HMAC",
+"PBKDF2",
+"RSA",
+"SHA-2"
+],
+"sites": {
+"src/jwk/embedded.ts": [
+79
+],
+"src/jwks/local.ts": [
+55
+],
+"src/key/export.ts": [
+102,
+105
+],
+"src/key/generate_key_pair.ts": [
+156
+],
+"src/key/generate_secret.ts": [
+99,
+106,
+112,
+123,
+130
+],
+"src/key/import.ts": [
+106
+],
+"src/lib/asn1.ts": [
+49,
+53,
+58,
+214
+],
+"src/lib/buffer_utils.ts": [
+106
+],
+"src/lib/content_encryption.ts": [
+11,
+26,
+46,
+53,
+73,
+93,
+113,
+115,
+116,
+138,
+186,
+237
+],
+"src/lib/jws_sign.ts": [
+99
+],
+"src/lib/jws_verify.ts": [
+180
+],
+"src/lib/key.ts": [
+209,
+218,
+233,
+314,
+331
+],
+"src/lib/key_management.ts": [
+31,
+50,
+58,
+69,
+79,
+118,
+147,
+191,
+193,
+197,
+200,
+211,
+216,
+317,
+408,
+409,
+411,
+413,
+419,
+444,
+451,
+459
+],
+"tap/aes.ts": [
+35
+],
+"tap/aeskw.ts": [
+28
+],
+"tap/encrypt.ts": [
+76,
+81,
+104
+],
+"tap/fixtures.ts": [
+10,
+14,
+18,
+39,
+45,
+50,
+68,
+75,
+81,
+100,
+109,
+116,
+141,
+170,
+180,
+205,
+209
+],
+"tap/general.ts": [
+12,
+13,
+18
+],
+"tap/generate_options.ts": [
+16,
+24,
+25,
+36
+],
+"tap/hmac.ts": [
+18,
+25,
+26
+],
+"tap/jwks.ts": [
+34,
+160,
+171,
+183,
+196,
+211
+],
+"tap/keyobject-stub.ts": [
+17,
+31,
+33,
+62
+],
+"tap/pem.ts": [
+142,
+146
+],
+"tap/sign.ts": [
+57
+],
+"test-d/api.ts": [
+52
+],
+"test/jwe/compact.encrypt.test.ts": [
+14,
+187,
+198
+],
+"test/jwe/flattened.decrypt.test.ts": [
+445,
+447,
+491,
+712,
+714,
+740
+],
+"test/jwe/flattened.encrypt.test.ts": [
+506,
+514,
+515,
+541,
+542,
+550,
+551,
+563,
+565
+],
+"test/jwe/general.test.ts": [
+30,
+31,
+32,
+747,
+748,
+755,
+757,
+758,
+827,
+828
+],
+"test/jwe/integrated_encryption.test.ts": [
+133
+],
+"test/jwe/zip.test.ts": [
+183,
+184,
+185,
+189,
+193
+],
+"test/jwk/embedded.test.ts": [
+64
+],
+"test/jwk/generate_key_pair.test.ts": [
+58
+],
+"test/jwk/jwk2key.test.ts": [
+178
+],
+"test/jwk/key_input.test.ts": [
+23,
+25,
+137,
+139,
+254,
+259,
+362
+],
+"test/jwk/raw_import.test.ts": [
+22,
+23,
+39,
+44,
+45,
+62,
+71,
+87,
+88
+],
+"test/jwk/thumbprint.test.ts": [
+138
+],
+"test/jwks/local.test.ts": [
+8,
+10,
+220,
+255,
+256
+],
+"test/jwks/remote.test.ts": [
+158,
+174
+],
+"test/jws/compact.verify.test.ts": [
+10
+],
+"test/jws/crit.test.ts": [
+112,
+123
+],
+"test/jws/flattened.verify.test.ts": [
+12,
+140
+],
+"test/jws/general.test.ts": [
+12
+],
+"test/jwt/verify.test.ts": [
+679,
+681
+],
+"test/root_facades.test.ts": [
+169,
+364,
+374
+],
+"test/unit/error_cause.test.ts": [
+47
+]
+}
+},
+"jwcrypto": {
+"families": [
+"AES",
+"BLAKE2",
+"CSPRNG",
+"ECDH",
+"ECDSA",
+"HMAC",
+"PBKDF2",
+"RSA",
+"RSA-PSS",
+"SHA-1",
+"SHA-2",
+"SHA-3",
+"X.509"
+],
+"sites": {
+"jwcrypto/jwa.py": [
+127,
+155,
+162,
+163,
+169,
+174,
+203,
+204,
+211,
+214,
+216,
+226,
+238,
+250,
+262,
+274,
+286,
+298,
+310,
+322,
+334,
+346,
+358,
+359,
+360,
+372,
+373,
+374,
+386,
+387,
+388,
+447,
+477,
+478,
+491,
+492,
+500,
+517,
+524,
+562,
+580,
+582,
+600,
+602,
+643,
+662,
+664,
+666,
+670,
+785,
+821,
+822,
+827,
+1054,
+1056,
+1061,
+1062,
+1063,
+1064,
+1065,
+1066,
+1088,
+1090,
+1091,
+1118,
+1119,
+1122,
+1124,
+1126,
+1139,
+1151,
+1163,
+1171,
+1186,
+1188,
+1205,
+1207,
+1252,
+1268,
+1284
+],
+"jwcrypto/jwk.py": [
+269,
+275,
+276,
+277,
+278,
+279,
+280,
+281,
+283,
+465,
+487,
+542,
+544,
+546,
+548,
+550,
+552,
+554,
+569,
+613,
+614,
+615,
+618,
+627,
+628,
+937,
+946,
+951,
+959,
+968,
+972,
+977,
+984,
+1113,
+1115,
+1117,
+1119,
+1155,
+1156,
+1162,
+1163,
+1166,
+1167,
+1194,
+1198,
+1200,
+1202,
+1212,
+1252,
+1253,
+1254
+],
+"jwcrypto/tests.py": [
+496,
+502
+]
+}
+},
+"node-jose": {
+"families": [
+"ECDH",
+"HMAC",
+"PBKDF2",
+"RSA",
+"RSA-PSS",
+"SHA-2"
+],
+"sites": {
+"lib/algorithms/aes-cbc-hmac-sha2.js": [
+66,
+73,
+95,
+156,
+163,
+186
+],
+"lib/algorithms/aes-gcm.js": [
+124,
+132,
+169,
+290,
+301,
+326
+],
+"lib/algorithms/aes-kw.js": [
+106,
+107,
+111,
+143,
+220,
+222,
+226,
+255
+],
+"lib/algorithms/ecdh.js": [
+104,
+114,
+129,
+167
+],
+"lib/algorithms/ecdsa.js": [
+65,
+71,
+92,
+176,
+182,
+218
+],
+"lib/algorithms/helpers.js": [
+38,
+39,
+40
+],
+"lib/algorithms/hmac.js": [
+58,
+61,
+81,
+140,
+142,
+149,
+151,
+172
+],
+"lib/algorithms/pbes2.js": [
+94,
+104,
+135
+],
+"lib/algorithms/rsaes.js": [
+71,
+73,
+93,
+151,
+153,
+170,
+178
+],
+"lib/algorithms/rsassa.js": [
+14,
+52,
+54,
+71,
+120,
+122,
+142,
+203,
+205,
+222,
+227,
+228,
+286,
+288,
+308,
+313,
+314
+],
+"lib/algorithms/sha.js": [
+30,
+40
+]
+}
+},
+"password4j": {
+"families": [
+"CSPRNG",
+"MD5",
+"SHA-1",
+"SHA-2"
+],
+"sites": {
+"examples/MigrateFromMD5.java": [
+86
+],
+"src/main/java/com/password4j/AlgorithmFinder.java": [
+359,
+363,
+365,
+367,
+369,
+379,
+401,
+407
+],
+"src/main/java/com/password4j/BalloonHashingFunction.java": [
+146,
+183,
+270
+],
+"src/main/java/com/password4j/BcryptFunction.java": [
+479,
+494
+],
+"src/main/java/com/password4j/MessageDigestFunction.java": [
+123,
+131
+],
+"src/main/java/com/password4j/PBKDF2Function.java": [
+129,
+130,
+133,
+137,
+177
+],
+"src/main/java/com/password4j/SaltGenerator.java": [
+63
+],
+"src/main/java/com/password4j/ScryptFunction.java": [
+413,
+422
+],
+"src/main/java/com/password4j/Utils.java": [
+543,
+548,
+554,
+570,
+574,
+589
+],
+"src/test/com/password4j/BalloonHashingFunctionTest.java": [
+93,
+98,
+99,
+102,
+103,
+104,
+105,
+106,
+113,
+114
+],
+"src/test/com/password4j/BcryptFunctionTest.java": [
+230
+],
+"src/test/com/password4j/IssuesTest.java": [
+104,
+110
+],
+"src/test/com/password4j/MessageDigestFunctionTest.java": [
+40,
+56,
+70,
+71,
+303,
+317,
+322,
+323,
+326,
+327,
+335,
+336
+],
+"src/test/com/password4j/PasswordTest.java": [
+130,
+211,
+1111,
+1114,
+1116,
+1118,
+1129,
+1131,
+1163,
+1164,
+1178,
+1193,
+1210,
+1245,
+1250,
+1251
+],
+"src/test/com/password4j/SaltGeneratorTest.java": [
+107,
+129,
+142,
+149,
+155,
+156
+]
+}
+},
+"simplewebauthn": {
+"families": [
+"CSPRNG",
+"ECDSA",
+"RSA",
+"SHA-2",
+"SHA-3"
+],
+"sites": {
+"packages/server/src/helpers/generateChallenge.ts": [
+18
+],
+"packages/server/src/helpers/generateUserID.ts": [
+14
+],
+"packages/server/src/helpers/iso/isoCrypto/digest.ts": [
+20
+],
+"packages/server/src/helpers/iso/isoCrypto/getRandomValues.ts": [
+12
+],
+"packages/server/src/helpers/iso/isoCrypto/importJWKKey.ts": [
+15
+],
+"packages/server/src/helpers/iso/isoCrypto/verifyAKP.ts": [
+60
+],
+"packages/server/src/helpers/iso/isoCrypto/verifyEC2.ts": [
+82,
+87
+],
+"packages/server/src/helpers/iso/isoCrypto/verifyOKP.ts": [
+65
+],
+"packages/server/src/helpers/iso/isoCrypto/verifyRSA.ts": [
+104
+],
+"packages/server/src/helpers/tests/x509Utils.ts": [
+36,
+103,
+159
+],
+"packages/server/src/services/defaultRootCerts/android-key.ts": [
+56,
+100,
+143
+],
+"packages/server/src/services/metadataService.test.ts": [
+791
+]
+}
+},
+"sio": {
+"families": [
+"AES",
+"CSPRNG",
+"ChaCha20",
+"HKDF",
+"SHA-2",
+"scrypt"
+],
+"sites": {
+"cmd/ncrypt/main.go": [
+245,
+254
+],
+"dare.go": [
+113,
+153,
+206,
+264,
+272
+],
+"dare_test.go": [
+113,
+141,
+204,
+232
+],
+"examples_test.go": [
+41,
+48,
+80,
+112,
+119,
+152,
+159
+],
+"fuzz_test.go": [
+37,
+72,
+104,
+135,
+189,
+194
+],
+"sio.go": [
+81,
+85,
+120,
+124,
+418
+],
+"sio_test.go": [
+85,
+93,
+115,
+126,
+180,
+303,
+339,
+348,
+406,
+501,
+505,
+552
+]
+}
+},
+"sops": {
+"families": [
+"AES",
+"CSPRNG",
+"SHA-2"
+],
+"sites": {
+"aes/cipher.go": [
+88,
+93,
+98,
+145,
+152,
+159,
+196,
+198,
+200
+],
+"aes/cipher_test.go": [
+40
+],
+"age/encrypted_keys.go": [
+135
+],
+"age/keysource.go": [
+599
+],
+"age/ssh_parse.go": [
+27,
+38,
+59,
+60
+],
+"cmd/sops/edit.go": [
+310
+],
+"shamir/shamir.go": [
+42
+],
+"sops.go": [
+559,
+624,
+688,
+704
+]
+}
+},
+"sshj": {
+"families": [
+"3DES",
+"AES",
+"Argon2",
+"Blowfish",
+"CSPRNG",
+"ChaCha20",
+"DES",
+"DSA",
+"ECDH",
+"ECDSA",
+"EdDSA",
+"HMAC",
+"MD5",
+"RC4",
+"RSA",
+"SHA-1",
+"SHA-2",
+"SHA-3"
+],
+"sites": {
+"src/itest/docker-image/authorized_keys": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ecdsa_256_key": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ecdsa_256_key-cert.pub": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ecdsa_256_key.pub": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ecdsa_384_key": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ecdsa_384_key-cert.pub": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ecdsa_384_key.pub": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ecdsa_521_key": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ecdsa_521_key-cert.pub": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ecdsa_521_key.pub": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ed25519_384_key": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ed25519_384_key-cert.pub": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ed25519_384_key.pub": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_rsa_2048_key": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_rsa_2048_key-cert.pub": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_rsa_2048_key.pub": [
+1
+],
+"src/itest/docker-image/test-container/ssh_host_ecdsa_key": [
+1
+],
+"src/itest/docker-image/test-container/ssh_host_ecdsa_key.pub": [
+1
+],
+"src/itest/docker-image/test-container/ssh_host_ed25519_key": [
+1
+],
+"src/itest/docker-image/test-container/ssh_host_ed25519_key.pub": [
+1
+],
+"src/itest/docker-image/test-container/trusted_ca_keys": [
+1,
+2,
+3,
+4
+],
+"src/itest/docker-image/test-container/users_rsa_ca.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/CA_ecdsa.pem": [
+1
+],
+"src/itest/resources/keyfiles/certificates/CA_ecdsa.pem.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/CA_ed25519.pem": [
+1
+],
+"src/itest/resources/keyfiles/certificates/CA_ed25519.pem.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/CA_rsa.pem": [
+1
+],
+"src/itest/resources/keyfiles/certificates/CA_rsa.pem.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_ecdsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_ecdsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_ecdsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_ecdsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_ed25519": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_ed25519-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_ed25519.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_ed25519_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_rsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_rsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_rsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_rsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_ecdsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_ecdsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_ecdsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_ecdsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_ed25519": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_ed25519-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_ed25519.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_ed25519_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_rsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_rsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_rsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_rsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_ecdsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_ecdsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_ecdsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_ecdsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_ed25519": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_ed25519-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_ed25519.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_ed25519_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_rsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_rsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_rsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_rsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_ecdsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_ecdsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_ecdsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_ecdsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_ed25519": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_ed25519-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_ed25519.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_ed25519_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_rsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_rsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_rsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_rsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_ecdsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_ecdsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_ecdsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_ecdsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_ed25519": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_ed25519-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_ed25519.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_ed25519_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_rsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_rsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_rsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_rsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_ecdsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_ecdsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_ecdsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_ecdsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_ed25519": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_ed25519-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_ed25519.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_ed25519_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_rsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_rsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_rsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_rsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_ecdsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_ecdsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_ecdsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_ecdsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_ed25519": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_ed25519-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_ed25519.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_ed25519_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_rsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_rsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_rsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_rsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_ecdsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_ecdsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_ecdsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_ecdsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_ed25519": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_ed25519-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_ed25519.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_ed25519_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_rsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_rsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_rsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_rsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_rsa_host_no_principal-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_rsa_host_principal_wildcard_example_com-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_rsa_host_valid_after_future-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_rsa_host_valid_before_past-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_ecdsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_ecdsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_ecdsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_ecdsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_ed25519": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_ed25519-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_ed25519.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_ed25519_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_rsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_rsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_rsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_rsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_ecdsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_ecdsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_ecdsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_ecdsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_ed25519": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_ed25519-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_ed25519.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_ed25519_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_rsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_rsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_rsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_rsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/id_ecdsa_nistp256": [
+1
+],
+"src/itest/resources/keyfiles/id_ecdsa_nistp384_opensshv1": [
+1
+],
+"src/itest/resources/keyfiles/id_ecdsa_nistp521_opensshv1": [
+1
+],
+"src/itest/resources/keyfiles/id_ecdsa_opensshv1": [
+1
+],
+"src/itest/resources/keyfiles/id_ed25519_opensshv1": [
+1
+],
+"src/itest/resources/keyfiles/id_ed25519_opensshv1_aes128cbc.pem": [
+1
+],
+"src/itest/resources/keyfiles/id_ed25519_opensshv1_aes256cbc.pem": [
+1
+],
+"src/itest/resources/keyfiles/id_ed25519_opensshv1_protected": [
+1
+],
+"src/itest/resources/keyfiles/id_rsa": [
+1
+],
+"src/itest/resources/keyfiles/id_rsa2": [
+1
+],
+"src/itest/resources/keyfiles/id_rsa2-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/id_rsa2.pub": [
+1
+],
+"src/itest/resources/keyfiles/id_rsa_opensshv1": [
+1
+],
+"src/itest/resources/keyfiles/id_unknown_key": [
+1
+],
+"src/itest/resources/users_rsa_ca": [
+1
+],
+"src/main/java/com/hierynomus/sshj/secg/SecgUtils.java": [
+38,
+49,
+50,
+66
+],
+"src/main/java/com/hierynomus/sshj/signature/AbstractSecurityKeySignature.java": [
+156,
+157,
+178
+],
+"src/main/java/com/hierynomus/sshj/signature/SignatureEdDSA.java": [
+48,
+62
+],
+"src/main/java/com/hierynomus/sshj/signature/SignatureMLDSA.java": [
+89,
+94,
+99,
+102,
+109,
+113,
+169
+],
+"src/main/java/com/hierynomus/sshj/signature/SignatureSkEcdsa.java": [
+55
+],
+"src/main/java/com/hierynomus/sshj/signature/SignatureSkEd25519.java": [
+40
+],
+"src/main/java/com/hierynomus/sshj/transport/cipher/BlockCiphers.java": [
+39,
+42,
+45,
+48,
+51,
+54,
+57,
+60,
+114,
+117
+],
+"src/main/java/com/hierynomus/sshj/transport/cipher/ChachaPolyCipher.java": [
+63,
+66,
+67,
+72,
+73,
+75,
+115,
+145,
+147,
+153,
+160
+],
+"src/main/java/com/hierynomus/sshj/transport/cipher/ChachaPolyCiphers.java": [
+23
+],
+"src/main/java/com/hierynomus/sshj/transport/cipher/GcmCipher.java": [
+48,
+59,
+67,
+80,
+102
+],
+"src/main/java/com/hierynomus/sshj/transport/cipher/GcmCiphers.java": [
+25,
+29
+],
+"src/main/java/com/hierynomus/sshj/transport/cipher/StreamCipher.java": [
+31
+],
+"src/main/java/com/hierynomus/sshj/transport/cipher/StreamCiphers.java": [
+30,
+33,
+36
+],
+"src/main/java/com/hierynomus/sshj/transport/kex/DHG.java": [
+42
+],
+"src/main/java/com/hierynomus/sshj/transport/mac/Macs.java": [
+24,
+27,
+30,
+33,
+36,
+39,
+42,
+45,
+48,
+51,
+54,
+57,
+60,
+63,
+66,
+69
+],
+"src/main/java/com/hierynomus/sshj/userauth/agent/AgentIdentity.java": [
+51
+],
+"src/main/java/com/hierynomus/sshj/userauth/certificate/Certificate.java": [
+119,
+124,
+129
+],
+"src/main/java/com/hierynomus/sshj/userauth/fido/SecurityKeyPublicKey.java": [
+60,
+65,
+72
+],
+"src/main/java/com/hierynomus/sshj/userauth/fido/SecurityKeySigningRequest.java": [
+139
+],
+"src/main/java/com/hierynomus/sshj/userauth/keyprovider/OpenSSHKeyV1KeyFile.java": [
+321,
+325,
+326,
+329,
+332,
+335,
+380,
+407
+],
+"src/main/java/com/hierynomus/sshj/userauth/keyprovider/bcrypt/BCrypt.java": [
+469,
+472,
+485,
+486,
+487,
+488,
+494,
+495,
+496
+],
+"src/main/java/net/schmizz/sshj/common/BouncyCastleKEM.java": [
+57,
+61
+],
+"src/main/java/net/schmizz/sshj/common/BouncyCastleKEMImpl.java": [
+50,
+57,
+59,
+60,
+61,
+62,
+63,
+68,
+70,
+72,
+74,
+76,
+88,
+90,
+92,
+94,
+95,
+98
+],
+"src/main/java/net/schmizz/sshj/common/ECDSACurve.java": [
+23,
+26,
+29
+],
+"src/main/java/net/schmizz/sshj/common/ECDSAKeyFactory.java": [
+55,
+57,
+58,
+74,
+76,
+77,
+81,
+82,
+83,
+84
+],
+"src/main/java/net/schmizz/sshj/common/ECDSAVariationsAdapter.java": [
+63,
+74,
+79,
+83,
+89,
+96,
+102
+],
+"src/main/java/net/schmizz/sshj/common/Ed25519KeyFactory.java": [
+60,
+62,
+63,
+82,
+84,
+85
+],
+"src/main/java/net/schmizz/sshj/common/JcaKEM.java": [
+93,
+108,
+113,
+132,
+136,
+145,
+149,
+161
+],
+"src/main/java/net/schmizz/sshj/common/KeyType.java": [
+56,
+58,
+59,
+65,
+66,
+71,
+87,
+89,
+90,
+96,
+97,
+98,
+99,
+104,
+195,
+209,
+276,
+309,
+316,
+328,
+585,
+750
+],
+"src/main/java/net/schmizz/sshj/common/SecurityUtils.java": [
+88,
+89,
+93,
+94,
+95,
+112,
+114,
+127,
+131,
+132,
+152,
+154,
+169,
+171,
+186,
+188,
+235,
+270,
+272,
+276,
+295,
+297,
+312,
+314,
+331,
+333,
+344,
+346
+],
+"src/main/java/net/schmizz/sshj/signature/AbstractSignature.java": [
+57,
+66,
+80,
+89
+],
+"src/main/java/net/schmizz/sshj/signature/SignatureDSA.java": [
+51,
+89
+],
+"src/main/java/net/schmizz/sshj/signature/SignatureECDSA.java": [
+40,
+55,
+70,
+112
+],
+"src/main/java/net/schmizz/sshj/signature/SignatureRSA.java": [
+36,
+51,
+65,
+80,
+96,
+111,
+133,
+135,
+151
+],
+"src/main/java/net/schmizz/sshj/transport/cipher/AES128CBC.java": [
+50
+],
+"src/main/java/net/schmizz/sshj/transport/cipher/AES128CTR.java": [
+50
+],
+"src/main/java/net/schmizz/sshj/transport/cipher/AES192CBC.java": [
+50
+],
+"src/main/java/net/schmizz/sshj/transport/cipher/AES192CTR.java": [
+50
+],
+"src/main/java/net/schmizz/sshj/transport/cipher/AES256CBC.java": [
+50
+],
+"src/main/java/net/schmizz/sshj/transport/cipher/AES256CTR.java": [
+50
+],
+"src/main/java/net/schmizz/sshj/transport/cipher/BaseCipher.java": [
+85,
+89,
+95
+],
+"src/main/java/net/schmizz/sshj/transport/cipher/BlockCipher.java": [
+28,
+29
+],
+"src/main/java/net/schmizz/sshj/transport/cipher/BlowfishCBC.java": [
+50
+],
+"src/main/java/net/schmizz/sshj/transport/cipher/TripleDESCBC.java": [
+50
+],
+"src/main/java/net/schmizz/sshj/transport/digest/BaseDigest.java": [
+46,
+70
+],
+"src/main/java/net/schmizz/sshj/transport/digest/MD5.java": [
+39
+],
+"src/main/java/net/schmizz/sshj/transport/digest/SHA1.java": [
+39
+],
+"src/main/java/net/schmizz/sshj/transport/digest/SHA256.java": [
+38
+],
+"src/main/java/net/schmizz/sshj/transport/digest/SHA384.java": [
+40
+],
+"src/main/java/net/schmizz/sshj/transport/digest/SHA512.java": [
+40
+],
+"src/main/java/net/schmizz/sshj/transport/kex/AbstractDHGex.java": [
+112,
+115
+],
+"src/main/java/net/schmizz/sshj/transport/kex/Curve25519DH.java": [
+53,
+64,
+66,
+68,
+69,
+96,
+97,
+98,
+102,
+122
+],
+"src/main/java/net/schmizz/sshj/transport/kex/DH.java": [
+39,
+47,
+48,
+49,
+50,
+51,
+52,
+57,
+58,
+59,
+60
+],
+"src/main/java/net/schmizz/sshj/transport/kex/DHG1.java": [
+55
+],
+"src/main/java/net/schmizz/sshj/transport/kex/DHG14.java": [
+56
+],
+"src/main/java/net/schmizz/sshj/transport/kex/ECDH.java": [
+42,
+46,
+47,
+48,
+49,
+50,
+51,
+52,
+58,
+59,
+60,
+61,
+62
+],
+"src/main/java/net/schmizz/sshj/transport/kex/ECDHNistP.java": [
+36,
+51,
+66,
+82
+],
+"src/main/java/net/schmizz/sshj/transport/kex/MLKEM768.java": [
+111,
+112,
+114,
+133,
+136,
+139,
+154,
+160,
+161
+],
+"src/main/java/net/schmizz/sshj/transport/kex/SNTRUP761.java": [
+91,
+108,
+111,
+128,
+135
+],
+"src/main/java/net/schmizz/sshj/transport/kex/SNTRUP761Impl.java": [
+43,
+45,
+47,
+55,
+56,
+57,
+58,
+59,
+60,
+61,
+62,
+63,
+70,
+71,
+72,
+73,
+74,
+78,
+82,
+83,
+85
+],
+"src/main/java/net/schmizz/sshj/transport/mac/BaseMAC.java": [
+50,
+55,
+62,
+65,
+93,
+96,
+104,
+109
+],
+"src/main/java/net/schmizz/sshj/transport/mac/HMACMD5.java": [
+43
+],
+"src/main/java/net/schmizz/sshj/transport/mac/HMACMD596.java": [
+43
+],
+"src/main/java/net/schmizz/sshj/transport/mac/HMACRIPEMD160.java": [
+41
+],
+"src/main/java/net/schmizz/sshj/transport/mac/HMACSHA1.java": [
+43
+],
+"src/main/java/net/schmizz/sshj/transport/mac/HMACSHA196.java": [
+43
+],
+"src/main/java/net/schmizz/sshj/transport/mac/HMACSHA2256.java": [
+43
+],
+"src/main/java/net/schmizz/sshj/transport/mac/HMACSHA2512.java": [
+43
+],
+"src/main/java/net/schmizz/sshj/transport/random/SecureRandomProvider.java": [
+39,
+47,
+60,
+64,
+72
+],
+"src/main/java/net/schmizz/sshj/transport/verification/FingerprintVerifier.java": [
+52,
+56,
+113,
+115
+],
+"src/main/java/net/schmizz/sshj/transport/verification/OpenSSHKnownHosts.java": [
+329,
+330
+],
+"src/main/java/net/schmizz/sshj/userauth/keyprovider/BaseFileKeyProvider.java": [
+95,
+101
+],
+"src/main/java/net/schmizz/sshj/userauth/keyprovider/KeyPairWrapper.java": [
+33,
+37,
+42,
+47
+],
+"src/main/java/net/schmizz/sshj/userauth/keyprovider/Pkcs8KeyPairParser.java": [
+138,
+139,
+141,
+142,
+143,
+144,
+162,
+163,
+164,
+166,
+167,
+169,
+187,
+193,
+226,
+249,
+250,
+252,
+253,
+254,
+257,
+267,
+272,
+278,
+279,
+280,
+305,
+306,
+307,
+308,
+309,
+312,
+313,
+314,
+315,
+316,
+318,
+319,
+320,
+323,
+339,
+342,
+345,
+349,
+351,
+355,
+356,
+357,
+370,
+371,
+373,
+374
+],
+"src/main/java/net/schmizz/sshj/userauth/keyprovider/PuTTYKeyPairParser.java": [
+98,
+103,
+104,
+120,
+125,
+126,
+139,
+164,
+279,
+284,
+289,
+294,
+303,
+330,
+340,
+341,
+344,
+347,
+348,
+349,
+359,
+360,
+375,
+377
+],
+"src/main/java/net/schmizz/sshj/userauth/keyprovider/V1PuTTYSecretKeyDerivationFunction.java": [
+50,
+51,
+52,
+55,
+56,
+57,
+65,
+70
+],
+"src/main/java/net/schmizz/sshj/userauth/keyprovider/V3PuTTYSecretKeyDerivationFunction.java": [
+50,
+51,
+52,
+55,
+57,
+64,
+72,
+73,
+74,
+75,
+76,
+77,
+78,
+86,
+88,
+90
+],
+"src/test/groovy/com/hierynomus/sshj/common/KeyTypeSpec.groovy": [
+39,
+48,
+67
+],
+"src/test/java/com/hierynomus/sshj/sftp/RemoteFileTest.java": [
+206
+],
+"src/test/java/com/hierynomus/sshj/signature/SecurityKeyMiddlewareSignerTest.java": [
+131,
+133,
+134,
+135,
+137
+],
+"src/test/java/com/hierynomus/sshj/signature/SecurityKeyMinaInteropTest.java": [
+56,
+57,
+58,
+61,
+62,
+78,
+79,
+80,
+84,
+130,
+131,
+132,
+133,
+141
+],
+"src/test/java/com/hierynomus/sshj/signature/SecurityKeySignatureTest.java": [
+58,
+59,
+60,
+63,
+66,
+73,
+76,
+79,
+86,
+88,
+91,
+98,
+101,
+110,
+118,
+119,
+120,
+123,
+124,
+140,
+143,
+144,
+181,
+183,
+188,
+190,
+195,
+196,
+214,
+215,
+229,
+231,
+239,
+246,
+253,
+261,
+282,
+304,
+334,
+335,
+336,
+337,
+345
+],
+"src/test/java/com/hierynomus/sshj/signature/SignatureMLDSATest.java": [
+50,
+51,
+53,
+60,
+70,
+71,
+81,
+82,
+92,
+103,
+112
+],
+"src/test/java/com/hierynomus/sshj/transport/verification/KnownHostsRevocationTest.java": [
+124
+],
+"src/test/java/com/hierynomus/sshj/userauth/agent/AuthAgentTest.java": [
+56,
+61,
+62,
+63,
+68
+],
+"src/test/java/com/hierynomus/sshj/userauth/fido/SecurityKeyPublicKeyTest.java": [
+52,
+53,
+54,
+56,
+78,
+80,
+101,
+104,
+113,
+114,
+115,
+123,
+124,
+125,
+131,
+132,
+133,
+134,
+140,
+141,
+142,
+148,
+149,
+156,
+157,
+158,
+159,
+164,
+165
+],
+"src/test/java/com/hierynomus/sshj/userauth/fido/SecurityKeySignatureDataTest.java": [
+99,
+100,
+101,
+103
+],
+"src/test/java/com/hierynomus/sshj/userauth/fido/SecurityKeySigningRequestTest.java": [
+39
+],
+"src/test/java/com/hierynomus/sshj/userauth/fido/SoftwareSecurityKeyMiddleware.java": [
+123,
+124,
+125,
+126,
+129,
+130,
+131,
+132,
+149
+],
+"src/test/java/com/hierynomus/sshj/userauth/keyprovider/OpenSSHKeyV1SecurityKeyTest.java": [
+55,
+56,
+60,
+88,
+144,
+145,
+146,
+147,
+156
+],
+"src/test/java/com/hierynomus/sshj/userauth/method/AuthPublickeyExtInfoTest.java": [
+78,
+79,
+80,
+85,
+90
+],
+"src/test/java/com/hierynomus/sshj/userauth/method/AuthPublickeySigningFailureTest.java": [
+67,
+68,
+69,
+74,
+81,
+88,
+141,
+146
+],
+"src/test/java/com/hierynomus/sshj/userauth/method/AuthSecurityKeyTest.java": [
+75,
+76,
+77,
+86,
+87,
+88,
+138,
+139,
+140,
+141,
+163,
+167,
+208,
+209,
+210,
+211,
+220
+],
+"src/test/java/net/schmizz/sshj/DefaultSecurityProviderConfigTest.java": [
+41,
+43,
+50,
+93,
+94
+],
+"src/test/java/net/schmizz/sshj/common/BouncyCastleKEMTest.java": [
+47,
+51,
+56,
+89,
+92
+],
+"src/test/java/net/schmizz/sshj/common/ECDSAKeyFactoryTest.java": [
+72,
+81,
+93,
+94,
+106,
+107,
+119,
+120,
+121,
+122,
+124,
+125,
+126,
+127,
+137,
+138,
+139,
+140,
+143,
+144,
+145,
+146,
+156,
+166,
+192,
+197,
+198,
+199,
+200,
+201
+],
+"src/test/java/net/schmizz/sshj/common/JcaKEMTest.java": [
+83,
+88,
+96,
+97,
+103,
+104,
+141,
+151,
+155,
+156
+],
+"src/test/java/net/schmizz/sshj/common/PublicKeyLengthTest.java": [
+94,
+95,
+96,
+101
+],
+"src/test/java/net/schmizz/sshj/common/SecurityUtilsKEMTest.java": [
+42,
+45,
+46
+],
+"src/test/java/net/schmizz/sshj/keyprovider/OpenSSHKeyFileTest.java": [
+308,
+324,
+325,
+327,
+329,
+330,
+332,
+333,
+336,
+337,
+345,
+412,
+419,
+443,
+480,
+562,
+592
+],
+"src/test/java/net/schmizz/sshj/keyprovider/PKCS8KeyFileTest.java": [
+61,
+62,
+69,
+70,
+86,
+87,
+95,
+96,
+104,
+105,
+143,
+144,
+151,
+152,
+159,
+160
+],
+"src/test/java/net/schmizz/sshj/keyprovider/PuTTYKeyFileTest.java": [
+511,
+512,
+513,
+529,
+530,
+531,
+545,
+546,
+547
+],
+"src/test/java/net/schmizz/sshj/signature/SignatureDSATest.java": [
+39,
+56,
+62
+],
+"src/test/java/net/schmizz/sshj/signature/SignatureRSATest.java": [
+58,
+59,
+60,
+70,
+76
+],
+"src/test/java/net/schmizz/sshj/transport/DecoderDecryptGcmCipherSshPacketTest.java": [
+99
+],
+"src/test/java/net/schmizz/sshj/transport/kex/Curve25519DHTest.java": [
+84
+],
+"src/test/java/net/schmizz/sshj/transport/kex/DHGexHostCertificateTest.java": [
+151
+],
+"src/test/java/net/schmizz/sshj/transport/kex/KexHostKeyCertificateVerifierTest.java": [
+84
+],
+"src/test/java/net/schmizz/sshj/transport/kex/MLKEM768X25519SHA256WireFormatTest.java": [
+200,
+201,
+203
+],
+"src/test/java/net/schmizz/sshj/transport/kex/SNTRUP761X25519SHA512Test.java": [
+201,
+202,
+229,
+230,
+231,
+232
+],
+"src/test/java/net/schmizz/sshj/userauth/PublickeySuccessBeforeSignatureTest.java": [
+57,
+58,
+59,
+75
+],
+"src/test/java/net/schmizz/sshj/util/KeyUtil.java": [
+50,
+60,
+70,
+78
+],
+"src/test/resources/hostkey.pem": [
+1
+],
+"src/test/resources/id_dsa": [
+1
+],
+"src/test/resources/id_dsa.pub": [
+1
+],
+"src/test/resources/id_rsa": [
+1
+],
+"src/test/resources/id_rsa.pub": [
+1
+],
+"src/test/resources/keyformats/ecdsa_opensshv1": [
+1
+],
+"src/test/resources/keyformats/ecdsa_opensshv1.pub": [
+1
+],
+"src/test/resources/keyformats/openssh": [
+1
+],
+"src/test/resources/keyformats/openssh.pub": [
+1
+],
+"src/test/resources/keyformats/pkcs1-rsa": [
+1
+],
+"src/test/resources/keyformats/pkcs1-rsa-encrypted": [
+1
+],
+"src/test/resources/keyformats/pkcs8": [
+1
+],
+"src/test/resources/keyformats/pkcs8-blanks": [
+5
+],
+"src/test/resources/keyformats/pkcs8-ecdsa": [
+1
+],
+"src/test/resources/keyformats/pkcs8-rsa-2048": [
+1
+],
+"src/test/resources/keyformats/rsa_opensshv1": [
+1
+],
+"src/test/resources/keyformats/rsa_opensshv1.pub": [
+1
+],
+"src/test/resources/keyformats/signed": [
+1
+],
+"src/test/resources/keyformats/signed-cert.pub": [
+1
+],
+"src/test/resources/keytypes/certificate/test_dsa": [
+1
+],
+"src/test/resources/keytypes/certificate/test_dsa-cert.pub": [
+1
+],
+"src/test/resources/keytypes/certificate/test_rsa": [
+1
+],
+"src/test/resources/keytypes/certificate/test_rsa-cert.pub": [
+1
+],
+"src/test/resources/keytypes/certificate/test_rsa.pub": [
+1
+],
+"src/test/resources/keytypes/certificate/test_rsa_max_date": [
+1
+],
+"src/test/resources/keytypes/certificate/test_rsa_max_date-cert.pub": [
+1
+],
+"src/test/resources/keytypes/ed25519_aes128cbc.pem": [
+1
+],
+"src/test/resources/keytypes/ed25519_aes128cbc.pem.pub": [
+1
+],
+"src/test/resources/keytypes/ed25519_aes256-gcm": [
+1
+],
+"src/test/resources/keytypes/ed25519_aes256-gcm.pub": [
+1
+],
+"src/test/resources/keytypes/ed25519_aes256cbc.pem": [
+1
+],
+"src/test/resources/keytypes/ed25519_aes256cbc.pem.pub": [
+1
+],
+"src/test/resources/keytypes/ed25519_chacha20-poly1305": [
+1
+],
+"src/test/resources/keytypes/ed25519_chacha20-poly1305.pub": [
+1
+],
+"src/test/resources/keytypes/ed25519_protected": [
+1
+],
+"src/test/resources/keytypes/ed25519_protected.pub": [
+1
+],
+"src/test/resources/keytypes/test_ecdsa_nistp256": [
+1
+],
+"src/test/resources/keytypes/test_ecdsa_nistp256.pub": [
+1
+],
+"src/test/resources/keytypes/test_ecdsa_nistp384.pub": [
+1
+],
+"src/test/resources/keytypes/test_ecdsa_nistp384_2": [
+1
+],
+"src/test/resources/keytypes/test_ecdsa_nistp384_2.pub": [
+1
+],
+"src/test/resources/keytypes/test_ecdsa_nistp521.pub": [
+1
+],
+"src/test/resources/keytypes/test_ecdsa_nistp521_2": [
+1
+],
+"src/test/resources/keytypes/test_ecdsa_nistp521_2.pub": [
+1
+],
+"src/test/resources/keytypes/test_ed25519": [
+1
+],
+"src/test/resources/keytypes/test_ed25519.pub": [
+1
+],
+"src/test/resources/keytypes/test_rsa_putty_priv.openssh2": [
+1
+]
+}
+}
+},
+"Prism v2.7.0 (assets only)": {
+"armadillo": {
+"families": [
+"AES",
+"CSPRNG",
+"HMAC",
+"PBKDF2",
+"SHA-1",
+"SHA-2",
+"bcrypt"
+],
+"sites": {
+"armadillo/src/androidTest/java/at/favre/lib/armadillo/BcryptMicroBenchmark.java": [
+147
+],
+"armadillo/src/androidTest/java/at/favre/lib/armadillo/DerivedPasswordCacheTest.java": [
+21,
+40
+],
+"armadillo/src/androidTest/java/at/favre/lib/armadillo/SecureSharedPreferencesTest.java": [
+104
+],
+"armadillo/src/main/java/at/favre/lib/armadillo/AesCbcEncryption.java": [
+53,
+77,
+101,
+127,
+133,
+165,
+203,
+205
+],
+"armadillo/src/main/java/at/favre/lib/armadillo/AesGcmEncryption.java": [
+45,
+70,
+102,
+103,
+125,
+127
+],
+"armadillo/src/main/java/at/favre/lib/armadillo/Armadillo.java": [
+80
+],
+"armadillo/src/main/java/at/favre/lib/armadillo/BrokenBcryptKeyStretcher.java": [
+80
+],
+"armadillo/src/main/java/at/favre/lib/armadillo/EncryptionFingerprint.java": [
+43
+],
+"armadillo/src/main/java/at/favre/lib/armadillo/PBKDF2KeyStretcher.java": [
+74,
+75
+],
+"armadillo/src/sharedTest/java/at/favre/lib/armadillo/ASecureSharedPreferencesTest.java": [
+272
+],
+"armadillo/src/test/java/at/favre/lib/armadillo/AuthenticatedEncryptionTest.java": [
+24,
+25
+],
+"armadillo/src/test/java/at/favre/lib/armadillo/ByteArrayObfuscatorTest.java": [
+46
+],
+"armadillo/src/test/java/at/favre/lib/armadillo/DefaultEncryptionProtocolTest.java": [
+116
+]
+}
+},
+"authlib": {
+"families": [
+"AES",
+"CSPRNG",
+"ChaCha20",
+"ECDH",
+"ECDSA",
+"EdDSA",
+"HMAC",
+"RSA",
+"RSA-PSS",
+"SHA-1",
+"SHA-2",
+"SHA-3",
+"X.509"
+],
+"sites": {
+"authlib/common/security.py": [
+11
+],
+"authlib/jose/drafts/_jwe_algorithms.py": [
+74,
+75
+],
+"authlib/jose/drafts/_jwe_enc_cryptodome.py": [
+34,
+50
+],
+"authlib/jose/drafts/_jwe_enc_cryptography.py": [
+34,
+49
+],
+"authlib/jose/rfc7516/models.py": [
+67,
+70
+],
+"authlib/jose/rfc7517/_cryptography_key.py": [
+29
+],
+"authlib/jose/rfc7517/base_key.py": [
+109
+],
+"authlib/jose/rfc7518/ec_key.py": [
+50,
+62,
+67,
+74,
+102
+],
+"authlib/jose/rfc7518/jwe_algs.py": [
+44,
+82,
+106,
+119,
+121,
+157,
+159,
+160,
+184,
+185,
+188,
+242,
+243,
+325,
+329,
+334
+],
+"authlib/jose/rfc7518/jwe_encs.py": [
+44,
+60,
+63,
+64,
+87,
+88,
+90,
+115,
+116,
+132,
+133
+],
+"authlib/jose/rfc7518/jws_algs.py": [
+48,
+49,
+50,
+63,
+67,
+79,
+80,
+81,
+87,
+113,
+114,
+115,
+133,
+151,
+165,
+166,
+167,
+182,
+183,
+194,
+195
+],
+"authlib/jose/rfc7518/oct_key.py": [
+126
+],
+"authlib/jose/rfc7518/rsa_key.py": [
+50,
+54,
+67,
+78
+],
+"authlib/jose/rfc7519/jwt.py": [
+144,
+157
+],
+"authlib/oauth1/rfc5849/client_auth.py": [
+148
+],
+"authlib/oauth1/rfc5849/rsa.py": [
+15,
+21
+],
+"authlib/oauth1/rfc5849/signature.py": [
+279,
+286
+],
+"authlib/oauth2/rfc6749/grants/base.py": [
+254
+],
+"authlib/oauth2/rfc7591/endpoint.py": [
+181
+],
+"authlib/oauth2/rfc7636/challenge.py": [
+20
+],
+"authlib/oidc/core/util.py": [
+7,
+8,
+9,
+10,
+11,
+12,
+13,
+14,
+15,
+16,
+17,
+18,
+19,
+21,
+22
+],
+"tests/clients/keys/rsa_private.pem": [
+1
+],
+"tests/files/ed25519-pkcs8.pem": [
+1
+],
+"tests/files/ed25519-pub.pem": [
+1
+],
+"tests/files/ed25519-ssh.pub": [
+1
+],
+"tests/files/rsa_private.pem": [
+1
+],
+"tests/files/rsa_public.pem": [
+1
+],
+"tests/files/secp256k1-private.pem": [
+1
+],
+"tests/files/ssh_private.pem": [
+1
+],
+"tests/files/ssh_public.pem": [
+1
+],
+"tests/flask/test_oauth2/test_form_post.py": [
+273
+],
+"tests/jose/test_jwe.py": [
+210,
+238
+],
+"tests/jose/test_jwt.py": [
+46,
+61,
+81,
+84,
+86,
+116,
+176
+]
+}
+},
+"gokrb5": {
+"families": [
+"3DES",
+"AES",
+"CSPRNG",
+"DES",
+"HMAC",
+"MD4",
+"MD5",
+"PBKDF2",
+"RC4",
+"SHA-1",
+"SHA-2",
+"SHA-3"
+],
+"sites": {
+"crypto/aes128-cts-hmac-sha1-96.go": [
+44,
+59,
+69
+],
+"crypto/aes128-cts-hmac-sha256-128.go": [
+43,
+58,
+68
+],
+"crypto/aes256-cts-hmac-sha1-96.go": [
+44,
+59,
+69
+],
+"crypto/aes256-cts-hmac-sha384-192.go": [
+43,
+58,
+68
+],
+"crypto/common/common.go": [
+76
+],
+"crypto/des3-cbc-sha1-kd.go": [
+44,
+50,
+61,
+71
+],
+"crypto/rc4-hmac.go": [
+43,
+63,
+79
+],
+"crypto/rfc3961/encryption.go": [
+23,
+29,
+32,
+42,
+78,
+81,
+86,
+87
+],
+"crypto/rfc3962/encryption.go": [
+31
+],
+"crypto/rfc4757/checksum.go": [
+14,
+21,
+30,
+37
+],
+"crypto/rfc4757/encryption.go": [
+19,
+39
+],
+"crypto/rfc4757/keyDerivation.go": [
+27
+],
+"crypto/rfc8009/encryption.go": [
+26,
+44,
+83
+],
+"crypto/rfc8009/keyDerivation.go": [
+86,
+104
+],
+"messages/KDCReq.go": [
+106,
+180
+],
+"messages/Ticket.go": [
+65
+],
+"spnego/http_test.go": [
+265
+],
+"types/Authenticator.go": [
+34,
+52,
+59
+],
+"v8/crypto/aes128-cts-hmac-sha1-96.go": [
+44,
+59,
+69
+],
+"v8/crypto/aes128-cts-hmac-sha256-128.go": [
+43,
+58,
+68
+],
+"v8/crypto/aes256-cts-hmac-sha1-96.go": [
+44,
+59,
+69
+],
+"v8/crypto/aes256-cts-hmac-sha384-192.go": [
+43,
+58,
+68
+],
+"v8/crypto/common/common.go": [
+76
+],
+"v8/crypto/des3-cbc-sha1-kd.go": [
+44,
+50,
+61,
+71
+],
+"v8/crypto/rc4-hmac.go": [
+43,
+63,
+79
+],
+"v8/crypto/rfc3961/encryption.go": [
+23,
+29,
+32,
+42,
+78,
+81,
+86,
+87
+],
+"v8/crypto/rfc3962/encryption.go": [
+31
+],
+"v8/crypto/rfc4757/checksum.go": [
+14,
+21,
+30,
+37
+],
+"v8/crypto/rfc4757/encryption.go": [
+19,
+39
+],
+"v8/crypto/rfc4757/keyDerivation.go": [
+27
+],
+"v8/crypto/rfc8009/encryption.go": [
+26,
+44,
+83
+],
+"v8/crypto/rfc8009/keyDerivation.go": [
+87,
+105
+],
+"v8/messages/KDCReq.go": [
+106,
+180
+],
+"v8/spnego/http_test.go": [
+304
+],
+"v8/types/Authenticator.go": [
+34,
+52,
+59
+],
+"v8/types/Cryptosystem.go": [
+66
+]
+}
+},
+"itsdangerous": {
+"families": [
+"HMAC",
+"MD5",
+"SHA-1",
+"SHA-2"
+],
+"sites": {
+"src/itsdangerous/signer.py": [
+45,
+63,
+64,
+207,
+208,
+209
+],
+"tests/test_itsdangerous/test_serializer.py": [
+156,
+160,
+168,
+173,
+189,
+190
+],
+"tests/test_itsdangerous/test_signer.py": [
+81
+]
+}
+},
+"jose": {
+"families": [
+"AES",
+"CSPRNG",
+"ECDH",
+"ECDSA",
+"EdDSA",
+"HMAC",
+"PBKDF2",
+"RSA",
+"SHA-2"
+],
+"sites": {
+"src/key/generate_key_pair.ts": [
+156
+],
+"src/key/generate_secret.ts": [
+99,
+106,
+112,
+123
+],
+"src/key/import.ts": [
+106
+],
+"src/lib/asn1.ts": [
+214
+],
+"src/lib/buffer_utils.ts": [
+106
+],
+"src/lib/content_encryption.ts": [
+11,
+26,
+46,
+53,
+73,
+93,
+113,
+115,
+116,
+138,
+186,
+237
+],
+"src/lib/jws_sign.ts": [
+99
+],
+"src/lib/jws_verify.ts": [
+180
+],
+"src/lib/key.ts": [
+314,
+331
+],
+"src/lib/key_management.ts": [
+50,
+58,
+69,
+118,
+147,
+191,
+317,
+408,
+444,
+451,
+459
+],
+"tap/aes.ts": [
+35
+],
+"tap/aeskw.ts": [
+28
+],
+"tap/encrypt.ts": [
+76,
+81,
+104
+],
+"tap/fixtures.ts": [
+10,
+14,
+18,
+39,
+45,
+50,
+68,
+75,
+81,
+100,
+109,
+116,
+141,
+170,
+180,
+205,
+209
+],
+"tap/general.ts": [
+12,
+13,
+18
+],
+"tap/hmac.ts": [
+18,
+25,
+26
+],
+"tap/keyobject-stub.ts": [
+17,
+31,
+33,
+62
+],
+"tap/pem.ts": [
+142,
+146
+],
+"tap/sign.ts": [
+57
+],
+"test-d/api.ts": [
+52
+],
+"test/jwe/compact.encrypt.test.ts": [
+14,
+187,
+198
+],
+"test/jwe/flattened.decrypt.test.ts": [
+445,
+447,
+491,
+712,
+714,
+740
+],
+"test/jwe/flattened.encrypt.test.ts": [
+514,
+550
+],
+"test/jwe/general.test.ts": [
+30,
+31,
+32,
+747,
+748,
+755,
+757,
+758,
+827,
+828
+],
+"test/jwe/integrated_encryption.test.ts": [
+133
+],
+"test/jwe/zip.test.ts": [
+183,
+184,
+185,
+189,
+193
+],
+"test/jwk/key_input.test.ts": [
+25,
+139,
+254,
+259,
+362
+],
+"test/jwk/thumbprint.test.ts": [
+138
+],
+"test/jwks/local.test.ts": [
+10
+],
+"test/jws/compact.verify.test.ts": [
+10
+],
+"test/jws/crit.test.ts": [
+112,
+123
+],
+"test/jws/flattened.verify.test.ts": [
+12,
+140
+],
+"test/jws/general.test.ts": [
+12
+],
+"test/jwt/verify.test.ts": [
+679,
+681
+],
+"test/root_facades.test.ts": [
+169,
+364,
+374
+]
+}
+},
+"jwcrypto": {
+"families": [
+"AES",
+"BLAKE2",
+"CSPRNG",
+"ECDH",
+"ECDSA",
+"HMAC",
+"PBKDF2",
+"RSA",
+"RSA-PSS",
+"SHA-1",
+"SHA-2",
+"SHA-3",
+"X.509"
+],
+"sites": {
+"jwcrypto/jwa.py": [
+127,
+162,
+163,
+169,
+174,
+203,
+216,
+238,
+250,
+262,
+274,
+286,
+298,
+310,
+322,
+334,
+346,
+358,
+359,
+360,
+372,
+373,
+374,
+386,
+387,
+388,
+447,
+477,
+478,
+491,
+492,
+517,
+524,
+580,
+582,
+600,
+602,
+662,
+664,
+666,
+670,
+822,
+827,
+1056,
+1061,
+1062,
+1063,
+1064,
+1065,
+1066,
+1088,
+1090,
+1122,
+1124,
+1139,
+1151,
+1163,
+1186,
+1188,
+1205,
+1207,
+1252,
+1268,
+1284
+],
+"jwcrypto/jwk.py": [
+269,
+275,
+276,
+277,
+278,
+279,
+280,
+281,
+283,
+465,
+487,
+542,
+544,
+546,
+548,
+550,
+552,
+554,
+569,
+937,
+946,
+968,
+972,
+1166,
+1252
+],
+"jwcrypto/tests.py": [
+496,
+502
+]
+}
+},
+"node-jose": {
+"families": [
+"ECDH",
+"HMAC",
+"PBKDF2",
+"RSA",
+"RSA-PSS",
+"SHA-2"
+],
+"sites": {
+"lib/algorithms/aes-cbc-hmac-sha2.js": [
+66,
+73,
+95,
+156,
+163,
+186
+],
+"lib/algorithms/aes-gcm.js": [
+124,
+132,
+169,
+290,
+301,
+326
+],
+"lib/algorithms/aes-kw.js": [
+106,
+107,
+111,
+143,
+220,
+222,
+255
+],
+"lib/algorithms/ecdh.js": [
+104,
+114,
+129,
+167
+],
+"lib/algorithms/ecdsa.js": [
+65,
+71,
+92,
+176,
+182,
+218
+],
+"lib/algorithms/hmac.js": [
+58,
+61,
+81,
+140,
+142,
+149,
+151,
+172
+],
+"lib/algorithms/pbes2.js": [
+94,
+104,
+135
+],
+"lib/algorithms/rsaes.js": [
+71,
+73,
+93,
+151,
+153,
+170,
+178
+],
+"lib/algorithms/rsassa.js": [
+14,
+52,
+54,
+71,
+120,
+122,
+142,
+203,
+205,
+222,
+227,
+228,
+286,
+288,
+308,
+313,
+314
+],
+"lib/algorithms/sha.js": [
+30,
+40
+]
+}
+},
+"password4j": {
+"families": [
+"CSPRNG",
+"MD5",
+"SHA-1",
+"SHA-2"
+],
+"sites": {
+"examples/MigrateFromMD5.java": [
+86
+],
+"src/main/java/com/password4j/AlgorithmFinder.java": [
+401,
+407
+],
+"src/main/java/com/password4j/BalloonHashingFunction.java": [
+183
+],
+"src/main/java/com/password4j/MessageDigestFunction.java": [
+131
+],
+"src/main/java/com/password4j/PBKDF2Function.java": [
+129,
+130,
+137
+],
+"src/main/java/com/password4j/Utils.java": [
+570,
+574
+],
+"src/test/com/password4j/BalloonHashingFunctionTest.java": [
+93,
+98,
+99,
+102,
+103,
+104,
+105,
+106,
+113,
+114
+],
+"src/test/com/password4j/BcryptFunctionTest.java": [
+230
+],
+"src/test/com/password4j/MessageDigestFunctionTest.java": [
+40,
+56,
+70,
+71,
+303,
+317,
+322,
+323,
+326,
+327,
+335,
+336
+],
+"src/test/com/password4j/PasswordTest.java": [
+130,
+211,
+1163,
+1164,
+1178,
+1193,
+1210
+],
+"src/test/com/password4j/SaltGeneratorTest.java": [
+107,
+129
+]
+}
+},
+"simplewebauthn": {
+"families": [
+"CSPRNG",
+"ECDSA",
+"RSA",
+"SHA-2",
+"SHA-3"
+],
+"sites": {
+"packages/server/src/helpers/generateChallenge.ts": [
+18
+],
+"packages/server/src/helpers/generateUserID.ts": [
+14
+],
+"packages/server/src/helpers/iso/isoCrypto/digest.ts": [
+20
+],
+"packages/server/src/helpers/iso/isoCrypto/getRandomValues.ts": [
+12
+],
+"packages/server/src/helpers/iso/isoCrypto/importJWKKey.ts": [
+15
+],
+"packages/server/src/helpers/iso/isoCrypto/verifyAKP.ts": [
+60
+],
+"packages/server/src/helpers/iso/isoCrypto/verifyEC2.ts": [
+82
+],
+"packages/server/src/helpers/iso/isoCrypto/verifyOKP.ts": [
+65
+],
+"packages/server/src/helpers/iso/isoCrypto/verifyRSA.ts": [
+104
+],
+"packages/server/src/helpers/tests/x509Utils.ts": [
+36,
+103,
+159
+],
+"packages/server/src/services/defaultRootCerts/android-key.ts": [
+56,
+100,
+143
+],
+"packages/server/src/services/metadataService.test.ts": [
+791
+]
+}
+},
+"sio": {
+"families": [
+"AES",
+"CSPRNG",
+"ChaCha20",
+"HKDF",
+"SHA-2",
+"scrypt"
+],
+"sites": {
+"cmd/ncrypt/main.go": [
+245,
+254
+],
+"dare_test.go": [
+113,
+141,
+204,
+232
+],
+"examples_test.go": [
+41,
+48,
+80,
+112,
+119,
+152,
+159
+],
+"fuzz_test.go": [
+37,
+72,
+104,
+135,
+189,
+194
+],
+"sio.go": [
+81,
+85,
+120,
+124,
+418
+],
+"sio_test.go": [
+85,
+93,
+115,
+126,
+180,
+303,
+339,
+348,
+406,
+501,
+505,
+552
+]
+}
+},
+"sops": {
+"families": [
+"AES",
+"CSPRNG",
+"SHA-2"
+],
+"sites": {
+"aes/cipher.go": [
+88,
+93,
+98,
+145,
+152,
+159,
+196,
+198,
+200
+],
+"aes/cipher_test.go": [
+40
+],
+"age/encrypted_keys.go": [
+135
+],
+"age/ssh_parse.go": [
+38
+],
+"cmd/sops/edit.go": [
+310
+],
+"pgp/sops_functional_tests_key.asc": [
+1,
+59,
+93,
+124,
+144
+],
+"shamir/shamir.go": [
+42
+],
+"sops.go": [
+559,
+624,
+688,
+704
+]
+}
+},
+"sshj": {
+"families": [
+"3DES",
+"AES",
+"Argon2",
+"Blowfish",
+"CSPRNG",
+"ChaCha20",
+"DES",
+"DSA",
+"ECDH",
+"ECDSA",
+"EdDSA",
+"HMAC",
+"MD5",
+"RC4",
+"RSA",
+"SHA-1",
+"SHA-2",
+"SHA-3"
+],
+"sites": {
+"src/itest/docker-image/authorized_keys": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ecdsa_256_key": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ecdsa_256_key-cert.pub": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ecdsa_256_key.pub": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ecdsa_384_key": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ecdsa_384_key-cert.pub": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ecdsa_384_key.pub": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ecdsa_521_key": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ecdsa_521_key-cert.pub": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ecdsa_521_key.pub": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ed25519_384_key": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ed25519_384_key-cert.pub": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_ed25519_384_key.pub": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_rsa_2048_key": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_rsa_2048_key-cert.pub": [
+1
+],
+"src/itest/docker-image/test-container/host_keys/ssh_host_rsa_2048_key.pub": [
+1
+],
+"src/itest/docker-image/test-container/ssh_host_ecdsa_key": [
+1
+],
+"src/itest/docker-image/test-container/ssh_host_ecdsa_key.pub": [
+1
+],
+"src/itest/docker-image/test-container/ssh_host_ed25519_key": [
+1
+],
+"src/itest/docker-image/test-container/ssh_host_ed25519_key.pub": [
+1
+],
+"src/itest/docker-image/test-container/trusted_ca_keys": [
+1,
+2,
+3,
+4
+],
+"src/itest/docker-image/test-container/users_rsa_ca.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/CA_ecdsa.pem": [
+1
+],
+"src/itest/resources/keyfiles/certificates/CA_ecdsa.pem.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/CA_ed25519.pem": [
+1
+],
+"src/itest/resources/keyfiles/certificates/CA_ed25519.pem.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/CA_rsa.pem": [
+1
+],
+"src/itest/resources/keyfiles/certificates/CA_rsa.pem.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_ecdsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_ecdsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_ecdsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_ecdsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_ed25519": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_ed25519-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_ed25519.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_ed25519_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_rsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_rsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_rsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_pem_signed_by_rsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_ecdsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_ecdsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_ecdsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_ecdsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_ed25519": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_ed25519-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_ed25519.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_ed25519_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_rsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_rsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_rsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_rsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_ecdsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_ecdsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_ecdsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_ecdsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_ed25519": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_ed25519-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_ed25519.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_ed25519_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_rsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_rsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_rsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_rsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_ecdsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_ecdsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_ecdsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_ecdsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_ed25519": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_ed25519-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_ed25519.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_ed25519_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_rsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_rsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_rsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_384_rfc4716_signed_by_rsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_ecdsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_ecdsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_ecdsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_ecdsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_ed25519": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_ed25519-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_ed25519.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_ed25519_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_rsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_rsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_rsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_pem_signed_by_rsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_ecdsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_ecdsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_ecdsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_ecdsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_ed25519": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_ed25519-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_ed25519.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_ed25519_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_rsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_rsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_rsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ecdsa_521_rfc4716_signed_by_rsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_ecdsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_ecdsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_ecdsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_ecdsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_ed25519": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_ed25519-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_ed25519.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_ed25519_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_rsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_rsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_rsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_pem_signed_by_rsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_ecdsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_ecdsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_ecdsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_ecdsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_ed25519": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_ed25519-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_ed25519.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_ed25519_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_rsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_rsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_rsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_rsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_rsa_host_no_principal-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_rsa_host_principal_wildcard_example_com-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_rsa_host_valid_after_future-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_rsa_host_valid_before_past-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_ecdsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_ecdsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_ecdsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_ecdsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_ed25519": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_ed25519-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_ed25519.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_ed25519_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_rsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_rsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_rsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_rsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_ecdsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_ecdsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_ecdsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_ecdsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_ed25519": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_ed25519-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_ed25519.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_ed25519_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_rsa": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_rsa-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_rsa.pub": [
+1
+],
+"src/itest/resources/keyfiles/certificates/id_rsa_2048_rfc4716_signed_by_rsa_host-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/id_ecdsa_nistp256": [
+1
+],
+"src/itest/resources/keyfiles/id_ecdsa_nistp384_opensshv1": [
+1
+],
+"src/itest/resources/keyfiles/id_ecdsa_nistp521_opensshv1": [
+1
+],
+"src/itest/resources/keyfiles/id_ecdsa_opensshv1": [
+1
+],
+"src/itest/resources/keyfiles/id_ed25519_opensshv1": [
+1
+],
+"src/itest/resources/keyfiles/id_ed25519_opensshv1_aes128cbc.pem": [
+1
+],
+"src/itest/resources/keyfiles/id_ed25519_opensshv1_aes256cbc.pem": [
+1
+],
+"src/itest/resources/keyfiles/id_ed25519_opensshv1_protected": [
+1
+],
+"src/itest/resources/keyfiles/id_rsa": [
+1
+],
+"src/itest/resources/keyfiles/id_rsa2": [
+1
+],
+"src/itest/resources/keyfiles/id_rsa2-cert.pub": [
+1
+],
+"src/itest/resources/keyfiles/id_rsa2.pub": [
+1
+],
+"src/itest/resources/keyfiles/id_rsa_opensshv1": [
+1
+],
+"src/itest/resources/keyfiles/id_unknown_key": [
+1
+],
+"src/itest/resources/users_rsa_ca": [
+1
+],
+"src/main/java/com/hierynomus/sshj/secg/SecgUtils.java": [
+38,
+49,
+50,
+66
+],
+"src/main/java/com/hierynomus/sshj/signature/AbstractSecurityKeySignature.java": [
+178
+],
+"src/main/java/com/hierynomus/sshj/signature/SignatureEdDSA.java": [
+48
+],
+"src/main/java/com/hierynomus/sshj/signature/SignatureMLDSA.java": [
+94
+],
+"src/main/java/com/hierynomus/sshj/signature/SignatureSkEcdsa.java": [
+55
+],
+"src/main/java/com/hierynomus/sshj/signature/SignatureSkEd25519.java": [
+40
+],
+"src/main/java/com/hierynomus/sshj/transport/cipher/BlockCiphers.java": [
+39,
+42,
+45,
+48,
+51,
+54,
+57,
+60,
+114,
+117
+],
+"src/main/java/com/hierynomus/sshj/transport/cipher/ChachaPolyCipher.java": [
+63
+],
+"src/main/java/com/hierynomus/sshj/transport/cipher/ChachaPolyCiphers.java": [
+23
+],
+"src/main/java/com/hierynomus/sshj/transport/cipher/GcmCiphers.java": [
+25,
+29
+],
+"src/main/java/com/hierynomus/sshj/transport/cipher/StreamCiphers.java": [
+30,
+33,
+36
+],
+"src/main/java/com/hierynomus/sshj/transport/kex/DHG.java": [
+42
+],
+"src/main/java/com/hierynomus/sshj/transport/mac/Macs.java": [
+24,
+27,
+30,
+33,
+36,
+39,
+42,
+45,
+48,
+51,
+54,
+57,
+60,
+63,
+66,
+69
+],
+"src/main/java/com/hierynomus/sshj/userauth/fido/SecurityKeySigningRequest.java": [
+139
+],
+"src/main/java/com/hierynomus/sshj/userauth/keyprovider/OpenSSHKeyV1KeyFile.java": [
+325,
+407
+],
+"src/main/java/com/hierynomus/sshj/userauth/keyprovider/bcrypt/BCrypt.java": [
+469,
+472,
+485,
+486,
+487,
+488,
+494,
+495,
+496
+],
+"src/main/java/net/schmizz/sshj/common/BouncyCastleKEMImpl.java": [
+50
+],
+"src/main/java/net/schmizz/sshj/common/ECDSACurve.java": [
+23,
+26,
+29
+],
+"src/main/java/net/schmizz/sshj/common/ECDSAKeyFactory.java": [
+55,
+57,
+74,
+76,
+81,
+82,
+83,
+84
+],
+"src/main/java/net/schmizz/sshj/common/ECDSAVariationsAdapter.java": [
+79,
+89,
+102
+],
+"src/main/java/net/schmizz/sshj/common/Ed25519KeyFactory.java": [
+60,
+62,
+82,
+84
+],
+"src/main/java/net/schmizz/sshj/common/KeyType.java": [
+58,
+59,
+65,
+66,
+89,
+90,
+96,
+97,
+98,
+99
+],
+"src/main/java/net/schmizz/sshj/common/SecurityUtils.java": [
+93,
+94,
+112,
+114,
+127,
+169,
+171,
+186,
+188,
+295,
+297,
+312,
+314,
+331,
+333
+],
+"src/main/java/net/schmizz/sshj/signature/SignatureDSA.java": [
+51
+],
+"src/main/java/net/schmizz/sshj/signature/SignatureECDSA.java": [
+40,
+55,
+70
+],
+"src/main/java/net/schmizz/sshj/signature/SignatureRSA.java": [
+36,
+51,
+65,
+80,
+96,
+111
+],
+"src/main/java/net/schmizz/sshj/transport/cipher/AES128CBC.java": [
+50
+],
+"src/main/java/net/schmizz/sshj/transport/cipher/AES128CTR.java": [
+50
+],
+"src/main/java/net/schmizz/sshj/transport/cipher/AES192CBC.java": [
+50
+],
+"src/main/java/net/schmizz/sshj/transport/cipher/AES192CTR.java": [
+50
+],
+"src/main/java/net/schmizz/sshj/transport/cipher/AES256CBC.java": [
+50
+],
+"src/main/java/net/schmizz/sshj/transport/cipher/AES256CTR.java": [
+50
+],
+"src/main/java/net/schmizz/sshj/transport/cipher/BaseCipher.java": [
+85
+],
+"src/main/java/net/schmizz/sshj/transport/cipher/BlockCipher.java": [
+29
+],
+"src/main/java/net/schmizz/sshj/transport/cipher/BlowfishCBC.java": [
+50
+],
+"src/main/java/net/schmizz/sshj/transport/cipher/TripleDESCBC.java": [
+50
+],
+"src/main/java/net/schmizz/sshj/transport/digest/MD5.java": [
+39
+],
+"src/main/java/net/schmizz/sshj/transport/digest/SHA1.java": [
+39
+],
+"src/main/java/net/schmizz/sshj/transport/digest/SHA256.java": [
+38
+],
+"src/main/java/net/schmizz/sshj/transport/digest/SHA384.java": [
+40
+],
+"src/main/java/net/schmizz/sshj/transport/digest/SHA512.java": [
+40
+],
+"src/main/java/net/schmizz/sshj/transport/kex/AbstractDHGex.java": [
+115
+],
+"src/main/java/net/schmizz/sshj/transport/kex/Curve25519DH.java": [
+53,
+64,
+122
+],
+"src/main/java/net/schmizz/sshj/transport/kex/DH.java": [
+39,
+47,
+48,
+57,
+58
+],
+"src/main/java/net/schmizz/sshj/transport/kex/DHG1.java": [
+55
+],
+"src/main/java/net/schmizz/sshj/transport/kex/DHG14.java": [
+56
+],
+"src/main/java/net/schmizz/sshj/transport/kex/ECDH.java": [
+42,
+50,
+51,
+52,
+58,
+59
+],
+"src/main/java/net/schmizz/sshj/transport/kex/ECDHNistP.java": [
+36,
+51,
+66
+],
+"src/main/java/net/schmizz/sshj/transport/kex/MLKEM768.java": [
+111,
+160,
+161
+],
+"src/main/java/net/schmizz/sshj/transport/kex/SNTRUP761Impl.java": [
+43
+],
+"src/main/java/net/schmizz/sshj/transport/mac/BaseMAC.java": [
+93
+],
+"src/main/java/net/schmizz/sshj/transport/mac/HMACMD5.java": [
+43
+],
+"src/main/java/net/schmizz/sshj/transport/mac/HMACMD596.java": [
+43
+],
+"src/main/java/net/schmizz/sshj/transport/mac/HMACRIPEMD160.java": [
+41
+],
+"src/main/java/net/schmizz/sshj/transport/mac/HMACSHA1.java": [
+43
+],
+"src/main/java/net/schmizz/sshj/transport/mac/HMACSHA196.java": [
+43
+],
+"src/main/java/net/schmizz/sshj/transport/mac/HMACSHA2256.java": [
+43
+],
+"src/main/java/net/schmizz/sshj/transport/mac/HMACSHA2512.java": [
+43
+],
+"src/main/java/net/schmizz/sshj/transport/random/SecureRandomProvider.java": [
+39,
+47
+],
+"src/main/java/net/schmizz/sshj/transport/verification/FingerprintVerifier.java": [
+52,
+56
+],
+"src/main/java/net/schmizz/sshj/transport/verification/OpenSSHKnownHosts.java": [
+329,
+330
+],
+"src/main/java/net/schmizz/sshj/userauth/keyprovider/Pkcs8KeyPairParser.java": [
+138,
+139,
+141,
+162,
+163,
+166,
+187,
+226,
+249,
+250,
+253,
+257,
+278,
+279,
+305,
+306,
+307,
+312,
+313,
+314,
+315,
+316,
+318,
+323,
+349,
+355,
+356,
+357,
+370,
+371,
+373
+],
+"src/main/java/net/schmizz/sshj/userauth/keyprovider/PuTTYKeyPairParser.java": [
+98,
+103,
+104,
+120,
+125,
+126,
+279,
+289,
+294,
+340,
+341,
+344,
+347,
+348,
+349,
+359,
+360,
+375,
+377
+],
+"src/main/java/net/schmizz/sshj/userauth/keyprovider/V1PuTTYSecretKeyDerivationFunction.java": [
+65,
+70
+],
+"src/main/java/net/schmizz/sshj/userauth/keyprovider/V3PuTTYSecretKeyDerivationFunction.java": [
+51,
+57,
+86,
+88,
+90
+],
+"src/test/groovy/com/hierynomus/sshj/common/KeyTypeSpec.groovy": [
+39,
+48,
+67
+],
+"src/test/java/com/hierynomus/sshj/sftp/RemoteFileTest.java": [
+206
+],
+"src/test/java/com/hierynomus/sshj/signature/SecurityKeyMiddlewareSignerTest.java": [
+131,
+133,
+134,
+135
+],
+"src/test/java/com/hierynomus/sshj/signature/SecurityKeyMinaInteropTest.java": [
+56,
+57,
+58,
+78,
+79,
+80,
+130,
+141
+],
+"src/test/java/com/hierynomus/sshj/signature/SecurityKeySignatureTest.java": [
+58,
+59,
+60,
+73,
+86,
+98,
+118,
+119,
+120,
+140,
+181,
+188,
+195,
+214,
+229,
+239,
+253,
+282,
+304,
+334,
+345
+],
+"src/test/java/com/hierynomus/sshj/userauth/agent/AuthAgentTest.java": [
+56,
+61,
+62,
+63
+],
+"src/test/java/com/hierynomus/sshj/userauth/fido/SecurityKeyPublicKeyTest.java": [
+52,
+53,
+54,
+78,
+101,
+113,
+123,
+131,
+132,
+140,
+148,
+156,
+164
+],
+"src/test/java/com/hierynomus/sshj/userauth/fido/SecurityKeySignatureDataTest.java": [
+99,
+100,
+101
+],
+"src/test/java/com/hierynomus/sshj/userauth/fido/SecurityKeySigningRequestTest.java": [
+39
+],
+"src/test/java/com/hierynomus/sshj/userauth/fido/SoftwareSecurityKeyMiddleware.java": [
+123,
+124,
+125,
+126,
+129,
+130,
+131,
+132,
+149
+],
+"src/test/java/com/hierynomus/sshj/userauth/keyprovider/OpenSSHKeyV1SecurityKeyTest.java": [
+55,
+144,
+145,
+146,
+147,
+156
+],
+"src/test/java/com/hierynomus/sshj/userauth/method/AuthPublickeyExtInfoTest.java": [
+78,
+79,
+80
+],
+"src/test/java/com/hierynomus/sshj/userauth/method/AuthPublickeySigningFailureTest.java": [
+67,
+68,
+69
+],
+"src/test/java/com/hierynomus/sshj/userauth/method/AuthSecurityKeyTest.java": [
+75,
+76,
+77,
+86,
+87,
+88,
+138,
+139,
+140,
+220
+],
+"src/test/java/net/schmizz/sshj/common/BouncyCastleKEMTest.java": [
+47,
+89
+],
+"src/test/java/net/schmizz/sshj/common/ECDSAKeyFactoryTest.java": [
+93,
+106,
+119,
+124,
+137,
+143,
+156,
+166,
+197,
+198,
+199,
+200,
+201
+],
+"src/test/java/net/schmizz/sshj/common/JcaKEMTest.java": [
+151
+],
+"src/test/java/net/schmizz/sshj/common/PublicKeyLengthTest.java": [
+94,
+95,
+96,
+101
+],
+"src/test/java/net/schmizz/sshj/common/SecurityUtilsKEMTest.java": [
+42
+],
+"src/test/java/net/schmizz/sshj/keyprovider/OpenSSHKeyFileTest.java": [
+324,
+325,
+327,
+329,
+330,
+332,
+333,
+336,
+337
+],
+"src/test/java/net/schmizz/sshj/keyprovider/PKCS8KeyFileTest.java": [
+61,
+62
+],
+"src/test/java/net/schmizz/sshj/keyprovider/PuTTYKeyFileTest.java": [
+511,
+512,
+513,
+529,
+530,
+531,
+545,
+546,
+547
+],
+"src/test/java/net/schmizz/sshj/signature/SignatureDSATest.java": [
+39,
+56,
+62
+],
+"src/test/java/net/schmizz/sshj/signature/SignatureRSATest.java": [
+58,
+59,
+60
+],
+"src/test/java/net/schmizz/sshj/transport/DecoderDecryptGcmCipherSshPacketTest.java": [
+99
+],
+"src/test/java/net/schmizz/sshj/transport/kex/DHGexHostCertificateTest.java": [
+151
+],
+"src/test/java/net/schmizz/sshj/transport/kex/KexHostKeyCertificateVerifierTest.java": [
+84
+],
+"src/test/java/net/schmizz/sshj/transport/kex/MLKEM768X25519SHA256WireFormatTest.java": [
+200,
+201
+],
+"src/test/java/net/schmizz/sshj/transport/kex/SNTRUP761X25519SHA512Test.java": [
+201,
+229,
+230,
+231,
+232
+],
+"src/test/java/net/schmizz/sshj/userauth/PublickeySuccessBeforeSignatureTest.java": [
+57,
+58,
+59
+],
+"src/test/java/net/schmizz/sshj/util/KeyUtil.java": [
+50,
+60,
+70,
+78
+],
+"src/test/resources/hostkey.pem": [
+1
+],
+"src/test/resources/id_dsa": [
+1
+],
+"src/test/resources/id_dsa.pub": [
+1
+],
+"src/test/resources/id_rsa": [
+1
+],
+"src/test/resources/id_rsa.pub": [
+1
+],
+"src/test/resources/keyformats/ecdsa_opensshv1": [
+1
+],
+"src/test/resources/keyformats/ecdsa_opensshv1.pub": [
+1
+],
+"src/test/resources/keyformats/openssh": [
+1
+],
+"src/test/resources/keyformats/openssh.pub": [
+1
+],
+"src/test/resources/keyformats/pkcs1-rsa": [
+1
+],
+"src/test/resources/keyformats/pkcs1-rsa-encrypted": [
+1
+],
+"src/test/resources/keyformats/pkcs8": [
+1
+],
+"src/test/resources/keyformats/pkcs8-blanks": [
+5
+],
+"src/test/resources/keyformats/pkcs8-dsa": [
+1
+],
+"src/test/resources/keyformats/pkcs8-ecdsa": [
+1
+],
+"src/test/resources/keyformats/pkcs8-rsa-2048": [
+1
+],
+"src/test/resources/keyformats/pkcs8-rsa-2048-encrypted": [
+1
+],
+"src/test/resources/keyformats/pkcs8-rsa-2048-encrypted-pbe-sha1-3des": [
+1
+],
+"src/test/resources/keyformats/rsa_opensshv1": [
+1
+],
+"src/test/resources/keyformats/rsa_opensshv1.pub": [
+1
+],
+"src/test/resources/keyformats/signed": [
+1
+],
+"src/test/resources/keyformats/signed-cert.pub": [
+1
+],
+"src/test/resources/keytypes/certificate/test_dsa": [
+1
+],
+"src/test/resources/keytypes/certificate/test_dsa-cert.pub": [
+1
+],
+"src/test/resources/keytypes/certificate/test_rsa": [
+1
+],
+"src/test/resources/keytypes/certificate/test_rsa-cert.pub": [
+1
+],
+"src/test/resources/keytypes/certificate/test_rsa.pub": [
+1
+],
+"src/test/resources/keytypes/certificate/test_rsa_max_date": [
+1
+],
+"src/test/resources/keytypes/certificate/test_rsa_max_date-cert.pub": [
+1
+],
+"src/test/resources/keytypes/ed25519_aes128cbc.pem": [
+1
+],
+"src/test/resources/keytypes/ed25519_aes128cbc.pem.pub": [
+1
+],
+"src/test/resources/keytypes/ed25519_aes256-gcm": [
+1
+],
+"src/test/resources/keytypes/ed25519_aes256-gcm.pub": [
+1
+],
+"src/test/resources/keytypes/ed25519_aes256cbc.pem": [
+1
+],
+"src/test/resources/keytypes/ed25519_aes256cbc.pem.pub": [
+1
+],
+"src/test/resources/keytypes/ed25519_chacha20-poly1305": [
+1
+],
+"src/test/resources/keytypes/ed25519_chacha20-poly1305.pub": [
+1
+],
+"src/test/resources/keytypes/ed25519_protected": [
+1
+],
+"src/test/resources/keytypes/ed25519_protected.pub": [
+1
+],
+"src/test/resources/keytypes/test_ecdsa_nistp256": [
+1
+],
+"src/test/resources/keytypes/test_ecdsa_nistp256.pub": [
+1
+],
+"src/test/resources/keytypes/test_ecdsa_nistp384.pub": [
+1
+],
+"src/test/resources/keytypes/test_ecdsa_nistp384_2": [
+1
+],
+"src/test/resources/keytypes/test_ecdsa_nistp384_2.pub": [
+1
+],
+"src/test/resources/keytypes/test_ecdsa_nistp521.pub": [
+1
+],
+"src/test/resources/keytypes/test_ecdsa_nistp521_2": [
+1
+],
+"src/test/resources/keytypes/test_ecdsa_nistp521_2.pub": [
+1
+],
+"src/test/resources/keytypes/test_ed25519": [
+1
+],
+"src/test/resources/keytypes/test_ed25519.pub": [
+1
+],
+"src/test/resources/keytypes/test_rsa_putty_priv.openssh2": [
+1
+]
+}
+}
+},
+"cdxgen --include-crypto": {
+"armadillo": {
+"families": [],
+"sites": {}
+},
+"authlib": {
+"families": [],
+"sites": {}
+},
+"gokrb5": {
+"families": [],
+"sites": {}
+},
+"itsdangerous": {
+"families": [],
+"sites": {}
+},
+"jose": {
+"families": [],
+"sites": {}
+},
+"jwcrypto": {
+"families": [],
+"sites": {}
+},
+"node-jose": {
+"families": [],
+"sites": {}
+},
+"password4j": {
+"families": [],
+"sites": {}
+},
+"simplewebauthn": {
+"families": [],
+"sites": {}
+},
+"sio": {
+"families": [],
+"sites": {}
+},
+"sops": {
+"families": [],
+"sites": {}
+},
+"sshj": {
+"families": [],
+"sites": {}
+}
+}
+}
