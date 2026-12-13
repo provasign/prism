@@ -255,16 +255,7 @@ func CBOM(ctx context.Context, root string, opts CBOMOptions) (CBOMReport, error
 			if w.rule.Fn != "" {
 				fns = append(fns, w.rule.Fn)
 			}
-			var expanded []cbomOutcome
-			for _, o := range outs {
-				// A suite is named with its algorithms.
-				for _, a := range tlsSuiteAssets(o.asset) {
-					x := o
-					x.asset = a
-					expanded = append(expanded, x)
-				}
-			}
-			outs = expanded
+			outs = cbomExpandSuites(outs)
 			for _, o := range outs {
 				// Cipher(algorithms.AES(k), modes.CBC(iv)): the cipher is
 				// the first argument of a call that names its mode. Added
@@ -346,6 +337,20 @@ func CBOM(ctx context.Context, root string, opts CBOMOptions) (CBOMReport, error
 	}
 	sort.Strings(rep.Unclassified)
 	return rep, nil
+}
+
+// cbomExpandSuites names a cipher suite with its algorithms: each is an
+// outcome of the same site.
+func cbomExpandSuites(outs []cbomOutcome) []cbomOutcome {
+	var expanded []cbomOutcome
+	for _, o := range outs {
+		for _, a := range tlsSuiteAssets(o.asset) {
+			x := o
+			x.asset = a
+			expanded = append(expanded, x)
+		}
+	}
+	return expanded
 }
 
 // cbomGoLeftOut marks Go coverage partial when files use cryptography the
