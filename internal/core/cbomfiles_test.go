@@ -168,7 +168,7 @@ func cbomTestFiles(t *testing.T) map[string][]byte {
 func TestCBOMScanFiles(t *testing.T) {
 	dir := t.TempDir()
 	writeCBOMFiles(t, dir, cbomTestFiles(t))
-	mats, sets := cbomScanFiles(dir, false)
+	mats, sets, _ := cbomScanFiles(dir, false)
 	want := []string{
 		"crypto/certificate/certs/server.der | example.test | EC-P-256 | DER | ECDSA-SHA-256",
 		"crypto/certificate/certs/server.pem:1 | example.test | EC-P-256 | PEM | ECDSA-SHA-256",
@@ -202,15 +202,18 @@ func TestCBOMScanFiles(t *testing.T) {
 		for _, a := range s.assets {
 			l += " " + a.Name
 		}
+		if len(s.Rules) > 0 {
+			l += " (not expanded: " + strings.Join(s.Rules, " ") + ")"
+		}
 		got = append(got, l)
 	}
 	wantSets := []string{
 		"conf/httpd.conf:1 apache SSLProtocol = all -SSLv3 -TLSv1 -> TLS",
 		"conf/java.security:2 java.security jdk.tls.disabledAlgorithms = SSLv3, RC4, MD5withRSA ->",
 		"conf/nginx.conf:2 nginx ssl_protocols = TLSv1.2 TLSv1.3 -> TLS 1.2 TLS 1.3",
-		"conf/nginx.conf:3 nginx ssl_ciphers = ECDHE-RSA-AES128-GCM-SHA256 ->",
+		"conf/nginx.conf:3 nginx ssl_ciphers = ECDHE-RSA-AES128-GCM-SHA256 -> TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
 		"conf/openssl.cnf:2 openssl MinProtocol = TLSv1.2 -> TLS 1.2",
-		"conf/openssl.cnf:3 openssl CipherString = DEFAULT@SECLEVEL=2 ->",
+		"conf/openssl.cnf:3 openssl CipherString = DEFAULT@SECLEVEL=2 -> (not expanded: DEFAULT)",
 		"conf/sshd_config:2 ssh Ciphers = aes256-gcm@openssh.com -> SSH",
 	}
 	if strings.Join(got, "\n") != strings.Join(wantSets, "\n") {
@@ -218,7 +221,7 @@ func TestCBOMScanFiles(t *testing.T) {
 	}
 
 	// --no-tests leaves test data out.
-	shipped, _ := cbomScanFiles(dir, true)
+	shipped, _, _ := cbomScanFiles(dir, true)
 	for _, m := range shipped {
 		if m.Test || strings.HasPrefix(m.File, "src/test/") {
 			t.Errorf("--no-tests kept %s", m.Ref)

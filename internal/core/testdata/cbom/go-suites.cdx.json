@@ -1,0 +1,459 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "group": "provasign",
+          "name": "prism",
+          "version": "test"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "repository",
+      "name": "s"
+    },
+    "properties": [
+      {
+        "name": "prism:cbom:scope",
+        "value": "the repository's own references to Go's crypto packages and golang.org/x/crypto; the JDK's java.security, javax.crypto and javax.net.ssl; Node's crypto and tls modules and WebCrypto; Python's hashlib, hmac, secrets and ssl and the cryptography, PyCryptodome, PyNaCl and bcrypt packages; the key, certificate and keystore files the repository holds, and the TLS and SSH settings of its configuration files"
+      },
+      {
+        "name": "prism:cbom:operation-sites",
+        "value": "0"
+      },
+      {
+        "name": "prism:cbom:not-asset-sites",
+        "value": "0"
+      },
+      {
+        "name": "prism:cbom:setting",
+        "value": "conf/application.properties:1 properties server.ssl.ciphers = TLS_AES_256_GCM_SHA384"
+      },
+      {
+        "name": "prism:cbom:setting",
+        "value": "conf/nginx.conf:1 nginx ssl_ciphers = ECDHE-RSA-AES128-GCM-SHA256:HIGH:!aNULL"
+      },
+      {
+        "name": "prism:cbom:cipher-rule-not-expanded",
+        "value": "conf/nginx.conf:1 HIGH"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/3DES-CBC",
+      "name": "3DES-CBC",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "mode": "cbc"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "s.go",
+            "line": 8,
+            "offset": 7,
+            "symbol": "crypto/tls.TLS_RSA_WITH_3DES_EDE_CBC_SHA",
+            "additionalContext": "Config"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "prism:cbom:weak",
+          "value": "Triple DES has a 64-bit block; NIST disallows it for encryption after 2023"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/AES-128-GCM",
+      "name": "AES-128-GCM",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "parameterSetIdentifier": "128",
+          "mode": "gcm"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "conf/nginx.conf",
+            "line": 1,
+            "symbol": "nginx.ssl_ciphers"
+          },
+          {
+            "location": "s.go",
+            "line": 7,
+            "offset": 7,
+            "symbol": "crypto/tls.TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+            "additionalContext": "Config"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/AES-256-GCM",
+      "name": "AES-256-GCM",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "parameterSetIdentifier": "256",
+          "mode": "gcm"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "conf/application.properties",
+            "line": 1,
+            "symbol": "properties.server.ssl.ciphers"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ECDH",
+      "name": "ECDH",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "conf/nginx.conf",
+            "line": 1,
+            "symbol": "nginx.ssl_ciphers"
+          },
+          {
+            "location": "s.go",
+            "line": 7,
+            "offset": 7,
+            "symbol": "crypto/tls.TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+            "additionalContext": "Config"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/HMAC-SHA-1",
+      "name": "HMAC-SHA-1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "mac"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "s.go",
+            "line": 8,
+            "offset": 7,
+            "symbol": "crypto/tls.TLS_RSA_WITH_3DES_EDE_CBC_SHA",
+            "additionalContext": "Config"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "prism:cbom:weak",
+          "value": "SHA-1 is deprecated: collisions are practical"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/RSA",
+      "name": "RSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "s.go",
+            "line": 8,
+            "offset": 7,
+            "symbol": "crypto/tls.TLS_RSA_WITH_3DES_EDE_CBC_SHA",
+            "additionalContext": "Config"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/RSA#2",
+      "name": "RSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "conf/nginx.conf",
+            "line": 1,
+            "symbol": "nginx.ssl_ciphers"
+          },
+          {
+            "location": "s.go",
+            "line": 7,
+            "offset": 7,
+            "symbol": "crypto/tls.TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+            "additionalContext": "Config"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/SHA-256",
+      "name": "SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "conf/nginx.conf",
+            "line": 1,
+            "symbol": "nginx.ssl_ciphers"
+          },
+          {
+            "location": "s.go",
+            "line": 7,
+            "offset": 7,
+            "symbol": "crypto/tls.TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+            "additionalContext": "Config"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/SHA-384",
+      "name": "SHA-384",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "conf/application.properties",
+            "line": 1,
+            "symbol": "properties.server.ssl.ciphers"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/protocol/TLS_AES_256_GCM_SHA384",
+      "name": "TLS_AES_256_GCM_SHA384",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.3",
+          "cipherSuites": [
+            {
+              "name": "TLS_AES_256_GCM_SHA384",
+              "algorithms": [
+                "crypto/algorithm/AES-256-GCM",
+                "crypto/algorithm/SHA-384"
+              ],
+              "identifiers": [
+                "0x13,0x02"
+              ]
+            }
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "conf/application.properties",
+            "line": 1,
+            "symbol": "properties.server.ssl.ciphers"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/protocol/TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+      "name": "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "cipherSuites": [
+            {
+              "name": "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+              "algorithms": [
+                "crypto/algorithm/ECDH",
+                "crypto/algorithm/RSA#2",
+                "crypto/algorithm/AES-128-GCM",
+                "crypto/algorithm/SHA-256"
+              ],
+              "identifiers": [
+                "0xC0,0x2F"
+              ]
+            }
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "conf/nginx.conf",
+            "line": 1,
+            "symbol": "nginx.ssl_ciphers"
+          },
+          {
+            "location": "s.go",
+            "line": 7,
+            "offset": 7,
+            "symbol": "crypto/tls.TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+            "additionalContext": "Config"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/protocol/TLS_RSA_WITH_3DES_EDE_CBC_SHA",
+      "name": "TLS_RSA_WITH_3DES_EDE_CBC_SHA",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "cipherSuites": [
+            {
+              "name": "TLS_RSA_WITH_3DES_EDE_CBC_SHA",
+              "algorithms": [
+                "crypto/algorithm/RSA",
+                "crypto/algorithm/3DES-CBC",
+                "crypto/algorithm/HMAC-SHA-1"
+              ],
+              "identifiers": [
+                "0x00,0x0A"
+              ]
+            }
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "s.go",
+            "line": 8,
+            "offset": 7,
+            "symbol": "crypto/tls.TLS_RSA_WITH_3DES_EDE_CBC_SHA",
+            "additionalContext": "Config"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "prism:cbom:weak",
+          "value": "Triple DES has a 64-bit block; NIST disallows it for encryption after 2023"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "repository",
+      "dependsOn": [
+        "crypto/algorithm/3DES-CBC",
+        "crypto/algorithm/AES-128-GCM",
+        "crypto/algorithm/AES-256-GCM",
+        "crypto/algorithm/ECDH",
+        "crypto/algorithm/HMAC-SHA-1",
+        "crypto/algorithm/RSA",
+        "crypto/algorithm/RSA#2",
+        "crypto/algorithm/SHA-256",
+        "crypto/algorithm/SHA-384",
+        "crypto/protocol/TLS_AES_256_GCM_SHA384",
+        "crypto/protocol/TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+        "crypto/protocol/TLS_RSA_WITH_3DES_EDE_CBC_SHA"
+      ]
+    },
+    {
+      "ref": "crypto/algorithm/3DES-CBC"
+    },
+    {
+      "ref": "crypto/algorithm/AES-128-GCM"
+    },
+    {
+      "ref": "crypto/algorithm/AES-256-GCM"
+    },
+    {
+      "ref": "crypto/algorithm/ECDH"
+    },
+    {
+      "ref": "crypto/algorithm/HMAC-SHA-1"
+    },
+    {
+      "ref": "crypto/algorithm/RSA"
+    },
+    {
+      "ref": "crypto/algorithm/RSA#2"
+    },
+    {
+      "ref": "crypto/algorithm/SHA-256"
+    },
+    {
+      "ref": "crypto/algorithm/SHA-384"
+    },
+    {
+      "ref": "crypto/protocol/TLS_AES_256_GCM_SHA384"
+    },
+    {
+      "ref": "crypto/protocol/TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256"
+    },
+    {
+      "ref": "crypto/protocol/TLS_RSA_WITH_3DES_EDE_CBC_SHA"
+    }
+  ],
+  "compositions": [
+    {
+      "aggregate": "incomplete_first_party_only",
+      "dependencies": [
+        "repository"
+      ]
+    }
+  ]
+}

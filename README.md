@@ -458,6 +458,20 @@ are listed, not opened), and the protocol versions, cipher lists and algorithms 
 subject, issuer, validity and algorithms; a key with its type and size. A key's value is never
 written.
 
+A TLS cipher suite is listed with its algorithms: `TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256` is a
+protocol asset whose CycloneDX `cipherSuites` entry names its code point and points to ECDH, RSA,
+AES-128-GCM and SHA-256, each an algorithm asset at the same line. Suites are read where they are
+named: Go's `crypto/tls` constants, suite names in Java, Kotlin, Python, JavaScript, C#, Rust and
+other source (`setEnabledCipherSuites`, `TlsCipherSuite`, rustls), OpenSSL cipher strings
+(`set_ciphers`, Node's `ciphers` option, nginx `ssl_ciphers`, Apache `SSLCipherSuite`, OpenSSL
+`CipherString` and `Ciphersuites`), and cipher settings in properties and YAML files (Spring Boot's
+`server.ssl.ciphers`). A cipher-string keyword such as `HIGH` or `DEFAULT` selects suites that
+depend on the OpenSSL version: it is listed as not expanded (`prism:cbom:cipher-rule-not-expanded`),
+with any algorithm it names (`ECDHE+AESGCM` is ECDH and AES-GCM). A weak asset carries
+`prism:cbom:weak` with the reason: a suite with no encryption, export keys, anonymous key exchange,
+RC4, DES, Triple DES or MD5, or one IANA marks discouraged (static RSA key exchange, which has no
+forward secrecy).
+
 Go, Java and TypeScript sites come from each language's compiler, so the name at a site is the
 declaration the compiler resolved. JavaScript and TypeScript call sites need the TypeScript
 compiler: the project's own `typescript` dependency, or a TypeScript 5 installed globally
@@ -470,7 +484,7 @@ incomplete. An index an older engine wrote may lack sites and is rebuilt first.
 
 Not in a CBOM: cryptography done inside a third-party library the code calls (BouncyCastle, npm
 packages such as `jws`, Go modules such as certmagic or circl) is not followed into the library; a
-TLS cipher suite constant is listed under TLS without the algorithms it stands for; an algorithm
+cipher-string keyword (`HIGH`) is not expanded into suites; an algorithm
 named only by a string a library interprets (a JOSE `HS256`) is not listed; PEM encoding and
 decoding calls are not recorded; Kotlin is not covered.
 

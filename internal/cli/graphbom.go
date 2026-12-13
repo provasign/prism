@@ -119,7 +119,7 @@ func cryptoData(rep core.CBOMReport, doc []byte, now time.Time) *graphui.CryptoD
 		x := a.Asset
 		var detail []string
 		for _, kv := range [][2]string{{"mode", x.Mode}, {"padding", x.Padding}, {"curve", x.Curve}, {"size", x.Params},
-			{"material", x.Material}, {"protocol", x.Protocol}, {"version", x.Version}} {
+			{"material", x.Material}, {"protocol", x.Protocol}, {"version", x.Version}, {"algorithms", core.TLSSuiteAlgorithms(x)}} {
 			if kv[1] != "" {
 				detail = append(detail, kv[0]+" "+kv[1])
 			}

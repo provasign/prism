@@ -368,6 +368,8 @@ var commandTable = []*command{
                                   Python code names, with every site as an occurrence, and
                                   the keys, certificates, keystores and cryptography
                                   settings in its files (a key's value is never written).
+                                  A TLS cipher suite is listed with its algorithms, and
+                                  weak assets with the reason.
                                   Builds the index when the repository has none.
                                   [--no-tests] leave test files out
                                   [-o|--output file] write there, not to stdout
