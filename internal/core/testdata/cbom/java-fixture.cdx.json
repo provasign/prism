@@ -82,6 +82,20 @@
             "offset": 27,
             "symbol": "javax.crypto.Cipher.getInstance",
             "additionalContext": "Crypto.seal arguments: [\"AES/GCM/NoPadding\"]"
+          },
+          {
+            "location": "src/main/java/cb/Crypto.java",
+            "line": 16,
+            "offset": 11,
+            "symbol": "javax.crypto.Cipher.init",
+            "additionalContext": "Crypto.seal uses the value made at its asset's first site"
+          },
+          {
+            "location": "src/main/java/cb/Crypto.java",
+            "line": 17,
+            "offset": 18,
+            "symbol": "javax.crypto.Cipher.doFinal",
+            "additionalContext": "Crypto.seal uses the value made at its asset's first site"
           }
         ]
       }
@@ -108,6 +122,20 @@
             "offset": 47,
             "symbol": "java.security.KeyPairGenerator.getInstance",
             "additionalContext": "Crypto.pair arguments: [\"EC\"]"
+          },
+          {
+            "location": "src/main/java/cb/Crypto.java",
+            "line": 28,
+            "offset": 11,
+            "symbol": "java.security.KeyPairGenerator.initialize",
+            "additionalContext": "Crypto.pair uses the value made at its asset's first site"
+          },
+          {
+            "location": "src/main/java/cb/Crypto.java",
+            "line": 29,
+            "offset": 18,
+            "symbol": "java.security.KeyPairGenerator.generateKeyPair",
+            "additionalContext": "Crypto.pair uses the value made at its asset's first site"
           }
         ]
       }
@@ -133,6 +161,27 @@
             "offset": 33,
             "symbol": "java.security.Signature.getInstance",
             "additionalContext": "Crypto.ok arguments: [\"SHA256withECDSA\"]"
+          },
+          {
+            "location": "src/main/java/cb/Crypto.java",
+            "line": 34,
+            "offset": 11,
+            "symbol": "java.security.Signature.initVerify",
+            "additionalContext": "Crypto.ok uses the value made at its asset's first site"
+          },
+          {
+            "location": "src/main/java/cb/Crypto.java",
+            "line": 35,
+            "offset": 11,
+            "symbol": "java.security.Signature.update",
+            "additionalContext": "Crypto.ok uses the value made at its asset's first site"
+          },
+          {
+            "location": "src/main/java/cb/Crypto.java",
+            "line": 36,
+            "offset": 18,
+            "symbol": "java.security.Signature.verify",
+            "additionalContext": "Crypto.ok uses the value made at its asset's first site"
           }
         ]
       }
@@ -187,6 +236,13 @@
             "offset": 30,
             "symbol": "java.security.MessageDigest.getInstance",
             "additionalContext": "Crypto.digest arguments: [\"SHA-256\"]"
+          },
+          {
+            "location": "src/main/java/cb/Crypto.java",
+            "line": 11,
+            "offset": 48,
+            "symbol": "java.security.MessageDigest.digest",
+            "additionalContext": "Crypto.digest uses the value made at its asset's first site"
           }
         ]
       }

@@ -75,6 +75,13 @@
             "offset": 22,
             "symbol": "crypto/cipher.NewGCM",
             "additionalContext": "Seal arguments: [\"AES\"]"
+          },
+          {
+            "location": "cb.go",
+            "line": 28,
+            "offset": 14,
+            "symbol": "crypto/cipher.AEAD.Seal",
+            "additionalContext": "Seal uses the value made at its asset's first site"
           }
         ]
       }
