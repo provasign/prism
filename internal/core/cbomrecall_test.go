@@ -89,7 +89,8 @@ func TestCBOMDenoByName(t *testing.T) {
 		t.Errorf("SHA-384 at mod.ts:2 not listed: %+v", rep.Assets)
 	}
 	for _, c := range rep.Coverage {
-		if c.Language == "typescript" && (c.State != "partial" || !strings.Contains(c.Detail, "read by name")) {
+		if c.Language == "typescript" && (c.State != "partial" || !strings.Contains(c.Detail, "read by name") ||
+			!strings.Contains(c.Detail, "npm install -g typescript@5")) {
 			t.Errorf("typescript coverage %+v", c)
 		}
 	}
