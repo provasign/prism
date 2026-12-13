@@ -357,7 +357,9 @@ func cbomJSUntyped(cov []DepsCoverage, root string, have []grove.ExternalRef) []
 	for i, c := range cov {
 		if (c.Language == "javascript" || c.Language == "typescript") && c.Files > 0 && c.State == "absent" {
 			cov[i].State = "partial"
-			cov[i].Detail = "Node crypto and WebCrypto calls read by name, not type-checked (" + c.Detail + ")"
+			// Say what reads them with the compiler, as an absent language does.
+			cov[i].Detail = "Node crypto and WebCrypto calls read by name, not type-checked: the TypeScript compiler pass did not run (" +
+				c.Detail + "); with typescript@5 installed (npm install -g typescript@5, or GROVE_TYPESCRIPT naming one), prism index --force reads them"
 		}
 	}
 	return refs
