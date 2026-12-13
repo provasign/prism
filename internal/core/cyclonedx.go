@@ -149,8 +149,17 @@ type CDXMaterialProps struct {
 }
 
 type CDXProtocolProps struct {
-	Type    string `json:"type"`
-	Version string `json:"version,omitempty"`
+	Type         string           `json:"type"`
+	Version      string           `json:"version,omitempty"`
+	CipherSuites []CDXCipherSuite `json:"cipherSuites,omitempty"`
+}
+
+// CDXCipherSuite is a TLS cipher suite: its name, the bom-refs of its
+// algorithms and its code point ("0xC0,0x2F").
+type CDXCipherSuite struct {
+	Name        string   `json:"name,omitempty"`
+	Algorithms  []string `json:"algorithms,omitempty"`
+	Identifiers []string `json:"identifiers,omitempty"`
 }
 
 type CDXDependency struct {

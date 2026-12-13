@@ -181,6 +181,10 @@
       },
       "properties": [
         {
+          "name": "prism:cbom:weak",
+          "value": "SHA-1 is deprecated: collisions are practical"
+        },
+        {
           "name": "prism:cbom:test-only",
           "value": "true"
         }
@@ -261,6 +265,10 @@
         ]
       },
       "properties": [
+        {
+          "name": "prism:cbom:weak",
+          "value": "SHA-1 is deprecated: collisions are practical"
+        },
         {
           "name": "prism:cbom:test-only",
           "value": "true"

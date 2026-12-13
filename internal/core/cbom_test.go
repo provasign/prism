@@ -507,7 +507,7 @@ func TestCDXPaddingStaysInTheSchemaList(t *testing.T) {
 			t.Errorf("cdxPadding(%q) = %q, want %q", in, got, want)
 		}
 	}
-	p := cdxCryptoProperties(CBOMAsset{Asset: CryptoAsset{Type: "algorithm", Name: "RSA-PSS-SHA-256", Primitive: "signature", Padding: "pss"}})
+	p := cdxCryptoProperties(CBOMAsset{Asset: CryptoAsset{Type: "algorithm", Name: "RSA-PSS-SHA-256", Primitive: "signature", Padding: "pss"}}, nil)
 	if p.AlgorithmProperties.Padding != "other" {
 		t.Errorf("padding = %q", p.AlgorithmProperties.Padding)
 	}

@@ -80,7 +80,11 @@ type CBOMReport struct {
 	// configuration files state (cbomfiles.go).
 	Materials []CBOMMaterial `json:"materials,omitempty"`
 	Settings  []CBOMSetting  `json:"settings,omitempty"`
-	Coverage  []DepsCoverage `json:"coverage"`
+	// CipherRules: cipher-string keywords the repository enables whose
+	// suites depend on the OpenSSL version, so are not listed
+	// ("path:line HIGH").
+	CipherRules []string       `json:"cipherRules,omitempty"`
+	Coverage    []DepsCoverage `json:"coverage"`
 	// Complete: every source language present is one whose cryptography
 	// references are recorded in full (Go, Java, JavaScript/TypeScript),
 	// and its compiler pass completed.
@@ -121,21 +125,32 @@ type cbomAssetEntry struct {
 // file enables are assets named at the file.
 // It returns the files the scope leaves out, for the not-counted note.
 func cbomFileAssets(rep *CBOMReport, assets map[CryptoAsset]*cbomAssetEntry, root string, noTests bool, scope *bomScope) []string {
-	fileSite := func(a CryptoAsset, key, file string, line int, test bool) {
-		if a.Name == "" {
-			return
+	// A suite is named with its algorithms (tlsSuiteAssets).
+	fileSite := func(named CryptoAsset, key, file string, line int, test bool) {
+		for j, a := range tlsSuiteAssets(named) {
+			if a.Name == "" {
+				continue
+			}
+			x := CBOMSite{Key: key, File: file, Line: line, Test: test, Decision: "asset", asset: a}
+			e := assets[a]
+			if e == nil {
+				e = &cbomAssetEntry{asset: CBOMAsset{Asset: a}, fns: map[string]bool{}}
+				assets[a] = e
+			}
+			if n := len(e.asset.Sites); j > 0 && n > 0 && e.asset.Sites[n-1].File == file && e.asset.Sites[n-1].Line == line {
+				continue // two suites on one line share an algorithm
+			}
+			e.asset.Sites = append(e.asset.Sites, x)
+			rep.Sites = append(rep.Sites, x)
 		}
-		x := CBOMSite{Key: key, File: file, Line: line, Test: test, Decision: "asset", asset: a}
-		e := assets[a]
-		if e == nil {
-			e = &cbomAssetEntry{asset: CBOMAsset{Asset: a}, fns: map[string]bool{}}
-			assets[a] = e
-		}
-		e.asset.Sites = append(e.asset.Sites, x)
-		rep.Sites = append(rep.Sites, x)
 	}
-	materials, settings := cbomScanFiles(root, noTests)
-	rep.Materials, rep.Settings = nil, nil
+	rules := func(file string, line int, rs []string) {
+		for _, r := range rs {
+			rep.CipherRules = append(rep.CipherRules, file+":"+strconv.Itoa(line)+" "+r)
+		}
+	}
+	materials, settings, named := cbomScanFiles(root, noTests)
+	rep.Materials, rep.Settings, rep.CipherRules = nil, nil, nil
 	var left []string
 	for _, m := range materials {
 		if scope.leftOut(m.File) == "" {
@@ -159,6 +174,17 @@ func cbomFileAssets(rep *CBOMReport, assets map[CryptoAsset]*cbomAssetEntry, roo
 		for _, a := range st.assets {
 			fileSite(a, "file:"+st.Kind+"#"+st.Key, st.File, st.Line, st.Test)
 		}
+		rules(st.File, st.Line, st.Rules)
+	}
+	for _, n := range named {
+		if scope.leftOut(n.File) != "" {
+			left = append(left, n.File)
+			continue
+		}
+		for _, a := range n.assets {
+			fileSite(a, n.Key, n.File, n.Line, n.Test)
+		}
+		rules(n.File, n.Line, n.Rules)
 	}
 	return left
 }
@@ -229,6 +255,7 @@ func CBOM(ctx context.Context, root string, opts CBOMOptions) (CBOMReport, error
 			if w.rule.Fn != "" {
 				fns = append(fns, w.rule.Fn)
 			}
+			outs = cbomExpandSuites(outs)
 			for _, o := range outs {
 				// Cipher(algorithms.AES(k), modes.CBC(iv)): the cipher is
 				// the first argument of a call that names its mode. Added
@@ -310,6 +337,20 @@ func CBOM(ctx context.Context, root string, opts CBOMOptions) (CBOMReport, error
 	}
 	sort.Strings(rep.Unclassified)
 	return rep, nil
+}
+
+// cbomExpandSuites names a cipher suite with its algorithms: each is an
+// outcome of the same site.
+func cbomExpandSuites(outs []cbomOutcome) []cbomOutcome {
+	var expanded []cbomOutcome
+	for _, o := range outs {
+		for _, a := range tlsSuiteAssets(o.asset) {
+			x := o
+			x.asset = a
+			expanded = append(expanded, x)
+		}
+	}
+	return expanded
 }
 
 // cbomGoLeftOut marks Go coverage partial when files use cryptography the
@@ -534,9 +575,13 @@ func cryptoSymbol(key string) string {
 func CycloneDXCBOM(rep CBOMReport, name, toolVersion string) CDXBOM {
 	bom := newCDXBOM(name, toolVersion)
 	var refs []string
+	refOf := map[CryptoAsset]string{}
+	for _, a := range rep.Assets {
+		refOf[a.Asset] = a.Ref
+	}
 	for _, a := range rep.Assets {
 		c := CDXComponent{Type: "cryptographic-asset", BOMRef: a.Ref, Name: a.Asset.Name,
-			CryptoProperties: cdxCryptoProperties(a), Evidence: &CDXEvidence{}}
+			CryptoProperties: cdxCryptoProperties(a, refOf), Evidence: &CDXEvidence{}}
 		tests := 0
 		for _, s := range a.Sites {
 			ctx := s.From
@@ -557,6 +602,9 @@ func CycloneDXCBOM(rep CBOMReport, name, toolVersion string) CDXBOM {
 		}
 		if a.Asset.Unresolved {
 			c.Properties = append(c.Properties, CDXProperty{Name: "prism:algorithm", Value: "not determined at these sites"})
+		}
+		if w := CryptoWeakness(a.Asset); w != "" {
+			c.Properties = append(c.Properties, CDXProperty{Name: "prism:cbom:weak", Value: w})
 		}
 		if tests == len(a.Sites) && tests > 0 {
 			// Shipped code does not use it: `prism cbom --no-tests`
@@ -631,6 +679,9 @@ func CycloneDXCBOM(rep CBOMReport, name, toolVersion string) CDXBOM {
 		props = append(props, CDXProperty{Name: "prism:cbom:setting",
 			Value: fmt.Sprintf("%s:%d %s %s = %s", st.File, st.Line, st.Kind, st.Key, st.Value)})
 	}
+	for _, r := range rep.CipherRules {
+		props = append(props, CDXProperty{Name: "prism:cbom:cipher-rule-not-expanded", Value: r})
+	}
 	bom.Metadata.Properties = props
 	return bom
 }
@@ -687,7 +738,7 @@ func cdxPadding(p string) string {
 	return "other"
 }
 
-func cdxCryptoProperties(a CBOMAsset) *CDXCryptoProperties {
+func cdxCryptoProperties(a CBOMAsset, refOf map[CryptoAsset]string) *CDXCryptoProperties {
 	x := a.Asset
 	p := &CDXCryptoProperties{AssetType: x.Type}
 	switch x.Type {
@@ -704,6 +755,15 @@ func cdxCryptoProperties(a CBOMAsset) *CDXCryptoProperties {
 		p.RelatedCryptoMaterialProperties = &CDXMaterialProps{Type: x.Material}
 	case "protocol":
 		p.ProtocolProperties = &CDXProtocolProps{Type: x.Protocol, Version: x.Version}
+		if s, ok := lookupTLSSuite(x.CipherSuite); ok {
+			cs := CDXCipherSuite{Name: s.Name, Identifiers: []string{tlsSuiteIdentifier(s)}}
+			for _, part := range s.parts() {
+				if r := refOf[part]; r != "" {
+					cs.Algorithms = append(cs.Algorithms, r)
+				}
+			}
+			p.ProtocolProperties.CipherSuites = []CDXCipherSuite{cs}
+		}
 	}
 	return p
 }
@@ -816,6 +876,12 @@ func FormatCBOMText(rep CBOMReport, name string) string {
 		fmt.Fprintf(&b, "cryptography settings: %d\n", len(rep.Settings))
 		for _, st := range rep.Settings {
 			fmt.Fprintf(&b, "  %s:%d  %s %s = %s\n", st.File, st.Line, st.Kind, st.Key, st.Value)
+		}
+	}
+	if len(rep.CipherRules) > 0 {
+		fmt.Fprintf(&b, "cipher-string keywords not expanded (the suites they select depend on the OpenSSL version): %d\n", len(rep.CipherRules))
+		for _, r := range rep.CipherRules {
+			fmt.Fprintf(&b, "  %s\n", r)
 		}
 	}
 	return b.String()

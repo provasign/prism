@@ -83,6 +83,9 @@ type CBOMSetting struct {
 	Key   string `json:"key"`
 	Value string `json:"value"`
 	Test  bool   `json:"test,omitempty"`
+	// Rules: the cipher-string keywords it enables whose suites depend on
+	// the OpenSSL version and are not listed ("HIGH", "EECDH+HIGH").
+	Rules []string `json:"rules,omitempty"`
 
 	assets []CryptoAsset
 }
@@ -160,31 +163,31 @@ func cbomRepoFiles(root string) []string {
 }
 
 // cbomScanFile reads one file for key material and settings.
-func cbomScanFile(root, rel string, noTests bool) ([]CBOMMaterial, []CBOMSetting) {
+func cbomScanFile(root, rel string, noTests bool) ([]CBOMMaterial, []CBOMSetting, []cbomNamed) {
 	test := cbomTestPath(rel)
 	if test && noTests {
-		return nil, nil
+		return nil, nil, nil
 	}
 	base := strings.ToLower(path.Base(rel))
 	ext := path.Ext(base)
 	if cbomOpaqueExts[ext] || strings.HasSuffix(base, ".min.js") {
-		return nil, nil
+		return nil, nil, nil
 	}
 	full := filepath.Join(root, filepath.FromSlash(rel))
 	info, err := os.Stat(full)
 	if err != nil || !info.Mode().IsRegular() {
-		return nil, nil
+		return nil, nil, nil
 	}
 	limit := int64(cbomTextFileCap)
 	if cbomStoreExts[ext] {
 		limit = cbomStoreFileCap
 	}
 	if info.Size() == 0 || info.Size() > limit {
-		return nil, nil
+		return nil, nil, nil
 	}
 	data, err := os.ReadFile(full)
 	if err != nil {
-		return nil, nil
+		return nil, nil, nil
 	}
 	var found []CBOMMaterial
 	switch {
@@ -203,20 +206,25 @@ func cbomScanFile(root, rel string, noTests bool) ([]CBOMMaterial, []CBOMSetting
 	for i := range found {
 		found[i].Test = test
 	}
-	sets := cbomSettings(rel, base, data)
+	sets := append(cbomSettings(rel, base, data), cbomConfigSuites(rel, base, data)...)
 	for i := range sets {
 		sets[i].Test = test
 	}
-	return found, sets
+	named := cbomSourceSuites(rel, ext, data)
+	for i := range named {
+		named[i].Test = test
+	}
+	return found, sets, named
 }
 
 // cbomScanFiles reads the repository's files for key material and
 // cryptography settings.
-func cbomScanFiles(root string, noTests bool) ([]CBOMMaterial, []CBOMSetting) {
+func cbomScanFiles(root string, noTests bool) ([]CBOMMaterial, []CBOMSetting, []cbomNamed) {
 	files := cbomRepoFiles(root)
 	type found struct {
-		mats []CBOMMaterial
-		sets []CBOMSetting
+		mats  []CBOMMaterial
+		sets  []CBOMSetting
+		named []cbomNamed
 	}
 	// Each file is read on its own; the results keep the files' order.
 	results := make([]found, len(files))
@@ -227,7 +235,7 @@ func cbomScanFiles(root string, noTests bool) ([]CBOMMaterial, []CBOMSetting) {
 		go func() {
 			defer wg.Done()
 			for i := range next {
-				results[i].mats, results[i].sets = cbomScanFile(root, files[i], noTests)
+				results[i].mats, results[i].sets, results[i].named = cbomScanFile(root, files[i], noTests)
 			}
 		}()
 	}
@@ -238,9 +246,11 @@ func cbomScanFiles(root string, noTests bool) ([]CBOMMaterial, []CBOMSetting) {
 	wg.Wait()
 	var mats []CBOMMaterial
 	var sets []CBOMSetting
+	var named []cbomNamed
 	for _, r := range results {
 		mats = append(mats, r.mats...)
 		sets = append(sets, r.sets...)
+		named = append(named, r.named...)
 	}
 	sort.SliceStable(mats, func(i, j int) bool {
 		a, b := mats[i], mats[j]
@@ -275,7 +285,7 @@ func cbomScanFiles(root string, noTests bool) ([]CBOMMaterial, []CBOMSetting) {
 			m.In = store
 		}
 	}
-	return mats, sets
+	return mats, sets, named
 }
 
 var rePEMBegin = regexp.MustCompile(`^[\s"'>|,+-]*-----BEGIN ([A-Z0-9 .]+)-----`)
@@ -959,6 +969,9 @@ func cbomSettings(rel, base string, data []byte) []CBOMSetting {
 						s.assets = []CryptoAsset{a}
 					}
 				}
+				if m[1] == "CipherString" || m[1] == "Ciphersuites" {
+					cbomCipherSetting(&s, m[2])
+				}
 				out = append(out, s)
 			}
 		case "java.security":
@@ -981,14 +994,20 @@ func cbomSettings(rel, base string, data []byte) []CBOMSetting {
 		case "web":
 			if m := reNginxSetting.FindStringSubmatch(l); m != nil {
 				s := CBOMSetting{File: rel, Line: line, Kind: "nginx", Key: m[1], Value: m[2]}
-				if strings.HasSuffix(m[1], "ssl_protocols") {
+				switch {
+				case strings.HasSuffix(m[1], "ssl_protocols"):
 					s.assets = cbomTLSVersions(strings.Fields(m[2]))
+				case strings.HasSuffix(m[1], "ssl_ciphers"), m[1] == "ssl_conf_command":
+					cbomCipherSetting(&s, m[2])
 				}
 				out = append(out, s)
 			} else if m := reApacheSetting.FindStringSubmatch(l); m != nil {
 				s := CBOMSetting{File: rel, Line: line, Kind: "apache", Key: m[1], Value: m[2]}
-				if strings.HasSuffix(m[1], "Protocol") {
+				switch {
+				case strings.HasSuffix(m[1], "Protocol"):
 					s.assets = cbomTLSVersions(strings.Fields(m[2]))
+				case strings.HasSuffix(m[1], "CipherSuite"), m[1] == "SSLOpenSSLConfCmd":
+					cbomCipherSetting(&s, m[2])
 				}
 				out = append(out, s)
 			}

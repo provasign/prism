@@ -10,6 +10,9 @@ import (
 // version. It is empty when none of those apply. It reads the catalog's
 // names ("HMAC-SHA-1", "RSA-1024", "EC-P-192", "TLS 1.0").
 func CryptoWeakness(a CryptoAsset) string {
+	if s, ok := lookupTLSSuite(a.CipherSuite); ok {
+		return s.weakness()
+	}
 	name := a.Name
 	toks := strings.FieldsFunc(strings.ToUpper(name), func(r rune) bool { return r == '-' || r == ' ' || r == '/' || r == '_' })
 	has := func(t string) bool {

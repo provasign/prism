@@ -129,7 +129,8 @@ A repository without Java or Kotlin gets its SBOM from the build files, with no 
   lockfile, is not detected. Bun's lockfile and npm workspace members are not checked against the lock.
 - vcpkg versions fixed only by a registry baseline are left empty unless a vcpkg checkout is found. The
   installed-tree reader has not been tried on a real vcpkg tree.
-- CBOM: TLS cipher suites are listed under TLS without their algorithms; cryptography inside third-party
+- CBOM: OpenSSL cipher-string keywords (`HIGH`, `DEFAULT`) are not expanded into suites (since v2.6.0,
+  named suites are listed with their algorithms); cryptography inside third-party
   libraries (circl, `jws`) is not followed; PEM encode and decode are not recorded. Rust and PHP usage sites are
   read through imports (4 of 16 wrong in the re-check); C# and Swift have no usage sites.
 - The Java and C# figures need the toolchain the project builds with. Without it Prism says the list is not

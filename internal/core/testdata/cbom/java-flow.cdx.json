@@ -142,7 +142,13 @@
             "additionalContext": "Digests.md5 arguments: [\"MD5\"] reaches src/main/java/fl/Digests.java:12"
           }
         ]
-      }
+      },
+      "properties": [
+        {
+          "name": "prism:cbom:weak",
+          "value": "MD5 is broken: collisions are practical"
+        }
+      ]
     },
     {
       "type": "cryptographic-asset",
@@ -193,7 +199,13 @@
             "additionalContext": "Digests.sha1 arguments: [\"SHA-1\"] reaches src/main/java/fl/Digests.java:12"
           }
         ]
-      }
+      },
+      "properties": [
+        {
+          "name": "prism:cbom:weak",
+          "value": "SHA-1 is deprecated: collisions are practical"
+        }
+      ]
     },
     {
       "type": "cryptographic-asset",

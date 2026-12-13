@@ -54,6 +54,9 @@ type CryptoAsset struct {
 	// Protocol: a protocol's type (tls, ssh, other) and version.
 	Protocol string `json:"protocol,omitempty"`
 	Version  string `json:"version,omitempty"`
+	// CipherSuite: a TLS cipher suite's IANA name (a protocol asset);
+	// its algorithms are assets of their own (tlssuites.go).
+	CipherSuite string `json:"cipherSuite,omitempty"`
 	// Unresolved: the site names the kind of asset but not which one (an
 	// algorithm chosen at run time).
 	Unresolved bool `json:"unresolved,omitempty"`
@@ -459,6 +462,13 @@ func goTLSCatalog(named namedFn, byArg byArgFn, op, none whyFn) {
 		named("go:crypto/tls#"+c, protocol("TLS", "tls", v), "")
 	}
 	named("go:crypto/tls#VersionSSL30", protocol("SSL", "tls", "3.0"), "")
+	// The cipher-suite constants: TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256.
+	for _, c := range goTLSSuiteConstants {
+		if s, ok := lookupTLSSuite(c); ok {
+			named("go:crypto/tls#"+c, s.asset(), "")
+		}
+	}
+	none("go:crypto/tls#TLS_FALLBACK_SCSV", "a signal in the handshake, not a cipher suite")
 	op("go:crypto/tls#Conn.", "a method of a TLS connection")
 	op("go:crypto/tls#ConnectionState.", "a method of a TLS connection's state")
 	op("go:crypto/tls#QUICConn.", "a method of a TLS connection")

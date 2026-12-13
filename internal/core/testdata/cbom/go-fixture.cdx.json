@@ -105,6 +105,10 @@
       },
       "properties": [
         {
+          "name": "prism:cbom:weak",
+          "value": "MD5 is broken: collisions are practical"
+        },
+        {
           "name": "prism:cbom:test-only",
           "value": "true"
         }
