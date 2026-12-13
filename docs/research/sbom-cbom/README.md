@@ -47,19 +47,39 @@ other tools: 22–25%). With `--fetch-licenses` (deps.dev) it is 98.2%. Of 91 li
 87 were exact SPDX ids, 4 the right license under a non-SPDX name, none wrong. On 154 packages where tools
 disagreed, Prism was never wrong (Syft right 61.5%, Trivy 89.5%, cdxgen 77.6%).
 
-**Cryptography (CBOM).** Code sites were judged against the source by reviewers not told which tool made the claim:
+**Cryptography (CBOM).** Precision: code sites were judged against the source by reviewers not told which tool
+made the claim. "Fully correct" names the right algorithm with its parameters; "correct or under-specified" also
+counts a right algorithm missing a parameter (for example, AES without its mode).
 
-| sample | sites | not wrong | fully correct |
+| sample | sites | precision, fully correct | precision, correct or under-specified |
 |---|---|---|---|
-| held out, 2026-12-09 | 100 | 93.0% (95% CI 86–97%) | 82% |
-| after further fixes, 2026-12-09 | 100 | 91.0% (84–95%) | 66% |
-| v2.3.0 re-check, 2026-12-10 | 180 | 92.8% (88–96%) | 70% |
-| held-out repositories, v2.4.0, 2026-12-11 | 119 | 100% | 93% |
+| held out, 2026-12-09 | 100 | 82% | 93.0% (95% CI 86–97%) |
+| after further fixes, 2026-12-09 | 100 | 66% | 91.0% (84–95%) |
+| v2.3.0 re-check, 2026-12-10 | 180 | 70% | 92.8% (88–96%) |
+| held-out repositories, v2.4.0, 2026-12-11 | 119 | 93% | 100% |
 
-"Not wrong" is correct plus correct but under-specified. On the held-out repositories, Prism had 82% of the
-290 calls into standard crypto APIs that an independent reviewer listed, and 55 of 61 algorithm families.
-CBOMkit was 73.4% not wrong on its 109 located findings and scans only Java, Python and C#. It found no valid
-site that Prism missed. cdxgen `--include-crypto` names algorithms without sites in most cases.
+CBOMkit was 72% fully correct (73.4% correct or under-specified) on its 109 located findings.
+
+Recall: on the 6 held-out repositories with cryptography, an independent reviewer read the source and listed 558
+sites, 290 of them calls into standard crypto APIs ([crypto-reference.json](data/heldout-2026-12-11/crypto-reference.json)).
+A site is found when the tool reports one in the same file within one line. Families count only when the tool ties
+the family to a line of code. Run on 2026-12-13
+([cbom_recall.py](data/heldout-2026-12-11/cbom_recall.py)):
+
+| tool | standard-API sites | every listed site | algorithm families |
+|---|---|---|---|
+| Prism v2.6.0, all recorded sites | 82.4% (239/290) | 50.2% (280/558) | 85.7% (36/42) |
+| Prism v2.6.0, CBOM assets only | 68.3% (198/290) | 41.8% (233/558) | 85.7% (36/42) |
+| CBOMkit | 1.0% (3/290) | 0.7% (4/558) | 2.4% (1/42) |
+| cdxgen `--include-crypto` | 0% | 0% | 0% |
+
+"All recorded sites" adds lines Prism records but does not list as an asset, such as an operation on a key made
+elsewhere. Most of the 558 not counted as standard API are algorithms named by a string a library reads (JWS
+`"RS256"`); no tool reads those. CBOMkit reads Java, Python and C# only, so caddy, mkcert and jsonwebtoken count as
+misses; on java-jwt, jsoup and pyjwt it found 3 of 69 standard-API sites (Prism 67 of 69, or 45 assets). It found
+nothing in java-jwt or jsoup, though a one-file Java control showed its Java scanning works: java-jwt passes
+algorithm names through constructors. cdxgen lists key and certificate files by name and no line of code. Limits:
+6 repositories, one reviewer, one run per tool.
 
 ## By ecosystem (recall, project lockfiles)
 
