@@ -1,0 +1,177 @@
+[
+ {
+  "id": "c070",
+  "verdict": "CORRECT",
+  "reason": "IvParameterSpec(iv) with random IV used for cipher init"
+ },
+ {
+  "id": "c071",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand Reader passed as Rand in config"
+ },
+ {
+  "id": "c072",
+  "verdict": "WRONG",
+  "reason": "generate() on ML-DSA AKP key classes, not X25519"
+ },
+ {
+  "id": "c073",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand.Read generates confounder"
+ },
+ {
+  "id": "c074",
+  "verdict": "CORRECT",
+  "reason": "Encrypted PEM DSA private key file"
+ },
+ {
+  "id": "c075",
+  "verdict": "PARTIAL",
+  "reason": "Blowfish; code fixes CBC mode, no padding, not stated"
+ },
+ {
+  "id": "c076",
+  "verdict": "WRONG",
+  "reason": "OKP key generation; no SHAKE256 here"
+ },
+ {
+  "id": "c077",
+  "verdict": "CORRECT",
+  "reason": "BouncyCastle BCrypt.generate password hashing"
+ },
+ {
+  "id": "c078",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand.Read generates confounder"
+ },
+ {
+  "id": "c079",
+  "verdict": "CORRECT",
+  "reason": "MessageDigestFunction.getInstance with \"MD5\" via variable"
+ },
+ {
+  "id": "c080",
+  "verdict": "WRONG",
+  "reason": "Ephemeral EC key generation; no HMAC here"
+ },
+ {
+  "id": "c081",
+  "verdict": "CORRECT",
+  "reason": "X.509 cert: serial subject, dates, sha256WithRSA match"
+ },
+ {
+  "id": "c082",
+  "verdict": "CORRECT",
+  "reason": "X.509 Ed25519 cert; subject, dates match"
+ },
+ {
+  "id": "c083",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand Reader passed as Rand in config"
+ },
+ {
+  "id": "c084",
+  "verdict": "CORRECT",
+  "reason": "32-byte SecretKeySpec with AES, 256 bits"
+ },
+ {
+  "id": "c085",
+  "verdict": "CORRECT",
+  "reason": "MessageDigestFunction.getInstance(\"MD5\")"
+ },
+ {
+  "id": "c086",
+  "verdict": "CORRECT",
+  "reason": "PEM RSA private key, 2048-bit modulus"
+ },
+ {
+  "id": "c087",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha384 used for HS384 HMAC hash"
+ },
+ {
+  "id": "c088",
+  "verdict": "WRONG",
+  "reason": "Ephemeral EC key generation; no ChaCha20-Poly1305"
+ },
+ {
+  "id": "c089",
+  "verdict": "CORRECT",
+  "reason": "Certificate with P-384 EC public key"
+ },
+ {
+  "id": "c090",
+  "verdict": "CORRECT",
+  "reason": "Certificate signed with ecdsa-with-SHA384"
+ },
+ {
+  "id": "c091",
+  "verdict": "PARTIAL",
+  "reason": "Line is HmacSHA1; SHA-1 digest is at line 340"
+ },
+ {
+  "id": "c092",
+  "verdict": "CORRECT",
+  "reason": "X.509 cert: subject, dates, sha256WithRSA match"
+ },
+ {
+  "id": "c093",
+  "verdict": "CORRECT",
+  "reason": "new SecureRandom() created"
+ },
+ {
+  "id": "c094",
+  "verdict": "CORRECT",
+  "reason": "PKCS8 PEM RSA private key, 2048-bit"
+ },
+ {
+  "id": "c095",
+  "verdict": "WRONG",
+  "reason": "EC KeyFactory generating a public key, not secret key"
+ },
+ {
+  "id": "c096",
+  "verdict": "CORRECT",
+  "reason": "Ed25519PrivateKey.generate()"
+ },
+ {
+  "id": "c097",
+  "verdict": "CORRECT",
+  "reason": "crypto.subtle.sign with HMAC"
+ },
+ {
+  "id": "c098",
+  "verdict": "CORRECT",
+  "reason": "OpenSSH ecdsa-sha2-nistp256 private key"
+ },
+ {
+  "id": "c099",
+  "verdict": "CORRECT",
+  "reason": "AES with GCM mode via cryptography"
+ },
+ {
+  "id": "c100",
+  "verdict": "CORRECT",
+  "reason": "SecretKeySpec HMAC MAC key from HKDF"
+ },
+ {
+  "id": "c101",
+  "verdict": "CORRECT",
+  "reason": "hashes.SHA512() used for PSS and MGF1"
+ },
+ {
+  "id": "c102",
+  "verdict": "WRONG",
+  "reason": "Ephemeral EC key generation; no HMAC here"
+ },
+ {
+  "id": "c103",
+  "verdict": "CORRECT",
+  "reason": "Maps RS384 to hashlib.sha384"
+ },
+ {
+  "id": "c104",
+  "verdict": "PARTIAL",
+  "reason": "Only AES BlockSize constant; code fixes GCM, 256-bit"
+ }
+]

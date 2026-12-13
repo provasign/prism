@@ -1,0 +1,177 @@
+[
+ {
+  "id": "c035",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha256 digest"
+ },
+ {
+  "id": "c036",
+  "verdict": "CORRECT",
+  "reason": "Balloon instance constructed with m=\"SHA-256\""
+ },
+ {
+  "id": "c037",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand.Reader supplied as Rand"
+ },
+ {
+  "id": "c038",
+  "verdict": "PARTIAL",
+  "reason": "generates key of kty-chosen type; not necessarily secret key"
+ },
+ {
+  "id": "c039",
+  "verdict": "CORRECT",
+  "reason": "PBKDF2 SecretKeyFactory yields derived secret key (next line)"
+ },
+ {
+  "id": "c040",
+  "verdict": "PARTIAL",
+  "reason": "generates OKP key; curve chosen by crv param, any of four"
+ },
+ {
+  "id": "c041",
+  "verdict": "CORRECT",
+  "reason": "function built with algorithm variable a=\"MD5\""
+ },
+ {
+  "id": "c042",
+  "verdict": "PARTIAL",
+  "reason": "AES/GCM/NoPadding; key size 128 not fixed by line"
+ },
+ {
+  "id": "c043",
+  "verdict": "WRONG",
+  "reason": "generic OKP key generation; no SHAKE256 hash at this line"
+ },
+ {
+  "id": "c044",
+  "verdict": "CORRECT",
+  "reason": "returns sha1.New"
+ },
+ {
+  "id": "c045",
+  "verdict": "PARTIAL",
+  "reason": "hash name from loop (sha-256/384/512, sha3 variants), not unspecified"
+ },
+ {
+  "id": "c046",
+  "verdict": "WRONG",
+  "reason": "generatePublic builds an ML-DSA public key, not secret key"
+ },
+ {
+  "id": "c047",
+  "verdict": "CORRECT",
+  "reason": "Cipher.getInstance(\"AES/GCM/NoPadding\")"
+ },
+ {
+  "id": "c048",
+  "verdict": "CORRECT",
+  "reason": "rand.Reader used to read random data"
+ },
+ {
+  "id": "c049",
+  "verdict": "CORRECT",
+  "reason": "ec.generate_private_key with SECP256R1"
+ },
+ {
+  "id": "c050",
+  "verdict": "CORRECT",
+  "reason": "BEGIN PGP PUBLIC KEY BLOCK"
+ },
+ {
+  "id": "c051",
+  "verdict": "WRONG",
+  "reason": "KeyFactory.getInstance imports keys; not decrypt or keygen"
+ },
+ {
+  "id": "c052",
+  "verdict": "CORRECT",
+  "reason": "new SecureRandom()"
+ },
+ {
+  "id": "c053",
+  "verdict": "CORRECT",
+  "reason": "ES384 maps to hashlib.sha384"
+ },
+ {
+  "id": "c054",
+  "verdict": "WRONG",
+  "reason": "only des.BlockSize constant; algorithm is triple DES, not use of DES"
+ },
+ {
+  "id": "c055",
+  "verdict": "CORRECT",
+  "reason": "defaults Rand to crypto/rand.Reader"
+ },
+ {
+  "id": "c056",
+  "verdict": "CORRECT",
+  "reason": "digest method set to hashlib.sha256"
+ },
+ {
+  "id": "c057",
+  "verdict": "CORRECT",
+  "reason": "algorithms.AES with modes.GCM"
+ },
+ {
+  "id": "c058",
+  "verdict": "PARTIAL",
+  "reason": "generates OKP key; curve from crv, X448 one of four"
+ },
+ {
+  "id": "c059",
+  "verdict": "PARTIAL",
+  "reason": "EC key loaded from numbers, not generated; curve from crv"
+ },
+ {
+  "id": "c060",
+  "verdict": "PARTIAL",
+  "reason": "Ed25519 keygen only; no signing on this line"
+ },
+ {
+  "id": "c061",
+  "verdict": "CORRECT",
+  "reason": "SecretKeyFactory PBKDF2WithHmacSHA1"
+ },
+ {
+  "id": "c062",
+  "verdict": "CORRECT",
+  "reason": "PSS with MGF1 and hashes.SHA512"
+ },
+ {
+  "id": "c063",
+  "verdict": "PARTIAL",
+  "reason": "HmacSHA256 key spec and HKDF-SHA256 expand, not a plain digest"
+ },
+ {
+  "id": "c064",
+  "verdict": "PARTIAL",
+  "reason": "RSA key loaded from numbers, not generated"
+ },
+ {
+  "id": "c065",
+  "verdict": "CORRECT",
+  "reason": "digest_method=hashlib.md5"
+ },
+ {
+  "id": "c066",
+  "verdict": "CORRECT",
+  "reason": "BEGIN PGP PRIVATE KEY BLOCK"
+ },
+ {
+  "id": "c067",
+  "verdict": "CORRECT",
+  "reason": "HS512 maps to hashlib.sha512"
+ },
+ {
+  "id": "c068",
+  "verdict": "WRONG",
+  "reason": "string constant naming ML-KEM-768; no secret key here"
+ },
+ {
+  "id": "c069",
+  "verdict": "CORRECT",
+  "reason": "new SecureRandom()"
+ }
+]

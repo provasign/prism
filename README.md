@@ -106,13 +106,13 @@ run, engine accuracy per language, and links to raw records in
 brew install provasign/tap/prism
 
 # macOS or Linux installer, pinned to a release
-curl -fsSL https://raw.githubusercontent.com/provasign/prism/v2.6.0/install.sh | VERSION=v2.6.0 bash
+curl -fsSL https://raw.githubusercontent.com/provasign/prism/v2.7.1/install.sh | VERSION=v2.7.1 bash
 
 # Windows PowerShell
-$env:VERSION="v2.6.0"; irm https://raw.githubusercontent.com/provasign/prism/v2.6.0/install.ps1 | iex
+$env:VERSION="v2.7.1"; irm https://raw.githubusercontent.com/provasign/prism/v2.7.1/install.ps1 | iex
 ```
 
-The current release is v2.6.0. It embeds Grove v0.71.0 (Astkit v0.16.11).
+The current release is v2.7.1. It embeds Grove v0.71.0 (Astkit v0.16.11).
 Upgrading from 1.x: see [Upgrading to 2.0](#upgrading-to-20).
 
 **About the standalone installer**
@@ -475,9 +475,12 @@ forward secrecy).
 Go, Java and TypeScript sites come from each language's compiler, so the name at a site is the
 declaration the compiler resolved. JavaScript and TypeScript call sites need the TypeScript
 compiler: the project's own `typescript` dependency, or a TypeScript 5 installed globally
-(`npm install -g typescript@5`) or named by `GROVE_TYPESCRIPT`. Without one, a JavaScript
-project's CBOM lists its key and certificate files and no call sites, is marked incomplete, and
-says what to install; `prism index --force` then reads them. Python sites are read through the names a file imports
+(`npm install -g typescript@5`) or named by `GROVE_TYPESCRIPT`. Without one, Node `crypto` and
+WebCrypto calls are read by name, with their constant arguments; the CBOM is marked incomplete and
+says what to install, and `prism index --force` then reads them with the compiler. A call on a value
+the compiler cannot type (a helper module's getter, a Deno project) is read by name too. A method
+called on a Python crypto object held in a local name (`h.finalize()`) is an operation on its
+algorithm, and every operation on a value whose algorithm is known is listed as a use of that asset. Python sites are read through the names a file imports
 (`hashlib`, `hmac`, `ssl`, `secrets`, `cryptography`, PyCryptodome, PyNaCl, pyOpenSSL, bcrypt,
 argon2, `ecdsa`, `rsa`), which is less exact; a document with Python sites says so and is marked
 incomplete. An index an older engine wrote may lack sites and is rebuilt first.
