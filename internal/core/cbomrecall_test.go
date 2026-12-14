@@ -133,6 +133,11 @@ def dig(data):
 
 def other(h):
     return h.finalize()
+
+
+def hexed(data):
+    s = hashlib.sha256(data).hexdigest()
+    return s.upper()
 `,
 	}, nil)
 	rep, err := CBOM(context.Background(), dir, CBOMOptions{})
@@ -153,7 +158,54 @@ def other(h):
 			t.Errorf("use at %s: %q, want %q (all: %v)", at, uses[at], name, uses)
 		}
 	}
-	if _, ok := uses["app.py:30"]; ok {
-		t.Errorf("a parameter named h is not the HMAC: %v", uses)
+	for _, at := range []string{"app.py:30", "app.py:35"} {
+		if _, ok := uses[at]; ok {
+			t.Errorf("%s: a parameter named h, or a digest's hex string, is not the object: %v", at, uses)
+		}
+	}
+}
+
+// A method on a Node crypto object the name pass found made is an
+// operation linked to where it was made: in the same function, and in a
+// then-callback of a promise of it. A same-named value in another function
+// is not the object.
+func TestCBOMJSValueCalls(t *testing.T) {
+	dir := t.TempDir()
+	src := `var helpers = require("./helpers");
+function dig(x) {
+  var h = helpers.nodeCrypto.createHash("sha256");
+  h.update(x);
+  return h.digest();
+}
+function sig(key, data) {
+  var promise = Promise.resolve(helpers.nodeCrypto.createSign("RSA-SHA256"));
+  promise = promise.then(function (sign) {
+    sign.update(data);
+    return sign.sign(key);
+  });
+  return promise;
+}
+function other(h) {
+  return h.digest();
+}
+function bytes(x) {
+  const d = helpers.nodeCrypto.createHash("sha256").update(x).digest();
+  return d.toString("hex");
+}
+`
+	p := filepath.Join(dir, "lib.js")
+	if err := os.WriteFile(p, []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	for _, r := range cbomJSFileRefs(p, "lib.js") {
+		if r.RecvLine > 0 {
+			got = append(got, strconv.Itoa(r.Line)+" "+strings.TrimPrefix(r.Key, "npm:node:crypto#")+" <- "+strconv.Itoa(r.RecvLine))
+		}
+	}
+	sort.Strings(got)
+	want := []string{"10 Sign.update <- 8", "11 Sign.sign <- 8", "4 Hash.update <- 3", "5 Hash.digest <- 3"}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("value calls:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
 	}
 }

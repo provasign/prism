@@ -188,7 +188,7 @@ func cbomJSFileRefs(abs, rel string) []grove.ExternalRef {
 			}
 		}
 	}
-	return out
+	return append(out, jsValueCalls(lines, out)...)
 }
 
 // jsMayUseCrypto is a cheap test before a file is read closely.
@@ -458,4 +458,104 @@ func jsMinDepth(lines []string) int {
 		}
 	}
 	return low
+}
+
+// jsObjectOf is the Node crypto class a create function's result is.
+var jsObjectOf = map[string]string{"createHash": "Hash", "createHmac": "Hmac", "createSign": "Sign",
+	"createVerify": "Verify", "createCipheriv": "Cipher", "createDecipheriv": "Decipher"}
+
+var (
+	reJSBind = regexp.MustCompile(`^\s*(?:(?:const|let|var)\s+)?([\p{L}_$][\p{L}\p{N}_$]*)\s*=\s*(Promise\.resolve\(\s*)?(?:await\s+)?(?:[\p{L}_$][\p{L}\p{N}_$.]*)?$`)
+)
+
+// jsValueCalls are the methods called on a Node crypto object the name
+// pass found made: h = crypto.createHash(...) then h.update(...), in the
+// same function; and a promise of one (Promise.resolve(crypto.createSign(
+// ...))) whose then-callback's parameter takes it. Each is an operation on
+// the object's asset, linked to where it was made.
+func jsValueCalls(lines []string, made []grove.ExternalRef) []grove.ExternalRef {
+	var out []grove.ExternalRef
+	const n = "npm:node:crypto#"
+	for _, r := range made {
+		typ := jsObjectOf[strings.TrimPrefix(r.Key, n)]
+		if typ == "" || r.Line > len(lines) {
+			continue
+		}
+		at := r.Line - 1
+		head := lines[at][:max(0, r.Col-1)]
+		m := reJSBind.FindStringSubmatch(head)
+		if m == nil {
+			continue
+		}
+		// The name holds the object itself: nothing follows the call but
+		// update(...) calls, which return it (h = createHash(a).update(b)),
+		// not h = createHash(a).update(b).digest(), which holds bytes.
+		if !jsObjectIsValue(lines[at], r.Col-1) {
+			continue
+		}
+		names := map[string]bool{}
+		if m[2] == "" {
+			names[m[1]] = true
+		}
+		promise := m[1]
+		reThen := regexp.MustCompile(`\b` + regexp.QuoteMeta(promise) + `\s*\.\s*then\s*\(\s*(?:function\s*\(\s*|\(\s*)?([\p{L}_$][\p{L}\p{N}_$]*)`)
+		fn := jsEnclosing(lines, at)
+		for i := at; i < len(lines) && i < at+200; i++ {
+			if i > at && jsEnclosing(lines, i) != fn && !jsInside(lines, at, i) {
+				break
+			}
+			l := lines[i]
+			if m[2] != "" {
+				if t := reThen.FindStringSubmatch(l); t != nil {
+					names[t[1]] = true
+				}
+			}
+			for name := range names {
+				re := regexp.MustCompile(`(^|[^\p{L}\p{N}_$.])` + regexp.QuoteMeta(name) + `\s*\.\s*([\p{L}_$][\p{L}\p{N}_$]*)\s*\(`)
+				for _, c := range re.FindAllStringSubmatchIndex(l, -1) {
+					if i == at && c[0] < r.Col {
+						continue
+					}
+					key := n + typ + "." + l[c[4]:c[5]]
+					if rule, ok := classifyCrypto(key); !ok || rule.Kind != cryptoOperation {
+						continue
+					}
+					out = append(out, grove.ExternalRef{Key: key, File: r.File, Line: i + 1, Col: c[4] + 1,
+						From: jsEnclosing(lines, i), RecvLine: r.Line, RecvCol: r.Col})
+				}
+			}
+		}
+	}
+	return out
+}
+
+// jsInside reports whether line i is still inside the block open at line
+// at (a callback nested in the function).
+func jsInside(lines []string, at, i int) bool {
+	return jsMinDepth(lines[at:i]) >= 0
+}
+
+var reJSAfterObject = regexp.MustCompile(`^(?:\s*\.\s*update\s*\([^()]*\))*\s*\)?\s*[;,]?\s*$`)
+
+// jsObjectIsValue reports whether the create call that starts at col in
+// line is the whole value bound: what follows its closing parenthesis is
+// at most update(...) calls and the end of the statement.
+func jsObjectIsValue(line string, col int) bool {
+	open := strings.IndexByte(line[col:], '(')
+	if open < 0 {
+		return false
+	}
+	depth := 0
+	for i := col + open; i < len(line); i++ {
+		switch line[i] {
+		case '(':
+			depth++
+		case ')':
+			depth--
+			if depth == 0 {
+				return reJSAfterObject.MatchString(line[i+1:])
+			}
+		}
+	}
+	return true // the call goes on to the next line: its arguments
 }
