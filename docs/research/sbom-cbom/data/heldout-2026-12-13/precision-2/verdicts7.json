@@ -1,0 +1,167 @@
+[
+ {
+  "id": "d007",
+  "verdict": "CORRECT",
+  "reason": "ECDSA P-256 keygen via ECGenParameterSpec secp256r1"
+ },
+ {
+  "id": "d015",
+  "verdict": "CORRECT",
+  "reason": "ECDSA signature verify"
+ },
+ {
+  "id": "d023",
+  "verdict": "CORRECT",
+  "reason": "ec.ECDSA sign"
+ },
+ {
+  "id": "d031",
+  "verdict": "CORRECT",
+  "reason": "SHA384 selected for PBES2 PBKDF2-HMAC"
+ },
+ {
+  "id": "d039",
+  "verdict": "PARTIAL",
+  "reason": "PBKDF2 SecretKeyFactory; hmac hash variable, not fixed"
+ },
+ {
+  "id": "d047",
+  "verdict": "CORRECT",
+  "reason": "PEM EC key with secp384r1 OID"
+ },
+ {
+  "id": "d055",
+  "verdict": "PARTIAL",
+  "reason": "AES-CBC key import; claim omits algorithm and mode"
+ },
+ {
+  "id": "d063",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand reader generates key"
+ },
+ {
+  "id": "d071",
+  "verdict": "PARTIAL",
+  "reason": "P-384 key file, not a keygen call"
+ },
+ {
+  "id": "d079",
+  "verdict": "WRONG",
+  "reason": "import of SecureRandom only"
+ },
+ {
+  "id": "d087",
+  "verdict": "CORRECT",
+  "reason": "DH keypair init with server p,g"
+ },
+ {
+  "id": "d095",
+  "verdict": "WRONG",
+  "reason": "import only"
+ },
+ {
+  "id": "d103",
+  "verdict": "WRONG",
+  "reason": "import of SecretKey only"
+ },
+ {
+  "id": "d111",
+  "verdict": "PARTIAL",
+  "reason": "AES-256-GCM seal nearby; line uses AES block size"
+ },
+ {
+  "id": "d119",
+  "verdict": "WRONG",
+  "reason": "import of MessageDigest; only isEqual use"
+ },
+ {
+  "id": "d127",
+  "verdict": "WRONG",
+  "reason": "import only"
+ },
+ {
+  "id": "d135",
+  "verdict": "WRONG",
+  "reason": "ML-DSA keygen, not X25519"
+ },
+ {
+  "id": "d143",
+  "verdict": "WRONG",
+  "reason": "line stores subtle.importKey; no keygen"
+ },
+ {
+  "id": "d151",
+  "verdict": "CORRECT",
+  "reason": "Signature.getInstance with caller-supplied algorithm"
+ },
+ {
+  "id": "d159",
+  "verdict": "CORRECT",
+  "reason": "Ed25519 KeyPairGenerator"
+ },
+ {
+  "id": "d167",
+  "verdict": "WRONG",
+  "reason": "import only"
+ },
+ {
+  "id": "d175",
+  "verdict": "CORRECT",
+  "reason": "SHA-384 as MGF1 hash in RSASSA-PSS"
+ },
+ {
+  "id": "d183",
+  "verdict": "PARTIAL",
+  "reason": "SHA-512 in bcrypt pbkdf; claim lacks size"
+ },
+ {
+  "id": "d191",
+  "verdict": "CORRECT",
+  "reason": "SHA384 hash for BP-384 ECDSA"
+ },
+ {
+  "id": "d199",
+  "verdict": "WRONG",
+  "reason": "Ed25519 signing; name EDSA is not an algorithm"
+ },
+ {
+  "id": "d207",
+  "verdict": "CORRECT",
+  "reason": "parses EncryptedPrivateKeyInfo and decrypts"
+ },
+ {
+  "id": "d215",
+  "verdict": "CORRECT",
+  "reason": "ConcatKDFHash with SHA-256"
+ },
+ {
+  "id": "d223",
+  "verdict": "CORRECT",
+  "reason": "SecureRandom.getInstanceStrong"
+ },
+ {
+  "id": "d231",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand reader"
+ },
+ {
+  "id": "d239",
+  "verdict": "CORRECT",
+  "reason": "hashes.BLAKE2s(32)"
+ },
+ {
+  "id": "d247",
+  "verdict": "CORRECT",
+  "reason": "crypto.randomFillSync CSPRNG"
+ },
+ {
+  "id": "d255",
+  "verdict": "CORRECT",
+  "reason": "AES with GCM mode decrypt"
+ },
+ {
+  "id": "d263",
+  "verdict": "PARTIAL",
+  "reason": "AES-CBC with PKCS7; claim lacks mode"
+ }
+]

@@ -1,0 +1,172 @@
+[
+ {
+  "id": "d001",
+  "verdict": "CORRECT",
+  "reason": "digest uses DIGEST_ALGORITHM = SHA-1"
+ },
+ {
+  "id": "d009",
+  "verdict": "PARTIAL",
+  "reason": "EC keygen; code fixes curve secp256r1, claim omits it"
+ },
+ {
+  "id": "d017",
+  "verdict": "PARTIAL",
+  "reason": "signature is SHA256/384/512withECDSA by curve; line only initSign"
+ },
+ {
+  "id": "d025",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand.Int with rand.Reader"
+ },
+ {
+  "id": "d033",
+  "verdict": "PARTIAL",
+  "reason": "file holds a P-256 ECDSA key; no key generation here"
+ },
+ {
+  "id": "d041",
+  "verdict": "CORRECT",
+  "reason": "HmacSHA256 factory for hmac-sha2-256"
+ },
+ {
+  "id": "d049",
+  "verdict": "CORRECT",
+  "reason": "md4.New() hash"
+ },
+ {
+  "id": "d057",
+  "verdict": "PARTIAL",
+  "reason": "Signature.getInstance(\"Ed25519\") sign; algorithm is determined"
+ },
+ {
+  "id": "d065",
+  "verdict": "PARTIAL",
+  "reason": "AES-128 in CBC mode fixed by code; mode and size omitted"
+ },
+ {
+  "id": "d073",
+  "verdict": "PARTIAL",
+  "reason": "verify with SHA*withECDSA chosen by curve; algorithm determined"
+ },
+ {
+  "id": "d081",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand Reader fills a key"
+ },
+ {
+  "id": "d089",
+  "verdict": "CORRECT",
+  "reason": "SPKI PEM Ed25519 public key, 256 bits"
+ },
+ {
+  "id": "d097",
+  "verdict": "PARTIAL",
+  "reason": "KeyPairGenerator Ed25519 generateKeyPair; algorithm is determined"
+ },
+ {
+  "id": "d105",
+  "verdict": "CORRECT",
+  "reason": "cryptography hmac.HMAC with hash passed in"
+ },
+ {
+  "id": "d113",
+  "verdict": "CORRECT",
+  "reason": "ES256K constructed with hashes.SHA256()"
+ },
+ {
+  "id": "d121",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha1 passed as digest_method"
+ },
+ {
+  "id": "d129",
+  "verdict": "CORRECT",
+  "reason": "secrets.choice draws from system CSPRNG, though only picks a key"
+ },
+ {
+  "id": "d137",
+  "verdict": "CORRECT",
+  "reason": "SHA384 used in PSS MGF1 and digest_size"
+ },
+ {
+  "id": "d145",
+  "verdict": "CORRECT",
+  "reason": "Cipher.getInstance(\"AES/CBC/PKCS5Padding\")"
+ },
+ {
+  "id": "d153",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand Reader fills nonce"
+ },
+ {
+  "id": "d161",
+  "verdict": "PARTIAL",
+  "reason": "RSA KeyFactory builds key from spec; not key generation"
+ },
+ {
+  "id": "d169",
+  "verdict": "CORRECT",
+  "reason": "P-521 certificate fixture in P521 key set"
+ },
+ {
+  "id": "d177",
+  "verdict": "CORRECT",
+  "reason": "OAEP with MGF1(SHA256)"
+ },
+ {
+  "id": "d185",
+  "verdict": "CORRECT",
+  "reason": "A128CBC-HS256 uses hashes.SHA256()"
+ },
+ {
+  "id": "d193",
+  "verdict": "CORRECT",
+  "reason": "MessageDigest SHA-256 digest"
+ },
+ {
+  "id": "d201",
+  "verdict": "CORRECT",
+  "reason": "hmac.New(md5.New, ...) uses MD5"
+ },
+ {
+  "id": "d209",
+  "verdict": "PARTIAL",
+  "reason": "EC keygen; code fixes curve secp256r1, claim omits it"
+ },
+ {
+  "id": "d217",
+  "verdict": "CORRECT",
+  "reason": "PS512 uses PSS padding for RSA signature"
+ },
+ {
+  "id": "d225",
+  "verdict": "CORRECT",
+  "reason": "hmac.new with digest_method"
+ },
+ {
+  "id": "d233",
+  "verdict": "PARTIAL",
+  "reason": "Ed25519 keygen only on this line; no sign"
+ },
+ {
+  "id": "d241",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand Reader fills key"
+ },
+ {
+  "id": "d249",
+  "verdict": "PARTIAL",
+  "reason": "SHA-256 only passed to Balloon constructor in equality test"
+ },
+ {
+  "id": "d257",
+  "verdict": "CORRECT",
+  "reason": "RSA 2048-bit SPKI PEM public key"
+ },
+ {
+  "id": "d265",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand.Int with rand.Reader"
+ }
+]

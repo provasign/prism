@@ -1,0 +1,172 @@
+[
+ {
+  "id": "d000",
+  "verdict": "PARTIAL",
+  "reason": "Line fixes Ed25519 key generation; claim says algorithm undetermined."
+ },
+ {
+  "id": "d008",
+  "verdict": "WRONG",
+  "reason": "Reads RSA private exponent in a test assertion; no key generation."
+ },
+ {
+  "id": "d016",
+  "verdict": "PARTIAL",
+  "reason": "Triple DES in CBC mode with zero IV; claim says only DES."
+ },
+ {
+  "id": "d024",
+  "verdict": "PARTIAL",
+  "reason": "Ed25519 key generation is fixed by the code; claim says undetermined."
+ },
+ {
+  "id": "d032",
+  "verdict": "WRONG",
+  "reason": "Builds RSAPublicNumbers from decoded JWK values; no key generation."
+ },
+ {
+  "id": "d040",
+  "verdict": "WRONG",
+  "reason": "Import of ShortBufferException only."
+ },
+ {
+  "id": "d048",
+  "verdict": "WRONG",
+  "reason": "Import line only; the file uses SHA-384 (sha512.New384), not SHA-512."
+ },
+ {
+  "id": "d056",
+  "verdict": "CORRECT",
+  "reason": "SPKI public key of the X25519 fixture, PEM, 256-bit."
+ },
+ {
+  "id": "d064",
+  "verdict": "WRONG",
+  "reason": "Import of GeneralSecurityException only."
+ },
+ {
+  "id": "d072",
+  "verdict": "PARTIAL",
+  "reason": "Digest is SHA-1 or SHA-256 depending on fingerprint; claim says SHA2."
+ },
+ {
+  "id": "d080",
+  "verdict": "WRONG",
+  "reason": "Import of crypto/cipher only."
+ },
+ {
+  "id": "d088",
+  "verdict": "WRONG",
+  "reason": "AES key unwrap (RFC 3394), not ECB."
+ },
+ {
+  "id": "d096",
+  "verdict": "WRONG",
+  "reason": "Import of javax.crypto.Cipher only; no AES named on line."
+ },
+ {
+  "id": "d104",
+  "verdict": "CORRECT",
+  "reason": "Reads random bytes from crypto/rand.Reader."
+ },
+ {
+  "id": "d112",
+  "verdict": "PARTIAL",
+  "reason": "Returns aes.BlockSize constant in AES etype; no cipher operation on line."
+ },
+ {
+  "id": "d120",
+  "verdict": "PARTIAL",
+  "reason": "HMAC-MD5 MAC factory; claim names MD5 hash only."
+ },
+ {
+  "id": "d128",
+  "verdict": "CORRECT",
+  "reason": "Verifies an ssh-dss DSA signature."
+ },
+ {
+  "id": "d136",
+  "verdict": "WRONG",
+  "reason": "AES key unwrap has no mode or IV configuration."
+ },
+ {
+  "id": "d144",
+  "verdict": "PARTIAL",
+  "reason": "AES-256 in CBC with no padding; claim omits mode and key size."
+ },
+ {
+  "id": "d152",
+  "verdict": "WRONG",
+  "reason": "Import line only for crypto/sha1."
+ },
+ {
+  "id": "d160",
+  "verdict": "WRONG",
+  "reason": "Compares RSA moduli in a test assertion; no key generation."
+ },
+ {
+  "id": "d168",
+  "verdict": "CORRECT",
+  "reason": "Generates Ed25519 key pair used for agent signing authentication."
+ },
+ {
+  "id": "d176",
+  "verdict": "CORRECT",
+  "reason": "Fills confounder from crypto/rand.Read."
+ },
+ {
+  "id": "d184",
+  "verdict": "WRONG",
+  "reason": "Import of AsymmetricKeyParameter only."
+ },
+ {
+  "id": "d192",
+  "verdict": "WRONG",
+  "reason": "Import of java.security.Provider only."
+ },
+ {
+  "id": "d200",
+  "verdict": "WRONG",
+  "reason": "Import of javax.crypto.Mac only."
+ },
+ {
+  "id": "d208",
+  "verdict": "CORRECT",
+  "reason": "Registry maps sha-256 to hashes.SHA256()."
+ },
+ {
+  "id": "d216",
+  "verdict": "CORRECT",
+  "reason": "PKCS8 PEM RSA private key; modulus is 1024 bits."
+ },
+ {
+  "id": "d224",
+  "verdict": "WRONG",
+  "reason": "Import of RSAPublicKey only."
+ },
+ {
+  "id": "d232",
+  "verdict": "CORRECT",
+  "reason": "Constructs new SecureRandom and passes it to obfuscator."
+ },
+ {
+  "id": "d240",
+  "verdict": "WRONG",
+  "reason": "Import of java.security.Provider only."
+ },
+ {
+  "id": "d248",
+  "verdict": "PARTIAL",
+  "reason": "ECDSA key generation via EcKeyGenParams; claim says unspecified algorithm."
+ },
+ {
+  "id": "d256",
+  "verdict": "CORRECT",
+  "reason": "Maps HS384 to hashlib.sha384."
+ },
+ {
+  "id": "d264",
+  "verdict": "WRONG",
+  "reason": "hashCode comparison in a test; no SHA-256 use."
+ }
+]

@@ -1,0 +1,452 @@
+[
+ {
+  "id": "d007",
+  "repo": "sshj",
+  "file": "src/test/java/com/hierynomus/sshj/signature/SecurityKeySignatureTest.java",
+  "line": 59,
+  "claim": {
+   "name": "EC-P-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "other",
+    "curve": "P-256",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  }
+ },
+ {
+  "id": "d015",
+  "repo": "sshj",
+  "file": "src/main/java/net/schmizz/sshj/signature/SignatureECDSA.java",
+  "line": 112,
+  "claim": {
+   "name": "ECDSA",
+   "assetType": "algorithm"
+  }
+ },
+ {
+  "id": "d023",
+  "repo": "jwcrypto",
+  "file": "jwcrypto/jwa.py",
+  "line": 203,
+  "claim": {
+   "name": "ECDSA",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature"
+   }
+  }
+ },
+ {
+  "id": "d031",
+  "repo": "jwcrypto",
+  "file": "jwcrypto/jwa.py",
+  "line": 664,
+  "claim": {
+   "name": "SHA-384",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  }
+ },
+ {
+  "id": "d039",
+  "repo": "password4j",
+  "file": "src/main/java/com/password4j/PBKDF2Function.java",
+  "line": 129,
+  "claim": {
+   "name": "unspecified key derivation",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "kdf",
+    "cryptoFunctions": [
+     "keyderive"
+    ]
+   }
+  }
+ },
+ {
+  "id": "d047",
+  "repo": "sshj",
+  "file": "src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_ed25519",
+  "line": 1,
+  "claim": {
+   "name": "EC-P-384 private key",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "private-key",
+    "algorithmRef": "crypto/algorithm/EC-P-384",
+    "size": 384,
+    "format": "PEM"
+   }
+  }
+ },
+ {
+  "id": "d055",
+  "repo": "node-jose",
+  "file": "lib/algorithms/aes-cbc-hmac-sha2.js",
+  "line": 66,
+  "claim": {
+   "name": "unspecified algorithm",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "other",
+    "cryptoFunctions": [
+     "decrypt",
+     "encrypt"
+    ]
+   }
+  }
+ },
+ {
+  "id": "d063",
+  "repo": "sio",
+  "file": "sio_test.go",
+  "line": 115,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  }
+ },
+ {
+  "id": "d071",
+  "repo": "sshj",
+  "file": "src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_ed25519",
+  "line": 1,
+  "claim": {
+   "name": "EC-P-384",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "other",
+    "curve": "P-384",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  }
+ },
+ {
+  "id": "d079",
+  "repo": "armadillo",
+  "file": "armadillo/src/androidTest/java/at/favre/lib/armadillo/SecureSharedPreferencesTest.java",
+  "line": 16,
+  "claim": {
+   "name": "CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "random-number-generator"
+   }
+  }
+ },
+ {
+  "id": "d087",
+  "repo": "sshj",
+  "file": "src/main/java/net/schmizz/sshj/transport/kex/AbstractDHGex.java",
+  "line": 115,
+  "claim": {
+   "name": "FFDH",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "key-agree",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  }
+ },
+ {
+  "id": "d095",
+  "repo": "authlib",
+  "file": "authlib/jose/rfc7518/rsa_key.py",
+  "line": 3,
+  "claim": {
+   "name": "RSAPRIVATEKEYWITHSERIALIZATION",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature"
+   }
+  }
+ },
+ {
+  "id": "d103",
+  "repo": "password4j",
+  "file": "src/main/java/com/password4j/PBKDF2Function.java",
+  "line": 21,
+  "claim": {
+   "name": "SECRETKEY",
+   "assetType": "algorithm",
+   "algorithmProperties": {}
+  }
+ },
+ {
+  "id": "d111",
+  "repo": "sops",
+  "file": "aes/cipher.go",
+  "line": 198,
+  "claim": {
+   "name": "AES",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "block-cipher"
+   }
+  }
+ },
+ {
+  "id": "d119",
+  "repo": "sshj",
+  "file": "src/main/java/com/hierynomus/sshj/transport/cipher/ChachaPolyCipher.java",
+  "line": 20,
+  "claim": {
+   "name": "HASHING (see usage)",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash"
+   }
+  }
+ },
+ {
+  "id": "d127",
+  "repo": "sshj",
+  "file": "src/test/java/com/hierynomus/sshj/userauth/method/AuthSecurityKeyTest.java",
+  "line": 40,
+  "claim": {
+   "name": "PRIVATEKEY",
+   "assetType": "algorithm",
+   "algorithmProperties": {}
+  }
+ },
+ {
+  "id": "d135",
+  "repo": "sshj",
+  "file": "src/test/java/com/hierynomus/sshj/signature/SignatureMLDSATest.java",
+  "line": 103,
+  "claim": {
+   "name": "X25519",
+   "assetType": "algorithm"
+  }
+ },
+ {
+  "id": "d143",
+  "repo": "jose",
+  "file": "test/jwk/key_input.test.ts",
+  "line": 25,
+  "claim": {
+   "name": "unspecified algorithm",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "other",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  }
+ },
+ {
+  "id": "d151",
+  "repo": "sshj",
+  "file": "src/main/java/net/schmizz/sshj/common/SecurityUtils.java",
+  "line": 331,
+  "claim": {
+   "name": "unspecified signature",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "cryptoFunctions": [
+     "sign",
+     "verify"
+    ]
+   }
+  }
+ },
+ {
+  "id": "d159",
+  "repo": "sshj",
+  "file": "src/test/java/com/hierynomus/sshj/signature/SecurityKeyMiddlewareSignerTest.java",
+  "line": 131,
+  "claim": {
+   "name": "Ed25519",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "cryptoFunctions": [
+     "keygen",
+     "sign"
+    ]
+   }
+  }
+ },
+ {
+  "id": "d167",
+  "repo": "sshj",
+  "file": "src/test/java/net/schmizz/sshj/transport/kex/KexHostKeyCertificateVerifierTest.java",
+  "line": 33,
+  "claim": {
+   "name": "PUBLICKEY",
+   "assetType": "algorithm",
+   "algorithmProperties": {}
+  }
+ },
+ {
+  "id": "d175",
+  "repo": "jwcrypto",
+  "file": "jwcrypto/jwa.py",
+  "line": 373,
+  "claim": {
+   "name": "Use of algorithm SHA384",
+   "assetType": "algorithm"
+  }
+ },
+ {
+  "id": "d183",
+  "repo": "sshj",
+  "file": "src/main/java/com/hierynomus/sshj/userauth/keyprovider/bcrypt/BCrypt.java",
+  "line": 469,
+  "claim": {
+   "name": "SHA2",
+   "assetType": "algorithm"
+  }
+ },
+ {
+  "id": "d191",
+  "repo": "jwcrypto",
+  "file": "jwcrypto/jwa.py",
+  "line": 1268,
+  "claim": {
+   "name": "Use of algorithm SHA384",
+   "assetType": "algorithm"
+  }
+ },
+ {
+  "id": "d199",
+  "repo": "sshj",
+  "file": "src/test/java/com/hierynomus/sshj/userauth/fido/SoftwareSecurityKeyMiddleware.java",
+  "line": 126,
+  "claim": {
+   "name": "EDSA",
+   "assetType": "algorithm"
+  }
+ },
+ {
+  "id": "d207",
+  "repo": "sshj",
+  "file": "src/main/java/net/schmizz/sshj/userauth/keyprovider/Pkcs8KeyPairParser.java",
+  "line": 250,
+  "claim": {
+   "name": "encrypted private key",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "private-key"
+   }
+  }
+ },
+ {
+  "id": "d215",
+  "repo": "authlib",
+  "file": "authlib/jose/drafts/_jwe_algorithms.py",
+  "line": 74,
+  "claim": {
+   "name": "ConcatKDF",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "kdf",
+    "cryptoFunctions": [
+     "keyderive"
+    ]
+   }
+  }
+ },
+ {
+  "id": "d223",
+  "repo": "password4j",
+  "file": "src/test/com/password4j/SaltGeneratorTest.java",
+  "line": 107,
+  "claim": {
+   "name": "SecureRandom-strong",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  }
+ },
+ {
+  "id": "d231",
+  "repo": "sio",
+  "file": "sio_test.go",
+  "line": 303,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  }
+ },
+ {
+  "id": "d239",
+  "repo": "jwcrypto",
+  "file": "jwcrypto/jwk.py",
+  "line": 281,
+  "claim": {
+   "name": "Use of algorithm BLAKE2S",
+   "assetType": "algorithm"
+  }
+ },
+ {
+  "id": "d247",
+  "repo": "jose",
+  "file": "test/jwe/general.test.ts",
+  "line": 827,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  }
+ },
+ {
+  "id": "d255",
+  "repo": "jwcrypto",
+  "file": "jwcrypto/jwa.py",
+  "line": 600,
+  "claim": {
+   "name": "AES-GCM",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "ae",
+    "mode": "gcm"
+   }
+  }
+ },
+ {
+  "id": "d263",
+  "repo": "authlib",
+  "file": "authlib/jose/rfc7518/jwe_encs.py",
+  "line": 63,
+  "claim": {
+   "name": "Use of algorithm AES",
+   "assetType": "algorithm"
+  }
+ }
+]

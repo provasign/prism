@@ -1,0 +1,172 @@
+[
+ {
+  "id": "d005",
+  "verdict": "PARTIAL",
+  "reason": "crypto.subtle.sign; algorithm comes from JWS alg, not stated"
+ },
+ {
+  "id": "d013",
+  "verdict": "PARTIAL",
+  "reason": "RSA 2048 key in PEM file; keygen not performed, key material only"
+ },
+ {
+  "id": "d021",
+  "verdict": "CORRECT",
+  "reason": "ssh-ed25519 public key in authorized_keys"
+ },
+ {
+  "id": "d029",
+  "verdict": "CORRECT",
+  "reason": "aes_key_wrap is AES key wrap"
+ },
+ {
+  "id": "d037",
+  "verdict": "WRONG",
+  "reason": "import of InvalidKeyException only"
+ },
+ {
+  "id": "d045",
+  "verdict": "PARTIAL",
+  "reason": "RSASSA verify via createVerify(md); hash and RSA not stated"
+ },
+ {
+  "id": "d053",
+  "verdict": "CORRECT",
+  "reason": "RSA private key PEM (encrypted AES-128-CBC)"
+ },
+ {
+  "id": "d061",
+  "verdict": "PARTIAL",
+  "reason": "AES with GCM mode, 96-bit IV fixed; claim omits mode"
+ },
+ {
+  "id": "d069",
+  "verdict": "PARTIAL",
+  "reason": "Ed25519 key generation; claim says algorithm undetermined"
+ },
+ {
+  "id": "d077",
+  "verdict": "WRONG",
+  "reason": "ECDSA importKey for sign; claimed encrypt/decrypt wrong"
+ },
+ {
+  "id": "d085",
+  "verdict": "PARTIAL",
+  "reason": "AES-192-CBC fixed; claim omits mode and key size"
+ },
+ {
+  "id": "d093",
+  "verdict": "WRONG",
+  "reason": "KeyFactory.getInstance; no decrypt or keygen"
+ },
+ {
+  "id": "d101",
+  "verdict": "CORRECT",
+  "reason": "MessageDigestFunction built with a = \"MD5\""
+ },
+ {
+  "id": "d109",
+  "verdict": "PARTIAL",
+  "reason": "192-bit nonce makes it XChaCha20-Poly1305, not plain ChaCha20"
+ },
+ {
+  "id": "d117",
+  "verdict": "CORRECT",
+  "reason": "hashes.SHA256() selected for hashsize 256 in PBES2"
+ },
+ {
+  "id": "d125",
+  "verdict": "WRONG",
+  "reason": "import of KeyPair only"
+ },
+ {
+  "id": "d133",
+  "verdict": "WRONG",
+  "reason": "java.util.Random for test sizes, not cryptographic"
+ },
+ {
+  "id": "d141",
+  "verdict": "WRONG",
+  "reason": "import of SecureRandom only"
+ },
+ {
+  "id": "d149",
+  "verdict": "PARTIAL",
+  "reason": "SHA-256 string in balloon test vector; claim says SHA2 without size"
+ },
+ {
+  "id": "d157",
+  "verdict": "WRONG",
+  "reason": "import of crypto/aes only"
+ },
+ {
+  "id": "d165",
+  "verdict": "CORRECT",
+  "reason": "hkdf.New with sha256.New"
+ },
+ {
+  "id": "d173",
+  "verdict": "PARTIAL",
+  "reason": "RSA private key CRT assertions; no keygen here"
+ },
+ {
+  "id": "d181",
+  "verdict": "WRONG",
+  "reason": "generates ML-DSA key pair, not ML-KEM-768"
+ },
+ {
+  "id": "d189",
+  "verdict": "CORRECT",
+  "reason": "SecureRandom.getInstance(alg)"
+ },
+ {
+  "id": "d197",
+  "verdict": "WRONG",
+  "reason": "import of RSAPublicNumbers only"
+ },
+ {
+  "id": "d205",
+  "verdict": "PARTIAL",
+  "reason": "AES/CTR/NoPadding, 256-bit key fixed; claim omits mode"
+ },
+ {
+  "id": "d213",
+  "verdict": "WRONG",
+  "reason": "generates ML-KEM-768 key pair, not X25519"
+ },
+ {
+  "id": "d221",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand.Read for confounder"
+ },
+ {
+  "id": "d229",
+  "verdict": "WRONG",
+  "reason": "import of crypto/aes only"
+ },
+ {
+  "id": "d237",
+  "verdict": "PARTIAL",
+  "reason": "RSA-OAEP with SHA-256 and MGF1-SHA-256; claim omits these"
+ },
+ {
+  "id": "d245",
+  "verdict": "PARTIAL",
+  "reason": "EC keygen with curve parameter, test runs all curves; not fixed to secp256r1"
+ },
+ {
+  "id": "d253",
+  "verdict": "CORRECT",
+  "reason": "crypto.getRandomValues"
+ },
+ {
+  "id": "d261",
+  "verdict": "WRONG",
+  "reason": "import of crypto/hmac only"
+ },
+ {
+  "id": "d269",
+  "verdict": "CORRECT",
+  "reason": "crypto.getRandomValues"
+ }
+]

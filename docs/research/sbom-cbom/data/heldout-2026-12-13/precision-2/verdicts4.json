@@ -1,0 +1,172 @@
+[
+ {
+  "id": "d004",
+  "verdict": "PARTIAL",
+  "reason": "generated Ed25519 keypair; claim says algorithm undetermined"
+ },
+ {
+  "id": "d012",
+  "verdict": "CORRECT",
+  "reason": "ecdsa-sha2-nistp256 OpenSSH public key"
+ },
+ {
+  "id": "d020",
+  "verdict": "CORRECT",
+  "reason": "PSS padding uses MGF1 with SHA256"
+ },
+ {
+  "id": "d028",
+  "verdict": "PARTIAL",
+  "reason": "P-521 EC private key file; keygen not performed"
+ },
+ {
+  "id": "d036",
+  "verdict": "PARTIAL",
+  "reason": "ECDSA signing/verifying; hash variant chosen by curve helper, unspecified"
+ },
+ {
+  "id": "d044",
+  "verdict": "CORRECT",
+  "reason": "RSA PKCS1v15 padding with SHA512"
+ },
+ {
+  "id": "d052",
+  "verdict": "PARTIAL",
+  "reason": "HMAC with default SHA-1 digest, not unknown"
+ },
+ {
+  "id": "d060",
+  "verdict": "CORRECT",
+  "reason": "ssh-rsa key, 3072-bit modulus"
+ },
+ {
+  "id": "d068",
+  "verdict": "CORRECT",
+  "reason": "MessageDigest SHA-256 digest"
+ },
+ {
+  "id": "d076",
+  "verdict": "WRONG",
+  "reason": "hmac only used for compare_digest, no HMAC computed"
+ },
+ {
+  "id": "d084",
+  "verdict": "CORRECT",
+  "reason": "OpenSSH RSA 2048-bit private key"
+ },
+ {
+  "id": "d092",
+  "verdict": "PARTIAL",
+  "reason": "DSA public key param serialization; no signature operation here"
+ },
+ {
+  "id": "d100",
+  "verdict": "CORRECT",
+  "reason": "DH key agreement generateSecret"
+ },
+ {
+  "id": "d108",
+  "verdict": "PARTIAL",
+  "reason": "RSA private key built from JWK numbers, not generated"
+ },
+ {
+  "id": "d116",
+  "verdict": "WRONG",
+  "reason": "import statement only"
+ },
+ {
+  "id": "d124",
+  "verdict": "CORRECT",
+  "reason": "SHA256 in PSS expression (MGF1/digest size)"
+ },
+ {
+  "id": "d132",
+  "verdict": "CORRECT",
+  "reason": "ec.BrainpoolP512R1 curve returned"
+ },
+ {
+  "id": "d140",
+  "verdict": "CORRECT",
+  "reason": "crypto.getRandomValues CSPRNG"
+ },
+ {
+  "id": "d148",
+  "verdict": "WRONG",
+  "reason": "import only"
+ },
+ {
+  "id": "d156",
+  "verdict": "WRONG",
+  "reason": "RSA modulus accessor in assertion; no keygen"
+ },
+ {
+  "id": "d164",
+  "verdict": "CORRECT",
+  "reason": "os.urandom key generation"
+ },
+ {
+  "id": "d172",
+  "verdict": "CORRECT",
+  "reason": "KeyPairGenerator EC keygen, curve secp256r1 next line"
+ },
+ {
+  "id": "d180",
+  "verdict": "PARTIAL",
+  "reason": "RSASSA verify only via subtleCrypto; hash fixed by alg"
+ },
+ {
+  "id": "d188",
+  "verdict": "WRONG",
+  "reason": "import only"
+ },
+ {
+  "id": "d196",
+  "verdict": "CORRECT",
+  "reason": "MD5 MessageDigestFunction instantiated"
+ },
+ {
+  "id": "d204",
+  "verdict": "CORRECT",
+  "reason": "EC keygen on secp256r1"
+ },
+ {
+  "id": "d212",
+  "verdict": "WRONG",
+  "reason": "RSA key modulus assertion; no keygen"
+ },
+ {
+  "id": "d220",
+  "verdict": "CORRECT",
+  "reason": "X25519 key agreement generateSecret"
+ },
+ {
+  "id": "d228",
+  "verdict": "CORRECT",
+  "reason": "SHA-256 Balloon hashing underlying hash"
+ },
+ {
+  "id": "d236",
+  "verdict": "PARTIAL",
+  "reason": "AES cipher in node; key size/mode unspecified in claim"
+ },
+ {
+  "id": "d244",
+  "verdict": "CORRECT",
+  "reason": "AES/GCM/NoPadding encrypt with GCMParameterSpec"
+ },
+ {
+  "id": "d252",
+  "verdict": "WRONG",
+  "reason": "import only"
+ },
+ {
+  "id": "d260",
+  "verdict": "WRONG",
+  "reason": "import of Cipher/algorithms/modes only"
+ },
+ {
+  "id": "d268",
+  "verdict": "CORRECT",
+  "reason": "EC keygen on secp256r1"
+ }
+]

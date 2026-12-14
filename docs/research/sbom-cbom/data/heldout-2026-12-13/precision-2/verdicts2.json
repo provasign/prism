@@ -1,0 +1,172 @@
+[
+ {
+  "id": "d002",
+  "verdict": "WRONG",
+  "reason": "Import of javax.crypto.Mac only; no use on line"
+ },
+ {
+  "id": "d010",
+  "verdict": "CORRECT",
+  "reason": "Returns sha1.New as the etype hash"
+ },
+ {
+  "id": "d018",
+  "verdict": "PARTIAL",
+  "reason": "EC P-384 key file is right, but it is key material, not key generation"
+ },
+ {
+  "id": "d026",
+  "verdict": "CORRECT",
+  "reason": "AES-GCM decryptor built with modes.GCM"
+ },
+ {
+  "id": "d034",
+  "verdict": "CORRECT",
+  "reason": "java.util.Random seeded 1090 is an insecure PRNG (test data)"
+ },
+ {
+  "id": "d042",
+  "verdict": "CORRECT",
+  "reason": "SHA-256 used in OAEP and MGF1"
+ },
+ {
+  "id": "d050",
+  "verdict": "WRONG",
+  "reason": "Import of crypto/hmac only"
+ },
+ {
+  "id": "d058",
+  "verdict": "PARTIAL",
+  "reason": "RSASSA sign via WebCrypto; code fixes RSA with SHA-n, claim says unspecified"
+ },
+ {
+  "id": "d066",
+  "verdict": "CORRECT",
+  "reason": "secrets.choice draws from the OS CSPRNG"
+ },
+ {
+  "id": "d074",
+  "verdict": "WRONG",
+  "reason": "Import of KeyFactory only"
+ },
+ {
+  "id": "d082",
+  "verdict": "CORRECT",
+  "reason": "DSA KeyFactory builds DSA public key"
+ },
+ {
+  "id": "d090",
+  "verdict": "WRONG",
+  "reason": "Import of SecureRandom only"
+ },
+ {
+  "id": "d098",
+  "verdict": "PARTIAL",
+  "reason": "Signature sign with algorithm passed in; verify not here"
+ },
+ {
+  "id": "d106",
+  "verdict": "CORRECT",
+  "reason": "Encrypted DSA private key file"
+ },
+ {
+  "id": "d114",
+  "verdict": "PARTIAL",
+  "reason": "Ed25519 key generation only; no signing on this line"
+ },
+ {
+  "id": "d122",
+  "verdict": "WRONG",
+  "reason": "Import of encode_dss_signature only"
+ },
+ {
+  "id": "d130",
+  "verdict": "CORRECT",
+  "reason": "hashes.BLAKE2b(64) in hash table"
+ },
+ {
+  "id": "d138",
+  "verdict": "CORRECT",
+  "reason": "Balloon hashing with SHA-256"
+ },
+ {
+  "id": "d146",
+  "verdict": "WRONG",
+  "reason": "ML-DSA key generation, not DH"
+ },
+ {
+  "id": "d154",
+  "verdict": "WRONG",
+  "reason": "Import of KeyFactory only"
+ },
+ {
+  "id": "d162",
+  "verdict": "WRONG",
+  "reason": "Import of crypto/aes only"
+ },
+ {
+  "id": "d170",
+  "verdict": "WRONG",
+  "reason": "Import of Cipher only; no AES on line"
+ },
+ {
+  "id": "d178",
+  "verdict": "CORRECT",
+  "reason": "crypto.randomFillSync from node CSPRNG"
+ },
+ {
+  "id": "d186",
+  "verdict": "CORRECT",
+  "reason": "HKDF with sha256.New"
+ },
+ {
+  "id": "d194",
+  "verdict": "CORRECT",
+  "reason": "RSA-PSS with MGF1 SHA-256"
+ },
+ {
+  "id": "d202",
+  "verdict": "CORRECT",
+  "reason": "MessageDigestFunction with SHA1"
+ },
+ {
+  "id": "d210",
+  "verdict": "WRONG",
+  "reason": "RSA key pair generation, not DH"
+ },
+ {
+  "id": "d218",
+  "verdict": "CORRECT",
+  "reason": "MessageDigestFunction MD5"
+ },
+ {
+  "id": "d226",
+  "verdict": "CORRECT",
+  "reason": "SHA-512 alias used for ES512"
+ },
+ {
+  "id": "d234",
+  "verdict": "PARTIAL",
+  "reason": "Configurable hash name, default SHA-256 not fixed; claim has no size"
+ },
+ {
+  "id": "d242",
+  "verdict": "WRONG",
+  "reason": "Import of hashlib only"
+ },
+ {
+  "id": "d250",
+  "verdict": "WRONG",
+  "reason": "Import of MessageDigest only"
+ },
+ {
+  "id": "d258",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand.Read fills data"
+ },
+ {
+  "id": "d266",
+  "verdict": "CORRECT",
+  "reason": "EC key pair generation, secp256r1"
+ }
+]

@@ -7,11 +7,16 @@ reports a site in the same file within one line. "std" items are calls into a
 standard crypto API (the STD pattern, matched on the API name). Families count
 for a tool only when it ties the family to a line of source code.
 cbom-recall-occurrences.json holds each tool's sites and families, extracted
-from its output: Prism (cbom --format cyclonedx for assets only, --format json
-for all recorded sites), CBOMkit (cbomkit-action, image of 2026-12-08) and
-cdxgen --include-crypto --spec-version 1.6. Repositories and commits: repos.txt.
+from its output: Prism v2.6.0 and v2.7.2 (cbom --format cyclonedx for assets
+only, --format json for all recorded sites), CBOMkit (cbomkit-action, image of
+2026-12-08), cdxgen --include-crypto --spec-version 1.6, qelens cbom 0.1.2
+(scan -f cyclonedx) and CodeQL 2.27.6 (Java experimental/quantum/InventorySlices
+with --build-mode=none, Python experimental/cryptography/inventory/new_models;
+CodeQL has no crypto inventory for Go or JavaScript). Repositories and commits:
+repos.txt.
 
-Precision: precision/ holds a blind sample of v2.6.0 Prism and CBOMkit claims
+Precision: two blind rounds. precision/ holds Prism v2.6.0 and CBOMkit claims;
+precision-2/ holds Prism v2.7, CodeQL and qelens claims. Each has the claims
 (batch*.json), the reviewers' verdicts and the key that maps each claim to its
 tool. Run: python3 cbom_recall.py
 """
@@ -50,12 +55,21 @@ for t, per in tools.items():
 def wilson(k, n, z=1.96):
     p = k / n; d = 1 + z * z / n; c = (p + z * z / (2 * n)) / d; h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
     return 100 * (c - h), 100 * (c + h)
-P = os.path.join(HERE, 'precision')
-key = json.load(open(os.path.join(P, 'key.json')))
-verdicts = {v['id']: v['verdict'] for f in glob.glob(os.path.join(P, 'verdicts*.json')) for v in json.load(open(f))}
-print('\nprecision (blind sample):')
-for tool in sorted(set(key.values())):
-    vs = [verdicts[i] for i, t in key.items() if t == tool and i in verdicts]
+def rounds():
+    for d in ('precision', 'precision-2'):
+        P = os.path.join(HERE, d)
+        key = json.load(open(os.path.join(P, 'key.json')))
+        verdicts = {v['id']: v['verdict'] for f in glob.glob(os.path.join(P, 'verdicts*.json')) for v in json.load(open(f))}
+        yield d, key, verdicts
+def show(label, vs):
     n = len(vs); c = vs.count('CORRECT'); cp = c + vs.count('PARTIAL')
     lo, hi = wilson(c, n); lo2, hi2 = wilson(cp, n)
-    print(f"  {tool:8} n={n:3}  fully correct {100*c/n:5.1f}% ({lo:.0f}-{hi:.0f})  correct or under-specified {100*cp/n:5.1f}% ({lo2:.0f}-{hi2:.0f})")
+    print(f"  {label:22} n={n:3}  fully correct {100*c/n:5.1f}% ({lo:.0f}-{hi:.0f})  correct or under-specified {100*cp/n:5.1f}% ({lo2:.0f}-{hi2:.0f})")
+print('\nprecision (blind samples):')
+pooled = {}
+for d, key, verdicts in rounds():
+    for tool in sorted(set(key.values())):
+        vs = [verdicts[i] for i, t in key.items() if t == tool and i in verdicts]
+        show(f"{tool} ({d})", vs)
+        pooled.setdefault(tool, []).extend(vs)
+show('prism (both rounds)', pooled['prism'])

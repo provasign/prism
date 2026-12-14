@@ -1,0 +1,167 @@
+[
+ {
+  "id": "d006",
+  "verdict": "CORRECT",
+  "reason": "Generates AES-GCM key for encrypt/decrypt"
+ },
+ {
+  "id": "d014",
+  "verdict": "CORRECT",
+  "reason": "SHA512withRSA, PKCS#1 v1.5 signature"
+ },
+ {
+  "id": "d022",
+  "verdict": "WRONG",
+  "reason": "Import of DSAPublicKeySpec only"
+ },
+ {
+  "id": "d030",
+  "verdict": "WRONG",
+  "reason": "Import of aes_key_unwrap only"
+ },
+ {
+  "id": "d038",
+  "verdict": "WRONG",
+  "reason": "Hardcoded test key bytes; not an algorithm"
+ },
+ {
+  "id": "d046",
+  "verdict": "CORRECT",
+  "reason": "Digest call with algorithm supplied at runtime, not fixed here"
+ },
+ {
+  "id": "d054",
+  "verdict": "CORRECT",
+  "reason": "HMAC-SHA1 via hashlib.sha1"
+ },
+ {
+  "id": "d062",
+  "verdict": "CORRECT",
+  "reason": "HmacMD5 truncated to 96 bits"
+ },
+ {
+  "id": "d070",
+  "verdict": "WRONG",
+  "reason": "Import of ECGenParameterSpec only"
+ },
+ {
+  "id": "d078",
+  "verdict": "PARTIAL",
+  "reason": "AES in CBC mode with PKCS7; mode not stated"
+ },
+ {
+  "id": "d086",
+  "verdict": "CORRECT",
+  "reason": "Password passed to PBEKeySpec"
+ },
+ {
+  "id": "d094",
+  "verdict": "CORRECT",
+  "reason": "PEM RSA 2048-bit private key"
+ },
+ {
+  "id": "d102",
+  "verdict": "CORRECT",
+  "reason": "PBKDF2WithHmacSHA1 SecretKeyFactory"
+ },
+ {
+  "id": "d110",
+  "verdict": "CORRECT",
+  "reason": "PEM EC P-384 private key"
+ },
+ {
+  "id": "d118",
+  "verdict": "CORRECT",
+  "reason": "hashes.SHA256() used for BP-256 signing"
+ },
+ {
+  "id": "d126",
+  "verdict": "PARTIAL",
+  "reason": "Code fixes Ed25519 key generation; claim says undetermined"
+ },
+ {
+  "id": "d134",
+  "verdict": "WRONG",
+  "reason": "Digest algorithm is caller-configured; MD5 not fixed here"
+ },
+ {
+  "id": "d142",
+  "verdict": "CORRECT",
+  "reason": "PEM SPKI public key on secp521r1"
+ },
+ {
+  "id": "d150",
+  "verdict": "CORRECT",
+  "reason": "ssh-rsa 4096-bit public key, OpenSSH format"
+ },
+ {
+  "id": "d158",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha1 body hash"
+ },
+ {
+  "id": "d166",
+  "verdict": "WRONG",
+  "reason": "Builds ECPoint from bytes; no key generation"
+ },
+ {
+  "id": "d174",
+  "verdict": "PARTIAL",
+  "reason": "EC keygen, curve fixed secp256r1 not stated"
+ },
+ {
+  "id": "d182",
+  "verdict": "CORRECT",
+  "reason": "Ed25519 key pair generation"
+ },
+ {
+  "id": "d190",
+  "verdict": "CORRECT",
+  "reason": "crypto.randomBytes CSPRNG"
+ },
+ {
+  "id": "d198",
+  "verdict": "CORRECT",
+  "reason": "PEM EC private key on P-521"
+ },
+ {
+  "id": "d206",
+  "verdict": "CORRECT",
+  "reason": "Loads PEM X.509 certificate"
+ },
+ {
+  "id": "d214",
+  "verdict": "WRONG",
+  "reason": "Import line only; use is on later lines"
+ },
+ {
+  "id": "d222",
+  "verdict": "CORRECT",
+  "reason": "hmac.new HMAC computation for verify"
+ },
+ {
+  "id": "d230",
+  "verdict": "CORRECT",
+  "reason": "OpenSSH ECDSA nistp384 private key"
+ },
+ {
+  "id": "d238",
+  "verdict": "CORRECT",
+  "reason": "Returns sha256.New as hash function"
+ },
+ {
+  "id": "d246",
+  "verdict": "PARTIAL",
+  "reason": "Signature verify in base class shared by ECDSA and Ed25519"
+ },
+ {
+  "id": "d254",
+  "verdict": "CORRECT",
+  "reason": "EC key pair on secp256r1"
+ },
+ {
+  "id": "d262",
+  "verdict": "PARTIAL",
+  "reason": "SHA-512 digest; claim says SHA2 without size"
+ }
+]
