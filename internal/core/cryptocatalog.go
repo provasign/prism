@@ -84,6 +84,14 @@ type cryptoRule struct {
 var cryptoArgDefault = map[string]string{
 	"npm:node:crypto#pbkdf2":     "sha1",
 	"npm:node:crypto#pbkdf2Sync": "sha1",
+	// PyJWT's and python-jose's encode sign with HS256 when no algorithm
+	// is given.
+	"npm:jsonwebtoken#sign": "HS256",
+	"py:jwt#encode":         "HS256",
+	"py:jose#jwt.encode":    "HS256",
+	"py:jose.jwt#encode":    "HS256",
+	"py:jose#jws.sign":      "HS256",
+	"py:jose.jws#sign":      "HS256",
 }
 
 func algorithm(name, primitive string) CryptoAsset {
@@ -169,14 +177,15 @@ func cryptoPrefixMatch(key, prefix string) bool {
 
 // cryptoScope reports a key the CBOM reads: Go's crypto packages and
 // golang.org/x/crypto, the JDK's java.security, javax.crypto and
-// javax.net.ssl, Node's crypto and tls modules (WebCrypto included), and
-// Python's cryptography modules (pyCryptoScope).
+// javax.net.ssl, Node's crypto and tls modules (WebCrypto included),
+// Python's cryptography modules (pyCryptoScope), and JWT and JOSE
+// libraries (joseScope).
 func cryptoScope(key string) bool {
 	switch {
 	case strings.HasPrefix(key, "go:"):
 		pkg, _, _ := strings.Cut(key[3:], "#")
 		return pkg == "crypto" || strings.HasPrefix(pkg, "crypto/") ||
-			pkg == "golang.org/x/crypto" || strings.HasPrefix(pkg, "golang.org/x/crypto/")
+			pkg == "golang.org/x/crypto" || strings.HasPrefix(pkg, "golang.org/x/crypto/") || joseScope(key)
 	case strings.HasPrefix(key, bcPrefix):
 		return bcScope(key)
 	case strings.HasPrefix(key, "jvm:"):
@@ -189,7 +198,7 @@ func cryptoScope(key string) bool {
 	case strings.HasPrefix(key, "npm:node:crypto#"), strings.HasPrefix(key, "npm:node:tls#"):
 		return true
 	}
-	return pyCryptoScope(key)
+	return pyCryptoScope(key) || joseScope(key)
 }
 
 var cryptoCatalog = func() []cryptoRule {
@@ -211,6 +220,7 @@ var cryptoCatalog = func() []cryptoRule {
 	bcCatalog(named, byArg, op, none)
 	nodeCatalog(named, byArg, op, none)
 	pyCatalog(named, byArg, op, none)
+	joseCatalog(named, byArg, op, none)
 	return r
 }()
 

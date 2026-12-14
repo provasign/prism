@@ -49,6 +49,12 @@ func cryptoRuleKey(key string) string {
 // arguments a rule reads, in positional order. An argument passed by
 // keyword is read at its parameter's position.
 var cryptoParams = map[string][]string{
+	"py:jwt.encode":          {"payload", "key", "algorithm", "headers"},
+	"py:jwt.decode":          {"jwt", "key", "algorithms", "options"},
+	"py:jose.jwt.encode":     {"claims", "key", "algorithm", "headers"},
+	"py:jose.jwt.decode":     {"token", "key", "algorithms", "options"},
+	"py:jose.jws.sign":       {"payload", "key", "headers", "algorithm"},
+	"py:jose.jws.verify":     {"token", "key", "algorithms"},
 	"py:hashlib.new":         {"name", "data"},
 	"py:hashlib.pbkdf2_hmac": {"hash_name", "password", "salt", "iterations", "dklen"},
 	"py:hashlib.file_digest": {"fileobj", "digest"},

@@ -960,5 +960,6 @@ func cbomByName(cov []DepsCoverage, root string, caps, ext []grove.ExternalRef) 
 // record to refs.
 func (b *cbomBuild) pyUnread(refs []grove.ExternalRef) []grove.ExternalRef {
 	refs = append(refs, b.pyUnrecordedReads(refs)...)
+	refs = append(refs, b.pyReexported(refs)...)
 	return append(refs, b.pyValueCalls(refs)...)
 }
