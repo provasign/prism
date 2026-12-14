@@ -1,0 +1,127 @@
+[
+ {
+  "id": "e000",
+  "verdict": "CORRECT",
+  "reason": "MD5 MessageDigestFunction instance created on this line"
+ },
+ {
+  "id": "e001",
+  "verdict": "CORRECT",
+  "reason": "Ed25519 Signature initSign/sign; keygen at line 201 of same class"
+ },
+ {
+  "id": "e002",
+  "verdict": "CORRECT",
+  "reason": "super(\"HmacSHA512\") defines HMAC-SHA-512 MAC"
+ },
+ {
+  "id": "e003",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand.Read generates confounder"
+ },
+ {
+  "id": "e004",
+  "verdict": "WRONG",
+  "reason": "Only aes.BlockSize constant; no cipher operation on this line"
+ },
+ {
+  "id": "e005",
+  "verdict": "WRONG",
+  "reason": "Key file data; no algorithm use or key generation"
+ },
+ {
+  "id": "e006",
+  "verdict": "PARTIAL",
+  "reason": "EC KeyPairGenerator; curve secp256r1 fixed on next line, omitted"
+ },
+ {
+  "id": "e007",
+  "verdict": "CORRECT",
+  "reason": "WebCrypto PBKDF2 importKey and deriveBits"
+ },
+ {
+  "id": "e008",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand.Int with rand.Reader generates nonce"
+ },
+ {
+  "id": "e009",
+  "verdict": "CORRECT",
+  "reason": "Ed25519 KeyPairGenerator; credential used to sign via software authenticator"
+ },
+ {
+  "id": "e010",
+  "verdict": "CORRECT",
+  "reason": "AES with GCM mode, 96-bit IV, key wrap"
+ },
+ {
+  "id": "e011",
+  "verdict": "CORRECT",
+  "reason": "HMAC built on md5.New; MD5 used"
+ },
+ {
+  "id": "e012",
+  "verdict": "CORRECT",
+  "reason": "SHA256 used as hash in ConcatKDF"
+ },
+ {
+  "id": "e013",
+  "verdict": "CORRECT",
+  "reason": "OpenSSH ecdsa-sha2-nistp521 public key"
+ },
+ {
+  "id": "e014",
+  "verdict": "CORRECT",
+  "reason": "sha512.New() hash used for tree MAC"
+ },
+ {
+  "id": "e015",
+  "verdict": "CORRECT",
+  "reason": "new SecureRandom() passed to builder"
+ },
+ {
+  "id": "e016",
+  "verdict": "CORRECT",
+  "reason": "new SecureRandom() created for password cache"
+ },
+ {
+  "id": "e017",
+  "verdict": "PARTIAL",
+  "reason": "AES.block_size for PKCS7; CBC mode fixed by code, not stated"
+ },
+ {
+  "id": "e018",
+  "verdict": "CORRECT",
+  "reason": "Cipher(AES, CBC) decryptor"
+ },
+ {
+  "id": "e019",
+  "verdict": "PARTIAL",
+  "reason": "Signature is ML-DSA via WebCrypto AKP; claim says unspecified"
+ },
+ {
+  "id": "e020",
+  "verdict": "CORRECT",
+  "reason": "hmac.HMAC with hash function"
+ },
+ {
+  "id": "e021",
+  "verdict": "CORRECT",
+  "reason": "des.NewTripleDESCipher with CBC decrypter"
+ },
+ {
+  "id": "e022",
+  "verdict": "CORRECT",
+  "reason": "SEC1 PEM EC P-256 private key"
+ },
+ {
+  "id": "e023",
+  "verdict": "CORRECT",
+  "reason": "SHA-384 digest class"
+ },
+ {
+  "id": "e024",
+  "verdict": "WRONG",
+  "reason": "authorized_keys public key data; no keygen or algorithm use"
+ }
+]

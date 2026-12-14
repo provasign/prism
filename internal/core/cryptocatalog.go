@@ -222,6 +222,7 @@ type (
 
 const (
 	whyMethod       = "a method of an object whose algorithm was chosen where it was made"
+	whyKeyPart      = "reads a part of a key or its parameters; the algorithm is named where the key was made or loaded"
 	whyError        = "an error or exception type"
 	whyFeatureCheck = "a check that the function exists (typeof), not a call"
 	whyTypeCheck    = "a type check (isinstance), not a use"
@@ -729,6 +730,23 @@ func jvmCatalog(named namedFn, byArg byArgFn, op, none whyFn) {
 		named(sp+t, a, "")
 	}
 	named(sp+"EllipticCurve", algorithm("EC", "other"), "")
+	// A key's or spec's getter (RSAKey.getModulus, ECPublicKey.getW) reads
+	// a part of a key made or loaded elsewhere, where its algorithm is
+	// named: an operation, not another use of the algorithm. Reviewers
+	// judged these sites, mostly test assertions, as no RSA or EC use.
+	for pkg, types := range map[string]string{
+		in: "DSAKey DSAParams DSAPrivateKey DSAPublicKey ECKey ECPrivateKey ECPublicKey EdECKey EdECPrivateKey EdECPublicKey " +
+			"RSAKey RSAMultiPrimePrivateCrtKey RSAPrivateCrtKey RSAPrivateKey RSAPublicKey XECKey XECPrivateKey XECPublicKey",
+		sp: "DSAGenParameterSpec DSAParameterSpec DSAPrivateKeySpec DSAPublicKeySpec ECField ECFieldFp ECFieldF2m ECParameterSpec " +
+			"ECPoint ECPrivateKeySpec ECPublicKeySpec EdECPoint EdECPrivateKeySpec EdECPublicKeySpec EllipticCurve " +
+			"RSAKeyGenParameterSpec RSAMultiPrimePrivateCrtKeySpec RSAOtherPrimeInfo RSAPrivateCrtKeySpec RSAPrivateKeySpec " +
+			"RSAPublicKeySpec XECPrivateKeySpec XECPublicKeySpec",
+	} {
+		for _, t := range strings.Fields(types) {
+			op(pkg+t+".get*", whyKeyPart)
+			op(pkg+t+".is*", whyKeyPart)
+		}
+	}
 	named(sp+"EdDSAParameterSpec", algorithm("EdDSA", "signature"), "")
 	byArg(sp+"RSAKeyGenParameterSpec.RSAKeyGenParameterSpec", 0, withParams(algorithm("RSA", "pke")), algorithm("RSA", "pke"), "keygen")
 	named(sp+"PSSParameterSpec", algorithm("RSA-PSS", "signature"), "")

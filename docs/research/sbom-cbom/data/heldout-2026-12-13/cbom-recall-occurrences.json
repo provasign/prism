@@ -5810,7 +5810,7 @@
 }
 }
 },
-"Prism v2.7.2 (all sites)": {
+"Prism v2.8.0 (all sites)": {
 "armadillo": {
 "families": [
 "AES",
@@ -8896,7 +8896,7 @@
 }
 }
 },
-"Prism v2.7.2 (assets only)": {
+"Prism v2.8.0 (assets only)": {
 "armadillo": {
 "families": [
 "AES",
@@ -10568,10 +10568,7 @@
 1
 ],
 "src/main/java/com/hierynomus/sshj/secg/SecgUtils.java": [
-38,
-49,
-50,
-66
+38
 ],
 "src/main/java/com/hierynomus/sshj/signature/AbstractSecurityKeySignature.java": [
 178
@@ -10673,9 +10670,7 @@
 84
 ],
 "src/main/java/net/schmizz/sshj/common/ECDSAVariationsAdapter.java": [
-79,
-89,
-102
+79
 ],
 "src/main/java/net/schmizz/sshj/common/Ed25519KeyFactory.java": [
 60,
@@ -10686,14 +10681,8 @@
 "src/main/java/net/schmizz/sshj/common/KeyType.java": [
 58,
 59,
-65,
-66,
 89,
-90,
-96,
-97,
-98,
-99
+90
 ],
 "src/main/java/net/schmizz/sshj/common/SecurityUtils.java": [
 93,
@@ -10796,9 +10785,6 @@
 ],
 "src/main/java/net/schmizz/sshj/transport/kex/ECDH.java": [
 42,
-50,
-51,
-52,
 58,
 59
 ],
@@ -10858,7 +10844,6 @@
 162,
 163,
 166,
-187,
 226,
 249,
 250,
@@ -10866,20 +10851,9 @@
 257,
 278,
 279,
-305,
-306,
 307,
-312,
-313,
-314,
-315,
-316,
 318,
-323,
 349,
-355,
-356,
-357,
 370,
 371,
 373
@@ -11044,13 +11018,9 @@
 124,
 137,
 143,
-156,
-166,
 197,
 198,
-199,
-200,
-201
+199
 ],
 "src/test/java/net/schmizz/sshj/common/JcaKEMTest.java": [
 151
@@ -11058,37 +11028,10 @@
 "src/test/java/net/schmizz/sshj/common/PublicKeyLengthTest.java": [
 94,
 95,
-96,
-101
+96
 ],
 "src/test/java/net/schmizz/sshj/common/SecurityUtilsKEMTest.java": [
 42
-],
-"src/test/java/net/schmizz/sshj/keyprovider/OpenSSHKeyFileTest.java": [
-324,
-325,
-327,
-329,
-330,
-332,
-333,
-336,
-337
-],
-"src/test/java/net/schmizz/sshj/keyprovider/PKCS8KeyFileTest.java": [
-61,
-62
-],
-"src/test/java/net/schmizz/sshj/keyprovider/PuTTYKeyFileTest.java": [
-511,
-512,
-513,
-529,
-530,
-531,
-545,
-546,
-547
 ],
 "src/test/java/net/schmizz/sshj/signature/SignatureDSATest.java": [
 39,

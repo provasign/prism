@@ -112,7 +112,7 @@ func cmdGraph(args []string) int {
 	defer repos.Close()
 	srv.SetOpenRepo(repos.Open)
 	srv.SetPackages(packagesOf(root))
-	srv.SetBOMs(sbomOf(root), cbomOf(root), librarySitesOf(root))
+	srv.SetBOMs(sbomOf(root), cbomOf(root, client), librarySitesOf(root))
 	srv.SetAdvisory(advisoryOf(root, linked))
 
 	ln, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", port))

@@ -24,6 +24,10 @@
         "value": "the repository's own references to Go's crypto packages and golang.org/x/crypto; the JDK's java.security, javax.crypto and javax.net.ssl; Node's crypto and tls modules and WebCrypto; Python's hashlib, hmac, secrets and ssl and the cryptography, PyCryptodome, PyNaCl and bcrypt packages; the key, certificate and keystore files the repository holds, and the TLS and SSH settings of its configuration files"
       },
       {
+        "name": "prism:cbom:quantum-not-read",
+        "value": "cryptography inside dependencies, and key exchanges a TLS library or runtime chooses by default"
+      },
+      {
         "name": "prism:cbom:operation-sites",
         "value": "6"
       },
@@ -182,7 +186,8 @@
           "parameterSetIdentifier": "4096",
           "cryptoFunctions": [
             "keygen"
-          ]
+          ],
+          "nistQuantumSecurityLevel": 0
         }
       },
       "evidence": {
@@ -202,7 +207,13 @@
             "additionalContext": "Digests.pair uses the value made at its asset's first site"
           }
         ]
-      }
+      },
+      "properties": [
+        {
+          "name": "prism:cbom:quantum",
+          "value": "quantum-vulnerable (NIST IR 8547), key"
+        }
+      ]
     },
     {
       "type": "cryptographic-asset",

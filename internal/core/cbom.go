@@ -53,6 +53,9 @@ type CBOMSite struct {
 	// Via: for an asset named at a caller, the call the value reaches
 	// ("file:line"): the site's key is that call's API.
 	Via string `json:"via,omitempty"`
+	// Uncalled: the site is in a function the call graph finds no caller
+	// for in the repository (CBOMMarkUncalled); empty otherwise.
+	Uncalled string `json:"uncalled,omitempty"`
 
 	asset CryptoAsset
 }
@@ -63,6 +66,9 @@ type CBOMAsset struct {
 	Asset     CryptoAsset `json:"asset"`
 	Functions []string    `json:"functions,omitempty"`
 	Sites     []CBOMSite  `json:"sites"`
+	// Quantum: what is known about the algorithm and quantum computers
+	// (cryptoquantum.go); nil for an asset they do not class.
+	Quantum *CryptoQuantum `json:"quantum,omitempty"`
 }
 
 // CBOMReport is the classified inventory a CBOM is written from.
@@ -92,6 +98,12 @@ type CBOMReport struct {
 	Incomplete string `json:"incomplete,omitempty"`
 	// NotCounted: the files left out of the report (bomScope), by reason.
 	NotCounted string `json:"notCounted,omitempty"`
+	// QuantumNotRead: what the quantum labels do not cover.
+	QuantumNotRead string `json:"quantumNotRead"`
+	// CallersChecked: the sites were checked against the call graph
+	// (CBOMMarkUncalled); CallerCaveat says what the graph cannot see.
+	CallersChecked bool   `json:"callersChecked,omitempty"`
+	CallerCaveat   string `json:"callerCaveat,omitempty"`
 }
 
 // cbomLanguages are the languages whose cryptography references grove
@@ -336,7 +348,7 @@ func CBOM(ctx context.Context, root string, opts CBOMOptions) (CBOMReport, error
 	for k := range unclassified {
 		rep.Unclassified = append(rep.Unclassified, k)
 	}
-	sort.Strings(rep.Unclassified)
+	cbomQuantum(&rep)
 	return rep, nil
 }
 
@@ -597,6 +609,9 @@ func CycloneDXCBOM(rep CBOMReport, name, toolVersion string) CDXBOM {
 				// Named here, used by the call the argument reaches.
 				ctx = strings.TrimSpace(ctx + " reaches " + s.Via)
 			}
+			if s.Uncalled != "" {
+				ctx = strings.TrimSpace(ctx + " (" + s.Uncalled + ")")
+			}
 			if s.Test {
 				tests++
 				ctx = strings.TrimSpace(ctx + " (test code)")
@@ -609,6 +624,12 @@ func CycloneDXCBOM(rep CBOMReport, name, toolVersion string) CDXBOM {
 		}
 		if w := CryptoWeakness(a.Asset); w != "" {
 			c.Properties = append(c.Properties, CDXProperty{Name: "prism:cbom:weak", Value: w})
+		}
+		if q, ok := CryptoQuantumOf(a.Asset); ok {
+			c.Properties = append(c.Properties, CDXProperty{Name: "prism:cbom:quantum", Value: q.Label()})
+			if c.CryptoProperties != nil && c.CryptoProperties.AlgorithmProperties != nil {
+				c.CryptoProperties.AlgorithmProperties.NistQuantumSecurityLevel = q.Level
+			}
 		}
 		if tests == len(a.Sites) && tests > 0 {
 			// Shipped code does not use it: `prism cbom --no-tests`
@@ -633,6 +654,9 @@ func CycloneDXCBOM(rep CBOMReport, name, toolVersion string) CDXBOM {
 		}
 		if m.Unread != "" {
 			c.Properties = append(c.Properties, CDXProperty{Name: "prism:cbom:not-read", Value: m.Unread})
+		}
+		if q, ok := CryptoQuantumOfKey(m.Algorithm); ok {
+			c.Properties = append(c.Properties, CDXProperty{Name: "prism:cbom:quantum", Value: q.Label()})
 		}
 		if m.Test {
 			c.Properties = append(c.Properties, CDXProperty{Name: "prism:cbom:test-only", Value: "true"})
@@ -664,6 +688,7 @@ func CycloneDXCBOM(rep CBOMReport, name, toolVersion string) CDXBOM {
 			"the JDK's java.security, javax.crypto and javax.net.ssl; Node's crypto and tls modules and WebCrypto; " +
 			"Python's hashlib, hmac, secrets and ssl and the cryptography, PyCryptodome, PyNaCl and bcrypt packages; " +
 			"the key, certificate and keystore files the repository holds, and the TLS and SSH settings of its configuration files"},
+		{Name: "prism:cbom:quantum-not-read", Value: cryptoQuantumNotRead},
 		{Name: "prism:cbom:operation-sites", Value: fmt.Sprint(rep.Operations)},
 		{Name: "prism:cbom:not-asset-sites", Value: fmt.Sprint(rep.NotAssets)},
 	}
@@ -678,6 +703,9 @@ func CycloneDXCBOM(rep CBOMReport, name, toolVersion string) CDXBOM {
 	}
 	if rep.NotCounted != "" {
 		props = append(props, CDXProperty{Name: "prism:cbom:not-counted", Value: rep.NotCounted})
+	}
+	if rep.CallersChecked {
+		props = append(props, CDXProperty{Name: "prism:cbom:caller-caveat", Value: rep.CallerCaveat})
 	}
 	for _, st := range rep.Settings {
 		props = append(props, CDXProperty{Name: "prism:cbom:setting",
@@ -698,9 +726,14 @@ func cdxMaterialProperties(m CBOMMaterial) *CDXCryptoProperties {
 		if m.Entry != "" {
 			ext = ""
 		}
+		// An OpenSSH certificate (ssh-rsa-cert-v01) is not X.509.
+		format := "X.509"
+		if strings.HasPrefix(m.Format, "OpenSSH") {
+			format = "OpenSSH"
+		}
 		return &CDXCryptoProperties{AssetType: "certificate", CertificateProperties: &CDXCertificateProps{
 			SubjectName: m.Subject, IssuerName: m.Issuer, NotValidBefore: m.NotBefore, NotValidAfter: m.NotAfter,
-			SignatureAlgorithmRef: m.SignatureRef, CertificateFormat: "X.509", CertificateExtension: ext}}
+			SignatureAlgorithmRef: m.SignatureRef, CertificateFormat: format, CertificateExtension: ext}}
 	}
 	kind := m.Kind
 	switch kind {
@@ -888,6 +921,7 @@ func FormatCBOMText(rep CBOMReport, name string) string {
 			fmt.Fprintf(&b, "  %s\n", r)
 		}
 	}
+	writeCBOMQuantumText(&b, rep)
 	return b.String()
 }
 

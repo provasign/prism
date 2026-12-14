@@ -101,18 +101,25 @@ type CryptoSite struct {
 	Via    string `json:"via,omitempty"`
 	Test   bool   `json:"test,omitempty"`
 	NodeID string `json:"nodeId,omitempty"`
+	// Uncalled: in a function the call graph finds no caller for.
+	Uncalled string `json:"uncalled,omitempty"`
 }
 
 // CryptoAssetInfo is one CBOM asset.
 type CryptoAssetInfo struct {
-	Ref        string       `json:"ref"`
-	Type       string       `json:"type"`
-	Name       string       `json:"name"`
-	Primitive  string       `json:"primitive,omitempty"`
-	Detail     string       `json:"detail,omitempty"`
-	Weak       string       `json:"weak,omitempty"`
-	Unresolved bool         `json:"unresolved,omitempty"`
-	Sites      []CryptoSite `json:"sites"`
+	Ref        string `json:"ref"`
+	Type       string `json:"type"`
+	Name       string `json:"name"`
+	Primitive  string `json:"primitive,omitempty"`
+	Detail     string `json:"detail,omitempty"`
+	Weak       string `json:"weak,omitempty"`
+	Unresolved bool   `json:"unresolved,omitempty"`
+	// QuantumClass: quantum-vulnerable, post-quantum or hybrid; Quantum
+	// the label with its standard and role.
+	QuantumClass string       `json:"quantumClass,omitempty"`
+	Quantum      string       `json:"quantum,omitempty"`
+	QuantumRole  string       `json:"quantumRole,omitempty"`
+	Sites        []CryptoSite `json:"sites"`
 }
 
 // CryptoMaterial is a key, certificate or keystore file.
@@ -129,6 +136,9 @@ type CryptoMaterial struct {
 	Unread    string `json:"unread,omitempty"`
 	Weak      string `json:"weak,omitempty"`
 	Test      bool   `json:"test,omitempty"`
+	// QuantumClass and Quantum: the key's algorithm and quantum computers.
+	QuantumClass string `json:"quantumClass,omitempty"`
+	Quantum      string `json:"quantum,omitempty"`
 }
 
 // CryptoSetting is a cryptography setting in a configuration file.
@@ -143,15 +153,20 @@ type CryptoSetting struct {
 
 // CryptoData is the CBOM the explorer serves.
 type CryptoData struct {
-	Complete   bool              `json:"complete"`
-	Incomplete string            `json:"incomplete,omitempty"`
-	NotCounted string            `json:"notCounted,omitempty"`
-	Operations int               `json:"operations"`
-	NotAssets  int               `json:"notAssets"`
-	Assets     []CryptoAssetInfo `json:"assets"`
-	Materials  []CryptoMaterial  `json:"materials,omitempty"`
-	Settings   []CryptoSetting   `json:"settings,omitempty"`
-	CycloneDX  []byte            `json:"-"`
+	Complete   bool   `json:"complete"`
+	Incomplete string `json:"incomplete,omitempty"`
+	NotCounted string `json:"notCounted,omitempty"`
+	Operations int    `json:"operations"`
+	NotAssets  int    `json:"notAssets"`
+	// QuantumNotRead: what the quantum labels do not cover.
+	QuantumNotRead string `json:"quantumNotRead,omitempty"`
+	// CallerCaveat: what the call graph does not see, when sites were
+	// checked for callers.
+	CallerCaveat string            `json:"callerCaveat,omitempty"`
+	Assets       []CryptoAssetInfo `json:"assets"`
+	Materials    []CryptoMaterial  `json:"materials,omitempty"`
+	Settings     []CryptoSetting   `json:"settings,omitempty"`
+	CycloneDX    []byte            `json:"-"`
 }
 
 // SBOMFunc computes the SBOM; CBOMFunc the CBOM; LibrarySitesFunc the

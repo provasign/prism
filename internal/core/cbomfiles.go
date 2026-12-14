@@ -68,6 +68,8 @@ type CBOMMaterial struct {
 	SignatureAlgorithm string `json:"signatureAlgorithm,omitempty"`
 	// Unread: why the contents were not read (a password-protected store).
 	Unread string `json:"unread,omitempty"`
+	// Quantum: the key's algorithm and quantum computers (cryptoquantum.go).
+	Quantum *CryptoQuantum `json:"quantum,omitempty"`
 	// AlgorithmRef, SignatureRef: the bom-refs of the algorithm assets.
 	AlgorithmRef string `json:"algorithmRef,omitempty"`
 	SignatureRef string `json:"signatureRef,omitempty"`

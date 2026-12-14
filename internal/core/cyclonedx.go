@@ -129,6 +129,9 @@ type CDXAlgorithmProperties struct {
 	Mode                   string   `json:"mode,omitempty"`
 	Padding                string   `json:"padding,omitempty"`
 	CryptoFunctions        []string `json:"cryptoFunctions,omitempty"`
+	// NistQuantumSecurityLevel: 0 for a quantum-vulnerable algorithm, the
+	// FIPS category for a post-quantum parameter set (CryptoQuantum).
+	NistQuantumSecurityLevel *int `json:"nistQuantumSecurityLevel,omitempty"`
 }
 
 type CDXCertificateProps struct {

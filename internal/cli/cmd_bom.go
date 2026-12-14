@@ -20,6 +20,9 @@ type bomArgs struct {
 	format  string // cyclonedx | text | json
 	output  string
 	noTests bool
+	// callers (cbom): mark sites in functions the call graph finds no
+	// caller for; it reads the whole graph, seconds on a large repository.
+	callers bool
 	// fetchLicenses (sbom): look up licenses that are not on this machine.
 	fetchLicenses bool
 	// resolve (sbom): ask package managers about build files nothing pins.
@@ -42,6 +45,11 @@ func parseBOMArgs(cmd string, args []string) (bomArgs, int) {
 				return b, it.unknown()
 			}
 			b.noTests = true
+		case "--callers":
+			if cmd != "cbom" {
+				return b, it.unknown()
+			}
+			b.callers = true
 		case "--fetch-licenses":
 			if cmd != "sbom" {
 				return b, it.unknown()
@@ -147,6 +155,12 @@ func cmdCBOM(args []string) int {
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "cbom:", err)
 		return exitInternal
+	}
+	if b.callers {
+		if _, client, err := newClient(b.root); err == nil {
+			cbomCallers(ctx, client, &rep)
+			client.Shutdown()
+		}
 	}
 	name := filepath.Base(b.root)
 	switch b.format {
