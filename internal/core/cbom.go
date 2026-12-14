@@ -63,6 +63,9 @@ type CBOMAsset struct {
 	Asset     CryptoAsset `json:"asset"`
 	Functions []string    `json:"functions,omitempty"`
 	Sites     []CBOMSite  `json:"sites"`
+	// Quantum: what is known about the algorithm and quantum computers
+	// (cryptoquantum.go); nil for an asset they do not class.
+	Quantum *CryptoQuantum `json:"quantum,omitempty"`
 }
 
 // CBOMReport is the classified inventory a CBOM is written from.
@@ -92,6 +95,8 @@ type CBOMReport struct {
 	Incomplete string `json:"incomplete,omitempty"`
 	// NotCounted: the files left out of the report (bomScope), by reason.
 	NotCounted string `json:"notCounted,omitempty"`
+	// QuantumNotRead: what the quantum labels do not cover.
+	QuantumNotRead string `json:"quantumNotRead"`
 }
 
 // cbomLanguages are the languages whose cryptography references grove
@@ -336,7 +341,7 @@ func CBOM(ctx context.Context, root string, opts CBOMOptions) (CBOMReport, error
 	for k := range unclassified {
 		rep.Unclassified = append(rep.Unclassified, k)
 	}
-	sort.Strings(rep.Unclassified)
+	cbomQuantum(&rep)
 	return rep, nil
 }
 
@@ -610,6 +615,12 @@ func CycloneDXCBOM(rep CBOMReport, name, toolVersion string) CDXBOM {
 		if w := CryptoWeakness(a.Asset); w != "" {
 			c.Properties = append(c.Properties, CDXProperty{Name: "prism:cbom:weak", Value: w})
 		}
+		if q, ok := CryptoQuantumOf(a.Asset); ok {
+			c.Properties = append(c.Properties, CDXProperty{Name: "prism:cbom:quantum", Value: q.Label()})
+			if c.CryptoProperties != nil && c.CryptoProperties.AlgorithmProperties != nil {
+				c.CryptoProperties.AlgorithmProperties.NistQuantumSecurityLevel = q.Level
+			}
+		}
 		if tests == len(a.Sites) && tests > 0 {
 			// Shipped code does not use it: `prism cbom --no-tests`
 			// leaves it out.
@@ -633,6 +644,9 @@ func CycloneDXCBOM(rep CBOMReport, name, toolVersion string) CDXBOM {
 		}
 		if m.Unread != "" {
 			c.Properties = append(c.Properties, CDXProperty{Name: "prism:cbom:not-read", Value: m.Unread})
+		}
+		if q, ok := CryptoQuantumOfKey(m.Algorithm); ok {
+			c.Properties = append(c.Properties, CDXProperty{Name: "prism:cbom:quantum", Value: q.Label()})
 		}
 		if m.Test {
 			c.Properties = append(c.Properties, CDXProperty{Name: "prism:cbom:test-only", Value: "true"})
@@ -664,6 +678,7 @@ func CycloneDXCBOM(rep CBOMReport, name, toolVersion string) CDXBOM {
 			"the JDK's java.security, javax.crypto and javax.net.ssl; Node's crypto and tls modules and WebCrypto; " +
 			"Python's hashlib, hmac, secrets and ssl and the cryptography, PyCryptodome, PyNaCl and bcrypt packages; " +
 			"the key, certificate and keystore files the repository holds, and the TLS and SSH settings of its configuration files"},
+		{Name: "prism:cbom:quantum-not-read", Value: cryptoQuantumNotRead},
 		{Name: "prism:cbom:operation-sites", Value: fmt.Sprint(rep.Operations)},
 		{Name: "prism:cbom:not-asset-sites", Value: fmt.Sprint(rep.NotAssets)},
 	}
@@ -888,6 +903,7 @@ func FormatCBOMText(rep CBOMReport, name string) string {
 			fmt.Fprintf(&b, "  %s\n", r)
 		}
 	}
+	writeCBOMQuantumText(&b, rep)
 	return b.String()
 }
 

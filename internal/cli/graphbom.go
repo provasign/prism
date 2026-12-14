@@ -114,7 +114,7 @@ func cbomOf(root string) graphui.CBOMFunc {
 
 func cryptoData(rep core.CBOMReport, doc []byte, now time.Time) *graphui.CryptoData {
 	d := &graphui.CryptoData{Complete: rep.Complete, Incomplete: rep.Incomplete, NotCounted: rep.NotCounted, Operations: rep.Operations,
-		NotAssets: rep.NotAssets, Assets: []graphui.CryptoAssetInfo{}, CycloneDX: doc}
+		NotAssets: rep.NotAssets, Assets: []graphui.CryptoAssetInfo{}, CycloneDX: doc, QuantumNotRead: rep.QuantumNotRead}
 	for _, a := range rep.Assets {
 		x := a.Asset
 		var detail []string
@@ -126,6 +126,9 @@ func cryptoData(rep core.CBOMReport, doc []byte, now time.Time) *graphui.CryptoD
 		}
 		info := graphui.CryptoAssetInfo{Ref: a.Ref, Type: x.Type, Name: x.Name, Primitive: x.Primitive,
 			Detail: strings.Join(detail, " · "), Weak: core.CryptoWeakness(x), Unresolved: x.Unresolved, Sites: []graphui.CryptoSite{}}
+		if q, ok := core.CryptoQuantumOf(x); ok {
+			info.QuantumClass, info.Quantum, info.QuantumRole = q.Class, q.Label(), q.Role
+		}
 		for _, s := range a.Sites {
 			info.Sites = append(info.Sites, graphui.CryptoSite{File: s.File, Line: s.Line, From: s.From, Fn: s.Fn, Via: s.Via, Test: s.Test})
 		}
@@ -143,6 +146,9 @@ func cryptoData(rep core.CBOMReport, doc []byte, now time.Time) *graphui.CryptoD
 			Algorithm: m.Algorithm, Subject: m.Subject, NotAfter: m.NotAfter, Encrypted: m.Encrypted, Unread: m.Unread, Test: m.Test}
 		if m.Algorithm != "" {
 			x.Weak = core.CryptoWeakness(core.CryptoAsset{Name: m.Algorithm})
+		}
+		if q, ok := core.CryptoQuantumOfKey(m.Algorithm); ok {
+			x.QuantumClass, x.Quantum = q.Class, q.Label()
 		}
 		if x.Weak == "" && m.SignatureAlgorithm != "" {
 			x.Weak = core.CryptoWeakness(core.CryptoAsset{Name: m.SignatureAlgorithm})

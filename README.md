@@ -472,6 +472,21 @@ with any algorithm it names (`ECDHE+AESGCM` is ECDH and AES-GCM). A weak asset c
 RC4, DES, Triple DES or MD5, or one IANA marks discouraged (static RSA key exchange, which has no
 forward secrecy).
 
+**Post-quantum.** Each asymmetric algorithm, and each key or certificate file, carries
+`prism:cbom:quantum`: `quantum-vulnerable` for RSA, DSA, DH, ECDH, ECDSA and EdDSA, as NIST IR 8547
+classes them; `post-quantum` for ML-KEM (FIPS 203), ML-DSA (FIPS 204), SLH-DSA (FIPS 205) and LMS or
+XMSS (SP 800-208); `hybrid` for a key exchange that pairs ML-KEM with a classical one
+(X25519MLKEM768). The label names the role: key establishment, encryption, signature, or key when
+the site does not show which. The algorithm's `nistQuantumSecurityLevel` is 0 for a
+quantum-vulnerable algorithm and the FIPS category for a post-quantum parameter set (ML-KEM-768 is
+3); it is left out where NIST defines none. Symmetric ciphers and hashes get no label. `prism cbom
+--format text` ends with the sites of quantum-vulnerable algorithms by role, how many are in tests,
+and the post-quantum ones; the explorer's **Crypto** view has the same section. These are facts about
+the algorithms, not a verdict on the system: nothing is called quantum-safe, and whether a use
+matters depends on what it protects and for how long. Not read for these labels: cryptography inside
+dependencies, and key exchanges a TLS library or runtime chooses by default (Go 1.24 offers
+X25519MLKEM768 without the code naming it).
+
 Go, Java and TypeScript sites come from each language's compiler, so the name at a site is the
 declaration the compiler resolved. JavaScript and TypeScript call sites need the TypeScript
 compiler: the project's own `typescript` dependency, or a TypeScript 5 installed globally

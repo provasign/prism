@@ -1712,6 +1712,7 @@ function renderCryptoScopePanel() {
   body.append(el("div", { class: "tiles" }, tile(assets.length, "assets"), tile(weak.length + weakMat.length, "weak", weak.length + weakMat.length ? S.css["r-target"] : null),
     tile((d.materials || []).length, "key and certificate files"), tile(d.operations || 0, "operations")));
   if (weak.length) body.append(sec("Weak", weak.length, assetList(weak)));
+  body.append(quantumSection(d, assets));
   const byType = new Map();
   for (const a of assets) { if (!byType.has(a.type)) byType.set(a.type, []); byType.get(a.type).push(a); }
   for (const [type, list] of byType) body.append(sec(type, list.length, assetList(list)));
@@ -1719,7 +1720,7 @@ function renderCryptoScopePanel() {
     const ul = el("ul", { class: "list" });
     for (const m of d.materials.slice(0, 200)) ul.append(el("li", { title: `${m.file}${m.line ? ":" + m.line : ""}` },
       el("span", { class: "nm" }, m.algorithm ? `${m.kind} · ${m.algorithm}` : m.kind, el("small", null, `${m.file}${m.line ? ":" + m.line : ""}${m.format ? " · " + m.format : ""}${m.notAfter ? " · until " + m.notAfter.slice(0, 10) : ""}${m.unread ? " · " + m.unread : ""}`)),
-      el("span", { class: "w" + (m.weak ? " weak" : "") }, m.weak || (m.test ? "test" : ""))));
+      el("span", { class: "w" + (m.weak ? " weak" : "") }, m.weak || (m.quantumClass === "quantum-vulnerable" ? "quantum-vulnerable" : "") || (m.test ? "test" : ""))));
     body.append(sec("Key and certificate files", d.materials.length, ul));
   }
   if (d.settings && d.settings.length) {
@@ -1729,6 +1730,25 @@ function renderCryptoScopePanel() {
   }
   if (!assets.length && !(d.materials || []).length) body.append(el("p", { class: "empty" }, "No cryptography found."));
   body.append(el("div", { class: "hint" }, "Each ◆ is an asset, linked from the symbols that use it. Click one for its code sites; each site opens the code graph or its change impact. The same report as ", el("code", null, "prism cbom"), "."));
+}
+// The quantum view: what NIST says about each algorithm, its role and its
+// sites; no verdict, since whether a use matters depends on what it protects.
+function quantumSection(d, assets) {
+  const vuln = assets.filter(a => a.quantumClass === "quantum-vulnerable"), pq = assets.filter(a => a.quantumClass === "post-quantum" || a.quantumClass === "hybrid");
+  const vulnMat = (d.materials || []).filter(m => m.quantumClass === "quantum-vulnerable");
+  const sites = vuln.reduce((n, a) => n + a.sites.length, 0), tests = vuln.reduce((n, a) => n + a.sites.filter(s => s.test).length, 0);
+  const roles = ["key establishment", "encryption", "signature", "key"], parts = [];
+  parts.push(el("p", { class: "doc" }, vuln.length || vulnMat.length
+    ? `${plural(sites, "site")} of quantum-vulnerable algorithms${tests ? `, ${fmt(tests)} in tests` : ""}${vulnMat.length ? `; ${plural(vulnMat.length, "key or certificate file")}` : ""}. NIST IR 8547 classes RSA, DSA, DH, ECDH, ECDSA and EdDSA as quantum-vulnerable. Key establishment and encryption are exposed to data recorded now and decrypted later; a signature once forging is possible.`
+    : "No quantum-vulnerable algorithm found in the code and files read."));
+  for (const r of roles) {
+    const list = vuln.filter(a => a.quantumRole === r).sort((a, b) => b.sites.length - a.sites.length);
+    if (list.length) parts.push(el("div", { class: "more" }, r), assetList(list));
+  }
+  parts.push(el("div", { class: "more" }, pq.length ? "post-quantum and hybrid" : "post-quantum: none found"));
+  if (pq.length) parts.push(assetList(pq));
+  if (d.quantumNotRead) parts.push(el("p", { class: "doc" }, "Not read for these: " + d.quantumNotRead + "."));
+  return sec("Post-quantum", sites, ...parts);
 }
 function assetList(list) {
   const ul = el("ul", { class: "list" });
@@ -1758,7 +1778,7 @@ function renderCryptoAssetPanel(a, n) {
     { color: a.weak ? KIND.weak.c : KIND.crypto.c, text: CRYPTO_GLYPH[a.type] || "◆" });
   setTabs([]);
   if (a.weak) body.append(el("div", { class: "verdict warn" }, icon("alert"), el("div", null, el("b", null, "Weak"), el("span", null, a.weak))));
-  body.append(dlist([["Type", a.type], ["Primitive", a.primitive], ["Parameters", a.detail], ["bom-ref", el("code", null, a.ref)]]));
+  body.append(dlist([["Type", a.type], ["Primitive", a.primitive], ["Parameters", a.detail], ["Quantum", a.quantum], ["bom-ref", el("code", null, a.ref)]]));
   const shown = S.data.includeTests ? a.sites : a.sites.filter(s => !s.test);
   const hidden = a.sites.length - shown.length;
   body.append(sec("Code sites", shown.length, shown.length ? codeSites(shown, 0) : el("p", { class: "empty" }, "No sites outside tests."),
