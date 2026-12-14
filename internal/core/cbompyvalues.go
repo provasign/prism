@@ -119,6 +119,11 @@ func (b *cbomBuild) pyMadeValues(refs []grove.ExternalRef) []pyValueMade {
 		if head != "" && !regexp.MustCompile(`^[\p{L}_][\p{L}\p{N}_.]*\.$`).MatchString(head) {
 			continue
 		}
+		// The name holds the object: nothing but update(...) follows the
+		// constructor call (not h = hashlib.sha256(d).hexdigest()).
+		if !pyObjectIsValue(text, r.Col-1) {
+			continue
+		}
 		out = append(out, pyValueMade{ref: r, name: text[m[2]:m[3]]})
 	}
 	return out
@@ -138,4 +143,28 @@ func (b *cbomBuild) pyReturnedBy(r grove.ExternalRef, name string) string {
 		}
 	}
 	return ""
+}
+
+var rePyAfterObject = regexp.MustCompile(`^(?:\s*\.\s*update\s*\([^()]*\))*\s*(?:#.*)?$`)
+
+// pyObjectIsValue reports whether the constructor call starting at col is
+// the whole value bound on its line.
+func pyObjectIsValue(line string, col int) bool {
+	open := strings.IndexByte(line[col:], '(')
+	if open < 0 {
+		return false
+	}
+	depth := 0
+	for i := col + open; i < len(line); i++ {
+		switch line[i] {
+		case '(':
+			depth++
+		case ')':
+			depth--
+			if depth == 0 {
+				return rePyAfterObject.MatchString(line[i+1:])
+			}
+		}
+	}
+	return true // the call's arguments go on to the next lines
 }
