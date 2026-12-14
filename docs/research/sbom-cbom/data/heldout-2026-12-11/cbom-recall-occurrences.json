@@ -34,6 +34,149 @@
 }
 }
 },
+"CodeQL 2.27.6 crypto inventory": {
+"caddy": {
+"families": [],
+"sites": null
+},
+"java-jwt": {
+"families": [
+"SHA-2"
+],
+"sites": {
+"lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java": [
+267,
+279,
+291,
+303,
+315,
+327
+],
+"lib/src/main/java/com/auth0/jwt/algorithms/CryptoHelper.java": [
+163,
+215,
+306
+]
+}
+},
+"jsoup": {
+"families": [],
+"sites": {}
+},
+"jw2": {
+"families": [],
+"sites": null
+},
+"mkcert": {
+"families": [],
+"sites": null
+},
+"pyjwt": {
+"families": [
+"ECDSA",
+"RSA",
+"RSA-PSS",
+"SHA-2"
+],
+"sites": {
+"jwt/algorithms.py": [
+61,
+62,
+63,
+64,
+65,
+66,
+67,
+68,
+69,
+148,
+149,
+150,
+320,
+321,
+322,
+494,
+508,
+509,
+510,
+683,
+688,
+699,
+700,
+701,
+865,
+872,
+879,
+886,
+921,
+934
+],
+"tests/keys/__init__.py": [
+38
+],
+"tests/test_algorithms.py": [
+28,
+29,
+30,
+67,
+76,
+91,
+108,
+116,
+122,
+132,
+140,
+150,
+159,
+166,
+173,
+182,
+197,
+207,
+225,
+235,
+245,
+252,
+277,
+285,
+291,
+297,
+319,
+339,
+350,
+360,
+967,
+1449,
+1722,
+1730,
+1737,
+1744,
+1749,
+1754,
+1759,
+1764,
+1772,
+1774,
+1786,
+1788,
+1805,
+1807,
+1817,
+1824
+],
+"tests/test_api_jws.py": [
+31,
+32,
+33,
+1123,
+1146
+],
+"tests/utils.py": [
+36
+]
+}
+}
+},
 "Prism v2.6.0 (all sites)": {
 "caddy": {
 "families": [
@@ -2310,7 +2453,7 @@
 }
 }
 },
-"Prism v2.7.0 (all sites)": {
+"Prism v2.7.2 (all sites)": {
 "caddy": {
 "families": [
 "AES",
@@ -3543,7 +3686,7 @@
 }
 }
 },
-"Prism v2.7.0 (assets only)": {
+"Prism v2.7.2 (assets only)": {
 "caddy": {
 "families": [
 "AES",
@@ -4626,6 +4769,623 @@
 "pyjwt": {
 "families": [],
 "sites": {}
+}
+},
+"qelens cbom 0.1.2": {
+"caddy": {
+"families": [
+"Argon2",
+"CSPRNG",
+"ECDSA",
+"EdDSA",
+"HMAC",
+"MD5",
+"RSA",
+"SHA-1",
+"SHA-2",
+"TLS",
+"X.509",
+"bcrypt"
+],
+"sites": {
+"admin.go": [
+21,
+22
+],
+"admin_test.go": [
+21,
+22
+],
+"caddyconfig/httpcaddyfile/named_routes_test.go": [
+11
+],
+"caddyconfig/httploader.go": [
+18,
+19
+],
+"caddytest/a.caddy.localhost.crt": [
+1
+],
+"caddytest/caddy.ca.cer": [
+1
+],
+"caddytest/caddy.localhost.crt": [
+1
+],
+"caddytest/caddytest.go": [
+6
+],
+"caddytest/integration/acme_test.go": [
+5,
+6,
+7
+],
+"caddytest/integration/acmeserver_test.go": [
+5,
+6,
+7
+],
+"caddytest/integration/ech_test.go": [
+19,
+20
+],
+"caddytest/integration/proxyprotocol_test.go": [
+46
+],
+"caddytest/integration/reverseproxy_extended_connect_test.go": [
+5
+],
+"caddytest/integration/reverseproxy_test.go": [
+6,
+7
+],
+"caddytest/integration/stream_test.go": [
+6
+],
+"caddytest/integration/systemd_socket_activation_linux_test.go": [
+21
+],
+"caddytest/integration/webtransport_test.go": [
+19,
+20,
+21,
+22,
+23,
+24
+],
+"caddytest/leafcert.pem": [
+1
+],
+"cmd/commandfuncs.go": [
+20
+],
+"cmd/x509rootsfallback.go": [
+32
+],
+"internal/testmocks/dummyverifier.go": [
+4
+],
+"listeners.go": [
+19
+],
+"listeners_test.go": [
+19
+],
+"modules/caddyevents/handshake_bench_test.go": [
+19,
+20,
+21,
+22,
+23,
+24,
+82,
+85
+],
+"modules/caddyhttp/app.go": [
+20
+],
+"modules/caddyhttp/caddyauth/argon2id.go": [
+18,
+25
+],
+"modules/caddyhttp/caddyauth/bcrypt.go": [
+20
+],
+"modules/caddyhttp/caddyauth/command_test.go": [
+24
+],
+"modules/caddyhttp/celmatcher.go": [
+18
+],
+"modules/caddyhttp/celmatcher_test.go": [
+19,
+20
+],
+"modules/caddyhttp/encode/testdata/caddy_asciinema_player.js": [
+1
+],
+"modules/caddyhttp/http2listener.go": [
+4
+],
+"modules/caddyhttp/marshalers.go": [
+18
+],
+"modules/caddyhttp/metrics_test.go": [
+5
+],
+"modules/caddyhttp/replacer.go": [
+20,
+21,
+22,
+23,
+24,
+25
+],
+"modules/caddyhttp/replacer_test.go": [
+19,
+20,
+122,
+125,
+253
+],
+"modules/caddyhttp/reverseproxy/fastcgi/client_test.go": [
+25
+],
+"modules/caddyhttp/reverseproxy/fastcgi/fastcgi.go": [
+18,
+581,
+582,
+583,
+584
+],
+"modules/caddyhttp/reverseproxy/httptransport.go": [
+19,
+20
+],
+"modules/caddyhttp/reverseproxy/reverseproxy.go": [
+20
+],
+"modules/caddyhttp/reverseproxy/selectionpolicies.go": [
+18,
+19
+],
+"modules/caddyhttp/reverseproxy/webtransport_pump_test.go": [
+19
+],
+"modules/caddyhttp/reverseproxy/webtransport_transport.go": [
+19
+],
+"modules/caddyhttp/reverseproxy/webtransport_transport_test.go": [
+19,
+20,
+21,
+22,
+23,
+24
+],
+"modules/caddyhttp/server.go": [
+19
+],
+"modules/caddyhttp/server_bench_test.go": [
+18
+],
+"modules/caddyhttp/server_test.go": [
+7
+],
+"modules/caddyhttp/urlpatternmatcher_test.go": [
+5
+],
+"modules/caddypki/ca.go": [
+19
+],
+"modules/caddypki/certificates.go": [
+19
+],
+"modules/caddypki/command.go": [
+18
+],
+"modules/caddypki/crypto.go": [
+20,
+21,
+22,
+23
+],
+"modules/caddypki/crypto_test.go": [
+18,
+19,
+20
+],
+"modules/caddypki/maintain.go": [
+18
+],
+"modules/caddypki/maintain_test.go": [
+18
+],
+"modules/caddytls/acmeissuer.go": [
+19
+],
+"modules/caddytls/acmeissuer_test.go": [
+5,
+6,
+7,
+8
+],
+"modules/caddytls/automation.go": [
+19
+],
+"modules/caddytls/automation_test.go": [
+5,
+6,
+7,
+8,
+9,
+10
+],
+"modules/caddytls/capools.go": [
+4,
+5
+],
+"modules/caddytls/capools_test.go": [
+5,
+6
+],
+"modules/caddytls/certmanagers.go": [
+5
+],
+"modules/caddytls/certselection.go": [
+18,
+19
+],
+"modules/caddytls/connpolicy.go": [
+19,
+20,
+168,
+372,
+373,
+1025,
+1026,
+1027
+],
+"modules/caddytls/connpolicy_test.go": [
+19,
+566,
+567,
+568
+],
+"modules/caddytls/connpolicy_verifyconnection_test.go": [
+6,
+7,
+8,
+9,
+10,
+11,
+119
+],
+"modules/caddytls/ech.go": [
+5,
+23
+],
+"modules/caddytls/fileloader.go": [
+18
+],
+"modules/caddytls/folderloader.go": [
+19
+],
+"modules/caddytls/internalissuer.go": [
+20
+],
+"modules/caddytls/internalissuer_test.go": [
+18,
+19,
+20
+],
+"modules/caddytls/leaffileloader.go": [
+18
+],
+"modules/caddytls/leaffolderloader.go": [
+18
+],
+"modules/caddytls/leafpemloader.go": [
+18
+],
+"modules/caddytls/leafstorageloader.go": [
+18
+],
+"modules/caddytls/matchers.go": [
+19
+],
+"modules/caddytls/matchers_quantifier_test.go": [
+5,
+6,
+35,
+37
+],
+"modules/caddytls/matchers_test.go": [
+19
+],
+"modules/caddytls/ondemand.go": [
+19
+],
+"modules/caddytls/pemloader.go": [
+18
+],
+"modules/caddytls/sessiontickets.go": [
+18,
+19
+],
+"modules/caddytls/storageloader.go": [
+18
+],
+"modules/caddytls/tls.go": [
+19
+],
+"modules/caddytls/values.go": [
+18,
+19,
+53,
+54,
+55,
+56,
+67,
+68,
+69,
+70,
+121,
+122,
+130,
+131
+],
+"modules/caddytls/zerosslissuer.go": [
+19
+],
+"modules/logging/filters.go": [
+18
+]
+}
+},
+"java-jwt": {
+"families": [
+"HMAC",
+"RSA",
+"RSA-PSS",
+"X.509"
+],
+"sites": {
+"lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java": [
+9,
+10,
+11
+],
+"lib/src/main/java/com/auth0/jwt/algorithms/CryptoHelper.java": [
+3,
+4,
+6,
+7
+],
+"lib/src/main/java/com/auth0/jwt/algorithms/ECDSAAlgorithm.java": [
+9,
+10,
+11,
+12,
+13
+],
+"lib/src/main/java/com/auth0/jwt/algorithms/HMACAlgorithm.java": [
+8,
+9
+],
+"lib/src/main/java/com/auth0/jwt/algorithms/RSAAlgorithm.java": [
+8,
+9,
+10,
+11,
+12,
+13
+],
+"lib/src/main/java/com/auth0/jwt/interfaces/ECDSAKeyProvider.java": [
+3,
+4
+],
+"lib/src/main/java/com/auth0/jwt/interfaces/KeyProvider.java": [
+3,
+4
+],
+"lib/src/main/java/com/auth0/jwt/interfaces/RSAKeyProvider.java": [
+3,
+4
+],
+"lib/src/test/java/com/auth0/jwt/ConcurrentVerifyTest.java": [
+12,
+13
+],
+"lib/src/test/java/com/auth0/jwt/JWTCreatorTest.java": [
+13,
+14
+],
+"lib/src/test/java/com/auth0/jwt/JWTTest.java": [
+12,
+13
+],
+"lib/src/test/java/com/auth0/jwt/PemUtils.java": [
+3,
+4,
+10,
+11,
+12,
+13,
+14,
+15,
+16,
+17
+],
+"lib/src/test/java/com/auth0/jwt/algorithms/AlgorithmTest.java": [
+12
+],
+"lib/src/test/java/com/auth0/jwt/algorithms/ECDSAAlgorithmTest.java": [
+17,
+18,
+19,
+20,
+21
+],
+"lib/src/test/java/com/auth0/jwt/algorithms/ECDSABouncyCastleProviderTests.java": [
+7,
+16,
+17,
+18,
+19,
+20
+],
+"lib/src/test/java/com/auth0/jwt/algorithms/HMACAlgorithmTest.java": [
+14,
+15
+],
+"lib/src/test/java/com/auth0/jwt/algorithms/RSAAlgorithmTest.java": [
+12,
+13,
+14,
+15
+],
+"lib/src/test/java/com/auth0/jwt/algorithms/RSAPSSAlgorithmTest.java": [
+5,
+13,
+14,
+15,
+16,
+17
+]
+}
+},
+"jsoup": {
+"families": [],
+"sites": {
+"src/main/java/org/jsoup/helper/DataUtil.java": [
+34,
+399
+],
+"src/main/java11/org/jsoup/helper/HttpClientExecutor.java": [
+18
+],
+"src/test/java/org/jsoup/integration/TestTls.java": [
+14,
+15
+],
+"src/test/resources/local-cert/server.crt": [
+1
+]
+}
+},
+"jw2": {
+"families": [],
+"sites": {
+"sign.js": [
+12
+],
+"test/async_sign.tests.js": [
+5,
+10
+],
+"test/ecdsa-public-x509.pem": [
+1
+],
+"test/invalid_pub.pem": [
+1
+],
+"test/jwt.hs.tests.js": [
+6,
+33,
+126
+],
+"test/jwt.malicious.tests.js": [
+2,
+19
+],
+"test/pub.pem": [
+1
+],
+"test/rsa-public-key.tests.js": [
+4
+],
+"test/validateAsymmetricKey.tests.js": [
+7
+],
+"test/verify.tests.js": [
+103,
+188
+],
+"verify.js": [
+9
+]
+}
+},
+"mkcert": {
+"families": [
+"CSPRNG",
+"ECDSA",
+"RSA",
+"SHA-1",
+"SHA-2",
+"X.509"
+],
+"sites": {
+"cert.go": [
+9,
+10,
+11,
+12,
+13,
+14,
+15
+],
+"main.go": [
+10
+],
+"truststore_java.go": [
+9,
+10,
+11
+],
+"truststore_windows.go": [
+8
+]
+}
+},
+"pyjwt": {
+"families": [
+"ECDSA",
+"EdDSA",
+"HMAC",
+"RSA",
+"TLS",
+"X.509"
+],
+"sites": {
+"jwt/algorithms.py": [
+3,
+4,
+36,
+37,
+38,
+39,
+40,
+41,
+53,
+57,
+61,
+71,
+105,
+494
+],
+"jwt/help.py": [
+8
+],
+"jwt/jwks_client.py": [
+10
+],
+"jwt/utils.py": [
+7,
+8
+]
+}
 }
 }
 }

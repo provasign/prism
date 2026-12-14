@@ -47,58 +47,68 @@ other tools: 22–25%). With `--fetch-licenses` (deps.dev) it is 98.2%. Of 91 li
 87 were exact SPDX ids, 4 the right license under a non-SPDX name, none wrong. On 154 packages where tools
 disagreed, Prism was never wrong (Syft right 61.5%, Trivy 89.5%, cdxgen 77.6%).
 
-**Cryptography (CBOM).** Precision: code sites were judged against the source by reviewers not told which tool
-made the claim. "Fully correct" names the right algorithm with its parameters; "correct or under-specified" also
-counts a right algorithm missing a parameter (for example, AES without its mode).
-
-| sample | sites | precision, fully correct | precision, correct or under-specified |
-|---|---|---|---|
-| held out, 2026-12-09 | 100 | 82% | 93.0% (95% CI 86–97%) |
-| after further fixes, 2026-12-09 | 100 | 66% | 91.0% (84–95%) |
-| v2.3.0 re-check, 2026-12-10 | 180 | 70% | 92.8% (88–96%) |
-| held-out repositories, v2.4.0, 2026-12-11 | 119 | 93% | 100% |
-| 12 new held-out repositories, v2.6.0, 2026-12-13 | 150 | 84.7% (78–90%) | 96.0% (92–98%) |
-
-CBOMkit was 72% fully correct (73.4% correct or under-specified) on its 109 located findings on 2026-12-11, and
-28.3% (65.0%) on 60 findings on 2026-12-13. cdxgen ties no finding to a line of code.
+**Cryptography (CBOM).** Five tools: Prism, CBOMkit, cdxgen `--include-crypto`, qelens `cbom` 0.1.2 and CodeQL
+2.27.6 (its experimental crypto inventory queries: Java `quantum/InventorySlices`, Python
+`cryptography/inventory/new_models`; it has none for Go or JavaScript).
 
 Recall: reviewers read the source of 18 repositories used in no earlier work and listed every cryptographic site.
 A site is found when the tool reports one in the same file within one line. "Standard-API sites" are calls into a
 standard crypto API (Go `crypto/*`, Java JCA, Python `hashlib`/`hmac`/`cryptography`, Node `crypto`, WebCrypto).
-Families count only when the tool ties the family to a line of code.
 
-| set | standard-API sites | Prism v2.7.0, all recorded sites | Prism v2.7.0, CBOM assets only | CBOMkit | cdxgen `--include-crypto` |
-|---|---|---|---|---|---|
-| 6 repositories, 2026-12-11 | 290 | 82.4% (239) | 68.6% (199) | 1.0% (3) | 0% |
-| 12 repositories, 2026-12-13 | 469 | 86.8% (407) | 65.9% (309) | 7.2% (34) | 0% |
-| both | 759 | **85.1%** (646) | **66.9%** (508) | 4.9% (37) | 0% |
+| set | standard-API sites | Prism v2.7.2, all recorded sites | Prism v2.7.2, CBOM assets | CodeQL | CBOMkit | qelens | cdxgen |
+|---|---|---|---|---|---|---|---|
+| 6 repositories, 2026-12-11 | 290 | 82.4% | 68.6% | 9.0% | 1.0% | 9.0% | 0% |
+| 12 repositories, 2026-12-13 | 469 | 87.6% | 65.9% | 18.1% | 7.2% | 4.9% | 0% |
+| both | 759 | **85.6%** (650) | **66.9%** (508) | 14.6% (111) | 4.9% (37) | 6.5% (49) | 0% |
+| Java and Python repositories only | 306 | 83.0% (254) | 55.9% (171) | 36.3% (111) | 12.1% (37) | 7.8% (24) | 0% |
 
-Prism v2.6.0 on the 12-repository set was 69.5% all recorded sites and 48.0% assets only. The set showed three
-gaps, fixed in v2.7.0, and was then rerun unchanged: Node crypto and WebCrypto reached through values the
-type checker cannot follow (node-jose 1 → 67 of 78, simplewebauthn 0 → 7 of 7); Python methods on a crypto object
-held in a local name (jwcrypto 9 → 17 of 17); and operations on a value whose algorithm is known, now listed as
-uses of that asset. On 71 earlier repositories the fixes added 124 sites and removed or relabelled none; every
-added site was read against its source.
+The last row is the 9 repositories in the languages CodeQL and CBOMkit read. Algorithm families tied to a line of
+code, 12-repository set: Prism 71.1% (96/135), qelens 37.0%, CodeQL 28.1%, CBOMkit 20.0%, cdxgen 0%; qelens'
+families come mostly from import lines, which the scorer counts as code.
 
-12-repository set, every listed site (1,893): Prism v2.7.0 40.5% (assets only 30.9%), CBOMkit 4.2%, cdxgen 0%.
-Algorithm families: Prism 71.1% (96/135), CBOMkit 20.0%, cdxgen 0%. Data and scorers:
-[heldout-2026-12-11](data/heldout-2026-12-11/cbom_recall.py), [heldout-2026-12-13](data/heldout-2026-12-13/cbom_recall.py),
-with the reference lists, each tool's extracted sites, and the blind precision sample with its verdicts and key.
+Prism v2.6.0 on the 12-repository set was 69.5% all recorded sites and 48.0% assets only. The set showed gaps,
+fixed in v2.7.0–v2.7.2, and was then rerun unchanged: Node crypto and WebCrypto reached through values the type
+checker cannot follow (node-jose 1 → 67 of 78, simplewebauthn 0 → 7 of 7); Python methods on a crypto object held
+in a local name (jwcrypto 9 → 17 of 17); methods on a Node crypto object, also through a promise; and operations
+on a value whose algorithm is known, listed as uses of that asset. On 71 earlier repositories the fixes added 166
+sites and removed or relabelled none; every added site was read against its source.
+
+Precision: claims were drawn at random from each tool's output and judged against the source by reviewers not told
+which tool made them. "Fully correct" names the right algorithm with its parameters; "correct or under-specified"
+also counts a right algorithm missing a parameter (for example, AES without its mode).
+
+| sample | claims | fully correct | correct or under-specified |
+|---|---|---|---|
+| Prism v2.6.0, 12 repositories, round 1 | 150 | 84.7% (78–90%) | 96.0% (92–98%) |
+| Prism v2.7, 12 repositories, round 2 | 150 | 68.0% (60–75%) | 92.7% (87–96%) |
+| **Prism, both rounds** | 300 | **76.3%** (71–81%) | **94.3%** (91–96%) |
+| CodeQL, round 2 | 60 | 41.7% (30–54%) | 78.3% (66–87%) |
+| CBOMkit, round 1 | 60 | 28.3% (19–41%) | 65.0% (52–76%) |
+| qelens, round 2 | 60 | 6.7% (3–16%) | 10.0% (5–20%) |
+
+The two Prism rounds differ by sample, not by reviewer: on the 17 claims both rounds judged, 16 verdicts agree, and
+137 of round 2's 150 claims are sites v2.6.0 already listed. Round 2 drew more test code that reads a key's parts
+(`getModulus()` in an assertion), which Prism lists as an RSA site and the reviewers judged wrong. Most of qelens'
+claims are import lines and exception types (`GENERALSECURITYEXCEPTION`). Earlier samples (v2.3.0–v2.4.0, 6–13
+repositories): 82%, 66%, 70% and 93% fully correct; 93.0%, 91.0%, 92.8% and 100% correct or under-specified.
+cdxgen ties no finding to a line of code.
+
+Data and scorers: [heldout-2026-12-11](data/heldout-2026-12-11/cbom_recall.py),
+[heldout-2026-12-13](data/heldout-2026-12-13/cbom_recall.py), with the reference lists, each tool's extracted
+sites, and both precision rounds with their claims, verdicts and keys.
 
 What Prism still misses:
 
 - sshj, 42 of 141: calls on sshj's own `Signature`, `Cipher` and `MAC` interfaces. The scorer counts them as
   standard API because the names match; they are the library's wrappers, and Prism lists the JCA calls inside them.
 - Assets only: a constant-time compare (`hmac.Equal`, `compare_digest`) names no algorithm and is not an asset
-  (gokrb5's 24 misses); an operation on a key or cipher held in a struct field or passed as a parameter is
-  recorded but not tied to its asset.
+  (gokrb5's 24 misses). An operation on a cipher or digest held in a field of a shared base class (sshj's
+  `BaseDigest`, `BaseCipher`) is recorded but not tied to an asset: each subclass gives it a different algorithm.
 - Algorithms named by a string a library reads (JWS `"RS256"`, a table of signature methods). No tool reads those.
 
-CBOMkit reads Java, Python and C# only, so Go and JavaScript repositories count as misses; its 34 on the
-12-repository set are in armadillo and sshj (Java). On java-jwt, jsoup and pyjwt (2026-12-11) it found 3 of 69.
-cdxgen lists key and certificate files by name and no line of code. Limits: one run per tool; the 12-repository
-reference was built by two reviewers per repository with an adjudicator for disagreements, the 6-repository one by
-one reviewer.
+CBOMkit reads Java, Python and C# only; CodeQL's crypto inventory Java and Python only. cdxgen lists key and
+certificate files by name and no line of code. Limits: one run per tool; the 12-repository reference was built by
+two reviewers per repository with an adjudicator for disagreements, the 6-repository one by one reviewer.
 
 ## By ecosystem (recall, project lockfiles)
 

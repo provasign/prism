@@ -1,0 +1,172 @@
+[
+ {
+  "id": "d003",
+  "verdict": "WRONG",
+  "reason": "Import only."
+ },
+ {
+  "id": "d011",
+  "verdict": "CORRECT",
+  "reason": "PEM EC key, OID secp521r1."
+ },
+ {
+  "id": "d019",
+  "verdict": "WRONG",
+  "reason": "Reference to importKey in a test wrapper; no keygen, no algorithm."
+ },
+ {
+  "id": "d027",
+  "verdict": "WRONG",
+  "reason": "Exception class import."
+ },
+ {
+  "id": "d035",
+  "verdict": "CORRECT",
+  "reason": "java.util.Random, non-cryptographic PRNG, accurately flagged."
+ },
+ {
+  "id": "d043",
+  "verdict": "CORRECT",
+  "reason": "hashes.SHA384 used in PSS/MGF1."
+ },
+ {
+  "id": "d051",
+  "verdict": "WRONG",
+  "reason": "Import only."
+ },
+ {
+  "id": "d059",
+  "verdict": "CORRECT",
+  "reason": "Returns P-384 curve object."
+ },
+ {
+  "id": "d067",
+  "verdict": "CORRECT",
+  "reason": "HMACRIPEMD160 factory registration."
+ },
+ {
+  "id": "d075",
+  "verdict": "PARTIAL",
+  "reason": "AES-KW wrapKey; keygen not here, primitive unspecified."
+ },
+ {
+  "id": "d083",
+  "verdict": "PARTIAL",
+  "reason": "hashlib sha hash for HMAC; claim unspecific."
+ },
+ {
+  "id": "d091",
+  "verdict": "PARTIAL",
+  "reason": "AES block size; code fixes AES-CTS with HMAC mode."
+ },
+ {
+  "id": "d099",
+  "verdict": "WRONG",
+  "reason": "Signature is ECDSA, not DSA."
+ },
+ {
+  "id": "d107",
+  "verdict": "WRONG",
+  "reason": "Import only."
+ },
+ {
+  "id": "d115",
+  "verdict": "WRONG",
+  "reason": "Import only."
+ },
+ {
+  "id": "d123",
+  "verdict": "CORRECT",
+  "reason": "AES-GCM encrypt, 128-bit tag."
+ },
+ {
+  "id": "d131",
+  "verdict": "CORRECT",
+  "reason": "SHA-512 used in A256CBC-HS512."
+ },
+ {
+  "id": "d139",
+  "verdict": "CORRECT",
+  "reason": "OpenSSH ECDSA nistp256 private key."
+ },
+ {
+  "id": "d147",
+  "verdict": "PARTIAL",
+  "reason": "EC key spec for ECDH agreement; not keygen."
+ },
+ {
+  "id": "d155",
+  "verdict": "WRONG",
+  "reason": "Import only."
+ },
+ {
+  "id": "d163",
+  "verdict": "PARTIAL",
+  "reason": "Signature is Ed25519, fixed on line 229."
+ },
+ {
+  "id": "d171",
+  "verdict": "WRONG",
+  "reason": "Exception import."
+ },
+ {
+  "id": "d179",
+  "verdict": "PARTIAL",
+  "reason": "P-256 key file, not keygen; primitive unspecified."
+ },
+ {
+  "id": "d187",
+  "verdict": "WRONG",
+  "reason": "Import only."
+ },
+ {
+  "id": "d195",
+  "verdict": "CORRECT",
+  "reason": "md4.New hash."
+ },
+ {
+  "id": "d203",
+  "verdict": "WRONG",
+  "reason": "Wildcard import only."
+ },
+ {
+  "id": "d211",
+  "verdict": "WRONG",
+  "reason": "Import only."
+ },
+ {
+  "id": "d219",
+  "verdict": "CORRECT",
+  "reason": "os.urandom CSPRNG."
+ },
+ {
+  "id": "d227",
+  "verdict": "CORRECT",
+  "reason": "java.util.Random, insecure PRNG."
+ },
+ {
+  "id": "d235",
+  "verdict": "CORRECT",
+  "reason": "Argon2i selected for key derivation."
+ },
+ {
+  "id": "d243",
+  "verdict": "CORRECT",
+  "reason": "crypto.getRandomValues CSPRNG."
+ },
+ {
+  "id": "d251",
+  "verdict": "WRONG",
+  "reason": "Import only."
+ },
+ {
+  "id": "d259",
+  "verdict": "CORRECT",
+  "reason": "ML-KEM-768 key pair generation."
+ },
+ {
+  "id": "d267",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand.Read."
+ }
+]

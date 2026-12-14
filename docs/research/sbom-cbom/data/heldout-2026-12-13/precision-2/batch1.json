@@ -1,0 +1,485 @@
+[
+ {
+  "id": "d001",
+  "repo": "sshj",
+  "file": "src/main/java/net/schmizz/sshj/userauth/keyprovider/V1PuTTYSecretKeyDerivationFunction.java",
+  "line": 57,
+  "claim": {
+   "name": "SHA1",
+   "assetType": "algorithm"
+  }
+ },
+ {
+  "id": "d009",
+  "repo": "sshj",
+  "file": "src/test/java/com/hierynomus/sshj/userauth/agent/AuthAgentTest.java",
+  "line": 61,
+  "claim": {
+   "name": "EC",
+   "assetType": "algorithm",
+   "algorithmProperties": {}
+  }
+ },
+ {
+  "id": "d017",
+  "repo": "sshj",
+  "file": "src/test/java/net/schmizz/sshj/common/ECDSAKeyFactoryTest.java",
+  "line": 106,
+  "claim": {
+   "name": "unspecified signature",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "cryptoFunctions": [
+     "sign",
+     "verify"
+    ]
+   }
+  }
+ },
+ {
+  "id": "d025",
+  "repo": "gokrb5",
+  "file": "v8/types/Authenticator.go",
+  "line": 52,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  }
+ },
+ {
+  "id": "d033",
+  "repo": "sshj",
+  "file": "src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_ecdsa",
+  "line": 1,
+  "claim": {
+   "name": "EC-P-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "other",
+    "curve": "P-256",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  }
+ },
+ {
+  "id": "d041",
+  "repo": "sshj",
+  "file": "src/main/java/com/hierynomus/sshj/transport/mac/Macs.java",
+  "line": 60,
+  "claim": {
+   "name": "HMAC-SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac",
+    "cryptoFunctions": [
+     "tag"
+    ]
+   }
+  }
+ },
+ {
+  "id": "d049",
+  "repo": "gokrb5",
+  "file": "v8/crypto/rfc4757/keyDerivation.go",
+  "line": 27,
+  "claim": {
+   "name": "MD4",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  }
+ },
+ {
+  "id": "d057",
+  "repo": "sshj",
+  "file": "src/test/java/com/hierynomus/sshj/userauth/keyprovider/OpenSSHKeyV1SecurityKeyTest.java",
+  "line": 147,
+  "claim": {
+   "name": "a cryptographic operation whose algorithm is not determined: Operation with unconfigured algorithm (no known sources). sign(...) file:///private/tmp/claude-501/s/105085785202/scratchpad/cbom2/corpus/sshj/src/test/java/com/hierynomus/sshj/userauth/keyprovider/OpenSSHKeyV1SecurityKeyTest.java:147:80:147:87 sign(...)",
+   "assetType": "algorithm"
+  }
+ },
+ {
+  "id": "d065",
+  "repo": "sshj",
+  "file": "src/main/java/com/hierynomus/sshj/transport/cipher/BlockCiphers.java",
+  "line": 48,
+  "claim": {
+   "name": "AES",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "block-cipher"
+   }
+  }
+ },
+ {
+  "id": "d073",
+  "repo": "sshj",
+  "file": "src/test/java/net/schmizz/sshj/common/ECDSAKeyFactoryTest.java",
+  "line": 127,
+  "claim": {
+   "name": "a cryptographic operation whose algorithm is not determined: verify(...)",
+   "assetType": "algorithm"
+  }
+ },
+ {
+  "id": "d081",
+  "repo": "sio",
+  "file": "sio_test.go",
+  "line": 501,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  }
+ },
+ {
+  "id": "d089",
+  "repo": "jose",
+  "file": "tap/fixtures.ts",
+  "line": 14,
+  "claim": {
+   "name": "Ed25519 public key",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "public-key",
+    "algorithmRef": "crypto/algorithm/Ed25519",
+    "size": 256,
+    "format": "PEM"
+   }
+  }
+ },
+ {
+  "id": "d097",
+  "repo": "sshj",
+  "file": "src/test/java/com/hierynomus/sshj/userauth/fido/SecurityKeyPublicKeyTest.java",
+  "line": 132,
+  "claim": {
+   "name": "a cryptographic operation whose algorithm is not determined: generateKeyPair(...)",
+   "assetType": "algorithm"
+  }
+ },
+ {
+  "id": "d105",
+  "repo": "jwcrypto",
+  "file": "jwcrypto/jwa.py",
+  "line": 163,
+  "claim": {
+   "name": "HMAC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac",
+    "cryptoFunctions": [
+     "tag"
+    ]
+   }
+  }
+ },
+ {
+  "id": "d113",
+  "repo": "jwcrypto",
+  "file": "jwcrypto/jwa.py",
+  "line": 322,
+  "claim": {
+   "name": "Use of algorithm SHA256",
+   "assetType": "algorithm"
+  }
+ },
+ {
+  "id": "d121",
+  "repo": "itsdangerous",
+  "file": "tests/test_itsdangerous/test_serializer.py",
+  "line": 189,
+  "claim": {
+   "name": "SHA-1",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  }
+ },
+ {
+  "id": "d129",
+  "repo": "authlib",
+  "file": "authlib/jose/rfc7519/jwt.py",
+  "line": 157,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  }
+ },
+ {
+  "id": "d137",
+  "repo": "jwcrypto",
+  "file": "jwcrypto/jwa.py",
+  "line": 373,
+  "claim": {
+   "name": "Use of algorithm SHA384",
+   "assetType": "algorithm"
+  }
+ },
+ {
+  "id": "d145",
+  "repo": "armadillo",
+  "file": "armadillo/src/main/java/at/favre/lib/armadillo/AesCbcEncryption.java",
+  "line": 203,
+  "claim": {
+   "name": "AES-CBC-PKCS5",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "block-cipher",
+    "mode": "cbc",
+    "padding": "pkcs5"
+   }
+  }
+ },
+ {
+  "id": "d153",
+  "repo": "sio",
+  "file": "examples_test.go",
+  "line": 41,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  }
+ },
+ {
+  "id": "d161",
+  "repo": "sshj",
+  "file": "src/main/java/net/schmizz/sshj/userauth/keyprovider/Pkcs8KeyPairParser.java",
+  "line": 166,
+  "claim": {
+   "name": "RSA",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  }
+ },
+ {
+  "id": "d169",
+  "repo": "jose",
+  "file": "tap/fixtures.ts",
+  "line": 116,
+  "claim": {
+   "name": "EC-P-521",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "other",
+    "curve": "P-521"
+   }
+  }
+ },
+ {
+  "id": "d177",
+  "repo": "jwcrypto",
+  "file": "jwcrypto/jwa.py",
+  "line": 491,
+  "claim": {
+   "name": "MGF1",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "other"
+   }
+  }
+ },
+ {
+  "id": "d185",
+  "repo": "jwcrypto",
+  "file": "jwcrypto/jwa.py",
+  "line": 1139,
+  "claim": {
+   "name": "Use of algorithm SHA256",
+   "assetType": "algorithm"
+  }
+ },
+ {
+  "id": "d193",
+  "repo": "sshj",
+  "file": "src/main/java/com/hierynomus/sshj/userauth/fido/SecurityKeySigningRequest.java",
+  "line": 139,
+  "claim": {
+   "name": "SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  }
+ },
+ {
+  "id": "d201",
+  "repo": "gokrb5",
+  "file": "v8/crypto/rfc4757/checksum.go",
+  "line": 30,
+  "claim": {
+   "name": "MD5",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  }
+ },
+ {
+  "id": "d209",
+  "repo": "sshj",
+  "file": "src/test/java/net/schmizz/sshj/userauth/PublickeySuccessBeforeSignatureTest.java",
+  "line": 57,
+  "claim": {
+   "name": "EC",
+   "assetType": "algorithm",
+   "algorithmProperties": {}
+  }
+ },
+ {
+  "id": "d217",
+  "repo": "jwcrypto",
+  "file": "jwcrypto/jwa.py",
+  "line": 386,
+  "claim": {
+   "name": "RSA-PSS",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature"
+   }
+  }
+ },
+ {
+  "id": "d225",
+  "repo": "itsdangerous",
+  "file": "src/itsdangerous/signer.py",
+  "line": 207,
+  "claim": {
+   "name": "HMAC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac",
+    "cryptoFunctions": [
+     "tag"
+    ]
+   }
+  }
+ },
+ {
+  "id": "d233",
+  "repo": "sshj",
+  "file": "src/test/java/com/hierynomus/sshj/userauth/fido/SecurityKeyPublicKeyTest.java",
+  "line": 140,
+  "claim": {
+   "name": "Ed25519",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "cryptoFunctions": [
+     "keygen",
+     "sign"
+    ]
+   }
+  }
+ },
+ {
+  "id": "d241",
+  "repo": "sio",
+  "file": "fuzz_test.go",
+  "line": 104,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  }
+ },
+ {
+  "id": "d249",
+  "repo": "password4j",
+  "file": "src/test/com/password4j/BalloonHashingFunctionTest.java",
+  "line": 106,
+  "claim": {
+   "name": "SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  }
+ },
+ {
+  "id": "d257",
+  "repo": "jose",
+  "file": "tap/fixtures.ts",
+  "line": 170,
+  "claim": {
+   "name": "RSA-2048 public key",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "public-key",
+    "algorithmRef": "crypto/algorithm/RSA-2048",
+    "size": 2048,
+    "format": "PEM"
+   }
+  }
+ },
+ {
+  "id": "d265",
+  "repo": "gokrb5",
+  "file": "types/Authenticator.go",
+  "line": 34,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  }
+ }
+]
