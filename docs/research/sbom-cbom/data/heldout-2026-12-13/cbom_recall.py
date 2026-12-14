@@ -7,7 +7,7 @@ reports a site in the same file within one line. "std" items are calls into a
 standard crypto API (the STD pattern, matched on the API name). Families count
 for a tool only when it ties the family to a line of source code.
 cbom-recall-occurrences.json holds each tool's sites and families, extracted
-from its output: Prism v2.6.0 and v2.7.2 (cbom --format cyclonedx for assets
+from its output: Prism v2.6.0 and v2.8.0 (cbom --format cyclonedx for assets
 only, --format json for all recorded sites), CBOMkit (cbomkit-action, image of
 2026-12-08), cdxgen --include-crypto --spec-version 1.6, qelens cbom 0.1.2
 (scan -f cyclonedx) and CodeQL 2.27.6 (Java experimental/quantum/InventorySlices

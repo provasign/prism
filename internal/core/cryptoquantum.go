@@ -82,7 +82,7 @@ func cryptoQuantumName(name, primitive string) (CryptoQuantum, bool) {
 		for _, c := range []string{"X25519", "X448", "SECP", "P256", "P384", "P521", "CURVE25519"} {
 			if strings.Contains(flat, c) {
 				return CryptoQuantum{Class: QuantumHybrid, Role: "key establishment",
-					Standard: "ML-KEM (FIPS 203) with a classical key exchange"}, true
+					Standard: "FIPS 203, with a classical key exchange"}, true
 			}
 		}
 	}

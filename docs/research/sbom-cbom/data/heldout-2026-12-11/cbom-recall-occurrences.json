@@ -2453,13 +2453,14 @@
 }
 }
 },
-"Prism v2.7.2 (all sites)": {
+"Prism v2.8.0 (all sites)": {
 "caddy": {
 "families": [
 "AES",
 "Argon2",
 "CSPRNG",
 "ChaCha20",
+"DSA",
 "ECDH",
 "ECDSA",
 "EdDSA",
@@ -3686,13 +3687,14 @@
 }
 }
 },
-"Prism v2.7.2 (assets only)": {
+"Prism v2.8.0 (assets only)": {
 "caddy": {
 "families": [
 "AES",
 "Argon2",
 "CSPRNG",
 "ChaCha20",
+"DSA",
 "ECDH",
 "ECDSA",
 "EdDSA",
@@ -4115,9 +4117,6 @@
 256,
 302
 ],
-"lib/src/main/java/com/auth0/jwt/algorithms/ECDSAAlgorithm.java": [
-194
-],
 "lib/src/test/java/com/auth0/jwt/ConcurrentVerifyTest.java": [
 109,
 118,
@@ -4200,12 +4199,6 @@
 446,
 450,
 453,
-468,
-471,
-490,
-493,
-512,
-515,
 529,
 548,
 549,
@@ -4301,12 +4294,6 @@
 463,
 467,
 470,
-485,
-488,
-507,
-510,
-529,
-532,
 548,
 549,
 558,

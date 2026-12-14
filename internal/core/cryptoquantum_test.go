@@ -39,8 +39,8 @@ func TestCryptoQuantumOf(t *testing.T) {
 		{"SLH-DSA-SHAKE-256f", "signature", want{QuantumPost, "signature", "FIPS 205", 5}},
 		{"LMS", "signature", want{QuantumPost, "signature", "NIST SP 800-208", -1}},
 		{"Falcon", "signature", want{QuantumPost, "signature", "", -1}},
-		{"X25519MLKEM768", "kem", want{QuantumHybrid, "key establishment", "ML-KEM (FIPS 203) with a classical key exchange", -1}},
-		{"SecP256r1MLKEM768", "kem", want{QuantumHybrid, "key establishment", "ML-KEM (FIPS 203) with a classical key exchange", -1}},
+		{"X25519MLKEM768", "kem", want{QuantumHybrid, "key establishment", "FIPS 203, with a classical key exchange", -1}},
+		{"SecP256r1MLKEM768", "kem", want{QuantumHybrid, "key establishment", "FIPS 203, with a classical key exchange", -1}},
 	} {
 		q, ok := CryptoQuantumOf(CryptoAsset{Type: "algorithm", Name: c.name, Primitive: c.prim})
 		lv := -1

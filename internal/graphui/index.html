@@ -500,7 +500,7 @@ let loadSeq = 0;
 async function load() {
   const seq = ++loadSeq;
   syncTools();
-  const slow = setTimeout(() => { if (seq === loadSeq) overlay("loading", S.mode === "impact" ? "Computing change impact…" : S.mode === "crypto" ? "Building the CBOM…" : S.mode === "vuln" ? "Finding the code that calls it…" : "Loading graph…"); }, 160);
+  const slow = setTimeout(() => { if (seq === loadSeq) overlay("loading", S.mode === "impact" ? "Computing change impact…" : S.mode === "crypto" ? "Building the CBOM and checking callers…" : S.mode === "vuln" ? "Finding the code that calls it…" : "Loading graph…"); }, 160);
   let d;
   try {
     if (S.mode === "impact") {
