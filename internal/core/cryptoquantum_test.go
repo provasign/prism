@@ -168,3 +168,13 @@ func TestCBOMMarkUncalled(t *testing.T) {
 		t.Errorf("text gives a verdict:\n%s", text)
 	}
 }
+
+// An OpenSSH certificate is not X.509.
+func TestCDXOpenSSHCertificateFormat(t *testing.T) {
+	for format, want := range map[string]string{"OpenSSH certificate": "OpenSSH", "PEM": "X.509", "DER": "X.509"} {
+		p := cdxMaterialProperties(CBOMMaterial{Kind: "certificate", File: "id_rsa-cert.pub", Format: format})
+		if got := p.CertificateProperties.CertificateFormat; got != want {
+			t.Errorf("%s: certificateFormat %q; want %q", format, got, want)
+		}
+	}
+}

@@ -1,0 +1,127 @@
+[
+ {
+  "id": "e025",
+  "verdict": "WRONG",
+  "reason": "Test helper wraps subtle.importKey; no key generation on this line."
+ },
+ {
+  "id": "e026",
+  "verdict": "CORRECT",
+  "reason": "Returns sha1.New as hash function."
+ },
+ {
+  "id": "e027",
+  "verdict": "PARTIAL",
+  "reason": "EC KeyPairGenerator; curve secp256r1 set on next line, not stated."
+ },
+ {
+  "id": "e028",
+  "verdict": "PARTIAL",
+  "reason": "PBKDF2WithHmac<algorithm> SecretKeyFactory; PBKDF2 and HMAC family fixed by prefix."
+ },
+ {
+  "id": "e029",
+  "verdict": "CORRECT",
+  "reason": "EC private key PEM with prime256v1 OID."
+ },
+ {
+  "id": "e030",
+  "verdict": "CORRECT",
+  "reason": "PGP PUBLIC KEY BLOCK begins here."
+ },
+ {
+  "id": "e031",
+  "verdict": "CORRECT",
+  "reason": "secrets.token_bytes for 96-bit IV."
+ },
+ {
+  "id": "e032",
+  "verdict": "CORRECT",
+  "reason": "crypto.createPublicKey from JWK."
+ },
+ {
+  "id": "e033",
+  "verdict": "CORRECT",
+  "reason": "ssh-rsa key with 3072-bit modulus, OpenSSH format."
+ },
+ {
+  "id": "e034",
+  "verdict": "CORRECT",
+  "reason": "ec.generate_private_key; curve chosen at runtime."
+ },
+ {
+  "id": "e035",
+  "verdict": "WRONG",
+  "reason": "Only md5.Size constant used; no MD5 digest computed on this line."
+ },
+ {
+  "id": "e036",
+  "verdict": "CORRECT",
+  "reason": "crypto.getRandomValues generates CEK."
+ },
+ {
+  "id": "e037",
+  "verdict": "CORRECT",
+  "reason": "EC private key with secp384r1 OID."
+ },
+ {
+  "id": "e038",
+  "verdict": "CORRECT",
+  "reason": "Maps HS384 to hashlib.sha384."
+ },
+ {
+  "id": "e039",
+  "verdict": "CORRECT",
+  "reason": "Certificate for ecdsa-sha2-nistp256 key."
+ },
+ {
+  "id": "e040",
+  "verdict": "CORRECT",
+  "reason": "Returns ec.SECP256K1 curve."
+ },
+ {
+  "id": "e041",
+  "verdict": "CORRECT",
+  "reason": "hmac.new with hashlib.sha1."
+ },
+ {
+  "id": "e042",
+  "verdict": "CORRECT",
+  "reason": "Cipher.getInstance of AES/GCM/NoPadding."
+ },
+ {
+  "id": "e043",
+  "verdict": "CORRECT",
+  "reason": "Diffie-Hellman params, key pair generated lines 49-50."
+ },
+ {
+  "id": "e044",
+  "verdict": "CORRECT",
+  "reason": "ssh-ed25519 public key, OpenSSH format."
+ },
+ {
+  "id": "e045",
+  "verdict": "PARTIAL",
+  "reason": "AES-CBC importKey for decrypt; algorithm is fixed, not unspecified."
+ },
+ {
+  "id": "e046",
+  "verdict": "CORRECT",
+  "reason": "default_digest_method set to hashlib.sha256."
+ },
+ {
+  "id": "e047",
+  "verdict": "CORRECT",
+  "reason": "AES-KW algorithm with key length, used for generateKey."
+ },
+ {
+  "id": "e048",
+  "verdict": "CORRECT",
+  "reason": "ecdsa-sha2-nistp384 public key."
+ },
+ {
+  "id": "e049",
+  "verdict": "CORRECT",
+  "reason": "ecdsa-sha2-nistp256 certificate with P-256 key."
+ }
+]

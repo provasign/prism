@@ -55,12 +55,12 @@ Recall: reviewers read the source of 18 repositories used in no earlier work and
 A site is found when the tool reports one in the same file within one line. "Standard-API sites" are calls into a
 standard crypto API (Go `crypto/*`, Java JCA, Python `hashlib`/`hmac`/`cryptography`, Node `crypto`, WebCrypto).
 
-| set | standard-API sites | Prism v2.7.2, all recorded sites | Prism v2.7.2, CBOM assets | CodeQL | CBOMkit | qelens | cdxgen |
+| set | standard-API sites | Prism v2.8.0, all recorded sites | Prism v2.8.0, CBOM assets | CodeQL | CBOMkit | qelens | cdxgen |
 |---|---|---|---|---|---|---|---|
-| 6 repositories, 2026-12-11 | 290 | 82.4% | 68.6% | 9.0% | 1.0% | 9.0% | 0% |
+| 6 repositories, 2026-12-11 | 290 | 82.4% | 68.3% | 9.0% | 1.0% | 9.0% | 0% |
 | 12 repositories, 2026-12-13 | 469 | 87.6% | 65.9% | 18.1% | 7.2% | 4.9% | 0% |
-| both | 759 | **85.6%** (650) | **66.9%** (508) | 14.6% (111) | 4.9% (37) | 6.5% (49) | 0% |
-| Java and Python repositories only | 306 | 83.0% (254) | 55.9% (171) | 36.3% (111) | 12.1% (37) | 7.8% (24) | 0% |
+| both | 759 | **85.6%** (650) | **66.8%** (507) | 14.6% (111) | 4.9% (37) | 6.5% (49) | 0% |
+| Java and Python repositories only | 306 | 83.0% (254) | 55.6% (170) | 36.3% (111) | 12.1% (37) | 7.8% (24) | 0% |
 
 The last row is the 9 repositories in the languages CodeQL and CBOMkit read. Algorithm families tied to a line of
 code, 12-repository set: Prism 71.1% (96/135), qelens 37.0%, CodeQL 28.1%, CBOMkit 20.0%, cdxgen 0%; qelens'
@@ -71,7 +71,9 @@ fixed in v2.7.0–v2.7.2, and was then rerun unchanged: Node crypto and WebCrypt
 checker cannot follow (node-jose 1 → 67 of 78, simplewebauthn 0 → 7 of 7); Python methods on a crypto object held
 in a local name (jwcrypto 9 → 17 of 17); methods on a Node crypto object, also through a promise; and operations
 on a value whose algorithm is known, listed as uses of that asset. On 71 earlier repositories the fixes added 166
-sites and removed or relabelled none; every added site was read against its source.
+sites and removed or relabelled none; every added site was read against its source. v2.8.0 lists a JDK key's
+getter (`RSAKey.getModulus()`) as an operation, not an RSA or EC site: 63 lines leave the assets view, 4 of them
+reference sites (a point encoding, a curve-order check), which stay listed as operations.
 
 Precision: claims were drawn at random from each tool's output and judged against the source by reviewers not told
 which tool made them. "Fully correct" names the right algorithm with its parameters; "correct or under-specified"
@@ -81,21 +83,36 @@ also counts a right algorithm missing a parameter (for example, AES without its 
 |---|---|---|---|
 | Prism v2.6.0, 12 repositories, round 1 | 150 | 84.7% (78–90%) | 96.0% (92–98%) |
 | Prism v2.7, 12 repositories, round 2 | 150 | 68.0% (60–75%) | 92.7% (87–96%) |
-| **Prism, both rounds** | 300 | **76.3%** (71–81%) | **94.3%** (91–96%) |
+| Prism v2.8.0, 12 repositories, round 3 | 100 | 68.0% (58–76%) | 92.0% (85–96%) |
+| **Prism, all rounds** | 400 | **74.2%** (70–78%) | **93.8%** (91–96%) |
 | CodeQL, round 2 | 60 | 41.7% (30–54%) | 78.3% (66–87%) |
 | CBOMkit, round 1 | 60 | 28.3% (19–41%) | 65.0% (52–76%) |
 | qelens, round 2 | 60 | 6.7% (3–16%) | 10.0% (5–20%) |
 
-The two Prism rounds differ by sample, not by reviewer: on the 17 claims both rounds judged, 16 verdicts agree, and
+Prism's rounds 1 and 2 differ by sample, not by reviewer: on the 17 claims both rounds judged, 16 verdicts agree, and
 137 of round 2's 150 claims are sites v2.6.0 already listed. Round 2 drew more test code that reads a key's parts
-(`getModulus()` in an assertion), which Prism lists as an RSA site and the reviewers judged wrong. Most of qelens'
+(`getModulus()` in an assertion), which v2.7 listed as an RSA site and the reviewers judged wrong; v2.8.0 lists
+them as operations. Round 3 drew none of them (they were 4% of sites), and its figures match round 2's. Most of its
+partial verdicts are a function the asset has elsewhere ("keygen") claimed at a line that only holds or loads a key:
+CycloneDX states an asset's functions once, for all its occurrences, and the claims carry them to each line. Its
+wrong verdicts: a size constant (`aes.BlockSize`, `md5.Size`; in gokrb5 the only trace of AES in its own code, so
+they stay listed), key files, a test wrapper of `importKey`, an HMAC import claimed as encryption, a feature check of
+a PSS constant, and an OpenSSH certificate written as X.509 (fixed in v2.8.0). Most of qelens'
 claims are import lines and exception types (`GENERALSECURITYEXCEPTION`). Earlier samples (v2.3.0–v2.4.0, 6–13
 repositories): 82%, 66%, 70% and 93% fully correct; 93.0%, 91.0%, 92.8% and 100% correct or under-specified.
 cdxgen ties no finding to a line of code.
 
+**Post-quantum labels (v2.8.0).** Each asymmetric algorithm and key file is labelled quantum-vulnerable (NIST IR
+8547), post-quantum (FIPS 203/204/205, SP 800-208) or hybrid, with its role. On the 18 repositories every asymmetric
+asset and key file got a label, and none was wrong on reading: plain `RSA` and `RSA-2048` keys are "key", not
+"encryption", since the catalog cannot tell whether such a key signs. Assets whose algorithm the code does not name
+stay unlabelled. Quantum-vulnerable sites, outside tests: sshj 257 of 458, caddy 48 of 89, jose 24 of 32. Post-quantum:
+sshj (ML-KEM-768, ML-DSA), caddy (X25519MLKEM768, a hybrid, named in its TLS configuration code). `--callers` marks
+sites in functions the call graph finds no caller for: 1 of caddy's 453 crypto sites and none of sshj's.
+
 Data and scorers: [heldout-2026-12-11](data/heldout-2026-12-11/cbom_recall.py),
 [heldout-2026-12-13](data/heldout-2026-12-13/cbom_recall.py), with the reference lists, each tool's extracted
-sites, and both precision rounds with their claims, verdicts and keys.
+sites, and the three precision rounds with their claims, verdicts and keys.
 
 What Prism still misses:
 

@@ -1,0 +1,400 @@
+[
+ {
+  "id": "e025",
+  "repo": "jose",
+  "file": "test/jwks/local.test.ts",
+  "line": 10,
+  "claim": {
+   "name": "unspecified algorithm",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "other",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  }
+ },
+ {
+  "id": "e026",
+  "repo": "gokrb5",
+  "file": "crypto/aes128-cts-hmac-sha1-96.go",
+  "line": 44,
+  "claim": {
+   "name": "SHA-1",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  }
+ },
+ {
+  "id": "e027",
+  "repo": "sshj",
+  "file": "src/test/java/com/hierynomus/sshj/userauth/fido/SecurityKeyPublicKeyTest.java",
+  "line": 52,
+  "claim": {
+   "name": "EC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "other",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  }
+ },
+ {
+  "id": "e028",
+  "repo": "password4j",
+  "file": "src/main/java/com/password4j/PBKDF2Function.java",
+  "line": 129,
+  "claim": {
+   "name": "unspecified key derivation",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "kdf",
+    "cryptoFunctions": [
+     "keyderive"
+    ]
+   }
+  }
+ },
+ {
+  "id": "e029",
+  "repo": "sshj",
+  "file": "src/itest/docker-image/test-container/ssh_host_ecdsa_key",
+  "line": 1,
+  "claim": {
+   "name": "EC-P-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "other",
+    "curve": "P-256",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  }
+ },
+ {
+  "id": "e030",
+  "repo": "sops",
+  "file": "pgp/sops_functional_tests_key.asc",
+  "line": 144,
+  "claim": {
+   "name": "OpenPGP public key",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "public-key",
+    "format": "OpenPGP"
+   }
+  }
+ },
+ {
+  "id": "e031",
+  "repo": "authlib",
+  "file": "authlib/jose/rfc7518/jwe_algs.py",
+  "line": 157,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  }
+ },
+ {
+  "id": "e032",
+  "repo": "jose",
+  "file": "tap/keyobject-stub.ts",
+  "line": 33,
+  "claim": {
+   "name": "public key",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "public-key"
+   }
+  }
+ },
+ {
+  "id": "e033",
+  "repo": "sshj",
+  "file": "src/itest/resources/keyfiles/id_rsa2.pub",
+  "line": 1,
+  "claim": {
+   "name": "RSA-3072 public key",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "public-key",
+    "size": 3072,
+    "format": "OpenSSH"
+   }
+  }
+ },
+ {
+  "id": "e034",
+  "repo": "authlib",
+  "file": "authlib/jose/rfc7518/ec_key.py",
+  "line": 102,
+  "claim": {
+   "name": "EC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "other",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  }
+ },
+ {
+  "id": "e035",
+  "repo": "gokrb5",
+  "file": "v8/crypto/rc4-hmac.go",
+  "line": 63,
+  "claim": {
+   "name": "MD5",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  }
+ },
+ {
+  "id": "e036",
+  "repo": "jose",
+  "file": "src/lib/content_encryption.ts",
+  "line": 11,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  }
+ },
+ {
+  "id": "e037",
+  "repo": "sshj",
+  "file": "src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_ed25519",
+  "line": 1,
+  "claim": {
+   "name": "EC-P-384",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "other",
+    "curve": "P-384",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  }
+ },
+ {
+  "id": "e038",
+  "repo": "authlib",
+  "file": "authlib/oidc/core/util.py",
+  "line": 8,
+  "claim": {
+   "name": "SHA-384",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  }
+ },
+ {
+  "id": "e039",
+  "repo": "sshj",
+  "file": "src/itest/resources/keyfiles/certificates/id_ecdsa_256_rfc4716_signed_by_rsa-cert.pub",
+  "line": 1,
+  "claim": {
+   "name": "EC-P-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "other",
+    "curve": "P-256",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  }
+ },
+ {
+  "id": "e040",
+  "repo": "jwcrypto",
+  "file": "jwcrypto/jwk.py",
+  "line": 548,
+  "claim": {
+   "name": "EC-secp256k1",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "other",
+    "curve": "secp256k1"
+   }
+  }
+ },
+ {
+  "id": "e041",
+  "repo": "authlib",
+  "file": "authlib/oauth1/rfc5849/signature.py",
+  "line": 279,
+  "claim": {
+   "name": "HMAC-SHA-1",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac",
+    "cryptoFunctions": [
+     "tag"
+    ]
+   }
+  }
+ },
+ {
+  "id": "e042",
+  "repo": "armadillo",
+  "file": "armadillo/src/main/java/at/favre/lib/armadillo/AesGcmEncryption.java",
+  "line": 127,
+  "claim": {
+   "name": "AES-GCM",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "ae",
+    "mode": "gcm"
+   }
+  }
+ },
+ {
+  "id": "e043",
+  "repo": "sshj",
+  "file": "src/main/java/net/schmizz/sshj/transport/kex/DH.java",
+  "line": 47,
+  "claim": {
+   "name": "FFDH",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "key-agree",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  }
+ },
+ {
+  "id": "e044",
+  "repo": "sshj",
+  "file": "src/itest/docker-image/test-container/trusted_ca_keys",
+  "line": 4,
+  "claim": {
+   "name": "Ed25519 public key",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "public-key",
+    "size": 256,
+    "format": "OpenSSH"
+   }
+  }
+ },
+ {
+  "id": "e045",
+  "repo": "node-jose",
+  "file": "lib/algorithms/aes-cbc-hmac-sha2.js",
+  "line": 156,
+  "claim": {
+   "name": "unspecified algorithm",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "other",
+    "cryptoFunctions": [
+     "decrypt",
+     "encrypt"
+    ]
+   }
+  }
+ },
+ {
+  "id": "e046",
+  "repo": "itsdangerous",
+  "file": "tests/test_itsdangerous/test_serializer.py",
+  "line": 168,
+  "claim": {
+   "name": "SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  }
+ },
+ {
+  "id": "e047",
+  "repo": "jose",
+  "file": "src/key/generate_secret.ts",
+  "line": 112,
+  "claim": {
+   "name": "AES-KW",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "other",
+    "mode": "other",
+    "cryptoFunctions": [
+     "decrypt",
+     "encrypt",
+     "keygen"
+    ]
+   }
+  }
+ },
+ {
+  "id": "e048",
+  "repo": "sshj",
+  "file": "src/itest/resources/keyfiles/certificates/id_ecdsa_384_pem_signed_by_ecdsa.pub",
+  "line": 1,
+  "claim": {
+   "name": "EC-P-384",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "other",
+    "curve": "P-384",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  }
+ },
+ {
+  "id": "e049",
+  "repo": "sshj",
+  "file": "src/itest/docker-image/test-container/host_keys/ssh_host_ecdsa_256_key-cert.pub",
+  "line": 1,
+  "claim": {
+   "name": "EC-P-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "other",
+    "curve": "P-256",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  }
+ }
+]

@@ -726,9 +726,14 @@ func cdxMaterialProperties(m CBOMMaterial) *CDXCryptoProperties {
 		if m.Entry != "" {
 			ext = ""
 		}
+		// An OpenSSH certificate (ssh-rsa-cert-v01) is not X.509.
+		format := "X.509"
+		if strings.HasPrefix(m.Format, "OpenSSH") {
+			format = "OpenSSH"
+		}
 		return &CDXCryptoProperties{AssetType: "certificate", CertificateProperties: &CDXCertificateProps{
 			SubjectName: m.Subject, IssuerName: m.Issuer, NotValidBefore: m.NotBefore, NotValidAfter: m.NotAfter,
-			SignatureAlgorithmRef: m.SignatureRef, CertificateFormat: "X.509", CertificateExtension: ext}}
+			SignatureAlgorithmRef: m.SignatureRef, CertificateFormat: format, CertificateExtension: ext}}
 	}
 	kind := m.Kind
 	switch kind {

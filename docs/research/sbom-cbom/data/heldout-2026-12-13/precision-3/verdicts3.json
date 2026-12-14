@@ -1,0 +1,127 @@
+[
+ {
+  "id": "e075",
+  "verdict": "CORRECT",
+  "reason": "ChaCha20 cipher name passed to ChachaPolyCipher factory"
+ },
+ {
+  "id": "e076",
+  "verdict": "PARTIAL",
+  "reason": "Encrypted RSA private key fixture; RSA correct but no keygen occurs"
+ },
+ {
+  "id": "e077",
+  "verdict": "PARTIAL",
+  "reason": "RSA public key built from spec; key import, not keygen"
+ },
+ {
+  "id": "e078",
+  "verdict": "PARTIAL",
+  "reason": "Fixture X.509 cert with P-256 key; no key generation"
+ },
+ {
+  "id": "e079",
+  "verdict": "PARTIAL",
+  "reason": "EC public key loaded from JWK; curve not fixed here, no keygen"
+ },
+ {
+  "id": "e080",
+  "verdict": "CORRECT",
+  "reason": "md4.New() digest of password bytes"
+ },
+ {
+  "id": "e081",
+  "verdict": "CORRECT",
+  "reason": "hmac.new with hashlib.sha256"
+ },
+ {
+  "id": "e082",
+  "verdict": "CORRECT",
+  "reason": "KeyPairGenerator EC with secp256r1, generateKeyPair"
+ },
+ {
+  "id": "e083",
+  "verdict": "PARTIAL",
+  "reason": "importKey from JWK for verify; algorithm caller-supplied, not keygen"
+ },
+ {
+  "id": "e084",
+  "verdict": "CORRECT",
+  "reason": "PEM DSA private key file, encrypted"
+ },
+ {
+  "id": "e085",
+  "verdict": "CORRECT",
+  "reason": "HmacSHA512 MAC factory"
+ },
+ {
+  "id": "e086",
+  "verdict": "PARTIAL",
+  "reason": "EC keypair generated but curve secp256r1 fixed and omitted from claim"
+ },
+ {
+  "id": "e087",
+  "verdict": "CORRECT",
+  "reason": "ssh-rsa public key with 1024-bit modulus"
+ },
+ {
+  "id": "e088",
+  "verdict": "CORRECT",
+  "reason": "a is \"MD5\" in this test"
+ },
+ {
+  "id": "e089",
+  "verdict": "PARTIAL",
+  "reason": "EC keypair generated but curve secp256r1 fixed and omitted from claim"
+ },
+ {
+  "id": "e090",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand.Reader passed as Rand"
+ },
+ {
+  "id": "e091",
+  "verdict": "WRONG",
+  "reason": "OpenSSH ssh-rsa-cert, not X.509 format"
+ },
+ {
+  "id": "e092",
+  "verdict": "CORRECT",
+  "reason": "HMACRIPEMD160 truncated to 96 bits variant"
+ },
+ {
+  "id": "e093",
+  "verdict": "PARTIAL",
+  "reason": "ssh-rsa public key 2048-bit; authorized_keys entry, no keygen"
+ },
+ {
+  "id": "e094",
+  "verdict": "CORRECT",
+  "reason": "SHA256 hash class used with ECDSA signing"
+ },
+ {
+  "id": "e095",
+  "verdict": "PARTIAL",
+  "reason": "Ed25519 certificate file; no keygen or sign here"
+ },
+ {
+  "id": "e096",
+  "verdict": "CORRECT",
+  "reason": "ConcatKDFHash with SHA256 in ECDH-ES"
+ },
+ {
+  "id": "e097",
+  "verdict": "CORRECT",
+  "reason": "MessageDigest SHA-256 digest"
+ },
+ {
+  "id": "e098",
+  "verdict": "PARTIAL",
+  "reason": "OpenSSH ECDSA P-521 private key file; no keygen"
+ },
+ {
+  "id": "e099",
+  "verdict": "PARTIAL",
+  "reason": "Ed25519 keygen correct; signature is mocked, no signing"
+ }
+]

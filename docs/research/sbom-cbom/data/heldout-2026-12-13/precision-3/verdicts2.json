@@ -1,0 +1,127 @@
+[
+ {
+  "id": "e050",
+  "verdict": "CORRECT",
+  "reason": "RSA-PSS signing via cryptography padding.PSS"
+ },
+ {
+  "id": "e051",
+  "verdict": "PARTIAL",
+  "reason": "Ed25519 keygen only on this line; no signing here"
+ },
+ {
+  "id": "e052",
+  "verdict": "CORRECT",
+  "reason": "hmac.New(md5.New) is HMAC-MD5"
+ },
+ {
+  "id": "e053",
+  "verdict": "CORRECT",
+  "reason": "Ed25519 Signature sign of hash; key generated in same test"
+ },
+ {
+  "id": "e054",
+  "verdict": "PARTIAL",
+  "reason": "RSA-2048 private key file; no keygen, just key material"
+ },
+ {
+  "id": "e055",
+  "verdict": "CORRECT",
+  "reason": "EC keygen with secp256r1"
+ },
+ {
+  "id": "e056",
+  "verdict": "CORRECT",
+  "reason": "os.urandom for client secret"
+ },
+ {
+  "id": "e057",
+  "verdict": "WRONG",
+  "reason": "Only feature detection of a PSS salt-length constant, no use"
+ },
+ {
+  "id": "e058",
+  "verdict": "CORRECT",
+  "reason": "hashlib.md5 used as digest method for signer"
+ },
+ {
+  "id": "e059",
+  "verdict": "CORRECT",
+  "reason": "HmacSHA256 MAC factory"
+ },
+ {
+  "id": "e060",
+  "verdict": "CORRECT",
+  "reason": "AES with GCM mode encrypt"
+ },
+ {
+  "id": "e061",
+  "verdict": "PARTIAL",
+  "reason": "EC keygen with secp256r1; claim omits curve"
+ },
+ {
+  "id": "e062",
+  "verdict": "CORRECT",
+  "reason": "KeyPairGenerator EC keygen"
+ },
+ {
+  "id": "e063",
+  "verdict": "PARTIAL",
+  "reason": "ECDSA nistp256 certificate file, key material not keygen"
+ },
+ {
+  "id": "e064",
+  "verdict": "CORRECT",
+  "reason": "createCipheriv aes-256-gcm encrypt"
+ },
+ {
+  "id": "e065",
+  "verdict": "WRONG",
+  "reason": "WebCrypto HMAC verify import, not encrypt/decrypt or unspecified"
+ },
+ {
+  "id": "e066",
+  "verdict": "CORRECT",
+  "reason": "OpenSSH ssh-rsa public key, 2048-bit modulus"
+ },
+ {
+  "id": "e067",
+  "verdict": "CORRECT",
+  "reason": "MessageDigest SHA-256 digest"
+ },
+ {
+  "id": "e068",
+  "verdict": "PARTIAL",
+  "reason": "Subtle verify only on this line; algorithm RSASSA, sign not here"
+ },
+ {
+  "id": "e069",
+  "verdict": "CORRECT",
+  "reason": "crypto.getRandomValues random bytes"
+ },
+ {
+  "id": "e070",
+  "verdict": "CORRECT",
+  "reason": "PEM SPKI public key is P-384 EC"
+ },
+ {
+  "id": "e071",
+  "verdict": "CORRECT",
+  "reason": "DESede/CBC/NoPadding"
+ },
+ {
+  "id": "e072",
+  "verdict": "CORRECT",
+  "reason": "ssh-ed25519 OpenSSH public key"
+ },
+ {
+  "id": "e073",
+  "verdict": "PARTIAL",
+  "reason": "Ed25519 certificate file; no keygen or sign operations"
+ },
+ {
+  "id": "e074",
+  "verdict": "PARTIAL",
+  "reason": "AES-KW wrapKey; claim lists encrypt/decrypt/keygen, mode other"
+ }
+]

@@ -1,0 +1,399 @@
+[
+ {
+  "id": "e075",
+  "repo": "sshj",
+  "file": "src/main/java/com/hierynomus/sshj/transport/cipher/ChachaPolyCiphers.java",
+  "line": 23,
+  "claim": {
+   "name": "ChaCha20",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "stream-cipher"
+   }
+  }
+ },
+ {
+  "id": "e076",
+  "repo": "sshj",
+  "file": "src/test/resources/keyformats/signed",
+  "line": 1,
+  "claim": {
+   "name": "RSA",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  }
+ },
+ {
+  "id": "e077",
+  "repo": "sshj",
+  "file": "src/main/java/net/schmizz/sshj/common/KeyType.java",
+  "line": 59,
+  "claim": {
+   "name": "RSA",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  }
+ },
+ {
+  "id": "e078",
+  "repo": "jose",
+  "file": "tap/fixtures.ts",
+  "line": 50,
+  "claim": {
+   "name": "EC-P-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "other",
+    "curve": "P-256",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  }
+ },
+ {
+  "id": "e079",
+  "repo": "authlib",
+  "file": "authlib/jose/rfc7518/ec_key.py",
+  "line": 74,
+  "claim": {
+   "name": "EC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "other",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  }
+ },
+ {
+  "id": "e080",
+  "repo": "gokrb5",
+  "file": "v8/crypto/rfc4757/keyDerivation.go",
+  "line": 27,
+  "claim": {
+   "name": "MD4",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  }
+ },
+ {
+  "id": "e081",
+  "repo": "authlib",
+  "file": "tests/jose/test_jwt.py",
+  "line": 46,
+  "claim": {
+   "name": "HMAC-SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac",
+    "cryptoFunctions": [
+     "tag"
+    ]
+   }
+  }
+ },
+ {
+  "id": "e082",
+  "repo": "sshj",
+  "file": "src/test/java/com/hierynomus/sshj/userauth/fido/SecurityKeyPublicKeyTest.java",
+  "line": 53,
+  "claim": {
+   "name": "EC-P-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "other",
+    "curve": "P-256",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  }
+ },
+ {
+  "id": "e083",
+  "repo": "simplewebauthn",
+  "file": "packages/server/src/helpers/iso/isoCrypto/importJWKKey.ts",
+  "line": 15,
+  "claim": {
+   "name": "unspecified algorithm",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "other",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  }
+ },
+ {
+  "id": "e084",
+  "repo": "sshj",
+  "file": "src/test/resources/keytypes/certificate/test_dsa",
+  "line": 1,
+  "claim": {
+   "name": "DSA private key",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "private-key",
+    "format": "PEM"
+   }
+  }
+ },
+ {
+  "id": "e085",
+  "repo": "sshj",
+  "file": "src/main/java/com/hierynomus/sshj/transport/mac/Macs.java",
+  "line": 66,
+  "claim": {
+   "name": "HMAC-SHA-512",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac",
+    "cryptoFunctions": [
+     "tag"
+    ]
+   }
+  }
+ },
+ {
+  "id": "e086",
+  "repo": "sshj",
+  "file": "src/test/java/com/hierynomus/sshj/userauth/method/AuthPublickeySigningFailureTest.java",
+  "line": 69,
+  "claim": {
+   "name": "EC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "other",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  }
+ },
+ {
+  "id": "e087",
+  "repo": "sshj",
+  "file": "src/test/resources/keyformats/openssh.pub",
+  "line": 1,
+  "claim": {
+   "name": "RSA-1024",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke",
+    "parameterSetIdentifier": "1024"
+   }
+  }
+ },
+ {
+  "id": "e088",
+  "repo": "password4j",
+  "file": "src/test/com/password4j/MessageDigestFunctionTest.java",
+  "line": 327,
+  "claim": {
+   "name": "MD5",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  }
+ },
+ {
+  "id": "e089",
+  "repo": "sshj",
+  "file": "src/test/java/net/schmizz/sshj/userauth/PublickeySuccessBeforeSignatureTest.java",
+  "line": 58,
+  "claim": {
+   "name": "EC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "other",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  }
+ },
+ {
+  "id": "e090",
+  "repo": "sio",
+  "file": "dare_test.go",
+  "line": 141,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  }
+ },
+ {
+  "id": "e091",
+  "repo": "sshj",
+  "file": "src/itest/resources/keyfiles/certificates/id_rsa_2048_pem_signed_by_rsa-cert.pub",
+  "line": 1,
+  "claim": {
+   "name": "RSA-2048 certificate",
+   "assetType": "certificate",
+   "certificateProperties": {
+    "certificateFormat": "X.509",
+    "certificateExtension": "pub"
+   }
+  }
+ },
+ {
+  "id": "e092",
+  "repo": "sshj",
+  "file": "src/main/java/com/hierynomus/sshj/transport/mac/Macs.java",
+  "line": 39,
+  "claim": {
+   "name": "HMAC-RIPEMD-160",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac",
+    "cryptoFunctions": [
+     "tag"
+    ]
+   }
+  }
+ },
+ {
+  "id": "e093",
+  "repo": "sshj",
+  "file": "src/itest/docker-image/authorized_keys",
+  "line": 7,
+  "claim": {
+   "name": "RSA-2048",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke",
+    "parameterSetIdentifier": "2048",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  }
+ },
+ {
+  "id": "e094",
+  "repo": "authlib",
+  "file": "authlib/jose/rfc7518/jws_algs.py",
+  "line": 113,
+  "claim": {
+   "name": "SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  }
+ },
+ {
+  "id": "e095",
+  "repo": "sshj",
+  "file": "src/itest/resources/keyfiles/certificates/id_ed25519_384_rfc4716_signed_by_ecdsa_host-cert.pub",
+  "line": 1,
+  "claim": {
+   "name": "Ed25519",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "cryptoFunctions": [
+     "keygen",
+     "sign"
+    ]
+   }
+  }
+ },
+ {
+  "id": "e096",
+  "repo": "jwcrypto",
+  "file": "jwcrypto/jwa.py",
+  "line": 827,
+  "claim": {
+   "name": "SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  }
+ },
+ {
+  "id": "e097",
+  "repo": "sshj",
+  "file": "src/main/java/com/hierynomus/sshj/userauth/fido/SecurityKeySigningRequest.java",
+  "line": 139,
+  "claim": {
+   "name": "SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  }
+ },
+ {
+  "id": "e098",
+  "repo": "sshj",
+  "file": "src/itest/docker-image/test-container/host_keys/ssh_host_ecdsa_521_key",
+  "line": 1,
+  "claim": {
+   "name": "EC-P-521",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "other",
+    "curve": "P-521",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  }
+ },
+ {
+  "id": "e099",
+  "repo": "sshj",
+  "file": "src/test/java/net/schmizz/sshj/transport/kex/MLKEM768X25519SHA256WireFormatTest.java",
+  "line": 200,
+  "claim": {
+   "name": "Ed25519",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "cryptoFunctions": [
+     "keygen",
+     "sign"
+    ]
+   }
+  }
+ }
+]
