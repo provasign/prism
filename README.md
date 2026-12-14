@@ -481,7 +481,11 @@ the site does not show which. The algorithm's `nistQuantumSecurityLevel` is 0 fo
 quantum-vulnerable algorithm and the FIPS category for a post-quantum parameter set (ML-KEM-768 is
 3); it is left out where NIST defines none. Symmetric ciphers and hashes get no label. `prism cbom
 --format text` ends with the sites of quantum-vulnerable algorithms by role, how many are in tests,
-and the post-quantum ones; the explorer's **Crypto** view has the same section. These are facts about
+and the post-quantum ones; the explorer's **Crypto** view has the same section. With `--callers`, and
+always in the explorer, a site inside a function the call graph finds no caller for in the repository
+is marked (`no caller found in the repository`, or `exported; nothing in the repository calls it` for
+a library's API), with what the graph does not see: reflection, dependency injection, framework
+entry points and generated code. Other sites are left unmarked, not called reachable. These are facts about
 the algorithms, not a verdict on the system: nothing is called quantum-safe, and whether a use
 matters depends on what it protects and for how long. Not read for these labels: cryptography inside
 dependencies, and key exchanges a TLS library or runtime chooses by default (Go 1.24 offers
@@ -495,7 +499,8 @@ WebCrypto calls are read by name, with their constant arguments; the CBOM is mar
 says what to install, and `prism index --force` then reads them with the compiler. A call on a value
 the compiler cannot type (a helper module's getter, a Deno project) is read by name too. A method
 called on a Python crypto object held in a local name (`h.finalize()`) is an operation on its
-algorithm, and every operation on a value whose algorithm is known is listed as a use of that asset. Python sites are read through the names a file imports
+algorithm, as is a JDK key's or key spec's getter (`RSAKey.getModulus()`, `ECPublicKey.getW()`),
+which reads a part of a key made elsewhere, and every operation on a value whose algorithm is known is listed as a use of that asset. Python sites are read through the names a file imports
 (`hashlib`, `hmac`, `ssl`, `secrets`, `cryptography`, PyCryptodome, PyNaCl, pyOpenSSL, bcrypt,
 argon2, `ecdsa`, `rsa`), which is less exact; a document with Python sites says so and is marked
 incomplete. An index an older engine wrote may lack sites and is rebuilt first.

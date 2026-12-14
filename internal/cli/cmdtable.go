@@ -362,16 +362,21 @@ var commandTable = []*command{
                                   [--dir <path>]  repository, when a package name is also a directory
                                   [--format text|json] ([--json] = --format json)
 `},
-	{name: "cbom", flags: "--no-tests --format= --json --output= -o= --dir=", run: cmdCBOM, help: `  prism cbom [dir]                A CycloneDX 1.6 cryptography bill of materials: each
+	{name: "cbom", flags: "--no-tests --callers --format= --json --output= -o= --dir=", run: cmdCBOM, help: `  prism cbom [dir]                A CycloneDX 1.6 cryptography bill of materials: each
                                   algorithm, protocol, certificate and key material the
                                   repository's own Go, Java, JavaScript/TypeScript and
                                   Python code names, with every site as an occurrence, and
                                   the keys, certificates, keystores and cryptography
                                   settings in its files (a key's value is never written).
                                   A TLS cipher suite is listed with its algorithms, and
-                                  weak assets with the reason.
+                                  weak assets with the reason. Asymmetric algorithms are
+                                  labelled quantum-vulnerable, post-quantum or hybrid, with
+                                  the NIST document and their role.
                                   Builds the index when the repository has none.
                                   [--no-tests] leave test files out
+                                  [--callers] mark sites in functions the call graph finds
+                                  no caller for (reads the whole graph: seconds on a large
+                                  repository)
                                   [-o|--output file] write there, not to stdout
                                   [--dir dir] the repository (as [dir])
                                   [--format cyclonedx|text|json] (json: each site's
