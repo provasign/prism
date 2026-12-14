@@ -101,6 +101,8 @@ type CryptoSite struct {
 	Via    string `json:"via,omitempty"`
 	Test   bool   `json:"test,omitempty"`
 	NodeID string `json:"nodeId,omitempty"`
+	// Uncalled: in a function the call graph finds no caller for.
+	Uncalled string `json:"uncalled,omitempty"`
 }
 
 // CryptoAssetInfo is one CBOM asset.
@@ -157,11 +159,14 @@ type CryptoData struct {
 	Operations int    `json:"operations"`
 	NotAssets  int    `json:"notAssets"`
 	// QuantumNotRead: what the quantum labels do not cover.
-	QuantumNotRead string            `json:"quantumNotRead,omitempty"`
-	Assets         []CryptoAssetInfo `json:"assets"`
-	Materials      []CryptoMaterial  `json:"materials,omitempty"`
-	Settings       []CryptoSetting   `json:"settings,omitempty"`
-	CycloneDX      []byte            `json:"-"`
+	QuantumNotRead string `json:"quantumNotRead,omitempty"`
+	// CallerCaveat: what the call graph does not see, when sites were
+	// checked for callers.
+	CallerCaveat string            `json:"callerCaveat,omitempty"`
+	Assets       []CryptoAssetInfo `json:"assets"`
+	Materials    []CryptoMaterial  `json:"materials,omitempty"`
+	Settings     []CryptoSetting   `json:"settings,omitempty"`
+	CycloneDX    []byte            `json:"-"`
 }
 
 // SBOMFunc computes the SBOM; CBOMFunc the CBOM; LibrarySitesFunc the

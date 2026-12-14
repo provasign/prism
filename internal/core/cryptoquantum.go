@@ -228,7 +228,7 @@ func writeCBOMQuantumText(b *strings.Builder, rep CBOMReport) {
 	roles := []string{"key establishment", "encryption", "signature", "key"}
 	byRole := map[string][]use{}
 	var post, hybrid []string
-	vuln, vulnTests := 0, 0
+	vuln, vulnTests, noCaller, exported := 0, 0, 0, 0
 	for _, a := range rep.Assets {
 		q, ok := CryptoQuantumOf(a.Asset)
 		if !ok {
@@ -239,8 +239,13 @@ func writeCBOMQuantumText(b *strings.Builder, rep CBOMReport) {
 			byRole[q.Role] = append(byRole[q.Role], use{a.Asset.Name, len(a.Sites)})
 			vuln += len(a.Sites)
 			for _, s := range a.Sites {
-				if s.Test {
+				switch {
+				case s.Test:
 					vulnTests++
+				case s.Uncalled == cbomNoCaller:
+					noCaller++
+				case s.Uncalled == cbomExportedCaller:
+					exported++
 				}
 			}
 		case QuantumPost, QuantumHybrid:
@@ -284,6 +289,10 @@ func writeCBOMQuantumText(b *strings.Builder, rep CBOMReport) {
 				parts[i] = u.name + " " + strconv.Itoa(u.sites)
 			}
 			fmt.Fprintf(b, "  %-18s %s\n", r, strings.Join(parts, ", "))
+		}
+		if rep.CallersChecked && noCaller+exported > 0 {
+			fmt.Fprintf(b, "  outside tests, %d in functions with no caller found in the repository, %d in exported ones nothing in it calls\n", noCaller, exported)
+			fmt.Fprintf(b, "  (the call graph does not see every caller: %s)\n", rep.CallerCaveat)
 		}
 		if keyFiles > 0 {
 			fmt.Fprintf(b, "  %-18s %d", "key/cert files", keyFiles)

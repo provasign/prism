@@ -129,3 +129,42 @@ func TestCBOMQuantumOutput(t *testing.T) {
 		t.Errorf("empty CBOM:\n%s", empty)
 	}
 }
+
+// A site inside a function the call graph finds no caller for is marked,
+// the innermost function decides, an exported one is told apart, and the
+// text says what the graph does not see. Sites elsewhere stay unmarked.
+func TestCBOMMarkUncalled(t *testing.T) {
+	rep := CBOMReport{Assets: []CBOMAsset{{Ref: "algorithm/ECDSA", Asset: CryptoAsset{Type: "algorithm", Name: "ECDSA", Primitive: "signature"},
+		Sites: []CBOMSite{{File: "a.go", Line: 5}, {File: "a.go", Line: 15}, {File: "a.go", Line: 30}, {File: "a_test.go", Line: 5, Test: true}}}}}
+	rep.Sites = append(rep.Sites, rep.Assets[0].Sites...)
+	CBOMMarkUncalled(&rep, []CBOMUncalled{
+		{File: "a.go", Start: 1, End: 20, Exported: true},
+		{File: "a.go", Start: 3, End: 8},
+		{File: "a_test.go", Start: 1, End: 9},
+	})
+	got := []string{}
+	for _, s := range rep.Assets[0].Sites {
+		got = append(got, s.Uncalled)
+	}
+	want := []string{cbomNoCaller, cbomExportedCaller, "", cbomNoCaller}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Errorf("site %d: %q; want %q", i, got[i], want[i])
+		}
+	}
+	if rep.Sites[0].Uncalled != cbomNoCaller {
+		t.Errorf("report site not marked: %+v", rep.Sites[0])
+	}
+	text := FormatCBOMText(rep, "x")
+	for _, w := range []string{
+		"  outside tests, 1 in functions with no caller found in the repository, 1 in exported ones nothing in it calls\n",
+		"(the call graph does not see every caller: " + cbomCallerCaveat + ")\n",
+	} {
+		if !strings.Contains(text, w) {
+			t.Errorf("text lacks %q:\n%s", w, text)
+		}
+	}
+	if strings.Contains(text, "unreachable") || strings.Contains(text, "dead") {
+		t.Errorf("text gives a verdict:\n%s", text)
+	}
+}

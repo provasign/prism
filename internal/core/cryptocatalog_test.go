@@ -274,8 +274,29 @@ func TestCryptoSerialVersionUID(t *testing.T) {
 			t.Errorf("%s: %+v, %v; want not an asset", key, r, ok)
 		}
 	}
-	if r, ok := classifyCrypto("jvm:java.security.interfaces#RSAPrivateKey.getPrivateExponent"); !ok || r.Kind != cryptoNamed {
-		t.Errorf("RSAPrivateKey.getPrivateExponent: %+v, %v; want the RSA asset", r, ok)
+}
+
+// A key's getter reads a part of a key made elsewhere: an operation, not
+// another use of RSA or EC. Making or loading the key still names it.
+func TestCryptoKeyPartReads(t *testing.T) {
+	for _, key := range []string{"jvm:java.security.interfaces#RSAPrivateKey.getPrivateExponent",
+		"jvm:java.security.interfaces#RSAKey.getModulus", "jvm:java.security.interfaces#RSAPrivateCrtKey.getPrimeQ",
+		"jvm:java.security.interfaces#ECPublicKey.getW", "jvm:java.security.spec#ECPoint.getAffineX",
+		"jvm:java.security.spec#ECParameterSpec.getCurve", "jvm:java.security.spec#EdECPoint.isXOdd",
+		"jvm:java.security.spec#EllipticCurve.getField", "jvm:java.security.interfaces#DSAParams.getP"} {
+		if r, ok := classifyCrypto(key); !ok || r.Kind != cryptoOperation || r.Why != whyKeyPart {
+			t.Errorf("%s: %+v, %v; want an operation", key, r, ok)
+		}
+	}
+	for key, want := range map[string]string{
+		"jvm:java.security.spec#RSAPublicKeySpec.RSAPublicKeySpec":     "RSA",
+		"jvm:java.security.spec#ECPoint.ECPoint":                       "EC",
+		"jvm:java.security.spec#ECGenParameterSpec.ECGenParameterSpec": "EC",
+	} {
+		r, ok := classifyCrypto(key)
+		if !ok || (r.Kind != cryptoNamed && r.Kind != cryptoByArg) || r.Asset.Name != want {
+			t.Errorf("%s: %+v, %v; want the %s asset", key, r, ok, want)
+		}
 	}
 }
 

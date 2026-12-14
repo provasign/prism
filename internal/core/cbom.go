@@ -53,6 +53,9 @@ type CBOMSite struct {
 	// Via: for an asset named at a caller, the call the value reaches
 	// ("file:line"): the site's key is that call's API.
 	Via string `json:"via,omitempty"`
+	// Uncalled: the site is in a function the call graph finds no caller
+	// for in the repository (CBOMMarkUncalled); empty otherwise.
+	Uncalled string `json:"uncalled,omitempty"`
 
 	asset CryptoAsset
 }
@@ -97,6 +100,10 @@ type CBOMReport struct {
 	NotCounted string `json:"notCounted,omitempty"`
 	// QuantumNotRead: what the quantum labels do not cover.
 	QuantumNotRead string `json:"quantumNotRead"`
+	// CallersChecked: the sites were checked against the call graph
+	// (CBOMMarkUncalled); CallerCaveat says what the graph cannot see.
+	CallersChecked bool   `json:"callersChecked,omitempty"`
+	CallerCaveat   string `json:"callerCaveat,omitempty"`
 }
 
 // cbomLanguages are the languages whose cryptography references grove
@@ -602,6 +609,9 @@ func CycloneDXCBOM(rep CBOMReport, name, toolVersion string) CDXBOM {
 				// Named here, used by the call the argument reaches.
 				ctx = strings.TrimSpace(ctx + " reaches " + s.Via)
 			}
+			if s.Uncalled != "" {
+				ctx = strings.TrimSpace(ctx + " (" + s.Uncalled + ")")
+			}
 			if s.Test {
 				tests++
 				ctx = strings.TrimSpace(ctx + " (test code)")
@@ -693,6 +703,9 @@ func CycloneDXCBOM(rep CBOMReport, name, toolVersion string) CDXBOM {
 	}
 	if rep.NotCounted != "" {
 		props = append(props, CDXProperty{Name: "prism:cbom:not-counted", Value: rep.NotCounted})
+	}
+	if rep.CallersChecked {
+		props = append(props, CDXProperty{Name: "prism:cbom:caller-caveat", Value: rep.CallerCaveat})
 	}
 	for _, st := range rep.Settings {
 		props = append(props, CDXProperty{Name: "prism:cbom:setting",

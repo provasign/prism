@@ -148,6 +148,10 @@ func cmdCBOM(args []string) int {
 		fmt.Fprintln(os.Stderr, "cbom:", err)
 		return exitInternal
 	}
+	if _, client, err := newClient(b.root); err == nil {
+		cbomCallers(ctx, client, &rep)
+		client.Shutdown()
+	}
 	name := filepath.Base(b.root)
 	switch b.format {
 	case "text":

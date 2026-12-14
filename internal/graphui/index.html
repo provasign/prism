@@ -1539,7 +1539,7 @@ function codeSites(sites, limit, extra) {
       g.append(el("div", { class: "site", title: node ? "Show on the graph" : s.nodeId ? "Open in the code graph" : "No indexed symbol holds this line",
         onclick: () => { if (node) select(node, true); else if (s.nodeId) go(s.nodeId, "deps"); } },
         el("span", { class: "ln" }, s.line),
-        el("div", { class: "who" }, el("span", null, s.from || "—"), s.fn ? el("span", { class: "tag" }, s.fn) : null, s.test ? el("span", { class: "tag" }, "test") : null, extra ? extra(s) : null),
+        el("div", { class: "who" }, el("span", null, s.from || "—"), s.fn ? el("span", { class: "tag" }, s.fn) : null, s.test ? el("span", { class: "tag" }, "test") : null, s.uncalled ? el("span", { class: "tag", title: s.uncalled }, s.uncalled.startsWith("exported") ? "exported, no caller here" : "no caller found") : null, extra ? extra(s) : null),
         s.key ? el("code", null, s.key.replace(/^[a-z]+:/, "")) : s.via ? el("code", null, "via " + s.via) : null, acts));
     }
     wrap.append(g);
@@ -1737,6 +1737,7 @@ function quantumSection(d, assets) {
   const vuln = assets.filter(a => a.quantumClass === "quantum-vulnerable"), pq = assets.filter(a => a.quantumClass === "post-quantum" || a.quantumClass === "hybrid");
   const vulnMat = (d.materials || []).filter(m => m.quantumClass === "quantum-vulnerable");
   const sites = vuln.reduce((n, a) => n + a.sites.length, 0), tests = vuln.reduce((n, a) => n + a.sites.filter(s => s.test).length, 0);
+  const uncalled = vuln.reduce((n, a) => n + a.sites.filter(s => !s.test && s.uncalled).length, 0);
   const roles = ["key establishment", "encryption", "signature", "key"], parts = [];
   parts.push(el("p", { class: "doc" }, vuln.length || vulnMat.length
     ? `${plural(sites, "site")} of quantum-vulnerable algorithms${tests ? `, ${fmt(tests)} in tests` : ""}${vulnMat.length ? `; ${plural(vulnMat.length, "key or certificate file")}` : ""}. NIST IR 8547 classes RSA, DSA, DH, ECDH, ECDSA and EdDSA as quantum-vulnerable. Key establishment and encryption are exposed to data recorded now and decrypted later; a signature once forging is possible.`
@@ -1747,6 +1748,7 @@ function quantumSection(d, assets) {
   }
   parts.push(el("div", { class: "more" }, pq.length ? "post-quantum and hybrid" : "post-quantum: none found"));
   if (pq.length) parts.push(assetList(pq));
+  if (uncalled && d.callerCaveat) parts.push(el("p", { class: "doc" }, `${plural(uncalled, "site")} outside tests are in functions the call graph finds no caller for in the repository (marked on each site). It does not see every caller: ${d.callerCaveat}.`));
   if (d.quantumNotRead) parts.push(el("p", { class: "doc" }, "Not read for these: " + d.quantumNotRead + "."));
   return sec("Post-quantum", sites, ...parts);
 }
