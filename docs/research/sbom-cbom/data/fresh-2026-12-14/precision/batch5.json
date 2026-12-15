@@ -1,0 +1,283 @@
+[
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/test/test_output_tls.py",
+  "line": 40,
+  "claim": {
+   "name": "X.509 certificate",
+   "assetType": "certificate",
+   "certificateProperties": {
+    "certificateFormat": "X.509"
+   }
+  },
+  "id": "f051"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/test/test_output_tls.py",
+  "line": 48,
+  "claim": {
+   "name": "Use of algorithm SHA256"
+  },
+  "id": "f285"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/test/test_pwd.py",
+  "line": 11,
+  "claim": {
+   "name": "INSECURE_PRNG",
+   "assetType": "algorithm"
+  },
+  "id": "f080"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/test/test_ssh_transport.py",
+  "line": 13,
+  "claim": {
+   "name": "Use of algorithm MD5"
+  },
+  "id": "f188"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/test/test_tftp.py",
+  "line": 349,
+  "claim": {
+   "name": "Use of algorithm SHA256"
+  },
+  "id": "f361"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/vendor/ja4/common.py",
+  "line": 6,
+  "claim": {
+   "name": "Use of algorithm SHA256"
+  },
+  "id": "f302"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/vendor/ja4/ja4.py",
+  "line": 7,
+  "claim": {
+   "name": "Use of algorithm SHA256"
+  },
+  "id": "f372"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/vendor/ja4/ja4x.py",
+  "line": 6,
+  "claim": {
+   "name": "Use of algorithm SHA256"
+  },
+  "id": "f055"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/CommonsModule.java",
+  "line": 63,
+  "claim": {
+   "name": "PRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f378"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/LicenseChecker.java",
+  "line": 65,
+  "claim": {
+   "name": "public-key@bf29f7f3-b6f4-4a02-8d37-ca28ac3a0b2a",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "public-key"
+   }
+  },
+  "id": "f003"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/LicenseChecker.java",
+  "line": 65,
+  "claim": {
+   "name": "EC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  },
+  "id": "f056"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/LicenseChecker.java",
+  "line": 65,
+  "claim": {
+   "name": "EC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "other"
+   }
+  },
+  "id": "f087"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/networking/CombinedKeyStoreSpi.java",
+  "line": 8,
+  "claim": {
+   "name": "KEYSTOREEXCEPTION",
+   "assetType": "algorithm"
+  },
+  "id": "f032"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/networking/SSLContextDifferentTrustStoreBase.java",
+  "line": 10,
+  "claim": {
+   "name": "CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "random-number-generator"
+   }
+  },
+  "id": "f013"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/networking/SSLContextDifferentTrustStoreBase.java",
+  "line": 11,
+  "claim": {
+   "name": "CERTIFICATEEXCEPTION",
+   "assetType": "algorithm"
+  },
+  "id": "f145"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/networking/SSLContextDifferentTrustStoreBase.java",
+  "line": 26,
+  "claim": {
+   "name": "TLS",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "tls"
+   }
+  },
+  "id": "f048"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/networking/SSLContextDifferentTrustStoreBase.java",
+  "line": 26,
+  "claim": {
+   "name": "TLS",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "tls"
+   }
+  },
+  "id": "f185"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/networking/SSLContextProvider.java",
+  "line": 6,
+  "claim": {
+   "name": "CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "random-number-generator"
+   }
+  },
+  "id": "f022"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/networking/SSLContextWithWindowsCertStore.java",
+  "line": 13,
+  "claim": {
+   "name": "KEYSTOREEXCEPTION",
+   "assetType": "algorithm"
+  },
+  "id": "f238"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/networking/SSLContextWithWindowsCertStore.java",
+  "line": 16,
+  "claim": {
+   "name": "CERTIFICATEEXCEPTION",
+   "assetType": "algorithm"
+  },
+  "id": "f219"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/networking/SSLContextWithWindowsCertStore.java",
+  "line": 64,
+  "claim": {
+   "name": "key store",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "key"
+   }
+  },
+  "id": "f263"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/addvaultwizard/CreateNewVaultPasswordController.java",
+  "line": 45,
+  "claim": {
+   "name": "CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "random-number-generator"
+   }
+  },
+  "id": "f235"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/keyloading/hub/HubKeyLoadingModule.java",
+  "line": 57,
+  "claim": {
+   "name": "UnknownOperationAlgorithm: Operation with unconfigured algorithm (no known sources). digest(...)"
+  },
+  "id": "f247"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/keyloading/hub/HubKeyLoadingModule.java",
+  "line": 57,
+  "claim": {
+   "name": "KnownHashingOperation:"
+  },
+  "id": "f371"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/keyloading/hub/JWEHelper.java",
+  "line": 24,
+  "claim": {
+   "name": "ECPRIVATEKEY",
+   "assetType": "algorithm"
+  },
+  "id": "f036"
+ }
+]

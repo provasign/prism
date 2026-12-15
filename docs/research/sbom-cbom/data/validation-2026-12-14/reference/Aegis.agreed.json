@@ -1,0 +1,730 @@
+[
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/crypto/CryptoUtils.java",
+  "line": 27,
+  "api": "Cipher transformation constant",
+  "what": "AES-256-GCM (AES/GCM/NoPadding, 128-bit tag, 12-byte nonce)",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/crypto/CryptoUtils.java",
+  "line": 32,
+  "api": "scrypt cost parameters",
+  "what": "scrypt N=2^15 r=8 p=1",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/crypto/CryptoUtils.java",
+  "line": 37,
+  "api": "SCrypt.generate",
+  "what": "scrypt KDF, 32-byte AES key",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/crypto/CryptoUtils.java",
+  "line": 61,
+  "api": "Cipher.getInstance",
+  "what": "AES/GCM/NoPadding",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/crypto/CryptoUtils.java",
+  "line": 66,
+  "api": "GCMParameterSpec",
+  "what": "AES-GCM 128-bit tag, nonce",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/crypto/CryptoUtils.java",
+  "line": 105,
+  "api": "KeyGenerator.getInstance",
+  "what": "AES-256 master key generation",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/crypto/CryptoUtils.java",
+  "line": 118,
+  "api": "SecureRandom",
+  "what": "random salt/bytes (SecureRandom.nextBytes)",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/crypto/KeyStoreHandle.java",
+  "line": 29,
+  "api": "KeyStore.getInstance",
+  "what": "AndroidKeyStore",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/crypto/KeyStoreHandle.java",
+  "line": 46,
+  "api": "KeyGenerator.getInstance",
+  "what": "AES key in AndroidKeyStore",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/crypto/KeyStoreHandle.java",
+  "line": 49,
+  "api": "KeyGenParameterSpec.Builder.setBlockModes",
+  "what": "GCM block mode",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/crypto/KeyStoreHandle.java",
+  "line": 50,
+  "api": "KeyGenParameterSpec.Builder.setEncryptionPaddings",
+  "what": "no padding",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/crypto/KeyStoreHandle.java",
+  "line": 51,
+  "api": "KeyGenParameterSpec.Builder.setUserAuthenticationRequired",
+  "what": "user authentication required for keystore key",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/crypto/KeyStoreHandle.java",
+  "line": 53,
+  "api": "KeyGenParameterSpec.Builder.setKeySize",
+  "what": "AES 256-bit key",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/crypto/KeyStoreHandle.java",
+  "line": 74,
+  "api": "KeyStore.getKey",
+  "what": "AndroidKeyStore AES key retrieval",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/crypto/KeyStoreHandle.java",
+  "line": 93,
+  "api": "Cipher.getInstance",
+  "what": "AES/GCM/NoPadding probe of keystore key",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/crypto/bc/SCrypt.java",
+  "line": 138,
+  "api": "PKCS5S2ParametersGenerator(SHA256Digest)",
+  "what": "PBKDF2-HMAC-SHA-256 (1 iteration, scrypt step)",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/crypto/otp/HOTP.java",
+  "line": 41,
+  "api": "Mac.getInstance",
+  "what": "HMAC-SHA1/SHA256/SHA512/MD5 (algo from OTP info, HmacSHA1 default)",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/crypto/otp/MOTP.java",
+  "line": 43,
+  "api": "MessageDigest.getInstance",
+  "what": "MD5 (mOTP)",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/crypto/otp/YAOTP.java",
+  "line": 41,
+  "api": "MessageDigest.getInstance",
+  "what": "SHA-256 (Yandex OTP key hash)",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/crypto/otp/YAOTP.java",
+  "line": 48,
+  "api": "HOTP.getHash",
+  "what": "HMAC-SHA256 Yandex OTP",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/otp/OtpInfo.java",
+  "line": 15,
+  "api": "DEFAULT_ALGORITHM",
+  "what": "SHA1 default OTP hash",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/otp/OtpInfo.java",
+  "line": 65,
+  "api": "getAlgorithm",
+  "what": "algorithm name table: Hmac + SHA1/SHA256/SHA512/MD5",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/otp/OtpInfo.java",
+  "line": 79,
+  "api": "isAlgorithmValid",
+  "what": "allowed OTP hashes SHA1, SHA256, SHA512, MD5",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/otp/MotpInfo.java",
+  "line": 17,
+  "api": "ALGORITHM",
+  "what": "MD5 for mOTP",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/otp/YandexInfo.java",
+  "line": 19,
+  "api": "DEFAULT_ALGORITHM",
+  "what": "SHA256 for Yandex OTP",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/otp/GoogleAuthInfo.java",
+  "line": 226,
+  "api": "switch ALGORITHM_SHA1",
+  "what": "algorithm table: SHA1",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/otp/GoogleAuthInfo.java",
+  "line": 229,
+  "api": "switch ALGORITHM_SHA256",
+  "what": "algorithm table: SHA256",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/otp/GoogleAuthInfo.java",
+  "line": 232,
+  "api": "switch ALGORITHM_SHA512",
+  "what": "algorithm table: SHA512",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/otp/GoogleAuthInfo.java",
+  "line": 423,
+  "api": "setAlgorithm ALGORITHM_MD5",
+  "what": "algorithm table: MD5",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/ui/tasks/Argon2Task.java",
+  "line": 30,
+  "api": "Argon2BytesGenerator",
+  "what": "Argon2 key derivation (BouncyCastle)",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/ui/tasks/Argon2Task.java",
+  "line": 34,
+  "api": "Argon2BytesGenerator.generateBytes",
+  "what": "Argon2 derived AES key",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/ui/tasks/PBKDFTask.java",
+  "line": 41,
+  "api": "algorithm check",
+  "what": "PBKDF2withHmacSHA512 selection",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/ui/tasks/PBKDFTask.java",
+  "line": 42,
+  "api": "PKCS5S2ParametersGenerator(SHA512Digest)",
+  "what": "PBKDF2-HMAC-SHA-512",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/ui/tasks/PBKDFTask.java",
+  "line": 48,
+  "api": "SecretKeyFactory.getInstance",
+  "what": "PBKDF2 (algorithm from params: PBKDF2WithHmacSHA1 etc.)",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/ui/tasks/PBKDFTask.java",
+  "line": 49,
+  "api": "PBEKeySpec",
+  "what": "PBKDF2 password, salt, iterations, key size",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/ui/AuthActivity.java",
+  "line": 283,
+  "api": "BiometricPrompt.CryptoObject",
+  "what": "biometric-bound AES-GCM cipher",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/helpers/BiometricSlotInitializer.java",
+  "line": 71,
+  "api": "BiometricPrompt.CryptoObject",
+  "what": "biometric-bound AES-GCM cipher",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/helpers/BiometricsHelper.java",
+  "line": 15,
+  "api": "BiometricManager.canAuthenticate",
+  "what": "BIOMETRIC_STRONG",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/vault/slots/Slot.java",
+  "line": 54,
+  "api": "SecretKeySpec",
+  "what": "AES master key",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/vault/VaultEntryIcon.java",
+  "line": 104,
+  "api": "MessageDigest.getInstance",
+  "what": "SHA-256",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/importers/TwoFASImporter.java",
+  "line": 113,
+  "api": "SecretKeyFactory.getInstance",
+  "what": "PBKDF2WithHmacSHA256",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/importers/TwoFASImporter.java",
+  "line": 114,
+  "api": "PBEKeySpec",
+  "what": "PBKDF2 10000 iterations, 256-bit",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/importers/FreeOtpImporter.java",
+  "line": 133,
+  "api": "KDF algorithm check",
+  "what": "PBKDF2withHmacSHA1 / PBKDF2withHmacSHA512",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/importers/FreeOtpImporter.java",
+  "line": 138,
+  "api": "cipher name check",
+  "what": "AES/GCM/NoPadding",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/importers/FreeOtpImporter.java",
+  "line": 160,
+  "api": "Cipher.getInstance",
+  "what": "AES/GCM/NoPadding (from file)",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/importers/FreeOtpImporter.java",
+  "line": 163,
+  "api": "Cipher.doFinal",
+  "what": "AES-GCM decrypt master key",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/importers/FreeOtpImporter.java",
+  "line": 253,
+  "api": "Cipher.getInstance",
+  "what": "AES/GCM/NoPadding",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/importers/FreeOtpImporter.java",
+  "line": 256,
+  "api": "Cipher.doFinal",
+  "what": "AES-GCM decrypt entry secret",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/importers/StratumImporter.java",
+  "line": 157,
+  "api": "Cipher.init",
+  "what": "AES-GCM decrypt, IvParameterSpec",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/importers/StratumImporter.java",
+  "line": 158,
+  "api": "Cipher.doFinal",
+  "what": "AES-GCM decrypt",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/importers/StratumImporter.java",
+  "line": 184,
+  "api": "Argon2Parameters.Builder",
+  "what": "Argon2id (ARGON2_id)",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/importers/StratumImporter.java",
+  "line": 201,
+  "api": "Cipher.getInstance",
+  "what": "AES/GCM/NoPadding",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/importers/StratumImporter.java",
+  "line": 233,
+  "api": "Cipher.doFinal",
+  "what": "AES-CBC decrypt",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/importers/StratumImporter.java",
+  "line": 259,
+  "api": "PBKDFTask.Params",
+  "what": "PBKDF2WithHmacSHA1",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/importers/StratumImporter.java",
+  "line": 267,
+  "api": "Cipher.getInstance",
+  "what": "AES/CBC/PKCS5Padding",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/importers/AndOtpImporter.java",
+  "line": 131,
+  "api": "PBKDFTask.Params",
+  "what": "PBKDF2WithHmacSHA1",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/importers/AndOtpImporter.java",
+  "line": 140,
+  "api": "MessageDigest.getInstance",
+  "what": "SHA-256 (old andOTP password-to-key hash)",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/importers/AndOtpImporter.java",
+  "line": 145,
+  "api": "SecretKeySpec",
+  "what": "AES key from SHA-256 of password",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/importers/AuthyImporter.java",
+  "line": 176,
+  "api": "SecretKeyFactory.getInstance",
+  "what": "PBKDF2WithHmacSHA1",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/importers/AuthyImporter.java",
+  "line": 177,
+  "api": "PBEKeySpec",
+  "what": "PBKDF2 1000 iterations, 256-bit",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/importers/AuthyImporter.java",
+  "line": 181,
+  "api": "Cipher.getInstance",
+  "what": "AES/CBC/PKCS5Padding",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/importers/AuthyImporter.java",
+  "line": 185,
+  "api": "Cipher.doFinal",
+  "what": "AES-CBC decrypt",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/importers/ProtonAuthenticatorImporter.java",
+  "line": 109,
+  "api": "Cipher.getInstance",
+  "what": "AES/GCM/NoPadding",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/importers/ProtonAuthenticatorImporter.java",
+  "line": 110,
+  "api": "GCMParameterSpec",
+  "what": "AES-GCM tag/nonce",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/importers/ProtonAuthenticatorImporter.java",
+  "line": 112,
+  "api": "Cipher.doFinal",
+  "what": "AES-GCM decrypt",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/importers/ProtonAuthenticatorImporter.java",
+  "line": 141,
+  "api": "Argon2Parameters.Builder",
+  "what": "Argon2id version 1.3",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/importers/TotpAuthenticatorImporter.java",
+  "line": 125,
+  "api": "MessageDigest.getInstance",
+  "what": "SHA-256 (password-to-key hash)",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/importers/TotpAuthenticatorImporter.java",
+  "line": 129,
+  "api": "Cipher.getInstance",
+  "what": "AES/CBC/PKCS5Padding",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/importers/TotpAuthenticatorImporter.java",
+  "line": 133,
+  "api": "Cipher.doFinal",
+  "what": "AES-CBC decrypt",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/info/guardianproject/trustedintents/ApkSignaturePin.java",
+  "line": 34,
+  "api": "MessageDigest.getInstance",
+  "what": "certificate fingerprint hash (algorithm parameter: MD5/SHA1/SHA-256)",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/info/guardianproject/trustedintents/ApkSignaturePin.java",
+  "line": 51,
+  "api": "getFingerprint",
+  "what": "MD5",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/info/guardianproject/trustedintents/ApkSignaturePin.java",
+  "line": 60,
+  "api": "getFingerprint",
+  "what": "SHA-1",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/info/guardianproject/trustedintents/ApkSignaturePin.java",
+  "line": 69,
+  "api": "getFingerprint",
+  "what": "SHA-256",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/crypto/pins/GuardianProjectFDroidRSA2048.java",
+  "line": 8,
+  "api": "fingerprints",
+  "what": "SHA-256 pin of F-Droid RSA-2048 signing certificate",
+  "source": "both"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/crypto/CryptoUtils.java",
+  "line": 78,
+  "api": "Cipher.doFinal",
+  "what": "AES-256-GCM encrypt",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/crypto/CryptoUtils.java",
+  "line": 98,
+  "api": "Cipher.doFinal",
+  "what": "AES-256-GCM decrypt",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/otp/GoogleAuthInfo.java",
+  "line": 414,
+  "api": "setAlgorithm ALGORITHM_SHA1",
+  "what": "algorithm table: SHA1",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/otp/GoogleAuthInfo.java",
+  "line": 417,
+  "api": "setAlgorithm ALGORITHM_SHA256",
+  "what": "algorithm table: SHA256",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/otp/GoogleAuthInfo.java",
+  "line": 420,
+  "api": "setAlgorithm ALGORITHM_SHA512",
+  "what": "algorithm table: SHA512",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/ui/tasks/KeyDerivationTask.java",
+  "line": 25,
+  "api": "CryptoUtils.generateSalt",
+  "what": "32-byte random salt (SecureRandom)",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/ui/tasks/KeyDerivationTask.java",
+  "line": 26,
+  "api": "SCryptParameters",
+  "what": "scrypt N=2^15 r=8 p=1",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/vault/slots/Slot.java",
+  "line": 136,
+  "api": "SCryptParameters",
+  "what": "scrypt parameters n,r,p,salt from vault slot",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/importers/TwoFASImporter.java",
+  "line": 122,
+  "api": "CryptoUtils.createDecryptCipher",
+  "what": "AES-256-GCM decrypt",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/importers/TwoFASImporter.java",
+  "line": 123,
+  "api": "Cipher.doFinal",
+  "what": "AES-GCM decrypt",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/importers/FreeOtpImporter.java",
+  "line": 150,
+  "api": "PBKDFTask.Params",
+  "what": "PBKDF2 (HmacSHA1/HmacSHA512) master key derivation",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/importers/StratumImporter.java",
+  "line": 151,
+  "api": "Argon2Task.deriveKey",
+  "what": "Argon2id key derivation",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/importers/StratumImporter.java",
+  "line": 226,
+  "api": "PBKDFTask.deriveKey",
+  "what": "PBKDF2WithHmacSHA1 64000 iterations, 256-bit",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/importers/AndOtpImporter.java",
+  "line": 102,
+  "api": "CryptoUtils.createDecryptCipher",
+  "what": "AES-256-GCM decrypt",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/importers/ProtonAuthenticatorImporter.java",
+  "line": 100,
+  "api": "Argon2Task.deriveKey",
+  "what": "Argon2id",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/crypto/bc/SCrypt.java",
+  "line": 210,
+  "api": "Salsa20Engine.salsaCore",
+  "what": "Salsa20/8 core (scrypt BlockMix)",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/crypto/otp/HOTP.java",
+  "line": 32,
+  "api": "SecretKeySpec",
+  "what": "HMAC key from OTP secret (RAW)",
+  "source": "adjudicated"
+ }
+]

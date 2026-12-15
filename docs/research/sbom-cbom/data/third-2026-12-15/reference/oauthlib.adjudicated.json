@@ -1,0 +1,57 @@
+[
+ {
+  "id": "oauthlib-1",
+  "verdict": "drop",
+  "reason": "import of SystemRandom; actual use at common.py:261"
+ },
+ {
+  "id": "oauthlib-2",
+  "verdict": "drop",
+  "reason": "call to project wrapper; CSPRNG use is in generate_token"
+ },
+ {
+  "id": "oauthlib-3",
+  "verdict": "drop",
+  "reason": "call to project wrapper; CSPRNG use is in generate_token"
+ },
+ {
+  "id": "oauthlib-4",
+  "verdict": "drop",
+  "reason": "constant only names signature method; not an algorithm table"
+ },
+ {
+  "id": "oauthlib-5",
+  "verdict": "drop",
+  "reason": "constant only names signature method; not an algorithm table"
+ },
+ {
+  "id": "oauthlib-6",
+  "verdict": "drop",
+  "reason": "constant only names signature method; not an algorithm table"
+ },
+ {
+  "id": "oauthlib-7",
+  "verdict": "drop",
+  "reason": "constant only names signature method; not an algorithm table"
+ },
+ {
+  "id": "oauthlib-8",
+  "verdict": "drop",
+  "reason": "constant only names signature method; not an algorithm table"
+ },
+ {
+  "id": "oauthlib-9",
+  "verdict": "drop",
+  "reason": "constant only names signature method; not an algorithm table"
+ },
+ {
+  "id": "oauthlib-10",
+  "verdict": "drop",
+  "reason": "call to wrapper; SHA-256/compare_digest lives in safe_string_equals"
+ },
+ {
+  "id": "oauthlib-11",
+  "verdict": "drop",
+  "reason": "call to wrapper; SHA-256/compare_digest lives in safe_string_equals"
+ }
+]

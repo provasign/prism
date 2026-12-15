@@ -1,0 +1,592 @@
+[
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/cmds/key_rotate.go",
+  "line": 76,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Go)",
+   "description": "## Description"
+  },
+  "id": "t020"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/e2etest/service.go",
+  "line": 104,
+  "claim": {
+   "name": "ECDSA",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature"
+   }
+  },
+  "id": "t027"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/e2etest/service.go",
+  "line": 109,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Go)",
+   "description": "## Description"
+  },
+  "id": "t174"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/internaltoken/key_test.go",
+  "line": 257,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "t151"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/oidc/preview_test.go",
+  "line": 84,
+  "claim": {
+   "name": "EC-P-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "other",
+    "curve": "P-256"
+   }
+  },
+  "id": "t059"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/oidc/preview_test.go",
+  "line": 154,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "t097"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/oidc/provider.go",
+  "line": 167,
+  "claim": {
+   "name": "SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  },
+  "id": "t164"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/oidc/provider_test.go",
+  "line": 143,
+  "claim": {
+   "name": "EC-P-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "other",
+    "curve": "P-256"
+   }
+  },
+  "id": "t060"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/oidc/provider_test.go",
+  "line": 143,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "t184"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/oidc/provider_test.go",
+  "line": 336,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "t087"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/oidc/provider_test.go",
+  "line": 438,
+  "claim": {
+   "name": "EC-P-521",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "other",
+    "curve": "P-521"
+   }
+  },
+  "id": "t043"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/oidc/token_handler_test.go",
+  "line": 172,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "t017"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/oidc/userinfo_handler_test.go",
+  "line": 64,
+  "claim": {
+   "name": "ECDSA-P-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "curve": "P-256",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  },
+  "id": "t108"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/session/binding.go",
+  "line": 199,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Go)",
+   "description": "## Description"
+  },
+  "id": "t170"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/signingkey/key.go",
+  "line": 23,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Go)",
+   "description": "## Description"
+  },
+  "id": "t071"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/signingkey/key.go",
+  "line": 54,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Go)",
+   "description": "## Description"
+  },
+  "id": "t163"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/crypto/crypto.go",
+  "line": 47,
+  "claim": {
+   "name": "AES",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "block-cipher"
+   }
+  },
+  "id": "t031"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/key_provider_database_test.go",
+  "line": 215,
+  "claim": {
+   "name": "EC-P-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "other",
+    "curve": "P-256"
+   }
+  },
+  "id": "t135"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/utils.go",
+  "line": 126,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Go)",
+   "description": "## Description"
+  },
+  "id": "t120"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/utils.go",
+  "line": 129,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Go)",
+   "description": "## Description"
+  },
+  "id": "t111"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/utils.go",
+  "line": 133,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Go)",
+   "description": "## Description"
+  },
+  "id": "t086"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/utils.go",
+  "line": 145,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Go)",
+   "description": "## Description"
+  },
+  "id": "t075"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/utils.go",
+  "line": 146,
+  "claim": {
+   "name": "Quantum-vulnerable key pair generation (Go)",
+   "description": "## Description"
+  },
+  "id": "t028"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/utils.go",
+  "line": 147,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Go)",
+   "description": "## Description"
+  },
+  "id": "t127"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/utils.go",
+  "line": 148,
+  "claim": {
+   "name": "Quantum-vulnerable key pair generation (Go)",
+   "description": "## Description"
+  },
+  "id": "t091"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/utils.go",
+  "line": 149,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Go)",
+   "description": "## Description"
+  },
+  "id": "t036"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/utils.go",
+  "line": 150,
+  "claim": {
+   "name": "Quantum-vulnerable key pair generation (Go)",
+   "description": "## Description"
+  },
+  "id": "t048"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/utils.go",
+  "line": 151,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Go)",
+   "description": "## Description"
+  },
+  "id": "t010"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/utils.go",
+  "line": 152,
+  "claim": {
+   "name": "Quantum-vulnerable key pair generation (Go)",
+   "description": "## Description"
+  },
+  "id": "t152"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/utils.go",
+  "line": 153,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Go)",
+   "description": "## Description"
+  },
+  "id": "t058"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/utils.go",
+  "line": 154,
+  "claim": {
+   "name": "Quantum-vulnerable key pair generation (Go)",
+   "description": "## Description"
+  },
+  "id": "t025"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/utils.go",
+  "line": 159,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Go)",
+   "description": "## Description"
+  },
+  "id": "t140"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/utils.go",
+  "line": 162,
+  "claim": {
+   "name": "Quantum-vulnerable key pair generation (Go)",
+   "description": "## Description"
+  },
+  "id": "t065"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/utils.go",
+  "line": 162,
+  "claim": {
+   "name": "Ed25519",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  },
+  "id": "t094"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/utils.go",
+  "line": 181,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "t128"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/utils_test.go",
+  "line": 195,
+  "claim": {
+   "name": "SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  },
+  "id": "t019"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/utils_test.go",
+  "line": 328,
+  "claim": {
+   "name": "Ed25519",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  },
+  "id": "t133"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/webauthn/attestation_test.go",
+  "line": 227,
+  "claim": {
+   "name": "ECDSA-P-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "curve": "P-256",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  },
+  "id": "t106"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/webauthn/attestation_test.go",
+  "line": 283,
+  "claim": {
+   "name": "SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  },
+  "id": "t148"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "packages/tests/playwright.config.ts",
+  "line": 12,
+  "claim": {
+   "name": "SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  },
+  "id": "t114"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "packages/tests/specs/client-settings.spec.ts",
+  "line": 605,
+  "claim": {
+   "name": "ECDSA-P-256-SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "curve": "P-256",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  },
+  "id": "t054"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "packages/tests/specs/client-settings.spec.ts",
+  "line": 682,
+  "claim": {
+   "name": "ECDSA-P-256-SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "curve": "P-256",
+    "cryptoFunctions": [
+     "sign"
+    ]
+   }
+  },
+  "id": "t064"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "packages/tests/utils/jwt.util.ts",
+  "line": 14,
+  "claim": {
+   "name": "RSA-PKCS1-1.5-SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "padding": "pkcs1v15"
+   }
+  },
+  "id": "t139"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "packages/tests/utils/jwt.util.ts",
+  "line": 37,
+  "claim": {
+   "name": "RSA-PKCS1-1.5-SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "padding": "pkcs1v15",
+    "cryptoFunctions": [
+     "sign"
+    ]
+   }
+  },
+  "id": "t134"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "packages/tests/utils/jwt.util.ts",
+  "line": 55,
+  "claim": {
+   "name": "RSA-PKCS1-1.5-SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "padding": "pkcs1v15",
+    "cryptoFunctions": [
+     "sign"
+    ]
+   }
+  },
+  "id": "t159"
+ }
+]

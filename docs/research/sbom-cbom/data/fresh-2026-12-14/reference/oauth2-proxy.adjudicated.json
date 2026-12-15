@@ -1,0 +1,100 @@
+[
+ {
+  "id": "oauth2-proxy-1",
+  "verdict": "keep",
+  "line": 245,
+  "reason": "Constructs JWS ID token verifier with key set"
+ },
+ {
+  "id": "oauth2-proxy-2",
+  "verdict": "keep",
+  "line": 223,
+  "reason": "Sets TLS RootCAs from PEM certificates"
+ },
+ {
+  "id": "oauth2-proxy-3",
+  "verdict": "keep",
+  "line": 57,
+  "reason": "CSPRNG nonce for OAuth state"
+ },
+ {
+  "id": "oauth2-proxy-4",
+  "verdict": "keep",
+  "line": 61,
+  "reason": "CSPRNG nonce for OIDC nonce"
+ },
+ {
+  "id": "oauth2-proxy-5",
+  "verdict": "keep",
+  "line": 113,
+  "reason": "SHA-256 hash of nonce via helper"
+ },
+ {
+  "id": "oauth2-proxy-6",
+  "verdict": "keep",
+  "line": 118,
+  "reason": "SHA-256 hash of nonce via helper"
+ },
+ {
+  "id": "oauth2-proxy-7",
+  "verdict": "keep",
+  "line": 54,
+  "reason": "CSPRNG nonce generation"
+ },
+ {
+  "id": "oauth2-proxy-8",
+  "verdict": "drop",
+  "reason": "Length check only; no crypto API called"
+ },
+ {
+  "id": "oauth2-proxy-9",
+  "verdict": "drop",
+  "reason": "Length check only; no crypto API called"
+ },
+ {
+  "id": "oauth2-proxy-10",
+  "verdict": "keep",
+  "line": 129,
+  "reason": "Maps digest name to crypto hash for HMAC"
+ },
+ {
+  "id": "oauth2-proxy-11",
+  "verdict": "keep",
+  "line": 63,
+  "reason": "HMAC request signing constructed with hash and key"
+ },
+ {
+  "id": "oauth2-proxy-12",
+  "verdict": "keep",
+  "line": 329,
+  "reason": "Parses service account key for JWT signing"
+ },
+ {
+  "id": "oauth2-proxy-13",
+  "verdict": "keep",
+  "line": 850,
+  "reason": "CSPRNG PKCE code verifier"
+ },
+ {
+  "id": "oauth2-proxy-14",
+  "verdict": "keep",
+  "line": 857,
+  "reason": "PKCE S256 SHA-256 code challenge"
+ },
+ {
+  "id": "oauth2-proxy-15",
+  "verdict": "drop",
+  "reason": "Allow-list of signing algorithm names passed through"
+ },
+ {
+  "id": "oauth2-proxy-16",
+  "verdict": "keep",
+  "line": 51,
+  "reason": "JWS signature verification of ID token"
+ },
+ {
+  "id": "oauth2-proxy-17",
+  "verdict": "drop",
+  "reason": "Duplicate of site at line 129"
+ }
+]

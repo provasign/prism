@@ -51,3 +51,4 @@ docs/research/*/plan-outputs/
 docs/research/*/prism-candidate
 docs/research/*/*.gz
 docs/research/*/*.snapshot
+docs/research/sbom-cbom/data/*/tool-output/

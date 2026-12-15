@@ -1,0 +1,296 @@
+[
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/common.py",
+  "line": 25,
+  "api": "secrets.SystemRandom",
+  "what": "CSPRNG import (SystemRandom, randbits)"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/common.py",
+  "line": 48,
+  "api": "secrets.token_bytes",
+  "what": "256-bit random HMAC key for log_safe"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/common.py",
+  "line": 63,
+  "api": "secrets.token_bytes",
+  "what": "256-bit random HMAC key for log_safe"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/common.py",
+  "line": 95,
+  "api": "hmac.new",
+  "what": "HMAC-SHA-256 log fingerprint"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/common.py",
+  "line": 238,
+  "api": "secrets.randbits",
+  "what": "96-bit CSPRNG OAuth nonce"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/common.py",
+  "line": 261,
+  "api": "secrets.SystemRandom",
+  "what": "CSPRNG OAuth token generation"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/common.py",
+  "line": 277,
+  "api": "jwt.encode",
+  "what": "JWT signing RS256 (RSA PKCS1v1.5 SHA-256)"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/common.py",
+  "line": 286,
+  "api": "jwt.decode",
+  "what": "JWT verification RS256"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/common.py",
+  "line": 336,
+  "api": "hashlib.sha256",
+  "what": "SHA-256 digest for constant-time compare"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/common.py",
+  "line": 337,
+  "api": "hashlib.sha256",
+  "what": "SHA-256 digest for constant-time compare"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/common.py",
+  "line": 338,
+  "api": "hmac.compare_digest",
+  "what": "constant-time comparison"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/oauth2/rfc6749/tokens.py",
+  "line": 114,
+  "api": "hashlib.sha1",
+  "what": "SHA-1 selected for MAC token hmac-sha-1"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/oauth2/rfc6749/tokens.py",
+  "line": 116,
+  "api": "hashlib.sha256",
+  "what": "SHA-256 selected for MAC token hmac-sha-256"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/oauth2/rfc6749/tokens.py",
+  "line": 134,
+  "api": "h(body).digest",
+  "what": "MAC token body hash, SHA-1 or SHA-256"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/oauth2/rfc6749/tokens.py",
+  "line": 157,
+  "api": "hmac.new",
+  "what": "HMAC-SHA-1 or HMAC-SHA-256 MAC token signature"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/oauth2/rfc6749/clients/base.py",
+  "line": 476,
+  "api": "common.generate_token",
+  "what": "PKCE code_verifier from CSPRNG"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/oauth2/rfc6749/clients/base.py",
+  "line": 521,
+  "api": "hashlib.sha256",
+  "what": "SHA-256 PKCE S256 code_challenge"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/oauth2/rfc6749/grant_types/authorization_code.py",
+  "line": 81,
+  "api": "hashlib.sha256",
+  "what": "SHA-256 PKCE S256 verification"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/oauth2/rfc6749/grant_types/authorization_code.py",
+  "line": 83,
+  "api": "hmac.compare_digest",
+  "what": "constant-time PKCE challenge compare"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/oauth2/rfc6749/grant_types/authorization_code.py",
+  "line": 95,
+  "api": "hmac.compare_digest",
+  "what": "constant-time PKCE plain compare"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/oauth2/rfc6749/grant_types/authorization_code.py",
+  "line": 201,
+  "api": "common.generate_token",
+  "what": "authorization code from CSPRNG"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/oauth2/rfc6749/clients/service_application.py",
+  "line": 179,
+  "api": "jwt.encode",
+  "what": "JWT bearer assertion RS256 (RSA SHA-256)"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/openid/connect/core/grant_types/base.py",
+  "line": 48,
+  "api": "hashlib.sha256",
+  "what": "default SHA-256 for at_hash/c_hash"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/openid/connect/core/grant_types/base.py",
+  "line": 70,
+  "api": "hashfunc().digest",
+  "what": "OIDC at_hash/c_hash left-half hash (SHA-256 default)"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/oauth1/rfc5849/__init__.py",
+  "line": 79,
+  "api": "signature method table",
+  "what": "HMAC-SHA-1"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/oauth1/rfc5849/__init__.py",
+  "line": 80,
+  "api": "signature method table",
+  "what": "HMAC-SHA-256"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/oauth1/rfc5849/__init__.py",
+  "line": 81,
+  "api": "signature method table",
+  "what": "HMAC-SHA-512"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/oauth1/rfc5849/__init__.py",
+  "line": 82,
+  "api": "signature method table",
+  "what": "RSA-SHA-1"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/oauth1/rfc5849/__init__.py",
+  "line": 83,
+  "api": "signature method table",
+  "what": "RSA-SHA-256"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/oauth1/rfc5849/__init__.py",
+  "line": 84,
+  "api": "signature method table",
+  "what": "RSA-SHA-512"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/oauth1/rfc5849/__init__.py",
+  "line": 224,
+  "api": "hashlib.sha1",
+  "what": "SHA-1 oauth_body_hash"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/oauth1/rfc5849/signature.py",
+  "line": 410,
+  "api": "hashlib.sha1",
+  "what": "SHA-1 table entry for HMAC"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/oauth1/rfc5849/signature.py",
+  "line": 411,
+  "api": "hashlib.sha256",
+  "what": "SHA-256 table entry for HMAC"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/oauth1/rfc5849/signature.py",
+  "line": 412,
+  "api": "hashlib.sha512",
+  "what": "SHA-512 table entry for HMAC"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/oauth1/rfc5849/signature.py",
+  "line": 421,
+  "api": "hmac.new",
+  "what": "HMAC-SHA-1/256/512 OAuth1 signature"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/oauth1/rfc5849/signature.py",
+  "line": 573,
+  "api": "jwt.algorithms.hashes.SHA1",
+  "what": "SHA-1 table entry for RSA signature"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/oauth1/rfc5849/signature.py",
+  "line": 574,
+  "api": "jwt.algorithms.hashes.SHA256",
+  "what": "SHA-256 table entry for RSA signature"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/oauth1/rfc5849/signature.py",
+  "line": 575,
+  "api": "jwt.algorithms.hashes.SHA512",
+  "what": "SHA-512 table entry for RSA signature"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/oauth1/rfc5849/signature.py",
+  "line": 577,
+  "api": "jwt.algorithms.RSAAlgorithm",
+  "what": "RSASSA-PKCS1-v1_5 with SHA-1/256/512"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/oauth1/rfc5849/signature.py",
+  "line": 595,
+  "api": "RSAAlgorithm.prepare_key",
+  "what": "PEM RSA key parsing"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/oauth1/rfc5849/signature.py",
+  "line": 647,
+  "api": "RSAAlgorithm.sign",
+  "what": "RSA PKCS1v1.5 signature, SHA-1/256/512"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/oauth1/rfc5849/signature.py",
+  "line": 715,
+  "api": "RSAAlgorithm.verify",
+  "what": "RSA PKCS1v1.5 verification, SHA-1/256/512"
+ }
+]

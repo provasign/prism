@@ -1,0 +1,286 @@
+[
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/keyloading/hub/JWEHelper.java",
+  "line": 73,
+  "claim": {
+   "name": "EC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  },
+  "id": "f198"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/keyloading/hub/JWEHelper.java",
+  "line": 73,
+  "claim": {
+   "name": "private-key@b245563e-a984-4502-935b-dfa44f38fd7e",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "private-key"
+   }
+  },
+  "id": "f205"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/keyloading/hub/JWEHelper.java",
+  "line": 96,
+  "claim": {
+   "name": "public-key@55777521-06c5-4799-bb00-c3ba6831f67e",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "public-key"
+   }
+  },
+  "id": "f104"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/keyloading/hub/JWEHelper.java",
+  "line": 96,
+  "claim": {
+   "name": "EC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  },
+  "id": "f311"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/test/java/org/cryptomator/common/LicenseCheckerTest.java",
+  "line": 11,
+  "claim": {
+   "name": "KEYFACTORY",
+   "assetType": "algorithm"
+  },
+  "id": "f366"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/test/java/org/cryptomator/common/LicenseCheckerTest.java",
+  "line": 12,
+  "claim": {
+   "name": "ECPRIVATEKEY",
+   "assetType": "algorithm"
+  },
+  "id": "f265"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/test/java/org/cryptomator/common/LicenseCheckerTest.java",
+  "line": 183,
+  "claim": {
+   "name": "EC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "other"
+   }
+  },
+  "id": "f059"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/test/java/org/cryptomator/ui/convertvault/HubToPasswordConvertControllerTest.java",
+  "line": 33,
+  "claim": {
+   "name": "NOSUCHALGORITHMEXCEPTION",
+   "assetType": "algorithm"
+  },
+  "id": "f113"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/test/java/org/cryptomator/ui/convertvault/HubToPasswordConvertControllerTest.java",
+  "line": 106,
+  "claim": {
+   "name": "SecureRandom-strong",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f105"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/test/java/org/cryptomator/ui/recoverykey/WordEncoderTest.java",
+  "line": 18,
+  "claim": {
+   "name": "INSECURE_PRNG",
+   "assetType": "algorithm"
+  },
+  "id": "f186"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/core/internal/deferred.py",
+  "line": 82,
+  "claim": {
+   "name": "CRYPTOGRAPHY (see usage)",
+   "assetType": "algorithm"
+  },
+  "id": "f084"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/core/internal/jwkkit.py",
+  "line": 30,
+  "claim": {
+   "name": "Use of algorithm SHA256"
+  },
+  "id": "f391"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/core/internal/jwkkit.py",
+  "line": 40,
+  "claim": {
+   "name": "Use of algorithm RSA"
+  },
+  "id": "f081"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/core/internal/jwkkit.py",
+  "line": 48,
+  "claim": {
+   "name": "Use of algorithm RSA"
+  },
+  "id": "f006"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/core/internal/ratelimit.py",
+  "line": 8,
+  "claim": {
+   "name": "HASHING (see usage)",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash"
+   }
+  },
+  "id": "f222"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/core/internal/ratelimit.py",
+  "line": 178,
+  "claim": {
+   "name": "Use of algorithm SHA256"
+  },
+  "id": "f010"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/headless/tokens/strategies/jwt/internal.py",
+  "line": 67,
+  "claim": {
+   "name": "Use of algorithm SHA256"
+  },
+  "id": "f283"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/headless/tokens/strategies/jwt/internal.py",
+  "line": 68,
+  "claim": {
+   "name": "Use of algorithm AES"
+  },
+  "id": "f221"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/headless/tokens/strategies/jwt/internal.py",
+  "line": 70,
+  "claim": {
+   "name": "AES-CTR",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "block-cipher",
+    "parameterSetIdentifier": "128",
+    "mode": "ctr"
+   }
+  },
+  "id": "f239"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/headless/tokens/strategies/jwt/internal.py",
+  "line": 81,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f009"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/headless/tokens/strategies/jwt/internal.py",
+  "line": 81,
+  "claim": {
+   "name": "Block mode IV/Nonce source"
+  },
+  "id": "f393"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/headless/tokens/strategies/jwt/internal.py",
+  "line": 94,
+  "claim": {
+   "name": "Block mode IV/Nonce source"
+  },
+  "id": "f011"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/idp/oidc/adapter.py",
+  "line": 80,
+  "claim": {
+   "name": "Use of algorithm SHA256"
+  },
+  "id": "f290"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/idp/oidc/models.py",
+  "line": 3,
+  "claim": {
+   "name": "HASHING (see usage)",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash"
+   }
+  },
+  "id": "f139"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/idp/oidc/models.py",
+  "line": 334,
+  "claim": {
+   "name": "Use of algorithm SHA256"
+  },
+  "id": "f075"
+ }
+]

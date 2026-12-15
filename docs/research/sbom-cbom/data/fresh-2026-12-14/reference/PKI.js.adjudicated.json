@@ -1,0 +1,558 @@
+[
+ {
+  "id": "PKI.js-1",
+  "verdict": "keep",
+  "line": 172,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-2",
+  "verdict": "keep",
+  "line": 211,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-3",
+  "verdict": "keep",
+  "line": 249,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-4",
+  "verdict": "keep",
+  "line": 252,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-5",
+  "verdict": "keep",
+  "line": 274,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-6",
+  "verdict": "keep",
+  "line": 309,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-7",
+  "verdict": "keep",
+  "line": 342,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-8",
+  "verdict": "keep",
+  "line": 334,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-9",
+  "verdict": "keep",
+  "line": 538,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-10",
+  "verdict": "keep",
+  "line": 1018,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-11",
+  "verdict": "drop",
+  "reason": "bare number; no algorithm named on line"
+ },
+ {
+  "id": "PKI.js-12",
+  "verdict": "keep",
+  "line": 1069,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-13",
+  "verdict": "keep",
+  "line": 1102,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-14",
+  "verdict": "keep",
+  "line": 1114,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-15",
+  "verdict": "keep",
+  "line": 1342,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-16",
+  "verdict": "keep",
+  "line": 1355,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-17",
+  "verdict": "drop",
+  "reason": "bare iteration number; PBKDF2 named elsewhere"
+ },
+ {
+  "id": "PKI.js-18",
+  "verdict": "keep",
+  "line": 1450,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-19",
+  "verdict": "keep",
+  "line": 1472,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-20",
+  "verdict": "keep",
+  "line": 1567,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-21",
+  "verdict": "keep",
+  "line": 1693,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-22",
+  "verdict": "keep",
+  "line": 1743,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-23",
+  "verdict": "keep",
+  "line": 1773,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-24",
+  "verdict": "keep",
+  "line": 1790,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-25",
+  "verdict": "keep",
+  "line": 1813,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-26",
+  "verdict": "keep",
+  "line": 1875,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-27",
+  "verdict": "drop",
+  "reason": "duplicate of curve binding at line 1895"
+ },
+ {
+  "id": "PKI.js-28",
+  "verdict": "keep",
+  "line": 1974,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-29",
+  "verdict": "drop",
+  "reason": "signature format conversion, no crypto API"
+ },
+ {
+  "id": "PKI.js-30",
+  "verdict": "drop",
+  "reason": "signature format conversion, no crypto API"
+ },
+ {
+  "id": "PKI.js-31",
+  "verdict": "drop",
+  "reason": "allow-list of hash names"
+ },
+ {
+  "id": "PKI.js-32",
+  "verdict": "drop",
+  "reason": "allow-list of hash names"
+ },
+ {
+  "id": "PKI.js-33",
+  "verdict": "drop",
+  "reason": "allow-list of hash names"
+ },
+ {
+  "id": "PKI.js-34",
+  "verdict": "drop",
+  "reason": "allow-list of hash names"
+ },
+ {
+  "id": "PKI.js-35",
+  "verdict": "keep",
+  "line": 350,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-36",
+  "verdict": "keep",
+  "line": 44,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-37",
+  "verdict": "drop",
+  "reason": "default iteration count constant only"
+ },
+ {
+  "id": "PKI.js-38",
+  "verdict": "keep",
+  "line": 598,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-39",
+  "verdict": "keep",
+  "line": 677,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-40",
+  "verdict": "keep",
+  "line": 893,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-41",
+  "verdict": "keep",
+  "line": 1014,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-42",
+  "verdict": "keep",
+  "line": 1371,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-43",
+  "verdict": "keep",
+  "line": 1378,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-44",
+  "verdict": "keep",
+  "line": 171,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-45",
+  "verdict": "keep",
+  "line": 174,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-46",
+  "verdict": "keep",
+  "line": 177,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-47",
+  "verdict": "keep",
+  "line": 180,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-48",
+  "verdict": "keep",
+  "line": 183,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-49",
+  "verdict": "keep",
+  "line": 186,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-50",
+  "verdict": "keep",
+  "line": 199,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-51",
+  "verdict": "keep",
+  "line": 202,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-52",
+  "verdict": "keep",
+  "line": 205,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-53",
+  "verdict": "keep",
+  "line": 252,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-54",
+  "verdict": "keep",
+  "line": 255,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-55",
+  "verdict": "keep",
+  "line": 258,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-56",
+  "verdict": "keep",
+  "line": 261,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-57",
+  "verdict": "keep",
+  "line": 264,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-58",
+  "verdict": "keep",
+  "line": 267,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-59",
+  "verdict": "keep",
+  "line": 282,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-60",
+  "verdict": "keep",
+  "line": 285,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-61",
+  "verdict": "keep",
+  "line": 288,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-62",
+  "verdict": "keep",
+  "line": 778,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-63",
+  "verdict": "keep",
+  "line": 856,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-64",
+  "verdict": "keep",
+  "line": 264,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-65",
+  "verdict": "drop",
+  "reason": "allow-list of cipher names"
+ },
+ {
+  "id": "PKI.js-66",
+  "verdict": "drop",
+  "reason": "allow-list of cipher names"
+ },
+ {
+  "id": "PKI.js-67",
+  "verdict": "drop",
+  "reason": "allow-list of key lengths"
+ },
+ {
+  "id": "PKI.js-68",
+  "verdict": "drop",
+  "reason": "allow-list of key lengths"
+ },
+ {
+  "id": "PKI.js-69",
+  "verdict": "drop",
+  "reason": "allow-list of key lengths"
+ },
+ {
+  "id": "PKI.js-70",
+  "verdict": "keep",
+  "line": 364,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-71",
+  "verdict": "keep",
+  "line": 368,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-72",
+  "verdict": "keep",
+  "line": 315,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-73",
+  "verdict": "keep",
+  "line": 202,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-74",
+  "verdict": "keep",
+  "line": 233,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-75",
+  "verdict": "keep",
+  "line": 200,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-76",
+  "verdict": "keep",
+  "line": 204,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-77",
+  "verdict": "keep",
+  "line": 112,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-78",
+  "verdict": "keep",
+  "line": 236,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-79",
+  "verdict": "drop",
+  "reason": "bare default number, not algorithm table"
+ },
+ {
+  "id": "PKI.js-80",
+  "verdict": "keep",
+  "line": 78,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-81",
+  "verdict": "drop",
+  "reason": "engine wiring, no algorithm fixed"
+ },
+ {
+  "id": "PKI.js-82",
+  "verdict": "drop",
+  "reason": "engine wiring, no algorithm fixed"
+ },
+ {
+  "id": "PKI.js-83",
+  "verdict": "drop",
+  "reason": "engine wiring, no algorithm fixed"
+ },
+ {
+  "id": "PKI.js-84",
+  "verdict": "drop",
+  "reason": "engine wiring, no algorithm fixed"
+ },
+ {
+  "id": "PKI.js-85",
+  "verdict": "drop",
+  "reason": "engine wiring, no algorithm fixed"
+ },
+ {
+  "id": "PKI.js-86",
+  "verdict": "keep",
+  "line": 280,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-87",
+  "verdict": "keep",
+  "line": 433,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-88",
+  "verdict": "keep",
+  "line": 1765,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-89",
+  "verdict": "keep",
+  "line": 1895,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-90",
+  "verdict": "keep",
+  "line": 1960,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-91",
+  "verdict": "keep",
+  "line": 511,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-92",
+  "verdict": "keep",
+  "line": 369,
+  "reason": "algorithm/key/crypto call or algorithm table entry"
+ },
+ {
+  "id": "PKI.js-93",
+  "verdict": "drop",
+  "reason": "OID constant name only"
+ },
+ {
+  "id": "PKI.js-94",
+  "verdict": "drop",
+  "reason": "OID constant name only"
+ },
+ {
+  "id": "PKI.js-95",
+  "verdict": "drop",
+  "reason": "OID constant name only"
+ },
+ {
+  "id": "PKI.js-96",
+  "verdict": "drop",
+  "reason": "OID constant name only"
+ },
+ {
+  "id": "PKI.js-97",
+  "verdict": "drop",
+  "reason": "status lookup call; no algorithm fixed here"
+ }
+]

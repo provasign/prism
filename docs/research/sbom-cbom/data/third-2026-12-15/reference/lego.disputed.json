@@ -1,0 +1,258 @@
+[
+ {
+  "repo": "lego",
+  "file": "certcrypto/crypto.go",
+  "line": 91,
+  "api": "x509.CertificateRequest",
+  "what": "CSR template (subject, SANs, OCSP must-staple extension)",
+  "id": "lego-1"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/crypto.go",
+  "line": 109,
+  "api": "pem.EncodeToMemory",
+  "what": "PEM encoding of private key/CSR/certificate",
+  "id": "lego-2"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/crypto.go",
+  "line": 113,
+  "api": "pem.Decode",
+  "what": "PEM decode of key/CSR/certificate",
+  "id": "lego-3"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/crypto.go",
+  "line": 243,
+  "api": "x509.Certificate",
+  "what": "self-signed cert template (KeyUsage KeyEncipherment|DigitalSignature, 1-year validity)",
+  "id": "lego-4"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/crypto.go",
+  "line": 17,
+  "api": "golang.org/x/crypto/ocsp",
+  "what": "OCSP status constants import",
+  "id": "lego-5"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/keytypes_go126.go",
+  "line": 31,
+  "api": "rsa.PublicKey",
+  "what": "RSA public key type detection",
+  "id": "lego-6"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/keytypes_go126.go",
+  "line": 37,
+  "api": "ecdsa.PublicKey",
+  "what": "ECDSA public key curve detection",
+  "id": "lego-7"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/keytypes_go127.go",
+  "line": 36,
+  "api": "rsa.PublicKey",
+  "what": "RSA public key type detection",
+  "id": "lego-8"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/keytypes_go127.go",
+  "line": 42,
+  "api": "ecdsa.PublicKey",
+  "what": "ECDSA public key curve detection",
+  "id": "lego-9"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/keytypes_go127.go",
+  "line": 48,
+  "api": "mldsa.PublicKey",
+  "what": "ML-DSA public key type detection",
+  "id": "lego-10"
+ },
+ {
+  "repo": "lego",
+  "file": "providers/dns/oraclecloud/configurationprovider.go",
+  "line": 44,
+  "api": "common.PrivateKeyFromBytesWithPassword",
+  "what": "RSA private key parse (OCI SDK, password-protected PEM)",
+  "id": "lego-11"
+ },
+ {
+  "repo": "lego",
+  "file": "certificate/certificates.go",
+  "line": 380,
+  "api": "certcrypto.CreateCSR",
+  "what": "CSR creation with private key",
+  "id": "lego-12"
+ },
+ {
+  "repo": "lego",
+  "file": "certificate/certificates.go",
+  "line": 695,
+  "api": "certcrypto.GeneratePrivateKey",
+  "what": "private key generation for requested key type",
+  "id": "lego-13"
+ },
+ {
+  "repo": "lego",
+  "file": "cmd/internal/storage/storage_accounts.go",
+  "line": 332,
+  "api": "certcrypto.GeneratePrivateKey",
+  "what": "account key generation",
+  "id": "lego-14"
+ },
+ {
+  "repo": "lego",
+  "file": "cmd/cmd_accounts_keyrollover.go",
+  "line": 104,
+  "api": "certcrypto.GeneratePrivateKey",
+  "what": "new account key generation for key rollover",
+  "id": "lego-15"
+ },
+ {
+  "repo": "lego",
+  "file": "cmd/internal/storage/storage_certificates.go",
+  "line": 91,
+  "api": "certcrypto.ParsePEMPrivateKey",
+  "what": "private key PEM parse",
+  "id": "lego-16"
+ },
+ {
+  "repo": "lego",
+  "file": "cmd/internal/storage/storage_certificates.go",
+  "line": 129,
+  "api": "pem.Decode",
+  "what": "CSR PEM decode",
+  "id": "lego-17"
+ },
+ {
+  "repo": "lego",
+  "file": "cmd/internal/storage/storage_certificates_writer.go",
+  "line": 108,
+  "api": "pem.Decode",
+  "what": "certificate PEM decode",
+  "id": "lego-18"
+ },
+ {
+  "repo": "lego",
+  "file": "cmd/internal/storage/storage_certificates_writer.go",
+  "line": 128,
+  "api": "certcrypto.GetPKCS12Encoder",
+  "what": "PKCS#12 encoder selection (DES/RC2/SHA256/PBMAC1)",
+  "id": "lego-19"
+ },
+ {
+  "repo": "lego",
+  "file": "cmd/setup.go",
+  "line": 47,
+  "api": "tls.Config.InsecureSkipVerify",
+  "what": "TLS certificate verification disabled (flag)",
+  "id": "lego-20"
+ },
+ {
+  "repo": "lego",
+  "file": "cmd/internal/root/process.go",
+  "line": 181,
+  "api": "tls.Config.InsecureSkipVerify",
+  "what": "TLS certificate verification disabled (config)",
+  "id": "lego-21"
+ },
+ {
+  "repo": "lego",
+  "file": "cmd/internal/storage/storage_certificates_writer.go",
+  "line": 151,
+  "api": "pem.Decode",
+  "what": "issuer certificate PEM decode",
+  "id": "lego-22"
+ },
+ {
+  "repo": "lego",
+  "file": "cmd/internal/storage/storage_certificates_writer.go",
+  "line": 165,
+  "api": "pem.Decode",
+  "what": "chain PEM decode",
+  "id": "lego-23"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/crypto.go",
+  "line": 99,
+  "api": "pkix.Extension",
+  "what": "TLS Feature (OCSP must-staple) extension in CSR",
+  "id": "lego-24"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/crypto.go",
+  "line": 251,
+  "api": "x509.KeyUsage",
+  "what": "KeyEncipherment|DigitalSignature key usage on temporary self-signed cert",
+  "id": "lego-25"
+ },
+ {
+  "repo": "lego",
+  "file": "cmd/internal/flags/flags.go",
+  "line": 561,
+  "api": "pkcs12.DefaultPassword",
+  "what": "default PKCS#12 password",
+  "id": "lego-26"
+ },
+ {
+  "repo": "lego",
+  "file": "acme/api/internal/secure/signer.go",
+  "line": 140,
+  "api": "jose.Signer.Sign",
+  "what": "JWS signature over ACME payload",
+  "id": "lego-27"
+ },
+ {
+  "repo": "lego",
+  "file": "acme/api/certificate_renewal.go",
+  "line": 56,
+  "api": "x509.Certificate.AuthorityKeyId",
+  "what": "ARI certificate ID from AKI and serial (RFC 9773)",
+  "id": "lego-28"
+ },
+ {
+  "repo": "lego",
+  "file": "providers/dns/oraclecloud/configurationprovider.go",
+  "line": 38,
+  "api": "common.PrivateKeyFromBytesWithPassword",
+  "what": "RSA private key parsing (OCI SDK, optional password)",
+  "id": "lego-29"
+ },
+ {
+  "repo": "lego",
+  "file": "providers/dns/dnsupdate/dnsupdate.go",
+  "line": 101,
+  "api": "dns.HmacSHA1",
+  "what": "default TSIG algorithm HMAC-SHA-1",
+  "id": "lego-30"
+ },
+ {
+  "repo": "lego",
+  "file": "providers/dns/dnsupdate/dnsupdate.go",
+  "line": 355,
+  "api": "dns.HmacSHA1",
+  "what": "TSIG fallback algorithm HMAC-SHA-1",
+  "id": "lego-31"
+ },
+ {
+  "repo": "lego",
+  "file": "providers/dns/dnsupdate/dnsupdate.go",
+  "line": 362,
+  "api": "dns.HmacSHA1..HmacSHA512",
+  "what": "TSIG allowed algorithms HMAC-SHA-1/224/256/384/512 and GSS-TSIG",
+  "id": "lego-32"
+ }
+]

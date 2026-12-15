@@ -1,0 +1,74 @@
+[
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/prf.go",
+  "line": 135,
+  "api": "crypto.Hash",
+  "what": "TLS 1.0/1.1 PRF MD5+SHA-1",
+  "id": "fq-1"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tls.go",
+  "line": 168,
+  "api": "signatureAlgorithmNames table",
+  "what": "TLS SignatureAlgorithm names: rsa, dsa, ecdsa, ed25519, ed448, GOST (decoder name table)",
+  "id": "fq-2"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tls.go",
+  "line": 190,
+  "api": "hashAlgorithmNames table",
+  "what": "TLS HashAlgorithm names: md5, sha1, sha224, sha256, sha384, sha512 (decoder name table)",
+  "id": "fq-3"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tls.go",
+  "line": 151,
+  "api": "ciphersuites.Suits lookup",
+  "what": "TLS cipher suite ID to name (generated suite table)",
+  "id": "fq-4"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tls.go",
+  "line": 451,
+  "api": "tlsdecrypt.Decryptor",
+  "what": "TLS decryption from keylog master secret, suite chosen from server hello",
+  "id": "fq-5"
+ },
+ {
+  "repo": "fq",
+  "file": "format/opentimestamps/opentimestamps.go",
+  "line": 62,
+  "api": "tagMapper table",
+  "what": "OpenTimestamps ops: sha1, ripemd160, sha256, keccak256 (name table)",
+  "id": "fq-6"
+ },
+ {
+  "repo": "fq",
+  "file": "format/opentimestamps/opentimestamps.go",
+  "line": 69,
+  "api": "digestSizes table",
+  "what": "hash op to digest size: SHA-1 20, RIPEMD-160 20, SHA-256 32, Keccak-256 32",
+  "id": "fq-7"
+ },
+ {
+  "repo": "fq",
+  "file": "format/bitcoin/bitcoin_script.go",
+  "line": 142,
+  "api": "opcode name table",
+  "what": "Bitcoin script opcodes ripemd160, sha1, sha256, hash160, hash256 (name table)",
+  "id": "fq-8"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/keylog/keylog.go",
+  "line": 26,
+  "api": "keylog label table",
+  "what": "NSS keylog labels RSA, CLIENT_RANDOM, TRAFFIC_SECRET (name table)",
+  "id": "fq-9"
+ }
+]

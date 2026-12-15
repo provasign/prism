@@ -1,0 +1,9 @@
+[
+{"id":"eladmin-1","verdict":"keep","line":58,"reason":"SecureRandom generates verification code token"},
+{"id":"eladmin-2","verdict":"keep","line":49,"reason":"SecureRandom.nextInt call in order code generation"},
+{"id":"eladmin-3","verdict":"drop","reason":"allow-list of sign type names, no algorithm binding or crypto"},
+{"id":"eladmin-4","verdict":"drop","reason":"only picks rediss:// scheme; no TLS parameters configured"},
+{"id":"eladmin-5","verdict":"drop","reason":"constant naming a default sign type, not an algorithm table"},
+{"id":"eladmin-6","verdict":"drop","reason":"JDBC URL flag disabling SSL; no crypto API or algorithm"},
+{"id":"eladmin-7","verdict":"drop","reason":"JDBC URL flag disabling SSL; no crypto API or algorithm"}
+]

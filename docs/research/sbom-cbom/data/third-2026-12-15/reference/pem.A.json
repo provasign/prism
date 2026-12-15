@@ -1,0 +1,492 @@
+[
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 107,
+  "api": "crypto.createHash",
+  "what": "MD5 (modulus digest, Buffer input)"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 109,
+  "api": "crypto.createHash",
+  "what": "MD5 (modulus digest, string input)"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 186,
+  "api": "openssl pkey -traditional",
+  "what": "private key re-serialization to traditional PEM"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 275,
+  "api": "openssl genpkey -algorithm RSA",
+  "what": "RSA private key generation"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 273,
+  "api": "keyBitsize default",
+  "what": "RSA 2048 default key size"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 293,
+  "api": "openssl genpkey -pkeyopt rsa_keygen_bits",
+  "what": "RSA key size from keyBitsize (default 2048)"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 349,
+  "api": "getFips / keyBitsize",
+  "what": "DH parameter size default 2048 (FIPS) or 512"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 351,
+  "api": "openssl genpkey -genparam -algorithm DH",
+  "what": "Diffie-Hellman parameter generation"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 358,
+  "api": "-pkeyopt dh_paramgen_prime_len",
+  "what": "DH prime length"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 403,
+  "api": "getFips / keyName",
+  "what": "EC curve default prime256v1 (FIPS) or secp256k1"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 407,
+  "api": "openssl genpkey -genparam -algorithm EC",
+  "what": "EC parameter generation"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 412,
+  "api": "-pkeyopt ec_paramgen_curve",
+  "what": "EC named curve from keyName"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 414,
+  "api": "-pkeyopt ec_param_enc",
+  "what": "EC parameter encoding (explicit default)"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 438,
+  "api": "openssl genpkey -paramfile",
+  "what": "EC private key generation from parameters"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 527,
+  "api": "createPrivateKey",
+  "what": "RSA 2048 default key for CSR"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 538,
+  "api": "openssl req -new",
+  "what": "PKCS#10 CSR creation"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 540,
+  "api": "openssl req -<hash>",
+  "what": "CSR signature digest, default SHA-256"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 712,
+  "api": "createPrivateKey",
+  "what": "RSA 2048 default service key for certificate"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 773,
+  "api": "openssl x509 -req",
+  "what": "X.509 certificate creation from CSR"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 775,
+  "api": "openssl x509 -<hash>",
+  "what": "certificate signature digest, default SHA-256"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 785,
+  "api": "openssl x509 -CA / -CAkey",
+  "what": "CA-signed certificate issuance"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 827,
+  "api": "openssl x509 -signkey",
+  "what": "self-signed certificate"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 919,
+  "api": "openssl req -pubkey",
+  "what": "public key extraction from CSR"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 926,
+  "api": "openssl pkey -pubout",
+  "what": "public key extraction from private key"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 932,
+  "api": "openssl x509 -pubkey",
+  "what": "public key extraction from certificate"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 975,
+  "api": "openssl req/x509 -text",
+  "what": "certificate/CSR parsing"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 1029,
+  "api": "hash option",
+  "what": "MD5 only accepted modulus hash"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 1052,
+  "api": "openssl pkey -text_pub",
+  "what": "public key text/modulus from private key"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 1055,
+  "api": "openssl req/x509 -modulus",
+  "what": "RSA modulus extraction"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 1082,
+  "api": "hash_md5",
+  "what": "MD5 of RSA modulus"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 1123,
+  "api": "openssl pkeyparam -text",
+  "what": "DH parameter inspection"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 1221,
+  "api": "getFingerprint hash default",
+  "what": "SHA-1 default fingerprint digest"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 1223,
+  "api": "openssl x509 -fingerprint -<hash>",
+  "what": "certificate fingerprint, hash user selectable (default SHA-1)"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 1277,
+  "api": "openssl pkcs12 -export",
+  "what": "PKCS#12 creation"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 1280,
+  "api": "createPasswordFile cipher",
+  "what": "private key encryption cipher from helper.ciphers"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 1313,
+  "api": "openssl pkcs12 -certpbe",
+  "what": "PKCS#12 certificate PBE algorithm (user selectable)"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 1318,
+  "api": "openssl pkcs12 -keypbe",
+  "what": "PKCS#12 key PBE algorithm (user selectable)"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 1322,
+  "api": "openssl pkcs12 -macalg",
+  "what": "PKCS#12 MAC digest (user selectable)"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 1330,
+  "api": "openssl pkcs12 -pbmac1_pbkdf2",
+  "what": "PBMAC1 with PBKDF2 MAC in FIPS mode"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 1380,
+  "api": "openssl pkcs12 -in",
+  "what": "PKCS#12 reading"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 1393,
+  "api": "openssl pkcs12 -legacy",
+  "what": "legacy provider (RC2-based) for PKCS#12 read"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 1501,
+  "api": "openssl pkcs8 -topk8",
+  "what": "PKCS#8 key conversion"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 1517,
+  "api": "openssl pkcs8 -v2",
+  "what": "PKCS#8 encryption cipher (aes/camellia/des/des3/idea)"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 1588,
+  "api": "openssl req -verify",
+  "what": "CSR signature verification"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 1590,
+  "api": "openssl pkey -check",
+  "what": "private key consistency check"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 1592,
+  "api": "openssl x509 -text",
+  "what": "certificate check"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 1660,
+  "api": "openssl pkcs12 -info -maciter",
+  "what": "PKCS#12 MAC verification"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 1670,
+  "api": "openssl pkcs12 -legacy",
+  "what": "legacy provider for PKCS#12 check"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 1738,
+  "api": "openssl verify",
+  "what": "certificate chain signature verification"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 2026,
+  "api": "parse Signature Algorithm",
+  "what": "certificate signature algorithm name from openssl text"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 2036,
+  "api": "parse Public Key Algorithm",
+  "what": "certificate public key algorithm from openssl text"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/helper.ts",
+  "line": 70,
+  "api": "helper.ciphers",
+  "what": "cipher table: aes128, aes192, aes256, camellia128/192/256, des, des3, idea"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/helper.ts",
+  "line": 88,
+  "api": "crypto.randomBytes",
+  "what": "20 random bytes for password temp file name"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/helper.ts",
+  "line": 95,
+  "api": "openssl -<cipher>",
+  "what": "private key encryption cipher flag"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/helper.ts",
+  "line": 97,
+  "api": "openssl -passin/-passout/-password",
+  "what": "passphrase for key/PKCS#12 protection"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/openssl.ts",
+  "line": 231,
+  "api": "crypto.randomBytes",
+  "what": "20 random bytes for temp file name"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/ca.ts",
+  "line": 658,
+  "api": "crypto.randomBytes",
+  "what": "20 random bytes certificate serial number"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/ca.ts",
+  "line": 427,
+  "api": "openssl ca",
+  "what": "CA certificate issuance"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/ca.ts",
+  "line": 436,
+  "api": "openssl ca -md",
+  "what": "issuing digest, default SHA-256"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/ca.ts",
+  "line": 535,
+  "api": "default_md",
+  "what": "CA config digest, default SHA-256"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/convert.ts",
+  "line": 65,
+  "api": "openssl x509/rsa -outform der",
+  "what": "PEM to DER conversion"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/convert.ts",
+  "line": 95,
+  "api": "openssl x509/rsa -inform der",
+  "what": "DER to PEM conversion"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/convert.ts",
+  "line": 121,
+  "api": "openssl crl2pkcs7",
+  "what": "PEM to PKCS#7 bundle"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/convert.ts",
+  "line": 154,
+  "api": "openssl pkcs7 -print_certs",
+  "what": "PKCS#7 to PEM"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/convert.ts",
+  "line": 179,
+  "api": "openssl pkcs12 -export",
+  "what": "PEM to PFX"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/convert.ts",
+  "line": 192,
+  "api": "openssl pkcs12 -pbmac1_pbkdf2",
+  "what": "PBMAC1 with PBKDF2 MAC in FIPS mode"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/convert.ts",
+  "line": 229,
+  "api": "openssl pkcs12 -in -nodes",
+  "what": "PFX to PEM"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/convert.ts",
+  "line": 265,
+  "api": "openssl pkcs7 -print_certs",
+  "what": "P7B to PFX step 1"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/convert.ts",
+  "line": 280,
+  "api": "openssl pkcs12 -export",
+  "what": "P7B to PFX step 2"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/convert.ts",
+  "line": 291,
+  "api": "openssl pkcs12 -pbmac1_pbkdf2",
+  "what": "PBMAC1 with PBKDF2 MAC in FIPS mode"
+ }
+]

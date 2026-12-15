@@ -1,0 +1,127 @@
+[
+ {
+  "id": "f168",
+  "verdict": "CORRECT",
+  "reason": "math/rand imported, used for non-crypto random strings"
+ },
+ {
+  "id": "f093",
+  "verdict": "PARTIAL",
+  "reason": "aes import; ticket uses AES-GCM, mode not stated"
+ },
+ {
+  "id": "f369",
+  "verdict": "CORRECT",
+  "reason": "crypto/tls used to configure redis TLS"
+ },
+ {
+  "id": "f257",
+  "verdict": "CORRECT",
+  "reason": "AppendCertsFromPEM loads X.509 CA certs"
+ },
+ {
+  "id": "f152",
+  "verdict": "CORRECT",
+  "reason": "AppendCertsFromPEM with PEM certs"
+ },
+ {
+  "id": "f027",
+  "verdict": "CORRECT",
+  "reason": "tls.Config with MinVersion TLS1.2 in use"
+ },
+ {
+  "id": "f042",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand imported and used for rand.Int"
+ },
+ {
+  "id": "f375",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand used for rsa key generation"
+ },
+ {
+  "id": "f124",
+  "verdict": "CORRECT",
+  "reason": "RSA keys sign RS256 JWTs"
+ },
+ {
+  "id": "f303",
+  "verdict": "PARTIAL",
+  "reason": "RSA-2048 keygen right; used for signing, not pke"
+ },
+ {
+  "id": "f178",
+  "verdict": "PARTIAL",
+  "reason": "RSA-2048 keygen right; used for signing, not pke"
+ },
+ {
+  "id": "f388",
+  "verdict": "WRONG",
+  "reason": "SecureRandom only imported as no-op method parameter type"
+ },
+ {
+  "id": "f128",
+  "verdict": "PARTIAL",
+  "reason": "TLSv1.2 named in SSLParameters of dummy context; plain http used"
+ },
+ {
+  "id": "f240",
+  "verdict": "PARTIAL",
+  "reason": "SHA-256 digest present but claim names no algorithm"
+ },
+ {
+  "id": "f291",
+  "verdict": "CORRECT",
+  "reason": "MessageDigest SHA-256"
+ },
+ {
+  "id": "f065",
+  "verdict": "CORRECT",
+  "reason": "X509Certificate chain checked by trust manager"
+ },
+ {
+  "id": "f250",
+  "verdict": "CORRECT",
+  "reason": "X509Certificate chain server trust check"
+ },
+ {
+  "id": "f241",
+  "verdict": "PARTIAL",
+  "reason": "JKS KeyStore loaded (cacerts, certs), not key material"
+ },
+ {
+  "id": "f326",
+  "verdict": "PARTIAL",
+  "reason": "SecureRandom used; drbg algorithm not fixed by code"
+ },
+ {
+  "id": "f171",
+  "verdict": "PARTIAL",
+  "reason": "MessageDigest import; actual use is MD5, claim vague"
+ },
+ {
+  "id": "f123",
+  "verdict": "CORRECT",
+  "reason": "MessageDigest.getInstance MD5, 128-bit"
+ },
+ {
+  "id": "f058",
+  "verdict": "CORRECT",
+  "reason": "md.update on MD5 digest"
+ },
+ {
+  "id": "f297",
+  "verdict": "PARTIAL",
+  "reason": "md.digest() of MD5; name is odd but algorithm right"
+ },
+ {
+  "id": "f355",
+  "verdict": "PARTIAL",
+  "reason": "MD5 digest operation, claim names no algorithm"
+ },
+ {
+  "id": "f148",
+  "verdict": "PARTIAL",
+  "reason": "32-byte Argon2 derived key wrapped as AES key; mode not fixed, keygen is KDF"
+ }
+]

@@ -1,0 +1,237 @@
+[
+ {
+  "id": "t009",
+  "verdict": "CORRECT",
+  "reason": "TLS 1.3 ChaCha20-Poly1305 SHA256 suite used in ticket/server config"
+ },
+ {
+  "id": "t183",
+  "verdict": "PARTIAL",
+  "reason": "SHA-256 only implied by suite enum name in a test list"
+ },
+ {
+  "id": "t099",
+  "verdict": "PARTIAL",
+  "reason": "SHA-256 only implied by suite enum name in a test list"
+ },
+ {
+  "id": "t078",
+  "verdict": "PARTIAL",
+  "reason": "URI extension within X.509 certificate construction; no direct certificate use on line"
+ },
+ {
+  "id": "t117",
+  "verdict": "CORRECT",
+  "reason": "ec.generate_private_key; curve is a parameter"
+ },
+ {
+  "id": "t057",
+  "verdict": "CORRECT",
+  "reason": "Ed448PrivateKey.generate"
+ },
+ {
+  "id": "t136",
+  "verdict": "CORRECT",
+  "reason": "JWKS advertises RS256, RSA signature"
+ },
+ {
+  "id": "t124",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha256 digest"
+ },
+ {
+  "id": "t032",
+  "verdict": "PARTIAL",
+  "reason": "importJWK with ALG fixed ES256; claim says unspecified"
+ },
+ {
+  "id": "t180",
+  "verdict": "PARTIAL",
+  "reason": "sign with ALG fixed ES256; claim unspecified"
+ },
+ {
+  "id": "t068",
+  "verdict": "CORRECT",
+  "reason": "ec.generate_private_key(SECP256R1)"
+ },
+ {
+  "id": "t092",
+  "verdict": "CORRECT",
+  "reason": "secrets.token_urlsafe CSPRNG"
+ },
+ {
+  "id": "t062",
+  "verdict": "CORRECT",
+  "reason": "createHash sha256 digest"
+ },
+ {
+  "id": "t145",
+  "verdict": "CORRECT",
+  "reason": "createHash sha256 digest"
+ },
+ {
+  "id": "t156",
+  "verdict": "CORRECT",
+  "reason": "jwt.sign algorithm HS256"
+ },
+ {
+  "id": "t066",
+  "verdict": "CORRECT",
+  "reason": "jwt.verify algorithms HS256"
+ },
+ {
+  "id": "t015",
+  "verdict": "CORRECT",
+  "reason": "sha3.New384"
+ },
+ {
+  "id": "t023",
+  "verdict": "CORRECT",
+  "reason": "cipher.NewGCM on AES block"
+ },
+ {
+  "id": "t035",
+  "verdict": "CORRECT",
+  "reason": "md5.New digest"
+ },
+ {
+  "id": "t142",
+  "verdict": "CORRECT",
+  "reason": "SecretKeySpec with AES"
+ },
+ {
+  "id": "t130",
+  "verdict": "CORRECT",
+  "reason": "PBE SecretKeyFactory key derivation, algorithm configurable"
+ },
+ {
+  "id": "t055",
+  "verdict": "PARTIAL",
+  "reason": "RSA KeyFactory parsing a PKCS8 key, not key pair generation"
+ },
+ {
+  "id": "t137",
+  "verdict": "PARTIAL",
+  "reason": "RSA KeyFactory parsing an X509 public key, not generation"
+ },
+ {
+  "id": "t123",
+  "verdict": "CORRECT",
+  "reason": "PBEWITHHMACSHA512ANDAES_256 set"
+ },
+ {
+  "id": "t002",
+  "verdict": "CORRECT",
+  "reason": "RSA KeyPairGenerator initialize 2048"
+ },
+ {
+  "id": "t013",
+  "verdict": "CORRECT",
+  "reason": "AES/GCM/NoPadding cipher init"
+ },
+ {
+  "id": "t131",
+  "verdict": "CORRECT",
+  "reason": "jose.HS256 signing key"
+ },
+ {
+  "id": "t018",
+  "verdict": "CORRECT",
+  "reason": "jose.RS256 selected for RSA key"
+ },
+ {
+  "id": "t083",
+  "verdict": "CORRECT",
+  "reason": "RS256 is RSASSA-PKCS1-v1_5 SHA-256"
+ },
+ {
+  "id": "t080",
+  "verdict": "CORRECT",
+  "reason": "jose.ES256 for P-256 key"
+ },
+ {
+  "id": "t121",
+  "verdict": "CORRECT",
+  "reason": "ES384 for P-384 curve"
+ },
+ {
+  "id": "t129",
+  "verdict": "CORRECT",
+  "reason": "jose.ES384 JWT algorithm"
+ },
+ {
+  "id": "t171",
+  "verdict": "CORRECT",
+  "reason": "ecdsa.GenerateKey P256"
+ },
+ {
+  "id": "t012",
+  "verdict": "CORRECT",
+  "reason": "jose.RS256 for RSA key"
+ },
+ {
+  "id": "t079",
+  "verdict": "CORRECT",
+  "reason": "jose.RS256 JWT algorithm"
+ },
+ {
+  "id": "t160",
+  "verdict": "CORRECT",
+  "reason": "jose.ES256 JWT algorithm"
+ },
+ {
+  "id": "t016",
+  "verdict": "CORRECT",
+  "reason": "jose.ES384 JWT algorithm"
+ },
+ {
+  "id": "t105",
+  "verdict": "CORRECT",
+  "reason": "jose.ES512 JWT algorithm"
+ },
+ {
+  "id": "t003",
+  "verdict": "PARTIAL",
+  "reason": "RS256 allowed when parsing JWS; verify-side, not sign"
+ },
+ {
+  "id": "t157",
+  "verdict": "CORRECT",
+  "reason": "ecdsa.GenerateKey P256"
+ },
+ {
+  "id": "t095",
+  "verdict": "CORRECT",
+  "reason": "ecdsa.GenerateKey P384"
+ },
+ {
+  "id": "t153",
+  "verdict": "CORRECT",
+  "reason": "rsa.GenerateKey 2048"
+ },
+ {
+  "id": "t165",
+  "verdict": "CORRECT",
+  "reason": "rsa.GenerateKey 3072"
+ },
+ {
+  "id": "t169",
+  "verdict": "CORRECT",
+  "reason": "rsa.GenerateKey 4096"
+ },
+ {
+  "id": "t040",
+  "verdict": "CORRECT",
+  "reason": "rsa.GenerateKey 8192"
+ },
+ {
+  "id": "t000",
+  "verdict": "CORRECT",
+  "reason": "ecdsa.GenerateKey P256"
+ },
+ {
+  "id": "t072",
+  "verdict": "CORRECT",
+  "reason": "ecdsa.GenerateKey P256"
+ }
+]

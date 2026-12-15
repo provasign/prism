@@ -1,0 +1,198 @@
+[
+ {
+  "repo": "express-mongodb-rest-api-boilerplate",
+  "file": "src/domains/auth/utils.ts",
+  "line": 10,
+  "api": "crypto.randomBytes",
+  "what": "48 random bytes for email token (CSPRNG)"
+ },
+ {
+  "repo": "express-mongodb-rest-api-boilerplate",
+  "file": "src/domains/auth/utils.ts",
+  "line": 14,
+  "api": "crypto.createHash",
+  "what": "SHA-256 token hash"
+ },
+ {
+  "repo": "express-mongodb-rest-api-boilerplate",
+  "file": "src/domains/auth/utils.ts",
+  "line": 16,
+  "api": "bcrypt.hash",
+  "what": "bcrypt password hash, cost BCRYPT_ROUNDS (default 12)"
+ },
+ {
+  "repo": "express-mongodb-rest-api-boilerplate",
+  "file": "src/domains/auth/utils.ts",
+  "line": 19,
+  "api": "jsonwebtoken.sign",
+  "what": "JWT signing with HMAC secret"
+ },
+ {
+  "repo": "express-mongodb-rest-api-boilerplate",
+  "file": "src/domains/auth/utils.ts",
+  "line": 21,
+  "api": "crypto.randomUUID",
+  "what": "random UUID as JWT jti"
+ },
+ {
+  "repo": "express-mongodb-rest-api-boilerplate",
+  "file": "src/domains/auth/utils.ts",
+  "line": 22,
+  "api": "jsonwebtoken.sign algorithm option",
+  "what": "JWT HS256 (HMAC-SHA-256)"
+ },
+ {
+  "repo": "express-mongodb-rest-api-boilerplate",
+  "file": "src/domains/auth/utils.ts",
+  "line": 30,
+  "api": "jsonwebtoken.verify",
+  "what": "JWT verification with HMAC secret"
+ },
+ {
+  "repo": "express-mongodb-rest-api-boilerplate",
+  "file": "src/domains/auth/utils.ts",
+  "line": 31,
+  "api": "jsonwebtoken.verify algorithms option",
+  "what": "JWT HS256 allowed algorithm"
+ },
+ {
+  "repo": "express-mongodb-rest-api-boilerplate",
+  "file": "src/domains/auth/service.ts",
+  "line": 38,
+  "api": "bcrypt.compare",
+  "what": "bcrypt password verification"
+ },
+ {
+  "repo": "express-mongodb-rest-api-boilerplate",
+  "file": "src/domains/auth/service.ts",
+  "line": 57,
+  "api": "bcrypt.compare",
+  "what": "bcrypt password verification"
+ },
+ {
+  "repo": "express-mongodb-rest-api-boilerplate",
+  "file": "src/domains/auth/admission.ts",
+  "line": 18,
+  "api": "crypto.createHmac",
+  "what": "HMAC-SHA-256 keyed with JWT secret"
+ },
+ {
+  "repo": "express-mongodb-rest-api-boilerplate",
+  "file": "src/domains/notifications/delivery/utils.ts",
+  "line": 14,
+  "api": "crypto.createHmac",
+  "what": "HMAC-SHA-256 delivery fingerprint"
+ },
+ {
+  "repo": "express-mongodb-rest-api-boilerplate",
+  "file": "src/domains/notifications/delivery/utils.ts",
+  "line": 36,
+  "api": "crypto.randomBytes",
+  "what": "12-byte random IV/nonce for AES-GCM"
+ },
+ {
+  "repo": "express-mongodb-rest-api-boilerplate",
+  "file": "src/domains/notifications/delivery/utils.ts",
+  "line": 37,
+  "api": "crypto.createCipheriv",
+  "what": "AES-256-GCM encryption"
+ },
+ {
+  "repo": "express-mongodb-rest-api-boilerplate",
+  "file": "src/domains/notifications/delivery/utils.ts",
+  "line": 59,
+  "api": "crypto.createDecipheriv",
+  "what": "AES-256-GCM decryption"
+ },
+ {
+  "repo": "express-mongodb-rest-api-boilerplate",
+  "file": "src/domains/notifications/delivery/budget.ts",
+  "line": 24,
+  "api": "crypto.createHmac",
+  "what": "HMAC-SHA-256"
+ },
+ {
+  "repo": "express-mongodb-rest-api-boilerplate",
+  "file": "src/domains/notifications/delivery/service.ts",
+  "line": 42,
+  "api": "crypto.randomUUID",
+  "what": "random UUID delivery id"
+ },
+ {
+  "repo": "express-mongodb-rest-api-boilerplate",
+  "file": "src/domains/notifications/delivery/service.ts",
+  "line": 43,
+  "api": "crypto.createHash",
+  "what": "SHA-256 idempotency key hash"
+ },
+ {
+  "repo": "express-mongodb-rest-api-boilerplate",
+  "file": "src/domains/notifications/delivery/repository.ts",
+  "line": 60,
+  "api": "crypto.randomUUID",
+  "what": "random UUID lease token"
+ },
+ {
+  "repo": "express-mongodb-rest-api-boilerplate",
+  "file": "src/domains/notifications/delivery/worker.ts",
+  "line": 220,
+  "api": "crypto.randomUUID",
+  "what": "random UUID"
+ },
+ {
+  "repo": "express-mongodb-rest-api-boilerplate",
+  "file": "src/domains/media/image.ts",
+  "line": 60,
+  "api": "crypto.randomUUID",
+  "what": "random UUID temp filename"
+ },
+ {
+  "repo": "express-mongodb-rest-api-boilerplate",
+  "file": "src/domains/media/service.ts",
+  "line": 23,
+  "api": "crypto.randomUUID",
+  "what": "random UUID filename"
+ },
+ {
+  "repo": "express-mongodb-rest-api-boilerplate",
+  "file": "src/app/http/middlewares/request.ts",
+  "line": 6,
+  "api": "crypto.randomUUID",
+  "what": "random UUID request id"
+ },
+ {
+  "repo": "express-mongodb-rest-api-boilerplate",
+  "file": "src/app/runtime/commands/database/migrate.ts",
+  "line": 47,
+  "api": "crypto.createHash",
+  "what": "SHA-256 token hash"
+ },
+ {
+  "repo": "express-mongodb-rest-api-boilerplate",
+  "file": "src/app/http/documentation/routes.ts",
+  "line": 11,
+  "api": "crypto.createHash",
+  "what": "SHA-256 digest of credentials"
+ },
+ {
+  "repo": "express-mongodb-rest-api-boilerplate",
+  "file": "src/app/http/documentation/routes.ts",
+  "line": 24,
+  "api": "crypto.timingSafeEqual",
+  "what": "constant-time comparison of SHA-256 digests"
+ },
+ {
+  "repo": "express-mongodb-rest-api-boilerplate",
+  "file": "src/domains/notifications/mailer.ts",
+  "line": 59,
+  "api": "nodemailer createTransport secure",
+  "what": "SMTP implicit TLS (MAIL_SECURE)"
+ },
+ {
+  "repo": "express-mongodb-rest-api-boilerplate",
+  "file": "src/domains/notifications/mailer.ts",
+  "line": 60,
+  "api": "nodemailer createTransport requireTLS",
+  "what": "SMTP STARTTLS required (MAIL_REQUIRE_TLS)"
+ }
+]

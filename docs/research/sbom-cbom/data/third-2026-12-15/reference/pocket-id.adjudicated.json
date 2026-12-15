@@ -1,0 +1,156 @@
+[
+ {
+  "id": "pocket-id-1",
+  "verdict": "drop",
+  "reason": "JWT parsed without verification, no crypto"
+ },
+ {
+  "id": "pocket-id-2",
+  "verdict": "drop",
+  "reason": "PKCE policy flag, no algorithm"
+ },
+ {
+  "id": "pocket-id-3",
+  "verdict": "drop",
+  "reason": "PKCE policy flag, no algorithm"
+ },
+ {
+  "id": "pocket-id-4",
+  "verdict": "drop",
+  "reason": "Library handler factory registration only"
+ },
+ {
+  "id": "pocket-id-5",
+  "verdict": "drop",
+  "reason": "Allow-list of method names in discovery"
+ },
+ {
+  "id": "pocket-id-6",
+  "verdict": "keep",
+  "reason": "AES-GCM decrypt call",
+  "line": 149
+ },
+ {
+  "id": "pocket-id-7",
+  "verdict": "keep",
+  "reason": "AES-GCM encrypt call",
+  "line": 236
+ },
+ {
+  "id": "pocket-id-8",
+  "verdict": "keep",
+  "reason": "AEAD Seal call",
+  "line": 40
+ },
+ {
+  "id": "pocket-id-9",
+  "verdict": "keep",
+  "reason": "AEAD Open call",
+  "line": 62
+ },
+ {
+  "id": "pocket-id-10",
+  "verdict": "keep",
+  "reason": "AES-GCM decrypt call with AAD",
+  "line": 91
+ },
+ {
+  "id": "pocket-id-11",
+  "verdict": "keep",
+  "reason": "AES-GCM encrypt call with AAD",
+  "line": 101
+ },
+ {
+  "id": "pocket-id-12",
+  "verdict": "keep",
+  "reason": "Verifies signed FIDO metadata blob",
+  "line": 100
+ },
+ {
+  "id": "pocket-id-13",
+  "verdict": "keep",
+  "reason": "Configures SMTP TLS mode",
+  "line": 293
+ },
+ {
+  "id": "pocket-id-14",
+  "verdict": "keep",
+  "reason": "Disables SMTP certificate verification",
+  "line": 295
+ },
+ {
+  "id": "pocket-id-15",
+  "verdict": "drop",
+  "reason": "Passes PSK to library, no crypto done"
+ },
+ {
+  "id": "pocket-id-16",
+  "verdict": "keep",
+  "reason": "Imports HMAC secret as symmetric JWK",
+  "line": 21
+ },
+ {
+  "id": "pocket-id-17",
+  "verdict": "keep",
+  "reason": "Configures JWT signer with private keys",
+  "line": 75
+ },
+ {
+  "id": "pocket-id-18",
+  "verdict": "keep",
+  "reason": "Configures JWT signer with keys and HS256 key",
+  "line": 79
+ },
+ {
+  "id": "pocket-id-19",
+  "verdict": "keep",
+  "reason": "Configures HMAC token strategy",
+  "line": 99
+ },
+ {
+  "id": "pocket-id-20",
+  "verdict": "keep",
+  "reason": "Verifies JWT signature against key set",
+  "line": 121
+ },
+ {
+  "id": "pocket-id-21",
+  "verdict": "keep",
+  "reason": "Generates random HS256 secret key",
+  "line": 131
+ },
+ {
+  "id": "pocket-id-22",
+  "verdict": "keep",
+  "reason": "jws.Verify with ES256/RS256 allowed; line 187 only parses",
+  "line": 205
+ },
+ {
+  "id": "pocket-id-23",
+  "verdict": "keep",
+  "reason": "Signs JWT with key and algorithm",
+  "line": 63
+ },
+ {
+  "id": "pocket-id-24",
+  "verdict": "drop",
+  "reason": "WebAuthn policy flag, not an algorithm"
+ },
+ {
+  "id": "pocket-id-25",
+  "verdict": "drop",
+  "reason": "Attestation preference flag, not an algorithm"
+ },
+ {
+  "id": "pocket-id-26",
+  "verdict": "keep",
+  "reason": "Verifies WebAuthn registration and attestation",
+  "line": 251
+ },
+ {
+  "id": "pocket-id-27",
+  "verdict": "keep",
+  "reason": "SHA-256 hash via CreateSha256Hash",
+  "line": 922
+ }
+]

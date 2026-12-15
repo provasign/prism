@@ -1,0 +1,12 @@
+pocket-id pocket-id/pocket-id Go
+fq wader/fq Go
+lego go-acme/lego Go
+Bastillion Loophole-LLC/Bastillion Java
+AppAuth-Android openid/AppAuth-Android Java
+jasypt-spring-boot ulisesbocchio/jasypt-spring-boot Java
+django-oauth-toolkit django-oauth/django-oauth-toolkit Python
+oauthlib oauthlib/oauthlib Python
+aioquic aiortc/aioquic Python
+express-mongodb-rest-api-boilerplate watscho/express-mongodb-rest-api-boilerplate TypeScript
+DeepNotes DeepNotesApp/DeepNotes TypeScript
+pem Dexus/pem TypeScript

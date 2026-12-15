@@ -1,0 +1,6 @@
+[
+{"id":"DeepNotes-1","verdict":"drop","reason":"constant-time compare; no algorithm fixed, not a listed crypto category"},
+{"id":"DeepNotes-2","verdict":"drop","reason":"constant-time compare; no algorithm fixed, not a listed crypto category"},
+{"id":"DeepNotes-3","verdict":"drop","reason":"constant-time compare; no algorithm fixed, not a listed crypto category"},
+{"id":"DeepNotes-4","verdict":"keep","line":21,"reason":"local HMAC webhook verification using SubtleCrypto provider"}
+]

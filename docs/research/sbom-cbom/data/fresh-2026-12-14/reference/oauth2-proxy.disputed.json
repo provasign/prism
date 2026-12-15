@@ -1,0 +1,138 @@
+[
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/providers/oidc/provider_verifier.go",
+  "line": 245,
+  "api": "oidc.NewVerifier",
+  "what": "OIDC ID token signature verifier",
+  "id": "oauth2-proxy-1"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/sessions/redis/redis_store.go",
+  "line": 223,
+  "api": "crypto/tls.Config.RootCAs",
+  "what": "Redis TLS root CAs",
+  "id": "oauth2-proxy-2"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/cookies/csrf.go",
+  "line": 57,
+  "api": "encryption.Nonce",
+  "what": "CSPRNG 32-byte OAuth state",
+  "id": "oauth2-proxy-3"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/cookies/csrf.go",
+  "line": 61,
+  "api": "encryption.Nonce",
+  "what": "CSPRNG 32-byte OIDC nonce",
+  "id": "oauth2-proxy-4"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/cookies/csrf.go",
+  "line": 113,
+  "api": "encryption.HashNonce",
+  "what": "SHA-256 hash of OAuth state",
+  "id": "oauth2-proxy-5"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/cookies/csrf.go",
+  "line": 118,
+  "api": "encryption.HashNonce",
+  "what": "SHA-256 hash of OIDC nonce",
+  "id": "oauth2-proxy-6"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/validation/sessions.go",
+  "line": 54,
+  "api": "encryption.Nonce",
+  "what": "CSPRNG 32-byte Redis healthcheck nonce",
+  "id": "oauth2-proxy-7"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/validation/cookie.go",
+  "line": 64,
+  "api": "cookie secret length check",
+  "what": "AES key length 16/24/32 bytes (cookie secret from file)",
+  "id": "oauth2-proxy-8"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/validation/cookie.go",
+  "line": 78,
+  "api": "cookie secret length check",
+  "what": "AES key length 16/24/32 bytes (cookie secret)",
+  "id": "oauth2-proxy-9"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/validation/options.go",
+  "line": 129,
+  "api": "hmacauth.DigestNameToCryptoHash",
+  "what": "HMAC signature-key hash algorithm selection",
+  "id": "oauth2-proxy-10"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/upstream/http.go",
+  "line": 63,
+  "api": "hmacauth.NewHmacAuth",
+  "what": "HMAC upstream request signing with configured hash",
+  "id": "oauth2-proxy-11"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "providers/google.go",
+  "line": 329,
+  "api": "golang.org/x/oauth2/google.JWTConfigFromJSON",
+  "what": "service account RSA private key JWT (RS256) signing from credentials JSON",
+  "id": "oauth2-proxy-12"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "oauthproxy.go",
+  "line": 850,
+  "api": "encryption.GenerateCodeVerifierString",
+  "what": "CSPRNG 96-byte PKCE code verifier",
+  "id": "oauth2-proxy-13"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "oauthproxy.go",
+  "line": 857,
+  "api": "encryption.GenerateCodeChallenge",
+  "what": "PKCE code challenge (S256 SHA-256 or plain)",
+  "id": "oauth2-proxy-14"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/providers/oidc/provider_verifier.go",
+  "line": 98,
+  "api": "oidc.Config.SupportedSigningAlgs",
+  "what": "allowed ID token JWS signing algorithms",
+  "id": "oauth2-proxy-15"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/providers/oidc/verifier.go",
+  "line": 51,
+  "api": "oidc.IDTokenVerifier.Verify",
+  "what": "ID token JWS signature verification",
+  "id": "oauth2-proxy-16"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/validation/options.go",
+  "line": 126,
+  "api": "hmacauth.DigestNameToCryptoHash",
+  "what": "HMAC hash algorithm chosen by name for signature-key",
+  "id": "oauth2-proxy-17"
+ }
+]

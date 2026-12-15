@@ -1,0 +1,305 @@
+[
+ {
+  "repo": "django-allauth",
+  "file": "allauth/idp/oidc/models.py",
+  "line": 334,
+  "claim": {
+   "name": "SHA256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash"
+   }
+  },
+  "id": "f088"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/idp/oidc/models.py",
+  "line": 354,
+  "claim": {
+   "name": "SHA256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash"
+   }
+  },
+  "id": "f044"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/idp/oidc/models.py",
+  "line": 354,
+  "claim": {
+   "name": "Use of algorithm SHA256"
+  },
+  "id": "f226"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/idp/oidc/models.py",
+  "line": 363,
+  "claim": {
+   "name": "Use of algorithm SHA256"
+  },
+  "id": "f122"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/idp/oidc/models.py",
+  "line": 363,
+  "claim": {
+   "name": "SHA256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash"
+   }
+  },
+  "id": "f144"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/mfa/recovery_codes/internal/auth.py",
+  "line": 57,
+  "claim": {
+   "name": "HMAC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac"
+   }
+  },
+  "id": "f266"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/mfa/totp/internal/auth.py",
+  "line": 5,
+  "claim": {
+   "name": "HMAC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac"
+   }
+  },
+  "id": "f155"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/mfa/totp/internal/auth.py",
+  "line": 55,
+  "claim": {
+   "name": "Use of algorithm SHA1"
+  },
+  "id": "f140"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/socialaccount/providers/facebook/flows.py",
+  "line": 34,
+  "claim": {
+   "name": "SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  },
+  "id": "f074"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/socialaccount/providers/frontier/provider.py",
+  "line": 3,
+  "claim": {
+   "name": "HASHING (see usage)",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash"
+   }
+  },
+  "id": "f180"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/socialaccount/providers/frontier/provider.py",
+  "line": 16,
+  "claim": {
+   "name": "Use of algorithm SHA256"
+  },
+  "id": "f379"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/socialaccount/providers/oauth2/utils.py",
+  "line": 11,
+  "claim": {
+   "name": "Use of algorithm SHA256"
+  },
+  "id": "f381"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/socialaccount/providers/odnoklassniki/views.py",
+  "line": 3,
+  "claim": {
+   "name": "Use of algorithm MD5"
+  },
+  "id": "f245"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/socialaccount/providers/odnoklassniki/views.py",
+  "line": 56,
+  "claim": {
+   "name": "MD5",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  },
+  "id": "f347"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/socialaccount/providers/odnoklassniki/views.py",
+  "line": 62,
+  "claim": {
+   "name": "MD5",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  },
+  "id": "f373"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/socialaccount/providers/telegram/views.py",
+  "line": 5,
+  "claim": {
+   "name": "HASHING (see usage)",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash"
+   }
+  },
+  "id": "f199"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/socialaccount/providers/telegram/views.py",
+  "line": 68,
+  "claim": {
+   "name": "Use of algorithm SHA256"
+  },
+  "id": "f272"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "tests/apps/idp/oidc/internal/test_tokens.py",
+  "line": 12,
+  "claim": {
+   "name": "RSA-2048 private key",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "private-key",
+    "algorithmRef": "crypto/algorithm/RSA-2048",
+    "size": 2048,
+    "format": "PEM"
+   }
+  },
+  "id": "f082"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "tests/apps/socialaccount/base.py",
+  "line": 211,
+  "claim": {
+   "name": "Use of algorithm SHA256"
+  },
+  "id": "f383"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "tests/apps/socialaccount/providers/draugiem/tests.py",
+  "line": 2,
+  "claim": {
+   "name": "Use of algorithm MD5"
+  },
+  "id": "f034"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-common/src/main/java/vip/eladmin/common/utils/FileUtil.java",
+  "line": 412,
+  "claim": {
+   "name": "MD5",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "parameterSetIdentifier": "128",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  },
+  "id": "f227"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-common/src/main/java/vip/eladmin/common/utils/FileUtil.java",
+  "line": 412,
+  "claim": {
+   "name": "KnownHashingAlgorithm: MD5"
+  },
+  "id": "f268"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-common/src/main/java/vip/eladmin/common/utils/FileUtil.java",
+  "line": 418,
+  "claim": {
+   "name": "KnownHashingOperation:"
+  },
+  "id": "f254"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-common/src/main/java/vip/eladmin/common/utils/RsaUtils.java",
+  "line": 34,
+  "claim": {
+   "name": "RSA-2048",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke",
+    "parameterSetIdentifier": "2048",
+    "cryptoFunctions": [
+     "keygen",
+     "decrypt",
+     "encrypt"
+    ]
+   }
+  },
+  "id": "f038"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-common/src/main/java/vip/eladmin/common/utils/RsaUtils.java",
+  "line": 34,
+  "claim": {
+   "name": "public-key@0406cba7-f64c-4c60-8b73-291ed490a388",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "public-key"
+   }
+  },
+  "id": "f359"
+ }
+]

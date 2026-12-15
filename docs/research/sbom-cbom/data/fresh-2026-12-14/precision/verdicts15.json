@@ -1,0 +1,102 @@
+[
+ {
+  "id": "f335",
+  "verdict": "PARTIAL",
+  "reason": "SHA-256 digest; claim gives only SHA2 family, no size"
+ },
+ {
+  "id": "f079",
+  "verdict": "CORRECT",
+  "reason": "MessageDigest SHA-256 at this line"
+ },
+ {
+  "id": "f156",
+  "verdict": "PARTIAL",
+  "reason": "SHA-256 digest; claim only says SHA2"
+ },
+ {
+  "id": "f286",
+  "verdict": "PARTIAL",
+  "reason": "Digest completed here; claim names no algorithm (SHA-256)"
+ },
+ {
+  "id": "f000",
+  "verdict": "CORRECT",
+  "reason": "SSLContext.getInstance(\"TLS\")"
+ },
+ {
+  "id": "f023",
+  "verdict": "CORRECT",
+  "reason": "SSLContext.getInstance(\"TLS\")"
+ },
+ {
+  "id": "f321",
+  "verdict": "PARTIAL",
+  "reason": "new SecureRandom(); drbg primitive is default assumption"
+ },
+ {
+  "id": "f357",
+  "verdict": "CORRECT",
+  "reason": "SSLContext.getInstance(\"TLS\")"
+ },
+ {
+  "id": "f273",
+  "verdict": "WRONG",
+  "reason": "Import statement only"
+ },
+ {
+  "id": "f049",
+  "verdict": "WRONG",
+  "reason": "Code uses DESede (3DES), not single DES"
+ },
+ {
+  "id": "f130",
+  "verdict": "CORRECT",
+  "reason": "24-byte DESede key used by cipher at this line"
+ },
+ {
+  "id": "f253",
+  "verdict": "WRONG",
+  "reason": "Triple DES (DESede), not DES"
+ },
+ {
+  "id": "f319",
+  "verdict": "PARTIAL",
+  "reason": "DESede/CBC encrypt correct; parameter 64 is block size, key is 192-bit"
+ },
+ {
+  "id": "f195",
+  "verdict": "PARTIAL",
+  "reason": "DESede key built via SecretKeySpec, not generated; keygen loosely applies"
+ },
+ {
+  "id": "f380",
+  "verdict": "CORRECT",
+  "reason": "SecretKeySpec DESede secret key created here"
+ },
+ {
+  "id": "f278",
+  "verdict": "CORRECT",
+  "reason": "X509Certificate fields read here"
+ },
+ {
+  "id": "f262",
+  "verdict": "CORRECT",
+  "reason": "X509Certificate getEncoded here"
+ },
+ {
+  "id": "f125",
+  "verdict": "PARTIAL",
+  "reason": "SHA-256 fingerprint; claim only SHA2"
+ },
+ {
+  "id": "f192",
+  "verdict": "CORRECT",
+  "reason": "fingerprint(encoded,\"SHA-256\") uses MessageDigest"
+ },
+ {
+  "id": "f012",
+  "verdict": "CORRECT",
+  "reason": "fingerprint(encoded,\"SHA-1\") uses MessageDigest"
+ }
+]

@@ -1,0 +1,2482 @@
+[
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 672,
+  "api": "hashlib.md5",
+  "what": "MD5 public key hash",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 419,
+  "api": "OpenSSL.crypto.X509.digest",
+  "what": "certificate digest, default MD5",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 138,
+  "api": "cryptography.hazmat.primitives.hashes",
+  "what": "digest algorithm table MD5/SHA-1/SHA-224/SHA-256/SHA-384/SHA-512",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 139,
+  "api": "cryptography.hazmat.primitives.hashes",
+  "what": "digest algorithm table MD5/SHA-1/SHA-224/SHA-256/SHA-384/SHA-512",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 671,
+  "api": "crypto.dump_publickey",
+  "what": "public key DER serialization",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 340,
+  "api": "crypto.load_certificate",
+  "what": "X.509 certificate parse (DER/PEM)",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 398,
+  "api": "crypto.dump_certificate",
+  "what": "X.509 certificate serialization",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 471,
+  "api": "x509.load_der_x509_csr",
+  "what": "X.509 CSR parse DER",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 473,
+  "api": "x509.load_pem_x509_csr",
+  "what": "X.509 CSR parse PEM",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 501,
+  "api": "CertificateSigningRequest.public_bytes",
+  "what": "CSR serialization DER",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 503,
+  "api": "CertificateSigningRequest.public_bytes",
+  "what": "CSR serialization PEM",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 683,
+  "api": "crypto.load_privatekey",
+  "what": "private key parse",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 686,
+  "api": "crypto.dump_privatekey",
+  "what": "private key serialization",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 708,
+  "api": "crypto.PKey.generate_key",
+  "what": "RSA 2048 key generation (default)",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 709,
+  "api": "crypto.PKey.generate_key",
+  "what": "RSA 2048 key generation (default)",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 710,
+  "api": "crypto.PKey.generate_key",
+  "what": "RSA 2048 key generation (default)",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 718,
+  "api": "x509.CertificateSigningRequestBuilder.sign",
+  "what": "CSR signed with private key, SHA-256 default",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 727,
+  "api": "x509.CertificateSigningRequestBuilder.sign",
+  "what": "CSR signed with private key, SHA-256 default",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 799,
+  "api": "crypto.X509",
+  "what": "X.509 certificate creation",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 806,
+  "api": "crypto.X509.sign",
+  "what": "certificate signature, SHA-256 default digest",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 855,
+  "api": "X509Store.add_cert",
+  "what": "trust root CA certificates",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 898,
+  "api": "Context.set_default_verify_paths",
+  "what": "platform CA trust store",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 1061,
+  "api": "Connection.set_verify",
+  "what": "peer verification VERIFY_PEER|FAIL_IF_NO_PEER_CERT, hostname verification",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 1086,
+  "api": "verify_service_identity",
+  "what": "server certificate hostname/IP verification",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 74,
+  "api": "TLSVersion._tlsDisableFlags",
+  "what": "TLS version option table SSLv3/TLS1.0/1.1/1.2/1.3 via OP_NO_*",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 75,
+  "api": "TLSVersion._tlsDisableFlags",
+  "what": "TLS version option table SSLv3/TLS1.0/1.1/1.2/1.3 via OP_NO_*",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 76,
+  "api": "TLSVersion._tlsDisableFlags",
+  "what": "TLS version option table SSLv3/TLS1.0/1.1/1.2/1.3 via OP_NO_*",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 1218,
+  "api": "CertificateOptions._defaultMinimumTLSVersion",
+  "what": "TLS min version 1.2",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 1415,
+  "api": "SSL.OP_NO_SSLv2|OP_NO_COMPRESSION|OP_CIPHER_SERVER_PREFERENCE",
+  "what": "SSLv2 off, TLS compression off, server cipher preference",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 1423,
+  "api": "SSL.TLS_METHOD",
+  "what": "TLS method (version negotiation)",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 1460,
+  "api": "Context.set_options",
+  "what": "TLS protocol version exclusion options",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 1599,
+  "api": "Context.set_options",
+  "what": "TLS protocol version exclusion options",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 1499,
+  "api": "SSL.OP_SINGLE_DH_USE|OP_SINGLE_ECDH_USE",
+  "what": "single use DH/ECDH keys",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 1507,
+  "api": "SSL.OP_NO_TICKET",
+  "what": "session tickets disabled",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 1603,
+  "api": "Context.use_certificate / use_privatekey / add_extra_chain_cert / check_privatekey",
+  "what": "server/client certificate and private key",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 1604,
+  "api": "Context.use_certificate / use_privatekey / add_extra_chain_cert / check_privatekey",
+  "what": "server/client certificate and private key",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 1606,
+  "api": "Context.use_certificate / use_privatekey / add_extra_chain_cert / check_privatekey",
+  "what": "server/client certificate and private key",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 1608,
+  "api": "Context.use_certificate / use_privatekey / add_extra_chain_cert / check_privatekey",
+  "what": "server/client certificate and private key",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 1622,
+  "api": "Context.set_verify",
+  "what": "peer certificate verification mode",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 1624,
+  "api": "Context.set_verify_depth",
+  "what": "certificate chain verify depth",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 1630,
+  "api": "secureRandom",
+  "what": "random 7 bytes for TLS session id context",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 1638,
+  "api": "Context.set_session_id",
+  "what": "TLS session id context",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 1646,
+  "api": "Context.load_tmp_dh",
+  "what": "DH parameters file for DHE key exchange",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 1648,
+  "api": "_ChooseDiffieHellmanEllipticCurve.configureECDHCurve",
+  "what": "ECDH curve selection",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 1666,
+  "api": "Context.set_cipher_list",
+  "what": "TLS cipher list from acceptable ciphers",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 1804,
+  "api": "OpenSSLAcceptableCiphers.fromOpenSSLCipherString",
+  "what": "default TLS ciphers: TLS1.3 AES-256-GCM/CHACHA20-POLY1305/AES-128-GCM, ECDHE/DHE AES-GCM, CHACHA20, no aNULL/MD5/DSS",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 1805,
+  "api": "OpenSSLAcceptableCiphers.fromOpenSSLCipherString",
+  "what": "default TLS ciphers: TLS1.3 AES-256-GCM/CHACHA20-POLY1305/AES-128-GCM, ECDHE/DHE AES-GCM, CHACHA20, no aNULL/MD5/DSS",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 1806,
+  "api": "OpenSSLAcceptableCiphers.fromOpenSSLCipherString",
+  "what": "default TLS ciphers: TLS1.3 AES-256-GCM/CHACHA20-POLY1305/AES-128-GCM, ECDHE/DHE AES-GCM, CHACHA20, no aNULL/MD5/DSS",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 1807,
+  "api": "OpenSSLAcceptableCiphers.fromOpenSSLCipherString",
+  "what": "default TLS ciphers: TLS1.3 AES-256-GCM/CHACHA20-POLY1305/AES-128-GCM, ECDHE/DHE AES-GCM, CHACHA20, no aNULL/MD5/DSS",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 1809,
+  "api": "OpenSSLAcceptableCiphers.fromOpenSSLCipherString",
+  "what": "default TLS ciphers: TLS1.3 AES-256-GCM/CHACHA20-POLY1305/AES-128-GCM, ECDHE/DHE AES-GCM, CHACHA20, no aNULL/MD5/DSS",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 1811,
+  "api": "_defaultCurveName",
+  "what": "ECDH curve prime256v1 (P-256)",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 1851,
+  "api": "crypto.get_elliptic_curve",
+  "what": "EC curve prime256v1",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 1878,
+  "api": "SSL_CTX_set_ecdh_auto",
+  "what": "ECDH automatic curve selection",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 1891,
+  "api": "Context.set_tmp_ecdh",
+  "what": "ECDH curve prime256v1",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 42,
+  "api": "ec.SECP256R1/SECP384R1/SECP521R1",
+  "what": "ECDSA curve table NIST P-256/P-384/P-521",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 43,
+  "api": "ec.SECP256R1/SECP384R1/SECP521R1",
+  "what": "ECDSA curve table NIST P-256/P-384/P-521",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 44,
+  "api": "ec.SECP256R1/SECP384R1/SECP521R1",
+  "what": "ECDSA curve table NIST P-256/P-384/P-521",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 264,
+  "api": "rsa.RSAPublicNumbers.public_key",
+  "what": "RSA public key from components",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 776,
+  "api": "rsa.RSAPublicNumbers.public_key",
+  "what": "RSA public key from components",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 269,
+  "api": "dsa.DSAPublicNumbers.public_key",
+  "what": "DSA public key from components",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 822,
+  "api": "dsa.DSAPublicNumbers.public_key",
+  "what": "DSA public key from components",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 276,
+  "api": "ec.EllipticCurvePublicKey.from_encoded_point",
+  "what": "EC public key from point",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 871,
+  "api": "ec.EllipticCurvePublicKey.from_encoded_point",
+  "what": "EC public key from point",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 399,
+  "api": "load_ssh_public_key",
+  "what": "ECDSA OpenSSH public key parse",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 453,
+  "api": "algorithms.AES",
+  "what": "AES-128/192/256 CTR for OpenSSH private key decryption",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 462,
+  "api": "bcrypt.kdf",
+  "what": "bcrypt KDF OpenSSH key passphrase",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 474,
+  "api": "Cipher/modes.CTR decryptor",
+  "what": "AES-CTR private key decrypt",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 537,
+  "api": "load_pem_private_key",
+  "what": "PEM private key RSA/DSA/EC with optional passphrase",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 781,
+  "api": "rsa.RSAPrivateNumbers.private_key",
+  "what": "RSA private key from components",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 824,
+  "api": "dsa.DSAPrivateNumbers.private_key",
+  "what": "DSA private key from components",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 843,
+  "api": "ec.EllipticCurvePublicNumbers/PrivateNumbers",
+  "what": "EC key from numbers",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 846,
+  "api": "ec.EllipticCurvePublicNumbers/PrivateNumbers",
+  "what": "EC key from numbers",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 875,
+  "api": "ec.derive_private_key",
+  "what": "EC private key from value",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 896,
+  "api": "Ed25519PublicKey.from_public_bytes",
+  "what": "Ed25519 public key",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 898,
+  "api": "Ed25519PrivateKey.from_private_bytes",
+  "what": "Ed25519 private key",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 1028,
+  "api": "hashlib.sha256",
+  "what": "SHA-256 public key fingerprint",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 1032,
+  "api": "hashlib.md5",
+  "what": "MD5 public key fingerprint",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 1117,
+  "api": "hashes.SHA256/SHA384/SHA512",
+  "what": "ECDSA hash chosen by curve size: SHA-256/384/512",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 1119,
+  "api": "hashes.SHA256/SHA384/SHA512",
+  "what": "ECDSA hash chosen by curve size: SHA-256/384/512",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 1121,
+  "api": "hashes.SHA256/SHA384/SHA512",
+  "what": "ECDSA hash chosen by curve size: SHA-256/384/512",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 1126,
+  "api": "hashes.SHA512",
+  "what": "Ed25519 hash binding SHA-512",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 1129,
+  "api": "hashes.SHA1/SHA256/SHA512",
+  "what": "SSH signature name to hash table: ssh-rsa SHA-1, rsa-sha2-256 SHA-256, rsa-sha2-512 SHA-512, ssh-dss SHA-1",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 1130,
+  "api": "hashes.SHA1/SHA256/SHA512",
+  "what": "SSH signature name to hash table: ssh-rsa SHA-1, rsa-sha2-256 SHA-256, rsa-sha2-512 SHA-512, ssh-dss SHA-1",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 1131,
+  "api": "hashes.SHA1/SHA256/SHA512",
+  "what": "SSH signature name to hash table: ssh-rsa SHA-1, rsa-sha2-256 SHA-256, rsa-sha2-512 SHA-512, ssh-dss SHA-1",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 1132,
+  "api": "hashes.SHA1/SHA256/SHA512",
+  "what": "SSH signature name to hash table: ssh-rsa SHA-1, rsa-sha2-256 SHA-256, rsa-sha2-512 SHA-512, ssh-dss SHA-1",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 1207,
+  "api": "Ed25519 public_bytes Raw",
+  "what": "Ed25519 public key raw serialization",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 1216,
+  "api": "Ed25519PrivateKey.private_bytes Raw",
+  "what": "Ed25519 private key raw serialization",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 1384,
+  "api": "EC public_bytes X962 UncompressedPoint",
+  "what": "EC public point serialization",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 1484,
+  "api": "public_bytes OpenSSH",
+  "what": "OpenSSH public key serialization",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 1510,
+  "api": "algorithms.AES",
+  "what": "aes256-ctr for OpenSSH private key encryption",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 1516,
+  "api": "randbytes.secureRandom",
+  "what": "random bcrypt salt for key encryption",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 1524,
+  "api": "randbytes.secureRandom",
+  "what": "random check integer in OpenSSH private key",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 1531,
+  "api": "bcrypt.kdf",
+  "what": "bcrypt KDF 100 rounds, AES-256 key plus IV",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 1532,
+  "api": "Cipher/modes.CTR encryptor",
+  "what": "AES-256-CTR private key encrypt",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 1569,
+  "api": "serialization.BestAvailableEncryption",
+  "what": "PEM private key passphrase encryption",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 1571,
+  "api": "private_bytes TraditionalOpenSSL PEM",
+  "what": "PEM private key serialization",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 1745,
+  "api": "RSAPrivateKey.sign PKCS1v15",
+  "what": "RSA PKCS#1 v1.5 signature (SHA-1/256/512)",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 1749,
+  "api": "DSAPrivateKey.sign",
+  "what": "DSA signature SHA-1",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 1758,
+  "api": "EllipticCurvePrivateKey.sign ECDSA",
+  "what": "ECDSA signature SHA-256/384/512",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 1778,
+  "api": "Ed25519PrivateKey.sign",
+  "what": "Ed25519 signature",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 1812,
+  "api": "RSAPublicKey.verify PKCS1v15",
+  "what": "RSA PKCS#1 v1.5 signature verify",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 1836,
+  "api": "ECDSA verify",
+  "what": "ECDSA signature verify",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 1845,
+  "api": "verify",
+  "what": "signature verification call",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 1896,
+  "api": "rsa.generate_private_key",
+  "what": "RSA key generation, exponent 65537, keySize param",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 1898,
+  "api": "private_bytes PEM TraditionalOpenSSL NoEncryption",
+  "what": "RSA private key PEM serialization unencrypted",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 1911,
+  "api": "serialization.load_pem_private_key",
+  "what": "PEM private key load without password",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 122,
+  "api": "SSHCiphers.cipherMap",
+  "what": "SSH cipher table: 3DES-CBC",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 123,
+  "api": "SSHCiphers.cipherMap",
+  "what": "SSH cipher table: AES-256-CBC",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 124,
+  "api": "SSHCiphers.cipherMap",
+  "what": "SSH cipher table: AES-192-CBC",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 125,
+  "api": "SSHCiphers.cipherMap",
+  "what": "SSH cipher table: AES-128-CBC",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 126,
+  "api": "SSHCiphers.cipherMap",
+  "what": "SSH cipher table: AES-128-CTR",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 127,
+  "api": "SSHCiphers.cipherMap",
+  "what": "SSH cipher table: AES-192-CTR",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 128,
+  "api": "SSHCiphers.cipherMap",
+  "what": "SSH cipher table: AES-256-CTR",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 129,
+  "api": "SSHCiphers.cipherMap",
+  "what": "SSH cipher table: 3DES-CTR",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 133,
+  "api": "SSHCiphers.macMap",
+  "what": "SSH MAC table: HMAC-SHA-512",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 134,
+  "api": "SSHCiphers.macMap",
+  "what": "SSH MAC table: HMAC-SHA-384",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 135,
+  "api": "SSHCiphers.macMap",
+  "what": "SSH MAC table: HMAC-SHA-256",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 136,
+  "api": "SSHCiphers.macMap",
+  "what": "SSH MAC table: HMAC-SHA-1",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 137,
+  "api": "SSHCiphers.macMap",
+  "what": "SSH MAC table: HMAC-MD5",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 188,
+  "api": "Cipher(algorithm, mode)",
+  "what": "SSH transport symmetric cipher construction",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 223,
+  "api": "hmac.trans_36/trans_5C",
+  "what": "HMAC inner/outer pad keys",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 224,
+  "api": "hmac.trans_36/trans_5C",
+  "what": "HMAC inner/outer pad keys",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 270,
+  "api": "hmac.HMAC.digest",
+  "what": "SSH packet MAC outgoing (negotiated hash)",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 291,
+  "api": "hmac.HMAC.digest",
+  "what": "SSH packet MAC incoming",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 292,
+  "api": "hmac.compare_digest",
+  "what": "constant-time MAC compare",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 316,
+  "api": "Cipher(...).encryptor",
+  "what": "probe supported ciphers AES/3DES CBC/CTR",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 463,
+  "api": "supportedMACs",
+  "what": "supported MACs hmac-sha2-512/384/256, hmac-sha1, hmac-md5",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 464,
+  "api": "supportedMACs",
+  "what": "supported MACs hmac-sha2-512/384/256, hmac-sha1, hmac-md5",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 479,
+  "api": "supportedPublicKeys",
+  "what": "SSH host key algorithms rsa-sha2-512, rsa-sha2-256, ssh-rsa, ssh-dss",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 481,
+  "api": "supportedPublicKeys",
+  "what": "ssh-ed25519",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 584,
+  "api": "randbytes.secureRandom",
+  "what": "KEXINIT 16 byte cookie",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 659,
+  "api": "randbytes.secureRandom",
+  "what": "SSH packet random padding",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 1156,
+  "api": "dh.DHParameterNumbers.parameters().generate_private_key",
+  "what": "ephemeral DH key generation",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 1158,
+  "api": "dh.DHParameterNumbers.parameters().generate_private_key",
+  "what": "ephemeral DH key generation",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 1173,
+  "api": "dh.DHPublicNumbers.public_key / exchange",
+  "what": "DH shared secret",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 1176,
+  "api": "dh.DHPublicNumbers.public_key / exchange",
+  "what": "DH shared secret",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 1206,
+  "api": "hashProcessor(...).digest",
+  "what": "SSH key derivation hash (kex hash) K1",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 1207,
+  "api": "hashProcessor(...).digest",
+  "what": "SSH key derivation K2-K4",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 1208,
+  "api": "hashProcessor(...).digest",
+  "what": "SSH key derivation K2-K4",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 1209,
+  "api": "hashProcessor(...).digest",
+  "what": "SSH key derivation K2-K4",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 1362,
+  "api": "ec.generate_private_key",
+  "what": "ECDH ephemeral key NIST P-256/384/521",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 1364,
+  "api": "x25519.X25519PrivateKey.generate",
+  "what": "X25519 ephemeral key for curve25519-sha256",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 1387,
+  "api": "public_bytes X962 UncompressedPoint",
+  "what": "ECDH public key encoding",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 1392,
+  "api": "public_bytes Raw",
+  "what": "X25519 public key encoding",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 1419,
+  "api": "ec.EllipticCurvePublicKey.from_encoded_point",
+  "what": "peer ECDH public key",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 1422,
+  "api": "ECPrivateKey.exchange(ec.ECDH())",
+  "what": "ECDH shared secret",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 1424,
+  "api": "x25519.X25519PublicKey.from_public_bytes",
+  "what": "peer X25519 public key",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 1425,
+  "api": "X25519PrivateKey.exchange",
+  "what": "X25519 shared secret",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 1541,
+  "api": "_kex.getHashProcessor",
+  "what": "kex exchange hash (negotiated SHA-2/SHA-1)",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 1556,
+  "api": "Key.sign",
+  "what": "host key signature over exchange hash (ECDH kex)",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 1589,
+  "api": "x25519.X25519PrivateKey.generate",
+  "what": "hybrid kex X25519 ephemeral key",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 1591,
+  "api": "X25519PublicKey.from_public_bytes",
+  "what": "hybrid kex peer X25519 key",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 1593,
+  "api": "X25519PrivateKey.exchange",
+  "what": "hybrid kex X25519 shared secret",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 1602,
+  "api": "mlkem.MLKEM768PublicKey.from_public_bytes",
+  "what": "ML-KEM-768 peer public key",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 1608,
+  "api": "MLKEM768PublicKey.encapsulate",
+  "what": "ML-KEM-768 encapsulation",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 1614,
+  "api": "hashProcessor(...).digest",
+  "what": "SHA-256 combine ML-KEM and X25519 secrets",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 1619,
+  "api": "public_bytes Raw",
+  "what": "hybrid kex X25519 public key encoding",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 1642,
+  "api": "Key.sign",
+  "what": "host key signature over exchange hash (hybrid kex)",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 1684,
+  "api": "Key.sign",
+  "what": "host key signature (DH kex)",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 1791,
+  "api": "Key.sign",
+  "what": "host key signature (DH group exchange)",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 1994,
+  "api": "Key.verify",
+  "what": "server host key signature verify (ECDH)",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 2008,
+  "api": "hashlib.md5",
+  "what": "MD5 host key fingerprint",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 2047,
+  "api": "hashlib.md5",
+  "what": "MD5 host key fingerprint",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 2109,
+  "api": "Key.verify",
+  "what": "server host key signature verify (DH)",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 2132,
+  "api": "hashlib.md5",
+  "what": "MD5 host key fingerprint",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 2179,
+  "api": "Key.verify",
+  "what": "server host key signature verify (DH group exchange)",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/_kex.py",
+  "line": 110,
+  "api": "hashProcessor",
+  "what": "kex hash binding: SHA-256 ML-KEM768X25519",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/_kex.py",
+  "line": 123,
+  "api": "hashProcessor",
+  "what": "kex hash binding: SHA-256 curve25519",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/_kex.py",
+  "line": 133,
+  "api": "hashProcessor",
+  "what": "kex hash binding: SHA-256 curve25519 libssh",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/_kex.py",
+  "line": 150,
+  "api": "hashProcessor",
+  "what": "kex hash binding: SHA-256 ECDH P-256",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/_kex.py",
+  "line": 161,
+  "api": "hashProcessor",
+  "what": "kex hash binding: SHA-384 ECDH P-384",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/_kex.py",
+  "line": 172,
+  "api": "hashProcessor",
+  "what": "kex hash binding: SHA-512 ECDH P-521",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/_kex.py",
+  "line": 183,
+  "api": "hashProcessor",
+  "what": "kex hash binding: SHA-256 DH group exchange",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/_kex.py",
+  "line": 194,
+  "api": "hashProcessor",
+  "what": "kex hash binding: SHA-1 DH group exchange",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/_kex.py",
+  "line": 205,
+  "api": "hashProcessor",
+  "what": "kex hash binding: SHA-1 DH group14",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/_kex.py",
+  "line": 207,
+  "api": "DH prime",
+  "what": "Oakley Group 14 2048-bit MODP prime, generator 2",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/_kex.py",
+  "line": 363,
+  "api": "ec.ECDH",
+  "what": "ECDH curve support probe",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/_kex.py",
+  "line": 366,
+  "api": "backend.x25519_supported",
+  "what": "X25519 support probe",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/userauth.py",
+  "line": 352,
+  "api": "hashlib.sha256",
+  "what": "SK signature: SHA-256 of application",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/userauth.py",
+  "line": 355,
+  "api": "hashlib.sha256",
+  "what": "SK signature: SHA-256 of signed message",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/checkers.py",
+  "line": 235,
+  "api": "Key.verify",
+  "what": "public key authentication signature verify",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/checkers.py",
+  "line": 636,
+  "api": "Key.verify",
+  "what": "public key authentication signature verify",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/client/knownhosts.py",
+  "line": 233,
+  "api": "hmac.HMAC(digestmod=sha1)",
+  "what": "HMAC-SHA-1 hashed known_hosts hostname",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/client/knownhosts.py",
+  "line": 522,
+  "api": "secureRandom",
+  "what": "20 byte salt for hashed known_hosts entry",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/scripts/ckeygen.py",
+  "line": 141,
+  "api": "rsa.generate_private_key",
+  "what": "RSA key generation, default 2048, exponent 65537",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/scripts/ckeygen.py",
+  "line": 154,
+  "api": "dsa.generate_private_key",
+  "what": "DSA key generation, default 1024",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/scripts/ckeygen.py",
+  "line": 168,
+  "api": "ec.generate_private_key",
+  "what": "ECDSA key generation NIST P-256/384/521 by bits",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/scripts/ckeygen.py",
+  "line": 175,
+  "api": "Ed25519PrivateKey.generate",
+  "what": "Ed25519 key generation",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/manhole_tap.py",
+  "line": 173,
+  "api": "keys._getPersistentRSAKey",
+  "what": "RSA SSH key, default 4096 bits",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/ssl.py",
+  "line": 100,
+  "api": "SSL.TLS_METHOD",
+  "what": "server TLS method default",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/ssl.py",
+  "line": 123,
+  "api": "SSL.OP_NO_SSLv2",
+  "what": "SSLv2 disabled",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/ssl.py",
+  "line": 124,
+  "api": "Context.use_certificate_file / use_privatekey_file",
+  "what": "server certificate and private key files",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/ssl.py",
+  "line": 125,
+  "api": "Context.use_certificate_file / use_privatekey_file",
+  "what": "server certificate and private key files",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/ssl.py",
+  "line": 150,
+  "api": "SSL.TLS_METHOD",
+  "what": "client TLS method",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/ssl.py",
+  "line": 156,
+  "api": "Context.set_options",
+  "what": "client: SSLv2, SSLv3, TLS 1.0, TLS 1.1 disabled (min TLS 1.2)",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/ssl.py",
+  "line": 157,
+  "api": "Context.set_options",
+  "what": "client: SSLv2, SSLv3, TLS 1.0, TLS 1.1 disabled (min TLS 1.2)",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/ssl.py",
+  "line": 302,
+  "api": "SSL.Context(SSL.SSLv23_METHOD)",
+  "what": "ALPN capability probe",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/endpoints.py",
+  "line": 1554,
+  "api": "getattr(ssl.SSL, sslmethod)",
+  "what": "TLS method from endpoint string",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/endpoints.py",
+  "line": 1557,
+  "api": "PrivateCertificate.loadPEM",
+  "what": "server certificate and private key PEM",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/endpoints.py",
+  "line": 1565,
+  "api": "Certificate.loadPEM",
+  "what": "extra chain certificates PEM",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/endpoints.py",
+  "line": 1575,
+  "api": "DiffieHellmanParameters.fromFile",
+  "what": "DH parameters file",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/endpoints.py",
+  "line": 1579,
+  "api": "ssl.CertificateOptions",
+  "what": "server TLS options",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/endpoints.py",
+  "line": 2023,
+  "api": "Certificate.loadPEM",
+  "what": "CA certificates directory",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/endpoints.py",
+  "line": 2028,
+  "api": "Certificate.digest",
+  "what": "CA certificate digest key MD5",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/endpoints.py",
+  "line": 2029,
+  "api": "trustRootFromCertificates",
+  "what": "trust roots",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/endpoints.py",
+  "line": 2064,
+  "api": "PrivateCertificate.loadPEM",
+  "what": "client certificate and key PEM",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/endpoints.py",
+  "line": 2090,
+  "api": "optionsForClientTLS",
+  "what": "client TLS options with trust root and client certificate",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/endpoints.py",
+  "line": 2103,
+  "api": "CertificateOptions",
+  "what": "client TLS options",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/endpoints.py",
+  "line": 2437,
+  "api": "optionsForClientTLS",
+  "what": "tls: client endpoint",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/protocols/_sni.py",
+  "line": 158,
+  "api": "load_pem_x509_certificate",
+  "what": "X.509 subject alternative name parse",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/protocols/_sni.py",
+  "line": 268,
+  "api": "KeyPair.load(FILETYPE_PEM)",
+  "what": "PEM private key load",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/protocols/_sni.py",
+  "line": 271,
+  "api": "Certificate.loadPEM",
+  "what": "PEM certificate load",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/protocols/_sni.py",
+  "line": 339,
+  "api": "CertificateOptions",
+  "what": "per-domain TLS options",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/protocols/amp.py",
+  "line": 2008,
+  "api": "KeyPair.generate",
+  "what": "temporary RSA 2048 key for anonymous server",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/protocols/amp.py",
+  "line": 2009,
+  "api": "KeyPair.certificateRequest / signCertificateRequest / newCertificate",
+  "what": "temporary self-signed certificate",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/protocols/amp.py",
+  "line": 2010,
+  "api": "KeyPair.certificateRequest / signCertificateRequest / newCertificate",
+  "what": "temporary self-signed certificate",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/protocols/amp.py",
+  "line": 2011,
+  "api": "KeyPair.certificateRequest / signCertificateRequest / newCertificate",
+  "what": "temporary self-signed certificate",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/protocols/amp.py",
+  "line": 2022,
+  "api": "CertificateOptions(verify, requireCertificate, caCerts)",
+  "what": "client certificate verification",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/web/client.py",
+  "line": 322,
+  "api": "CertificateOptions(method=SSL.SSLv23_METHOD, trustRoot=platformTrust())",
+  "what": "TLS version-flexible method, platform trust",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/web/client.py",
+  "line": 367,
+  "api": "optionsForClientTLS",
+  "what": "HTTPS client TLS with trust root",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/web/xmlrpc.py",
+  "line": 606,
+  "api": "ssl.optionsForClientTLS",
+  "what": "XML-RPC HTTPS client TLS",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/words/protocols/jabber/xmlstream.py",
+  "line": 77,
+  "api": "hashlib.sha1",
+  "what": "SHA-1 of sid+password (legacy Jabber digest auth)",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/words/protocols/jabber/xmlstream.py",
+  "line": 294,
+  "api": "randbytes.secureRandom",
+  "what": "8 byte stream session id",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/mail/_pop3client.py",
+  "line": 884,
+  "api": "hashlib.md5",
+  "what": "APOP MD5 digest of challenge+password",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/mail/imap4.py",
+  "line": 2974,
+  "api": "ssl.ClientContextFactory",
+  "what": "IMAP STARTTLS client context",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/mail/smtp.py",
+  "line": 2045,
+  "api": "optionsForClientTLS",
+  "what": "SMTP STARTTLS client TLS",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/mail/pop3.py",
+  "line": 75,
+  "api": "hashlib.md5",
+  "what": "APOP MD5 server check",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/mail/pop3.py",
+  "line": 1603,
+  "api": "hashlib.md5",
+  "what": "APOP MD5 client digest",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/mail/_cred.py",
+  "line": 29,
+  "api": "hmac.HMAC(digestmod=hashlib.md5)",
+  "what": "CRAM-MD5 HMAC-MD5",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/mail/maildir.py",
+  "line": 590,
+  "api": "hashlib.md5",
+  "what": "MD5 of message filename (UIDL)",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/mail/maildir.py",
+  "line": 720,
+  "api": "hashlib.md5",
+  "what": "MD5 of message (UIDL)",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/cred/_digest.py",
+  "line": 18,
+  "api": "hashlib.md5/sha1",
+  "what": "HTTP digest algorithm table: md5, md5-sess, sha (SHA-1)",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/cred/_digest.py",
+  "line": 26,
+  "api": "hashlib.md5/sha1",
+  "what": "HTTP digest algorithm table: md5, md5-sess, sha (SHA-1)",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/cred/_digest.py",
+  "line": 27,
+  "api": "hashlib.md5/sha1",
+  "what": "HTTP digest algorithm table: md5, md5-sess, sha (SHA-1)",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/cred/_digest.py",
+  "line": 60,
+  "api": "algorithms[alg]()",
+  "what": "digest HA1 hash",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/cred/_digest.py",
+  "line": 72,
+  "api": "algorithms[alg]()",
+  "what": "digest md5-sess HA1",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/cred/_digest.py",
+  "line": 97,
+  "api": "algorithms[alg]()",
+  "what": "digest HA2 hash",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/cred/_digest.py",
+  "line": 118,
+  "api": "algorithms[alg]()",
+  "what": "digest response hash",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/cred/credentials.py",
+  "line": 248,
+  "api": "secureRandom",
+  "what": "12 byte digest auth server private key",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/cred/credentials.py",
+  "line": 278,
+  "api": "secureRandom",
+  "what": "12 byte nonce",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/cred/credentials.py",
+  "line": 302,
+  "api": "hashlib.md5",
+  "what": "MD5 opaque value of nonce and private key",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/cred/credentials.py",
+  "line": 364,
+  "api": "hashlib.md5",
+  "what": "MD5 opaque verify",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/cred/credentials.py",
+  "line": 457,
+  "api": "hmac.HMAC(digestmod=md5)",
+  "what": "CRAM-MD5 HMAC-MD5",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/words/protocols/jabber/sasl_mechanisms.py",
+  "line": 246,
+  "api": "hashlib.md5",
+  "what": "DIGEST-MD5 H() function MD5",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/words/protocols/jabber/sasl_mechanisms.py",
+  "line": 307,
+  "api": "hashlib.md5",
+  "what": "DIGEST-MD5 client nonce MD5",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/spread/pb.py",
+  "line": 1260,
+  "api": "hashlib.md5",
+  "what": "MD5 password hash (PB challenge response)",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/spread/pb.py",
+  "line": 1263,
+  "api": "hashlib.md5",
+  "what": "MD5 double hash with challenge",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/spread/pb.py",
+  "line": 1276,
+  "api": "hashlib.md5",
+  "what": "MD5 of random challenge",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/spread/pb.py",
+  "line": 1623,
+  "api": "hashlib.md5",
+  "what": "MD5 password check",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/spread/pb.py",
+  "line": 1633,
+  "api": "hashlib.md5",
+  "what": "MD5 challenge response check",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/names/dns.py",
+  "line": 183,
+  "api": "os.urandom",
+  "what": "2 byte random DNS source id",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/web/server.py",
+  "line": 802,
+  "api": "os.urandom",
+  "what": "32 byte session uid",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/web/server.py",
+  "line": 850,
+  "api": "os.urandom",
+  "what": "32 byte random session id",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/python/randbytes.py",
+  "line": 50,
+  "api": "os.urandom",
+  "what": "secure random bytes",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/python/filepath.py",
+  "line": 81,
+  "api": "os.urandom",
+  "what": "random bytes for temporary file name",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/plugins/cred_unix.py",
+  "line": 45,
+  "api": "crypt.crypt",
+  "what": "Unix crypt(3) password verification",
+  "source": "both"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 140,
+  "api": "cryptography.hazmat.primitives.hashes",
+  "what": "digest algorithm table MD5/SHA-1/SHA-224/SHA-256/SHA-384/SHA-512",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 141,
+  "api": "cryptography.hazmat.primitives.hashes",
+  "what": "digest algorithm table MD5/SHA-1/SHA-224/SHA-256/SHA-384/SHA-512",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 142,
+  "api": "cryptography.hazmat.primitives.hashes",
+  "what": "digest algorithm table MD5/SHA-1/SHA-224/SHA-256/SHA-384/SHA-512",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 143,
+  "api": "cryptography.hazmat.primitives.hashes",
+  "what": "digest algorithm table MD5/SHA-1/SHA-224/SHA-256/SHA-384/SHA-512",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 694,
+  "api": "crypto.load_privatekey",
+  "what": "private key parse",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 802,
+  "api": "crypto.PKey.from_cryptography_key",
+  "what": "public key import",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 77,
+  "api": "TLSVersion._tlsDisableFlags",
+  "what": "TLS version option table SSLv3/TLS1.0/1.1/1.2/1.3 via OP_NO_*",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 81,
+  "api": "TLSVersion._tlsDisableFlags",
+  "what": "TLS version option table SSLv3/TLS1.0/1.1/1.2/1.3 via OP_NO_*",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 1714,
+  "api": "Context.set_cipher_list",
+  "what": "cipher string expansion (ALL)",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 1727,
+  "api": "Connection.get_cipher_list",
+  "what": "available OpenSSL ciphers",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 1808,
+  "api": "OpenSSLAcceptableCiphers.fromOpenSSLCipherString",
+  "what": "default TLS ciphers: TLS1.3 AES-256-GCM/CHACHA20-POLY1305/AES-128-GCM, ECDHE/DHE AES-GCM, CHACHA20, no aNULL/MD5/DSS",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 1784,
+  "api": "Context.set_options",
+  "what": "SSLv2/SSLv3 disabled for cipher string",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 1102,
+  "api": "Key.supportedSignatureAlgorithms",
+  "what": "SSH signature algorithm names rsa-sha2-512, rsa-sha2-256, ssh-rsa",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 1213,
+  "api": "Ed25519 public_bytes Raw",
+  "what": "Ed25519 public key raw serialization",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 1628,
+  "api": "rsa-pkcs1-sha1",
+  "what": "LSH s-expression RSA PKCS#1 SHA-1 key type",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 1823,
+  "api": "DSAPublicKey.verify",
+  "what": "DSA signature verify",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 465,
+  "api": "supportedMACs",
+  "what": "supported MACs hmac-sha2-512/384/256, hmac-sha1, hmac-md5",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 466,
+  "api": "supportedMACs",
+  "what": "supported MACs hmac-sha2-512/384/256, hmac-sha1, hmac-md5",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 467,
+  "api": "supportedMACs",
+  "what": "supported MACs hmac-sha2-512/384/256, hmac-sha1, hmac-md5",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 1623,
+  "api": "hashProcessor()",
+  "what": "hybrid kex exchange hash SHA-256",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 1670,
+  "api": "_kex.getHashProcessor",
+  "what": "DH kex exchange hash",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 1774,
+  "api": "_kex.getHashProcessor",
+  "what": "DH group exchange hash",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 1982,
+  "api": "_kex.getHashProcessor",
+  "what": "client ECDH exchange hash",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 2099,
+  "api": "_kex.getHashProcessor",
+  "what": "client DH exchange hash",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 2159,
+  "api": "_kex.getHashProcessor",
+  "what": "client DH group exchange hash",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/_kex.py",
+  "line": 225,
+  "api": "_kexAlgorithms",
+  "what": "kex algorithm table mlkem768x25519-sha256, curve25519-sha256, DH group exchange SHA-256/SHA-1, DH group14 SHA-1, ecdh-sha2-nistp256/384/521",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/_kex.py",
+  "line": 226,
+  "api": "_kexAlgorithms",
+  "what": "kex algorithm table mlkem768x25519-sha256, curve25519-sha256, DH group exchange SHA-256/SHA-1, DH group14 SHA-1, ecdh-sha2-nistp256/384/521",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/_kex.py",
+  "line": 227,
+  "api": "_kexAlgorithms",
+  "what": "kex algorithm table mlkem768x25519-sha256, curve25519-sha256, DH group exchange SHA-256/SHA-1, DH group14 SHA-1, ecdh-sha2-nistp256/384/521",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/_kex.py",
+  "line": 228,
+  "api": "_kexAlgorithms",
+  "what": "kex algorithm table mlkem768x25519-sha256, curve25519-sha256, DH group exchange SHA-256/SHA-1, DH group14 SHA-1, ecdh-sha2-nistp256/384/521",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/_kex.py",
+  "line": 229,
+  "api": "_kexAlgorithms",
+  "what": "kex algorithm table mlkem768x25519-sha256, curve25519-sha256, DH group exchange SHA-256/SHA-1, DH group14 SHA-1, ecdh-sha2-nistp256/384/521",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/_kex.py",
+  "line": 230,
+  "api": "_kexAlgorithms",
+  "what": "kex algorithm table mlkem768x25519-sha256, curve25519-sha256, DH group exchange SHA-256/SHA-1, DH group14 SHA-1, ecdh-sha2-nistp256/384/521",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/_kex.py",
+  "line": 231,
+  "api": "_kexAlgorithms",
+  "what": "kex algorithm table mlkem768x25519-sha256, curve25519-sha256, DH group exchange SHA-256/SHA-1, DH group14 SHA-1, ecdh-sha2-nistp256/384/521",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/_kex.py",
+  "line": 232,
+  "api": "_kexAlgorithms",
+  "what": "kex algorithm table mlkem768x25519-sha256, curve25519-sha256, DH group exchange SHA-256/SHA-1, DH group14 SHA-1, ecdh-sha2-nistp256/384/521",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/_kex.py",
+  "line": 233,
+  "api": "_kexAlgorithms",
+  "what": "kex algorithm table mlkem768x25519-sha256, curve25519-sha256, DH group exchange SHA-256/SHA-1, DH group14 SHA-1, ecdh-sha2-nistp256/384/521",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/userauth.py",
+  "line": 761,
+  "api": "Key.sign",
+  "what": "public key authentication signature",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/agent.py",
+  "line": 188,
+  "api": "Key.sign",
+  "what": "SSH agent signing",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/protocols/tls.py",
+  "line": 565,
+  "api": "Connection.get_peer_certificate",
+  "what": "TLS peer certificate",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/protocols/tls.py",
+  "line": 258,
+  "api": "Connection.do_handshake",
+  "what": "TLS handshake",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/words/protocols/jabber/xmlstream.py",
+  "line": 425,
+  "api": "ssl.optionsForClientTLS",
+  "what": "XMPP STARTTLS client TLS",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/mail/_pop3client.py",
+  "line": 734,
+  "api": "SSL.TLSv1_2_METHOD",
+  "what": "TLS 1.2 for POP3 STARTTLS",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/client/knownhosts.py",
+  "line": 313,
+  "api": "hmac.compare_digest",
+  "what": "constant-time MAC comparison (hashed known_hosts)",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 1550,
+  "api": "h.digest",
+  "what": "ECDH exchange hash digest",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 1632,
+  "api": "h.digest",
+  "what": "hybrid kex exchange hash digest",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 1679,
+  "api": "h.digest",
+  "what": "DH kex exchange hash digest",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 1786,
+  "api": "h.digest",
+  "what": "DH GEX exchange hash digest",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 2319,
+  "api": "_kex.getDHGeneratorAndPrime",
+  "what": "DH group14 generator and prime",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 817,
+  "api": "dsa.DSAPublicNumbers",
+  "what": "DSA public key from components",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 359,
+  "api": "crypto.load_certificate",
+  "what": "X.509 certificate load (PEM)",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 1521,
+  "api": "cipher string",
+  "what": "OpenSSL cipher list from acceptable ciphers",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 1615,
+  "api": "SSL.VERIFY_PEER",
+  "what": "peer verification / require client certificate",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 1711,
+  "api": "SSL.Context / set_cipher_list",
+  "what": "cipher expansion probe",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/endpoints.py",
+  "line": 2067,
+  "api": "Certificate.loadPEM",
+  "what": "client certificate PEM load",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/endpoints.py",
+  "line": 2068,
+  "api": "KeyPair.load",
+  "what": "client private key load",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/protocols/_sni.py",
+  "line": 93,
+  "api": "CertificateOptions",
+  "what": "default SNI TLS config",
+  "source": "adjudicated"
+ }
+]

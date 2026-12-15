@@ -1,0 +1,250 @@
+[
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/lib/utils/providers.ts",
+  "line": 121,
+  "api": "crypto.randomUUID",
+  "what": "random user id",
+  "id": "next-auth-1"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/lib/actions/signin/send-token.ts",
+  "line": 21,
+  "api": "crypto.randomUUID",
+  "what": "random user id",
+  "id": "next-auth-2"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/lib/actions/callback/index.ts",
+  "line": 238,
+  "api": "crypto.randomUUID",
+  "what": "random user id",
+  "id": "next-auth-3"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/lib/actions/callback/index.ts",
+  "line": 340,
+  "api": "crypto.randomUUID",
+  "what": "random user id",
+  "id": "next-auth-4"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/lib/actions/callback/oauth/callback.ts",
+  "line": 321,
+  "api": "crypto.randomUUID",
+  "what": "random user id",
+  "id": "next-auth-5"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/lib/actions/callback/oauth/callback.ts",
+  "line": 331,
+  "api": "crypto.randomUUID",
+  "what": "random provider account id",
+  "id": "next-auth-6"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/lib/actions/callback/oauth/callback.ts",
+  "line": 225,
+  "api": "oauth4webapi.processAuthorizationCodeResponse",
+  "what": "ID token validation (JWS signature/claims)",
+  "id": "next-auth-7"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/adapter-dynamodb/src/index.ts",
+  "line": 55,
+  "api": "crypto.randomUUID",
+  "what": "random UUID v4 record id",
+  "id": "next-auth-8"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/adapter-dynamodb/src/index.ts",
+  "line": 178,
+  "api": "crypto.randomUUID",
+  "what": "random UUID v4 record id",
+  "id": "next-auth-9"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/adapter-dynamodb/src/index.ts",
+  "line": 242,
+  "api": "crypto.randomUUID",
+  "what": "random UUID v4 record id",
+  "id": "next-auth-10"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/adapter-azure-tables/src/index.ts",
+  "line": 58,
+  "api": "crypto.randomUUID",
+  "what": "random UUID v4 record id",
+  "id": "next-auth-11"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/adapter-d1/src/index.ts",
+  "line": 161,
+  "api": "crypto.randomUUID",
+  "what": "random UUID v4 record id",
+  "id": "next-auth-12"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/adapter-d1/src/index.ts",
+  "line": 229,
+  "api": "crypto.randomUUID",
+  "what": "random UUID v4 record id",
+  "id": "next-auth-13"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/adapter-d1/src/index.ts",
+  "line": 263,
+  "api": "crypto.randomUUID",
+  "what": "random UUID v4 record id",
+  "id": "next-auth-14"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/adapter-unstorage/src/index.ts",
+  "line": 261,
+  "api": "crypto.randomUUID",
+  "what": "random UUID v4 record id",
+  "id": "next-auth-15"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/adapter-pouchdb/src/index.ts",
+  "line": 102,
+  "api": "crypto.randomUUID",
+  "what": "random UUID v4 record id",
+  "id": "next-auth-16"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/adapter-pouchdb/src/index.ts",
+  "line": 170,
+  "api": "crypto.randomUUID",
+  "what": "random UUID v4 record id",
+  "id": "next-auth-17"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/adapter-pouchdb/src/index.ts",
+  "line": 196,
+  "api": "crypto.randomUUID",
+  "what": "random UUID v4 record id",
+  "id": "next-auth-18"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/adapter-pouchdb/src/index.ts",
+  "line": 271,
+  "api": "crypto.randomUUID",
+  "what": "random UUID v4 record id",
+  "id": "next-auth-19"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/adapter-kysely/src/index.ts",
+  "line": 63,
+  "api": "crypto.randomUUID",
+  "what": "random UUID v4 record id",
+  "id": "next-auth-20"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/adapter-neo4j/src/index.ts",
+  "line": 30,
+  "api": "crypto.randomUUID",
+  "what": "random UUID v4 record id",
+  "id": "next-auth-21"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/adapter-drizzle/src/lib/mysql.ts",
+  "line": 35,
+  "api": "crypto.randomUUID",
+  "what": "random UUID v4 record id",
+  "id": "next-auth-22"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/adapter-drizzle/src/lib/pg.ts",
+  "line": 34,
+  "api": "crypto.randomUUID",
+  "what": "random UUID v4 record id",
+  "id": "next-auth-23"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/adapter-drizzle/src/lib/sqlite.ts",
+  "line": 31,
+  "api": "crypto.randomUUID",
+  "what": "random UUID v4 record id",
+  "id": "next-auth-24"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/adapter-upstash-redis/src/index.ts",
+  "line": 151,
+  "api": "crypto.randomUUID",
+  "what": "random UUID v4 record id",
+  "id": "next-auth-25"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/adapter-mikro-orm/src/lib/entities.ts",
+  "line": 27,
+  "api": "crypto.randomUUID",
+  "what": "random UUID v4 record id",
+  "id": "next-auth-26"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/adapter-mikro-orm/src/lib/entities.ts",
+  "line": 63,
+  "api": "crypto.randomUUID",
+  "what": "random UUID v4 record id",
+  "id": "next-auth-27"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/adapter-mikro-orm/src/lib/entities.ts",
+  "line": 90,
+  "api": "crypto.randomUUID",
+  "what": "random UUID v4 record id",
+  "id": "next-auth-28"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/jwt.ts",
+  "line": 39,
+  "api": "@panva/hkdf.hkdf",
+  "what": "HKDF import",
+  "id": "next-auth-29"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/providers/bankid-no.ts",
+  "line": 145,
+  "api": "userinfo_signed_response_alg",
+  "what": "RS256",
+  "id": "next-auth-30"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/providers/line.ts",
+  "line": 93,
+  "api": "id_token_signed_response_alg",
+  "what": "HS256",
+  "id": "next-auth-31"
+ }
+]

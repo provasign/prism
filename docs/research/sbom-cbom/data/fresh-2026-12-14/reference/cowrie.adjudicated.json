@@ -1,0 +1,126 @@
+[
+ {
+  "id": "cowrie-1",
+  "verdict": "drop",
+  "reason": "log identifier, not key/nonce/token"
+ },
+ {
+  "id": "cowrie-2",
+  "verdict": "keep",
+  "line": 89,
+  "reason": "sha256 digest call"
+ },
+ {
+  "id": "cowrie-3",
+  "verdict": "keep",
+  "line": 91,
+  "reason": "sha256 digest call"
+ },
+ {
+  "id": "cowrie-4",
+  "verdict": "keep",
+  "line": 86,
+  "reason": "sha256 digest of OIDs"
+ },
+ {
+  "id": "cowrie-5",
+  "verdict": "keep",
+  "line": 91,
+  "reason": "TLS verification policy"
+ },
+ {
+  "id": "cowrie-6",
+  "verdict": "keep",
+  "line": 101,
+  "reason": "wrapClientTLS configures TLS client"
+ },
+ {
+  "id": "cowrie-7",
+  "verdict": "keep",
+  "line": 127,
+  "reason": "SSH kex list configured"
+ },
+ {
+  "id": "cowrie-8",
+  "verdict": "drop",
+  "reason": "tuple of kex names only"
+ },
+ {
+  "id": "cowrie-9",
+  "verdict": "drop",
+  "reason": "null cipher state, no real algorithm"
+ },
+ {
+  "id": "cowrie-10",
+  "verdict": "keep",
+  "line": 259,
+  "reason": "secureRandom padding"
+ },
+ {
+  "id": "cowrie-11",
+  "verdict": "keep",
+  "line": 262,
+  "reason": "SSH packet encrypt"
+ },
+ {
+  "id": "cowrie-12",
+  "verdict": "keep",
+  "line": 264,
+  "reason": "SSH packet MAC"
+ },
+ {
+  "id": "cowrie-13",
+  "verdict": "drop",
+  "reason": "null cipher state, no real algorithm"
+ },
+ {
+  "id": "cowrie-14",
+  "verdict": "keep",
+  "line": 338,
+  "reason": "secureRandom padding"
+ },
+ {
+  "id": "cowrie-15",
+  "verdict": "keep",
+  "line": 341,
+  "reason": "SSH packet encrypt"
+ },
+ {
+  "id": "cowrie-16",
+  "verdict": "keep",
+  "line": 343,
+  "reason": "SSH packet MAC"
+ },
+ {
+  "id": "cowrie-17",
+  "verdict": "drop",
+  "reason": "config default allow-list of names"
+ },
+ {
+  "id": "cowrie-18",
+  "verdict": "drop",
+  "reason": "config default allow-list of names"
+ },
+ {
+  "id": "cowrie-19",
+  "verdict": "drop",
+  "reason": "config default allow-list of names"
+ },
+ {
+  "id": "cowrie-20",
+  "verdict": "keep",
+  "line": 134,
+  "reason": "assigns SSH kex list"
+ },
+ {
+  "id": "cowrie-21",
+  "verdict": "drop",
+  "reason": "no algorithm fixed, no crypto performed"
+ },
+ {
+  "id": "cowrie-22",
+  "verdict": "keep",
+  "line": 171,
+  "reason": "HMAC with SHA-256"
+ }
+]

@@ -1,0 +1,127 @@
+[
+ {
+  "id": "f096",
+  "verdict": "WRONG",
+  "reason": "Line 10 is only import hashlib"
+ },
+ {
+  "id": "f068",
+  "verdict": "CORRECT",
+  "reason": "hashlib.md5 call"
+ },
+ {
+  "id": "f033",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha1 call"
+ },
+ {
+  "id": "f146",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha1 call"
+ },
+ {
+  "id": "f300",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha256 of file"
+ },
+ {
+  "id": "f149",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha256 call"
+ },
+ {
+  "id": "f349",
+  "verdict": "WRONG",
+  "reason": "Line 9 is only import of md5; use is elsewhere"
+ },
+ {
+  "id": "f377",
+  "verdict": "CORRECT",
+  "reason": "HMAC with SHA-256 digestmod"
+ },
+ {
+  "id": "f211",
+  "verdict": "WRONG",
+  "reason": "Line 8 is only import hashlib"
+ },
+ {
+  "id": "f327",
+  "verdict": "CORRECT",
+  "reason": "hashlib.md5 call"
+ },
+ {
+  "id": "f172",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha256 call"
+ },
+ {
+  "id": "f344",
+  "verdict": "WRONG",
+  "reason": "Line 22 is only import random; no use there"
+ },
+ {
+  "id": "f141",
+  "verdict": "WRONG",
+  "reason": "Line 10 is only import of Random"
+ },
+ {
+  "id": "f143",
+  "verdict": "CORRECT",
+  "reason": "rsa.generate_private_key"
+ },
+ {
+  "id": "f095",
+  "verdict": "PARTIAL",
+  "reason": "ECDSA SECP256R1 keygen right; primitive pke is not signature"
+ },
+ {
+  "id": "f176",
+  "verdict": "CORRECT",
+  "reason": "Private key generated at line"
+ },
+ {
+  "id": "f208",
+  "verdict": "CORRECT",
+  "reason": "ec.SECP256R1 curve used"
+ },
+ {
+  "id": "f276",
+  "verdict": "CORRECT",
+  "reason": "SECP256R1 is 256-bit"
+ },
+ {
+  "id": "f078",
+  "verdict": "PARTIAL",
+  "reason": "ECDSA SECP256R1 keygen right; primitive pke is not signature"
+ },
+ {
+  "id": "f158",
+  "verdict": "CORRECT",
+  "reason": "SECP256R1 256-bit keygen"
+ },
+ {
+  "id": "f259",
+  "verdict": "CORRECT",
+  "reason": "Private key generated at line"
+ },
+ {
+  "id": "f281",
+  "verdict": "CORRECT",
+  "reason": "ec.generate_private_key SECP256R1"
+ },
+ {
+  "id": "f090",
+  "verdict": "CORRECT",
+  "reason": "Ed25519PrivateKey.generate"
+ },
+ {
+  "id": "f231",
+  "verdict": "WRONG",
+  "reason": "No SHA-512 call in code; only implicit in Ed25519"
+ },
+ {
+  "id": "f275",
+  "verdict": "CORRECT",
+  "reason": "Ed25519 private key generated"
+ }
+]

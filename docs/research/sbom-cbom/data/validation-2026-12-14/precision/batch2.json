@@ -1,0 +1,504 @@
+[
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 373,
+  "claim": {
+   "name": "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "tls",
+    "cipherSuites": [
+     {
+      "name": "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+      "algorithms": [
+       "crypto/algorithm/ECDH",
+       "crypto/algorithm/RSA#2",
+       "crypto/algorithm/AES-128-GCM",
+       "crypto/algorithm/SHA-256"
+      ],
+      "identifiers": [
+       "0xC0,0x2F"
+      ]
+     }
+    ]
+   }
+  },
+  "id": "v076"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 398,
+  "claim": {
+   "name": "HMAC-SHA-1",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac"
+   }
+  },
+  "id": "v110"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 401,
+  "claim": {
+   "name": "RSA",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature"
+   }
+  },
+  "id": "v030"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 405,
+  "claim": {
+   "name": "DSA",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature"
+   }
+  },
+  "id": "v094"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 414,
+  "claim": {
+   "name": "HMAC-SHA-1",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac"
+   }
+  },
+  "id": "v111"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 415,
+  "claim": {
+   "name": "FFDH",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "key-agree"
+   }
+  },
+  "id": "v058"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 420,
+  "claim": {
+   "name": "CAMELLIA-128-CBC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "block-cipher",
+    "parameterSetIdentifier": "128",
+    "mode": "cbc"
+   }
+  },
+  "id": "v025"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 422,
+  "claim": {
+   "name": "FFDH",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "key-agree"
+   }
+  },
+  "id": "v024"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 429,
+  "claim": {
+   "name": "HMAC-SHA-1",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac"
+   }
+  },
+  "id": "v091"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 438,
+  "claim": {
+   "name": "ECDH",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "key-agree"
+   }
+  },
+  "id": "v102"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 446,
+  "claim": {
+   "name": "TLS_ECDHE_RSA_WITH_RC4_128_SHA",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "tls",
+    "cipherSuites": [
+     {
+      "name": "TLS_ECDHE_RSA_WITH_RC4_128_SHA",
+      "algorithms": [
+       "crypto/algorithm/ECDH",
+       "crypto/algorithm/RSA#2",
+       "crypto/algorithm/RC4",
+       "crypto/algorithm/HMAC-SHA-1"
+      ],
+      "identifiers": [
+       "0xC0,0x11"
+      ]
+     }
+    ]
+   }
+  },
+  "id": "v000"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 452,
+  "claim": {
+   "name": "3DES-CBC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "block-cipher",
+    "mode": "cbc"
+   }
+  },
+  "id": "v084"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 457,
+  "claim": {
+   "name": "AES-128-GCM",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "ae",
+    "parameterSetIdentifier": "128",
+    "mode": "gcm"
+   }
+  },
+  "id": "v082"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 463,
+  "claim": {
+   "name": "RSA",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke"
+   }
+  },
+  "id": "v014"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 465,
+  "claim": {
+   "name": "HMAC-SHA-1",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac"
+   }
+  },
+  "id": "v106"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 479,
+  "claim": {
+   "name": "TLS_RSA_PSK_WITH_RC4_128_SHA",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "tls",
+    "cipherSuites": [
+     {
+      "name": "TLS_RSA_PSK_WITH_RC4_128_SHA",
+      "algorithms": [
+       "crypto/algorithm/RSA",
+       "crypto/algorithm/RC4",
+       "crypto/algorithm/HMAC-SHA-1"
+      ],
+      "identifiers": [
+       "0x00,0x92"
+      ]
+     }
+    ]
+   }
+  },
+  "id": "v029"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 482,
+  "claim": {
+   "name": "FFDH",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "key-agree"
+   }
+  },
+  "id": "v044"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 496,
+  "claim": {
+   "name": "IDEA-CBC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "block-cipher",
+    "mode": "cbc"
+   }
+  },
+  "id": "v018"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 501,
+  "claim": {
+   "name": "HMAC-SHA-1",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac"
+   }
+  },
+  "id": "v064"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 524,
+  "claim": {
+   "name": "RSA",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke"
+   }
+  },
+  "id": "v039"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/robot/_robot_tester.py",
+  "line": 167,
+  "claim": {
+   "name": "AES-128-GCM",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "ae",
+    "parameterSetIdentifier": "128",
+    "mode": "gcm"
+   }
+  },
+  "id": "v013"
+ },
+ {
+  "repo": "sslyze",
+  "file": "tests/plugins_tests/certificate_info/test_symantec.py",
+  "line": 274,
+  "claim": {
+   "name": "X.509 certificate",
+   "assetType": "certificate",
+   "certificateProperties": {
+    "certificateFormat": "X.509"
+   }
+  },
+  "id": "v012"
+ },
+ {
+  "repo": "sslyze",
+  "file": "tests/plugins_tests/certificate_info/test_trust_store.py",
+  "line": 11,
+  "claim": {
+   "name": "www.google.com",
+   "assetType": "certificate",
+   "certificateProperties": {
+    "subjectName": "CN=www.google.com",
+    "issuerName": "CN=GTS CA 1C3,O=Google Trust Services LLC,C=US",
+    "notValidBefore": "2022-10-17T08:18:57Z",
+    "notValidAfter": "2023-01-09T08:18:56Z",
+    "signatureAlgorithmRef": "crypto/algorithm/RSA-PKCS1-1.5-SHA-256",
+    "certificateFormat": "X.509",
+    "certificateExtension": "py"
+   }
+  },
+  "id": "v037"
+ },
+ {
+  "repo": "sslyze",
+  "file": "tests/plugins_tests/openssl_cipher_suites/test_openssl_cipher_suites_plugin.py",
+  "line": 33,
+  "claim": {
+   "name": "AES-128-GCM",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "ae",
+    "parameterSetIdentifier": "128",
+    "mode": "gcm"
+   }
+  },
+  "id": "v061"
+ },
+ {
+  "repo": "sslyze",
+  "file": "tests/plugins_tests/openssl_cipher_suites/test_openssl_cipher_suites_plugin.py",
+  "line": 34,
+  "claim": {
+   "name": "RSA",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature"
+   }
+  },
+  "id": "v022"
+ },
+ {
+  "repo": "sslyze",
+  "file": "tests/plugins_tests/openssl_cipher_suites/test_openssl_cipher_suites_plugin.py",
+  "line": 38,
+  "claim": {
+   "name": "RSA",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature"
+   }
+  },
+  "id": "v088"
+ },
+ {
+  "repo": "sslyze",
+  "file": "tests/plugins_tests/openssl_cipher_suites/test_openssl_cipher_suites_plugin.py",
+  "line": 182,
+  "claim": {
+   "name": "AES-128-CBC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "block-cipher",
+    "parameterSetIdentifier": "128",
+    "mode": "cbc"
+   }
+  },
+  "id": "v115"
+ },
+ {
+  "repo": "sslyze",
+  "file": "tests/plugins_tests/openssl_cipher_suites/test_openssl_cipher_suites_plugin.py",
+  "line": 212,
+  "claim": {
+   "name": "RSA",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature"
+   }
+  },
+  "id": "v128"
+ },
+ {
+  "repo": "sslyze",
+  "file": "tests/plugins_tests/openssl_cipher_suites/test_openssl_cipher_suites_plugin.py",
+  "line": 220,
+  "claim": {
+   "name": "ECDH",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "key-agree"
+   }
+  },
+  "id": "v077"
+ },
+ {
+  "repo": "sslyze",
+  "file": "tests/plugins_tests/openssl_cipher_suites/test_openssl_cipher_suites_plugin.py",
+  "line": 368,
+  "claim": {
+   "name": "AES-128-GCM",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "ae",
+    "parameterSetIdentifier": "128",
+    "mode": "gcm"
+   }
+  },
+  "id": "v033"
+ },
+ {
+  "repo": "sslyze",
+  "file": "tests/plugins_tests/openssl_cipher_suites/test_openssl_cipher_suites_plugin.py",
+  "line": 369,
+  "claim": {
+   "name": "TLS_RSA_WITH_NULL_SHA",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "tls",
+    "cipherSuites": [
+     {
+      "name": "TLS_RSA_WITH_NULL_SHA",
+      "algorithms": [
+       "crypto/algorithm/RSA",
+       "crypto/algorithm/HMAC-SHA-1"
+      ],
+      "identifiers": [
+       "0x00,0x02"
+      ]
+     }
+    ]
+   }
+  },
+  "id": "v101"
+ },
+ {
+  "repo": "sslyze",
+  "file": "tests/plugins_tests/openssl_cipher_suites/test_openssl_cipher_suites_plugin.py",
+  "line": 381,
+  "claim": {
+   "name": "HMAC-SHA-1",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac"
+   }
+  },
+  "id": "v002"
+ },
+ {
+  "repo": "sslyze",
+  "file": "tests/plugins_tests/openssl_cipher_suites/test_openssl_cipher_suites_plugin.py",
+  "line": 385,
+  "claim": {
+   "name": "HMAC-SHA-1",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac"
+   }
+  },
+  "id": "v068"
+ }
+]

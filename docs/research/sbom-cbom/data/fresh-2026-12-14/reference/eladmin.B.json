@@ -1,0 +1,555 @@
+[
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-common/src/main/java/vip/eladmin/common/utils/RsaUtils.java",
+  "line": 34,
+  "api": "KeyFactory.getInstance",
+  "what": "RSA key factory"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-common/src/main/java/vip/eladmin/common/utils/RsaUtils.java",
+  "line": 51,
+  "api": "KeyFactory.getInstance",
+  "what": "RSA key factory"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-common/src/main/java/vip/eladmin/common/utils/RsaUtils.java",
+  "line": 68,
+  "api": "KeyFactory.getInstance",
+  "what": "RSA key factory"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-common/src/main/java/vip/eladmin/common/utils/RsaUtils.java",
+  "line": 85,
+  "api": "KeyFactory.getInstance",
+  "what": "RSA key factory"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-common/src/main/java/vip/eladmin/common/utils/RsaUtils.java",
+  "line": 36,
+  "api": "Cipher.getInstance",
+  "what": "RSA (default transformation RSA/ECB/PKCS1Padding)"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-common/src/main/java/vip/eladmin/common/utils/RsaUtils.java",
+  "line": 53,
+  "api": "Cipher.getInstance",
+  "what": "RSA (default transformation RSA/ECB/PKCS1Padding)"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-common/src/main/java/vip/eladmin/common/utils/RsaUtils.java",
+  "line": 70,
+  "api": "Cipher.getInstance",
+  "what": "RSA (default transformation RSA/ECB/PKCS1Padding)"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-common/src/main/java/vip/eladmin/common/utils/RsaUtils.java",
+  "line": 87,
+  "api": "Cipher.getInstance",
+  "what": "RSA (default transformation RSA/ECB/PKCS1Padding)"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-common/src/main/java/vip/eladmin/common/utils/RsaUtils.java",
+  "line": 33,
+  "api": "X509EncodedKeySpec",
+  "what": "RSA public key X.509 SubjectPublicKeyInfo parsing"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-common/src/main/java/vip/eladmin/common/utils/RsaUtils.java",
+  "line": 84,
+  "api": "X509EncodedKeySpec",
+  "what": "RSA public key X.509 SubjectPublicKeyInfo parsing"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-common/src/main/java/vip/eladmin/common/utils/RsaUtils.java",
+  "line": 50,
+  "api": "PKCS8EncodedKeySpec",
+  "what": "RSA private key PKCS#8 parsing"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-common/src/main/java/vip/eladmin/common/utils/RsaUtils.java",
+  "line": 67,
+  "api": "PKCS8EncodedKeySpec",
+  "what": "RSA private key PKCS#8 parsing"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-common/src/main/java/vip/eladmin/common/utils/RsaUtils.java",
+  "line": 125,
+  "api": "KeyPairGenerator.getInstance",
+  "what": "RSA key generation"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-common/src/main/java/vip/eladmin/common/utils/RsaUtils.java",
+  "line": 126,
+  "api": "KeyPairGenerator.initialize",
+  "what": "RSA 2048 key size, SecureRandom"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-common/src/main/java/vip/eladmin/common/utils/FileUtil.java",
+  "line": 412,
+  "api": "MessageDigest.getInstance",
+  "what": "MD5"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-common/src/main/java/vip/eladmin/common/config/RedisConfiguration.java",
+  "line": 120,
+  "api": "DigestUtil.sha256Hex",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-common/src/main/java/vip/eladmin/common/config/RedissonConfiguration.java",
+  "line": 62,
+  "api": "RedisProperties.isSsl",
+  "what": "Redis TLS (rediss://)"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-system/src/main/java/vip/eladmin/system/auth/token/TokenProvider.java",
+  "line": 75,
+  "api": "Keys.hmacShaKeyFor",
+  "what": "HMAC-SHA JWT signing key (>=64 bytes)"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-system/src/main/java/vip/eladmin/system/auth/token/TokenProvider.java",
+  "line": 77,
+  "api": "Jwts.parserBuilder().setSigningKey",
+  "what": "JWT HMAC verification"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-system/src/main/java/vip/eladmin/system/auth/token/TokenProvider.java",
+  "line": 102,
+  "api": "JwtBuilder.signWith",
+  "what": "JWT HS512 (HMAC-SHA-512)"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-system/src/main/java/vip/eladmin/system/auth/token/TokenProvider.java",
+  "line": 202,
+  "api": "DigestUtil.sha256Hex",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-system/src/main/java/vip/eladmin/system/auth/service/OnlineUserService.java",
+  "line": 70,
+  "api": "DigestUtil.sha256Hex",
+  "what": "SHA-256 token hash"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-system/src/main/java/vip/eladmin/system/auth/service/OnlineUserService.java",
+  "line": 132,
+  "api": "MessageDigest.isEqual",
+  "what": "constant-time comparison of SHA-256 hashes"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-system/src/main/java/vip/eladmin/system/auth/service/OnlineUserService.java",
+  "line": 133,
+  "api": "DigestUtil.sha256Hex",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-system/src/main/java/vip/eladmin/system/auth/config/BoundedBCryptPasswordEncoder.java",
+  "line": 8,
+  "api": "BCryptPasswordEncoder",
+  "what": "bcrypt password hashing"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-system/src/main/java/vip/eladmin/system/auth/config/BoundedBCryptPasswordEncoder.java",
+  "line": 17,
+  "api": "BCryptPasswordEncoder.encode",
+  "what": "bcrypt password hashing"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-system/src/main/java/vip/eladmin/system/auth/config/BoundedBCryptPasswordEncoder.java",
+  "line": 22,
+  "api": "BCryptPasswordEncoder.matches",
+  "what": "bcrypt password verification"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-system/src/main/java/vip/eladmin/system/auth/config/SpringSecurityConfig.java",
+  "line": 64,
+  "api": "PasswordEncoder bean",
+  "what": "bcrypt (BoundedBCryptPasswordEncoder)"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-system/src/main/java/vip/eladmin/system/controller/UserController.java",
+  "line": 188,
+  "api": "RsaUtils.decryptByPrivateKey",
+  "what": "RSA private-key decryption of password"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-system/src/main/java/vip/eladmin/system/controller/UserController.java",
+  "line": 189,
+  "api": "RsaUtils.decryptByPrivateKey",
+  "what": "RSA private-key decryption of password"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-system/src/main/java/vip/eladmin/system/controller/UserController.java",
+  "line": 220,
+  "api": "RsaUtils.decryptByPrivateKey",
+  "what": "RSA private-key decryption of password"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-system/src/main/java/vip/eladmin/system/controller/UserController.java",
+  "line": 141,
+  "api": "PasswordEncoder.encode",
+  "what": "bcrypt password hashing"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-system/src/main/java/vip/eladmin/system/controller/UserController.java",
+  "line": 197,
+  "api": "PasswordEncoder.encode",
+  "what": "bcrypt password hashing"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-system/src/main/java/vip/eladmin/system/controller/UserController.java",
+  "line": 191,
+  "api": "PasswordEncoder.matches",
+  "what": "bcrypt password verification"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-system/src/main/java/vip/eladmin/system/controller/UserController.java",
+  "line": 194,
+  "api": "PasswordEncoder.matches",
+  "what": "bcrypt password verification"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-system/src/main/java/vip/eladmin/system/controller/UserController.java",
+  "line": 222,
+  "api": "PasswordEncoder.matches",
+  "what": "bcrypt password verification"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-system/src/main/java/vip/eladmin/system/service/impl/VerifyServiceImpl.java",
+  "line": 43,
+  "api": "SecureRandom",
+  "what": "SecureRandom for 6-digit verification code"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-system/src/main/java/vip/eladmin/system/service/impl/UserServiceImpl.java",
+  "line": 91,
+  "api": "SecureRandom",
+  "what": "SecureRandom for generated passwords"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-system/src/main/java/vip/eladmin/system/service/impl/UserServiceImpl.java",
+  "line": 402,
+  "api": "SecureRandom.nextBytes",
+  "what": "18 random bytes for reset password"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-system/src/main/java/vip/eladmin/system/service/impl/UserServiceImpl.java",
+  "line": 404,
+  "api": "PasswordEncoder.encode",
+  "what": "bcrypt password hashing"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-system/src/main/java/vip/eladmin/system/service/impl/UserServiceImpl.java",
+  "line": 595,
+  "api": "PasswordEncoder.encode",
+  "what": "bcrypt password hashing of initial password"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-server/src/main/java/vip/eladmin/controller/AuthController.java",
+  "line": 125,
+  "api": "RsaUtils.decryptByPrivateKey",
+  "what": "RSA private-key decryption of password"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-server/src/main/java/vip/eladmin/controller/AuthController.java",
+  "line": 135,
+  "api": "PasswordEncoder.matches",
+  "what": "bcrypt password verification"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-modules/eladmin-tools/src/main/java/vip/eladmin/tools/utils/AlipayUtils.java",
+  "line": 40,
+  "api": "SecureRandom",
+  "what": "SecureRandom for order code suffix"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-modules/eladmin-tools/src/main/java/vip/eladmin/tools/utils/AlipayUtils.java",
+  "line": 75,
+  "api": "AlipaySignature.rsaCheckV1",
+  "what": "RSA signature verification, sign type RSA2 (SHA256withRSA) by default or RSA (SHA1withRSA)"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-modules/eladmin-tools/src/main/java/vip/eladmin/tools/service/impl/AliPayServiceImpl.java",
+  "line": 139,
+  "api": "DefaultAlipayClient",
+  "what": "Alipay request signing with RSA private key, sign type RSA2/RSA"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-modules/eladmin-tools/src/main/java/vip/eladmin/tools/model/entity/AlipayConfig.java",
+  "line": 53,
+  "api": "signType",
+  "what": "RSA2 default signature algorithm"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-modules/eladmin-tools/src/main/java/vip/eladmin/tools/service/impl/AlipayCredentialCipher.java",
+  "line": 74,
+  "api": "Cipher.getInstance",
+  "what": "AES-GCM (AES/GCM/NoPadding) encrypt"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-modules/eladmin-tools/src/main/java/vip/eladmin/tools/service/impl/AlipayCredentialCipher.java",
+  "line": 75,
+  "api": "Cipher.init(ENCRYPT_MODE, GCMParameterSpec)",
+  "what": "AES-128-GCM 128-bit tag, 12-byte nonce"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-modules/eladmin-tools/src/main/java/vip/eladmin/tools/service/impl/AlipayCredentialCipher.java",
+  "line": 101,
+  "api": "Cipher.getInstance",
+  "what": "AES-GCM (AES/GCM/NoPadding) decrypt"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-modules/eladmin-tools/src/main/java/vip/eladmin/tools/service/impl/AlipayCredentialCipher.java",
+  "line": 102,
+  "api": "Cipher.init(DECRYPT_MODE, GCMParameterSpec)",
+  "what": "AES-128-GCM decrypt"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-modules/eladmin-tools/src/main/java/vip/eladmin/tools/service/impl/AlipayCredentialCipher.java",
+  "line": 120,
+  "api": "SecretKeySpec",
+  "what": "AES-128 key (16 bytes)"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-modules/eladmin-tools/src/main/java/vip/eladmin/tools/service/impl/AlipayCredentialCipher.java",
+  "line": 46,
+  "api": "SecureRandom",
+  "what": "SecureRandom for GCM nonce"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-modules/eladmin-tools/src/main/java/vip/eladmin/tools/service/impl/AlipayCredentialCipher.java",
+  "line": 72,
+  "api": "SecureRandom.nextBytes",
+  "what": "12-byte random GCM nonce"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-modules/eladmin-tools/src/main/java/vip/eladmin/tools/service/impl/SmtpCredentialCipher.java",
+  "line": 62,
+  "api": "Cipher.getInstance",
+  "what": "AES-GCM (AES/GCM/NoPadding) encrypt"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-modules/eladmin-tools/src/main/java/vip/eladmin/tools/service/impl/SmtpCredentialCipher.java",
+  "line": 63,
+  "api": "Cipher.init(ENCRYPT_MODE, GCMParameterSpec)",
+  "what": "AES-128-GCM 128-bit tag, 12-byte nonce"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-modules/eladmin-tools/src/main/java/vip/eladmin/tools/service/impl/SmtpCredentialCipher.java",
+  "line": 89,
+  "api": "Cipher.getInstance",
+  "what": "AES-GCM (AES/GCM/NoPadding) decrypt"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-modules/eladmin-tools/src/main/java/vip/eladmin/tools/service/impl/SmtpCredentialCipher.java",
+  "line": 90,
+  "api": "Cipher.init(DECRYPT_MODE, GCMParameterSpec)",
+  "what": "AES-128-GCM decrypt"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-modules/eladmin-tools/src/main/java/vip/eladmin/tools/service/impl/SmtpCredentialCipher.java",
+  "line": 108,
+  "api": "SecretKeySpec",
+  "what": "AES-128 key (16 bytes)"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-modules/eladmin-tools/src/main/java/vip/eladmin/tools/service/impl/SmtpCredentialCipher.java",
+  "line": 44,
+  "api": "SecureRandom",
+  "what": "SecureRandom for GCM nonce"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-modules/eladmin-tools/src/main/java/vip/eladmin/tools/service/impl/SmtpCredentialCipher.java",
+  "line": 60,
+  "api": "SecureRandom.nextBytes",
+  "what": "12-byte random GCM nonce"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-modules/eladmin-tools/src/main/java/vip/eladmin/tools/service/impl/EmailServiceImpl.java",
+  "line": 60,
+  "api": "TLS_PROTOCOLS",
+  "what": "TLS protocols TLSv1.2 TLSv1.3"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-modules/eladmin-tools/src/main/java/vip/eladmin/tools/service/impl/EmailServiceImpl.java",
+  "line": 210,
+  "api": "MailAccount.setSslEnable",
+  "what": "SMTP implicit TLS enabled"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-modules/eladmin-tools/src/main/java/vip/eladmin/tools/service/impl/EmailServiceImpl.java",
+  "line": 212,
+  "api": "MailAccount.setSslProtocols",
+  "what": "TLS 1.2 and 1.3"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-modules/eladmin-tools/src/main/java/vip/eladmin/tools/service/impl/EmailServiceImpl.java",
+  "line": 213,
+  "api": "MailAccount.setCustomProperty",
+  "what": "SMTP TLS server identity check"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-modules/eladmin-tools/src/main/java/vip/eladmin/tools/service/impl/EmailServiceImpl.java",
+  "line": 216,
+  "api": "MailAccount.setStarttlsEnable",
+  "what": "SMTP STARTTLS enabled"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-modules/eladmin-tools/src/main/java/vip/eladmin/tools/service/impl/EmailServiceImpl.java",
+  "line": 217,
+  "api": "MailAccount.setSslProtocols",
+  "what": "TLS 1.2 and 1.3"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-modules/eladmin-tools/src/main/java/vip/eladmin/tools/service/impl/EmailServiceImpl.java",
+  "line": 218,
+  "api": "MailAccount.setCustomProperty",
+  "what": "SMTP STARTTLS required"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-modules/eladmin-tools/src/main/java/vip/eladmin/tools/service/impl/EmailServiceImpl.java",
+  "line": 219,
+  "api": "MailAccount.setCustomProperty",
+  "what": "SMTP TLS server identity check"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-server/src/main/resources/config/application.yml",
+  "line": 84,
+  "api": "rsa.private_key",
+  "what": "RSA 512-bit PKCS#8 private key default"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-server/src/main/resources/config/application-dev.yml",
+  "line": 85,
+  "api": "jwt.base64-secret",
+  "what": "HMAC JWT secret default (HS512)"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-server/src/main/resources/config/application-prod.yml",
+  "line": 88,
+  "api": "jwt.base64-secret",
+  "what": "HMAC JWT secret (HS512)"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-server/src/main/resources/config/application-dev.yml",
+  "line": 7,
+  "api": "JDBC useSSL=false",
+  "what": "MySQL TLS disabled"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-server/src/main/resources/config/application-prod.yml",
+  "line": 7,
+  "api": "JDBC useSSL=false",
+  "what": "MySQL TLS disabled"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin-web/src/utils/rsaEncrypt.js",
+  "line": 1,
+  "api": "jsencrypt import",
+  "what": "JSEncrypt RSA library"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin-web/src/utils/rsaEncrypt.js",
+  "line": 5,
+  "api": "RSA public key",
+  "what": "RSA 512-bit public key (X.509) constant"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin-web/src/utils/rsaEncrypt.js",
+  "line": 10,
+  "api": "new JSEncrypt",
+  "what": "RSA encryptor"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin-web/src/utils/rsaEncrypt.js",
+  "line": 11,
+  "api": "JSEncrypt.setPublicKey",
+  "what": "RSA public key setup"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin-web/src/utils/rsaEncrypt.js",
+  "line": 12,
+  "api": "JSEncrypt.encrypt",
+  "what": "RSA PKCS#1 v1.5 encryption of password"
+ }
+]

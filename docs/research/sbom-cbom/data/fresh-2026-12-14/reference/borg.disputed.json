@@ -1,0 +1,290 @@
+[
+ {
+  "repo": "borg",
+  "file": "src/borg/constants.py",
+  "line": 245,
+  "api": "PBKDF2_ITERATIONS",
+  "what": "PBKDF2 iteration count 100000",
+  "id": "borg-1"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/chunkers/phte_core.h",
+  "line": 75,
+  "api": "phte_aes128_expand",
+  "what": "AES-128 key schedule (hardware paths)",
+  "id": "borg-2"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/crypto/key.py",
+  "line": 114,
+  "api": "store_hash/_blake3_hasher",
+  "what": "BLAKE3-256 store hash",
+  "id": "borg-3"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/crypto/key.py",
+  "line": 438,
+  "api": "hmac.compare_digest",
+  "what": "constant-time chunk id comparison",
+  "id": "borg-4"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/crypto/key.py",
+  "line": 497,
+  "api": "low_level.hmac_sha256",
+  "what": "HMAC-SHA-256 chunk id",
+  "id": "borg-5"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/crypto/key.py",
+  "line": 548,
+  "api": "CIPHERSUITE(...)",
+  "what": "legacy AES-256-CTR cipher suite instantiation",
+  "id": "borg-6"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/crypto/key.py",
+  "line": 691,
+  "api": "CHACHA20_POLY1305.encrypt",
+  "what": "ChaCha20-Poly1305 encrypt key blob",
+  "id": "borg-7"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/crypto/key.py",
+  "line": 1157,
+  "api": "hmac.compare_digest",
+  "what": "constant-time MAC tag comparison",
+  "id": "borg-8"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/crypto/key.py",
+  "line": 1378,
+  "api": "hmac.compare_digest",
+  "what": "constant-time chunk id comparison",
+  "id": "borg-9"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/crypto/key.py",
+  "line": 1468,
+  "api": "CIPHERSUITE(...)",
+  "what": "AEAD cipher with derived session key",
+  "id": "borg-10"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/crypto/low_level.pyx",
+  "line": 428,
+  "api": "CRYPTO_memcmp",
+  "what": "constant-time MAC compare",
+  "id": "borg-11"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/crypto/low_level.pyx",
+  "line": 458,
+  "api": "CRYPTO_memcmp",
+  "what": "constant-time MAC compare",
+  "id": "borg-12"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/crypto/low_level.pyx",
+  "line": 627,
+  "api": "EVP_CIPHER_CTX_ctrl",
+  "what": "AEAD get tag",
+  "id": "borg-13"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/crypto/low_level.pyx",
+  "line": 698,
+  "api": "EVP_CIPHER_CTX_ctrl",
+  "what": "AEAD set tag",
+  "id": "borg-14"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/crypto/low_level.pyx",
+  "line": 832,
+  "api": "EVP_EncryptUpdate",
+  "what": "AES-256-CTR keystream CSPRNG",
+  "id": "borg-15"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/crypto/low_level.pyx",
+  "line": 1122,
+  "api": "alg_name",
+  "what": "Argon2id",
+  "id": "borg-16"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/legacy/crypto/key.py",
+  "line": 226,
+  "api": "CIPHERSUITE = AES256_CTR_HMAC_SHA256",
+  "what": "AES-256-CTR + HMAC-SHA-256",
+  "id": "borg-17"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/legacy/crypto/key.py",
+  "line": 235,
+  "api": "CIPHERSUITE = AES256_CTR_BLAKE2b",
+  "what": "AES-256-CTR + BLAKE2b MAC",
+  "id": "borg-18"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/legacy/repository.py",
+  "line": 325,
+  "api": "os.urandom",
+  "what": "random 32-byte repository id",
+  "id": "borg-19"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/crypto/file_integrity.py",
+  "line": 200,
+  "api": "hmac.compare_digest",
+  "what": "constant-time digest compare",
+  "id": "borg-20"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/constants.py",
+  "line": 265,
+  "api": "KEY_ALGORITHMS",
+  "what": "argon2 -> Argon2 + ChaCha20-Poly1305",
+  "id": "borg-21"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/cache.py",
+  "line": 61,
+  "api": "store_hash",
+  "what": "BLAKE3 hash of archive name",
+  "id": "borg-22"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/repository.py",
+  "line": 1243,
+  "api": "os.urandom",
+  "what": "random 32-byte repository id",
+  "id": "borg-23"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/chunkers/phte_scan.h",
+  "line": 310,
+  "api": "_mm_aesenclast_si128",
+  "what": "AES-128 AES-NI last round",
+  "id": "borg-24"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/chunkers/phte_scan.h",
+  "line": 432,
+  "api": "_mm512_aesenclast_epi128",
+  "what": "AES-128 VAES last round",
+  "id": "borg-25"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/archiver/benchmark_cmd.py",
+  "line": 332,
+  "api": "os.urandom",
+  "what": "random 256-bit key",
+  "id": "borg-26"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/archiver/benchmark_cmd.py",
+  "line": 333,
+  "api": "os.urandom",
+  "what": "random 128-bit key/IV",
+  "id": "borg-27"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/archiver/benchmark_cmd.py",
+  "line": 334,
+  "api": "os.urandom",
+  "what": "random 96-bit IV",
+  "id": "borg-28"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/archiver/benchmark_cmd.py",
+  "line": 407,
+  "api": "blake3.blake3",
+  "what": "keyed BLAKE3-256",
+  "id": "borg-29"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/archiver/benchmark_cmd.py",
+  "line": 414,
+  "api": "hmac_sha256",
+  "what": "HMAC-SHA-256",
+  "id": "borg-30"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/archiver/benchmark_cmd.py",
+  "line": 415,
+  "api": "blake2b_256",
+  "what": "BLAKE2b-256",
+  "id": "borg-31"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/archiver/benchmark_cmd.py",
+  "line": 437,
+  "api": "AES256_OCB",
+  "what": "AES-256-OCB encrypt",
+  "id": "borg-32"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/archiver/benchmark_cmd.py",
+  "line": 441,
+  "api": "CHACHA20_POLY1305",
+  "what": "ChaCha20-Poly1305 encrypt",
+  "id": "borg-33"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/archiver/benchmark_cmd.py",
+  "line": 447,
+  "api": "AES256_CTR_HMAC_SHA256",
+  "what": "AES-256-CTR + HMAC-SHA-256",
+  "id": "borg-34"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/archiver/benchmark_cmd.py",
+  "line": 453,
+  "api": "AES256_CTR_BLAKE2b",
+  "what": "AES-256-CTR + BLAKE2b",
+  "id": "borg-35"
+ },
+ {
+  "repo": "borg",
+  "file": "setup.py",
+  "line": 171,
+  "api": "libcrypto.a link",
+  "what": "OpenSSL libcrypto static link",
+  "id": "borg-36"
+ }
+]

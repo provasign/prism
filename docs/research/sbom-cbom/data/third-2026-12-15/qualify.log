@@ -1,0 +1,56 @@
+go authelia/authelia lic=apache-2.0 files=117 
+go flipped-aurora/gin-vue-admin lic=apache-2.0 files=2 
+go snail007/goproxy lic=gpl-3.0 files=4 
+go pocket-id/pocket-id lic=bsd-2-clause files=51 QUALIFIES
+go wader/fq lic=other files=7 
+go go-acme/lego lic=mit files=75 QUALIFIES
+go smallstep/certificates lic=apache-2.0 files=177 
+go teamhanko/hanko lic=agpl-3.0 files=26 QUALIFIES
+java justauth/JustAuth lic=mit files=2 
+java pig-mesh/pig lic=apache-2.0 files=3 
+java dromara/lamp-cloud lic=apache-2.0 files=2 
+java Loophole-LLC/Bastillion lic=other files=22 
+java yangzongzhuan/RuoYi-Vue lic=mit files=4 
+java openid/AppAuth-Android lic=apache-2.0 files=5 QUALIFIES
+java ulisesbocchio/jasypt-spring-boot lic=mit files=10 QUALIFIES
+java vector4wang/spring-boot-quick lic= files=5 
+java Naccl/NBlog lic=mit files=0 
+java pac4j/pac4j lic=apache-2.0 files=48 QUALIFIES
+python hiddify/Hiddify-Manager lic=gpl-3.0 files=0 
+python RsaCtfTool/RsaCtfTool lic=mit files=3 
+python yadm-dev/yadm lic=gpl-3.0 files=0 
+python xxh/xxh lic=bsd-2-clause files=0 
+python aipotheosis-labs/aci lic=apache-2.0 files=3 
+python AhmadHassan-BTed/ShopifyAutoAuth lic=mit files=0 
+python jtesta/ssh-audit lic=mit files=2 
+python openwrt-xiaomi/xmir-patcher lic= files=6 
+python django-oauth/django-oauth-toolkit lic=other files=32 
+python Legrandin/pycryptodome lic=other files=237 
+python oauthlib/oauthlib lic=bsd-3-clause files=8 QUALIFIES
+python EnhancedJax/Bagels lic=gpl-3.0 files=0 
+python epsylon/ufonet lic= files=4 
+python python-social-auth/social-app-django lic=bsd-3-clause files=1 
+python mkhorasani/Streamlit-Authenticator lic=mit files=4 
+python aiortc/aioquic lic=bsd-3-clause files=13 QUALIFIES
+python bugy/script-server lic=other files=6 
+python iMerica/dj-rest-auth lic=mit files=1 
+python x011/smtp-tunnel-proxy lic=gpl-3.0 files=4 
+python MayersScott/rkn-block-checker lic=mit files=1 
+python vimalloc/flask-jwt-extended lic=mit files=2 
+python 0x676e67/wreq-python lic=apache-2.0 files=6 QUALIFIES
+typescript paulmillr/encrypted-dns lic=unlicense files=3 
+typescript auth0/express-jwt lic=mit files=0 
+typescript auth0/jwt-decode lic=mit files=0 
+typescript cool-team-official/cool-admin-midway lic=other files=1 
+typescript afteracademy/nodejs-backend-architecture-typescript lic=apache-2.0 files=3 
+typescript auth0/angular2-jwt lic=mit files=0 
+typescript SteveSuv/remix-words-funny lic= files=2 
+typescript DavideViolante/Angular-Full-Stack lic=mit files=0 
+typescript davewasmer/devcert lic= files=1 
+typescript KunMoe/kun-touchgal-next lic=agpl-3.0 files=95 
+typescript huajian123/ng-antd-admin lic=mit files=0 
+typescript watscho/express-mongodb-rest-api-boilerplate lic=mit files=15 QUALIFIES
+typescript DeepNotesApp/DeepNotes lic=agpl-3.0 files=27 QUALIFIES
+typescript NayamAmarshe/thiss.link lic=agpl-3.0 files=3 
+typescript react-auth-kit/react-auth-kit lic=mit files=0 
+typescript Dexus/pem lic=other files=10 

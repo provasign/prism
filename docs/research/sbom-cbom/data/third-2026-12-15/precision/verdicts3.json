@@ -1,0 +1,227 @@
+[
+ {
+  "id": "t020",
+  "verdict": "WRONG",
+  "reason": "Flag validation compares algorithm name string; no key or signing use."
+ },
+ {
+  "id": "t027",
+  "verdict": "CORRECT",
+  "reason": "Line (or adjacent) uses the stated algorithm as claimed."
+ },
+ {
+  "id": "t174",
+  "verdict": "CORRECT",
+  "reason": "Line (or adjacent) uses the stated algorithm as claimed."
+ },
+ {
+  "id": "t151",
+  "verdict": "CORRECT",
+  "reason": "Line (or adjacent) uses the stated algorithm as claimed."
+ },
+ {
+  "id": "t059",
+  "verdict": "CORRECT",
+  "reason": "Line (or adjacent) uses the stated algorithm as claimed."
+ },
+ {
+  "id": "t097",
+  "verdict": "CORRECT",
+  "reason": "Line (or adjacent) uses the stated algorithm as claimed."
+ },
+ {
+  "id": "t164",
+  "verdict": "CORRECT",
+  "reason": "sha256.New used as HKDF hash."
+ },
+ {
+  "id": "t060",
+  "verdict": "CORRECT",
+  "reason": "Line (or adjacent) uses the stated algorithm as claimed."
+ },
+ {
+  "id": "t184",
+  "verdict": "CORRECT",
+  "reason": "Line (or adjacent) uses the stated algorithm as claimed."
+ },
+ {
+  "id": "t087",
+  "verdict": "CORRECT",
+  "reason": "Line (or adjacent) uses the stated algorithm as claimed."
+ },
+ {
+  "id": "t043",
+  "verdict": "CORRECT",
+  "reason": "Line (or adjacent) uses the stated algorithm as claimed."
+ },
+ {
+  "id": "t017",
+  "verdict": "CORRECT",
+  "reason": "Line (or adjacent) uses the stated algorithm as claimed."
+ },
+ {
+  "id": "t108",
+  "verdict": "CORRECT",
+  "reason": "Line (or adjacent) uses the stated algorithm as claimed."
+ },
+ {
+  "id": "t170",
+  "verdict": "CORRECT",
+  "reason": "Line (or adjacent) uses the stated algorithm as claimed."
+ },
+ {
+  "id": "t071",
+  "verdict": "PARTIAL",
+  "reason": "List of JWT algorithms incl. ML-DSA (not quantum-vulnerable); RS/PS/ES members apply."
+ },
+ {
+  "id": "t163",
+  "verdict": "CORRECT",
+  "reason": "Line (or adjacent) uses the stated algorithm as claimed."
+ },
+ {
+  "id": "t031",
+  "verdict": "PARTIAL",
+  "reason": "aes.NewCipher wrapped in GCM; mode GCM fixed by code but not stated."
+ },
+ {
+  "id": "t135",
+  "verdict": "CORRECT",
+  "reason": "Line (or adjacent) uses the stated algorithm as claimed."
+ },
+ {
+  "id": "t120",
+  "verdict": "CORRECT",
+  "reason": "Line (or adjacent) uses the stated algorithm as claimed."
+ },
+ {
+  "id": "t111",
+  "verdict": "CORRECT",
+  "reason": "Line (or adjacent) uses the stated algorithm as claimed."
+ },
+ {
+  "id": "t086",
+  "verdict": "CORRECT",
+  "reason": "Line (or adjacent) uses the stated algorithm as claimed."
+ },
+ {
+  "id": "t075",
+  "verdict": "CORRECT",
+  "reason": "Line (or adjacent) uses the stated algorithm as claimed."
+ },
+ {
+  "id": "t028",
+  "verdict": "CORRECT",
+  "reason": "Line (or adjacent) uses the stated algorithm as claimed."
+ },
+ {
+  "id": "t127",
+  "verdict": "CORRECT",
+  "reason": "Line (or adjacent) uses the stated algorithm as claimed."
+ },
+ {
+  "id": "t091",
+  "verdict": "CORRECT",
+  "reason": "Line (or adjacent) uses the stated algorithm as claimed."
+ },
+ {
+  "id": "t036",
+  "verdict": "CORRECT",
+  "reason": "Line (or adjacent) uses the stated algorithm as claimed."
+ },
+ {
+  "id": "t048",
+  "verdict": "CORRECT",
+  "reason": "Line (or adjacent) uses the stated algorithm as claimed."
+ },
+ {
+  "id": "t010",
+  "verdict": "CORRECT",
+  "reason": "Line (or adjacent) uses the stated algorithm as claimed."
+ },
+ {
+  "id": "t152",
+  "verdict": "CORRECT",
+  "reason": "Line (or adjacent) uses the stated algorithm as claimed."
+ },
+ {
+  "id": "t058",
+  "verdict": "CORRECT",
+  "reason": "Line (or adjacent) uses the stated algorithm as claimed."
+ },
+ {
+  "id": "t025",
+  "verdict": "CORRECT",
+  "reason": "Line (or adjacent) uses the stated algorithm as claimed."
+ },
+ {
+  "id": "t140",
+  "verdict": "CORRECT",
+  "reason": "Line (or adjacent) uses the stated algorithm as claimed."
+ },
+ {
+  "id": "t065",
+  "verdict": "CORRECT",
+  "reason": "Line (or adjacent) uses the stated algorithm as claimed."
+ },
+ {
+  "id": "t094",
+  "verdict": "CORRECT",
+  "reason": "Line (or adjacent) uses the stated algorithm as claimed."
+ },
+ {
+  "id": "t128",
+  "verdict": "CORRECT",
+  "reason": "Line (or adjacent) uses the stated algorithm as claimed."
+ },
+ {
+  "id": "t019",
+  "verdict": "WRONG",
+  "reason": "sha256.Size used only as expected key length; no hash computed."
+ },
+ {
+  "id": "t133",
+  "verdict": "CORRECT",
+  "reason": "Line (or adjacent) uses the stated algorithm as claimed."
+ },
+ {
+  "id": "t106",
+  "verdict": "CORRECT",
+  "reason": "Line (or adjacent) uses the stated algorithm as claimed."
+ },
+ {
+  "id": "t148",
+  "verdict": "CORRECT",
+  "reason": "Line (or adjacent) uses the stated algorithm as claimed."
+ },
+ {
+  "id": "t114",
+  "verdict": "CORRECT",
+  "reason": "Line (or adjacent) uses the stated algorithm as claimed."
+ },
+ {
+  "id": "t054",
+  "verdict": "CORRECT",
+  "reason": "Line (or adjacent) uses the stated algorithm as claimed."
+ },
+ {
+  "id": "t064",
+  "verdict": "CORRECT",
+  "reason": "Line (or adjacent) uses the stated algorithm as claimed."
+ },
+ {
+  "id": "t139",
+  "verdict": "CORRECT",
+  "reason": "Line (or adjacent) uses the stated algorithm as claimed."
+ },
+ {
+  "id": "t134",
+  "verdict": "CORRECT",
+  "reason": "Line (or adjacent) uses the stated algorithm as claimed."
+ },
+ {
+  "id": "t159",
+  "verdict": "CORRECT",
+  "reason": "Line (or adjacent) uses the stated algorithm as claimed."
+ }
+]

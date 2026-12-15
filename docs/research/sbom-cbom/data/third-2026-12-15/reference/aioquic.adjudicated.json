@@ -1,0 +1,366 @@
+[
+ {
+  "id": "aioquic-1",
+  "verdict": "keep",
+  "line": 128,
+  "reason": "AEAD cipher constructed from negotiated suite"
+ },
+ {
+  "id": "aioquic-2",
+  "verdict": "keep",
+  "line": 130,
+  "reason": "Header protection cipher constructed"
+ },
+ {
+  "id": "aioquic-3",
+  "verdict": "keep",
+  "line": 226,
+  "reason": "HKDF expand label with SHA-256 for initial secret"
+ },
+ {
+  "id": "aioquic-4",
+  "verdict": "keep",
+  "line": 155,
+  "reason": "AES-128-GCM retry integrity tag computed here"
+ },
+ {
+  "id": "aioquic-5",
+  "verdict": "drop",
+  "reason": "import only"
+ },
+ {
+  "id": "aioquic-6",
+  "verdict": "drop",
+  "reason": "version constant only"
+ },
+ {
+  "id": "aioquic-7",
+  "verdict": "drop",
+  "reason": "version constant only"
+ },
+ {
+  "id": "aioquic-8",
+  "verdict": "drop",
+  "reason": "enum code point, no hash/curve binding"
+ },
+ {
+  "id": "aioquic-9",
+  "verdict": "drop",
+  "reason": "enum code point, no hash/curve binding"
+ },
+ {
+  "id": "aioquic-10",
+  "verdict": "drop",
+  "reason": "enum code point, no hash/curve binding"
+ },
+ {
+  "id": "aioquic-11",
+  "verdict": "drop",
+  "reason": "enum code point, no hash/curve binding"
+ },
+ {
+  "id": "aioquic-12",
+  "verdict": "drop",
+  "reason": "enum code point, no hash/curve binding"
+ },
+ {
+  "id": "aioquic-13",
+  "verdict": "drop",
+  "reason": "enum code point, no hash/curve binding"
+ },
+ {
+  "id": "aioquic-14",
+  "verdict": "drop",
+  "reason": "enum code point, no hash/curve binding"
+ },
+ {
+  "id": "aioquic-15",
+  "verdict": "drop",
+  "reason": "enum code point, no hash/curve binding"
+ },
+ {
+  "id": "aioquic-16",
+  "verdict": "drop",
+  "reason": "enum code point, no hash/curve binding"
+ },
+ {
+  "id": "aioquic-17",
+  "verdict": "drop",
+  "reason": "enum code point, no hash/curve binding"
+ },
+ {
+  "id": "aioquic-18",
+  "verdict": "drop",
+  "reason": "enum code point, no hash/curve binding"
+ },
+ {
+  "id": "aioquic-19",
+  "verdict": "drop",
+  "reason": "enum code point, no hash/curve binding"
+ },
+ {
+  "id": "aioquic-20",
+  "verdict": "drop",
+  "reason": "enum code point, no hash/curve binding"
+ },
+ {
+  "id": "aioquic-21",
+  "verdict": "drop",
+  "reason": "enum code point, no hash/curve binding"
+ },
+ {
+  "id": "aioquic-22",
+  "verdict": "drop",
+  "reason": "enum code point, no hash/curve binding"
+ },
+ {
+  "id": "aioquic-23",
+  "verdict": "drop",
+  "reason": "enum code point, no hash/curve binding"
+ },
+ {
+  "id": "aioquic-24",
+  "verdict": "drop",
+  "reason": "enum code point, no hash/curve binding"
+ },
+ {
+  "id": "aioquic-25",
+  "verdict": "keep",
+  "line": 1340,
+  "reason": "Cipher suite to hash table entry"
+ },
+ {
+  "id": "aioquic-26",
+  "verdict": "keep",
+  "line": 1346,
+  "reason": "Signature algorithm table binds ECDSA P-521 to SHA-512"
+ },
+ {
+  "id": "aioquic-27",
+  "verdict": "keep",
+  "line": 1347,
+  "reason": "Table binds RSA-PSS to SHA-256"
+ },
+ {
+  "id": "aioquic-28",
+  "verdict": "keep",
+  "line": 1348,
+  "reason": "Table binds RSA-PSS to SHA-384"
+ },
+ {
+  "id": "aioquic-29",
+  "verdict": "keep",
+  "line": 1349,
+  "reason": "Table binds RSA-PSS to SHA-512"
+ },
+ {
+  "id": "aioquic-30",
+  "verdict": "drop",
+  "reason": "allow-list of algorithm names"
+ },
+ {
+  "id": "aioquic-31",
+  "verdict": "drop",
+  "reason": "allow-list of algorithm names"
+ },
+ {
+  "id": "aioquic-32",
+  "verdict": "drop",
+  "reason": "allow-list of algorithm names"
+ },
+ {
+  "id": "aioquic-33",
+  "verdict": "keep",
+  "line": 1364,
+  "reason": "Group to EC curve table entry"
+ },
+ {
+  "id": "aioquic-34",
+  "verdict": "drop",
+  "reason": "type annotation only"
+ },
+ {
+  "id": "aioquic-35",
+  "verdict": "drop",
+  "reason": "type annotation only"
+ },
+ {
+  "id": "aioquic-36",
+  "verdict": "drop",
+  "reason": "type annotation only"
+ },
+ {
+  "id": "aioquic-37",
+  "verdict": "drop",
+  "reason": "type annotation only"
+ },
+ {
+  "id": "aioquic-38",
+  "verdict": "drop",
+  "reason": "type annotation only"
+ },
+ {
+  "id": "aioquic-39",
+  "verdict": "keep",
+  "line": 1537,
+  "reason": "Configures offered TLS signature algorithms"
+ },
+ {
+  "id": "aioquic-40",
+  "verdict": "keep",
+  "line": 1538,
+  "reason": "Configures offered TLS signature algorithms"
+ },
+ {
+  "id": "aioquic-41",
+  "verdict": "keep",
+  "line": 1539,
+  "reason": "Configures offered TLS signature algorithms"
+ },
+ {
+  "id": "aioquic-42",
+  "verdict": "keep",
+  "line": 1540,
+  "reason": "Configures offered TLS signature algorithms"
+ },
+ {
+  "id": "aioquic-43",
+  "verdict": "drop",
+  "reason": "membership check on name list, no crypto call"
+ },
+ {
+  "id": "aioquic-44",
+  "verdict": "keep",
+  "line": 1778,
+  "reason": "Extracts public key from peer certificate"
+ },
+ {
+  "id": "aioquic-45",
+  "verdict": "keep",
+  "line": 1801,
+  "reason": "Selects signature padding and hash for verification"
+ },
+ {
+  "id": "aioquic-46",
+  "verdict": "keep",
+  "line": 2218,
+  "reason": "Finished HMAC computed via key schedule"
+ },
+ {
+  "id": "aioquic-47",
+  "verdict": "keep",
+  "line": 2252,
+  "reason": "X.509 certificate DER serialization"
+ },
+ {
+  "id": "aioquic-48",
+  "verdict": "keep",
+  "line": 2280,
+  "reason": "Finished HMAC computed via key schedule"
+ },
+ {
+  "id": "aioquic-49",
+  "verdict": "keep",
+  "line": 2703,
+  "reason": "TLS 1.3 traffic secret derivation (HKDF)"
+ },
+ {
+  "id": "aioquic-50",
+  "verdict": "keep",
+  "line": 2719,
+  "reason": "X.509 certificate DER parsing"
+ },
+ {
+  "id": "aioquic-51",
+  "verdict": "keep",
+  "line": 2723,
+  "reason": "X.509 chain certificate DER parsing"
+ },
+ {
+  "id": "aioquic-52",
+  "verdict": "keep",
+  "line": 2178,
+  "reason": "Configures TLS cipher suites"
+ },
+ {
+  "id": "aioquic-53",
+  "verdict": "drop",
+  "reason": "connection ID is an identifier, not secret"
+ },
+ {
+  "id": "aioquic-54",
+  "verdict": "keep",
+  "line": 3604,
+  "reason": "Random stateless reset token"
+ },
+ {
+  "id": "aioquic-55",
+  "verdict": "keep",
+  "line": 4655,
+  "reason": "Random PATH_CHALLENGE nonce"
+ },
+ {
+  "id": "aioquic-56",
+  "verdict": "drop",
+  "reason": "constructor of wrapper; crypto occurs elsewhere"
+ },
+ {
+  "id": "aioquic-57",
+  "verdict": "keep",
+  "line": 151,
+  "reason": "AES-GCM retry token creation"
+ },
+ {
+  "id": "aioquic-58",
+  "verdict": "keep",
+  "line": 164,
+  "reason": "AES-GCM retry token validation"
+ },
+ {
+  "id": "aioquic-59",
+  "verdict": "drop",
+  "reason": "import only"
+ },
+ {
+  "id": "aioquic-60",
+  "verdict": "keep",
+  "line": 1816,
+  "reason": "Ephemeral key share generation"
+ },
+ {
+  "id": "aioquic-61",
+  "verdict": "keep",
+  "line": 1923,
+  "reason": "HKDF early traffic secret derivation"
+ },
+ {
+  "id": "aioquic-62",
+  "verdict": "keep",
+  "line": 1895,
+  "reason": "HKDF extract on key schedule"
+ },
+ {
+  "id": "aioquic-63",
+  "verdict": "keep",
+  "line": 2031,
+  "reason": "HKDF extract of ECDHE secret"
+ },
+ {
+  "id": "aioquic-64",
+  "verdict": "keep",
+  "line": 2461,
+  "reason": "HKDF binder key derivation"
+ },
+ {
+  "id": "aioquic-65",
+  "verdict": "keep",
+  "line": 2507,
+  "reason": "Key exchange response and shared secret"
+ },
+ {
+  "id": "aioquic-66",
+  "verdict": "keep",
+  "line": 2523,
+  "reason": "HKDF extract of ECDHE secret"
+ }
+]

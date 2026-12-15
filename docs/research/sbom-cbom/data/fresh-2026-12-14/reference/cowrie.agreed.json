@@ -1,0 +1,594 @@
+[
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/core/artifact.py",
+  "line": 71,
+  "api": "hashlib.sha256",
+  "what": "SHA-256 of downloaded file",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/core/ttylog.py",
+  "line": 92,
+  "api": "hashlib.sha256",
+  "what": "SHA-256 of tty log input",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/core/utils.py",
+  "line": 68,
+  "api": "hashlib.md5",
+  "what": "MD5 (hassh fingerprint)",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/shell/fs.py",
+  "line": 621,
+  "api": "hashlib.sha256",
+  "what": "SHA-256 of file",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/output/dshield.py",
+  "line": 167,
+  "api": "os.urandom",
+  "what": "8-byte nonce for DShield auth",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/output/dshield.py",
+  "line": 168,
+  "api": "hmac.new",
+  "what": "HMAC-SHA-256",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/output/misp.py",
+  "line": 35,
+  "api": "hashlib.md5",
+  "what": "MD5 of file (MISP malware-sample)",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/commands/yum.py",
+  "line": 79,
+  "api": "hashlib.sha1",
+  "what": "SHA-1 of random number (fake package hash)",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/commands/yum.py",
+  "line": 80,
+  "api": "hashlib.sha1",
+  "what": "SHA-1 of random number (fake package hash)",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/commands/scp.py",
+  "line": 109,
+  "api": "hashlib.sha256",
+  "what": "SHA-256 of uploaded file",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/commands/ping.py",
+  "line": 82,
+  "api": "hashlib.md5",
+  "what": "MD5 of host (fake ping address)",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/commands/ssh.py",
+  "line": 99,
+  "api": "hashlib.md5",
+  "what": "MD5 of host (fake ssh fingerprint)",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh_proxy/protocols/sftp.py",
+  "line": 223,
+  "api": "hashlib.sha256",
+  "what": "SHA-256 of transferred file",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/core/https.py",
+  "line": 22,
+  "api": "twisted.internet.ssl.CertificateOptions",
+  "what": "TLS client, certificate verification disabled",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/core/https.py",
+  "line": 29,
+  "api": "twisted.web.client.BrowserLikePolicyForHTTPS",
+  "what": "TLS client certificate verification enabled",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/output/hpfeeds3.py",
+  "line": 45,
+  "api": "twisted.internet.ssl.Certificate.loadPEM",
+  "what": "PEM CA certificate load",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/output/hpfeeds3.py",
+  "line": 46,
+  "api": "twisted.internet.ssl.optionsForClientTLS",
+  "what": "TLS client with pinned CA authority",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/output/elasticsearch.py",
+  "line": 72,
+  "api": "Elasticsearch verify_certs",
+  "what": "TLS certificate verification option",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/output/elasticsearch.py",
+  "line": 74,
+  "api": "Elasticsearch ca_certs",
+  "what": "TLS CA certificates",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/output/influx.py",
+  "line": 32,
+  "api": "InfluxDBClient ssl/verify_ssl",
+  "what": "TLS enable and certificate verification",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/output/misp.py",
+  "line": 65,
+  "api": "PyMISP ssl",
+  "what": "TLS certificate verification",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/output/s3.py",
+  "line": 53,
+  "api": "botocore create_client verify",
+  "what": "TLS certificate verification",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/output/cuckoo.py",
+  "line": 54,
+  "api": "https.policy",
+  "what": "TLS certificate verification policy",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/output/graylog.py",
+  "line": 34,
+  "api": "https.policy",
+  "what": "TLS certificate verification policy",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/output/splunk.py",
+  "line": 50,
+  "api": "https.policy",
+  "what": "TLS certificate verification policy",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/keys.py",
+  "line": 39,
+  "api": "cryptography rsa.generate_private_key",
+  "what": "RSA 2048, e=65537 (SSH host key generation)",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/keys.py",
+  "line": 55,
+  "api": "cryptography rsa.generate_private_key",
+  "what": "RSA 2048, e=65537 (SSH host key generation)",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/keys.py",
+  "line": 43,
+  "api": "twisted keys.Key.toString",
+  "what": "RSA key OpenSSH serialization",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/keys.py",
+  "line": 44,
+  "api": "twisted keys.Key.toString",
+  "what": "RSA private key OpenSSH serialization",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/keys.py",
+  "line": 59,
+  "api": "twisted keys.Key.toString",
+  "what": "RSA key OpenSSH serialization",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/keys.py",
+  "line": 60,
+  "api": "twisted keys.Key.toString",
+  "what": "RSA private key OpenSSH serialization",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/keys.py",
+  "line": 78,
+  "api": "cryptography ec.generate_private_key",
+  "what": "ECDSA P-256 (SECP256R1) SSH host key",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/keys.py",
+  "line": 90,
+  "api": "cryptography ec.generate_private_key",
+  "what": "ECDSA P-256 (SECP256R1) SSH host key",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/keys.py",
+  "line": 79,
+  "api": "twisted keys.Key.toString",
+  "what": "ECDSA key OpenSSH serialization",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/keys.py",
+  "line": 80,
+  "api": "twisted keys.Key.toString",
+  "what": "ECDSA key OpenSSH serialization",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/keys.py",
+  "line": 91,
+  "api": "twisted keys.Key.toString",
+  "what": "ECDSA key OpenSSH serialization",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/keys.py",
+  "line": 92,
+  "api": "twisted keys.Key.toString",
+  "what": "ECDSA key OpenSSH serialization",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/keys.py",
+  "line": 110,
+  "api": "Ed25519PrivateKey.generate",
+  "what": "Ed25519 SSH host key",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/keys.py",
+  "line": 122,
+  "api": "Ed25519PrivateKey.generate",
+  "what": "Ed25519 SSH host key",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/keys.py",
+  "line": 111,
+  "api": "twisted keys.Key.toString",
+  "what": "Ed25519 key OpenSSH serialization",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/keys.py",
+  "line": 112,
+  "api": "twisted keys.Key.toString",
+  "what": "Ed25519 key OpenSSH serialization",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/keys.py",
+  "line": 123,
+  "api": "twisted keys.Key.toString",
+  "what": "Ed25519 key OpenSSH serialization",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/keys.py",
+  "line": 124,
+  "api": "twisted keys.Key.toString",
+  "what": "Ed25519 key OpenSSH serialization",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/factory.py",
+  "line": 73,
+  "api": "public_key_auth list",
+  "what": "ssh-rsa, ecdsa-sha2-nistp256, ssh-ed25519 host key algorithms",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/factory.py",
+  "line": 77,
+  "api": "twisted keys.Key.fromString",
+  "what": "RSA public key parse",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/factory.py",
+  "line": 78,
+  "api": "twisted keys.Key.fromString",
+  "what": "RSA private key parse",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/factory.py",
+  "line": 81,
+  "api": "twisted keys.Key.fromString",
+  "what": "ECDSA public key parse",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/factory.py",
+  "line": 82,
+  "api": "twisted keys.Key.fromString",
+  "what": "ECDSA private key parse",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/factory.py",
+  "line": 85,
+  "api": "twisted keys.Key.fromString",
+  "what": "Ed25519 public key parse",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/factory.py",
+  "line": 86,
+  "api": "twisted keys.Key.fromString",
+  "what": "Ed25519 private key parse",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/factory.py",
+  "line": 91,
+  "api": "twisted primes.parseModuliFile",
+  "what": "DH group-exchange moduli file parse",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/factory.py",
+  "line": 124,
+  "api": "transport.supportedPublicKeys",
+  "what": "SSH host key algorithms",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/factory.py",
+  "line": 137,
+  "api": "transport.supportedCiphers",
+  "what": "configured SSH ciphers from ssh.ciphers",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/factory.py",
+  "line": 142,
+  "api": "transport.supportedCiphers",
+  "what": "aes128/192/256-ctr, aes256/192/128-cbc, 3des-cbc, blowfish-cbc, cast128-cbc",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/factory.py",
+  "line": 155,
+  "api": "transport.supportedMACs",
+  "what": "configured SSH MACs from ssh.macs",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/factory.py",
+  "line": 161,
+  "api": "transport.supportedMACs",
+  "what": "hmac-sha2-512, hmac-sha2-384, hmac-sha2-256, hmac-sha1, hmac-md5",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/core/checkers.py",
+  "line": 49,
+  "api": "twisted keys.Key.fromString",
+  "what": "SSH public key blob parse",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/core/checkers.py",
+  "line": 56,
+  "api": "twisted Key.fingerprint",
+  "what": "SSH public key fingerprint (MD5 hex by default)",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/core/checkers.py",
+  "line": 57,
+  "api": "twisted Key.toString",
+  "what": "OpenSSH public key serialization",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/core/checkers.py",
+  "line": 58,
+  "api": "twisted Key.sshType",
+  "what": "SSH key type",
+  "source": "both"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/vendor/ja4/common.py",
+  "line": 89,
+  "api": "hashlib.sha256",
+  "what": "SHA-256 truncated to 12 chars (JA4)",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/vendor/ja4/common.py",
+  "line": 91,
+  "api": "hashlib.sha256",
+  "what": "SHA-256 truncated to 12 chars (JA4)",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/vendor/ja4/ja4x.py",
+  "line": 86,
+  "api": "hashlib.sha256",
+  "what": "SHA-256 of cert extension OIDs (JA4X)",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/core/download.py",
+  "line": 91,
+  "api": "twisted.web.client.BrowserLikePolicyForHTTPS",
+  "what": "default TLS verification policy",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/core/download.py",
+  "line": 101,
+  "api": "twisted.internet.endpoints.wrapClientTLS",
+  "what": "TLS client wrapping for https download",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/factory.py",
+  "line": 127,
+  "api": "transport.supportedKeyExchanges",
+  "what": "SSH key exchange list; removes diffie-hellman-group-exchange-sha1/sha256 without moduli",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/transport.py",
+  "line": 259,
+  "api": "twisted randbytes.secureRandom",
+  "what": "secure random SSH packet padding",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/transport.py",
+  "line": 262,
+  "api": "SSHCiphers.encrypt",
+  "what": "SSH packet encryption",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/transport.py",
+  "line": 264,
+  "api": "SSHCiphers.makeMAC",
+  "what": "SSH packet MAC",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh_proxy/server_transport.py",
+  "line": 338,
+  "api": "twisted randbytes.secureRandom",
+  "what": "secure random SSH packet padding",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh_proxy/server_transport.py",
+  "line": 341,
+  "api": "SSHCiphers.encrypt",
+  "what": "SSH packet encryption",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh_proxy/server_transport.py",
+  "line": 343,
+  "api": "SSHCiphers.makeMAC",
+  "what": "SSH packet MAC",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/factory.py",
+  "line": 134,
+  "api": "SSHServerTransport.supportedKeyExchanges",
+  "what": "SSH KEX list with diffie-hellman-group-exchange-sha1/sha256 removed when no moduli",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/output/dshield.py",
+  "line": 171,
+  "api": "hashlib.sha256",
+  "what": "HMAC digest SHA-256",
+  "source": "adjudicated"
+ }
+]

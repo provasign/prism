@@ -1,0 +1,90 @@
+[
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/common.py",
+  "line": 25,
+  "api": "secrets.SystemRandom",
+  "what": "CSPRNG import (SystemRandom, randbits)",
+  "id": "oauthlib-1"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/oauth2/rfc6749/clients/base.py",
+  "line": 476,
+  "api": "common.generate_token",
+  "what": "PKCE code_verifier from CSPRNG",
+  "id": "oauthlib-2"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/oauth2/rfc6749/grant_types/authorization_code.py",
+  "line": 201,
+  "api": "common.generate_token",
+  "what": "authorization code from CSPRNG",
+  "id": "oauthlib-3"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/oauth1/rfc5849/__init__.py",
+  "line": 46,
+  "api": "SIGNATURE_HMAC_SHA1",
+  "what": "HMAC-SHA1 method name",
+  "id": "oauthlib-4"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/oauth1/rfc5849/__init__.py",
+  "line": 47,
+  "api": "SIGNATURE_HMAC_SHA256",
+  "what": "HMAC-SHA256 method name",
+  "id": "oauthlib-5"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/oauth1/rfc5849/__init__.py",
+  "line": 48,
+  "api": "SIGNATURE_HMAC_SHA512",
+  "what": "HMAC-SHA512 method name",
+  "id": "oauthlib-6"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/oauth1/rfc5849/__init__.py",
+  "line": 51,
+  "api": "SIGNATURE_RSA_SHA1",
+  "what": "RSA-SHA1 method name",
+  "id": "oauthlib-7"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/oauth1/rfc5849/__init__.py",
+  "line": 52,
+  "api": "SIGNATURE_RSA_SHA256",
+  "what": "RSA-SHA256 method name",
+  "id": "oauthlib-8"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/oauth1/rfc5849/__init__.py",
+  "line": 53,
+  "api": "SIGNATURE_RSA_SHA512",
+  "what": "RSA-SHA512 method name",
+  "id": "oauthlib-9"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/oauth1/rfc5849/signature.py",
+  "line": 456,
+  "api": "safe_string_equals",
+  "what": "constant-time HMAC signature comparison (SHA-256 digests)",
+  "id": "oauthlib-10"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/oauth1/rfc5849/signature.py",
+  "line": 849,
+  "api": "safe_string_equals",
+  "what": "constant-time PLAINTEXT signature comparison",
+  "id": "oauthlib-11"
+ }
+]

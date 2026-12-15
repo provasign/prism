@@ -1,0 +1,98 @@
+[
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/resource_server/validators.py",
+  "line": 318,
+  "api": "client.client_assertions.make_client_assertion",
+  "what": "private_key_jwt client assertion signing (alg from key or RESOURCE_SERVER_INTROSPECTION_JWT_ALG)",
+  "id": "django-oauth-toolkit-1"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/authorization_server/oidc/request_objects.py",
+  "line": 150,
+  "api": "discovery metadata",
+  "what": "request_object_signing_alg_values_supported from OIDC_REQUEST_OBJECT_SIGNING_ALGS",
+  "id": "django-oauth-toolkit-2"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/authorization_server/oidc/views.py",
+  "line": 126,
+  "api": "algorithm list",
+  "what": "RS256 userinfo signing alg advertised",
+  "id": "django-oauth-toolkit-3"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/authorization_server/views/metadata.py",
+  "line": 189,
+  "api": "client_assertions.token_endpoint_auth_signing_algs",
+  "what": "advertise client assertion JWS algs",
+  "id": "django-oauth-toolkit-4"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/authorization_server/client_assertions.py",
+  "line": 678,
+  "api": "jwcrypto.jwk.JWKSet",
+  "what": "build public JWK Set",
+  "id": "django-oauth-toolkit-5"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/authorization_server/client_assertions.py",
+  "line": 716,
+  "api": "settings list",
+  "what": "CLIENT_ASSERTION_PRIVATE_KEY_JWT_ALGS advertised",
+  "id": "django-oauth-toolkit-6"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/authorization_server/client_assertions.py",
+  "line": 718,
+  "api": "settings list",
+  "what": "CLIENT_ASSERTION_CLIENT_SECRET_JWT_ALGS advertised",
+  "id": "django-oauth-toolkit-7"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/authorization_server/client_assertions.py",
+  "line": 668,
+  "api": "jwcrypto.jwk.JWKSet.export",
+  "what": "export public-only JWK Set",
+  "id": "django-oauth-toolkit-8"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/authorization_server/views/dynamic_client_registration.py",
+  "line": 581,
+  "api": "generators.generate_client_secret",
+  "what": "random registration access token (CSPRNG)",
+  "id": "django-oauth-toolkit-9"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/models.py",
+  "line": 102,
+  "api": "django.contrib.auth.hashers.identify_hasher",
+  "what": "password hash identification (client secret)",
+  "id": "django-oauth-toolkit-10"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/models.py",
+  "line": 917,
+  "api": "django.contrib.auth.hashers.identify_hasher",
+  "what": "password hash identification (client secret)",
+  "id": "django-oauth-toolkit-11"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/resource_server/validators.py",
+  "line": 322,
+  "api": "core make_client_assertion",
+  "what": "private_key_jwt assertion to introspection endpoint, alg from RESOURCE_SERVER_INTROSPECTION_JWT_ALG or inferred",
+  "id": "django-oauth-toolkit-12"
+ }
+]

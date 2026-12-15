@@ -1,0 +1,127 @@
+[
+ {
+  "id": "f037",
+  "verdict": "WRONG",
+  "reason": "SHA-512 not used at Ed25519 key generation line"
+ },
+ {
+  "id": "f135",
+  "verdict": "CORRECT",
+  "reason": "Ed25519PrivateKey.generate() is Ed25519 keygen"
+ },
+ {
+  "id": "f163",
+  "verdict": "CORRECT",
+  "reason": "Generated Ed25519 private key"
+ },
+ {
+  "id": "f150",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha256 digest"
+ },
+ {
+  "id": "f052",
+  "verdict": "WRONG",
+  "reason": "Only import hashlib"
+ },
+ {
+  "id": "f031",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha256 used"
+ },
+ {
+  "id": "f203",
+  "verdict": "CORRECT",
+  "reason": "Ed25519 key generated"
+ },
+ {
+  "id": "f336",
+  "verdict": "CORRECT",
+  "reason": "Generated Ed25519 private key"
+ },
+ {
+  "id": "f365",
+  "verdict": "WRONG",
+  "reason": "No SHA-512 call; only Ed25519 keygen"
+ },
+ {
+  "id": "f005",
+  "verdict": "WRONG",
+  "reason": "No SHA-512 call; only Ed25519 keygen"
+ },
+ {
+  "id": "f305",
+  "verdict": "CORRECT",
+  "reason": "Generated Ed25519 private key"
+ },
+ {
+  "id": "f382",
+  "verdict": "CORRECT",
+  "reason": "Ed25519 key generated"
+ },
+ {
+  "id": "f246",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha256 used"
+ },
+ {
+  "id": "f256",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha256 used"
+ },
+ {
+  "id": "f338",
+  "verdict": "WRONG",
+  "reason": "Only import hashlib"
+ },
+ {
+  "id": "f356",
+  "verdict": "CORRECT",
+  "reason": "hashlib.md5 digest"
+ },
+ {
+  "id": "f244",
+  "verdict": "WRONG",
+  "reason": "Only import hashlib"
+ },
+ {
+  "id": "f151",
+  "verdict": "CORRECT",
+  "reason": "pbkdf2_hmac with sha256"
+ },
+ {
+  "id": "f224",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha256 used"
+ },
+ {
+  "id": "f007",
+  "verdict": "WRONG",
+  "reason": "Only import of x509 module"
+ },
+ {
+  "id": "f097",
+  "verdict": "CORRECT",
+  "reason": "EC private key generated"
+ },
+ {
+  "id": "f132",
+  "verdict": "CORRECT",
+  "reason": "SECP256R1 curve used"
+ },
+ {
+  "id": "f229",
+  "verdict": "PARTIAL",
+  "reason": "secp256r1 keygen correct; primitive pke not fixed by code"
+ },
+ {
+  "id": "f315",
+  "verdict": "CORRECT",
+  "reason": "EC keygen with SECP256R1"
+ },
+ {
+  "id": "f343",
+  "verdict": "CORRECT",
+  "reason": "SECP256R1, 256-bit curve"
+ }
+]

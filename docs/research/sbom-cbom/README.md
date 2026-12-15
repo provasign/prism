@@ -127,6 +127,54 @@ CBOMkit reads Java, Python and C# only; CodeQL's crypto inventory Java and Pytho
 certificate files by name and no line of code. Limits: one run per tool; the 12-repository reference was built by
 two reviewers per repository with an adjudicator for disagreements, the 6-repository one by one reviewer.
 
+## Quantum-vulnerable cryptography, compared with Bearer (2026-12-14 to 12-15)
+
+Bearer 2.1.3 with Cycode's pqc-rules (c786dd3) finds RSA, DSA, DH, ECDH, ECDSA and EdDSA in code. It was compared
+with Prism on three sets of 12 repositories, each picked by the same fixed rule: GitHub crypto topics, 500–30,000
+stars, ranked by stars, a licence, 5–80 files using a crypto API, three per language (Go, Java, Python,
+JavaScript/TypeScript), none used before. Two reviewers per repository listed every crypto site in non-test code;
+an adjudicator settled each site only one listed. A site is found when a tool reports the same file within one
+line. "Quantum-vulnerable" is the subset of reference sites naming one of the algorithms above.
+
+The candidate is the JWT/JOSE and precision work on this branch. It was written while looking at the first set,
+so that set is development data. It was frozen (binary checksum recorded) before the second and third sets were
+scored; the second set's precision showed name-table false positives, fixed before the third set was picked.
+Only the third set measures the final candidate on repositories it was not tuned on.
+
+| set | reference sites (quantum-vulnerable) | Prism v2.8.0 | candidate | Bearer + pqc-rules |
+|---|---|---|---|---|
+| first, 2026-12-14 (tuned on) | 1,285 (319) | 14.1% (45) | 26.0% (83) | 17.9% (57) |
+| second, 2026-12-14 | 875 (211) | 40.3% (85) | 40.3% (85) | 10.4% (22) |
+| **third, 2026-12-15** | 1,019 (317) | 34.7% (110) | **37.5% (119), 95% CI 32–43** | **19.6% (62), CI 16–24** |
+
+Standard crypto API sites, third set: Prism 65.0% (223 of 343), Bearer 5.5%. First set: 65.7% and 5.3%.
+
+Precision, judged blind as above (claims drawn at random; on the third set each claim shows the function Prism
+reports at that line, not the asset's functions over all its sites):
+
+| sample | claims | fully correct | correct or under-specified |
+|---|---|---|---|
+| Prism v2.8.0, first set | 100 | 85.0% (77–91%) | 98.0% (93–99%) |
+| candidate before the name-table fix, second set | 100 | 23% (16–32%) | 29% |
+| **candidate, third set** | 100 | **82% (73–88%)** | **93% (86–97%)** |
+| candidate, third set, sites v2.8.0 does not report | 22 | 55% | 100% |
+| Bearer + pqc-rules, second set | 24 | 100% | 100% |
+| **Bearer + pqc-rules, third set** | 64 (all) | **80% (68–88%)** | **84% (74–91%)** |
+
+On the second set, 74 of the 100 Prism claims fell in sslyze, whose cipher-suite name table
+(`_cipher_suites_rfc_names.py`, 2,022 occurrences) Prism listed line by line; v2.8.0 does the same. Without that
+file, 54.8% were fully correct. The table rows, cipher names in tests' expected values, X.509 name attributes and
+RSA's CRT helpers are no longer listed. Bearer's claims are rule titles, so a reviewer could tell them apart.
+
+What Prism misses on the third set: algorithm constants of lestrrat-go/jwx (pocket-id, the one repository where
+Bearer finds more, 18 to 9), jwcrypto, JSch and libsodium calls; fq's own TLS suite table (75 rows); algorithms
+passed to the `openssl` command (pem); and aioquic's algorithm enums. They were found on the third set and are not
+fixed here, so that set stays a measurement.
+
+Data: [first](data/fresh-2026-12-14), [second](data/validation-2026-12-14), [third](data/third-2026-12-15): the
+selection, pinned commits, both reviewers' lists, adjudications, references, each tool's output (gzipped),
+precision claims, verdicts and keys, and the scorers.
+
 ## By ecosystem (recall, project lockfiles)
 
 | ecosystem | packages | Prism | Prism `--resolve` | cdxgen | OSV | Trivy | Syft | GitHub | sbom-tool |

@@ -1,0 +1,25 @@
+
+== quantum-vulnerable: 211 reference sites
+  Prism v2.8.0                 85 ( 40.3%, 95% CI 33.9-47.0)
+  Candidate (366a971)          85 ( 40.3%, 95% CI 33.9-47.0)
+  Bearer 2.1.3 + pqc-rules     22 ( 10.4%, 95% CI 7.0-15.3)
+
+== standard-API: 282 reference sites
+  Prism v2.8.0                244 ( 86.5%, 95% CI 82.0-90.0)
+  Candidate (366a971)         244 ( 86.5%, 95% CI 82.0-90.0)
+  Bearer 2.1.3 + pqc-rules      9 (  3.2%, 95% CI 1.7-6.0)
+
+== all sites: 875 reference sites
+  Prism v2.8.0                435 ( 49.7%, 95% CI 46.4-53.0)
+  Candidate (366a971)         437 ( 49.9%, 95% CI 46.6-53.2)
+  Bearer 2.1.3 + pqc-rules     23 (  2.6%, 95% CI 1.8-3.9)
+
+quantum-vulnerable per repository (v2.8.0 / candidate / Bearer):
+  kopia                       8  5 / 5 / 2
+  Aegis                       1  0 / 0 / 0
+  scribejava                  2  2 / 2 / 2
+  twisted                   120  64 / 64 / 13
+  sslyze                     35  3 / 3 / 0
+  aws-jwt-verify             25  7 / 7 / 3
+  cfworker                    5  2 / 2 / 1
+  ack-nestjs-boilerplate     15  2 / 2 / 1

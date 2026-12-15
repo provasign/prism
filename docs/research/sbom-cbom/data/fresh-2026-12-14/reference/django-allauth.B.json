@@ -1,0 +1,590 @@
+[
+ {
+  "repo": "django-allauth",
+  "file": "allauth/idp/oidc/models.py",
+  "line": 33,
+  "api": "django.contrib.auth.hashers.make_password",
+  "what": "Django default password hasher (client secret)"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/idp/oidc/models.py",
+  "line": 217,
+  "api": "django.contrib.auth.hashers.make_password",
+  "what": "Django default password hasher (client secret)"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/idp/oidc/models.py",
+  "line": 220,
+  "api": "django.contrib.auth.hashers.check_password",
+  "what": "Django password hash verify (client secret)"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/idp/oidc/models.py",
+  "line": 334,
+  "api": "hashlib.sha256",
+  "what": "SHA-256 (user auth hash)"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/idp/oidc/models.py",
+  "line": 354,
+  "api": "hashlib.sha256",
+  "what": "SHA-256 (user auth hash)"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/idp/oidc/models.py",
+  "line": 363,
+  "api": "hashlib.sha256",
+  "what": "SHA-256 (fallback user auth hash)"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/idp/oidc/adapter.py",
+  "line": 70,
+  "api": "django.core.management.utils.get_random_secret_key",
+  "what": "random client secret (CSPRNG, 50 chars)"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/idp/oidc/adapter.py",
+  "line": 80,
+  "api": "hashlib.sha256",
+  "what": "SHA-256 (token hashing for storage)"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/idp/oidc/views.py",
+  "line": 114,
+  "api": "OIDC discovery metadata",
+  "what": "id_token_signing_alg_values_supported RS256"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/idp/oidc/views.py",
+  "line": 204,
+  "api": "django.core.signing.Signer.unsign_object",
+  "what": "HMAC-SHA256 signed request info (SECRET_KEY)"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/idp/oidc/views.py",
+  "line": 272,
+  "api": "django.core.signing.Signer",
+  "what": "HMAC-SHA256 signer (SECRET_KEY)"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/idp/oidc/views.py",
+  "line": 494,
+  "api": "jwkkit.load_jwk_from_pem",
+  "what": "RSA private key PEM to public JWK (JWKS)"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/idp/oidc/internal/tokens.py",
+  "line": 36,
+  "api": "jwt.decode",
+  "what": "JWT verify RS256"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/idp/oidc/internal/oauthlib/server.py",
+  "line": 32,
+  "api": "secrets.token_urlsafe",
+  "what": "random opaque access token, 64 bytes"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/idp/oidc/internal/oauthlib/server.py",
+  "line": 58,
+  "api": "jwkkit.load_jwk_from_pem",
+  "what": "RSA private key PEM load"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/idp/oidc/internal/oauthlib/server.py",
+  "line": 59,
+  "api": "jwt.encode",
+  "what": "JWT sign RS256 (access token)"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/idp/oidc/internal/oauthlib/request_validator.py",
+  "line": 493,
+  "api": "jwkkit.load_jwk_from_pem",
+  "what": "RSA private key PEM load"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/idp/oidc/internal/oauthlib/request_validator.py",
+  "line": 494,
+  "api": "jwt.encode",
+  "what": "JWT sign RS256 (id token)"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/core/internal/jwkkit.py",
+  "line": 30,
+  "api": "hashlib.sha256",
+  "what": "SHA-256 JWK thumbprint (RFC 7638)"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/core/internal/jwkkit.py",
+  "line": 35,
+  "api": "cryptography.hazmat.primitives.serialization.load_pem_private_key",
+  "what": "PEM RSA private key parse, no password"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/core/internal/jwkkit.py",
+  "line": 62,
+  "api": "jwt.algorithms.RSAAlgorithm.to_jwk",
+  "what": "RSA public key to JWK"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/core/internal/jwkkit.py",
+  "line": 14,
+  "api": "JWK_REQUIRED_MEMBERS",
+  "what": "JWK key type table EC/RSA/oct members (RFC 7638)"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/core/internal/cryptokit.py",
+  "line": 34,
+  "api": "django.utils.crypto.get_random_string",
+  "what": "random device user code (CSPRNG)"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/core/internal/cryptokit.py",
+  "line": 56,
+  "api": "secrets.compare_digest",
+  "what": "constant-time comparison of user codes"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/core/internal/ratelimit.py",
+  "line": 178,
+  "api": "hashlib.sha256",
+  "what": "SHA-256 of rate-limit key"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/mfa/recovery_codes/internal/auth.py",
+  "line": 41,
+  "api": "secrets.token_hex",
+  "what": "random recovery code seed, 40 bytes"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/mfa/recovery_codes/internal/auth.py",
+  "line": 57,
+  "api": "hmac.new",
+  "what": "HMAC-SHA-1 recovery code derivation"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/mfa/totp/internal/auth.py",
+  "line": 26,
+  "api": "secrets.token_bytes",
+  "what": "random TOTP secret, 20 bytes"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/mfa/totp/internal/auth.py",
+  "line": 55,
+  "api": "hmac.new",
+  "what": "HMAC-SHA-1 HOTP/TOTP"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/mfa/internal/flows/trust.py",
+  "line": 36,
+  "api": "django.utils.crypto.salted_hmac",
+  "what": "HMAC-SHA-256 trust fingerprint"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/mfa/internal/flows/trust.py",
+  "line": 43,
+  "api": "django.core.signing.Signer",
+  "what": "HMAC-SHA256 signed trust cookie (SECRET_KEY)"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/mfa/internal/flows/trust.py",
+  "line": 59,
+  "api": "django.core.signing.Signer.sign_object",
+  "what": "HMAC-SHA256 signed trust cookie (SECRET_KEY)"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/mfa/webauthn/internal/auth.py",
+  "line": 62,
+  "api": "fido2.server.Fido2Server",
+  "what": "WebAuthn relying party server (COSE algorithms by fido2 defaults)"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/mfa/webauthn/internal/auth.py",
+  "line": 81,
+  "api": "Fido2Server.register_begin",
+  "what": "WebAuthn registration challenge, user verification, resident key"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/mfa/webauthn/internal/auth.py",
+  "line": 102,
+  "api": "Fido2Server.register_complete",
+  "what": "WebAuthn attestation verify, credential public key"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/mfa/webauthn/internal/auth.py",
+  "line": 151,
+  "api": "Fido2Server.authenticate_begin",
+  "what": "WebAuthn authentication challenge"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/mfa/webauthn/internal/auth.py",
+  "line": 178,
+  "api": "Fido2Server.authenticate_complete",
+  "what": "WebAuthn assertion signature verify"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/headless/tokens/strategies/jwt/internal.py",
+  "line": 67,
+  "api": "hashlib.sha256",
+  "what": "SHA-256 key derivation from SECRET_KEY (AES-256 key)"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/headless/tokens/strategies/jwt/internal.py",
+  "line": 68,
+  "api": "cryptography.hazmat.primitives.ciphers.algorithms.AES",
+  "what": "AES-256 (key from SHA-256 of SECRET_KEY)"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/headless/tokens/strategies/jwt/internal.py",
+  "line": 69,
+  "api": "cryptography.hazmat.primitives.ciphers.modes.CTR",
+  "what": "AES-CTR mode, unauthenticated"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/headless/tokens/strategies/jwt/internal.py",
+  "line": 70,
+  "api": "cryptography.hazmat.primitives.ciphers.Cipher",
+  "what": "AES-256-CTR cipher"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/headless/tokens/strategies/jwt/internal.py",
+  "line": 81,
+  "api": "secrets.token_bytes",
+  "what": "random 16-byte IV for AES-CTR"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/headless/tokens/strategies/jwt/internal.py",
+  "line": 156,
+  "api": "app_settings.JWT_ALGORITHM check",
+  "what": "HS* HMAC secret key from SECRET_KEY"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/headless/tokens/strategies/jwt/internal.py",
+  "line": 164,
+  "api": "jwkkit.load_jwk_from_pem",
+  "what": "RS* RSA private key from PEM"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/headless/tokens/strategies/jwt/internal.py",
+  "line": 189,
+  "api": "jwt.decode",
+  "what": "JWT verify, configurable HS*/RS* (default RS256)"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/headless/tokens/strategies/jwt/internal.py",
+  "line": 237,
+  "api": "jwt.encode",
+  "what": "JWT sign, configurable HS*/RS* (default RS256)"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/headless/app_settings.py",
+  "line": 55,
+  "api": "JWT_ALGORITHM setting",
+  "what": "default JWT algorithm RS256"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/account/models.py",
+  "line": 208,
+  "api": "django.core.signing.dumps",
+  "what": "HMAC-SHA256 signed email confirmation key (SECRET_KEY, salt)"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/account/models.py",
+  "line": 214,
+  "api": "django.core.signing.loads",
+  "what": "HMAC-SHA256 signature verify email confirmation key"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/account/forms.py",
+  "line": 32,
+  "api": "django.contrib.auth.tokens.PasswordResetTokenGenerator",
+  "what": "HMAC-SHA256 password reset token (subclass)"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/account/forms.py",
+  "line": 45,
+  "api": "PASSWORD_RESET_TOKEN_GENERATOR instance",
+  "what": "password reset token generator instance"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/account/adapter.py",
+  "line": 870,
+  "api": "django.utils.crypto.get_random_string",
+  "what": "random 64-char email confirmation key"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/account/adapter.py",
+  "line": 378,
+  "api": "user.set_password",
+  "what": "Django password hashing"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/account/adapter.py",
+  "line": 626,
+  "api": "user.set_password",
+  "what": "Django password hashing"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/account/auth_backends.py",
+  "line": 100,
+  "api": "user.set_password",
+  "what": "Django password hasher run to equalize timing"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/account/auth_backends.py",
+  "line": 108,
+  "api": "user.check_password",
+  "what": "Django password hash verify"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/account/forms.py",
+  "line": 597,
+  "api": "user.check_password",
+  "what": "Django password hash verify"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/headless/account/inputs.py",
+  "line": 184,
+  "api": "user.check_password",
+  "what": "Django password hash verify"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/socialaccount/adapter.py",
+  "line": 427,
+  "api": "django.utils.crypto.get_random_string",
+  "what": "random OAuth state id"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/socialaccount/providers/apple/client.py",
+  "line": 15,
+  "api": "jwt.encode",
+  "what": "JWT sign (Apple client secret)"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/socialaccount/providers/apple/client.py",
+  "line": 52,
+  "api": "jwt_encode",
+  "what": "JWT ES256 ECDSA P-256 SHA-256 (Apple client secret)"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/socialaccount/providers/draugiem/provider.py",
+  "line": 66,
+  "api": "hashlib.md5",
+  "what": "MD5 redirect URL hash"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/socialaccount/providers/mailru/views.py",
+  "line": 31,
+  "api": "hashlib.md5",
+  "what": "MD5 request signature"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/socialaccount/providers/odnoklassniki/views.py",
+  "line": 56,
+  "api": "hashlib.md5",
+  "what": "MD5 token suffix"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/socialaccount/providers/odnoklassniki/views.py",
+  "line": 62,
+  "api": "hashlib.md5",
+  "what": "MD5 request signature"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/socialaccount/providers/facebook/flows.py",
+  "line": 34,
+  "api": "hmac.new",
+  "what": "HMAC-SHA-256 appsecret_proof"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/socialaccount/providers/facebook/provider.py",
+  "line": 175,
+  "api": "django.utils.crypto.get_random_string",
+  "what": "random OIDC nonce"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/socialaccount/providers/frontier/provider.py",
+  "line": 16,
+  "api": "hashlib.sha256",
+  "what": "SHA-256 email hash (Gravatar)"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/socialaccount/providers/telegram/views.py",
+  "line": 68,
+  "api": "hashlib.sha256",
+  "what": "SHA-256 of bot token (HMAC key)"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/socialaccount/providers/telegram/views.py",
+  "line": 69,
+  "api": "hmac.new",
+  "what": "HMAC-SHA-256 Telegram login verification"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/socialaccount/providers/oauth2/utils.py",
+  "line": 10,
+  "api": "secrets.token_urlsafe",
+  "what": "random PKCE code verifier, 96 bytes"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/socialaccount/providers/oauth2/utils.py",
+  "line": 11,
+  "api": "hashlib.sha256",
+  "what": "SHA-256 PKCE S256 code challenge"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/socialaccount/providers/oauth/oauth1_auth.py",
+  "line": 59,
+  "api": "oauthlib.oauth1.SIGNATURE_HMAC",
+  "what": "OAuth1 signature method default HMAC-SHA1"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/socialaccount/providers/oauth/oauth1_auth.py",
+  "line": 61,
+  "api": "oauthlib.oauth1 rsa_key",
+  "what": "OAuth1 RSA key option (RSA-SHA1 signatures)"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/socialaccount/providers/saml/utils.py",
+  "line": 65,
+  "api": "x509cert config",
+  "what": "SP X.509 certificate"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/socialaccount/providers/saml/utils.py",
+  "line": 68,
+  "api": "x509certNew config",
+  "what": "SP X.509 certificate (rollover)"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/socialaccount/providers/saml/utils.py",
+  "line": 103,
+  "api": "OneLogin_Saml2_Constants.SHA256",
+  "what": "SAML digest algorithm SHA-256 default"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/socialaccount/providers/saml/utils.py",
+  "line": 107,
+  "api": "OneLogin_Saml2_Constants.RSA_SHA256",
+  "what": "SAML signature algorithm RSA-SHA256 default"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/socialaccount/providers/saml/utils.py",
+  "line": 117,
+  "api": "rejectDeprecatedAlgorithm",
+  "what": "SAML reject deprecated algorithms"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/socialaccount/providers/saml/utils.py",
+  "line": 147,
+  "api": "idp x509cert config",
+  "what": "IdP X.509 certificate"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/socialaccount/internal/jwtkit.py",
+  "line": 21,
+  "api": "cryptography.x509.load_pem_x509_certificate",
+  "what": "X.509 PEM certificate parse, public key extraction (Google)"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/socialaccount/internal/jwtkit.py",
+  "line": 43,
+  "api": "jwt.algorithms.get_default_algorithms",
+  "what": "JWS algorithm table (RS*/ES*/HS*/PS*/EdDSA)"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/socialaccount/internal/jwtkit.py",
+  "line": 50,
+  "api": "Algorithm.from_jwk",
+  "what": "JWK public key import"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/socialaccount/internal/jwtkit.py",
+  "line": 96,
+  "api": "jwt.decode",
+  "what": "JWT signature verify, alg from token header allowlist of one"
+ }
+]

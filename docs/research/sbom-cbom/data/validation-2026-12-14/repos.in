@@ -1,0 +1,12 @@
+kopia kopia/kopia Go
+go-admin go-admin-team/go-admin Go
+posting darrenburns/posting Go
+Aegis beemdevelopment/Aegis Java
+scribejava scribejava/scribejava Java
+springdoc-openapi springdoc/springdoc-openapi Java
+twisted twisted/twisted Python
+sqlit Maxteabag/sqlit Python
+sslyze nabla-c0d3/sslyze Python
+aws-jwt-verify awslabs/aws-jwt-verify TypeScript
+cfworker cfworker/cfworker TypeScript
+ack-nestjs-boilerplate andrechristikan/ack-nestjs-boilerplate TypeScript

@@ -1,0 +1,312 @@
+[
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/secret/DataStorageEncryptionKey.java",
+  "line": 27,
+  "claim": {
+   "name": "secret-key@47466b2c-b4d3-4e46-97ff-c1cd4415e5f3",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "secret-key",
+    "size": 256
+   }
+  },
+  "id": "f364"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/secret/EncryptionPrincipal.java",
+  "line": 4,
+  "claim": {
+   "name": "SECRETKEY",
+   "assetType": "algorithm"
+  },
+  "id": "f119"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/secret/EncryptionToken.java",
+  "line": 10,
+  "claim": {
+   "name": "SECRETKEY",
+   "assetType": "algorithm"
+  },
+  "id": "f310"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/secret/InPlaceSecretValue.java",
+  "line": 10,
+  "claim": {
+   "name": "INVALIDKEYSPECEXCEPTION",
+   "assetType": "algorithm"
+  },
+  "id": "f159"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/secret/InPlaceSecretValue.java",
+  "line": 15,
+  "claim": {
+   "name": "PBEKEYSPEC",
+   "assetType": "algorithm"
+  },
+  "id": "f063"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/secret/InPlaceSecretValue.java",
+  "line": 37,
+  "claim": {
+   "name": "KnownHashingAlgorithm: SHA2"
+  },
+  "id": "f126"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/secret/InPlaceSecretValue.java",
+  "line": 40,
+  "claim": {
+   "name": "INSECURE_PRNG",
+   "assetType": "algorithm"
+  },
+  "id": "f337"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/secret/InPlaceSecretValue.java",
+  "line": 42,
+  "claim": {
+   "name": "KnownKeyDerivationOperationAlgorithm: PBKDF2WithHmacSHA256"
+  },
+  "id": "f018"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/secret/InPlaceSecretValue.java",
+  "line": 42,
+  "claim": {
+   "name": "KnownKeyDerivationOperation:"
+  },
+  "id": "f085"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/secret/InPlaceSecretValue.java",
+  "line": 42,
+  "claim": {
+   "name": "AES-128",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "block-cipher",
+    "parameterSetIdentifier": "128",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  },
+  "id": "f161"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/secret/InPlaceSecretValue.java",
+  "line": 42,
+  "claim": {
+   "name": "secret-key@96b26ed4-fdc9-4a40-bd92-88507373434a",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "secret-key"
+   }
+  },
+  "id": "f324"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/storage/DataStorageVaultKey.java",
+  "line": 13,
+  "claim": {
+   "name": "CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "random-number-generator"
+   }
+  },
+  "id": "f174"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/storage/DataStorageVaultKey.java",
+  "line": 16,
+  "claim": {
+   "name": "SECRETKEY",
+   "assetType": "algorithm"
+  },
+  "id": "f206"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/storage/DataStorageVaultKey.java",
+  "line": 24,
+  "claim": {
+   "name": "PRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f374"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/AesSecretValue.java",
+  "line": 42,
+  "claim": {
+   "name": "KnownCipherAlgorithm: AES"
+  },
+  "id": "f086"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/AesSecretValue.java",
+  "line": 42,
+  "claim": {
+   "name": "KnownSymmetricCipherAlgorithm: AES"
+  },
+  "id": "f251"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/AesSecretValue.java",
+  "line": 60,
+  "claim": {
+   "name": "PRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f255"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/AesSecretValue.java",
+  "line": 74,
+  "claim": {
+   "name": "AES-128-GCM",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "ae",
+    "parameterSetIdentifier": "128",
+    "mode": "gcm",
+    "cryptoFunctions": [
+     "encrypt",
+     "decrypt"
+    ]
+   }
+  },
+  "id": "f392"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/AesSecretValue.java",
+  "line": 100,
+  "claim": {
+   "name": "AES-128-GCM",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "ae",
+    "parameterSetIdentifier": "128",
+    "mode": "gcm",
+    "cryptoFunctions": [
+     "encrypt",
+     "decrypt"
+    ]
+   }
+  },
+  "id": "f394"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/AesSecretValue.java",
+  "line": 101,
+  "claim": {
+   "name": "iv@48df8596-de6a-4326-874f-291145f29518",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "initialization-vector",
+    "size": 96
+   }
+  },
+  "id": "f190"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/ElevatedExec.java",
+  "line": 43,
+  "claim": {
+   "name": "PRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f014"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/GithubReleaseDownloader.java",
+  "line": 47,
+  "claim": {
+   "name": "SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash"
+   }
+  },
+  "id": "f020"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/GithubReleaseDownloader.java",
+  "line": 47,
+  "claim": {
+   "name": "KnownHashingOperation:"
+  },
+  "id": "f021"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/GithubReleaseDownloader.java",
+  "line": 47,
+  "claim": {
+   "name": "KnownHashingAlgorithm: SHA2"
+  },
+  "id": "f100"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/GithubReleaseDownloader.java",
+  "line": 47,
+  "claim": {
+   "name": "SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "parameterSetIdentifier": "256",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  },
+  "id": "f170"
+ }
+]

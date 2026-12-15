@@ -1,0 +1,194 @@
+[
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/crypto/CryptoUtils.java",
+  "line": 78,
+  "api": "Cipher.doFinal",
+  "what": "AES-256-GCM encrypt",
+  "id": "Aegis-1"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/crypto/CryptoUtils.java",
+  "line": 98,
+  "api": "Cipher.doFinal",
+  "what": "AES-256-GCM decrypt",
+  "id": "Aegis-2"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/crypto/bc/Salsa20Engine.java",
+  "line": 32,
+  "api": "Salsa20Engine.salsaCore",
+  "what": "Salsa20/8 core for scrypt",
+  "id": "Aegis-3"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/otp/GoogleAuthInfo.java",
+  "line": 414,
+  "api": "setAlgorithm ALGORITHM_SHA1",
+  "what": "algorithm table: SHA1",
+  "id": "Aegis-4"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/otp/GoogleAuthInfo.java",
+  "line": 417,
+  "api": "setAlgorithm ALGORITHM_SHA256",
+  "what": "algorithm table: SHA256",
+  "id": "Aegis-5"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/otp/GoogleAuthInfo.java",
+  "line": 420,
+  "api": "setAlgorithm ALGORITHM_SHA512",
+  "what": "algorithm table: SHA512",
+  "id": "Aegis-6"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/ui/tasks/KeyDerivationTask.java",
+  "line": 25,
+  "api": "CryptoUtils.generateSalt",
+  "what": "32-byte random salt (SecureRandom)",
+  "id": "Aegis-7"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/ui/tasks/KeyDerivationTask.java",
+  "line": 26,
+  "api": "SCryptParameters",
+  "what": "scrypt N=2^15 r=8 p=1",
+  "id": "Aegis-8"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/vault/slots/Slot.java",
+  "line": 136,
+  "api": "SCryptParameters",
+  "what": "scrypt parameters n,r,p,salt from vault slot",
+  "id": "Aegis-9"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/importers/TwoFASImporter.java",
+  "line": 122,
+  "api": "CryptoUtils.createDecryptCipher",
+  "what": "AES-256-GCM decrypt",
+  "id": "Aegis-10"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/importers/TwoFASImporter.java",
+  "line": 123,
+  "api": "Cipher.doFinal",
+  "what": "AES-GCM decrypt",
+  "id": "Aegis-11"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/importers/FreeOtpImporter.java",
+  "line": 150,
+  "api": "PBKDFTask.Params",
+  "what": "PBKDF2 (HmacSHA1/HmacSHA512) master key derivation",
+  "id": "Aegis-12"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/importers/FreeOtpImporter.java",
+  "line": 244,
+  "api": "cipher name check",
+  "what": "AES/GCM/NoPadding",
+  "id": "Aegis-13"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/importers/StratumImporter.java",
+  "line": 151,
+  "api": "Argon2Task.deriveKey",
+  "what": "Argon2id key derivation",
+  "id": "Aegis-14"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/importers/StratumImporter.java",
+  "line": 226,
+  "api": "PBKDFTask.deriveKey",
+  "what": "PBKDF2WithHmacSHA1 64000 iterations, 256-bit",
+  "id": "Aegis-15"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/importers/AndOtpImporter.java",
+  "line": 102,
+  "api": "CryptoUtils.createDecryptCipher",
+  "what": "AES-256-GCM decrypt",
+  "id": "Aegis-16"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/importers/ProtonAuthenticatorImporter.java",
+  "line": 100,
+  "api": "Argon2Task.deriveKey",
+  "what": "Argon2id",
+  "id": "Aegis-17"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/info/guardianproject/trustedintents/ApkSignaturePin.java",
+  "line": 82,
+  "api": "getSHA256Fingerprint",
+  "what": "SHA-256 APK signing certificate pin check",
+  "id": "Aegis-18"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/crypto/bc/SCrypt.java",
+  "line": 210,
+  "api": "Salsa20Engine.salsaCore",
+  "what": "Salsa20/8 core (scrypt BlockMix)",
+  "id": "Aegis-19"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/crypto/otp/HOTP.java",
+  "line": 32,
+  "api": "SecretKeySpec",
+  "what": "HMAC key from OTP secret (RAW)",
+  "id": "Aegis-20"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/info/guardianproject/trustedintents/TrustedIntents.java",
+  "line": 216,
+  "api": "PackageManager.GET_SIGNATURES",
+  "what": "APK signing certificate retrieval for pinning",
+  "id": "Aegis-21"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/info/guardianproject/GuardianProjectRSA4096.java",
+  "line": 20,
+  "api": "pinned fingerprint",
+  "what": "SHA-256 fingerprint of RSA-4096 APK signing certificate",
+  "id": "Aegis-22"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/info/guardianproject/GuardianProjectRSA4096.java",
+  "line": 23,
+  "api": "pinned certificate",
+  "what": "DER X.509 certificate RSA 4096 (SHA1withRSA)",
+  "id": "Aegis-23"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/crypto/pins/GuardianProjectFDroidRSA2048.java",
+  "line": 11,
+  "api": "pinned certificate",
+  "what": "DER X.509 certificate RSA 2048",
+  "id": "Aegis-24"
+ }
+]

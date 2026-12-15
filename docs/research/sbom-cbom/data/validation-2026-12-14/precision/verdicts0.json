@@ -1,0 +1,167 @@
+[
+ {
+  "id": "v081",
+  "verdict": "CORRECT",
+  "reason": "Cipher AES/GCM/NoPadding initialised"
+ },
+ {
+  "id": "v092",
+  "verdict": "PARTIAL",
+  "reason": "Cipher fixed to AES/GCM/NoPadding; claim unspecified, keygen wrong"
+ },
+ {
+  "id": "v048",
+  "verdict": "CORRECT",
+  "reason": "generateKeyPairSync('ec') with named curve"
+ },
+ {
+  "id": "v067",
+  "verdict": "CORRECT",
+  "reason": "EC key pair generated"
+ },
+ {
+  "id": "v063",
+  "verdict": "CORRECT",
+  "reason": "accessToken config sets ES256 JWT algorithm"
+ },
+ {
+  "id": "v109",
+  "verdict": "CORRECT",
+  "reason": "refreshToken config sets ES512 JWT algorithm"
+ },
+ {
+  "id": "v006",
+  "verdict": "CORRECT",
+  "reason": "JWK built with alg ES256"
+ },
+ {
+  "id": "v045",
+  "verdict": "CORRECT",
+  "reason": "createVerify signature verification on RSA/EC keys"
+ },
+ {
+  "id": "v060",
+  "verdict": "CORRECT",
+  "reason": "crypto.subtle.verify with RSASSA/ECDSA"
+ },
+ {
+  "id": "v015",
+  "verdict": "CORRECT",
+  "reason": "subtle.verify RSASSA-PKCS1-v1_5"
+ },
+ {
+  "id": "v057",
+  "verdict": "CORRECT",
+  "reason": "AES-256 key, cipher.NewGCM, GCM AEAD"
+ },
+ {
+  "id": "v095",
+  "verdict": "PARTIAL",
+  "reason": "Only sha256.Size constant here; SHA-256 hash used at nearby line"
+ },
+ {
+  "id": "v020",
+  "verdict": "CORRECT",
+  "reason": "JWT signed with HS256 (HMAC-SHA-256)"
+ },
+ {
+  "id": "v129",
+  "verdict": "CORRECT",
+  "reason": "rsa.GenerateKey"
+ },
+ {
+  "id": "v021",
+  "verdict": "CORRECT",
+  "reason": "x509.CreateCertificate signed with RSA key"
+ },
+ {
+  "id": "v009",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand.Read"
+ },
+ {
+  "id": "v008",
+  "verdict": "CORRECT",
+  "reason": "sha256.New used in HMAC-SHA256 registration"
+ },
+ {
+  "id": "v038",
+  "verdict": "CORRECT",
+  "reason": "PGP public key block"
+ },
+ {
+  "id": "v071",
+  "verdict": "CORRECT",
+  "reason": "MessageDigest MD5"
+ },
+ {
+  "id": "v035",
+  "verdict": "CORRECT",
+  "reason": "new SecureRandom()"
+ },
+ {
+  "id": "v104",
+  "verdict": "CORRECT",
+  "reason": "Signature SHA1withRSA signing"
+ },
+ {
+  "id": "v042",
+  "verdict": "CORRECT",
+  "reason": "signWith HS512"
+ },
+ {
+  "id": "v098",
+  "verdict": "CORRECT",
+  "reason": "signWith HS512"
+ },
+ {
+  "id": "v103",
+  "verdict": "CORRECT",
+  "reason": "signWith HS512"
+ },
+ {
+  "id": "v120",
+  "verdict": "CORRECT",
+  "reason": "signWith HS512"
+ },
+ {
+  "id": "v051",
+  "verdict": "PARTIAL",
+  "reason": "TLS cert verification options and cert files; no certificate parsed here"
+ },
+ {
+  "id": "v052",
+  "verdict": "WRONG",
+  "reason": "Test assertion on ssl.CERT_REQUIRED; no certificate use"
+ },
+ {
+  "id": "v046",
+  "verdict": "WRONG",
+  "reason": "OCSP response status check, not an X.509 certificate"
+ },
+ {
+  "id": "v056",
+  "verdict": "WRONG",
+  "reason": "Cipher suite name string in mapping dict, no use"
+ },
+ {
+  "id": "v100",
+  "verdict": "WRONG",
+  "reason": "Name string in mapping dict; no HMAC-MD5 use"
+ },
+ {
+  "id": "v028",
+  "verdict": "WRONG",
+  "reason": "Name string in mapping dict; no DES use"
+ },
+ {
+  "id": "v031",
+  "verdict": "WRONG",
+  "reason": "Name string in mapping dict; no DH use"
+ },
+ {
+  "id": "v118",
+  "verdict": "WRONG",
+  "reason": "Name string in mapping dict; no RSA use"
+ }
+]

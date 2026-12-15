@@ -1,0 +1,5 @@
+[
+ {"id":"posting-1","verdict":"keep","line":298,"reason":"GenerateVerifier makes secure random PKCE verifier and state"},
+ {"id":"posting-2","verdict":"keep","line":341,"reason":"S256ChallengeOption applies SHA-256 PKCE challenge"},
+ {"id":"posting-3","verdict":"keep","line":442,"reason":"httpx client configures TLS verify context and client cert"}
+]

@@ -1,0 +1,127 @@
+[
+ {
+  "id": "f102",
+  "verdict": "WRONG",
+  "reason": "Import line only; no use on this line"
+ },
+ {
+  "id": "f345",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand.Read fills random bytes"
+ },
+ {
+  "id": "f387",
+  "verdict": "WRONG",
+  "reason": "Import line only; no use on this line"
+ },
+ {
+  "id": "f039",
+  "verdict": "WRONG",
+  "reason": "Import line only; no use on this line"
+ },
+ {
+  "id": "f154",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand.Read fills random bytes"
+ },
+ {
+  "id": "f167",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand.Read fills random bytes"
+ },
+ {
+  "id": "f333",
+  "verdict": "WRONG",
+  "reason": "Import line only; no use on this line"
+ },
+ {
+  "id": "f177",
+  "verdict": "CORRECT",
+  "reason": "golang.org/x/crypto/ssh API used on this line"
+ },
+ {
+  "id": "f116",
+  "verdict": "CORRECT",
+  "reason": "golang.org/x/crypto/ssh API used on this line"
+ },
+ {
+  "id": "f218",
+  "verdict": "CORRECT",
+  "reason": "golang.org/x/crypto/ssh API used on this line"
+ },
+ {
+  "id": "f002",
+  "verdict": "CORRECT",
+  "reason": "golang.org/x/crypto/ssh API used on this line"
+ },
+ {
+  "id": "f223",
+  "verdict": "CORRECT",
+  "reason": "golang.org/x/crypto/ssh API used on this line"
+ },
+ {
+  "id": "f114",
+  "verdict": "CORRECT",
+  "reason": "golang.org/x/crypto/ssh API used on this line"
+ },
+ {
+  "id": "f384",
+  "verdict": "CORRECT",
+  "reason": "golang.org/x/crypto/ssh API used on this line"
+ },
+ {
+  "id": "f213",
+  "verdict": "CORRECT",
+  "reason": "golang.org/x/crypto/ssh API used on this line"
+ },
+ {
+  "id": "f228",
+  "verdict": "CORRECT",
+  "reason": "golang.org/x/crypto/ssh API used on this line"
+ },
+ {
+  "id": "f318",
+  "verdict": "WRONG",
+  "reason": "Import line only; no use on this line"
+ },
+ {
+  "id": "f025",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand.Read fills random bytes"
+ },
+ {
+  "id": "f181",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand.Read fills random bytes"
+ },
+ {
+  "id": "f225",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand.Read fills random bytes"
+ },
+ {
+  "id": "f358",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand.Read fills random bytes"
+ },
+ {
+  "id": "f367",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand.Read fills random bytes"
+ },
+ {
+  "id": "f209",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand.Read fills random bytes"
+ },
+ {
+  "id": "f214",
+  "verdict": "WRONG",
+  "reason": "Import line only; no use on this line"
+ },
+ {
+  "id": "f127",
+  "verdict": "WRONG",
+  "reason": "Import line only; no use on this line"
+ }
+]

@@ -1,0 +1,802 @@
+[
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/bootstrap/router_bootstrap.go",
+  "line": 368,
+  "api": "tls.Config",
+  "what": "TLS server config, GetCertificate, h2 ALPN",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/bootstrap/router_bootstrap.go",
+  "line": 370,
+  "api": "tls.Config.MinVersion",
+  "what": "TLS min version 1.3",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/bootstrap/router_bootstrap.go",
+  "line": 471,
+  "api": "tls.NewListener",
+  "what": "TLS listener",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/bootstrap/router_bootstrap.go",
+  "line": 651,
+  "api": "tls.X509KeyPair",
+  "what": "X.509 certificate and key from inline PEM",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/bootstrap/router_bootstrap.go",
+  "line": 661,
+  "api": "tls.LoadX509KeyPair",
+  "what": "X.509 certificate and key from PEM files",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/bootstrap/router_bootstrap.go",
+  "line": 676,
+  "api": "tls.LoadX509KeyPair",
+  "what": "X.509 certificate and key reload from PEM files",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/bootstrap/upgrade_tool_bootstrap.go",
+  "line": 178,
+  "api": "crypto/sha256.Sum256",
+  "what": "SHA-256 checksum",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/bootstrap/actors_bootstrap.go",
+  "line": 182,
+  "api": "crypto.DeriveKey",
+  "what": "HMAC-SHA3-256 derived pre-shared key",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/bootstrap/actors_bootstrap.go",
+  "line": 170,
+  "api": "remote.WithPinnedCA",
+  "what": "pinned CA certificate for cluster mTLS",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/bootstrap/actors_bootstrap.go",
+  "line": 172,
+  "api": "remote.WithUnsafeNoPinnedCA",
+  "what": "TLS without pinned CA",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/ldapsync/service.go",
+  "line": 107,
+  "api": "tls.Config",
+  "what": "LDAP TLS config, InsecureSkipVerify from config",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/cmds/healthcheck.go",
+  "line": 109,
+  "api": "tls.Config",
+  "what": "TLS client config InsecureSkipVerify true",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/outbound/clients.go",
+  "line": 117,
+  "api": "tls.Config",
+  "what": "TLS client config InsecureSkipVerify true (SCIM)",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/oidc/federated_client_auth.go",
+  "line": 82,
+  "api": "tls.Config.MinVersion",
+  "what": "TLS min version 1.2",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/oidc/federated_client_auth.go",
+  "line": 207,
+  "api": "jwt.Parse",
+  "what": "JWT client assertion verification with JWKS, algorithm inferred from key",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/oidc/client_secret_hasher.go",
+  "line": 32,
+  "api": "crypto/sha256.Sum256",
+  "what": "SHA-256 client secret hash",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/oidc/client_secret_hasher.go",
+  "line": 33,
+  "api": "crypto/subtle.ConstantTimeCompare",
+  "what": "constant-time compare of SHA-256 hash",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/oidc/client_secret_hasher.go",
+  "line": 39,
+  "api": "bcrypt.CompareHashAndPassword",
+  "what": "bcrypt password hash verify",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/oidc/client_secret_hasher.go",
+  "line": 47,
+  "api": "crypto/sha256.Sum256",
+  "what": "SHA-256 client secret hash",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/oidc/provider.go",
+  "line": 167,
+  "api": "hkdf.New",
+  "what": "HKDF-SHA-256, 32-byte fosite global secret",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/oidc/form_post.go",
+  "line": 38,
+  "api": "crypto/sha256.Sum256",
+  "what": "SHA-256 CSP script hash",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/oidc/access_token_keys.go",
+  "line": 29,
+  "api": "jwk.AlgorithmKey",
+  "what": "HS256 internal access token key",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/internaltoken/key.go",
+  "line": 125,
+  "api": "crypto/hkdf.Key",
+  "what": "HKDF-SHA-256 derived 256-bit HS256 key",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/internaltoken/key.go",
+  "line": 159,
+  "api": "jwt.Sign",
+  "what": "JWT signing HS256",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/internaltoken/key.go",
+  "line": 180,
+  "api": "jws.KeySink.Key",
+  "what": "JWS verify key HS256",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/signingkey/key.go",
+  "line": 23,
+  "api": "jwa signature algorithm table",
+  "what": "RS256, PS256, ES256, ES384, ML-DSA-65, ML-DSA-87",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/signingkey/key.go",
+  "line": 54,
+  "api": "jwkutils.GenerateKey",
+  "what": "RS256 default signing key",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/signingkey/key.go",
+  "line": 299,
+  "api": "jwt.Sign",
+  "what": "JWT signing with key's alg (RS256/PS256/ES256/ES384/ML-DSA)",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/cmds/key_rotate.go",
+  "line": 72,
+  "api": "jwa algorithm switch",
+  "what": "RS256 RS384 RS512 PS256 ES256 ES384 ES512 ML-DSA-65 ML-DSA-87 allowed",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/cmds/key_rotate.go",
+  "line": 76,
+  "api": "jwa.EdDSA / jwa.Ed25519",
+  "what": "EdDSA Ed25519 allowed",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/utils.go",
+  "line": 33,
+  "api": "jwa.HS256",
+  "what": "HS256 session key algorithm",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/utils.go",
+  "line": 91,
+  "api": "crypto/rand.Reader",
+  "what": "random 8-byte key ID",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/utils.go",
+  "line": 126,
+  "api": "jwk.AlgorithmKey",
+  "what": "default RS256 for RSA keys",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/utils.go",
+  "line": 129,
+  "api": "jwk.AlgorithmKey",
+  "what": "default ES256 for EC keys",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/utils.go",
+  "line": 130,
+  "api": "jwk.ECDSACrvKey",
+  "what": "P-256",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/utils.go",
+  "line": 133,
+  "api": "jwk.AlgorithmKey",
+  "what": "default EdDSA for OKP keys",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/utils.go",
+  "line": 134,
+  "api": "jwk.OKPCrvKey",
+  "what": "Ed25519",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/utils.go",
+  "line": 137,
+  "api": "jwk.AlgorithmKey",
+  "what": "default HS256 for symmetric keys",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/utils.go",
+  "line": 145,
+  "api": "jwa algorithm table",
+  "what": "RS256/PS256/RS384 mapped to RSA keygen",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/utils.go",
+  "line": 146,
+  "api": "crypto/rsa.GenerateKey",
+  "what": "RSA 3072",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/utils.go",
+  "line": 148,
+  "api": "crypto/rsa.GenerateKey",
+  "what": "RSA 4096 (RS512)",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/utils.go",
+  "line": 150,
+  "api": "crypto/ecdsa.GenerateKey",
+  "what": "ECDSA P-256 (ES256)",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/utils.go",
+  "line": 152,
+  "api": "crypto/ecdsa.GenerateKey",
+  "what": "ECDSA P-384 (ES384)",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/utils.go",
+  "line": 154,
+  "api": "crypto/ecdsa.GenerateKey",
+  "what": "ECDSA P-521 (ES512)",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/utils.go",
+  "line": 156,
+  "api": "crypto/mldsa.GenerateKey",
+  "what": "ML-DSA-65",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/utils.go",
+  "line": 158,
+  "api": "crypto/mldsa.GenerateKey",
+  "what": "ML-DSA-87",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/utils.go",
+  "line": 162,
+  "api": "crypto/ed25519.GenerateKey",
+  "what": "Ed25519 (EdDSA)",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/utils.go",
+  "line": 180,
+  "api": "crypto/sha256.Size",
+  "what": "32-byte HS256 session key",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/utils.go",
+  "line": 181,
+  "api": "crypto/rand.Reader",
+  "what": "random 256-bit session key",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/utils.go",
+  "line": 63,
+  "api": "crypto.DeriveKey",
+  "what": "HMAC-SHA3-256 derived AES-256 key-encryption key",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/key_provider_database.go",
+  "line": 62,
+  "api": "jwk.ParseKey",
+  "what": "JWK private key parse",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/key_provider_database.go",
+  "line": 84,
+  "api": "jwk.Parse",
+  "what": "JWK set parse",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/public_key.go",
+  "line": 25,
+  "api": "jwk.ParseKey",
+  "what": "JWK parse for public key derivation",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/crypto/key.go",
+  "line": 19,
+  "api": "crypto/hmac.New",
+  "what": "HMAC-SHA3-256",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/crypto/crypto.go",
+  "line": 18,
+  "api": "crypto/aes.NewCipher",
+  "what": "AES block cipher (key length 256)",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/crypto/crypto.go",
+  "line": 22,
+  "api": "crypto/cipher.NewGCM",
+  "what": "AES-GCM",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/crypto/crypto.go",
+  "line": 29,
+  "api": "crypto/rand.Reader",
+  "what": "random 12-byte GCM nonce",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/crypto/crypto.go",
+  "line": 47,
+  "api": "crypto/aes.NewCipher",
+  "what": "AES block cipher",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/crypto/crypto.go",
+  "line": 51,
+  "api": "crypto/cipher.NewGCM",
+  "what": "AES-GCM",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/hash_util.go",
+  "line": 11,
+  "api": "crypto/sha256.Sum256",
+  "what": "SHA-256 hash helper",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/hash_util.go",
+  "line": 17,
+  "api": "crypto/subtle.ConstantTimeCompare",
+  "what": "constant-time string compare",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/string_util.go",
+  "line": 62,
+  "api": "crypto/rand.Reader",
+  "what": "random token/code characters",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/csp.go",
+  "line": 104,
+  "api": "crypto/rand.Read",
+  "what": "random 16-byte CSP nonce",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/model/types/encrypted_string.go",
+  "line": 73,
+  "api": "hkdf.New",
+  "what": "HKDF-SHA-256 32-byte key for encrypted strings",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/apikey/service.go",
+  "line": 258,
+  "api": "crypto/subtle.ConstantTimeCompare",
+  "what": "constant-time static API key compare",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/emailverification/actor.go",
+  "line": 131,
+  "api": "crypto/subtle.ConstantTimeCompare",
+  "what": "constant-time token hash compare",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/emailverification/actor.go",
+  "line": 158,
+  "api": "crypto/subtle.ConstantTimeCompare",
+  "what": "constant-time token hash compare",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/session/actor.go",
+  "line": 287,
+  "api": "crypto/subtle.ConstantTimeCompare",
+  "what": "constant-time session token hash compare",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/session/binding.go",
+  "line": 43,
+  "api": "Secure-Session-Registration header",
+  "what": "DBSC algorithms ES256 RS256",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/session/binding.go",
+  "line": 48,
+  "api": "utils.CreateSha256Hash",
+  "what": "SHA-256 DBSC registration challenge",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/session/binding.go",
+  "line": 57,
+  "api": "jwt.ParseString",
+  "what": "JWT HS256 verify binding cookie",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/session/binding.go",
+  "line": 73,
+  "api": "jwt.Sign",
+  "what": "JWT HS256 sign binding cookie",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/session/binding.go",
+  "line": 147,
+  "api": "jwk.ParseKey",
+  "what": "device public key JWK parse",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/session/binding.go",
+  "line": 199,
+  "api": "jwa algorithm check",
+  "what": "DBSC proof alg ES256 or RS256 only",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/session/binding.go",
+  "line": 208,
+  "api": "jwk.PublicKeyOf",
+  "what": "public key from JWS header",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/session/binding.go",
+  "line": 214,
+  "api": "jws.Verify",
+  "what": "JWS signature verify ES256/RS256 device key",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/webauthn/service.go",
+  "line": 153,
+  "api": "gowebauthn.WithCredentialParameters",
+  "what": "COSE algorithms PQC recommended L3 set",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/webauthn/service.go",
+  "line": 647,
+  "api": "webauthncose.ParsePublicKey",
+  "what": "COSE public key parse",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/webauthn/service.go",
+  "line": 653,
+  "api": "webauthncose.RSAPublicKeyData",
+  "what": "RSA key modulus size limit",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/webauthn/attestation.go",
+  "line": 79,
+  "api": "credential.Verify",
+  "what": "WebAuthn attestation verification against metadata",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/webauthn/attestation_metadata.go",
+  "line": 110,
+  "api": "x509.Certificate",
+  "what": "attestation root certificates",
+  "source": "both"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/key_provider_database.go",
+  "line": 149,
+  "api": "cryptoutils.Decrypt",
+  "what": "AES-256-GCM decrypt of stored JWK",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/key_provider_database.go",
+  "line": 236,
+  "api": "cryptoutils.Encrypt",
+  "what": "AES-256-GCM encrypt of stored JWK",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/crypto/crypto.go",
+  "line": 40,
+  "api": "cipher.AEAD.Seal",
+  "what": "AES-GCM encrypt",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/crypto/crypto.go",
+  "line": 62,
+  "api": "cipher.AEAD.Open",
+  "what": "AES-GCM decrypt",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/model/types/encrypted_string.go",
+  "line": 91,
+  "api": "cryptoutils.Decrypt",
+  "what": "AES-256-GCM decrypt with AAD",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/model/types/encrypted_string.go",
+  "line": 101,
+  "api": "cryptoutils.Encrypt",
+  "what": "AES-256-GCM encrypt with AAD",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/webauthn/attestation_metadata.go",
+  "line": 100,
+  "api": "metadata decoder.Decode",
+  "what": "FIDO MDS blob JWT signature verification",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/email/module.go",
+  "line": 293,
+  "api": "smtp tls query",
+  "what": "SMTP TLS mode none/starttls/tls",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/email/module.go",
+  "line": 295,
+  "api": "insecureSkipVerify",
+  "what": "SMTP TLS certificate verification skip",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/oidc/access_token_keys.go",
+  "line": 21,
+  "api": "jwk.Import",
+  "what": "HMAC secret imported as symmetric JWK for access tokens",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/oidc/provider.go",
+  "line": 75,
+  "api": "jwt.DefaultSigner (fosite)",
+  "what": "fosite JWT signer with instance signing keys for ID tokens",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/oidc/provider.go",
+  "line": 79,
+  "api": "jwt.DefaultSigner (fosite)",
+  "what": "fosite JWT signer for access tokens with signing keys plus HS256 internal key",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/oidc/provider.go",
+  "line": 99,
+  "api": "compose.NewOAuth2HMACStrategy",
+  "what": "fosite HMAC strategy for opaque tokens using the global secret",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/oidc/end_session_service.go",
+  "line": 121,
+  "api": "jwt.ParseString (lestrrat-go/jwx)",
+  "what": "ID token hint signature verification with signing key set",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/cmds/key_rotate.go",
+  "line": 131,
+  "api": "jwkutils.GenerateSessionKey",
+  "what": "256-bit random HS256 internal token secret",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/session/binding.go",
+  "line": 205,
+  "api": "jws.Parse",
+  "what": "DBSC proof JWS parsing",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/backchannellogout/logout_token.go",
+  "line": 63,
+  "api": "keySigner.key.Sign",
+  "what": "logout token JWT signed with client's ID token algorithm",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/webauthn/service.go",
+  "line": 251,
+  "api": "webAuthn.CreateCredential",
+  "what": "WebAuthn registration response and attestation verification",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/oidc/store.go",
+  "line": 922,
+  "api": "utils.CreateSha256Hash",
+  "what": "SHA-256 of token signature as session storage key",
+  "source": "adjudicated"
+ }
+]

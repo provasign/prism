@@ -1,0 +1,5 @@
+[
+ {"id":"scribejava-1","verdict":"keep","line":33,"reason":"Signature.getInstance(SHA1withRSA) with initSign/sign; constant at 18"},
+ {"id":"scribejava-2","verdict":"keep","line":41,"reason":"Mac.getInstance(HmacSHA1) used for signing; constant at 21"},
+ {"id":"scribejava-3","verdict":"keep","line":37,"reason":"HmacSHA256 Mac computes doFinal over access token"}
+]

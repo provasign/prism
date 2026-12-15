@@ -1,0 +1,127 @@
+[
+ {
+  "id": "f088",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha256 on line 334"
+ },
+ {
+  "id": "f044",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha256 on line 354"
+ },
+ {
+  "id": "f226",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha256 on line 354"
+ },
+ {
+  "id": "f122",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha256 on line 363"
+ },
+ {
+  "id": "f144",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha256 on line 363"
+ },
+ {
+  "id": "f266",
+  "verdict": "CORRECT",
+  "reason": "hmac.new with sha1 digestmod"
+ },
+ {
+  "id": "f155",
+  "verdict": "WRONG",
+  "reason": "import hmac only"
+ },
+ {
+  "id": "f140",
+  "verdict": "CORRECT",
+  "reason": "hmac.new(..., hashlib.sha1)"
+ },
+ {
+  "id": "f074",
+  "verdict": "PARTIAL",
+  "reason": "SHA-256 used as HMAC digestmod; HMAC-SHA256 not plain hash"
+ },
+ {
+  "id": "f180",
+  "verdict": "WRONG",
+  "reason": "import hashlib only"
+ },
+ {
+  "id": "f379",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha256 on email"
+ },
+ {
+  "id": "f381",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha256 for PKCE S256"
+ },
+ {
+  "id": "f245",
+  "verdict": "WRONG",
+  "reason": "import of md5 only"
+ },
+ {
+  "id": "f347",
+  "verdict": "CORRECT",
+  "reason": "md5(...).hexdigest()"
+ },
+ {
+  "id": "f373",
+  "verdict": "CORRECT",
+  "reason": "md5(...).hexdigest()"
+ },
+ {
+  "id": "f199",
+  "verdict": "WRONG",
+  "reason": "import hashlib only"
+ },
+ {
+  "id": "f272",
+  "verdict": "CORRECT",
+  "reason": "hmac.new with hashlib.sha256 digestmod"
+ },
+ {
+  "id": "f082",
+  "verdict": "CORRECT",
+  "reason": "PKCS8 PEM RSA private key, ~2048-bit"
+ },
+ {
+  "id": "f383",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha256 in test"
+ },
+ {
+  "id": "f034",
+  "verdict": "WRONG",
+  "reason": "import of md5 only"
+ },
+ {
+  "id": "f227",
+  "verdict": "CORRECT",
+  "reason": "MessageDigest.getInstance(\"MD5\"), 128-bit digest"
+ },
+ {
+  "id": "f268",
+  "verdict": "CORRECT",
+  "reason": "MD5 MessageDigest at line 412"
+ },
+ {
+  "id": "f254",
+  "verdict": "PARTIAL",
+  "reason": "md.digest() is a hash op; claim names no algorithm"
+ },
+ {
+  "id": "f038",
+  "verdict": "PARTIAL",
+  "reason": "KeyFactory RSA; key size 2048 not fixed at this line"
+ },
+ {
+  "id": "f359",
+  "verdict": "CORRECT",
+  "reason": "RSA public key built from X509 spec/generatePublic"
+ }
+]

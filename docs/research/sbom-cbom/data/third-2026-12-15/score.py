@@ -1,0 +1,46 @@
+"""Third set 2026-12-15 (untouched): recall of Prism v2.8.0, the frozen candidate and Bearer + Cycode pqc-rules
+against the reviewer reference. Same rules as the fresh set: a reference item is found when the tool
+reports a site in the same file within one line. QV = quantum-vulnerable subset (same regex as the fresh set)."""
+import json, re, collections, math, os
+V = os.path.dirname(os.path.abspath(__file__))
+repos = [l.split()[0] for l in open(V + '/repos.txt')]
+ref = json.load(open(V + '/crypto-reference.json'))
+QV = re.compile(r'\brsa|\bRS(256|384|512)\b|\bPS(256|384|512)\b|withrsa|pss|ecdsa|\bES(256|384|512)\b|ed25519|ed448|eddsa|ecdh|x25519|x448|curve25519|\bdsa\b|diffie|\bdh\b|elliptic|secp|p-?256|p-?384|p-?521|\bec\b|ecc|keypairgenerator|generatekeypair|rsa_|_rsa', re.I)
+STD = re.compile(r'^(crypto[/.]|crypto$|encoding/pem|golang\.org/x/crypto|java\.security|javax\.crypto|javax\.net\.ssl|MessageDigest|Signature|Mac\b|Cipher|KeyFactory|KeyPairGenerator|SecureRandom|hashlib|hmac|secrets|cryptography|crypto\.)', re.I)
+def prism(p):
+    o = collections.defaultdict(set)
+    if not os.path.exists(p) or os.path.getsize(p) == 0: return o
+    d = json.load(open(p))
+    for s in d.get('sites', []): o[s['file']].add(s['line'])
+    for a in d.get('assets', []):
+        for s in a.get('sites', []): o[s['file']].add(s['line'])
+    return o
+def bearer(r):
+    o = collections.defaultdict(set); p = f'{V}/out/{r}.bearer.json'
+    if not os.path.exists(p) or os.path.getsize(p) == 0: return o
+    for sev, items in json.load(open(p)).items():
+        for it in items:
+            f = it['filename']; root = f'{V}/corpus/{r}/'
+            o[f[len(root):] if f.startswith(root) else f].add(it['line_number'])
+    return o
+def wilson(k, n, z=1.96):
+    if n == 0: return (0, 0)
+    p = k / n; d = 1 + z * z / n; c = (p + z * z / (2 * n)) / d; h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return (100 * (c - h), 100 * (c + h))
+tools = {'Prism v2.8.0': lambda r: prism(f'{V}/out/{r}.v280.sites.json'),
+         'Candidate': lambda r: prism(f'{V}/out/{r}.cand.sites.json'),
+         'Bearer 2.1.3 + pqc-rules': bearer}
+S = {t: {r: f(r) for r in repos} for t, f in tools.items()}
+hit = lambda t, e: any(abs(l - e['line']) <= 1 for l in S[t][e['repo']].get(e['file'], ()))
+subsets = {'quantum-vulnerable': [e for e in ref if QV.search(e['api'] + ' ' + e['what'])],
+           'standard-API': [e for e in ref if not e['api'].startswith('encoding/pem') and STD.match(e['api'])],
+           'all sites': ref}
+for name, items in subsets.items():
+    print(f'\n== {name}: {len(items)} reference sites')
+    for t in tools:
+        k = sum(hit(t, e) for e in items); lo, hi = wilson(k, len(items))
+        print(f'  {t:26} {k:4} ({100 * k / max(1, len(items)):5.1f}%, 95% CI {lo:.1f}-{hi:.1f})')
+print('\nquantum-vulnerable per repository (v2.8.0 / candidate / Bearer):')
+for r in repos:
+    it = [e for e in subsets['quantum-vulnerable'] if e['repo'] == r]
+    if it: print(f'  {r:24} {len(it):4}  ' + ' / '.join(str(sum(hit(t, e) for e in it)) for t in tools))

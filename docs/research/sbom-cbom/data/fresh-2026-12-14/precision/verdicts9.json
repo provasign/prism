@@ -1,0 +1,127 @@
+[
+ {
+  "id": "f043",
+  "verdict": "PARTIAL",
+  "reason": "AES named; transformation string fixes GCM mode, not stated"
+ },
+ {
+  "id": "f267",
+  "verdict": "PARTIAL",
+  "reason": "AES named; transformation string fixes GCM mode, not stated"
+ },
+ {
+  "id": "f157",
+  "verdict": "CORRECT",
+  "reason": "SecureRandom instance field"
+ },
+ {
+  "id": "f111",
+  "verdict": "CORRECT",
+  "reason": "AES/GCM/NoPadding, 16-byte key enforced"
+ },
+ {
+  "id": "f296",
+  "verdict": "CORRECT",
+  "reason": "Cipher key is the 16-byte AES SecretKeySpec used right after"
+ },
+ {
+  "id": "f332",
+  "verdict": "CORRECT",
+  "reason": "Cipher.getInstance AES/GCM/NoPadding"
+ },
+ {
+  "id": "f077",
+  "verdict": "CORRECT",
+  "reason": "12-byte nonce = 96 bits"
+ },
+ {
+  "id": "f136",
+  "verdict": "CORRECT",
+  "reason": "doFinal on AES-GCM cipher"
+ },
+ {
+  "id": "f360",
+  "verdict": "CORRECT",
+  "reason": "AES/GCM/NoPadding, 16-byte key"
+ },
+ {
+  "id": "f274",
+  "verdict": "CORRECT",
+  "reason": "12-byte nonce in GCMParameterSpec"
+ },
+ {
+  "id": "f137",
+  "verdict": "CORRECT",
+  "reason": "SecretKeySpec built from key bytes"
+ },
+ {
+  "id": "f147",
+  "verdict": "CORRECT",
+  "reason": "SecretKeySpec built from key bytes"
+ },
+ {
+  "id": "f183",
+  "verdict": "CORRECT",
+  "reason": "SecretKeySpec built from key bytes"
+ },
+ {
+  "id": "f191",
+  "verdict": "CORRECT",
+  "reason": "SecretKeySpec built from key bytes"
+ },
+ {
+  "id": "f202",
+  "verdict": "PARTIAL",
+  "reason": "AES-128 right, but key is wrapped from config bytes, not generated"
+ },
+ {
+  "id": "f288",
+  "verdict": "CORRECT",
+  "reason": "SecretKeySpec with AES"
+ },
+ {
+  "id": "f354",
+  "verdict": "CORRECT",
+  "reason": "SecretKeySpec built from key bytes"
+ },
+ {
+  "id": "f045",
+  "verdict": "WRONG",
+  "reason": "Import of GeneralSecurityException only, not an algorithm"
+ },
+ {
+  "id": "f346",
+  "verdict": "PARTIAL",
+  "reason": "AES named; GCM mode fixed by string, not stated"
+ },
+ {
+  "id": "f233",
+  "verdict": "CORRECT",
+  "reason": "SecureRandom instance field"
+ },
+ {
+  "id": "f067",
+  "verdict": "CORRECT",
+  "reason": "Cipher key is the 16-byte AES SecretKeySpec used next line"
+ },
+ {
+  "id": "f142",
+  "verdict": "CORRECT",
+  "reason": "AES/GCM/NoPadding, 16-byte key"
+ },
+ {
+  "id": "f004",
+  "verdict": "CORRECT",
+  "reason": "12-byte nonce = 96 bits"
+ },
+ {
+  "id": "f306",
+  "verdict": "CORRECT",
+  "reason": "AES/GCM/NoPadding, 16-byte key"
+ },
+ {
+  "id": "f316",
+  "verdict": "CORRECT",
+  "reason": "12-byte nonce in GCMParameterSpec"
+ }
+]

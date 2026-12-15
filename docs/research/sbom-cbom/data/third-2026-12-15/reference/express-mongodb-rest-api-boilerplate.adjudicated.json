@@ -1,0 +1,5 @@
+[
+{"id":"express-mongodb-rest-api-boilerplate-1","verdict":"keep","line":46,"reason":"AEAD GCM auth tag retrieval on cipher"},
+{"id":"express-mongodb-rest-api-boilerplate-2","verdict":"keep","line":65,"reason":"AEAD GCM auth tag set for verification"},
+{"id":"express-mongodb-rest-api-boilerplate-3","verdict":"drop","line":31,"reason":"HTTP header toggle, not a cryptographic API call or TLS config"}
+]

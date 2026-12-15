@@ -1,0 +1,82 @@
+[
+ {
+  "repo": "go-admin",
+  "file": "cmd/migrate/migration/models/sys_user.go",
+  "line": 38,
+  "api": "golang.org/x/crypto/bcrypt.GenerateFromPassword",
+  "what": "bcrypt password hash, DefaultCost (10)",
+  "source": "both"
+ },
+ {
+  "repo": "go-admin",
+  "file": "app/admin/apis/sys_user.go",
+  "line": 374,
+  "api": "golang.org/x/crypto/bcrypt.GenerateFromPassword",
+  "what": "bcrypt password hash, DefaultCost (10)",
+  "source": "both"
+ },
+ {
+  "repo": "go-admin",
+  "file": "app/admin/models/sys_user.go",
+  "line": 64,
+  "api": "golang.org/x/crypto/bcrypt.Cost",
+  "what": "bcrypt hash parse (detects existing bcrypt hash)",
+  "source": "both"
+ },
+ {
+  "repo": "go-admin",
+  "file": "app/admin/models/sys_user.go",
+  "line": 68,
+  "api": "golang.org/x/crypto/bcrypt.GenerateFromPassword",
+  "what": "bcrypt password hash, DefaultCost (10)",
+  "source": "both"
+ },
+ {
+  "repo": "go-admin",
+  "file": "app/admin/service/sys_user.go",
+  "line": 263,
+  "api": "pkg.CompareHashAndPassword",
+  "what": "bcrypt password verification (go-admin-core pkg wrapper)",
+  "source": "both"
+ },
+ {
+  "repo": "go-admin",
+  "file": "common/middleware/handler/login.go",
+  "line": 22,
+  "api": "pkg.CompareHashAndPassword",
+  "what": "bcrypt password verification (go-admin-core pkg wrapper)",
+  "source": "both"
+ },
+ {
+  "repo": "go-admin",
+  "file": "common/middleware/auth.go",
+  "line": 31,
+  "api": "jwtauth.New(GinJWTMiddleware{Key})",
+  "what": "JWT signing key from config secret, HMAC (HS256 default in go-admin-core jwtauth)",
+  "source": "both"
+ },
+ {
+  "repo": "go-admin",
+  "file": "cmd/api/server.go",
+  "line": 495,
+  "api": "crypto/tls.LoadX509KeyPair",
+  "what": "TLS server certificate and private key PEM pair loaded",
+  "source": "both"
+ },
+ {
+  "repo": "go-admin",
+  "file": "cmd/api/server.go",
+  "line": 509,
+  "api": "http.Server.ServeTLS",
+  "what": "HTTPS server with certificate/key files, default TLS config (no explicit min version)",
+  "source": "both"
+ },
+ {
+  "repo": "go-admin",
+  "file": "common/health/health.go",
+  "line": 205,
+  "api": "crypto/rand.Read",
+  "what": "CSPRNG 8 random bytes for cache probe key suffix",
+  "source": "both"
+ }
+]

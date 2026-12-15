@@ -1,0 +1,1 @@
+[{"repo": "springdoc-openapi", "file": "springdoc-openapi-starter-common-mcp/src/main/java/org/springdoc/ai/mcp/OpenApiToolCallback.java", "line": 356, "api": "MessageDigest.getInstance", "what": "SHA-256 (hash of toolName:toolInput as approval key)"}]

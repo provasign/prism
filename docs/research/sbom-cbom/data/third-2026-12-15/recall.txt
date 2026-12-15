@@ -1,0 +1,28 @@
+
+== quantum-vulnerable: 317 reference sites
+  Prism v2.8.0                110 ( 34.7%, 95% CI 29.7-40.1)
+  Candidate                   119 ( 37.5%, 95% CI 32.4-43.0)
+  Bearer 2.1.3 + pqc-rules     62 ( 19.6%, 95% CI 15.6-24.3)
+
+== standard-API: 343 reference sites
+  Prism v2.8.0                223 ( 65.0%, 95% CI 59.8-69.9)
+  Candidate                   223 ( 65.0%, 95% CI 59.8-69.9)
+  Bearer 2.1.3 + pqc-rules     19 (  5.5%, 95% CI 3.6-8.5)
+
+== all sites: 1019 reference sites
+  Prism v2.8.0                434 ( 42.6%, 95% CI 39.6-45.6)
+  Candidate                   452 ( 44.4%, 95% CI 41.3-47.4)
+  Bearer 2.1.3 + pqc-rules     63 (  6.2%, 95% CI 4.9-7.8)
+
+quantum-vulnerable per repository (v2.8.0 / candidate / Bearer):
+  pocket-id                  23  9 / 9 / 18
+  fq                         76  0 / 0 / 0
+  lego                       48  40 / 45 / 20
+  Bastillion                 43  15 / 15 / 11
+  AppAuth-Android             1  0 / 0 / 0
+  jasypt-spring-boot         10  8 / 8 / 4
+  django-oauth-toolkit       22  0 / 0 / 3
+  oauthlib                   13  0 / 4 / 1
+  aioquic                    56  38 / 38 / 5
+  DeepNotes                   6  0 / 0 / 0
+  pem                        19  0 / 0 / 0

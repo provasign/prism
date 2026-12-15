@@ -1,0 +1,339 @@
+[
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/sessions/cookie/session_store_test.go",
+  "line": 5,
+  "claim": {
+   "name": "INSECURE_PRNG",
+   "assetType": "algorithm"
+  },
+  "id": "f168"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/sessions/persistence/ticket.go",
+  "line": 4,
+  "claim": {
+   "name": "AES",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "block-cipher"
+   }
+  },
+  "id": "f093"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/sessions/redis/redis_store.go",
+  "line": 5,
+  "claim": {
+   "name": "TLS",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "protocol"
+   }
+  },
+  "id": "f369"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/util/util.go",
+  "line": 60,
+  "claim": {
+   "name": "X.509 certificate",
+   "assetType": "certificate",
+   "certificateProperties": {
+    "certificateFormat": "X.509"
+   }
+  },
+  "id": "f257"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/util/util_test.go",
+  "line": 226,
+  "claim": {
+   "name": "X.509 certificate",
+   "assetType": "certificate",
+   "certificateProperties": {
+    "certificateFormat": "X.509"
+   }
+  },
+  "id": "f152"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/validation/options.go",
+  "line": 5,
+  "claim": {
+   "name": "TLS",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "protocol"
+   }
+  },
+  "id": "f027"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "providers/logingov.go",
+  "line": 6,
+  "claim": {
+   "name": "CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "random-number-generator"
+   }
+  },
+  "id": "f042"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "providers/logingov_test.go",
+  "line": 7,
+  "claim": {
+   "name": "CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "random-number-generator"
+   }
+  },
+  "id": "f375"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "providers/logingov_test.go",
+  "line": 8,
+  "claim": {
+   "name": "RSA",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature"
+   }
+  },
+  "id": "f124"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "providers/ms_entra_id_test.go",
+  "line": 87,
+  "claim": {
+   "name": "RSA-2048",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke",
+    "parameterSetIdentifier": "2048",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  },
+  "id": "f303"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "providers/ms_entra_id_test.go",
+  "line": 142,
+  "claim": {
+   "name": "RSA-2048",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke",
+    "parameterSetIdentifier": "2048",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  },
+  "id": "f178"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/beacon/BeaconClient.java",
+  "line": 19,
+  "claim": {
+   "name": "CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "random-number-generator"
+   }
+  },
+  "id": "f388"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/beacon/BeaconClient.java",
+  "line": 37,
+  "claim": {
+   "name": "TLSv1.2",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "tls",
+    "version": "1.2"
+   }
+  },
+  "id": "f128"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/comp/base/MarkdownComp.java",
+  "line": 102,
+  "claim": {
+   "name": "KnownHashingOperation:"
+  },
+  "id": "f240"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/comp/base/MarkdownComp.java",
+  "line": 102,
+  "claim": {
+   "name": "SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "parameterSetIdentifier": "256",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  },
+  "id": "f291"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/core/AppCertStore.java",
+  "line": 50,
+  "claim": {
+   "name": "X.509 certificate",
+   "assetType": "certificate",
+   "certificateProperties": {
+    "certificateFormat": "X.509"
+   }
+  },
+  "id": "f065"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/core/AppCertStore.java",
+  "line": 55,
+  "claim": {
+   "name": "X.509 certificate",
+   "assetType": "certificate",
+   "certificateProperties": {
+    "certificateFormat": "X.509"
+   }
+  },
+  "id": "f250"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/core/AppCertStore.java",
+  "line": 156,
+  "claim": {
+   "name": "JKS key store",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "key"
+   }
+  },
+  "id": "f241"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/core/AppLocalTemp.java",
+  "line": 17,
+  "claim": {
+   "name": "PRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f326"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/icon/SystemIconCache.java",
+  "line": 19,
+  "claim": {
+   "name": "HASHING (see usage)",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash"
+   }
+  },
+  "id": "f171"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/icon/SystemIconCache.java",
+  "line": 172,
+  "claim": {
+   "name": "MD5",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "parameterSetIdentifier": "128",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  },
+  "id": "f123"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/icon/SystemIconCache.java",
+  "line": 173,
+  "claim": {
+   "name": "MD5",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  },
+  "id": "f058"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/icon/SystemIconCache.java",
+  "line": 175,
+  "claim": {
+   "name": "KnownHashingOperationAlgorithm: MD5"
+  },
+  "id": "f297"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/icon/SystemIconCache.java",
+  "line": 175,
+  "claim": {
+   "name": "KnownHashingOperation:"
+  },
+  "id": "f355"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/secret/DataStorageEncryptionKey.java",
+  "line": 27,
+  "claim": {
+   "name": "AES-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "block-cipher",
+    "parameterSetIdentifier": "256",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  },
+  "id": "f148"
+ }
+]

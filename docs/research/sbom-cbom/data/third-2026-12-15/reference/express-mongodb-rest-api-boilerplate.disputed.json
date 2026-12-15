@@ -1,0 +1,26 @@
+[
+ {
+  "repo": "express-mongodb-rest-api-boilerplate",
+  "file": "src/domains/notifications/delivery/utils.ts",
+  "line": 46,
+  "api": "cipher.getAuthTag",
+  "what": "AES-256-GCM authentication tag",
+  "id": "express-mongodb-rest-api-boilerplate-1"
+ },
+ {
+  "repo": "express-mongodb-rest-api-boilerplate",
+  "file": "src/domains/notifications/delivery/utils.ts",
+  "line": 65,
+  "api": "decipher.setAuthTag",
+  "what": "AES-256-GCM tag verification",
+  "id": "express-mongodb-rest-api-boilerplate-2"
+ },
+ {
+  "repo": "express-mongodb-rest-api-boilerplate",
+  "file": "src/app/http/app.ts",
+  "line": 31,
+  "api": "helmet strictTransportSecurity",
+  "what": "HSTS header (enabled in production)",
+  "id": "express-mongodb-rest-api-boilerplate-3"
+ }
+]

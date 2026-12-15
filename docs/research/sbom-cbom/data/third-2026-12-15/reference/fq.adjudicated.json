@@ -1,0 +1,11 @@
+[
+{"id":"fq-1","verdict":"keep","line":66,"reason":"md5.New/sha1.New used for TLS 1.0/1.1 PRF; line 135 only crypto.Hash(0)"},
+{"id":"fq-2","verdict":"drop","reason":"decoder ID-to-name table, no hash/curve binding"},
+{"id":"fq-3","verdict":"drop","reason":"decoder ID-to-name table, no crypto call"},
+{"id":"fq-4","verdict":"drop","reason":"cipher suite ID-to-name lookup only"},
+{"id":"fq-5","verdict":"keep","line":451,"reason":"configures TLS Decryptor with version, suite, master secret"},
+{"id":"fq-6","verdict":"drop","reason":"tag-to-name table for decoder display"},
+{"id":"fq-7","verdict":"keep","line":69,"reason":"table binds hash operation to digest size"},
+{"id":"fq-8","verdict":"drop","reason":"opcode name table, no crypto done"},
+{"id":"fq-9","verdict":"drop","reason":"keylog label parsing table, not an algorithm binding"}
+]

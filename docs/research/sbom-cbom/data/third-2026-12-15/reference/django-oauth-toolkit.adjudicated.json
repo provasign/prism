@@ -1,0 +1,67 @@
+[
+ {
+  "id": "django-oauth-toolkit-1",
+  "verdict": "keep",
+  "reason": "JWT client assertion signing with configured alg",
+  "line": 318
+ },
+ {
+  "id": "django-oauth-toolkit-2",
+  "verdict": "drop",
+  "reason": "advertises configured alg names only"
+ },
+ {
+  "id": "django-oauth-toolkit-3",
+  "verdict": "drop",
+  "reason": "discovery metadata advertising RS256; no crypto call"
+ },
+ {
+  "id": "django-oauth-toolkit-4",
+  "verdict": "drop",
+  "reason": "advertises algs in metadata; no crypto call"
+ },
+ {
+  "id": "django-oauth-toolkit-5",
+  "verdict": "drop",
+  "reason": "empty JWKSet container; key parsing is elsewhere"
+ },
+ {
+  "id": "django-oauth-toolkit-6",
+  "verdict": "drop",
+  "reason": "allow-list of names advertised"
+ },
+ {
+  "id": "django-oauth-toolkit-7",
+  "verdict": "drop",
+  "reason": "allow-list of names advertised"
+ },
+ {
+  "id": "django-oauth-toolkit-8",
+  "verdict": "keep",
+  "reason": "JWK set export of public keys (key serialization)",
+  "line": 668
+ },
+ {
+  "id": "django-oauth-toolkit-9",
+  "verdict": "keep",
+  "reason": "random registration token via CSPRNG generator",
+  "line": 581
+ },
+ {
+  "id": "django-oauth-toolkit-10",
+  "verdict": "keep",
+  "reason": "Django password hasher identification",
+  "line": 102
+ },
+ {
+  "id": "django-oauth-toolkit-11",
+  "verdict": "keep",
+  "reason": "Django password hasher identification",
+  "line": 917
+ },
+ {
+  "id": "django-oauth-toolkit-12",
+  "verdict": "drop",
+  "reason": "duplicate of item 1 same call"
+ }
+]

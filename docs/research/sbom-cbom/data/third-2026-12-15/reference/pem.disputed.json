@@ -1,0 +1,170 @@
+[
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 785,
+  "api": "openssl x509 -CA / -CAkey",
+  "what": "CA-signed certificate issuance",
+  "id": "pem-1"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 1052,
+  "api": "openssl pkey -text_pub",
+  "what": "public key text/modulus from private key",
+  "id": "pem-2"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 1055,
+  "api": "openssl req/x509 -modulus",
+  "what": "RSA modulus extraction",
+  "id": "pem-3"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 2026,
+  "api": "parse Signature Algorithm",
+  "what": "certificate signature algorithm name from openssl text",
+  "id": "pem-4"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 2036,
+  "api": "parse Public Key Algorithm",
+  "what": "certificate public key algorithm from openssl text",
+  "id": "pem-5"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 101,
+  "api": "require('node:crypto').createHash/getFips",
+  "what": "MD5 hash / FIPS mode check",
+  "id": "pem-6"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 279,
+  "api": "helper.ciphers / createPasswordFile",
+  "what": "private key encryption with selectable cipher (aes128/192/256, camellia, des, des3, idea)",
+  "id": "pem-7"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 593,
+  "api": "openssl config subjectKeyIdentifier = hash",
+  "what": "X.509 subject key identifier (SHA-1 key hash)",
+  "id": "pem-8"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 617,
+  "api": "openssl config subjectKeyIdentifier = hash",
+  "what": "X.509 subject key identifier (SHA-1 key hash)",
+  "id": "pem-9"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 1037,
+  "api": "openssl req/pkey/x509 -modulus/-text_pub",
+  "what": "RSA modulus extraction from certificate, CSR or key",
+  "id": "pem-10"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 1158,
+  "api": "openssl asn1parse",
+  "what": "DH prime extraction",
+  "id": "pem-11"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 1228,
+  "api": "openssl x509 -<hash>",
+  "what": "fingerprint digest",
+  "id": "pem-12"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 1404,
+  "api": "openssl pkcs12 -nodes",
+  "what": "PKCS#12 key extraction without encryption",
+  "id": "pem-13"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/pem.ts",
+  "line": 1529,
+  "api": "openssl pkcs8 -nocrypt",
+  "what": "unencrypted PKCS#8 output",
+  "id": "pem-14"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/helper.ts",
+  "line": 5,
+  "api": "require('crypto')",
+  "what": "crypto module import",
+  "id": "pem-15"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/openssl.ts",
+  "line": 8,
+  "api": "require('crypto')",
+  "what": "crypto module import",
+  "id": "pem-16"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/ca.ts",
+  "line": 3,
+  "api": "require('crypto').randomBytes",
+  "what": "randomBytes import",
+  "id": "pem-17"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/ca.ts",
+  "line": 185,
+  "api": "openssl config subjectKeyIdentifier = hash",
+  "what": "X.509 subject key identifier",
+  "id": "pem-18"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/ca.ts",
+  "line": 266,
+  "api": "openssl config subjectKeyIdentifier = hash",
+  "what": "X.509 subject key identifier",
+  "id": "pem-19"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/ca.ts",
+  "line": 92,
+  "api": "openssl config keyUsage",
+  "what": "digitalSignature, keyEncipherment",
+  "id": "pem-20"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/convert.ts",
+  "line": 9,
+  "api": "require('node:crypto').getFips",
+  "what": "FIPS mode check",
+  "id": "pem-21"
+ }
+]

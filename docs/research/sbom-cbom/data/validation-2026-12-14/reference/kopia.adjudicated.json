@@ -1,0 +1,243 @@
+[
+ {
+  "id": "kopia-1",
+  "verdict": "keep",
+  "line": 133,
+  "reason": "sha256.Size fixes SHA-256 fingerprint pinning in TLS config"
+ },
+ {
+  "id": "kopia-2",
+  "verdict": "keep",
+  "line": 20,
+  "reason": "HKDF key derivation for AES key"
+ },
+ {
+  "id": "kopia-3",
+  "verdict": "keep",
+  "line": 25,
+  "reason": "HKDF key derivation for auth data"
+ },
+ {
+  "id": "kopia-4",
+  "verdict": "drop",
+  "reason": "constant only, no crypto call"
+ },
+ {
+  "id": "kopia-5",
+  "verdict": "drop",
+  "reason": "test helper package"
+ },
+ {
+  "id": "kopia-6",
+  "verdict": "drop",
+  "reason": "test helper package"
+ },
+ {
+  "id": "kopia-7",
+  "verdict": "drop",
+  "reason": "test helper package"
+ },
+ {
+  "id": "kopia-8",
+  "verdict": "keep",
+  "line": 283,
+  "reason": "HS256 JWT signing method; line corrected"
+ },
+ {
+  "id": "kopia-9",
+  "verdict": "keep",
+  "line": 45,
+  "reason": "password KDF call"
+ },
+ {
+  "id": "kopia-10",
+  "verdict": "drop",
+  "reason": "constant naming default algorithm"
+ },
+ {
+  "id": "kopia-11",
+  "verdict": "drop",
+  "reason": "constant naming default algorithm"
+ },
+ {
+  "id": "kopia-12",
+  "verdict": "keep",
+  "line": 54,
+  "reason": "HMAC-SHA256 append"
+ },
+ {
+  "id": "kopia-13",
+  "verdict": "keep",
+  "line": 60,
+  "reason": "HMAC-SHA256 verify"
+ },
+ {
+  "id": "kopia-14",
+  "verdict": "drop",
+  "reason": "name constant, not a table"
+ },
+ {
+  "id": "kopia-15",
+  "verdict": "keep",
+  "line": 47,
+  "reason": "HMAC-SHA256 append"
+ },
+ {
+  "id": "kopia-16",
+  "verdict": "keep",
+  "line": 67,
+  "reason": "HMAC-SHA256 verify"
+ },
+ {
+  "id": "kopia-17",
+  "verdict": "keep",
+  "line": 214,
+  "reason": "TLS fingerprint-pinned transport configuration"
+ },
+ {
+  "id": "kopia-18",
+  "verdict": "keep",
+  "line": 30,
+  "reason": "RSA self-signed cert generation with key size"
+ },
+ {
+  "id": "kopia-19",
+  "verdict": "drop",
+  "reason": "names default algorithm constant only"
+ },
+ {
+  "id": "kopia-20",
+  "verdict": "drop",
+  "reason": "name constant only"
+ },
+ {
+  "id": "kopia-21",
+  "verdict": "drop",
+  "reason": "name constant only"
+ },
+ {
+  "id": "kopia-22",
+  "verdict": "drop",
+  "reason": "name constant only"
+ },
+ {
+  "id": "kopia-23",
+  "verdict": "keep",
+  "line": 73,
+  "reason": "KDF call for format key"
+ },
+ {
+  "id": "kopia-24",
+  "verdict": "keep",
+  "line": 198,
+  "reason": "AES-256-GCM encryption"
+ },
+ {
+  "id": "kopia-25",
+  "verdict": "keep",
+  "line": 207,
+  "reason": "AES-256-GCM decryption"
+ },
+ {
+  "id": "kopia-26",
+  "verdict": "keep",
+  "line": 159,
+  "reason": "password KDF for cache key"
+ },
+ {
+  "id": "kopia-27",
+  "verdict": "keep",
+  "line": 402,
+  "reason": "HKDF derivation of HMAC secret"
+ },
+ {
+  "id": "kopia-28",
+  "verdict": "keep",
+  "line": 149,
+  "reason": "HKDF key derivation"
+ },
+ {
+  "id": "kopia-29",
+  "verdict": "keep",
+  "line": 160,
+  "reason": "HKDF key derivation"
+ },
+ {
+  "id": "kopia-30",
+  "verdict": "drop",
+  "reason": "constant naming default only"
+ },
+ {
+  "id": "kopia-31",
+  "verdict": "keep",
+  "line": 896,
+  "reason": "TLS config pinning cert fingerprint"
+ },
+ {
+  "id": "kopia-32",
+  "verdict": "keep",
+  "line": 321,
+  "reason": "TLS root CA pool configuration"
+ },
+ {
+  "id": "kopia-33",
+  "verdict": "keep",
+  "line": 293,
+  "reason": "writes X.509 certificate as PEM"
+ },
+ {
+  "id": "kopia-34",
+  "verdict": "keep",
+  "line": 269,
+  "reason": "TLS transport pinning cert fingerprint"
+ },
+ {
+  "id": "kopia-35",
+  "verdict": "drop",
+  "reason": "password auth, no algorithm fixed"
+ },
+ {
+  "id": "kopia-36",
+  "verdict": "keep",
+  "line": 450,
+  "reason": "parses PEM certificate and key"
+ },
+ {
+  "id": "kopia-37",
+  "verdict": "drop",
+  "reason": "credential wrapper, duplicate of parse site"
+ },
+ {
+  "id": "kopia-38",
+  "verdict": "keep",
+  "line": 68,
+  "reason": "crypto.createHash sha256; line corrected"
+ },
+ {
+  "id": "kopia-39",
+  "verdict": "drop",
+  "reason": "same hash as line 68"
+ },
+ {
+  "id": "kopia-40",
+  "verdict": "keep",
+  "line": 244,
+  "reason": "certificate trust by SHA-256 fingerprint; line corrected"
+ },
+ {
+  "id": "kopia-41",
+  "verdict": "drop",
+  "reason": "benchmark tool"
+ },
+ {
+  "id": "kopia-42",
+  "verdict": "keep",
+  "line": 121,
+  "reason": "configures RSA key size for TLS cert"
+ },
+ {
+  "id": "kopia-43",
+  "verdict": "drop",
+  "reason": "dial only, no algorithm fixed"
+ }
+]

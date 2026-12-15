@@ -505,10 +505,22 @@ which reads a part of a key made elsewhere, and every operation on a value whose
 argon2, `ecdsa`, `rsa`), which is less exact; a document with Python sites says so and is marked
 incomplete. An index an older engine wrote may lack sites and is rebuilt first.
 
+JWT and JOSE libraries are read too: golang-jwt and go-jose in Go; auth0 java-jwt, jjwt and Nimbus
+in Java; PyJWT and python-jose in Python; and `jsonwebtoken`, `jose`, `jsencrypt`, `node-rsa`,
+`elliptic`, `tweetnacl` and `node-forge` in JavaScript, read by name from their imports. An
+algorithm a token is signed or verified with (`"RS256"`, `SignatureAlgorithm.ES256`,
+`Algorithm.RSA256(...)`, a library's default such as `jsonwebtoken`'s HS256) is listed as the
+signature or MAC it names. A Python module a repository file re-exports (a `LazyModule` or
+`TYPE_CHECKING` import) is followed to the calls made through it. A cipher-suite name in a mapping
+table (`"ECDHE-RSA-AES128-SHA": "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA"`) or in a test's expected
+value names no suite the code uses and is not listed. A component's `cryptoFunctions` are every
+site's; each occurrence's `additionalContext` says the function its own site performs
+(`function: keygen`).
+
 Not in a CBOM: cryptography done inside a third-party library the code calls (BouncyCastle, npm
 packages such as `jws`, Go modules such as certmagic or circl) is not followed into the library; a
 cipher-string keyword (`HIGH`) is not expanded into suites; an algorithm
-named only by a string a library interprets (a JOSE `HS256`) is not listed; PEM encoding and
+named only by a string a library other than those above interprets is not listed; PEM encoding and
 decoding calls are not recorded; Kotlin is not covered.
 
 Both mark the document incomplete, in its `compositions` and a `prism:*:incomplete` property, when

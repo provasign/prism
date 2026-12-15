@@ -1,0 +1,86 @@
+[
+ {
+  "repo": "cfworker",
+  "file": "packages/jwt/src/algs.ts",
+  "line": 2,
+  "api": "algToHash table",
+  "what": "JWS RS256 -> SHA-256"
+ },
+ {
+  "repo": "cfworker",
+  "file": "packages/jwt/src/algs.ts",
+  "line": 3,
+  "api": "algToHash table",
+  "what": "JWS RS384 -> SHA-384"
+ },
+ {
+  "repo": "cfworker",
+  "file": "packages/jwt/src/algs.ts",
+  "line": 4,
+  "api": "algToHash table",
+  "what": "JWS RS512 -> SHA-512"
+ },
+ {
+  "repo": "cfworker",
+  "file": "packages/jwt/src/verify.ts",
+  "line": 26,
+  "api": "crypto.subtle.verify",
+  "what": "RSASSA-PKCS1-v1_5 signature verification (RS256/384/512)"
+ },
+ {
+  "repo": "cfworker",
+  "file": "packages/jwt/src/jwks.ts",
+  "line": 49,
+  "api": "algToHash lookup",
+  "what": "JWK alg to hash, default SHA-256"
+ },
+ {
+  "repo": "cfworker",
+  "file": "packages/jwt/src/jwks.ts",
+  "line": 57,
+  "api": "crypto.subtle.importKey",
+  "what": "RSA public key from JWK, RSASSA-PKCS1-v1_5, verify only"
+ },
+ {
+  "repo": "cfworker",
+  "file": "packages/cosmos/src/signer.ts",
+  "line": 9,
+  "api": "crypto.subtle.importKey",
+  "what": "HMAC-SHA-256 raw master key, sign"
+ },
+ {
+  "repo": "cfworker",
+  "file": "packages/cosmos/src/signer.ts",
+  "line": 22,
+  "api": "crypto.subtle.sign",
+  "what": "HMAC-SHA-256 signature"
+ },
+ {
+  "repo": "cfworker",
+  "file": "packages/site/src/inline-styles.ts",
+  "line": 42,
+  "api": "crypto.subtle.digest",
+  "what": "SHA-256 digest of CSS (CSP hash)"
+ },
+ {
+  "repo": "cfworker",
+  "file": "packages/sentry/src/capture.ts",
+  "line": 101,
+  "api": "crypto.randomUUID",
+  "what": "random UUID v4 event id"
+ },
+ {
+  "repo": "cfworker",
+  "file": "packages/uuid/src/index.ts",
+  "line": 14,
+  "api": "crypto.randomUUID",
+  "what": "random UUID v4"
+ },
+ {
+  "repo": "cfworker",
+  "file": "packages/uuid/src/index.ts",
+  "line": 17,
+  "api": "crypto.getRandomValues",
+  "what": "16 random bytes for UUID v4"
+ }
+]

@@ -1,0 +1,122 @@
+[
+ {
+  "id": "pem-1",
+  "verdict": "keep",
+  "line": 785,
+  "reason": "openssl CA signing of certificate"
+ },
+ {
+  "id": "pem-2",
+  "verdict": "keep",
+  "line": 1052,
+  "reason": "openssl pkey public key text output"
+ },
+ {
+  "id": "pem-3",
+  "verdict": "keep",
+  "line": 1055,
+  "reason": "openssl modulus extraction from cert/CSR"
+ },
+ {
+  "id": "pem-4",
+  "verdict": "keep",
+  "line": 2026,
+  "reason": "certificate signature algorithm parsed from x509 text"
+ },
+ {
+  "id": "pem-5",
+  "verdict": "keep",
+  "line": 2036,
+  "reason": "certificate public key algorithm parsed"
+ },
+ {
+  "id": "pem-6",
+  "verdict": "keep",
+  "line": 107,
+  "reason": "createHash('md5') call; line 101 is import"
+ },
+ {
+  "id": "pem-7",
+  "verdict": "keep",
+  "line": 279,
+  "reason": "cipher selection for private key encryption"
+ },
+ {
+  "id": "pem-8",
+  "verdict": "keep",
+  "line": 593,
+  "reason": "subjectKeyIdentifier hash extension config"
+ },
+ {
+  "id": "pem-9",
+  "verdict": "keep",
+  "line": 617,
+  "reason": "subjectKeyIdentifier hash extension config"
+ },
+ {
+  "id": "pem-10",
+  "verdict": "drop",
+  "reason": "line is type='req' header detection; modulus covered by pem-3"
+ },
+ {
+  "id": "pem-11",
+  "verdict": "keep",
+  "line": 1158,
+  "reason": "openssl asn1parse of DH parameters"
+ },
+ {
+  "id": "pem-12",
+  "verdict": "keep",
+  "line": 1228,
+  "reason": "openssl x509 fingerprint with chosen hash"
+ },
+ {
+  "id": "pem-13",
+  "verdict": "keep",
+  "line": 1404,
+  "reason": "pkcs12 -nodes key output config"
+ },
+ {
+  "id": "pem-14",
+  "verdict": "keep",
+  "line": 1529,
+  "reason": "pkcs8 -nocrypt output config"
+ },
+ {
+  "id": "pem-15",
+  "verdict": "drop",
+  "reason": "import only; usage is randomBytes elsewhere"
+ },
+ {
+  "id": "pem-16",
+  "verdict": "drop",
+  "reason": "import only"
+ },
+ {
+  "id": "pem-17",
+  "verdict": "drop",
+  "reason": "import only"
+ },
+ {
+  "id": "pem-18",
+  "verdict": "keep",
+  "line": 185,
+  "reason": "subjectKeyIdentifier hash extension config"
+ },
+ {
+  "id": "pem-19",
+  "verdict": "keep",
+  "line": 266,
+  "reason": "subjectKeyIdentifier hash extension config"
+ },
+ {
+  "id": "pem-20",
+  "verdict": "drop",
+  "reason": "keyUsage names no algorithm; extension profile only"
+ },
+ {
+  "id": "pem-21",
+  "verdict": "drop",
+  "reason": "import and FIPS mode check, no algorithm"
+ }
+]

@@ -1,0 +1,127 @@
+[
+ {
+  "id": "f040",
+  "verdict": "CORRECT",
+  "reason": "getRandomValues on platform crypto: CSPRNG"
+ },
+ {
+  "id": "f115",
+  "verdict": "CORRECT",
+  "reason": "getRandomValues fills 64-byte PBKDF2 salt"
+ },
+ {
+  "id": "f328",
+  "verdict": "CORRECT",
+  "reason": "createHash with caller-supplied algorithm; unspecified hash is accurate"
+ },
+ {
+  "id": "f207",
+  "verdict": "PARTIAL",
+  "reason": "createCipheriv with variable algorithm; only encrypt here, no keygen/decrypt"
+ },
+ {
+  "id": "f200",
+  "verdict": "PARTIAL",
+  "reason": "createDecipheriv with variable algorithm; only decrypt here, no keygen/encrypt"
+ },
+ {
+  "id": "f041",
+  "verdict": "CORRECT",
+  "reason": "createHmac with variable hash; digest on line"
+ },
+ {
+  "id": "f050",
+  "verdict": "CORRECT",
+  "reason": "subtle.digest SHA-256"
+ },
+ {
+  "id": "f076",
+  "verdict": "CORRECT",
+  "reason": "os.urandom(16) CSPRNG used for key bytes"
+ },
+ {
+  "id": "f182",
+  "verdict": "PARTIAL",
+  "reason": "AES-128-ECB encrypt init; claim has no algorithm properties"
+ },
+ {
+  "id": "f260",
+  "verdict": "PARTIAL",
+  "reason": "Line is ctx free next to AES-128-ECB init; claim vague"
+ },
+ {
+  "id": "f196",
+  "verdict": "WRONG",
+  "reason": "Only an import of hashlib"
+ },
+ {
+  "id": "f293",
+  "verdict": "WRONG",
+  "reason": "Import of compare_digest, not an HMAC computation"
+ },
+ {
+  "id": "f270",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha256 factory"
+ },
+ {
+  "id": "f047",
+  "verdict": "WRONG",
+  "reason": "Import only"
+ },
+ {
+  "id": "f258",
+  "verdict": "WRONG",
+  "reason": "Import only"
+ },
+ {
+  "id": "f029",
+  "verdict": "PARTIAL",
+  "reason": "hashlib.new(algo) hash with variable algorithm; unnamed"
+ },
+ {
+  "id": "f269",
+  "verdict": "WRONG",
+  "reason": "Import only"
+ },
+ {
+  "id": "f334",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha256 over path"
+ },
+ {
+  "id": "f110",
+  "verdict": "WRONG",
+  "reason": "Import only"
+ },
+ {
+  "id": "f292",
+  "verdict": "CORRECT",
+  "reason": "pbkdf2_hmac with sha256"
+ },
+ {
+  "id": "f134",
+  "verdict": "CORRECT",
+  "reason": "os.urandom(32) CSPRNG"
+ },
+ {
+  "id": "f242",
+  "verdict": "WRONG",
+  "reason": "Test chunk id literal, not a cryptographic key"
+ },
+ {
+  "id": "f212",
+  "verdict": "CORRECT",
+  "reason": "os.urandom CSPRNG call"
+ },
+ {
+  "id": "f301",
+  "verdict": "CORRECT",
+  "reason": "os.urandom CSPRNG calls"
+ },
+ {
+  "id": "f035",
+  "verdict": "CORRECT",
+  "reason": "os.urandom CSPRNG calls"
+ }
+]

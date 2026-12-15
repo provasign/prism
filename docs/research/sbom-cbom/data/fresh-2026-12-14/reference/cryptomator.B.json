@@ -1,0 +1,849 @@
+[
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/keyloading/hub/JWEHelper.java",
+  "line": 48,
+  "api": "PasswordBasedDecrypter",
+  "what": "JWE password-based decryption (PBES2) of user key with setup code"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/keyloading/hub/JWEHelper.java",
+  "line": 57,
+  "api": "ECDHDecrypter",
+  "what": "JWE ECDH-ES decryption with EC device private key"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/keyloading/hub/JWEHelper.java",
+  "line": 73,
+  "api": "KeyFactory.getInstance",
+  "what": "EC private key (PKCS#8) decoding"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/keyloading/hub/JWEHelper.java",
+  "line": 74,
+  "api": "KeyFactory.generatePrivate",
+  "what": "EC private key from PKCS8EncodedKeySpec"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/keyloading/hub/JWEHelper.java",
+  "line": 96,
+  "api": "KeyFactory.getInstance",
+  "what": "EC public key (X.509 SPKI) decoding"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/keyloading/hub/JWEHelper.java",
+  "line": 97,
+  "api": "KeyFactory.generatePublic",
+  "what": "EC public key from X509EncodedKeySpec"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/keyloading/hub/JWEHelper.java",
+  "line": 117,
+  "api": "ECKeyGenerator",
+  "what": "EC key generation, curve P-384 (ephemeral key)"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/keyloading/hub/JWEHelper.java",
+  "line": 119,
+  "api": "JWEHeader.Builder",
+  "what": "JWE alg ECDH-ES, enc A256GCM"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/keyloading/hub/JWEHelper.java",
+  "line": 122,
+  "api": "ECDHEncrypter",
+  "what": "JWE ECDH-ES encryption to EC public key (A256GCM)"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/keyloading/hub/JWEHelper.java",
+  "line": 131,
+  "api": "ECDHDecrypter",
+  "what": "JWE ECDH-ES decryption of vault key with EC private key"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/X509Helper.java",
+  "line": 73,
+  "api": "CertificateFactory.getInstance",
+  "what": "X.509 certificate factory (cert path)"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/X509Helper.java",
+  "line": 74,
+  "api": "CertificateFactory.generateCertPath",
+  "what": "X.509 certificate chain"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/X509Helper.java",
+  "line": 75,
+  "api": "PKIXParameters/TrustAnchor",
+  "what": "PKIX trust anchor = root certificate"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/X509Helper.java",
+  "line": 78,
+  "api": "CertPathValidator.getInstance",
+  "what": "PKIX certificate path validation (revocation disabled)"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/X509Helper.java",
+  "line": 98,
+  "api": "CertificateFactory.getInstance",
+  "what": "X.509 certificate parsing from DER"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/X509Helper.java",
+  "line": 99,
+  "api": "CertificateFactory.generateCertificate",
+  "what": "X.509 certificate parsing from DER"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/LicenseChecker.java",
+  "line": 32,
+  "api": "embedded PEM certificate",
+  "what": "license root CA X.509 certificate (Ed25519 key)"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/LicenseChecker.java",
+  "line": 65,
+  "api": "KeyFactory.getInstance",
+  "what": "EC public key (X.509 SPKI) for legacy license verification (secp521r1)"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/LicenseChecker.java",
+  "line": 80,
+  "api": "JWT.decode",
+  "what": "JWT license token parse (x5c header)"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/LicenseChecker.java",
+  "line": 95,
+  "api": "Algorithm.ECDSA512",
+  "what": "JWT ES512 (ECDSA P-521 / SHA-512) verification"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/LicenseChecker.java",
+  "line": 96,
+  "api": "JWTVerifier.verify",
+  "what": "JWT signature verification ES512"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/CommonsModule.java",
+  "line": 51,
+  "api": "embedded EC public key",
+  "what": "license public key, EC secp521r1 (X.509 SPKI base64)"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/CommonsModule.java",
+  "line": 63,
+  "api": "SecureRandom.getInstanceStrong",
+  "what": "strong CSPRNG for keys, salts, TLS"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/CommonsModule.java",
+  "line": 72,
+  "api": "MasterkeyFileAccess",
+  "what": "masterkey file: scrypt KDF + AES key wrap with empty pepper, SecureRandom salt"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/CryptomatorMKFValidator.java",
+  "line": 23,
+  "api": "MasterkeyFileValidator.DEFAULT.validate",
+  "what": "scrypt parameter bounds (N, r)"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/CryptomatorMKFValidator.java",
+  "line": 27,
+  "api": "scrypt memory limit",
+  "what": "scrypt cost*blocksize memory cap 64 MiB"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/settings/DeviceKey.java",
+  "line": 67,
+  "api": "randomPassword",
+  "what": "random PKCS#12 passphrase from SecureRandom"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/settings/DeviceKey.java",
+  "line": 82,
+  "api": "P384KeyPair.load",
+  "what": "EC P-384 device key pair from PKCS#12 file"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/settings/DeviceKey.java",
+  "line": 86,
+  "api": "P384KeyPair.generate",
+  "what": "EC P-384 key pair generation"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/settings/DeviceKey.java",
+  "line": 93,
+  "api": "P384KeyPair.store",
+  "what": "EC P-384 key pair stored as PKCS#12 with passphrase"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/settings/DeviceKey.java",
+  "line": 112,
+  "api": "SecureRandom.nextLong",
+  "what": "random passphrase UUID from CSPRNG"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/recovery/MasterkeyService.java",
+  "line": 42,
+  "api": "MasterkeyFileAccess.load",
+  "what": "masterkey file load (scrypt + AES key unwrap)"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/recovery/MasterkeyService.java",
+  "line": 48,
+  "api": "UUID.randomUUID",
+  "what": "temporary passphrase from random UUID"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/recovery/MasterkeyService.java",
+  "line": 80,
+  "api": "CryptorProvider.forScheme/provide",
+  "what": "cryptolib Cryptor per cipher combo scheme (SIV_CTRMAC / SIV_GCM), SecureRandom strong"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/recovery/MasterkeyService.java",
+  "line": 80,
+  "api": "SecureRandom.getInstanceStrong",
+  "what": "strong CSPRNG"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/recovery/MasterkeyService.java",
+  "line": 90,
+  "api": "fileHeaderCryptor.decryptHeader",
+  "what": "file header decryption to detect cipher scheme"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/recovery/CryptoFsInitializer.java",
+  "line": 27,
+  "api": "CryptoFileSystemProperties.withCipherCombo",
+  "what": "vault cipher combo scheme"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/recovery/CryptoFsInitializer.java",
+  "line": 28,
+  "api": "CryptoFileSystemProperties.withKeyLoader",
+  "what": "masterkey loader"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/recovery/CryptoFsInitializer.java",
+  "line": 31,
+  "api": "CryptoFileSystemProvider.initialize",
+  "what": "vault init: signed vault config JWT (HS256 by masterkey)"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/vaults/Vault.java",
+  "line": 156,
+  "api": "CryptoFileSystemProperties.withKeyLoader",
+  "what": "vault masterkey loader for encrypted filesystem"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/vaults/Vault.java",
+  "line": 166,
+  "api": "CryptoFileSystemProvider.newFileSystem",
+  "what": "encrypted filesystem (AES-SIV/CTR-HMAC or AES-GCM)"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/vaults/Vault.java",
+  "line": 507,
+  "api": "CryptoFileSystem.getCleartextName",
+  "what": "filename decryption (AES-SIV)"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/vaults/VaultConfigCache.java",
+  "line": 73,
+  "api": "VaultConfig.decode",
+  "what": "vault config JWT parse"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/networking/SSLContextDifferentTrustStoreBase.java",
+  "line": 23,
+  "api": "TrustManagerFactory.getInstance",
+  "what": "default trust manager algorithm (PKIX), custom trust store"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/networking/SSLContextDifferentTrustStoreBase.java",
+  "line": 26,
+  "api": "SSLContext.getInstance",
+  "what": "TLS (default protocol set)"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/networking/SSLContextDifferentTrustStoreBase.java",
+  "line": 27,
+  "api": "SSLContext.init",
+  "what": "TLS context with custom trust managers and SecureRandom"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/networking/SSLContextDifferentTrustStoreBase.java",
+  "line": 39,
+  "api": "KeyStore.load",
+  "what": "trust store initialization"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/networking/SSLContextWithWindowsCertStore.java",
+  "line": 33,
+  "api": "KeyStore.getInstance",
+  "what": "WINDOWS-ROOT trust store"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/networking/SSLContextWithWindowsCertStore.java",
+  "line": 43,
+  "api": "Provider",
+  "what": "custom security Provider for combined KeyStore"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/networking/SSLContextWithWindowsCertStore.java",
+  "line": 44,
+  "api": "KeyStore (custom SPI)",
+  "what": "combined read-only trust store (Windows root + JDK cacerts)"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/networking/SSLContextWithWindowsCertStore.java",
+  "line": 64,
+  "api": "KeyStore.getInstance(File,char[])",
+  "what": "JDK cacerts trust store"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/networking/SSLContextWithMacKeychain.java",
+  "line": 20,
+  "api": "KeyStore.getInstance",
+  "what": "macOS KeychainStore trust store"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/networking/SSLContextWithMacKeychain.java",
+  "line": 21,
+  "api": "KeyStore.getInstance",
+  "what": "macOS KeychainStore-ROOT trust store"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/networking/SSLContextWithMacKeychain.java",
+  "line": 27,
+  "api": "KeyStore (custom SPI)",
+  "what": "combined read-only trust store (macOS keychain)"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/networking/SSLContextWithPKCS12TrustStore.java",
+  "line": 29,
+  "api": "KeyStore.getInstance(File,char[])",
+  "what": "PKCS#12 trust store file"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/networking/CombinedKeyStoreSpi.java",
+  "line": 47,
+  "api": "KeyStore.getKey",
+  "what": "key lookup in combined keystore"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/networking/CombinedKeyStoreSpi.java",
+  "line": 60,
+  "api": "KeyStore.getCertificateChain",
+  "what": "certificate chain lookup in combined keystore"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/networking/CombinedKeyStoreSpi.java",
+  "line": 73,
+  "api": "KeyStore.getCertificate",
+  "what": "certificate lookup in combined keystore"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/launcher/Cryptomator.java",
+  "line": 129,
+  "api": "SSLContext.setDefault",
+  "what": "JVM default TLS context with custom trust store"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/keyloading/hub/HubKeyLoadingModule.java",
+  "line": 56,
+  "api": "MessageDigestSupplier.SHA256",
+  "what": "SHA-256 of device public key (device id)"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/keyloading/hub/RegisterDeviceController.java",
+  "line": 135,
+  "api": "JWEHelper.decodeECPublicKey",
+  "what": "EC public key decoding"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/keyloading/hub/RegisterDeviceController.java",
+  "line": 137,
+  "api": "JWEObject.parse/JWEHelper.decryptUserKey",
+  "what": "JWE (PBES2 setup code) user private key decryption"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/keyloading/hub/RegisterDeviceController.java",
+  "line": 138,
+  "api": "JWEHelper.encryptUserKey",
+  "what": "JWE ECDH-ES A256GCM encrypt user key for device P-384 key"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/keyloading/hub/RegisterDeviceController.java",
+  "line": 144,
+  "api": "deviceKeyPair.getPublic().getEncoded",
+  "what": "EC P-384 device public key serialized"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/keyloading/hub/RegisterDeviceController.java",
+  "line": 181,
+  "api": "JWEHelper.decryptVaultKey",
+  "what": "JWE ECDH-ES vault key decryption with device private key"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/keyloading/hub/RegisterDeviceController.java",
+  "line": 182,
+  "api": "JWEHelper.encryptVaultKey",
+  "what": "JWE ECDH-ES A256GCM vault key re-encryption to user public key"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/keyloading/hub/LegacyRegisterDeviceController.java",
+  "line": 76,
+  "api": "JWT.decode",
+  "what": "bearer access token JWT parse"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/keyloading/hub/LegacyRegisterDeviceController.java",
+  "line": 102,
+  "api": "keyPair.getPublic().getEncoded",
+  "what": "EC P-384 device public key serialized"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/keyloading/hub/ReceiveKeyController.java",
+  "line": 244,
+  "api": "JWEObject.parse",
+  "what": "vault key JWE parse"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/keyloading/hub/ReceiveKeyController.java",
+  "line": 245,
+  "api": "JWEObject.parse",
+  "what": "user key JWE parse"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/keyloading/hub/ReceiveKeyController.java",
+  "line": 293,
+  "api": "JWEObject.parse",
+  "what": "legacy vault key JWE parse"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/keyloading/hub/ReceivedKey.java",
+  "line": 28,
+  "api": "JWEHelper.decryptUserKey",
+  "what": "JWE ECDH-ES user key decryption"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/keyloading/hub/ReceivedKey.java",
+  "line": 29,
+  "api": "JWEHelper.decryptVaultKey",
+  "what": "JWE ECDH-ES vault key decryption"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/keyloading/hub/ReceivedKey.java",
+  "line": 42,
+  "api": "JWEHelper.decryptVaultKey",
+  "what": "JWE ECDH-ES legacy vault key decryption"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/keyloading/hub/HubKeyLoadingStrategy.java",
+  "line": 73,
+  "api": "ReceivedKey.decryptMasterkey",
+  "what": "vault masterkey decrypt with device EC private key"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/keyloading/masterkeyfile/MasterkeyFileLoadingStrategy.java",
+  "line": 81,
+  "api": "MasterkeyFileAccess.load",
+  "what": "masterkey file scrypt KDF + AES key unwrap"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/addvaultwizard/CreateNewVaultPasswordController.java",
+  "line": 190,
+  "api": "Masterkey.generate",
+  "what": "random 512-bit masterkey (encryption + MAC key) from SecureRandom"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/addvaultwizard/CreateNewVaultPasswordController.java",
+  "line": 191,
+  "api": "MasterkeyFileAccess.persist",
+  "what": "masterkey file: scrypt KDF + AES key wrap with passphrase"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/addvaultwizard/CreateNewVaultPasswordController.java",
+  "line": 197,
+  "api": "CryptoFileSystemProperties.withCipherCombo",
+  "what": "cipher combo SIV_GCM (AES-SIV names, AES-GCM content)"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/addvaultwizard/CreateNewVaultPasswordController.java",
+  "line": 201,
+  "api": "CryptoFileSystemProvider.initialize",
+  "what": "vault init with signed vault config JWT"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/changepassword/ChangePasswordController.java",
+  "line": 89,
+  "api": "MasterkeyFileAccess.changePassphrase",
+  "what": "rewrap masterkey with new scrypt-derived KEK"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/changepassword/ChangePasswordController.java",
+  "line": 90,
+  "api": "BackupHelper.generateFileIdSuffix",
+  "what": "hash-derived backup suffix of masterkey file bytes"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/convertvault/HubToPasswordConvertController.java",
+  "line": 159,
+  "api": "MasterkeyFileAccess.load",
+  "what": "masterkey file scrypt KDF + AES key unwrap"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/convertvault/HubToPasswordConvertController.java",
+  "line": 160,
+  "api": "UnverifiedVaultConfig.verify",
+  "what": "vault config JWT signature verification with masterkey (HMAC)"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/convertvault/HubToPasswordConvertController.java",
+  "line": 161,
+  "api": "VaultConfig.createNew",
+  "what": "new vault config"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/convertvault/HubToPasswordConvertController.java",
+  "line": 168,
+  "api": "VaultConfig.toToken",
+  "what": "vault config JWT signed with masterkey (HMAC)"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/recoverykey/RecoveryKeyValidateController.java",
+  "line": 126,
+  "api": "UnverifiedVaultConfig.verify",
+  "what": "vault config JWT signature check with recovery key (HMAC)"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/recoverykey/RecoveryKeyFactory.java",
+  "line": 55,
+  "api": "MasterkeyFileAccess.load",
+  "what": "masterkey file scrypt KDF + AES key unwrap"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/recoverykey/RecoveryKeyFactory.java",
+  "line": 56,
+  "api": "Masterkey.getEncoded",
+  "what": "raw 64-byte masterkey exported as recovery key"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/recoverykey/RecoveryKeyFactory.java",
+  "line": 88,
+  "api": "new Masterkey",
+  "what": "masterkey from recovery key bytes"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/recoverykey/RecoveryKeyFactory.java",
+  "line": 93,
+  "api": "BackupHelper.generateFileIdSuffix",
+  "what": "hash-derived backup suffix"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/recoverykey/RecoveryKeyFactory.java",
+  "line": 96,
+  "api": "MasterkeyFileAccess.persist",
+  "what": "masterkey file scrypt KDF + AES key wrap"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/health/StartController.java",
+  "line": 82,
+  "api": "UnverifiedVaultConfig.verify",
+  "what": "vault config JWT signature verification with masterkey (HMAC)"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/health/CheckExecutor.java",
+  "line": 71,
+  "api": "CryptorProvider.forScheme.provide",
+  "what": "Cryptor for vault cipher combo with SecureRandom"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/health/ResultFixApplier.java",
+  "line": 62,
+  "api": "CryptorProvider.forScheme.provide",
+  "what": "Cryptor for vault cipher combo with SecureRandom"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "dist/win/build.ps1",
+  "line": 122,
+  "api": "Get-FileHash",
+  "what": "SHA-256 checksum of JavaFX jmods"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "dist/win/build.ps1",
+  "line": 246,
+  "api": "Get-FileHash",
+  "what": "SHA-256 checksum of update helper"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "dist/win/build.ps1",
+  "line": 304,
+  "api": "Get-FileHash",
+  "what": "SHA-256 checksum of WinFsp installer"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "dist/win/build.ps1",
+  "line": 319,
+  "api": "Get-FileHash",
+  "what": "SHA-256 checksum of WinFsp uninstaller"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "dist/mac/dmg/build.sh",
+  "line": 65,
+  "api": "shasum -a256",
+  "what": "SHA-256 checksum of JavaFX jmods"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "dist/mac/dmg/build.sh",
+  "line": 183,
+  "api": "codesign",
+  "what": "macOS code signing of app bundle"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "dist/linux/appimage/build.sh",
+  "line": 39,
+  "api": "shasum -a256",
+  "what": "SHA-256 checksum of JavaFX jmods"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "mvnw",
+  "line": 233,
+  "api": "sha256sum",
+  "what": "SHA-256 Maven distribution checksum"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "mvnw",
+  "line": 237,
+  "api": "shasum -a 256",
+  "what": "SHA-256 Maven distribution checksum"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "mvnw.cmd",
+  "line": 144,
+  "api": "Get-FileHash",
+  "what": "SHA-256 Maven distribution checksum"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "dist/linux/makepkg/PKGBUILD.template",
+  "line": 26,
+  "api": "sha256sums",
+  "what": "SHA-256 source checksums"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "dist/linux/makepkg/PKGBUILD.template",
+  "line": 33,
+  "api": "validpgpkeys",
+  "what": "PGP key for source signature verification"
+ },
+ {
+  "repo": "cryptomator",
+  "file": ".github/workflows/mac-dmg.yml",
+  "line": 364,
+  "api": "sha256sum/shasum",
+  "what": "SHA-256 checksum of release artifact"
+ },
+ {
+  "repo": "cryptomator",
+  "file": ".github/workflows/mac-dmg.yml",
+  "line": 371,
+  "api": "gpg --detach-sign",
+  "what": "GPG detached signature of release artifact"
+ },
+ {
+  "repo": "cryptomator",
+  "file": ".github/workflows/mac-dmg-x64.yml",
+  "line": 365,
+  "api": "sha256sum/shasum",
+  "what": "SHA-256 checksum of release artifact"
+ },
+ {
+  "repo": "cryptomator",
+  "file": ".github/workflows/mac-dmg-x64.yml",
+  "line": 372,
+  "api": "gpg --detach-sign",
+  "what": "GPG detached signature of release artifact"
+ },
+ {
+  "repo": "cryptomator",
+  "file": ".github/workflows/win-exe.yml",
+  "line": 373,
+  "api": "sha256sum/shasum",
+  "what": "SHA-256 checksum of release artifact"
+ },
+ {
+  "repo": "cryptomator",
+  "file": ".github/workflows/win-exe.yml",
+  "line": 380,
+  "api": "gpg --detach-sign",
+  "what": "GPG detached signature of release artifact"
+ },
+ {
+  "repo": "cryptomator",
+  "file": ".github/workflows/win-exe.yml",
+  "line": 522,
+  "api": "sha256sum/shasum",
+  "what": "SHA-256 checksum of release artifact"
+ },
+ {
+  "repo": "cryptomator",
+  "file": ".github/workflows/win-exe.yml",
+  "line": 529,
+  "api": "gpg --detach-sign",
+  "what": "GPG detached signature of release artifact"
+ },
+ {
+  "repo": "cryptomator",
+  "file": ".github/workflows/draft-release.yml",
+  "line": 64,
+  "api": "gpg --detach-sign",
+  "what": "GPG detached signature of release artifact"
+ },
+ {
+  "repo": "cryptomator",
+  "file": ".github/workflows/draft-release.yml",
+  "line": 176,
+  "api": "sha256sum/shasum",
+  "what": "SHA-256 checksum of release artifact"
+ },
+ {
+  "repo": "cryptomator",
+  "file": ".github/workflows/appimage.yml",
+  "line": 225,
+  "api": "gpg --detach-sign",
+  "what": "GPG detached signature of release artifact"
+ },
+ {
+  "repo": "cryptomator",
+  "file": ".github/workflows/appimage.yml",
+  "line": 226,
+  "api": "gpg --detach-sign",
+  "what": "GPG detached signature of release artifact"
+ },
+ {
+  "repo": "cryptomator",
+  "file": ".github/workflows/appimage.yml",
+  "line": 265,
+  "api": "sha256sum/shasum",
+  "what": "SHA-256 checksum of release artifact"
+ },
+ {
+  "repo": "cryptomator",
+  "file": ".github/workflows/debian.yml",
+  "line": 159,
+  "api": "gpg --detach-sign",
+  "what": "GPG detached signature of release artifact"
+ }
+]

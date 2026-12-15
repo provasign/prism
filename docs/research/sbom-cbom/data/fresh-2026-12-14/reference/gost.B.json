@@ -1,0 +1,856 @@
+[
+ {
+  "repo": "gost",
+  "file": "gost.go",
+  "line": 107,
+  "api": "crypto/rsa.GenerateKey",
+  "what": "RSA 2048 key generation"
+ },
+ {
+  "repo": "gost",
+  "file": "gost.go",
+  "line": 115,
+  "api": "crypto/rand.Int",
+  "what": "random X.509 serial number (128 bit)"
+ },
+ {
+  "repo": "gost",
+  "file": "gost.go",
+  "line": 128,
+  "api": "crypto/x509.CreateCertificate",
+  "what": "self-signed X.509 certificate"
+ },
+ {
+  "repo": "gost",
+  "file": "gost.go",
+  "line": 133,
+  "api": "encoding/pem.EncodeToMemory",
+  "what": "PEM certificate"
+ },
+ {
+  "repo": "gost",
+  "file": "gost.go",
+  "line": 134,
+  "api": "x509.MarshalPKCS1PrivateKey/pem.EncodeToMemory",
+  "what": "PEM RSA private key (PKCS#1)"
+ },
+ {
+  "repo": "gost",
+  "file": "gost.go",
+  "line": 100,
+  "api": "crypto/tls.X509KeyPair",
+  "what": "TLS certificate and key from PEM"
+ },
+ {
+  "repo": "gost",
+  "file": "quic.go",
+  "line": 109,
+  "api": "tls.Config InsecureSkipVerify",
+  "what": "QUIC client TLS, no certificate verification"
+ },
+ {
+  "repo": "gost",
+  "file": "quic.go",
+  "line": 302,
+  "api": "crypto/aes.NewCipher",
+  "what": "AES (key from QUIC config, 256-bit via SHA-256)"
+ },
+ {
+  "repo": "gost",
+  "file": "quic.go",
+  "line": 307,
+  "api": "crypto/cipher.NewGCM",
+  "what": "AES-GCM AEAD"
+ },
+ {
+  "repo": "gost",
+  "file": "quic.go",
+  "line": 313,
+  "api": "crypto/rand.Reader",
+  "what": "random GCM nonce"
+ },
+ {
+  "repo": "gost",
+  "file": "quic.go",
+  "line": 321,
+  "api": "crypto/aes.NewCipher",
+  "what": "AES decrypt key"
+ },
+ {
+  "repo": "gost",
+  "file": "quic.go",
+  "line": 326,
+  "api": "crypto/cipher.NewGCM",
+  "what": "AES-GCM AEAD decrypt"
+ },
+ {
+  "repo": "gost",
+  "file": "quic.go",
+  "line": 337,
+  "api": "cipher.AEAD.Open",
+  "what": "AES-GCM decrypt"
+ },
+ {
+  "repo": "gost",
+  "file": "quic.go",
+  "line": 121,
+  "api": "quic.DialEarly",
+  "what": "QUIC TLS 1.3 client with ALPN http/3"
+ },
+ {
+  "repo": "gost",
+  "file": "quic.go",
+  "line": 183,
+  "api": "quic.ListenEarly",
+  "what": "QUIC TLS server with certificates"
+ },
+ {
+  "repo": "gost",
+  "file": "quic.go",
+  "line": 344,
+  "api": "tls.Config.Clone",
+  "what": "QUIC TLS config, ALPN http/3, quic/v1"
+ },
+ {
+  "repo": "gost",
+  "file": "cmd/gost/route.go",
+  "line": 224,
+  "api": "crypto/sha256.Sum256",
+  "what": "SHA-256 key derivation from cipher string for QUIC AES key"
+ },
+ {
+  "repo": "gost",
+  "file": "cmd/gost/route.go",
+  "line": 477,
+  "api": "crypto/sha256.Sum256",
+  "what": "SHA-256 key derivation from cipher string for QUIC AES key"
+ },
+ {
+  "repo": "gost",
+  "file": "cmd/gost/route.go",
+  "line": 133,
+  "api": "crypto/tls.Config",
+  "what": "TLS client config: ServerName, InsecureSkipVerify unless secure, RootCAs"
+ },
+ {
+  "repo": "gost",
+  "file": "cmd/gost/route.go",
+  "line": 135,
+  "api": "tls.Config.InsecureSkipVerify",
+  "what": "certificate verification disabled unless secure option"
+ },
+ {
+  "repo": "gost",
+  "file": "cmd/gost/route.go",
+  "line": 142,
+  "api": "tls.Config.VerifyConnection",
+  "what": "custom peer certificate chain verification"
+ },
+ {
+  "repo": "gost",
+  "file": "cmd/gost/route.go",
+  "line": 143,
+  "api": "crypto/x509.VerifyOptions",
+  "what": "X.509 chain verification against RootCAs"
+ },
+ {
+  "repo": "gost",
+  "file": "cmd/gost/route.go",
+  "line": 147,
+  "api": "x509.NewCertPool",
+  "what": "intermediate certificate pool"
+ },
+ {
+  "repo": "gost",
+  "file": "cmd/gost/route.go",
+  "line": 158,
+  "api": "x509.Certificate.Verify",
+  "what": "X.509 chain verification"
+ },
+ {
+  "repo": "gost",
+  "file": "cmd/gost/route.go",
+  "line": 163,
+  "api": "crypto/tls.LoadX509KeyPair",
+  "what": "TLS client certificate and key from files"
+ },
+ {
+  "repo": "gost",
+  "file": "cmd/gost/cfg.go",
+  "line": 53,
+  "api": "crypto/tls.LoadX509KeyPair",
+  "what": "TLS server certificate and key from files"
+ },
+ {
+  "repo": "gost",
+  "file": "cmd/gost/cfg.go",
+  "line": 58,
+  "api": "crypto/tls.Config",
+  "what": "TLS server config with certificate"
+ },
+ {
+  "repo": "gost",
+  "file": "cmd/gost/cfg.go",
+  "line": 65,
+  "api": "tls.Config.ClientCAs",
+  "what": "client CA pool"
+ },
+ {
+  "repo": "gost",
+  "file": "cmd/gost/cfg.go",
+  "line": 66,
+  "api": "tls.Config.ClientAuth",
+  "what": "mutual TLS RequireAndVerifyClientCert"
+ },
+ {
+  "repo": "gost",
+  "file": "cmd/gost/cfg.go",
+  "line": 76,
+  "api": "crypto/x509.NewCertPool",
+  "what": "CA certificate pool"
+ },
+ {
+  "repo": "gost",
+  "file": "cmd/gost/cfg.go",
+  "line": 81,
+  "api": "x509.CertPool.AppendCertsFromPEM",
+  "what": "PEM CA certificates"
+ },
+ {
+  "repo": "gost",
+  "file": "cmd/gost/main.go",
+  "line": 80,
+  "api": "crypto/tls.Config",
+  "what": "TLS server config with generated self-signed certificate"
+ },
+ {
+  "repo": "gost",
+  "file": "cmd/gost/main.go",
+  "line": 72,
+  "api": "cmd/gost.tlsConfig",
+  "what": "TLS config from certificate and key files"
+ },
+ {
+  "repo": "gost",
+  "file": "cmd/gost/main.go",
+  "line": 75,
+  "api": "gost.GenCertificate",
+  "what": "random self-signed RSA 2048 certificate"
+ },
+ {
+  "repo": "gost",
+  "file": "tls.go",
+  "line": 30,
+  "api": "tls.Config InsecureSkipVerify",
+  "what": "TLS client, no certificate verification by default"
+ },
+ {
+  "repo": "gost",
+  "file": "tls.go",
+  "line": 131,
+  "api": "tls.Config InsecureSkipVerify",
+  "what": "multiplexed TLS client, no certificate verification by default"
+ },
+ {
+  "repo": "gost",
+  "file": "tls.go",
+  "line": 165,
+  "api": "crypto/tls.NewListener",
+  "what": "TLS server listener"
+ },
+ {
+  "repo": "gost",
+  "file": "tls.go",
+  "line": 186,
+  "api": "crypto/tls.NewListener",
+  "what": "multiplexed TLS server listener"
+ },
+ {
+  "repo": "gost",
+  "file": "tls.go",
+  "line": 281,
+  "api": "crypto/tls.Client",
+  "what": "TLS client handshake"
+ },
+ {
+  "repo": "gost",
+  "file": "tls.go",
+  "line": 287,
+  "api": "tls.Conn.Handshake",
+  "what": "TLS handshake"
+ },
+ {
+  "repo": "gost",
+  "file": "ws.go",
+  "line": 216,
+  "api": "tls.Config InsecureSkipVerify",
+  "what": "WSS client, no certificate verification by default"
+ },
+ {
+  "repo": "gost",
+  "file": "ws.go",
+  "line": 326,
+  "api": "tls.Config InsecureSkipVerify",
+  "what": "MWSS client, no certificate verification by default"
+ },
+ {
+  "repo": "gost",
+  "file": "ws.go",
+  "line": 621,
+  "api": "crypto/tls.NewListener",
+  "what": "WSS server TLS listener"
+ },
+ {
+  "repo": "gost",
+  "file": "ws.go",
+  "line": 687,
+  "api": "crypto/tls.NewListener",
+  "what": "MWSS server TLS listener"
+ },
+ {
+  "repo": "gost",
+  "file": "ws.go",
+  "line": 705,
+  "api": "crypto/sha1.New",
+  "what": "SHA-1 WebSocket Sec-WebSocket-Accept (RFC 6455)"
+ },
+ {
+  "repo": "gost",
+  "file": "ws.go",
+  "line": 713,
+  "api": "crypto/rand.Reader",
+  "what": "16 random bytes WebSocket challenge key"
+ },
+ {
+  "repo": "gost",
+  "file": "http2.go",
+  "line": 124,
+  "api": "tls.Config InsecureSkipVerify",
+  "what": "HTTP/2 client TLS, no certificate verification by default"
+ },
+ {
+  "repo": "gost",
+  "file": "http2.go",
+  "line": 203,
+  "api": "tls.Config InsecureSkipVerify",
+  "what": "H2 client TLS, no certificate verification by default"
+ },
+ {
+  "repo": "gost",
+  "file": "http2.go",
+  "line": 618,
+  "api": "crypto/tls.NewListener",
+  "what": "HTTP/2 TLS server listener"
+ },
+ {
+  "repo": "gost",
+  "file": "http2.go",
+  "line": 607,
+  "api": "http2.ConfigureServer",
+  "what": "HTTP/2 TLS server configuration"
+ },
+ {
+  "repo": "gost",
+  "file": "http2.go",
+  "line": 694,
+  "api": "http2.Server PermitProhibitedCipherSuites",
+  "what": "HTTP/2 prohibited TLS cipher suites permitted"
+ },
+ {
+  "repo": "gost",
+  "file": "http2.go",
+  "line": 742,
+  "api": "crypto/tls.Server",
+  "what": "H2 TLS server handshake"
+ },
+ {
+  "repo": "gost",
+  "file": "http2.go",
+  "line": 748,
+  "api": "tls.Conn.Handshake",
+  "what": "TLS handshake before HTTP/2"
+ },
+ {
+  "repo": "gost",
+  "file": "http2.go",
+  "line": 158,
+  "api": "http2.Transport DialTLS",
+  "what": "HTTP/2 TLS client via wrapTLSClient"
+ },
+ {
+  "repo": "gost",
+  "file": "http2.go",
+  "line": 236,
+  "api": "http2.Transport DialTLS",
+  "what": "H2 TLS client via wrapTLSClient"
+ },
+ {
+  "repo": "gost",
+  "file": "socks.go",
+  "line": 71,
+  "api": "crypto/tls.Client",
+  "what": "SOCKS5 TLS client method"
+ },
+ {
+  "repo": "gost",
+  "file": "socks.go",
+  "line": 75,
+  "api": "crypto/tls.Client",
+  "what": "SOCKS5 TLS client method (auth)"
+ },
+ {
+  "repo": "gost",
+  "file": "socks.go",
+  "line": 156,
+  "api": "crypto/tls.Server",
+  "what": "SOCKS5 TLS server method"
+ },
+ {
+  "repo": "gost",
+  "file": "socks.go",
+  "line": 160,
+  "api": "crypto/tls.Server",
+  "what": "SOCKS5 TLS server method (auth)"
+ },
+ {
+  "repo": "gost",
+  "file": "socks.go",
+  "line": 1867,
+  "api": "tls.Config InsecureSkipVerify",
+  "what": "SOCKS5 client TLS, no certificate verification"
+ },
+ {
+  "repo": "gost",
+  "file": "resolver.go",
+  "line": 79,
+  "api": "crypto/tls.Config",
+  "what": "DNS-over-TLS config with ServerName"
+ },
+ {
+  "repo": "gost",
+  "file": "resolver.go",
+  "line": 83,
+  "api": "tls.Config InsecureSkipVerify",
+  "what": "DoT, verification disabled when no hostname"
+ },
+ {
+  "repo": "gost",
+  "file": "resolver.go",
+  "line": 95,
+  "api": "crypto/tls.Config",
+  "what": "DNS-over-HTTPS config with ServerName"
+ },
+ {
+  "repo": "gost",
+  "file": "resolver.go",
+  "line": 97,
+  "api": "tls.Config InsecureSkipVerify",
+  "what": "DoH, verification disabled when no hostname"
+ },
+ {
+  "repo": "gost",
+  "file": "resolver.go",
+  "line": 802,
+  "api": "tls.Config InsecureSkipVerify",
+  "what": "DoT exchanger default, no certificate verification"
+ },
+ {
+  "repo": "gost",
+  "file": "resolver.go",
+  "line": 821,
+  "api": "crypto/tls.Client",
+  "what": "DoT TLS client"
+ },
+ {
+  "repo": "gost",
+  "file": "dns.go",
+  "line": 327,
+  "api": "crypto/tls.NewListener",
+  "what": "DNS-over-TLS server listener"
+ },
+ {
+  "repo": "gost",
+  "file": "obfs.go",
+  "line": 303,
+  "api": "cipherSuites []uint16",
+  "what": "TLS ClientHello cipher suite list (ECDHE-ECDSA/RSA AES-GCM, ChaCha20-Poly1305, CBC, RSA)"
+ },
+ {
+  "repo": "gost",
+  "file": "obfs.go",
+  "line": 483,
+  "api": "tls.VersionTLS12",
+  "what": "fake TLS 1.2 ClientHello version"
+ },
+ {
+  "repo": "gost",
+  "file": "obfs.go",
+  "line": 485,
+  "api": "dissector.ClientHelloMsg.CipherSuites",
+  "what": "fake ClientHello cipher suites"
+ },
+ {
+  "repo": "gost",
+  "file": "obfs.go",
+  "line": 497,
+  "api": "dissector.SupportedGroupsExtension",
+  "what": "fake ClientHello curves x25519, P-256, P-521, P-384"
+ },
+ {
+  "repo": "gost",
+  "file": "obfs.go",
+  "line": 500,
+  "api": "dissector.SignatureAlgorithmsExtension",
+  "what": "fake ClientHello signature algorithms (RSA/ECDSA/DSA with SHA-1/224/256/384/512)"
+ },
+ {
+  "repo": "gost",
+  "file": "obfs.go",
+  "line": 508,
+  "api": "crypto/rand.Read",
+  "what": "random ClientHello random"
+ },
+ {
+  "repo": "gost",
+  "file": "obfs.go",
+  "line": 509,
+  "api": "crypto/rand.Read",
+  "what": "random ClientHello session ID"
+ },
+ {
+  "repo": "gost",
+  "file": "obfs.go",
+  "line": 517,
+  "api": "tls.VersionTLS10",
+  "what": "TLS record version 1.0"
+ },
+ {
+  "repo": "gost",
+  "file": "obfs.go",
+  "line": 555,
+  "api": "tls.VersionTLS12",
+  "what": "fake ServerHello version TLS 1.2"
+ },
+ {
+  "repo": "gost",
+  "file": "obfs.go",
+  "line": 557,
+  "api": "dissector.ServerHelloMsg.CipherSuite",
+  "what": "TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305 (0xcca8)"
+ },
+ {
+  "repo": "gost",
+  "file": "obfs.go",
+  "line": 569,
+  "api": "crypto/rand.Read",
+  "what": "random ServerHello random"
+ },
+ {
+  "repo": "gost",
+  "file": "obfs.go",
+  "line": 577,
+  "api": "tls.VersionTLS10",
+  "what": "TLS record version 1.0"
+ },
+ {
+  "repo": "gost",
+  "file": "obfs.go",
+  "line": 587,
+  "api": "tls.VersionTLS12",
+  "what": "TLS ChangeCipherSpec record version 1.2"
+ },
+ {
+  "repo": "gost",
+  "file": "obfs.go",
+  "line": 650,
+  "api": "tls.VersionTLS12",
+  "what": "TLS application data record version 1.2"
+ },
+ {
+  "repo": "gost",
+  "file": "ssh.go",
+  "line": 38,
+  "api": "golang.org/x/crypto/ssh.ParsePrivateKey",
+  "what": "SSH private key parsing"
+ },
+ {
+  "repo": "gost",
+  "file": "ssh.go",
+  "line": 49,
+  "api": "ssh.ParseAuthorizedKey",
+  "what": "SSH authorized public key parsing"
+ },
+ {
+  "repo": "gost",
+  "file": "ssh.go",
+  "line": 225,
+  "api": "ssh.InsecureIgnoreHostKey",
+  "what": "SSH host key not verified (client)"
+ },
+ {
+  "repo": "gost",
+  "file": "ssh.go",
+  "line": 231,
+  "api": "ssh.Password",
+  "what": "SSH password auth"
+ },
+ {
+  "repo": "gost",
+  "file": "ssh.go",
+  "line": 236,
+  "api": "ssh.PublicKeys",
+  "what": "SSH public key auth"
+ },
+ {
+  "repo": "gost",
+  "file": "ssh.go",
+  "line": 247,
+  "api": "ssh.NewClientConn",
+  "what": "SSH client handshake"
+ },
+ {
+  "repo": "gost",
+  "file": "ssh.go",
+  "line": 339,
+  "api": "ssh.InsecureIgnoreHostKey",
+  "what": "SSH host key not verified (client, forward)"
+ },
+ {
+  "repo": "gost",
+  "file": "ssh.go",
+  "line": 345,
+  "api": "ssh.Password",
+  "what": "SSH password auth"
+ },
+ {
+  "repo": "gost",
+  "file": "ssh.go",
+  "line": 350,
+  "api": "ssh.PublicKeys",
+  "what": "SSH public key auth"
+ },
+ {
+  "repo": "gost",
+  "file": "ssh.go",
+  "line": 361,
+  "api": "ssh.NewClientConn",
+  "what": "SSH client handshake"
+ },
+ {
+  "repo": "gost",
+  "file": "ssh.go",
+  "line": 518,
+  "api": "ssh.ServerConfig",
+  "what": "SSH server config"
+ },
+ {
+  "repo": "gost",
+  "file": "ssh.go",
+  "line": 529,
+  "api": "ssh.NewSignerFromKey",
+  "what": "SSH host key signer from TLS certificate private key"
+ },
+ {
+  "repo": "gost",
+  "file": "ssh.go",
+  "line": 538,
+  "api": "ssh.NewServerConn",
+  "what": "SSH server handshake"
+ },
+ {
+  "repo": "gost",
+  "file": "ssh.go",
+  "line": 743,
+  "api": "ssh.ServerConfig",
+  "what": "SSH server config with password and public key callbacks"
+ },
+ {
+  "repo": "gost",
+  "file": "ssh.go",
+  "line": 754,
+  "api": "ssh.NewSignerFromKey",
+  "what": "SSH host key signer from TLS certificate private key"
+ },
+ {
+  "repo": "gost",
+  "file": "ssh.go",
+  "line": 788,
+  "api": "ssh.NewServerConn",
+  "what": "SSH server handshake"
+ },
+ {
+  "repo": "gost",
+  "file": "ssh.go",
+  "line": 893,
+  "api": "ssh.FingerprintSHA256",
+  "what": "SHA-256 SSH public key fingerprint"
+ },
+ {
+  "repo": "gost",
+  "file": "kcp.go",
+  "line": 415,
+  "api": "golang.org/x/crypto/pbkdf2.Key",
+  "what": "PBKDF2-HMAC-SHA1, 4096 iterations, 32-byte key"
+ },
+ {
+  "repo": "gost",
+  "file": "kcp.go",
+  "line": 415,
+  "api": "crypto/sha1.New",
+  "what": "SHA-1 PRF for PBKDF2"
+ },
+ {
+  "repo": "gost",
+  "file": "kcp.go",
+  "line": 417,
+  "api": "kcp.NewSM4BlockCrypt",
+  "what": "SM4"
+ },
+ {
+  "repo": "gost",
+  "file": "kcp.go",
+  "line": 419,
+  "api": "kcp.NewTEABlockCrypt",
+  "what": "TEA"
+ },
+ {
+  "repo": "gost",
+  "file": "kcp.go",
+  "line": 421,
+  "api": "kcp.NewSimpleXORBlockCrypt",
+  "what": "XOR (weak)"
+ },
+ {
+  "repo": "gost",
+  "file": "kcp.go",
+  "line": 423,
+  "api": "kcp.NewNoneBlockCrypt",
+  "what": "no encryption"
+ },
+ {
+  "repo": "gost",
+  "file": "kcp.go",
+  "line": 425,
+  "api": "kcp.NewAESBlockCrypt",
+  "what": "AES-128"
+ },
+ {
+  "repo": "gost",
+  "file": "kcp.go",
+  "line": 427,
+  "api": "kcp.NewAESBlockCrypt",
+  "what": "AES-192"
+ },
+ {
+  "repo": "gost",
+  "file": "kcp.go",
+  "line": 429,
+  "api": "kcp.NewBlowfishBlockCrypt",
+  "what": "Blowfish"
+ },
+ {
+  "repo": "gost",
+  "file": "kcp.go",
+  "line": 431,
+  "api": "kcp.NewTwofishBlockCrypt",
+  "what": "Twofish"
+ },
+ {
+  "repo": "gost",
+  "file": "kcp.go",
+  "line": 433,
+  "api": "kcp.NewCast5BlockCrypt",
+  "what": "CAST5"
+ },
+ {
+  "repo": "gost",
+  "file": "kcp.go",
+  "line": 435,
+  "api": "kcp.NewTripleDESBlockCrypt",
+  "what": "3DES"
+ },
+ {
+  "repo": "gost",
+  "file": "kcp.go",
+  "line": 437,
+  "api": "kcp.NewXTEABlockCrypt",
+  "what": "XTEA"
+ },
+ {
+  "repo": "gost",
+  "file": "kcp.go",
+  "line": 439,
+  "api": "kcp.NewSalsa20BlockCrypt",
+  "what": "Salsa20"
+ },
+ {
+  "repo": "gost",
+  "file": "kcp.go",
+  "line": 443,
+  "api": "kcp.NewAESBlockCrypt",
+  "what": "AES-256 (default)"
+ },
+ {
+  "repo": "gost",
+  "file": "kcp.go",
+  "line": 84,
+  "api": "KCPConfig.Crypt",
+  "what": "default KCP encryption aes"
+ },
+ {
+  "repo": "gost",
+  "file": "ss.go",
+  "line": 599,
+  "api": "ss.NewCipher",
+  "what": "Shadowsocks cipher from method and password"
+ },
+ {
+  "repo": "gost",
+  "file": "ss.go",
+  "line": 603,
+  "api": "core.PickCipher",
+  "what": "Shadowsocks AEAD/stream cipher selected by method name, password KDF"
+ },
+ {
+  "repo": "gost",
+  "file": "ss.go",
+  "line": 579,
+  "api": "ss.NewConn",
+  "what": "Shadowsocks stream encryption"
+ },
+ {
+  "repo": "gost",
+  "file": "ss.go",
+  "line": 583,
+  "api": "ss.NewSecurePacketConn",
+  "what": "Shadowsocks packet encryption"
+ },
+ {
+  "repo": "gost",
+  "file": "ss.go",
+  "line": 76,
+  "api": "core.Cipher.StreamConn",
+  "what": "Shadowsocks stream cipher"
+ },
+ {
+  "repo": "gost",
+  "file": "ss.go",
+  "line": 249,
+  "api": "core.Cipher.PacketConn",
+  "what": "Shadowsocks packet cipher"
+ },
+ {
+  "repo": "gost",
+  "file": "tuntap.go",
+  "line": 234,
+  "api": "core.PickCipher",
+  "what": "Shadowsocks cipher for tun/tap UDP"
+ },
+ {
+  "repo": "gost",
+  "file": "tuntap.go",
+  "line": 624,
+  "api": "core.PickCipher",
+  "what": "Shadowsocks cipher for tun/tap UDP"
+ }
+]

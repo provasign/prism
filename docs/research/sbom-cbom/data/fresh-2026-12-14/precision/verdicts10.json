@@ -1,0 +1,127 @@
+[
+ {
+  "id": "f072",
+  "verdict": "CORRECT",
+  "reason": "SecretKeySpec constructed from key bytes"
+ },
+ {
+  "id": "f106",
+  "verdict": "PARTIAL",
+  "reason": "AES with 16-byte key is AES-128; key is imported not generated; GCM mode omitted"
+ },
+ {
+  "id": "f261",
+  "verdict": "CORRECT",
+  "reason": "SecretKeySpec constructed from key bytes"
+ },
+ {
+  "id": "f309",
+  "verdict": "CORRECT",
+  "reason": "SecretKeySpec constructed from key bytes"
+ },
+ {
+  "id": "f312",
+  "verdict": "CORRECT",
+  "reason": "SecretKeySpec constructed from key bytes"
+ },
+ {
+  "id": "f351",
+  "verdict": "CORRECT",
+  "reason": "SecretKeySpec constructed from key bytes"
+ },
+ {
+  "id": "f101",
+  "verdict": "CORRECT",
+  "reason": "static SecureRandom used for order codes"
+ },
+ {
+  "id": "f131",
+  "verdict": "WRONG",
+  "reason": "Key field type declaration only, no algorithm"
+ },
+ {
+  "id": "f103",
+  "verdict": "CORRECT",
+  "reason": "SecureRandom field for passwords"
+ },
+ {
+  "id": "f325",
+  "verdict": "CORRECT",
+  "reason": "SecureRandom field for verify codes"
+ },
+ {
+  "id": "f164",
+  "verdict": "WRONG",
+  "reason": "crypto/tls import only"
+ },
+ {
+  "id": "f237",
+  "verdict": "CORRECT",
+  "reason": "tls.NewListener wraps listener in TLS"
+ },
+ {
+  "id": "f230",
+  "verdict": "WRONG",
+  "reason": "import only"
+ },
+ {
+  "id": "f385",
+  "verdict": "WRONG",
+  "reason": "import only"
+ },
+ {
+  "id": "f015",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand Read fills test data"
+ },
+ {
+  "id": "f350",
+  "verdict": "WRONG",
+  "reason": "import line only"
+ },
+ {
+  "id": "f193",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand Read fills test data"
+ },
+ {
+  "id": "f341",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand Read fills test data"
+ },
+ {
+  "id": "f073",
+  "verdict": "CORRECT",
+  "reason": "tls.NewListener serving HTTP/2 over TLS"
+ },
+ {
+  "id": "f099",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand Read fills test data"
+ },
+ {
+  "id": "f054",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand Read fills test data"
+ },
+ {
+  "id": "f024",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand Read fills test data"
+ },
+ {
+  "id": "f386",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand Read fills test data"
+ },
+ {
+  "id": "f066",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand Read fills test data"
+ },
+ {
+  "id": "f026",
+  "verdict": "WRONG",
+  "reason": "import line only"
+ }
+]

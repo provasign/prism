@@ -1,0 +1,162 @@
+[
+ {
+  "id": "v127",
+  "verdict": "WRONG",
+  "reason": "Only compares against TLSv1_2 constant to lower seclevel; no TLS 1.2 use"
+ },
+ {
+  "id": "v085",
+  "verdict": "WRONG",
+  "reason": "Cipher suite name string in a set; no hash computed"
+ },
+ {
+  "id": "v130",
+  "verdict": "CORRECT",
+  "reason": "Armored PGP public key block"
+ },
+ {
+  "id": "v010",
+  "verdict": "CORRECT",
+  "reason": "Armored PGP public key block"
+ },
+ {
+  "id": "v007",
+  "verdict": "CORRECT",
+  "reason": "RSA key pair generation"
+ },
+ {
+  "id": "v055",
+  "verdict": "CORRECT",
+  "reason": "DSA key pair generation"
+ },
+ {
+  "id": "v083",
+  "verdict": "CORRECT",
+  "reason": "ECDSA key pair generation"
+ },
+ {
+  "id": "v005",
+  "verdict": "CORRECT",
+  "reason": "Ed25519 key pair generation"
+ },
+ {
+  "id": "v112",
+  "verdict": "WRONG",
+  "reason": "RSA private numbers built from existing values; not key generation"
+ },
+ {
+  "id": "v016",
+  "verdict": "WRONG",
+  "reason": "CRT parameter computation from existing p,q; not keygen"
+ },
+ {
+  "id": "v123",
+  "verdict": "WRONG",
+  "reason": "CRT iqmp for key serialization; not keygen"
+ },
+ {
+  "id": "v096",
+  "verdict": "CORRECT",
+  "reason": "RSA PKCS1v15 signature"
+ },
+ {
+  "id": "v023",
+  "verdict": "CORRECT",
+  "reason": "ECDSA signature"
+ },
+ {
+  "id": "v080",
+  "verdict": "CORRECT",
+  "reason": "RSA key generation"
+ },
+ {
+  "id": "v062",
+  "verdict": "CORRECT",
+  "reason": "DH ephemeral private key generation"
+ },
+ {
+  "id": "v053",
+  "verdict": "CORRECT",
+  "reason": "EC key generation for ECDH kex"
+ },
+ {
+  "id": "v032",
+  "verdict": "CORRECT",
+  "reason": "X25519 key generation"
+ },
+ {
+  "id": "v113",
+  "verdict": "CORRECT",
+  "reason": "ECDH exchange"
+ },
+ {
+  "id": "v050",
+  "verdict": "CORRECT",
+  "reason": "X25519 key generation"
+ },
+ {
+  "id": "v086",
+  "verdict": "CORRECT",
+  "reason": "X25519 key exchange"
+ },
+ {
+  "id": "v124",
+  "verdict": "CORRECT",
+  "reason": "md5(pubKey).digest() computed"
+ },
+ {
+  "id": "v121",
+  "verdict": "WRONG",
+  "reason": "Mapping of X.509 name OIDs; no certificate"
+ },
+ {
+  "id": "v105",
+  "verdict": "PARTIAL",
+  "reason": "X.509 CSR subject attributes, not a certificate"
+ },
+ {
+  "id": "v122",
+  "verdict": "CORRECT",
+  "reason": "cert.sign signs an X.509 certificate"
+ },
+ {
+  "id": "v036",
+  "verdict": "CORRECT",
+  "reason": "TLS context option configuration"
+ },
+ {
+  "id": "v099",
+  "verdict": "CORRECT",
+  "reason": "Embedded certificate has 1024-bit RSA key"
+ },
+ {
+  "id": "v075",
+  "verdict": "CORRECT",
+  "reason": "TLS protocol version/option flags in TLS context test"
+ },
+ {
+  "id": "v093",
+  "verdict": "CORRECT",
+  "reason": "TLS protocol version/option flags in TLS context test"
+ },
+ {
+  "id": "v040",
+  "verdict": "CORRECT",
+  "reason": "TLS protocol version/option flags in TLS context test"
+ },
+ {
+  "id": "v078",
+  "verdict": "PARTIAL",
+  "reason": "TLS context session cache mode; generic TLS, no version or crypto"
+ },
+ {
+  "id": "v069",
+  "verdict": "CORRECT",
+  "reason": "ec.generate_private_key with SECP256R1"
+ },
+ {
+  "id": "v017",
+  "verdict": "PARTIAL",
+  "reason": "Builds X.509 CSR, not a certificate"
+ }
+]
