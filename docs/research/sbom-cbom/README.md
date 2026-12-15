@@ -1,8 +1,8 @@
-# prism sbom and prism cbom: how they compare (Prism v2.5.0, 2026-12-12)
+# prism sbom and prism cbom: how they compare (2026-12-09 to 2026-12-15)
 
-This is the current report. It replaces the dated write-ups of 2026-12-09 to 2026-12-12, whose figures came from
-pre-releases and earlier versions. Every figure here is from released Prism v2.5.0 (Grove v0.71.0) unless a line
-says otherwise.
+This is the current report. It replaces the dated write-ups of 2026-12-09 to 2026-12-12. The package (SBOM)
+figures are from released Prism v2.5.0 (Grove v0.71.0); no later release changed how packages are read. The
+cryptography (CBOM) figures name the release they were measured on, v2.6.0 to v2.9.0.
 
 ## Result
 
@@ -121,7 +121,8 @@ What Prism still misses:
 - Assets only: a constant-time compare (`hmac.Equal`, `compare_digest`) names no algorithm and is not an asset
   (gokrb5's 24 misses). An operation on a cipher or digest held in a field of a shared base class (sshj's
   `BaseDigest`, `BaseCipher`) is recorded but not tied to an asset: each subclass gives it a different algorithm.
-- Algorithms named by a string a library reads (JWS `"RS256"`, a table of signature methods). No tool reads those.
+- Algorithms named by a string a library reads (JWS `"RS256"`, a table of signature methods). v2.9.0 reads them
+  for the JWT/JOSE libraries listed in the main README; other libraries' strings are still not read.
 
 CBOMkit reads Java, Python and C# only; CodeQL's crypto inventory Java and Python only. cdxgen lists key and
 certificate files by name and no line of code. Limits: one run per tool; the 12-repository reference was built by
@@ -136,18 +137,20 @@ JavaScript/TypeScript), none used before. Two reviewers per repository listed ev
 an adjudicator settled each site only one listed. A site is found when a tool reports the same file within one
 line. "Quantum-vulnerable" is the subset of reference sites naming one of the algorithms above.
 
-The candidate is the JWT/JOSE and precision work on this branch. It was written while looking at the first set,
-so that set is development data. It was frozen (binary checksum recorded) before the second and third sets were
-scored; the second set's precision showed name-table false positives, fixed before the third set was picked.
-Only the third set measures the final candidate on repositories it was not tuned on.
+"v2.9.0" below is the JWT/JOSE and precision work released in v2.9.0, measured as a frozen candidate build
+(binary checksum recorded) of the same code. It was written while looking at the first set, so that set is
+development data. The second set's precision showed name-table false positives, fixed before the third set was
+picked. Only the third set measures v2.9.0 on repositories it was not tuned on.
 
-| set | reference sites (quantum-vulnerable) | Prism v2.8.0 | candidate | Bearer + pqc-rules |
+| set | reference sites (quantum-vulnerable) | Prism v2.8.0 | Prism v2.9.0 | Bearer + pqc-rules |
 |---|---|---|---|---|
 | first, 2026-12-14 (tuned on) | 1,285 (319) | 14.1% (45) | 26.0% (83) | 17.9% (57) |
 | second, 2026-12-14 | 875 (211) | 40.3% (85) | 40.3% (85) | 10.4% (22) |
 | **third, 2026-12-15** | 1,019 (317) | 34.7% (110) | **37.5% (119), 95% CI 32–43** | **19.6% (62), CI 16–24** |
 
-Standard crypto API sites, third set: Prism 65.0% (223 of 343), Bearer 5.5%. First set: 65.7% and 5.3%.
+Standard crypto API sites, third set: Prism 65.0% (223 of 343), Bearer 5.5%. First set: 65.7% and 5.3%. Prism
+finds more quantum-vulnerable sites than Bearer in 5 of the third set's repositories and fewer in 2 (pocket-id,
+django-oauth-toolkit); in 4 neither finds any. Both still miss most quantum-vulnerable sites.
 
 Precision, judged blind as above (claims drawn at random; on the third set each claim shows the function Prism
 reports at that line, not the asset's functions over all its sites):
@@ -155,9 +158,9 @@ reports at that line, not the asset's functions over all its sites):
 | sample | claims | fully correct | correct or under-specified |
 |---|---|---|---|
 | Prism v2.8.0, first set | 100 | 85.0% (77–91%) | 98.0% (93–99%) |
-| candidate before the name-table fix, second set | 100 | 23% (16–32%) | 29% |
-| **candidate, third set** | 100 | **82% (73–88%)** | **93% (86–97%)** |
-| candidate, third set, sites v2.8.0 does not report | 22 | 55% | 100% |
+| v2.9.0 code before the name-table fix, second set | 100 | 23% (16–32%) | 29% |
+| **Prism v2.9.0, third set** | 100 | **82% (73–88%)** | **93% (86–97%)** |
+| Prism v2.9.0, third set, sites v2.8.0 does not report | 22 | 55% | 100% |
 | Bearer + pqc-rules, second set | 24 | 100% | 100% |
 | **Bearer + pqc-rules, third set** | 64 (all) | **80% (68–88%)** | **84% (74–91%)** |
 
@@ -166,14 +169,16 @@ On the second set, 74 of the 100 Prism claims fell in sslyze, whose cipher-suite
 file, 54.8% were fully correct. The table rows, cipher names in tests' expected values, X.509 name attributes and
 RSA's CRT helpers are no longer listed. Bearer's claims are rule titles, so a reviewer could tell them apart.
 
-What Prism misses on the third set: algorithm constants of lestrrat-go/jwx (pocket-id, the one repository where
-Bearer finds more, 18 to 9), jwcrypto, JSch and libsodium calls; fq's own TLS suite table (75 rows); algorithms
+What Prism misses on the third set: algorithm constants of lestrrat-go/jwx (pocket-id: Bearer 18, Prism 9),
+jwcrypto calls and `RS256` names in django-oauth-toolkit (Bearer 3, Prism 0), JSch and libsodium calls; fq's own TLS suite table (75 rows); algorithms
 passed to the `openssl` command (pem); and aioquic's algorithm enums. They were found on the third set and are not
 fixed here, so that set stays a measurement.
 
 Data: [first](data/fresh-2026-12-14), [second](data/validation-2026-12-14), [third](data/third-2026-12-15): the
-selection, pinned commits, both reviewers' lists, adjudications, references, each tool's output (gzipped),
-precision claims, verdicts and keys, and the scorers.
+selection, pinned commits, both reviewers' lists, adjudications, references, the recall results
+(`recall.txt`), precision claims, verdicts and keys, and the scorers. Each tool's raw output is kept by us and
+not published; the scorers expect it, unzipped, in an `out/` folder beside them. The run, merge and claim
+scripts name the working directories of the run at their top; set them before rerunning.
 
 ## By ecosystem (recall, project lockfiles)
 
@@ -235,7 +240,7 @@ every package in 35. A lockfile that is stale, cut short or unparsable, and a pa
 A repository without Java or Kotlin gets its SBOM from the build files, with no index. webpack (111,000 files,
 2,071 packages), first run on a fresh clone: Prism 6 s, Syft 12 s, Trivy 56 s, cdxgen 14 min 12 s.
 
-## Known gaps (v2.5.0)
+## Known gaps (SBOM v2.5.0, CBOM v2.9.0)
 
 - The SBOM has no serial number, timestamp, hashes or supplier.
 - Optional dependencies of a project without a lockfile are not listed.
@@ -246,7 +251,10 @@ A repository without Java or Kotlin gets its SBOM from the build files, with no 
 - CBOM: OpenSSL cipher-string keywords (`HIGH`, `DEFAULT`) are not expanded into suites (since v2.6.0,
   named suites are listed with their algorithms); cryptography inside third-party
   libraries (circl, `jws`) is not followed; PEM encode and decode are not recorded. Rust and PHP usage sites are
-  read through imports (4 of 16 wrong in the re-check); C# and Swift have no usage sites.
+  read through imports (4 of 16 wrong in the re-check); C# and Swift have no usage sites. JWT/JOSE libraries
+  other than those the main README lists (lestrrat-go/jwx, jwcrypto), JSch, libsodium bindings,
+  algorithms passed to the `openssl` command, and a project's own suite or algorithm tables (fq, aioquic) are
+  not read.
 - The Java and C# figures need the toolchain the project builds with. Without it Prism says the list is not
   whole, and why.
 

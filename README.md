@@ -441,6 +441,11 @@ Microsoft sbom-tool and CBOMkit, on 43 repositories and 13 held-out ones, with a
 With defaults, Prism finds 97.9% of the packages the projects' lockfiles pin at 99.5% precision
 (cdxgen 98.1% and 98.9%); with `--resolve`, 99.8%.
 
+The CBOM is compared there with CodeQL's crypto inventory, CBOMkit, qelens, cdxgen and Bearer with Cycode's
+pqc-rules. On 12 repositories picked by a fixed rule after v2.9.0's code was frozen, Prism v2.9.0 finds 65.0% of
+the standard crypto API calls reviewers listed (Bearer 5.5%) and 37.5% of the quantum-vulnerable sites (Bearer
+19.6%), with 82% of a random sample of its claims judged fully correct (Bearer 80%).
+
 `prism cbom` lists the cryptographic assets the repository's own Go, Java,
 JavaScript/TypeScript and Python code names: algorithms (with primitive, mode, padding, curve and
 key size where the code fixes them), protocols, certificates and key material, each with every
