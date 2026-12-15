@@ -250,6 +250,8 @@ const (
 	whyUnknownAlg   = "a placeholder for an algorithm the library does not recognise, not an algorithm"
 	whyHostname     = "checks a host name against the peer's certificate; the certificate is the TLS session's"
 	whySuperCtor    = "a subclass's constructor calling its superclass's: the subclass decides what it does"
+	whyX509Name     = "a distinguished name or its attributes; the certificate is listed where it is built or parsed"
+	whyStatus       = "a status value read off a response, not an operation"
 )
 
 // withParams reads an integer argument as the asset's parameter set (a key
@@ -508,6 +510,9 @@ func goTLSCatalog(named namedFn, byArg byArgFn, op, none whyFn) {
 	// X.509.
 	named("go:crypto/x509#", x509Certificate, "")
 	named("go:crypto/x509/pkix#", x509Certificate, "")
+	for _, t := range []string{"Name", "AttributeTypeAndValue", "AttributeTypeAndValueSET", "RDNSequence", "RelativeDistinguishedNameSET"} {
+		none("go:crypto/x509/pkix#"+t, whyX509Name)
+	}
 	for c, n := range map[string]string{
 		"MD2WithRSA": "RSA-PKCS1-1.5-MD2", "MD5WithRSA": "RSA-PKCS1-1.5-MD5", "SHA1WithRSA": "RSA-PKCS1-1.5-SHA-1",
 		"SHA256WithRSA": "RSA-PKCS1-1.5-SHA-256", "SHA384WithRSA": "RSA-PKCS1-1.5-SHA-384", "SHA512WithRSA": "RSA-PKCS1-1.5-SHA-512",

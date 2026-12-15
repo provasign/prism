@@ -212,7 +212,7 @@ func cbomScanFile(root, rel string, noTests bool) ([]CBOMMaterial, []CBOMSetting
 	for i := range sets {
 		sets[i].Test = test
 	}
-	named := cbomSourceSuites(rel, ext, data)
+	named := cbomSuiteData(cbomSourceSuites(rel, ext, data), data, test)
 	for i := range named {
 		named[i].Test = test
 	}

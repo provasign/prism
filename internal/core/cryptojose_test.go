@@ -177,3 +177,26 @@ func TestCBOMPyReexported(t *testing.T) {
 		t.Errorf("got\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
 	}
 }
+
+// Parts of a certificate's name, an OCSP status and RSA's CRT helpers
+// are not assets of their own; the certificate, the extension it is read
+// for and the key made from its numbers are.
+func TestCryptoCatalogParts(t *testing.T) {
+	for key, want := range map[string]cryptoKind{
+		"py:cryptography#x509.NameAttribute":                                    cryptoNotAsset,
+		"py:cryptography.x509#Name":                                             cryptoNotAsset,
+		"py:cryptography.x509.ocsp#OCSPResponseStatus.SUCCESSFUL":               cryptoNotAsset,
+		"go:crypto/x509/pkix#Name":                                              cryptoNotAsset,
+		"go:crypto/x509/pkix#Name.CommonName":                                   cryptoNotAsset,
+		"py:cryptography.hazmat.primitives.asymmetric#rsa.rsa_crt_iqmp":         cryptoOperation,
+		"py:cryptography.x509#ExtensionOID.SUBJECT_ALTERNATIVE_NAME":            cryptoNamed,
+		"py:cryptography.x509#load_pem_x509_certificate":                        cryptoNamed,
+		"py:cryptography.hazmat.primitives.asymmetric#rsa.RSAPrivateNumbers":    cryptoNamed,
+		"go:crypto/x509/pkix#AlgorithmIdentifier":                               cryptoNamed,
+		"py:cryptography.hazmat.primitives.asymmetric#rsa.generate_private_key": cryptoByArg,
+	} {
+		if r, ok := classifyCrypto(key); !ok || r.Kind != want {
+			t.Errorf("%s: kind %v (found %v), want %v", key, r.Kind, ok, want)
+		}
+	}
+}
