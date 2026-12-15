@@ -154,7 +154,7 @@
             "line": 32,
             "offset": 67,
             "symbol": "crypto/hmac.New",
-            "additionalContext": "Open"
+            "additionalContext": "Open function: tag"
           }
         ]
       }
@@ -179,7 +179,7 @@
             "line": 8,
             "offset": 35,
             "symbol": "crypto/hmac.New",
-            "additionalContext": "TestOpen arguments: [\"SHA-1\",\"\"] reaches fl.go:32 (test code)"
+            "additionalContext": "TestOpen arguments: [\"SHA-1\",\"\"] function: tag reaches fl.go:32 (test code)"
           }
         ]
       },
@@ -214,7 +214,7 @@
             "line": 27,
             "offset": 44,
             "symbol": "crypto/hmac.New",
-            "additionalContext": "Tag256 arguments: [\"SHA-256\",\"\"] reaches fl.go:23"
+            "additionalContext": "Tag256 arguments: [\"SHA-256\",\"\"] function: tag reaches fl.go:23"
           }
         ]
       }
@@ -239,7 +239,7 @@
             "line": 29,
             "offset": 44,
             "symbol": "crypto/hmac.New",
-            "additionalContext": "Tag512 arguments: [\"SHA-512\",\"\"] reaches fl.go:23"
+            "additionalContext": "Tag512 arguments: [\"SHA-512\",\"\"] function: tag reaches fl.go:23"
           }
         ]
       }
@@ -264,7 +264,7 @@
             "line": 8,
             "offset": 45,
             "symbol": "crypto/sha1.New",
-            "additionalContext": "TestOpen (test code)"
+            "additionalContext": "TestOpen function: digest (test code)"
           }
         ]
       },
@@ -299,7 +299,7 @@
             "line": 27,
             "offset": 60,
             "symbol": "crypto/sha256.New",
-            "additionalContext": "Tag256"
+            "additionalContext": "Tag256 function: digest"
           }
         ]
       }
@@ -324,7 +324,7 @@
             "line": 29,
             "offset": 55,
             "symbol": "crypto/sha512.New",
-            "additionalContext": "Tag512"
+            "additionalContext": "Tag512 function: digest"
           }
         ]
       }

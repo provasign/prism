@@ -110,7 +110,7 @@
             "line": 8,
             "offset": 38,
             "symbol": "crypto/md5.Sum",
-            "additionalContext": "TestSum (test code)"
+            "additionalContext": "TestSum function: digest (test code)"
           }
         ]
       },
@@ -147,7 +147,7 @@
             "line": 31,
             "offset": 50,
             "symbol": "crypto/rsa.GenerateKey",
-            "additionalContext": "Key arguments: [\"\",\"3072\"]"
+            "additionalContext": "Key arguments: [\"\",\"3072\"] function: keygen"
           }
         ]
       },
@@ -179,7 +179,7 @@
             "line": 35,
             "offset": 13,
             "symbol": "crypto/rsa.SignPSS",
-            "additionalContext": "Sign"
+            "additionalContext": "Sign function: sign"
           }
         ]
       },
@@ -210,14 +210,14 @@
             "line": 15,
             "offset": 26,
             "symbol": "crypto.SHA256",
-            "additionalContext": "defaultHash"
+            "additionalContext": "defaultHash function: digest"
           },
           {
             "location": "cb.go",
             "line": 34,
             "offset": 16,
             "symbol": "crypto/sha256.Sum256",
-            "additionalContext": "Sign"
+            "additionalContext": "Sign function: digest"
           }
         ]
       }
@@ -242,14 +242,14 @@
             "line": 31,
             "offset": 67,
             "symbol": "crypto/rand.Reader",
-            "additionalContext": "Key"
+            "additionalContext": "Key function: generate"
           },
           {
             "location": "cb.go",
             "line": 35,
             "offset": 26,
             "symbol": "crypto/rand.Reader",
-            "additionalContext": "Sign"
+            "additionalContext": "Sign function: generate"
           }
         ]
       }

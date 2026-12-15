@@ -126,7 +126,7 @@
             "line": 27,
             "offset": 47,
             "symbol": "java.security.KeyPairGenerator.getInstance",
-            "additionalContext": "Crypto.pair arguments: [\"EC\"]"
+            "additionalContext": "Crypto.pair arguments: [\"EC\"] function: keygen"
           },
           {
             "location": "src/main/java/cb/Crypto.java",
@@ -253,7 +253,7 @@
             "line": 11,
             "offset": 30,
             "symbol": "java.security.MessageDigest.getInstance",
-            "additionalContext": "Crypto.digest arguments: [\"SHA-256\"]"
+            "additionalContext": "Crypto.digest arguments: [\"SHA-256\"] function: digest"
           },
           {
             "location": "src/main/java/cb/Crypto.java",
@@ -285,7 +285,7 @@
             "line": 21,
             "offset": 23,
             "symbol": "javax.crypto.Mac.getInstance",
-            "additionalContext": "Crypto.mac"
+            "additionalContext": "Crypto.mac function: tag"
           }
         ]
       },

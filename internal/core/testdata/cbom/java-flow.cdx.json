@@ -67,7 +67,7 @@
             "line": 26,
             "offset": 40,
             "symbol": "javax.crypto.KeyGenerator.getInstance",
-            "additionalContext": "Digests.key arguments: [\"AES\"]"
+            "additionalContext": "Digests.key arguments: [\"AES\"] function: keygen"
           },
           {
             "location": "src/main/java/fl/Digests.java",
@@ -164,7 +164,7 @@
             "line": 21,
             "offset": 58,
             "symbol": "java.security.MessageDigest.getInstance",
-            "additionalContext": "Digests.md5 arguments: [\"MD5\"] reaches src/main/java/fl/Digests.java:12"
+            "additionalContext": "Digests.md5 arguments: [\"MD5\"] function: digest reaches src/main/java/fl/Digests.java:12"
           }
         ]
       },
@@ -197,7 +197,7 @@
             "line": 32,
             "offset": 49,
             "symbol": "java.security.KeyPairGenerator.getInstance",
-            "additionalContext": "Digests.pair arguments: [\"RSA\"]"
+            "additionalContext": "Digests.pair arguments: [\"RSA\"] function: keygen"
           },
           {
             "location": "src/main/java/fl/Digests.java",
@@ -235,7 +235,7 @@
             "line": 23,
             "offset": 59,
             "symbol": "java.security.MessageDigest.getInstance",
-            "additionalContext": "Digests.sha1 arguments: [\"SHA-1\"] reaches src/main/java/fl/Digests.java:12"
+            "additionalContext": "Digests.sha1 arguments: [\"SHA-1\"] function: digest reaches src/main/java/fl/Digests.java:12"
           }
         ]
       },
@@ -266,14 +266,14 @@
             "line": 19,
             "offset": 61,
             "symbol": "java.security.MessageDigest.getInstance",
-            "additionalContext": "Digests.sha256 arguments: [\"SHA-256\"] reaches src/main/java/fl/Digests.java:12"
+            "additionalContext": "Digests.sha256 arguments: [\"SHA-256\"] function: digest reaches src/main/java/fl/Digests.java:12"
           },
           {
             "location": "src/main/java/fl/Digests.java",
             "line": 42,
             "offset": 31,
             "symbol": "java.security.MessageDigest.getInstance",
-            "additionalContext": "Digests.open arguments: [\"SHA-256\"]"
+            "additionalContext": "Digests.open arguments: [\"SHA-256\"] function: digest"
           },
           {
             "location": "src/main/java/fl/Digests.java",
