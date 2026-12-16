@@ -1,0 +1,633 @@
+package core
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"sort"
+	"strconv"
+	"strings"
+)
+
+// The CBOM tied to the SBOM: each site is tied to the runtime or package
+// that does its cryptography, at the version the build files state, and a
+// table says from which version that provider offers post-quantum
+// algorithms. These are facts about versions: a version that offers ML-KEM
+// does not mean the code uses it, and the runtime a program runs on can be
+// newer than the one its build states.
+
+// CBOMProvider is a runtime or package the repository's cryptography goes
+// through, at one version.
+type CBOMProvider struct {
+	Ref  string `json:"ref"`
+	Name string `json:"name"`
+	// Kind: runtime (Go, the JDK, Node.js, the OpenSSL Python links) or
+	// package (an SBOM component).
+	Kind    string `json:"kind"`
+	Group   string `json:"group,omitempty"`
+	Version string `json:"version,omitempty"`
+	// VersionFrom: the file and statement the version was read from; for a
+	// package, the SBOM's sources.
+	VersionFrom string `json:"versionFrom,omitempty"`
+	// Oldest: Version is the oldest the build allows (a range's lower
+	// bound, a Java compile target), not the version it runs on.
+	Oldest bool   `json:"oldest,omitempty"`
+	PURL   string `json:"purl,omitempty"`
+	// Sites: the asset sites that go through it; QuantumVulnerable: those
+	// of a quantum-vulnerable algorithm.
+	Sites             int `json:"sites"`
+	QuantumVulnerable int `json:"quantumVulnerable"`
+	// PostQuantum: what the table says the provider offers, and whether the
+	// stated version does. Empty with Note when the table has no entry.
+	PostQuantum []CBOMPostQuantum `json:"postQuantum,omitempty"`
+	Note        string            `json:"note,omitempty"`
+	// Assets: the bom-refs of the assets its sites name.
+	Assets []string `json:"assets,omitempty"`
+}
+
+// CBOMPostQuantum is one post-quantum capability of a provider.
+type CBOMPostQuantum struct {
+	Offers string `json:"offers"`
+	Since  string `json:"since"`
+	// Status: "offered" (the stated version is Since or later), "later"
+	// (it is older) or "unknown" (no version is stated).
+	Status string `json:"status"`
+	Source string `json:"source"`
+}
+
+const (
+	pqOffered = "offered"
+	pqLater   = "later"
+	pqUnknown = "unknown"
+)
+
+type pqOffer struct{ offers, since, source string }
+
+// pqTable: from which version each provider offers post-quantum
+// algorithms, each line checked against the provider's release notes.
+var pqTable = map[string][]pqOffer{
+	"go": {
+		{"ML-KEM (crypto/mlkem)", "1.24", "Go 1.24 release notes"},
+		{"X25519MLKEM768 key exchange, on by default in crypto/tls", "1.24", "Go 1.24 release notes"},
+		{"SecP256r1MLKEM768 and SecP384r1MLKEM1024 key exchanges, on by default", "1.26", "Go 1.26 release notes"},
+		{"ML-DSA (crypto/mldsa)", "1.27", "Go 1.27 release notes"},
+	},
+	"jdk": {
+		{"ML-KEM (KEM and KeyPairGenerator)", "24", "JEP 496"},
+		{"ML-DSA (Signature and KeyPairGenerator)", "24", "JEP 497"},
+		{"X25519MLKEM768 key exchange in TLS 1.3, preferred by default", "27", "JEP 527"},
+	},
+	"node": {
+		{"ML-KEM and ML-DSA in node:crypto and Web Crypto, with OpenSSL 3.5 or later", "24.7.0", "Node.js 24.7.0 release notes"},
+	},
+	"openssl": {
+		{"ML-KEM, ML-DSA and SLH-DSA; X25519MLKEM768 a default TLS key share", "3.5.0", "OpenSSL 3.5 release notes"},
+	},
+	"maven:org.bouncycastle": {
+		{"ML-KEM, ML-DSA and SLH-DSA in the BC provider", "1.79", "Bouncy Castle Java 1.79 release notes"},
+	},
+	"pypi:cryptography": {
+		{"ML-KEM and ML-DSA, in wheels built with OpenSSL 3.5 or later", "48.0.0", "pyca/cryptography 48.0.0 changelog"},
+	},
+}
+
+// pqNotInTable is said of a package the table has no entry for.
+const pqNotInTable = "not in Prism's post-quantum table: see the package's own release notes"
+
+// cbomProviderOf is the provider a site's key goes through: a runtime
+// ("go", "jdk", "node", "python-openssl") or a package to find in the SBOM
+// (eco, group, names: any of them, the first found wins). ok is false for
+// a key no provider is named for (Python's secrets, os.urandom).
+type providerKey struct {
+	runtime string
+	eco     string
+	group   string
+	names   []string
+}
+
+func cbomProviderOf(key string) (providerKey, bool) {
+	switch {
+	case strings.HasPrefix(key, "go:"):
+		pkg, _, _ := strings.Cut(key[3:], "#")
+		if pkg == "crypto" || strings.HasPrefix(pkg, "crypto/") {
+			return providerKey{runtime: "go"}, true
+		}
+		// A module path: the SBOM's Go module whose path is the longest
+		// prefix of the package (golang.org/x/crypto for .../ssh).
+		var names []string
+		for p := pkg; p != "." && p != "/" && p != ""; p = path.Dir(p) {
+			names = append(names, p)
+		}
+		return providerKey{eco: "go", names: names}, true
+	case strings.HasPrefix(key, bcPrefix):
+		return providerKey{eco: "maven", group: "org.bouncycastle"}, true
+	case strings.HasPrefix(key, "jvm:"):
+		pkg, _, _ := strings.Cut(key[4:], "#")
+		for _, p := range []string{"java.security", "javax.crypto", "javax.net.ssl"} {
+			if pkg == p || strings.HasPrefix(pkg, p+".") {
+				return providerKey{runtime: "jdk"}, true
+			}
+		}
+		switch {
+		case strings.HasPrefix(pkg, "com.auth0.jwt"):
+			return providerKey{eco: "maven", group: "com.auth0", names: []string{"java-jwt"}}, true
+		case strings.HasPrefix(pkg, "io.jsonwebtoken"):
+			return providerKey{eco: "maven", group: "io.jsonwebtoken", names: []string{"jjwt-api", "jjwt-impl", "jjwt"}}, true
+		case strings.HasPrefix(pkg, "com.nimbusds"):
+			return providerKey{eco: "maven", group: "com.nimbusds", names: []string{"nimbus-jose-jwt"}}, true
+		}
+	case strings.HasPrefix(key, "npm:node:"):
+		return providerKey{runtime: "node"}, true
+	case strings.HasPrefix(key, "npm:"):
+		mod, _, _ := strings.Cut(key[4:], "#")
+		name := mod
+		if strings.HasPrefix(mod, "@") {
+			if i := strings.Index(mod, "/"); i > 0 {
+				if j := strings.Index(mod[i+1:], "/"); j >= 0 {
+					name = mod[:i+1+j]
+				}
+			}
+		} else if i := strings.Index(mod, "/"); i >= 0 {
+			name = mod[:i]
+		}
+		return providerKey{eco: "npm", names: []string{name}}, true
+	case strings.HasPrefix(key, "py:"):
+		top, _, _ := strings.Cut(strings.Replace(key[3:], "#", ".", 1), ".")
+		switch top {
+		case "hashlib", "hmac", "ssl":
+			return providerKey{runtime: "python-openssl"}, true
+		}
+		if names, ok := pyDistributions[top]; ok {
+			return providerKey{eco: "pypi", names: names}, true
+		}
+	}
+	return providerKey{}, false
+}
+
+// pyDistributions: the PyPI distributions that install each module the
+// CBOM reads.
+var pyDistributions = map[string][]string{
+	"cryptography": {"cryptography"}, "Crypto": {"pycryptodome"}, "Cryptodome": {"pycryptodomex"},
+	"nacl": {"pynacl"}, "OpenSSL": {"pyopenssl"}, "bcrypt": {"bcrypt"}, "argon2": {"argon2-cffi"},
+	"scrypt": {"scrypt"}, "ecdsa": {"ecdsa"}, "rsa": {"rsa"}, "jwt": {"pyjwt"}, "jose": {"python-jose"},
+}
+
+// pqStatus says whether version offers what since names.
+func pqStatus(version, since string) string {
+	if version == "" {
+		return pqUnknown
+	}
+	if versionAtLeast(version, since) {
+		return pqOffered
+	}
+	return pqLater
+}
+
+// versionAtLeast compares dotted numeric versions ("1.22.3", "v5.2.1",
+// "go1.24", "17"); a missing part is 0, and a suffix after the numbers
+// ("-rc1", "+incompatible") is ignored.
+func versionAtLeast(v, min string) bool {
+	a, b := versionParts(v), versionParts(min)
+	for i := 0; i < len(a) || i < len(b); i++ {
+		x, y := 0, 0
+		if i < len(a) {
+			x = a[i]
+		}
+		if i < len(b) {
+			y = b[i]
+		}
+		if x != y {
+			return x > y
+		}
+	}
+	return true
+}
+
+var reVersionNumbers = regexp.MustCompile(`\d+(?:\.\d+)*`)
+
+func versionParts(v string) []int {
+	m := reVersionNumbers.FindString(v)
+	var out []int
+	for _, p := range strings.Split(m, ".") {
+		n, _ := strconv.Atoi(p)
+		out = append(out, n)
+	}
+	return out
+}
+
+// runtimeVersion is the version a build file states for a runtime, and
+// where it says so.
+type runtimeVersion struct {
+	version, from string
+	oldest        bool
+}
+
+// runtimeVersions reads, per directory, the version the nearest build file
+// states: go.mod's go line; the Java release a pom.xml or Gradle build
+// targets; .nvmrc, .node-version or package.json's engines.node.
+type runtimeVersions struct {
+	root  string
+	cache map[string]runtimeVersion
+}
+
+func newRuntimeVersions(root string) *runtimeVersions {
+	return &runtimeVersions{root: root, cache: map[string]runtimeVersion{}}
+}
+
+func (r *runtimeVersions) of(runtime, file string) runtimeVersion {
+	dir := path.Dir(filepath.ToSlash(file))
+	k := runtime + "\x00" + dir
+	if v, ok := r.cache[k]; ok {
+		return v
+	}
+	var v runtimeVersion
+	for d := dir; ; d = path.Dir(d) {
+		if v = r.read(runtime, d); v.from != "" {
+			break
+		}
+		if d == "." || d == "/" || d == "" {
+			break
+		}
+	}
+	r.cache[k] = v
+	return v
+}
+
+// read is the runtime version a file in dir states; from is empty when no
+// file there states one.
+func (r *runtimeVersions) read(runtime, dir string) runtimeVersion {
+	at := func(name string) (string, []byte) {
+		rel := path.Join(dir, name)
+		data, err := os.ReadFile(filepath.Join(r.root, filepath.FromSlash(rel)))
+		if err != nil {
+			return "", nil
+		}
+		return rel, data
+	}
+	switch runtime {
+	case "go":
+		if rel, data := at("go.mod"); data != nil {
+			if m := reGoModGo.FindSubmatch(data); m != nil {
+				return runtimeVersion{version: string(m[1]), from: rel + ": go " + string(m[1])}
+			}
+			return runtimeVersion{from: rel + ": no go line"}
+		}
+	case "jdk":
+		if rel, data := at("pom.xml"); data != nil {
+			if v, how := pomJavaRelease(data); v != "" {
+				return runtimeVersion{version: v, from: rel + ": " + how, oldest: true}
+			}
+		}
+		for _, name := range []string{"build.gradle.kts", "build.gradle"} {
+			if rel, data := at(name); data != nil {
+				if v, how := gradleJavaRelease(data); v != "" {
+					return runtimeVersion{version: v, from: rel + ": " + how, oldest: true}
+				}
+			}
+		}
+	case "node":
+		for _, name := range []string{".nvmrc", ".node-version"} {
+			if rel, data := at(name); data != nil {
+				s := strings.TrimSpace(string(data))
+				if reVersionNumbers.MatchString(s) {
+					// "20" or "v20.11" picks the newest release of that line.
+					v := strings.TrimPrefix(s, "v")
+					return runtimeVersion{version: v, from: rel + ": " + s, oldest: strings.Count(v, ".") < 2}
+				}
+			}
+		}
+		if rel, data := at("package.json"); data != nil {
+			var pkg struct {
+				Engines map[string]string `json:"engines"`
+			}
+			if json.Unmarshal(data, &pkg) == nil && pkg.Engines["node"] != "" {
+				rng := strings.TrimSpace(pkg.Engines["node"])
+				v := reVersionNumbers.FindString(rng)
+				return runtimeVersion{version: v, from: rel + ": engines.node " + rng, oldest: rng != v || strings.Count(v, ".") < 2}
+			}
+		}
+	}
+	return runtimeVersion{}
+}
+
+var (
+	reGoModGo   = regexp.MustCompile(`(?m)^go\s+(\d+(?:\.\d+)*)`)
+	rePOMProp   = regexp.MustCompile(`<(maven\.compiler\.release|maven\.compiler\.target|java\.version|maven\.compiler\.source|release|target|source)>\s*([^<\s]+)\s*</`)
+	rePOMPropRe = regexp.MustCompile(`^\$\{([^}]+)\}$`)
+	reGradleJV  = regexp.MustCompile(`JavaLanguageVersion\.of\(\s*(\d+)\s*\)|jvmToolchain\(\s*(\d+)\s*\)|options\.release(?:\.set\(|\s*=)\s*(\d+)|(?:target|source)Compatibility\s*=\s*(?:JavaVersion\.VERSION_)?['"]?(\d+(?:[._]\d+)?)`)
+)
+
+// pomJavaRelease is the Java release a pom.xml builds for: the compiler's
+// release, else its target, else java.version (Spring Boot), else its
+// source; a ${property} is read from the same file.
+func pomJavaRelease(data []byte) (string, string) {
+	props := map[string]string{}
+	for _, m := range rePOMProp.FindAllSubmatch(data, -1) {
+		if _, ok := props[string(m[1])]; !ok {
+			props[string(m[1])] = string(m[2])
+		}
+	}
+	// A plugin's <target> or <source> counts only as a Java release number.
+	for _, name := range []string{"maven.compiler.release", "release", "maven.compiler.target", "target", "java.version", "maven.compiler.source", "source"} {
+		v := props[name]
+		if m := rePOMPropRe.FindStringSubmatch(v); m != nil {
+			v = props[m[1]]
+		}
+		if v = javaRelease(v); v != "" {
+			return v, name + " " + v
+		}
+	}
+	return "", ""
+}
+
+// gradleJavaRelease is the Java release a Gradle build targets: the first
+// of its toolchain, the compiler's release option, or its target or
+// source compatibility.
+func gradleJavaRelease(data []byte) (string, string) {
+	m := reGradleJV.FindSubmatch(data)
+	if m == nil {
+		return "", ""
+	}
+	for i, how := range []string{"toolchain", "jvmToolchain", "options.release", "compatibility"} {
+		if v := javaRelease(string(m[i+1])); v != "" {
+			return v, how + " " + v
+		}
+	}
+	return "", ""
+}
+
+// javaRelease writes "1.8" and "1_8" as 8.
+func javaRelease(v string) string {
+	v = strings.ReplaceAll(strings.TrimSpace(v), "_", ".")
+	if !reVersionNumbers.MatchString(v) || reVersionNumbers.FindString(v) != v {
+		return ""
+	}
+	if strings.HasPrefix(v, "1.") {
+		return strings.TrimPrefix(v, "1.")
+	}
+	return v
+}
+
+var runtimeNames = map[string]string{"go": "Go", "jdk": "JDK", "node": "Node.js", "python-openssl": "OpenSSL (as Python links it)"}
+
+// cbomProviders ties each asset site to its provider and lists the
+// providers. sbom is called once, and only when a site goes through a
+// package; it returns the SBOM's components (nil when there is no SBOM).
+func cbomProviders(rep *CBOMReport, root string, sbom func() []SBOMComponent) {
+	rv := newRuntimeVersions(root)
+	var comps []SBOMComponent
+	read := false
+	byRef := map[string]*CBOMProvider{}
+	quantum := map[string]bool{}
+	for _, a := range rep.Assets {
+		if a.Quantum != nil && a.Quantum.Class == QuantumVulnerable {
+			quantum[a.Ref] = true
+		}
+	}
+	for i := range rep.Sites {
+		s := &rep.Sites[i]
+		if s.Decision != "asset" {
+			continue
+		}
+		pk, ok := cbomProviderOf(s.Key)
+		if !ok {
+			continue
+		}
+		var p CBOMProvider
+		if pk.runtime != "" {
+			p = CBOMProvider{Kind: "runtime", Name: runtimeNames[pk.runtime]}
+			table := pk.runtime
+			if pk.runtime == "python-openssl" {
+				// The interpreter's OpenSSL: no build file states it.
+				table = "openssl"
+			} else {
+				v := rv.of(pk.runtime, s.File)
+				p.Version, p.VersionFrom, p.Oldest = v.version, v.from, v.oldest
+			}
+			p.Ref = "runtime:" + pk.runtime
+			if p.Version != "" {
+				p.Ref += "@" + p.Version
+			}
+			p.PostQuantum = pqFor(table, p.Version)
+		} else {
+			if !read {
+				comps, read = sbom(), true
+			}
+			c, found := sbomProviderComponent(comps, pk, s.File)
+			if !found {
+				name := pk.group
+				if len(pk.names) > 0 {
+					name = pk.names[0] // for Go, the package: its module is not known
+				}
+				p = CBOMProvider{Kind: "package", Name: name, Group: pk.group, Ref: pk.eco + ":" + strings.Trim(pk.group+"/"+name, "/"),
+					Note: "not in the SBOM: its version is not known"}
+				if pk.eco == "maven" && pk.group == "org.bouncycastle" {
+					p.Name, p.Ref = "Bouncy Castle", "maven:org.bouncycastle"
+				}
+			} else {
+				p = CBOMProvider{Kind: "package", Name: c.Name, Group: c.Group, Version: c.Version, PURL: c.PURL, Ref: c.Ref,
+					VersionFrom: strings.Join(c.Sources, ", ")}
+			}
+			table := pk.eco + ":" + pk.group
+			if pk.group == "" {
+				table = pk.eco + ":" + strings.ToLower(p.Name)
+			}
+			if _, ok := pqTable[table]; ok {
+				p.PostQuantum = pqFor(table, p.Version)
+			} else if p.Note == "" {
+				p.Note = pqNotInTable
+			} else {
+				p.Note += "; " + pqNotInTable
+			}
+		}
+		e := byRef[p.Ref]
+		if e == nil {
+			e = &p
+			byRef[p.Ref] = e
+		}
+		s.Provider = e.Ref
+		e.Sites++
+		if quantum[s.Asset] {
+			e.QuantumVulnerable++
+		}
+		if s.Asset != "" && !slices.Contains(e.Assets, s.Asset) {
+			e.Assets = append(e.Assets, s.Asset)
+		}
+	}
+	for _, p := range byRef {
+		sort.Strings(p.Assets)
+		rep.Providers = append(rep.Providers, *p)
+	}
+	sort.Slice(rep.Providers, func(i, j int) bool {
+		a, b := rep.Providers[i], rep.Providers[j]
+		if a.QuantumVulnerable != b.QuantumVulnerable {
+			return a.QuantumVulnerable > b.QuantumVulnerable
+		}
+		if a.Sites != b.Sites {
+			return a.Sites > b.Sites
+		}
+		return a.Ref < b.Ref
+	})
+	// Each asset site's provider, on the asset's copy of the site too.
+	byPlace := map[string]string{}
+	for _, s := range rep.Sites {
+		if s.Provider != "" {
+			byPlace[s.Asset+"\x00"+s.File+"\x00"+strconv.Itoa(s.Line)+"\x00"+strconv.Itoa(s.Col)+"\x00"+s.Key] = s.Provider
+		}
+	}
+	for i := range rep.Assets {
+		for j := range rep.Assets[i].Sites {
+			s := &rep.Assets[i].Sites[j]
+			s.Provider = byPlace[rep.Assets[i].Ref+"\x00"+s.File+"\x00"+strconv.Itoa(s.Line)+"\x00"+strconv.Itoa(s.Col)+"\x00"+s.Key]
+		}
+	}
+}
+
+func pqFor(table, version string) []CBOMPostQuantum {
+	var out []CBOMPostQuantum
+	for _, o := range pqTable[table] {
+		out = append(out, CBOMPostQuantum{Offers: o.offers, Since: o.since, Status: pqStatus(version, o.since), Source: o.source})
+	}
+	return out
+}
+
+// sbomProviderComponent finds the package a site goes through: the
+// component of the ecosystem, group and name whose build unit holds the
+// site's file (the deepest one), else the first by Ref.
+func sbomProviderComponent(comps []SBOMComponent, pk providerKey, file string) (SBOMComponent, bool) {
+	norm := func(s string) string { return strings.ReplaceAll(strings.ToLower(s), "_", "-") }
+	for _, name := range append(pk.names, "") {
+		var cands []SBOMComponent
+		for _, c := range comps {
+			if c.Ecosystem != pk.eco || c.Local {
+				continue
+			}
+			if pk.group != "" && c.Group != pk.group && !strings.HasPrefix(c.Group, pk.group+".") {
+				continue
+			}
+			if pk.group == "" && c.Group != "" {
+				continue // jsonwebtoken, not @types/jsonwebtoken
+			}
+			if name != "" && norm(c.Name) != norm(name) {
+				continue
+			}
+			if name == "" && (pk.group == "" || len(pk.names) > 0) {
+				continue // a name is required unless the group alone says it
+			}
+			cands = append(cands, c)
+		}
+		if len(cands) == 0 {
+			continue
+		}
+		if pk.group == "org.bouncycastle" {
+			// The provider jar carries the algorithms; any artifact of the
+			// release line says its version.
+			sort.SliceStable(cands, func(i, j int) bool {
+				return strings.HasPrefix(cands[i].Name, "bcprov") && !strings.HasPrefix(cands[j].Name, "bcprov")
+			})
+		}
+		best, depth := cands[0], -1
+		for _, c := range cands {
+			for _, sc := range c.Scopes {
+				d := -1
+				switch {
+				case sc == ".":
+					d = 0
+				case strings.HasPrefix(file, sc+"/"):
+					d = strings.Count(sc, "/") + 1
+				}
+				if d > depth {
+					best, depth = c, d
+				}
+			}
+		}
+		return best, true
+	}
+	return SBOMComponent{}, false
+}
+
+// cdxProviderComponent writes a provider as a CycloneDX component: a
+// runtime as a platform, a package as a library, with what the table says
+// it offers for post-quantum cryptography.
+func cdxProviderComponent(p CBOMProvider) CDXComponent {
+	c := CDXComponent{Type: "library", BOMRef: p.Ref, Group: p.Group, Name: p.Name, Version: p.Version, PURL: p.PURL}
+	if p.Kind == "runtime" {
+		c.Type = "platform"
+	}
+	if p.VersionFrom != "" {
+		c.Properties = append(c.Properties, CDXProperty{Name: "prism:cbom:version-from", Value: p.VersionFrom})
+	}
+	c.Properties = append(c.Properties,
+		CDXProperty{Name: "prism:cbom:sites", Value: strconv.Itoa(p.Sites)},
+		CDXProperty{Name: "prism:cbom:quantum-vulnerable-sites", Value: strconv.Itoa(p.QuantumVulnerable)})
+	for _, q := range p.PostQuantum {
+		c.Properties = append(c.Properties, CDXProperty{Name: "prism:cbom:post-quantum", Value: pqText(q, p)})
+	}
+	if p.Note != "" {
+		c.Properties = append(c.Properties, CDXProperty{Name: "prism:cbom:provider-note", Value: p.Note})
+	}
+	return c
+}
+
+// pqText says one capability and whether the stated version has it:
+// "ML-KEM (crypto/mlkem) from 1.24: offered by 1.24 (Go 1.24 release
+// notes)".
+func pqText(q CBOMPostQuantum, p CBOMProvider) string {
+	s := q.Offers + " from " + q.Since + ": "
+	switch q.Status {
+	case pqOffered:
+		s += "offered by " + p.Version
+		if p.Oldest {
+			s += ", the oldest version the build allows"
+		}
+	case pqLater:
+		s += "not in " + p.Version
+		if p.Oldest {
+			s += ", the oldest version the build allows; a newer one it runs on may offer it"
+		}
+	default:
+		s += "the version is not stated"
+	}
+	return s + " (" + q.Source + ")"
+}
+
+// writeCBOMProvidersText lists the runtimes and packages the cryptography
+// goes through, with what each offers for post-quantum cryptography from
+// which version, against the version the build states.
+func writeCBOMProvidersText(b *strings.Builder, rep CBOMReport) {
+	if len(rep.Providers) == 0 {
+		return
+	}
+	b.WriteString("runtimes and packages the cryptography goes through (post-quantum: what each offers from which version; not whether the code uses it):\n")
+	for _, p := range rep.Providers {
+		name := p.Name
+		if p.Group != "" && p.Kind == "package" && p.Name != "Bouncy Castle" {
+			name = p.Group + ":" + p.Name
+		}
+		ver := p.Version
+		switch {
+		case ver == "":
+			ver = "version not stated"
+		case p.Oldest:
+			ver += " or later"
+		}
+		line := fmt.Sprintf("  %s %s: %d site(s), %d quantum-vulnerable", name, ver, p.Sites, p.QuantumVulnerable)
+		if p.VersionFrom != "" && p.Kind == "runtime" {
+			line += " [" + p.VersionFrom + "]"
+		}
+		b.WriteString(line + "\n")
+		for _, q := range p.PostQuantum {
+			fmt.Fprintf(b, "    %s\n", pqText(q, p))
+		}
+		if p.Note != "" {
+			fmt.Fprintf(b, "    %s\n", p.Note)
+		}
+	}
+}
+
+// CBOMPostQuantumText is pqText for other packages (the explorer).
+func CBOMPostQuantumText(q CBOMPostQuantum, p CBOMProvider) string { return pqText(q, p) }

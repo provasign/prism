@@ -323,6 +323,33 @@
           "value": "not determined at these sites"
         }
       ]
+    },
+    {
+      "type": "platform",
+      "bom-ref": "runtime:jdk",
+      "name": "JDK",
+      "properties": [
+        {
+          "name": "prism:cbom:sites",
+          "value": "8"
+        },
+        {
+          "name": "prism:cbom:quantum-vulnerable-sites",
+          "value": "2"
+        },
+        {
+          "name": "prism:cbom:post-quantum",
+          "value": "ML-KEM (KEM and KeyPairGenerator) from 24: the version is not stated (JEP 496)"
+        },
+        {
+          "name": "prism:cbom:post-quantum",
+          "value": "ML-DSA (Signature and KeyPairGenerator) from 24: the version is not stated (JEP 497)"
+        },
+        {
+          "name": "prism:cbom:post-quantum",
+          "value": "X25519MLKEM768 key exchange in TLS 1.3, preferred by default from 27: the version is not stated (JEP 527)"
+        }
+      ]
     }
   ],
   "dependencies": [
@@ -336,7 +363,8 @@
         "crypto/algorithm/GCM",
         "crypto/algorithm/SHA-256",
         "crypto/algorithm/unspecified MAC",
-        "crypto/algorithm/unspecified algorithm"
+        "crypto/algorithm/unspecified algorithm",
+        "runtime:jdk"
       ]
     },
     {
@@ -362,6 +390,19 @@
     },
     {
       "ref": "crypto/algorithm/unspecified algorithm"
+    },
+    {
+      "ref": "runtime:jdk",
+      "provides": [
+        "crypto/algorithm/AES",
+        "crypto/algorithm/AES-GCM",
+        "crypto/algorithm/EC-P-256",
+        "crypto/algorithm/ECDSA-SHA-256",
+        "crypto/algorithm/GCM",
+        "crypto/algorithm/SHA-256",
+        "crypto/algorithm/unspecified MAC",
+        "crypto/algorithm/unspecified algorithm"
+      ]
     }
   ],
   "compositions": [
