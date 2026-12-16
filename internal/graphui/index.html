@@ -1748,6 +1748,18 @@ function quantumSection(d, assets) {
   }
   parts.push(el("div", { class: "more" }, pq.length ? "post-quantum and hybrid" : "post-quantum: none found"));
   if (pq.length) parts.push(assetList(pq));
+  if ((d.providers || []).length) {
+    parts.push(el("div", { class: "more" }, "runtimes and packages the cryptography goes through"));
+    parts.push(el("p", { class: "doc" }, "What each offers for post-quantum cryptography from which version, against the version the build states. A version that offers it does not mean the code uses it."));
+    const ul = el("ul", { class: "list" });
+    for (const p of d.providers) {
+      const lines = [...(p.postQuantum || []), p.note].filter(Boolean);
+      ul.append(el("li", { title: p.versionFrom || "" },
+        el("span", { class: "nm" }, `${p.name} ${p.version || "(version not stated)"}`, ...lines.map(t => el("small", { title: t }, t))),
+        el("span", { class: "w" }, `${plural(p.sites, "site")}${p.quantumVulnerable ? `, ${fmt(p.quantumVulnerable)} quantum-vulnerable` : ""}`)));
+    }
+    parts.push(ul);
+  }
   if (uncalled && d.callerCaveat) parts.push(el("p", { class: "doc" }, `${plural(uncalled, "site")} outside tests are in functions the call graph finds no caller for in the repository (marked on each site). It does not see every caller: ${d.callerCaveat}.`));
   if (d.quantumNotRead) parts.push(el("p", { class: "doc" }, "Not read for these: " + d.quantumNotRead + "."));
   return sec("Post-quantum", sites, ...parts);

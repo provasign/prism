@@ -122,6 +122,18 @@ type CryptoAssetInfo struct {
 	Sites        []CryptoSite `json:"sites"`
 }
 
+// CryptoProvider is a runtime or package the cryptography goes through.
+type CryptoProvider struct {
+	Name              string   `json:"name"`
+	Kind              string   `json:"kind"`
+	Version           string   `json:"version,omitempty"`
+	VersionFrom       string   `json:"versionFrom,omitempty"`
+	Sites             int      `json:"sites"`
+	QuantumVulnerable int      `json:"quantumVulnerable"`
+	PostQuantum       []string `json:"postQuantum,omitempty"`
+	Note              string   `json:"note,omitempty"`
+}
+
 // CryptoMaterial is a key, certificate or keystore file.
 type CryptoMaterial struct {
 	Kind      string `json:"kind"`
@@ -164,9 +176,12 @@ type CryptoData struct {
 	// checked for callers.
 	CallerCaveat string            `json:"callerCaveat,omitempty"`
 	Assets       []CryptoAssetInfo `json:"assets"`
-	Materials    []CryptoMaterial  `json:"materials,omitempty"`
-	Settings     []CryptoSetting   `json:"settings,omitempty"`
-	CycloneDX    []byte            `json:"-"`
+	// Providers: the runtimes and packages the cryptography goes through,
+	// with what each offers for post-quantum cryptography by version.
+	Providers []CryptoProvider `json:"providers,omitempty"`
+	Materials []CryptoMaterial `json:"materials,omitempty"`
+	Settings  []CryptoSetting  `json:"settings,omitempty"`
+	CycloneDX []byte           `json:"-"`
 }
 
 // SBOMFunc computes the SBOM; CBOMFunc the CBOM; LibrarySitesFunc the

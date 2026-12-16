@@ -56,6 +56,9 @@ type CBOMSite struct {
 	// Uncalled: the site is in a function the call graph finds no caller
 	// for in the repository (CBOMMarkUncalled); empty otherwise.
 	Uncalled string `json:"uncalled,omitempty"`
+	// Provider: the Ref of the runtime or package the site's cryptography
+	// goes through (cbomproviders.go), for an asset site.
+	Provider string `json:"provider,omitempty"`
 
 	asset CryptoAsset
 }
@@ -104,6 +107,10 @@ type CBOMReport struct {
 	// (CBOMMarkUncalled); CallerCaveat says what the graph cannot see.
 	CallersChecked bool   `json:"callersChecked,omitempty"`
 	CallerCaveat   string `json:"callerCaveat,omitempty"`
+	// Providers: the runtimes and packages the asset sites go through, at
+	// the versions the build files and the SBOM state, with what each
+	// offers for post-quantum cryptography.
+	Providers []CBOMProvider `json:"providers,omitempty"`
 }
 
 // cbomLanguages are the languages whose cryptography references grove
@@ -348,8 +355,23 @@ func CBOM(ctx context.Context, root string, opts CBOMOptions) (CBOMReport, error
 	for k := range unclassified {
 		rep.Unclassified = append(rep.Unclassified, k)
 	}
-	cbomQuantum(&rep)
+	cbomQuantumAndProviders(ctx, &rep, root)
 	return rep, nil
+}
+
+// cbomQuantumAndProviders labels the assets for quantum computers and ties
+// the sites to the runtimes and packages they go through, reading the
+// SBOM offline (the versions the build files and lockfiles state) only
+// when a site goes through a package.
+func cbomQuantumAndProviders(ctx context.Context, rep *CBOMReport, root string) {
+	cbomQuantum(rep)
+	cbomProviders(rep, root, func() []SBOMComponent {
+		sb, err := SBOM(ctx, root, SBOMOptions{})
+		if err != nil {
+			return nil
+		}
+		return sb.Components
+	})
 }
 
 // cbomExpandSuites names a cipher suite with its algorithms: each is an
@@ -677,10 +699,19 @@ func CycloneDXCBOM(rep CBOMReport, name, toolVersion string) CDXBOM {
 			uses[m.In] = append(uses[m.In], m.Ref)
 		}
 	}
+	// The runtimes and packages the cryptography goes through, each
+	// providing the assets its sites name (CycloneDX 1.6 "provides").
+	var provided []CDXDependency
+	for _, p := range rep.Providers {
+		bom.Components = append(bom.Components, cdxProviderComponent(p))
+		refs = append(refs, p.Ref)
+		provided = append(provided, CDXDependency{Ref: p.Ref, Provides: p.Assets})
+	}
 	bom.Dependencies = append(bom.Dependencies, CDXDependency{Ref: cdxRootRef, DependsOn: refs})
-	for _, r := range refs {
+	for _, r := range refs[:len(refs)-len(provided)] {
 		bom.Dependencies = append(bom.Dependencies, CDXDependency{Ref: r, DependsOn: uses[r]})
 	}
+	bom.Dependencies = append(bom.Dependencies, provided...)
 	// The repository's own references are all here; cryptography inside
 	// its dependencies is not read.
 	agg := "incomplete_first_party_only"
@@ -927,6 +958,7 @@ func FormatCBOMText(rep CBOMReport, name string) string {
 		}
 	}
 	writeCBOMQuantumText(&b, rep)
+	writeCBOMProvidersText(&b, rep)
 	return b.String()
 }
 

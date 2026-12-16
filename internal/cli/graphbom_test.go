@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"strings"
 	"testing"
 	"time"
 
@@ -54,5 +55,18 @@ func TestGraphCryptoData(t *testing.T) {
 	}
 	if d.Materials[0].Weak != "expired 2020-01-01" || d.Materials[1].Weak == "" || d.Materials[2].Weak != "" {
 		t.Errorf("materials: %+v", d.Materials)
+	}
+
+	rep.Providers = []core.CBOMProvider{
+		{Ref: "runtime:jdk@17", Kind: "runtime", Name: "JDK", Version: "17", Oldest: true, Sites: 4, QuantumVulnerable: 2,
+			PostQuantum: []core.CBOMPostQuantum{{Offers: "ML-KEM", Since: "24", Status: "later", Source: "JEP 496"}}},
+		{Ref: "pkg:maven/org.bouncycastle/bcprov-jdk18on@1.80", Kind: "package", Group: "org.bouncycastle", Name: "bcprov-jdk18on", Version: "1.80", Sites: 1},
+	}
+	d = cryptoData(rep, nil, time.Date(2026, 12, 9, 0, 0, 0, 0, time.UTC))
+	if len(d.Providers) != 2 || d.Providers[0].Version != "17 or later" || d.Providers[1].Name != "org.bouncycastle:bcprov-jdk18on" {
+		t.Fatalf("providers: %+v", d.Providers)
+	}
+	if got := d.Providers[0].PostQuantum; len(got) != 1 || !strings.Contains(got[0], "not in 17, the oldest version the build allows") {
+		t.Errorf("JDK post-quantum line: %v", got)
 	}
 }

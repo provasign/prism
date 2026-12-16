@@ -496,6 +496,35 @@ matters depends on what it protects and for how long. Not read for these labels:
 dependencies, and key exchanges a TLS library or runtime chooses by default (Go 1.24 offers
 X25519MLKEM768 without the code naming it).
 
+**What the cryptography goes through.** Each asset site is tied to the runtime or package that does
+its cryptography, at the version the build states: Go's `crypto` packages to the `go` line of the
+nearest `go.mod`; the JDK's to the Java release the nearest `pom.xml` or Gradle build targets;
+Node's `crypto` and WebCrypto to `.nvmrc`, `.node-version` or `engines.node`; Python's `hashlib`,
+`hmac` and `ssl` to the OpenSSL the interpreter links (no file states it); and a library's API
+(Bouncy Castle, golang.org/x/crypto, a JWT library, pyca `cryptography`) to its version in the SBOM,
+read offline. For each, a table says from which version it offers post-quantum algorithms:
+
+| provider | from | offers |
+|---|---|---|
+| Go | 1.24 | ML-KEM (`crypto/mlkem`); X25519MLKEM768 on by default in `crypto/tls` |
+| Go | 1.26 | SecP256r1MLKEM768 and SecP384r1MLKEM1024 on by default |
+| Go | 1.27 | ML-DSA (`crypto/mldsa`) |
+| JDK | 24 | ML-KEM (JEP 496), ML-DSA (JEP 497) |
+| JDK | 27 | X25519MLKEM768 in TLS 1.3, preferred by default (JEP 527) |
+| Node.js | 24.7.0 | ML-KEM and ML-DSA in `node:crypto` and WebCrypto, with OpenSSL 3.5 or later |
+| OpenSSL | 3.5.0 | ML-KEM, ML-DSA, SLH-DSA; X25519MLKEM768 a default TLS key share |
+| Bouncy Castle (Java) | 1.79 | ML-KEM, ML-DSA, SLH-DSA in the BC provider |
+| pyca `cryptography` | 48.0.0 | ML-KEM and ML-DSA, in wheels built with OpenSSL 3.5 or later |
+
+Each provider is listed with its sites, how many are quantum-vulnerable, and for each line of the
+table whether the stated version offers it. A Java compile target and an `engines` range state the
+oldest version the build allows, and are written so ("JDK 21 or later"): the runtime the code runs on
+may be newer. A package the table has no line for is named as such, not called unready. `prism cbom
+--format text` ends with the list, the explorer's **Post-quantum** section shows it, and the
+CycloneDX CBOM writes each provider as a component (a `platform` for a runtime, a `library` with its
+package URL for a package) whose dependency entry `provides` the assets its sites name. A version
+that offers ML-KEM does not mean the code uses it; what changes is what an upgrade makes available.
+
 Go, Java and TypeScript sites come from each language's compiler, so the name at a site is the
 declaration the compiler resolved. JavaScript and TypeScript call sites need the TypeScript
 compiler: the project's own `typescript` dependency, or a TypeScript 5 installed globally

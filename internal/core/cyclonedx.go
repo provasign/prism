@@ -168,6 +168,8 @@ type CDXCipherSuite struct {
 type CDXDependency struct {
 	Ref       string   `json:"ref"`
 	DependsOn []string `json:"dependsOn,omitempty"`
+	// Provides: the cryptographic assets a component provides (CBOM).
+	Provides []string `json:"provides,omitempty"`
 }
 
 // CDXComposition states how complete a relationship is: aggregate is one

@@ -416,6 +416,42 @@
           "value": "Triple DES has a 64-bit block; NIST disallows it for encryption after 2023"
         }
       ]
+    },
+    {
+      "type": "platform",
+      "bom-ref": "runtime:go@1.26",
+      "name": "Go",
+      "version": "1.26",
+      "properties": [
+        {
+          "name": "prism:cbom:version-from",
+          "value": "go.mod: go 1.26"
+        },
+        {
+          "name": "prism:cbom:sites",
+          "value": "9"
+        },
+        {
+          "name": "prism:cbom:quantum-vulnerable-sites",
+          "value": "3"
+        },
+        {
+          "name": "prism:cbom:post-quantum",
+          "value": "ML-KEM (crypto/mlkem) from 1.24: offered by 1.26 (Go 1.24 release notes)"
+        },
+        {
+          "name": "prism:cbom:post-quantum",
+          "value": "X25519MLKEM768 key exchange, on by default in crypto/tls from 1.24: offered by 1.26 (Go 1.24 release notes)"
+        },
+        {
+          "name": "prism:cbom:post-quantum",
+          "value": "SecP256r1MLKEM768 and SecP384r1MLKEM1024 key exchanges, on by default from 1.26: offered by 1.26 (Go 1.26 release notes)"
+        },
+        {
+          "name": "prism:cbom:post-quantum",
+          "value": "ML-DSA (crypto/mldsa) from 1.27: not in 1.26 (Go 1.27 release notes)"
+        }
+      ]
     }
   ],
   "dependencies": [
@@ -433,7 +469,8 @@
         "crypto/algorithm/SHA-384",
         "crypto/protocol/TLS_AES_256_GCM_SHA384",
         "crypto/protocol/TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
-        "crypto/protocol/TLS_RSA_WITH_3DES_EDE_CBC_SHA"
+        "crypto/protocol/TLS_RSA_WITH_3DES_EDE_CBC_SHA",
+        "runtime:go@1.26"
       ]
     },
     {
@@ -471,6 +508,20 @@
     },
     {
       "ref": "crypto/protocol/TLS_RSA_WITH_3DES_EDE_CBC_SHA"
+    },
+    {
+      "ref": "runtime:go@1.26",
+      "provides": [
+        "crypto/algorithm/3DES-CBC",
+        "crypto/algorithm/AES-128-GCM",
+        "crypto/algorithm/ECDH",
+        "crypto/algorithm/HMAC-SHA-1",
+        "crypto/algorithm/RSA",
+        "crypto/algorithm/RSA#2",
+        "crypto/algorithm/SHA-256",
+        "crypto/protocol/TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+        "crypto/protocol/TLS_RSA_WITH_3DES_EDE_CBC_SHA"
+      ]
     }
   ],
   "compositions": [

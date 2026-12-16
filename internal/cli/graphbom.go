@@ -117,6 +117,21 @@ func cryptoData(rep core.CBOMReport, doc []byte, now time.Time) *graphui.CryptoD
 	d := &graphui.CryptoData{Complete: rep.Complete, Incomplete: rep.Incomplete, NotCounted: rep.NotCounted, Operations: rep.Operations,
 		NotAssets: rep.NotAssets, Assets: []graphui.CryptoAssetInfo{}, CycloneDX: doc, QuantumNotRead: rep.QuantumNotRead,
 		CallerCaveat: rep.CallerCaveat}
+	for _, p := range rep.Providers {
+		name, ver := p.Name, p.Version
+		if p.Kind == "package" && p.Group != "" && p.Name != "Bouncy Castle" {
+			name = p.Group + ":" + p.Name
+		}
+		if ver != "" && p.Oldest {
+			ver += " or later"
+		}
+		cp := graphui.CryptoProvider{Name: name, Kind: p.Kind, Version: ver, VersionFrom: p.VersionFrom, Sites: p.Sites,
+			QuantumVulnerable: p.QuantumVulnerable, Note: p.Note}
+		for _, q := range p.PostQuantum {
+			cp.PostQuantum = append(cp.PostQuantum, core.CBOMPostQuantumText(q, p))
+		}
+		d.Providers = append(d.Providers, cp)
+	}
 	for _, a := range rep.Assets {
 		x := a.Asset
 		var detail []string
