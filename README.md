@@ -552,7 +552,9 @@ in Java; PyJWT and python-jose in Python; and `jsonwebtoken`, `jose`, `jsencrypt
 `elliptic`, `tweetnacl` and `node-forge` in JavaScript, read by name from their imports. An
 algorithm a token is signed or verified with (`"RS256"`, `SignatureAlgorithm.ES256`,
 `Algorithm.RSA256(...)`, a library's default such as `jsonwebtoken`'s HS256) is listed as the
-signature or MAC it names. A Python module a repository file re-exports (a `LazyModule` or
+signature or MAC it names, the post-quantum JOSE names `ML-DSA-44`, `-65` and `-87` included; a
+verifier's `algorithms` option is read too, also from an options object a `const` above holds. A
+Python module a repository file re-exports (a `LazyModule` or
 `TYPE_CHECKING` import) is followed to the calls made through it. A cipher-suite name in a mapping
 table (`"ECDHE-RSA-AES128-SHA": "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA"`) or in a test's expected
 value names no suite the code uses and is not listed. A component's `cryptoFunctions` are every

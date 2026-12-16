@@ -57,13 +57,18 @@ var jsNotFunc = map[string]bool{"if": true, "for": true, "while": true, "switch"
 
 // cbomJSNameRefs reads every JavaScript and TypeScript file under root for
 // the calls the index did not record (have holds the recorded ones).
-func cbomJSNameRefs(root string, have []grove.ExternalRef) []grove.ExternalRef {
+//
+// A call the compiler pass already recorded is not added again, but the
+// compiler records no arguments: the arguments read here are returned
+// for it, by jsRefPlace, so its rule can read them (generateKeyPair('RS256')).
+func cbomJSNameRefs(root string, have []grove.ExternalRef) ([]grove.ExternalRef, map[string][]string) {
 	seen := map[string]bool{}
 	for _, r := range have {
 		if strings.HasPrefix(r.Key, "npm:") {
-			seen[r.File+"\x00"+strconv.Itoa(r.Line)+"\x00"+cryptoRuleKey(r.Key)] = true
+			seen[jsRefPlace(r)] = true
 		}
 	}
+	args := map[string][]string{}
 	var files []string
 	_ = filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
@@ -97,15 +102,26 @@ func cbomJSNameRefs(root string, have []grove.ExternalRef) []grove.ExternalRef {
 		}
 		rel = filepath.ToSlash(rel)
 		for _, r := range cbomJSFileRefs(p, rel) {
-			k := r.File + "\x00" + strconv.Itoa(r.Line) + "\x00" + cryptoRuleKey(r.Key)
+			k := jsRefPlace(r)
 			if seen[k] {
+				if len(r.Args) > 0 {
+					if _, ok := args[k]; !ok {
+						args[k] = r.Args
+					}
+				}
 				continue
 			}
 			seen[k] = true
 			out = append(out, r)
 		}
 	}
-	return out
+	return out, args
+}
+
+// jsRefPlace is a call's file, line and rule key: the compiler pass and
+// the reading by name agree on these, not on the column.
+func jsRefPlace(r grove.ExternalRef) string {
+	return r.File + "\x00" + strconv.Itoa(r.Line) + "\x00" + cryptoRuleKey(r.Key)
 }
 
 func cbomJSFileRefs(abs, rel string) []grove.ExternalRef {
@@ -341,7 +357,7 @@ func jsOpenAfter(lines []string) int {
 
 // cbomJSUntyped adds the JavaScript and TypeScript calls read by name. A
 // language the compiler pass did not load becomes partial, and says so.
-func cbomJSUntyped(cov []DepsCoverage, root string, have []grove.ExternalRef) []grove.ExternalRef {
+func cbomJSUntyped(cov []DepsCoverage, root string, have []grove.ExternalRef) ([]grove.ExternalRef, map[string][]string) {
 	js := false
 	for _, c := range cov {
 		if (c.Language == "javascript" || c.Language == "typescript") && c.Files > 0 {
@@ -349,11 +365,11 @@ func cbomJSUntyped(cov []DepsCoverage, root string, have []grove.ExternalRef) []
 		}
 	}
 	if !js {
-		return nil
+		return nil, nil
 	}
-	refs := cbomJSNameRefs(root, have)
+	refs, args := cbomJSNameRefs(root, have)
 	if len(refs) == 0 {
-		return nil
+		return nil, args
 	}
 	for i, c := range cov {
 		if (c.Language == "javascript" || c.Language == "typescript") && c.Files > 0 && c.State == "absent" {
@@ -363,7 +379,7 @@ func cbomJSUntyped(cov []DepsCoverage, root string, have []grove.ExternalRef) []
 				c.Detail + "); with typescript@5 installed (npm install -g typescript@5, or GROVE_TYPESCRIPT naming one), prism index --force reads them"
 		}
 	}
-	return refs
+	return refs, args
 }
 
 // jsMaskStrings blanks the contents of string literals, keeping their
