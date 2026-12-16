@@ -1,0 +1,127 @@
+[
+ {
+  "id": "f307",
+  "verdict": "CORRECT",
+  "reason": "os.urandom CSPRNG use"
+ },
+ {
+  "id": "f352",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha256 call"
+ },
+ {
+  "id": "f117",
+  "verdict": "PARTIAL",
+  "reason": "Generic hasher loop over all algorithms; no specific algorithm fixed"
+ },
+ {
+  "id": "f252",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha256 digest"
+ },
+ {
+  "id": "f179",
+  "verdict": "WRONG",
+  "reason": "Import of crypto/x509 only"
+ },
+ {
+  "id": "f264",
+  "verdict": "CORRECT",
+  "reason": "AppendCertsFromPEM parses X.509 root CA"
+ },
+ {
+  "id": "f133",
+  "verdict": "PARTIAL",
+  "reason": "Math.random present in minified UI code, not security use"
+ },
+ {
+  "id": "f298",
+  "verdict": "CORRECT",
+  "reason": "tls.X509KeyPair loads X.509 certificate"
+ },
+ {
+  "id": "f108",
+  "verdict": "WRONG",
+  "reason": "Import of crypto/rand only"
+ },
+ {
+  "id": "f289",
+  "verdict": "CORRECT",
+  "reason": "AES-256 key via aes.NewCipher, GCM Open"
+ },
+ {
+  "id": "f329",
+  "verdict": "CORRECT",
+  "reason": "AES GCM Seal"
+ },
+ {
+  "id": "f271",
+  "verdict": "WRONG",
+  "reason": "Import line only"
+ },
+ {
+  "id": "f363",
+  "verdict": "WRONG",
+  "reason": "Import line only"
+ },
+ {
+  "id": "f314",
+  "verdict": "WRONG",
+  "reason": "Import line only"
+ },
+ {
+  "id": "f092",
+  "verdict": "PARTIAL",
+  "reason": "aes.NewCipher with 32-byte key; GCM mode and key size not stated"
+ },
+ {
+  "id": "f053",
+  "verdict": "WRONG",
+  "reason": "Import line only"
+ },
+ {
+  "id": "f389",
+  "verdict": "PARTIAL",
+  "reason": "aes.NewCipher 32-byte key, later GCM; mode not stated"
+ },
+ {
+  "id": "f057",
+  "verdict": "WRONG",
+  "reason": "Import line only"
+ },
+ {
+  "id": "f030",
+  "verdict": "CORRECT",
+  "reason": "autocert HTTPHandler serves ACME http-01 challenge on port 80"
+ },
+ {
+  "id": "f340",
+  "verdict": "CORRECT",
+  "reason": "generateKey Ed25519"
+ },
+ {
+  "id": "f008",
+  "verdict": "CORRECT",
+  "reason": "generateKey ECDSA P-256"
+ },
+ {
+  "id": "f098",
+  "verdict": "WRONG",
+  "reason": "Import of random only"
+ },
+ {
+  "id": "f107",
+  "verdict": "CORRECT",
+  "reason": "secrets.randbelow is CSPRNG"
+ },
+ {
+  "id": "f083",
+  "verdict": "CORRECT",
+  "reason": "secrets.randbelow is CSPRNG"
+ },
+ {
+  "id": "f189",
+  "verdict": "CORRECT",
+  "reason": "hashlib.md5 call"
+ }
+]

@@ -1,0 +1,127 @@
+[
+ {
+  "id": "f069",
+  "verdict": "CORRECT",
+  "reason": "Cipher.getInstance(\"RSA\") at line 36"
+ },
+ {
+  "id": "f175",
+  "verdict": "CORRECT",
+  "reason": "RSA asymmetric cipher at line 36"
+ },
+ {
+  "id": "f331",
+  "verdict": "PARTIAL",
+  "reason": "RSA cipher; key size comes from input key, keygen not here"
+ },
+ {
+  "id": "f061",
+  "verdict": "CORRECT",
+  "reason": "generatePrivate on next line builds RSA private key"
+ },
+ {
+  "id": "f089",
+  "verdict": "PARTIAL",
+  "reason": "RSA KeyFactory; 2048 not fixed, no encrypt here"
+ },
+ {
+  "id": "f112",
+  "verdict": "PARTIAL",
+  "reason": "RSA Cipher; key size not fixed, keygen absent"
+ },
+ {
+  "id": "f287",
+  "verdict": "WRONG",
+  "reason": "Cipher RSA encrypt, not a signature algorithm"
+ },
+ {
+  "id": "f019",
+  "verdict": "CORRECT",
+  "reason": "generatePrivate on next line builds RSA private key"
+ },
+ {
+  "id": "f184",
+  "verdict": "PARTIAL",
+  "reason": "RSA KeyFactory; 2048 not fixed"
+ },
+ {
+  "id": "f017",
+  "verdict": "PARTIAL",
+  "reason": "RSA Cipher; key size not fixed"
+ },
+ {
+  "id": "f304",
+  "verdict": "PARTIAL",
+  "reason": "RSA KeyFactory; 2048 not fixed"
+ },
+ {
+  "id": "f320",
+  "verdict": "CORRECT",
+  "reason": "generatePublic on next line builds RSA public key"
+ },
+ {
+  "id": "f162",
+  "verdict": "CORRECT",
+  "reason": "Default RSA is PKCS1; blockSize-11 confirms v1.5 padding"
+ },
+ {
+  "id": "f215",
+  "verdict": "CORRECT",
+  "reason": "Cipher.getInstance(\"RSA\")"
+ },
+ {
+  "id": "f299",
+  "verdict": "PARTIAL",
+  "reason": "RSA Cipher; key size not fixed"
+ },
+ {
+  "id": "f368",
+  "verdict": "CORRECT",
+  "reason": "RSA asymmetric cipher"
+ },
+ {
+  "id": "f280",
+  "verdict": "CORRECT",
+  "reason": "RSA cipher.doFinal decrypt"
+ },
+ {
+  "id": "f153",
+  "verdict": "CORRECT",
+  "reason": "RSA cipher.doFinal encrypt"
+ },
+ {
+  "id": "f062",
+  "verdict": "WRONG",
+  "reason": "KeyPairGenerator makes a key pair, not a secret key"
+ },
+ {
+  "id": "f091",
+  "verdict": "CORRECT",
+  "reason": "RSA KeyPairGenerator at line 125"
+ },
+ {
+  "id": "f094",
+  "verdict": "CORRECT",
+  "reason": "RSA KeyPairGenerator at line 125"
+ },
+ {
+  "id": "f194",
+  "verdict": "CORRECT",
+  "reason": "RSA keygen, size 2048 via DEFAULT_KEY_SIZE"
+ },
+ {
+  "id": "f118",
+  "verdict": "PARTIAL",
+  "reason": "new SecureRandom(); drbg is a default, not fixed"
+ },
+ {
+  "id": "f322",
+  "verdict": "CORRECT",
+  "reason": "RSA generateKeyPair"
+ },
+ {
+  "id": "f216",
+  "verdict": "WRONG",
+  "reason": "Import of GCMParameterSpec only"
+ }
+]

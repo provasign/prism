@@ -1,0 +1,72 @@
+[
+ {
+  "repo": "go-admin",
+  "file": "cmd/migrate/migration/models/sys_user.go",
+  "line": 38,
+  "api": "golang.org/x/crypto/bcrypt.GenerateFromPassword",
+  "what": "bcrypt password hash, default cost 10"
+ },
+ {
+  "repo": "go-admin",
+  "file": "app/admin/apis/sys_user.go",
+  "line": 374,
+  "api": "golang.org/x/crypto/bcrypt.GenerateFromPassword",
+  "what": "bcrypt password hash, default cost 10"
+ },
+ {
+  "repo": "go-admin",
+  "file": "app/admin/models/sys_user.go",
+  "line": 64,
+  "api": "golang.org/x/crypto/bcrypt.Cost",
+  "what": "bcrypt hash parse (detect existing bcrypt hash)"
+ },
+ {
+  "repo": "go-admin",
+  "file": "app/admin/models/sys_user.go",
+  "line": 68,
+  "api": "golang.org/x/crypto/bcrypt.GenerateFromPassword",
+  "what": "bcrypt password hash, default cost 10"
+ },
+ {
+  "repo": "go-admin",
+  "file": "app/admin/service/sys_user.go",
+  "line": 263,
+  "api": "pkg.CompareHashAndPassword",
+  "what": "bcrypt password verification (go-admin-core wrapper)"
+ },
+ {
+  "repo": "go-admin",
+  "file": "common/middleware/handler/login.go",
+  "line": 22,
+  "api": "pkg.CompareHashAndPassword",
+  "what": "bcrypt password verification (go-admin-core wrapper)"
+ },
+ {
+  "repo": "go-admin",
+  "file": "common/middleware/auth.go",
+  "line": 29,
+  "api": "jwtauth.New (GinJWTMiddleware)",
+  "what": "JWT signing with HMAC secret key (Key=JwtConfig.Secret; HS256 default in library)"
+ },
+ {
+  "repo": "go-admin",
+  "file": "cmd/api/server.go",
+  "line": 495,
+  "api": "crypto/tls.LoadX509KeyPair",
+  "what": "TLS X.509 certificate and private key PEM load"
+ },
+ {
+  "repo": "go-admin",
+  "file": "cmd/api/server.go",
+  "line": 509,
+  "api": "net/http.Server.ServeTLS",
+  "what": "TLS server with certificate/key files, default TLS config"
+ },
+ {
+  "repo": "go-admin",
+  "file": "common/health/health.go",
+  "line": 205,
+  "api": "crypto/rand.Read",
+  "what": "CSPRNG 8 random bytes (cache probe key suffix)"
+ }
+]

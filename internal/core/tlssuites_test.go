@@ -198,6 +198,45 @@ ctx.set_ciphers('HIGH:!aNULL')`, "2: ECDH AES-GCM TLS_RSA_WITH_3DES_EDE_CBC_SHA\
 	}
 }
 
+func TestCBOMSuiteData(t *testing.T) {
+	table := `NAMES = {
+    "NULL-MD5": "TLS_RSA_WITH_NULL_MD5",
+    "RC4-SHA": "TLS_RSA_WITH_RC4_128_SHA",
+    "DES-CBC3-SHA": "TLS_RSA_WITH_3DES_EDE_CBC_SHA",
+}
+SIZES = {"TLS_RSA_WITH_RC4_128_SHA": 128}
+ctx.set_ciphers("DES-CBC3-SHA")`
+	tests := `def test_scan():
+    configured = [
+        "ECDHE-RSA-AES128-SHA",
+    ]
+    expected_ciphers = {
+        "TLS_RSA_WITH_RC4_128_SHA",
+        "TLS_RSA_WITH_3DES_EDE_CBC_SHA",
+    }
+    assert names == {"TLS_RSA_WITH_RC4_128_SHA"}`
+	for _, c := range []struct {
+		file, src string
+		test      bool
+		want      string
+	}{
+		// A mapping table is dropped; one entry, and a cipher list set, are not.
+		// A list of suites, two to a line, is not a table.
+		{"Suites.java", "String[] S = {\n  \"TLS_RSA_WITH_RC4_128_SHA\", \"TLS_AES_128_GCM_SHA256\",\n  \"TLS_RSA_WITH_RC4_128_SHA\", \"TLS_AES_128_GCM_SHA256\",\n  \"TLS_RSA_WITH_RC4_128_SHA\", \"TLS_AES_128_GCM_SHA256\",\n};", false,
+			"2: TLS_RSA_WITH_RC4_128_SHA TLS_AES_128_GCM_SHA256\n3: TLS_RSA_WITH_RC4_128_SHA TLS_AES_128_GCM_SHA256\n4: TLS_RSA_WITH_RC4_128_SHA TLS_AES_128_GCM_SHA256"},
+		{"names.py", table, false, "6: TLS_RSA_WITH_RC4_128_SHA\n7: TLS_RSA_WITH_3DES_EDE_CBC_SHA"},
+		// In a test, expected values are dropped; a list it configures is not.
+		{"test_scan.py", tests, true, "3: TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA"},
+		// The same lines outside test code are kept.
+		{"scan.py", tests, false, "3: TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA\n6: TLS_RSA_WITH_RC4_128_SHA\n7: TLS_RSA_WITH_3DES_EDE_CBC_SHA\n9: TLS_RSA_WITH_RC4_128_SHA"},
+	} {
+		got := namedLines(cbomSuiteData(cbomSourceSuites(c.file, ".py", []byte(c.src)), []byte(c.src), c.test))
+		if got != c.want {
+			t.Errorf("%s:\n got  %q\n want %q", c.file, got, c.want)
+		}
+	}
+}
+
 func TestCBOMConfigSuites(t *testing.T) {
 	for _, c := range []struct{ file, src, want string }{
 		{"application.properties", "server.ssl.ciphers=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,TLS_RSA_WITH_AES_128_CBC_SHA\nencryption.cipher=AES/GCM/NoPadding\n",

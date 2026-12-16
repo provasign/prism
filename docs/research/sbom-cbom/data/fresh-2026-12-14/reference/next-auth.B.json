@@ -1,0 +1,268 @@
+[
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/jwt.ts",
+  "line": 39,
+  "api": "@panva/hkdf.hkdf",
+  "what": "HKDF import"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/jwt.ts",
+  "line": 53,
+  "api": "jose enc constant",
+  "what": "JWE content encryption A256CBC-HS512, alg dir"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/jwt.ts",
+  "line": 62,
+  "api": "jose.calculateJwkThumbprint",
+  "what": "JWK thumbprint SHA-256/384/512 of oct key"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/jwt.ts",
+  "line": 67,
+  "api": "jose.EncryptJWT",
+  "what": "JWE dir + A256CBC-HS512"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/jwt.ts",
+  "line": 71,
+  "api": "crypto.randomUUID",
+  "what": "random UUID as jti"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/jwt.ts",
+  "line": 72,
+  "api": "EncryptJWT.encrypt",
+  "what": "JWE encrypt dir A256CBC-HS512 with 64-byte HKDF key"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/jwt.ts",
+  "line": 82,
+  "api": "jose.jwtDecrypt",
+  "what": "JWE decrypt dir, A256CBC-HS512 / A256GCM"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/jwt.ts",
+  "line": 93,
+  "api": "jose.calculateJwkThumbprint",
+  "what": "JWK thumbprint of oct key"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/jwt.ts",
+  "line": 104,
+  "api": "jose jwtDecrypt options keyManagementAlgorithms",
+  "what": "JWE alg dir"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/jwt.ts",
+  "line": 105,
+  "api": "jose jwtDecrypt options contentEncryptionAlgorithms",
+  "what": "A256CBC-HS512, A256GCM"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/jwt.ts",
+  "line": 207,
+  "api": "switch enc",
+  "what": "A256CBC-HS512 key length 64 bytes"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/jwt.ts",
+  "line": 210,
+  "api": "switch enc",
+  "what": "A256GCM key length 32 bytes"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/jwt.ts",
+  "line": 216,
+  "api": "@panva/hkdf.hkdf",
+  "what": "HKDF-SHA-256 key derivation"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/lib/utils/web.ts",
+  "line": 102,
+  "api": "crypto.subtle.digest",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/lib/utils/web.ts",
+  "line": 113,
+  "api": "crypto.getRandomValues",
+  "what": "secure random bytes (CSRF token, verification token, WebAuthn userID)"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/lib/actions/signin/send-token.ts",
+  "line": 53,
+  "api": "randomString",
+  "what": "32 random bytes email verification token"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/lib/actions/signin/send-token.ts",
+  "line": 80,
+  "api": "createHash",
+  "what": "SHA-256 of token+secret"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/lib/actions/callback/index.ts",
+  "line": 223,
+  "api": "createHash",
+  "what": "SHA-256 of token+secret"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/lib/actions/callback/oauth/csrf-token.ts",
+  "line": 35,
+  "api": "createHash",
+  "what": "SHA-256 of CSRF token+secret"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/lib/actions/callback/oauth/csrf-token.ts",
+  "line": 50,
+  "api": "randomString",
+  "what": "32 random bytes CSRF token"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/lib/actions/callback/oauth/csrf-token.ts",
+  "line": 51,
+  "api": "createHash",
+  "what": "SHA-256 of CSRF token+secret"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/lib/actions/callback/oauth/checks.ts",
+  "line": 131,
+  "api": "oauth4webapi.generateRandomCodeVerifier",
+  "what": "PKCE code verifier random"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/lib/actions/callback/oauth/checks.ts",
+  "line": 132,
+  "api": "oauth4webapi.calculatePKCECodeChallenge",
+  "what": "PKCE S256 (SHA-256)"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/lib/actions/callback/oauth/checks.ts",
+  "line": 172,
+  "api": "oauth4webapi.generateRandomState",
+  "what": "random OAuth state"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/lib/actions/callback/oauth/checks.ts",
+  "line": 210,
+  "api": "oauth4webapi.generateRandomNonce",
+  "what": "random OIDC nonce"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/lib/actions/signin/authorization-url.ts",
+  "line": 104,
+  "api": "authParams.set code_challenge_method",
+  "what": "PKCE S256"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/lib/actions/callback/oauth/callback.ts",
+  "line": 111,
+  "api": "oauth4webapi.ClientSecretJwt",
+  "what": "client_secret_jwt client authentication (HMAC-signed JWT)"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/lib/actions/callback/oauth/callback.ts",
+  "line": 114,
+  "api": "oauth4webapi.PrivateKeyJwt",
+  "what": "private_key_jwt client authentication (signed JWT with private key)"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/lib/init.ts",
+  "line": 120,
+  "api": "crypto.randomUUID",
+  "what": "random session token"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/lib/utils/webauthn-utils.ts",
+  "line": 248,
+  "api": "simpleWebAuthn.verifyAuthenticationResponse",
+  "what": "WebAuthn assertion signature verification"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/lib/utils/webauthn-utils.ts",
+  "line": 354,
+  "api": "simpleWebAuthn.verifyRegistrationResponse",
+  "what": "WebAuthn attestation verification"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/lib/utils/webauthn-utils.ts",
+  "line": 427,
+  "api": "simpleWebAuthn.generateAuthenticationOptions",
+  "what": "WebAuthn random challenge"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/lib/utils/webauthn-utils.ts",
+  "line": 462,
+  "api": "randomString",
+  "what": "32 random bytes WebAuthn userID"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/lib/utils/webauthn-utils.ts",
+  "line": 467,
+  "api": "simpleWebAuthn.generateRegistrationOptions",
+  "what": "WebAuthn random challenge, COSE pubKeyCredParams"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/providers/bankid-no.ts",
+  "line": 145,
+  "api": "userinfo_signed_response_alg",
+  "what": "RS256"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/providers/line.ts",
+  "line": 93,
+  "api": "id_token_signed_response_alg",
+  "what": "HS256"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/adapter-dgraph/src/lib/client.ts",
+  "line": 58,
+  "api": "jsonwebtoken.sign",
+  "what": "JWT HS256 (default) or RS256 per jwtAlgorithm"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/adapter-dgraph/src/lib/client.ts",
+  "line": 49,
+  "api": "jwtAlgorithm default",
+  "what": "HS256"
+ }
+]

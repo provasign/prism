@@ -1,0 +1,140 @@
+[
+ {
+  "id": "Aegis-1",
+  "verdict": "keep",
+  "reason": "Cipher.doFinal AEAD encrypt",
+  "line": 78
+ },
+ {
+  "id": "Aegis-2",
+  "verdict": "keep",
+  "reason": "Cipher.doFinal AEAD decrypt",
+  "line": 98
+ },
+ {
+  "id": "Aegis-3",
+  "verdict": "drop",
+  "reason": "method declaration only; call kept at SCrypt.java:210"
+ },
+ {
+  "id": "Aegis-4",
+  "verdict": "keep",
+  "reason": "algorithm name to SHA1 table entry",
+  "line": 414
+ },
+ {
+  "id": "Aegis-5",
+  "verdict": "keep",
+  "reason": "algorithm name to SHA256 entry",
+  "line": 417
+ },
+ {
+  "id": "Aegis-6",
+  "verdict": "keep",
+  "reason": "algorithm name to SHA512 entry",
+  "line": 420
+ },
+ {
+  "id": "Aegis-7",
+  "verdict": "keep",
+  "reason": "SecureRandom salt via generateSalt",
+  "line": 25
+ },
+ {
+  "id": "Aegis-8",
+  "verdict": "keep",
+  "reason": "scrypt parameters configured",
+  "line": 26
+ },
+ {
+  "id": "Aegis-9",
+  "verdict": "keep",
+  "reason": "scrypt parameters constructed",
+  "line": 136
+ },
+ {
+  "id": "Aegis-10",
+  "verdict": "keep",
+  "reason": "creates AES-GCM decrypt cipher",
+  "line": 122
+ },
+ {
+  "id": "Aegis-11",
+  "verdict": "keep",
+  "reason": "Cipher.doFinal decrypt",
+  "line": 123
+ },
+ {
+  "id": "Aegis-12",
+  "verdict": "keep",
+  "reason": "PBKDF2 params with algorithm",
+  "line": 150
+ },
+ {
+  "id": "Aegis-13",
+  "verdict": "drop",
+  "reason": "cipher name allow-list comparison; getInstance is line 253"
+ },
+ {
+  "id": "Aegis-14",
+  "verdict": "keep",
+  "reason": "Argon2 key derivation",
+  "line": 151
+ },
+ {
+  "id": "Aegis-15",
+  "verdict": "keep",
+  "reason": "PBKDF2 key derivation",
+  "line": 226
+ },
+ {
+  "id": "Aegis-16",
+  "verdict": "keep",
+  "reason": "creates AES-GCM decrypt cipher",
+  "line": 102
+ },
+ {
+  "id": "Aegis-17",
+  "verdict": "keep",
+  "reason": "Argon2 key derivation",
+  "line": 100
+ },
+ {
+  "id": "Aegis-18",
+  "verdict": "keep",
+  "reason": "getFingerprint(\"SHA-256\") hash binding",
+  "line": 69
+ },
+ {
+  "id": "Aegis-19",
+  "verdict": "keep",
+  "reason": "salsaCore call in scrypt BlockMix",
+  "line": 210
+ },
+ {
+  "id": "Aegis-20",
+  "verdict": "keep",
+  "reason": "SecretKeySpec for HMAC key",
+  "line": 32
+ },
+ {
+  "id": "Aegis-21",
+  "verdict": "drop",
+  "reason": "signature retrieval, no crypto API"
+ },
+ {
+  "id": "Aegis-22",
+  "verdict": "drop",
+  "reason": "hex constant data only"
+ },
+ {
+  "id": "Aegis-23",
+  "verdict": "drop",
+  "reason": "embedded certificate bytes, not parsed"
+ },
+ {
+  "id": "Aegis-24",
+  "verdict": "drop",
+  "reason": "embedded certificate bytes, not parsed"
+ }
+]

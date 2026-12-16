@@ -602,6 +602,11 @@ func CycloneDXCBOM(rep CBOMReport, name, toolVersion string) CDXBOM {
 				js, _ := json.Marshal(s.Args)
 				ctx = strings.TrimSpace(ctx + " arguments: " + string(js))
 			}
+			if s.Fn != "" {
+				// The component's cryptoFunctions are every site's; this
+				// is the one this site performs.
+				ctx = strings.TrimSpace(ctx + " function: " + s.Fn)
+			}
 			if s.Decision == "operation" {
 				ctx = strings.TrimSpace(ctx + " uses the value made at its asset's first site")
 			}
@@ -960,5 +965,6 @@ func cbomByName(cov []DepsCoverage, root string, caps, ext []grove.ExternalRef) 
 // record to refs.
 func (b *cbomBuild) pyUnread(refs []grove.ExternalRef) []grove.ExternalRef {
 	refs = append(refs, b.pyUnrecordedReads(refs)...)
+	refs = append(refs, b.pyReexported(refs)...)
 	return append(refs, b.pyValueCalls(refs)...)
 }

@@ -1,0 +1,290 @@
+[
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/X509Helper.java",
+  "line": 62,
+  "api": "X509Certificate.checkValidity",
+  "what": "certificate validity check at given time",
+  "id": "cryptomator-1"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/X509Helper.java",
+  "line": 83,
+  "api": "X509Certificate.getSubjectX500Principal",
+  "what": "subject DN / CN extraction from X.509",
+  "id": "cryptomator-2"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/CryptomatorMKFValidator.java",
+  "line": 23,
+  "api": "MasterkeyFileValidator.DEFAULT.validate",
+  "what": "scrypt parameter bounds (N, r)",
+  "id": "cryptomator-3"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/settings/DeviceKey.java",
+  "line": 67,
+  "api": "randomPassword",
+  "what": "random PKCS#12 passphrase from SecureRandom",
+  "id": "cryptomator-4"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/recovery/MasterkeyService.java",
+  "line": 48,
+  "api": "UUID.randomUUID",
+  "what": "temporary passphrase from random UUID",
+  "id": "cryptomator-5"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/recovery/CryptoFsInitializer.java",
+  "line": 31,
+  "api": "CryptoFileSystemProvider.initialize",
+  "what": "vault init: signed vault config JWT (HS256 by masterkey)",
+  "id": "cryptomator-6"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/vaults/Vault.java",
+  "line": 156,
+  "api": "CryptoFileSystemProperties.withKeyLoader",
+  "what": "vault masterkey loader for encrypted filesystem",
+  "id": "cryptomator-7"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/vaults/Vault.java",
+  "line": 507,
+  "api": "CryptoFileSystem.getCleartextName",
+  "what": "filename decryption (AES-SIV)",
+  "id": "cryptomator-8"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/common/vaults/VaultConfigCache.java",
+  "line": 73,
+  "api": "VaultConfig.decode",
+  "what": "vault config JWT parse",
+  "id": "cryptomator-9"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/networking/SSLContextDifferentTrustStoreBase.java",
+  "line": 39,
+  "api": "KeyStore.load",
+  "what": "trust store initialization",
+  "id": "cryptomator-10"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/networking/CombinedKeyStoreSpi.java",
+  "line": 47,
+  "api": "KeyStore.getKey",
+  "what": "key lookup in combined keystore",
+  "id": "cryptomator-11"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/networking/CombinedKeyStoreSpi.java",
+  "line": 60,
+  "api": "KeyStore.getCertificateChain",
+  "what": "certificate chain lookup in combined keystore",
+  "id": "cryptomator-12"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/networking/CombinedKeyStoreSpi.java",
+  "line": 73,
+  "api": "KeyStore.getCertificate",
+  "what": "certificate lookup in combined keystore",
+  "id": "cryptomator-13"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/addvaultwizard/CreateNewVaultPasswordController.java",
+  "line": 201,
+  "api": "CryptoFileSystemProvider.initialize",
+  "what": "vault init with signed vault config JWT",
+  "id": "cryptomator-14"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/recoverykey/RecoveryKeyFactory.java",
+  "line": 88,
+  "api": "new Masterkey",
+  "what": "masterkey from recovery key bytes",
+  "id": "cryptomator-15"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "src/main/java/org/cryptomator/ui/recoverykey/RecoveryKeyFactory.java",
+  "line": 93,
+  "api": "BackupHelper.generateFileIdSuffix",
+  "what": "hash-derived backup suffix",
+  "id": "cryptomator-16"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "dist/mac/dmg/build.sh",
+  "line": 183,
+  "api": "codesign",
+  "what": "macOS code signing of app bundle",
+  "id": "cryptomator-17"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "mvnw",
+  "line": 233,
+  "api": "sha256sum",
+  "what": "SHA-256 Maven distribution checksum",
+  "id": "cryptomator-18"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "mvnw",
+  "line": 237,
+  "api": "shasum -a 256",
+  "what": "SHA-256 Maven distribution checksum",
+  "id": "cryptomator-19"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "mvnw.cmd",
+  "line": 144,
+  "api": "Get-FileHash",
+  "what": "SHA-256 Maven distribution checksum",
+  "id": "cryptomator-20"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "dist/linux/makepkg/PKGBUILD.template",
+  "line": 26,
+  "api": "sha256sums",
+  "what": "SHA-256 source checksums",
+  "id": "cryptomator-21"
+ },
+ {
+  "repo": "cryptomator",
+  "file": "dist/linux/makepkg/PKGBUILD.template",
+  "line": 33,
+  "api": "validpgpkeys",
+  "what": "PGP key for source signature verification",
+  "id": "cryptomator-22"
+ },
+ {
+  "repo": "cryptomator",
+  "file": ".github/workflows/mac-dmg.yml",
+  "line": 364,
+  "api": "sha256sum/shasum",
+  "what": "SHA-256 checksum of release artifact",
+  "id": "cryptomator-23"
+ },
+ {
+  "repo": "cryptomator",
+  "file": ".github/workflows/mac-dmg.yml",
+  "line": 371,
+  "api": "gpg --detach-sign",
+  "what": "GPG detached signature of release artifact",
+  "id": "cryptomator-24"
+ },
+ {
+  "repo": "cryptomator",
+  "file": ".github/workflows/mac-dmg-x64.yml",
+  "line": 365,
+  "api": "sha256sum/shasum",
+  "what": "SHA-256 checksum of release artifact",
+  "id": "cryptomator-25"
+ },
+ {
+  "repo": "cryptomator",
+  "file": ".github/workflows/mac-dmg-x64.yml",
+  "line": 372,
+  "api": "gpg --detach-sign",
+  "what": "GPG detached signature of release artifact",
+  "id": "cryptomator-26"
+ },
+ {
+  "repo": "cryptomator",
+  "file": ".github/workflows/win-exe.yml",
+  "line": 373,
+  "api": "sha256sum/shasum",
+  "what": "SHA-256 checksum of release artifact",
+  "id": "cryptomator-27"
+ },
+ {
+  "repo": "cryptomator",
+  "file": ".github/workflows/win-exe.yml",
+  "line": 380,
+  "api": "gpg --detach-sign",
+  "what": "GPG detached signature of release artifact",
+  "id": "cryptomator-28"
+ },
+ {
+  "repo": "cryptomator",
+  "file": ".github/workflows/win-exe.yml",
+  "line": 522,
+  "api": "sha256sum/shasum",
+  "what": "SHA-256 checksum of release artifact",
+  "id": "cryptomator-29"
+ },
+ {
+  "repo": "cryptomator",
+  "file": ".github/workflows/win-exe.yml",
+  "line": 529,
+  "api": "gpg --detach-sign",
+  "what": "GPG detached signature of release artifact",
+  "id": "cryptomator-30"
+ },
+ {
+  "repo": "cryptomator",
+  "file": ".github/workflows/draft-release.yml",
+  "line": 64,
+  "api": "gpg --detach-sign",
+  "what": "GPG detached signature of release artifact",
+  "id": "cryptomator-31"
+ },
+ {
+  "repo": "cryptomator",
+  "file": ".github/workflows/draft-release.yml",
+  "line": 176,
+  "api": "sha256sum/shasum",
+  "what": "SHA-256 checksum of release artifact",
+  "id": "cryptomator-32"
+ },
+ {
+  "repo": "cryptomator",
+  "file": ".github/workflows/appimage.yml",
+  "line": 225,
+  "api": "gpg --detach-sign",
+  "what": "GPG detached signature of release artifact",
+  "id": "cryptomator-33"
+ },
+ {
+  "repo": "cryptomator",
+  "file": ".github/workflows/appimage.yml",
+  "line": 226,
+  "api": "gpg --detach-sign",
+  "what": "GPG detached signature of release artifact",
+  "id": "cryptomator-34"
+ },
+ {
+  "repo": "cryptomator",
+  "file": ".github/workflows/appimage.yml",
+  "line": 265,
+  "api": "sha256sum/shasum",
+  "what": "SHA-256 checksum of release artifact",
+  "id": "cryptomator-35"
+ },
+ {
+  "repo": "cryptomator",
+  "file": ".github/workflows/debian.yml",
+  "line": 159,
+  "api": "gpg --detach-sign",
+  "what": "GPG detached signature of release artifact",
+  "id": "cryptomator-36"
+ }
+]

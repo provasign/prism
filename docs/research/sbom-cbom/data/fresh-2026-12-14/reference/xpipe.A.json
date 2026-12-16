@@ -1,0 +1,345 @@
+[
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/core/AppCertStore.java",
+  "line": 156,
+  "api": "KeyStore.getInstance",
+  "what": "JKS keystore (JDK cacerts load)"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/core/AppCertStore.java",
+  "line": 184,
+  "api": "KeyStore.getInstance",
+  "what": "JKS keystore (cacerts + custom certs)"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/core/AppCertStore.java",
+  "line": 204,
+  "api": "KeyStore.setCertificateEntry",
+  "what": "trusted X.509 certificate entries"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/core/AppCertStore.java",
+  "line": 207,
+  "api": "TrustManagerFactory.getInstance",
+  "what": "default TrustManagerFactory algorithm (X.509 trust manager)"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/core/AppCertStore.java",
+  "line": 317,
+  "api": "CertificateFactory.getInstance",
+  "what": "X.509 certificate parsing"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/core/AppCertStore.java",
+  "line": 320,
+  "api": "X509Certificate.getEncoded",
+  "what": "X.509 certificate DER to PEM serialization"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/core/AppLocalTemp.java",
+  "line": 17,
+  "api": "SecureRandom",
+  "what": "SecureRandom for temp file names"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/core/mode/AppOperationMode.java",
+  "line": 85,
+  "api": "Security.getProvider",
+  "what": "SunMSCAPI provider (Windows PRNG preference)"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/core/mode/AppOperationMode.java",
+  "line": 91,
+  "api": "Security.insertProviderAt",
+  "what": "SunMSCAPI provider inserted first (SecureRandom source)"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/GithubReleaseDownloader.java",
+  "line": 47,
+  "api": "MessageDigest.getInstance",
+  "what": "SHA-256 release asset digest"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/GithubReleaseDownloader.java",
+  "line": 101,
+  "api": "MessageDigest.getInstance",
+  "what": "SHA-256 release asset digest (file)"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/ElevatedExec.java",
+  "line": 43,
+  "api": "SecureRandom.nextBytes",
+  "what": "32-byte random secret for elevated daemon"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/ElevatedExec.java",
+  "line": 69,
+  "api": "MessageDigest.isEqual",
+  "what": "constant-time secret comparison"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/ElevatedExecClient.java",
+  "line": 62,
+  "api": "MessageDigest.isEqual",
+  "what": "constant-time secret comparison"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/beacon/AppBeaconServer.java",
+  "line": 64,
+  "api": "MessageDigest.isEqual",
+  "what": "constant-time secret comparison"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/TlsCertificateFormat.java",
+  "line": 188,
+  "api": "MessageDigest.getInstance",
+  "what": "certificate fingerprint, SHA-256 and SHA-1 (algorithm from lines 79-80)"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/HttpHelper.java",
+  "line": 39,
+  "api": "SSLContext.getInstance",
+  "what": "TLS context, trust-all X509ExtendedTrustManager when TLS verification disabled"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/HttpHelper.java",
+  "line": 41,
+  "api": "X509ExtendedTrustManager",
+  "what": "no-op trust manager disabling certificate and hostname validation"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/HttpHelper.java",
+  "line": 65,
+  "api": "SSLContext.init / SecureRandom",
+  "what": "trust-all trust manager, new SecureRandom"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/HttpHelper.java",
+  "line": 70,
+  "api": "SSLContext.getInstance",
+  "what": "TLS context with custom trust manager from AppCertStore"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/HttpHelper.java",
+  "line": 71,
+  "api": "SSLContext.init",
+  "what": "custom X509 trust manager (cert store)"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/beacon/BeaconClient.java",
+  "line": 37,
+  "api": "SSLParameters",
+  "what": "TLS protocol version TLSv1.2, no cipher suites (no-op context for plain http)"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/beacon/BeaconClient.java",
+  "line": 34,
+  "api": "SSLContextSpi",
+  "what": "stub SSLContext Spi, TLS"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/AesSecretValue.java",
+  "line": 42,
+  "api": "Cipher algorithm constant",
+  "what": "AES/GCM/NoPadding, 128-bit tag, 12-byte IV"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/AesSecretValue.java",
+  "line": 60,
+  "api": "SecureRandom.nextBytes",
+  "what": "random 12-byte GCM nonce"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/AesSecretValue.java",
+  "line": 74,
+  "api": "Cipher.getInstance",
+  "what": "AES-GCM encrypt"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/AesSecretValue.java",
+  "line": 76,
+  "api": "GCMParameterSpec",
+  "what": "AES-GCM 128-bit tag, encrypt init"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/AesSecretValue.java",
+  "line": 100,
+  "api": "Cipher.getInstance",
+  "what": "AES-GCM decrypt"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/AesSecretValue.java",
+  "line": 101,
+  "api": "GCMParameterSpec",
+  "what": "AES-GCM 128-bit tag, decrypt init"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/RemminaHelper.java",
+  "line": 57,
+  "api": "Cipher.getInstance",
+  "what": "DESede/CBC/NoPadding (3DES) encrypt Remmina password"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/RemminaHelper.java",
+  "line": 58,
+  "api": "SecretKeySpec",
+  "what": "DESede key"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/SshLocalBridge.java",
+  "line": 64,
+  "api": "ssh-keygen",
+  "what": "Ed25519 SSH host key generation, no passphrase (-t ed25519 line 67)"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/SshLocalBridge.java",
+  "line": 84,
+  "api": "ssh-keygen",
+  "what": "Ed25519 SSH identity key generation, no passphrase (-t ed25519 line 87)"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/comp/base/MarkdownComp.java",
+  "line": 102,
+  "api": "MessageDigest.getInstance",
+  "what": "SHA-256 of rendered html (cache key)"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/storage/DataStorageVaultKey.java",
+  "line": 22,
+  "api": "UUID.randomUUID",
+  "what": "random UUID used as vault key password"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/storage/DataStorageVaultKey.java",
+  "line": 24,
+  "api": "SecureRandom.nextBytes",
+  "what": "32-byte random salt for Argon2"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/secret/DataStorageEncryptionKey.java",
+  "line": 15,
+  "api": "Argon2Parameters.Builder",
+  "what": "Argon2id v1.3, 12288 KiB, 3 iterations, parallelism 1"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/secret/DataStorageEncryptionKey.java",
+  "line": 23,
+  "api": "Argon2BytesGenerator",
+  "what": "Argon2id key derivation, 32-byte output"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/secret/DataStorageEncryptionKey.java",
+  "line": 27,
+  "api": "SecretKeySpec",
+  "what": "AES key (256-bit) from Argon2id"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/secret/InPlaceSecretValue.java",
+  "line": 37,
+  "api": "SecretKeyFactory.getInstance",
+  "what": "PBKDF2WithHmacSHA256"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/secret/InPlaceSecretValue.java",
+  "line": 41,
+  "api": "PBEKeySpec",
+  "what": "PBKDF2-HMAC-SHA256, 2048 iterations, 128-bit key, fixed password and java.util.Random salt"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/secret/InPlaceSecretValue.java",
+  "line": 42,
+  "api": "SecretKeySpec",
+  "what": "AES-128 key from PBKDF2"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/icon/SystemIconCache.java",
+  "line": 172,
+  "api": "MessageDigest.getInstance",
+  "what": "MD5 of icon file (cache change detection)"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/prefs/ApiCategory.java",
+  "line": 54,
+  "api": "UUID.randomUUID",
+  "what": "random UUID used as API key"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/prefs/AppPrefs.java",
+  "line": 587,
+  "api": "UUID.randomUUID",
+  "what": "random UUID used as default API key"
+ },
+ {
+  "repo": "xpipe",
+  "file": "dist/build.gradle",
+  "line": 59,
+  "api": "Checksum.Algorithm.SHA256",
+  "what": "SHA-256 release artifact checksums"
+ },
+ {
+  "repo": "xpipe",
+  "file": "dist/build.gradle",
+  "line": 127,
+  "api": "signing.sign",
+  "what": "PGP signing of release artifacts"
+ },
+ {
+  "repo": "xpipe",
+  "file": "dist/build.gradle",
+  "line": 134,
+  "api": "Sign.sign",
+  "what": "PGP signing of sha256sums.txt"
+ },
+ {
+  "repo": "xpipe",
+  "file": "build.gradle",
+  "line": 464,
+  "api": "String.sha256",
+  "what": "SHA-256 content hash for cache directory"
+ }
+]

@@ -1,0 +1,205 @@
+[
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/algorithms.ts",
+  "line": 57,
+  "api": "SubtleImportParams (importParams)",
+  "what": "HMAC-SHA-256 (HS256)"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/algorithms.ts",
+  "line": 65,
+  "api": "SubtleImportParams (importParams)",
+  "what": "HMAC-SHA-384 (HS384)"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/algorithms.ts",
+  "line": 73,
+  "api": "SubtleImportParams (importParams)",
+  "what": "HMAC-SHA-512 (HS512)"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/algorithms.ts",
+  "line": 81,
+  "api": "SubtleImportParams (importParams)",
+  "what": "RSASSA-PKCS1-v1_5 SHA-256 (RS256)"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/algorithms.ts",
+  "line": 89,
+  "api": "SubtleImportParams (importParams)",
+  "what": "RSASSA-PKCS1-v1_5 SHA-384 (RS384)"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/algorithms.ts",
+  "line": 97,
+  "api": "SubtleImportParams (importParams)",
+  "what": "RSASSA-PKCS1-v1_5 SHA-512 (RS512)"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/algorithms.ts",
+  "line": 105,
+  "api": "SubtleImportParams (importParams)",
+  "what": "RSA-PSS SHA-256 (PS256)"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/algorithms.ts",
+  "line": 113,
+  "api": "SubtleImportParams (importParams)",
+  "what": "RSA-PSS SHA-384 (PS384)"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/algorithms.ts",
+  "line": 121,
+  "api": "SubtleImportParams (importParams)",
+  "what": "RSA-PSS SHA-512 (PS512)"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/algorithms.ts",
+  "line": 130,
+  "api": "SubtleImportParams (importParams)",
+  "what": "ECDSA P-256 (ES256)"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/algorithms.ts",
+  "line": 139,
+  "api": "SubtleImportParams (importParams)",
+  "what": "ECDSA P-384 (ES384)"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/algorithms.ts",
+  "line": 148,
+  "api": "SubtleImportParams (importParams)",
+  "what": "ECDSA P-521 (ES512)"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/algorithms.ts",
+  "line": 156,
+  "api": "SubtleImportParams (importParams)",
+  "what": "Ed25519 (EdDSA)"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/algorithms.ts",
+  "line": 106,
+  "api": "SubtleSignVerifyParams (signVerifyParams)",
+  "what": "RSA-PSS salt length 32 (PS256)"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/algorithms.ts",
+  "line": 114,
+  "api": "SubtleSignVerifyParams (signVerifyParams)",
+  "what": "RSA-PSS salt length 48 (PS384)"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/algorithms.ts",
+  "line": 122,
+  "api": "SubtleSignVerifyParams (signVerifyParams)",
+  "what": "RSA-PSS salt length 64 (PS512)"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/algorithms.ts",
+  "line": 131,
+  "api": "SubtleSignVerifyParams (signVerifyParams)",
+  "what": "ECDSA with SHA-256 (ES256)"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/algorithms.ts",
+  "line": 140,
+  "api": "SubtleSignVerifyParams (signVerifyParams)",
+  "what": "ECDSA with SHA-384 (ES384)"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/algorithms.ts",
+  "line": 149,
+  "api": "SubtleSignVerifyParams (signVerifyParams)",
+  "what": "ECDSA with SHA-512 (ES512)"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/algorithms.ts",
+  "line": 157,
+  "api": "SubtleSignVerifyParams (signVerifyParams)",
+  "what": "Ed25519 sign/verify"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/keys.ts",
+  "line": 20,
+  "api": "SPKI PEM regex",
+  "what": "PEM public key (SPKI) parsing"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/keys.ts",
+  "line": 21,
+  "api": "PKCS8 PEM regex",
+  "what": "PEM private key (PKCS#8) parsing"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/keys.ts",
+  "line": 175,
+  "api": "crypto.subtle.importKey",
+  "what": "raw HMAC secret key import from bytes"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/keys.ts",
+  "line": 189,
+  "api": "crypto.subtle.importKey",
+  "what": "raw HMAC secret key import from string"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/keys.ts",
+  "line": 199,
+  "api": "crypto.subtle.importKey",
+  "what": "SPKI/PKCS#8 asymmetric key import (RSA/RSA-PSS/ECDSA/Ed25519)"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/keys.ts",
+  "line": 217,
+  "api": "crypto.subtle.importKey",
+  "what": "JWK key import (HMAC/RSA/RSA-PSS/ECDSA/Ed25519)"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/index.ts",
+  "line": 313,
+  "api": "crypto.subtle.sign",
+  "what": "JWT signing, algorithm from alg config (HMAC/RSA/PSS/ECDSA/Ed25519)"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/index.ts",
+  "line": 440,
+  "api": "crypto.subtle.verify",
+  "what": "JWT signature verify against JWKS candidate key"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/index.ts",
+  "line": 447,
+  "api": "crypto.subtle.verify",
+  "what": "JWT signature verify with single key"
+ }
+]

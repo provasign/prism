@@ -441,6 +441,11 @@ Microsoft sbom-tool and CBOMkit, on 43 repositories and 13 held-out ones, with a
 With defaults, Prism finds 97.9% of the packages the projects' lockfiles pin at 99.5% precision
 (cdxgen 98.1% and 98.9%); with `--resolve`, 99.8%.
 
+The CBOM is compared there with CodeQL's crypto inventory, CBOMkit, qelens, cdxgen and Bearer with Cycode's
+pqc-rules. On 12 repositories picked by a fixed rule after v2.9.0's code was frozen, Prism v2.9.0 finds 65.0% of
+the standard crypto API calls reviewers listed (Bearer 5.5%) and 37.5% of the quantum-vulnerable sites (Bearer
+19.6%), with 82% of a random sample of its claims judged fully correct (Bearer 80%).
+
 `prism cbom` lists the cryptographic assets the repository's own Go, Java,
 JavaScript/TypeScript and Python code names: algorithms (with primitive, mode, padding, curve and
 key size where the code fixes them), protocols, certificates and key material, each with every
@@ -505,10 +510,22 @@ which reads a part of a key made elsewhere, and every operation on a value whose
 argon2, `ecdsa`, `rsa`), which is less exact; a document with Python sites says so and is marked
 incomplete. An index an older engine wrote may lack sites and is rebuilt first.
 
+JWT and JOSE libraries are read too: golang-jwt and go-jose in Go; auth0 java-jwt, jjwt and Nimbus
+in Java; PyJWT and python-jose in Python; and `jsonwebtoken`, `jose`, `jsencrypt`, `node-rsa`,
+`elliptic`, `tweetnacl` and `node-forge` in JavaScript, read by name from their imports. An
+algorithm a token is signed or verified with (`"RS256"`, `SignatureAlgorithm.ES256`,
+`Algorithm.RSA256(...)`, a library's default such as `jsonwebtoken`'s HS256) is listed as the
+signature or MAC it names. A Python module a repository file re-exports (a `LazyModule` or
+`TYPE_CHECKING` import) is followed to the calls made through it. A cipher-suite name in a mapping
+table (`"ECDHE-RSA-AES128-SHA": "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA"`) or in a test's expected
+value names no suite the code uses and is not listed. A component's `cryptoFunctions` are every
+site's; each occurrence's `additionalContext` says the function its own site performs
+(`function: keygen`).
+
 Not in a CBOM: cryptography done inside a third-party library the code calls (BouncyCastle, npm
 packages such as `jws`, Go modules such as certmagic or circl) is not followed into the library; a
 cipher-string keyword (`HIGH`) is not expanded into suites; an algorithm
-named only by a string a library interprets (a JOSE `HS256`) is not listed; PEM encoding and
+named only by a string a library other than those above interprets is not listed; PEM encoding and
 decoding calls are not recorded; Kotlin is not covered.
 
 Both mark the document incomplete, in its `compositions` and a `prism:*:incomplete` property, when

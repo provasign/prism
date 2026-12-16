@@ -1,0 +1,1378 @@
+[
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/_crypto.py",
+  "line": 34,
+  "api": "cryptography ChaCha20Poly1305",
+  "what": "ChaCha20-Poly1305 AEAD (QUIC packet protection)",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/_crypto.py",
+  "line": 36,
+  "api": "cryptography AESGCM",
+  "what": "AES-GCM AEAD, key 128 or 256 bit (QUIC packet protection)",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/_crypto.py",
+  "line": 41,
+  "api": "AESGCM/ChaCha20Poly1305.decrypt",
+  "what": "AEAD decrypt with packet-number nonce",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/_crypto.py",
+  "line": 50,
+  "api": "AESGCM/ChaCha20Poly1305.encrypt",
+  "what": "AEAD encrypt with packet-number nonce",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/_crypto.py",
+  "line": 26,
+  "api": "cipher name table",
+  "what": "AES-128-GCM, AES-256-GCM, ChaCha20-Poly1305",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/_crypto.py",
+  "line": 64,
+  "api": "cipher name table",
+  "what": "AES-128-ECB, AES-256-ECB, ChaCha20 (header protection)",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/_crypto.py",
+  "line": 72,
+  "api": "Cipher(algorithms.ChaCha20)",
+  "what": "ChaCha20 header protection mask",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/_crypto.py",
+  "line": 77,
+  "api": "Cipher(algorithms.AES, modes.ECB)",
+  "what": "AES-ECB header protection mask, 128 or 256 bit",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/quic/crypto.py",
+  "line": 12,
+  "api": "CIPHER_SUITES table",
+  "what": "TLS_AES_128_GCM_SHA256 -> AES-128-ECB hp, AES-128-GCM",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/quic/crypto.py",
+  "line": 13,
+  "api": "CIPHER_SUITES table",
+  "what": "TLS_AES_256_GCM_SHA384 -> AES-256-ECB hp, AES-256-GCM",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/quic/crypto.py",
+  "line": 14,
+  "api": "CIPHER_SUITES table",
+  "what": "TLS_CHACHA20_POLY1305_SHA256 -> ChaCha20 hp, ChaCha20-Poly1305",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/quic/crypto.py",
+  "line": 16,
+  "api": "INITIAL_CIPHER_SUITE",
+  "what": "TLS_AES_128_GCM_SHA256 for Initial packets",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/quic/crypto.py",
+  "line": 17,
+  "api": "INITIAL_SALT_VERSION_1",
+  "what": "QUIC v1 initial salt (HKDF-Extract salt)",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/quic/crypto.py",
+  "line": 18,
+  "api": "INITIAL_SALT_VERSION_2",
+  "what": "QUIC v2 initial salt (HKDF-Extract salt)",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/quic/crypto.py",
+  "line": 46,
+  "api": "hkdf_expand_label",
+  "what": "HKDF-Expand-Label quicv2 key (cipher-suite hash)",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/quic/crypto.py",
+  "line": 47,
+  "api": "hkdf_expand_label",
+  "what": "HKDF-Expand-Label quicv2 iv",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/quic/crypto.py",
+  "line": 48,
+  "api": "hkdf_expand_label",
+  "what": "HKDF-Expand-Label quicv2 hp",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/quic/crypto.py",
+  "line": 52,
+  "api": "hkdf_expand_label",
+  "what": "HKDF-Expand-Label quic key",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/quic/crypto.py",
+  "line": 53,
+  "api": "hkdf_expand_label",
+  "what": "HKDF-Expand-Label quic iv",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/quic/crypto.py",
+  "line": 54,
+  "api": "hkdf_expand_label",
+  "what": "HKDF-Expand-Label quic hp",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/quic/crypto.py",
+  "line": 167,
+  "api": "hkdf_expand_label",
+  "what": "HKDF-Expand-Label key update (quic ku / quicv2 ku)",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/quic/crypto.py",
+  "line": 215,
+  "api": "cipher_suite_hash",
+  "what": "SHA-256 (initial cipher suite hash)",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/quic/crypto.py",
+  "line": 216,
+  "api": "hkdf_extract",
+  "what": "HKDF-Extract (HMAC-SHA-256) initial secret from connection ID and salt",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/quic/crypto.py",
+  "line": 219,
+  "api": "hkdf_expand_label",
+  "what": "client initial secret ('client in'), SHA-256",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/quic/retry.py",
+  "line": 5,
+  "api": "import AESGCM",
+  "what": "AES-GCM for retry tokens",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/quic/retry.py",
+  "line": 24,
+  "api": "AESGCM.generate_key",
+  "what": "AES-128-GCM retry token key generation",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/quic/retry.py",
+  "line": 39,
+  "api": "os.urandom",
+  "what": "12-byte AES-GCM nonce for retry token",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/quic/retry.py",
+  "line": 40,
+  "api": "AESGCM.encrypt",
+  "what": "AES-128-GCM retry token encryption",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/quic/retry.py",
+  "line": 53,
+  "api": "AESGCM.decrypt",
+  "what": "AES-128-GCM retry token decryption",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/quic/packet.py",
+  "line": 17,
+  "api": "RETRY_AEAD_KEY_VERSION_1",
+  "what": "hardcoded AES-128-GCM retry integrity key (RFC 9001)",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/quic/packet.py",
+  "line": 18,
+  "api": "RETRY_AEAD_KEY_VERSION_2",
+  "what": "hardcoded AES-128-GCM retry integrity key (RFC 9369)",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/quic/packet.py",
+  "line": 155,
+  "api": "AESGCM",
+  "what": "AES-128-GCM retry integrity tag key",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/quic/packet.py",
+  "line": 156,
+  "api": "AESGCM.encrypt",
+  "what": "AES-128-GCM retry integrity tag",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/quic/connection.py",
+  "line": 3454,
+  "api": "get_retry_integrity_tag",
+  "what": "AES-128-GCM retry integrity tag comparison",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 197,
+  "api": "HKDFExpand",
+  "what": "HKDF-Expand with cipher-suite hash (HKDF-Expand-Label)",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 207,
+  "api": "hmac.HMAC",
+  "what": "HMAC with cipher-suite hash (HKDF-Extract), SHA-256 or SHA-384",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 225,
+  "api": "x509.load_pem_x509_certificates",
+  "what": "PEM X.509 certificate chain loading",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 229,
+  "api": "serialization.load_pem_private_key",
+  "what": "PEM private key loading (optionally encrypted), from keyfile",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 243,
+  "api": "serialization.load_pem_private_key",
+  "what": "PEM private key loading, from certfile",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 247,
+  "api": "public_key() comparison",
+  "what": "private key matches certificate public key check",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 315,
+  "api": "crypto.X509Store",
+  "what": "pyOpenSSL trust store for certificate verification",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 319,
+  "api": "X509Store.load_locations(certifi.where())",
+  "what": "default CA bundle from certifi",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 322,
+  "api": "x509.load_pem_x509_certificates",
+  "what": "PEM trusted CA data (cadata)",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 326,
+  "api": "X509Store.load_locations",
+  "what": "CA file / CA path trust anchors",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 331,
+  "api": "crypto.X509StoreContext",
+  "what": "certificate chain verification",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 336,
+  "api": "X509StoreContext.verify_certificate",
+  "what": "X.509 chain verification against trust store",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 263,
+  "api": "certificate.not_valid_before_utc",
+  "what": "X.509 validity period check",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 279,
+  "api": "service_identity.cryptography.verify_certificate_ip_address",
+  "what": "X.509 IP SAN verification",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 283,
+  "api": "service_identity.cryptography.verify_certificate_hostname",
+  "what": "X.509 hostname verification",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 348,
+  "api": "CipherSuite enum",
+  "what": "TLS_AES_128_GCM_SHA256 (AES-128-GCM, SHA-256)",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 349,
+  "api": "CipherSuite enum",
+  "what": "TLS_AES_256_GCM_SHA384 (AES-256-GCM, SHA-384)",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 350,
+  "api": "CipherSuite enum",
+  "what": "TLS_CHACHA20_POLY1305_SHA256 (ChaCha20-Poly1305, SHA-256)",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 384,
+  "api": "Group enum",
+  "what": "TLS named group secp256r1 (P-256)",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 385,
+  "api": "Group enum",
+  "what": "TLS named group secp384r1 (P-384)",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 386,
+  "api": "Group enum",
+  "what": "TLS named group secp521r1 (P-521)",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 418,
+  "api": "SignatureAlgorithm enum",
+  "what": "TLS signature scheme ECDSA P-256 SHA-256",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 419,
+  "api": "SignatureAlgorithm enum",
+  "what": "TLS signature scheme ECDSA P-384 SHA-384",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 420,
+  "api": "SignatureAlgorithm enum",
+  "what": "TLS signature scheme ECDSA P-521 SHA-512",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1182,
+  "api": "mlkem.MLKEM768PrivateKey.generate",
+  "what": "ML-KEM-768 key generation",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1183,
+  "api": "x25519.X25519PrivateKey.generate",
+  "what": "X25519 key generation (hybrid)",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1185,
+  "api": "x25519.X25519PrivateKey.generate",
+  "what": "X25519 key generation",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1187,
+  "api": "x448.X448PrivateKey.generate",
+  "what": "X448 key generation",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1189,
+  "api": "ec.generate_private_key",
+  "what": "EC key generation for secp256r1/secp384r1/secp521r1",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1193,
+  "api": "public_key.public_bytes",
+  "what": "EC public key X9.62 uncompressed point encoding",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1197,
+  "api": "public_key.public_bytes",
+  "what": "X25519/X448 raw public key encoding",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1201,
+  "api": "MLKEM768PrivateKey.public_key().public_bytes_raw",
+  "what": "ML-KEM-768 encapsulation key encoding",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1217,
+  "api": "MLKEM768PrivateKey.decapsulate",
+  "what": "ML-KEM-768 decapsulation",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1224,
+  "api": "X25519PrivateKey.exchange",
+  "what": "X25519 key agreement",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1225,
+  "api": "X25519PublicKey.from_public_bytes",
+  "what": "X25519 peer public key parsing",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1228,
+  "api": "X448PrivateKey.exchange",
+  "what": "X448 key agreement",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1229,
+  "api": "X448PublicKey.from_public_bytes",
+  "what": "X448 peer public key parsing",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1232,
+  "api": "EllipticCurvePrivateKey.exchange(ec.ECDH())",
+  "what": "ECDH key agreement",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1234,
+  "api": "EllipticCurvePublicKey.from_encoded_point",
+  "what": "EC peer public key parsing",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1253,
+  "api": "MLKEM768PublicKey.from_public_bytes",
+  "what": "ML-KEM-768 encapsulation key parsing",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1255,
+  "api": "MLKEM768PublicKey.encapsulate",
+  "what": "ML-KEM-768 encapsulation",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1270,
+  "api": "hashes.Hash",
+  "what": "transcript hash with cipher-suite hash (SHA-256 or SHA-384)",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1278,
+  "api": "hkdf_expand_label",
+  "what": "TLS 1.3 'finished' HMAC key derivation",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1286,
+  "api": "hmac.HMAC",
+  "what": "HMAC Finished verify data / PSK binder (SHA-256 or SHA-384)",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1291,
+  "api": "hkdf_expand_label",
+  "what": "TLS 1.3 Derive-Secret",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1304,
+  "api": "hkdf_expand_label",
+  "what": "TLS 1.3 'derived' secret",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1313,
+  "api": "hkdf_extract",
+  "what": "TLS 1.3 HKDF-Extract (HMAC)",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1338,
+  "api": "CIPHER_SUITES table",
+  "what": "TLS_AES_128_GCM_SHA256 -> SHA-256",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1339,
+  "api": "CIPHER_SUITES table",
+  "what": "TLS_AES_256_GCM_SHA384 -> SHA-384",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1344,
+  "api": "SIGNATURE_ALGORITHMS table",
+  "what": "ECDSA P-256 with SHA-256",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1345,
+  "api": "SIGNATURE_ALGORITHMS table",
+  "what": "ECDSA P-384 with SHA-384",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1354,
+  "api": "RSA_PKCS1_SIGNATURE_ALGORITHMS",
+  "what": "RSA PKCS#1 v1.5 SHA-1",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1362,
+  "api": "GROUP_TO_CURVE table",
+  "what": "TLS group to EC curve secp256r1 / P-256",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1363,
+  "api": "GROUP_TO_CURVE table",
+  "what": "TLS group to EC curve secp384r1 / P-384",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1369,
+  "api": "cipher_suite_hash",
+  "what": "hash for cipher suite",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1402,
+  "api": "ed25519.Ed25519PublicKey",
+  "what": "Ed25519 signature key type",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1404,
+  "api": "ed448.Ed448PublicKey",
+  "what": "Ed448 signature key type",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1408,
+  "api": "ec.EllipticCurvePublicKey",
+  "what": "ECDSA key type",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1410,
+  "api": "rsa.RSAPublicKey",
+  "what": "RSA key type",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1420,
+  "api": "ec.ECDSA",
+  "what": "ECDSA with signature algorithm hash",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1422,
+  "api": "padding.PSS / padding.MGF1",
+  "what": "RSA-PSS with MGF1, salt length = hash digest size",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1512,
+  "api": "ssl.CERT_REQUIRED / ssl.CERT_NONE",
+  "what": "certificate verification mode default: client requires, server none",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1527,
+  "api": "default cipher suites",
+  "what": "TLS_AES_256_GCM_SHA384, TLS_AES_128_GCM_SHA256, TLS_CHACHA20_POLY1305_SHA256",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1535,
+  "api": "default signature algorithms",
+  "what": "ECDSA P-256 SHA-256",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1536,
+  "api": "default signature algorithms",
+  "what": "RSA-PSS rsae SHA-256",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1541,
+  "api": "default signature algorithms",
+  "what": "RSA PKCS#1 v1.5 SHA-1",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1543,
+  "api": "default_backend().ed25519_supported",
+  "what": "Ed25519 enabled if backend supports",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1545,
+  "api": "default_backend().ed448_supported",
+  "what": "Ed448 enabled if backend supports",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1551,
+  "api": "default_backend().x25519_supported",
+  "what": "X25519 enabled if backend supports",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1552,
+  "api": "default_backend().mlkem_supported",
+  "what": "ML-KEM-768 hybrid enabled if backend supports",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1553,
+  "api": "default supported groups",
+  "what": "X25519MLKEM768",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1554,
+  "api": "default supported groups",
+  "what": "X25519",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1555,
+  "api": "default supported groups",
+  "what": "secp256r1, secp384r1",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1556,
+  "api": "default_backend().x448_supported",
+  "what": "X448 enabled if backend supports",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1558,
+  "api": "supported versions",
+  "what": "TLS 1.3 only",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1589,
+  "api": "os.urandom",
+  "what": "32-byte TLS ClientHello random",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1738,
+  "api": "hkdf_expand_label",
+  "what": "TLS 1.3 resumption secret",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1796,
+  "api": "public_key.verify",
+  "what": "CertificateVerify signature verification (ECDSA / RSA-PSS / EdDSA)",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1885,
+  "api": "derive_secret",
+  "what": "PSK binder key ('res binder')",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1914,
+  "api": "finished_verify_data",
+  "what": "PSK binder HMAC (client)",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 2201,
+  "api": "ssl.CERT_NONE",
+  "what": "certificate verification skipped when CERT_NONE",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 2202,
+  "api": "verify_certificate",
+  "what": "peer certificate chain verification (client)",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 2263,
+  "api": "certificate_private_key.sign",
+  "what": "CertificateVerify signature (client auth)",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 2367,
+  "api": "os.urandom",
+  "what": "32-byte TLS ServerHello random",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 2471,
+  "api": "finished_verify_data",
+  "what": "PSK binder HMAC verification (server)",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 2562,
+  "api": "x.public_bytes(Encoding.DER)",
+  "what": "X.509 certificate DER serialization (server)",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 2569,
+  "api": "certificate_private_key.sign",
+  "what": "CertificateVerify signature (server)",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 2630,
+  "api": "hashes.Hash",
+  "what": "transcript hash of ClientHello for HelloRetryRequest (cipher-suite hash)",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 2683,
+  "api": "os.urandom",
+  "what": "session ticket age_add random (4 bytes)",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 2685,
+  "api": "os.urandom",
+  "what": "64-byte random session ticket",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 2736,
+  "api": "isinstance rsa.RSAPrivateKey",
+  "what": "RSA key -> RSA-PSS SHA-256/384 signature algorithms",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 2745,
+  "api": "ec.SECP256R1",
+  "what": "P-256 key -> ECDSA SHA-256",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 2749,
+  "api": "ec.SECP384R1",
+  "what": "P-384 key -> ECDSA SHA-384",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 2751,
+  "api": "ed25519.Ed25519PrivateKey",
+  "what": "Ed25519 key -> Ed25519 signature",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 2753,
+  "api": "ed448.Ed448PrivateKey",
+  "what": "Ed448 key -> Ed448 signature",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/quic/configuration.py",
+  "line": 23,
+  "api": "cipher_suites option",
+  "what": "configurable TLS 1.3 cipher suites",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/quic/configuration.py",
+  "line": 141,
+  "api": "cadata/cafile/capath options",
+  "what": "trusted CA certificates configuration",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/quic/configuration.py",
+  "line": 156,
+  "api": "verify_mode option",
+  "what": "ssl verify mode (CERT_NONE/CERT_REQUIRED)",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/quic/configuration.py",
+  "line": 172,
+  "api": "_load_cert_chain",
+  "what": "PEM certificate chain and private key loading",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/quic/connection.py",
+  "line": 2175,
+  "api": "tls.Context cadata/cafile/capath",
+  "what": "trust anchors passed to TLS",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/quic/connection.py",
+  "line": 2183,
+  "api": "tls.Context verify_mode",
+  "what": "certificate verification mode passed to TLS",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/quic/connection.py",
+  "line": 417,
+  "api": "os.urandom",
+  "what": "random connection ID",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/quic/connection.py",
+  "line": 419,
+  "api": "os.urandom",
+  "what": "16-byte stateless reset token",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/quic/connection.py",
+  "line": 456,
+  "api": "os.urandom",
+  "what": "random connection ID",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/asyncio/server.py",
+  "line": 144,
+  "api": "os.urandom",
+  "what": "8-byte random source connection ID for Retry",
+  "source": "both"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/quic/crypto.py",
+  "line": 128,
+  "api": "AEAD()",
+  "what": "AEAD from negotiated cipher suite",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/quic/crypto.py",
+  "line": 130,
+  "api": "HeaderProtection()",
+  "what": "header protection cipher from negotiated suite",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/quic/crypto.py",
+  "line": 226,
+  "api": "hkdf_expand_label",
+  "what": "server initial secret ('server in'), SHA-256",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1340,
+  "api": "CIPHER_SUITES table",
+  "what": "TLS_CHACHA20_POLY1305_SHA256 -> SHA-256",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1346,
+  "api": "SIGNATURE_ALGORITHMS table",
+  "what": "ECDSA P-521 with SHA-512",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1347,
+  "api": "SIGNATURE_ALGORITHMS table",
+  "what": "RSA-PSS with SHA-256",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1348,
+  "api": "SIGNATURE_ALGORITHMS table",
+  "what": "RSA-PSS with SHA-384",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1349,
+  "api": "SIGNATURE_ALGORITHMS table",
+  "what": "RSA-PSS with SHA-512",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1364,
+  "api": "GROUP_TO_CURVE table",
+  "what": "TLS group to EC curve secp521r1 / P-521",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1537,
+  "api": "default signature algorithms",
+  "what": "RSA PKCS#1 v1.5 SHA-256",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1538,
+  "api": "default signature algorithms",
+  "what": "ECDSA P-384 SHA-384",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1539,
+  "api": "default signature algorithms",
+  "what": "RSA-PSS rsae SHA-384",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1540,
+  "api": "default signature algorithms",
+  "what": "RSA PKCS#1 v1.5 SHA-384",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1778,
+  "api": "peer_certificate.public_key()",
+  "what": "peer certificate public key extraction",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1801,
+  "api": "signature_algorithm_params",
+  "what": "signature padding/hash selection",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 2218,
+  "api": "finished_verify_data",
+  "what": "TLS Finished HMAC verification (client)",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 2252,
+  "api": "x.public_bytes(Encoding.DER)",
+  "what": "X.509 certificate DER serialization (client auth)",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 2280,
+  "api": "finished_verify_data",
+  "what": "TLS Finished HMAC (client)",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 2703,
+  "api": "derive_secret",
+  "what": "TLS 1.3 traffic secret derivation",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 2719,
+  "api": "x509.load_der_x509_certificate",
+  "what": "peer certificate DER parsing",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 2723,
+  "api": "x509.load_der_x509_certificate",
+  "what": "peer chain certificate DER parsing",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/quic/connection.py",
+  "line": 2178,
+  "api": "tls.Context cipher_suites",
+  "what": "cipher suites passed to TLS",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/quic/connection.py",
+  "line": 3604,
+  "api": "os.urandom",
+  "what": "16-byte stateless reset token",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/quic/connection.py",
+  "line": 4655,
+  "api": "os.urandom",
+  "what": "8-byte PATH_CHALLENGE data",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/asyncio/server.py",
+  "line": 151,
+  "api": "retry.create_token",
+  "what": "AES-GCM retry token creation",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/asyncio/server.py",
+  "line": 164,
+  "api": "retry.validate_token",
+  "what": "AES-GCM retry token validation",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1816,
+  "api": "KeyExchange",
+  "what": "client ephemeral key share generation",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1923,
+  "api": "derive_secret",
+  "what": "early traffic secret 'c e traffic'",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1895,
+  "api": "KeyScheduleProxy",
+  "what": "TLS key schedule for all offered cipher suites",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 2031,
+  "api": "key_schedule.extract",
+  "what": "HKDF-Extract of ECDHE shared secret (client)",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 2461,
+  "api": "derive_secret",
+  "what": "PSK binder key 'res binder' (server)",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 2507,
+  "api": "KeyExchange.respond",
+  "what": "server key share / shared secret",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 2523,
+  "api": "key_schedule.extract",
+  "what": "HKDF-Extract of ECDHE shared secret (server)",
+  "source": "adjudicated"
+ }
+]

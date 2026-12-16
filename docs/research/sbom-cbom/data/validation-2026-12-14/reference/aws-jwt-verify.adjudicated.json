@@ -1,0 +1,12 @@
+[
+{"id":"aws-jwt-verify-1","verdict":"drop","reason":"import only"},
+{"id":"aws-jwt-verify-2","verdict":"keep","line":17,"reason":"RS512 bound to RSA-SHA512 in algorithm table"},
+{"id":"aws-jwt-verify-3","verdict":"keep","line":18,"reason":"ES256 bound to SHA-256 digest in algorithm table"},
+{"id":"aws-jwt-verify-4","verdict":"keep","line":19,"reason":"ES384 bound to SHA-384 digest in algorithm table"},
+{"id":"aws-jwt-verify-5","verdict":"keep","line":20,"reason":"ES512 bound to SHA-512 digest in algorithm table"},
+{"id":"aws-jwt-verify-6","verdict":"keep","line":19,"reason":"table entry ES256 to P-256; line corrected"},
+{"id":"aws-jwt-verify-7","verdict":"keep","line":20,"reason":"table entry ES384 to P-384; line corrected"},
+{"id":"aws-jwt-verify-8","verdict":"keep","line":21,"reason":"table entry ES512 to P-521; line corrected"},
+{"id":"aws-jwt-verify-9","verdict":"drop","reason":"enum declaration line; duplicate of entries kept"},
+{"id":"aws-jwt-verify-10","verdict":"keep","line":87,"reason":"PEM public key parsed to JWK via compat layer"}
+]

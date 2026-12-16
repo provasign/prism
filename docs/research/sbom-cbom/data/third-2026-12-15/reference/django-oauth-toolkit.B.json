@@ -1,0 +1,583 @@
+[
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/authorization_server/cimd.py",
+  "line": 695,
+  "api": "hashlib.sha256",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/authorization_server/cimd.py",
+  "line": 708,
+  "api": "hashlib.sha256",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/authorization_server/cimd.py",
+  "line": 710,
+  "api": "hashlib.sha256",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/authorization_server/client_assertions.py",
+  "line": 152,
+  "api": "jwcrypto.jws.JWS",
+  "what": "parse unverified client assertion"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/authorization_server/client_assertions.py",
+  "line": 268,
+  "api": "hashlib.sha256",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/authorization_server/client_assertions.py",
+  "line": 416,
+  "api": "hashlib.sha256",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/authorization_server/client_assertions.py",
+  "line": 460,
+  "api": "jwcrypto.jwt.JWT(algs=...)",
+  "what": "restrict client assertion algs to RS/ES/PS 256-512 or HS256/384/512"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/authorization_server/client_assertions.py",
+  "line": 463,
+  "api": "jwcrypto.jwt.JWT.deserialize",
+  "what": "client assertion signature verification"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/authorization_server/client_assertions.py",
+  "line": 584,
+  "api": "hashlib.sha256",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/authorization_server/client_assertions.py",
+  "line": 633,
+  "api": "hashlib.sha256",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/authorization_server/client_assertions.py",
+  "line": 641,
+  "api": "jwcrypto.jwk.JWKSet.from_json",
+  "what": "cached remote client JWK Set"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/authorization_server/client_assertions.py",
+  "line": 668,
+  "api": "jwcrypto.jwk.JWKSet.export",
+  "what": "export public-only JWK Set"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/authorization_server/client_assertions.py",
+  "line": 683,
+  "api": "jwcrypto.jwk.JWK",
+  "what": "build JWK from remote JWKS entry"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/authorization_server/oidc/client_metadata.py",
+  "line": 44,
+  "api": "algorithm table",
+  "what": "supported ID token alg RS256"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/authorization_server/oidc/client_metadata.py",
+  "line": 49,
+  "api": "algorithm table",
+  "what": "supported UserInfo alg RS256"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/authorization_server/oidc/request_objects.py",
+  "line": 234,
+  "api": "hashlib.sha256",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/authorization_server/oidc/request_objects.py",
+  "line": 352,
+  "api": "jwcrypto.jws.JWS",
+  "what": "request object JWS"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/authorization_server/oidc/request_objects.py",
+  "line": 356,
+  "api": "jwcrypto.jws.JWS.verify",
+  "what": "request object signature verification, alg from OIDC_REQUEST_OBJECT_SIGNING_ALGS"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/authorization_server/oidc/views.py",
+  "line": 70,
+  "api": "algorithm table",
+  "what": "discovery id_token_signing_alg_values: RS256, HS256"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/authorization_server/oidc/views.py",
+  "line": 164,
+  "api": "core.utils.jwk_from_pem",
+  "what": "RSA private key PEM for JWKS publication"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/authorization_server/oidc/views.py",
+  "line": 166,
+  "api": "jwk.JWK.thumbprint",
+  "what": "RS256 JWK kid thumbprint (SHA-256)"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/authorization_server/oidc/views.py",
+  "line": 167,
+  "api": "jwk.JWK.export_public",
+  "what": "RSA public key JWK export"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/authorization_server/oidc/views.py",
+  "line": 263,
+  "api": "jwcrypto.jwt.JWT",
+  "what": "ID token verification for RP-initiated logout (RS256/HS256)"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/authorization_server/stored_requests.py",
+  "line": 89,
+  "api": "secrets.token_urlsafe",
+  "what": "32-byte random PAR request_uri"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/authorization_server/views/base.py",
+  "line": 1095,
+  "api": "hashlib.sha256",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/authorization_server/views/base.py",
+  "line": 1438,
+  "api": "hashlib.sha256",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/authorization_server/views/dynamic_client_registration.py",
+  "line": 581,
+  "api": "generators.generate_client_secret",
+  "what": "random registration access token (CSPRNG)"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/authorization_server/views/dynamic_client_registration.py",
+  "line": 833,
+  "api": "hashlib.sha256",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/authorization_server/views/introspect.py",
+  "line": 202,
+  "api": "hashlib.sha256",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/client/client_assertions.py",
+  "line": 25,
+  "api": "algorithm table",
+  "what": "EC curve to JWS alg: P-256 ES256, P-384 ES384, P-521 ES512"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/client/client_assertions.py",
+  "line": 48,
+  "api": "secrets.token_urlsafe",
+  "what": "32-byte random JWT jti"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/client/client_assertions.py",
+  "line": 59,
+  "api": "jwcrypto.jwt.JWT",
+  "what": "client assertion JWT"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/client/client_assertions.py",
+  "line": 60,
+  "api": "jwcrypto.jwt.JWT.make_signed_token",
+  "what": "client assertion signature (RS*/ES*/HS* inferred from key)"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/client/client_assertions.py",
+  "line": 73,
+  "api": "jwcrypto.jwk.JWK.from_json",
+  "what": "parse private JWK JSON"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/client/client_assertions.py",
+  "line": 75,
+  "api": "core.utils.jwk_from_pem",
+  "what": "parse private key PEM"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/client/client_assertions.py",
+  "line": 78,
+  "api": "jwcrypto.jwk.JWK(kty=oct)",
+  "what": "HMAC key from raw client secret (HS*)"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/client/client_assertions.py",
+  "line": 84,
+  "api": "algorithm binding",
+  "what": "RSA key -> RS256"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/client/client_assertions.py",
+  "line": 86,
+  "api": "algorithm binding",
+  "what": "EC key curve -> ES256/ES384/ES512"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/client/client_assertions.py",
+  "line": 90,
+  "api": "algorithm binding",
+  "what": "oct key -> HS256"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/core/safe_fetch.py",
+  "line": 135,
+  "api": "ssl.create_default_context",
+  "what": "TLS client context, default verification/protocols (JWKS/CIMD fetch)"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/core/safe_fetch.py",
+  "line": 158,
+  "api": "urllib3.HTTPSConnectionPool(ssl_context)",
+  "what": "TLS with certificate verification, SNI to original hostname"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/core/utils.py",
+  "line": 49,
+  "api": "jwcrypto.jwk.JWK.from_pem",
+  "what": "parse RSA private key PEM"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/core/utils.py",
+  "line": 125,
+  "api": "secrets.choice",
+  "what": "CSPRNG device-flow user code (base32 alphabet)"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/generators.py",
+  "line": 22,
+  "api": "oauthlib.common.generate_client_id",
+  "what": "random client_id, 40 chars (oauthlib CSPRNG)"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/generators.py",
+  "line": 29,
+  "api": "oauthlib.common.generate_client_id",
+  "what": "random client_secret, 128 chars default (oauthlib CSPRNG)"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/migrations/0012_add_token_checksum.py",
+  "line": 37,
+  "api": "hashlib.sha256",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/migrations/0015_refreshtoken_token_checksum.py",
+  "line": 25,
+  "api": "hashlib.sha256",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/models.py",
+  "line": 102,
+  "api": "django.contrib.auth.hashers.identify_hasher",
+  "what": "password hash identification (client secret)"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/models.py",
+  "line": 106,
+  "api": "django.contrib.auth.hashers.make_password",
+  "what": "client secret password hashing, hasher=CLIENT_SECRET_HASHER (default Django hasher, PBKDF2-SHA256)"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/models.py",
+  "line": 132,
+  "api": "hashlib.sha256",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/models.py",
+  "line": 232,
+  "api": "algorithm table",
+  "what": "RS256 (RSA PKCS#1 v1.5 + SHA-256) constant"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/models.py",
+  "line": 233,
+  "api": "algorithm table",
+  "what": "HS256 (HMAC-SHA-256) constant"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/models.py",
+  "line": 732,
+  "api": "jwcrypto.jwk.JWKSet.from_json",
+  "what": "parse client JWK Set (public keys)"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/models.py",
+  "line": 917,
+  "api": "django.contrib.auth.hashers.identify_hasher",
+  "what": "password hash identification (client secret)"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/models.py",
+  "line": 927,
+  "api": "core.utils.jwk_from_pem",
+  "what": "RSA private key PEM (OIDC_RSA_PRIVATE_KEY) for RS256 signing"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/models.py",
+  "line": 943,
+  "api": "jwcrypto.jwk.JWK(kty=oct)",
+  "what": "HMAC symmetric key from client secret (HS256)"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/models.py",
+  "line": 955,
+  "api": "jwcrypto.jwk.JWKSet.from_json",
+  "what": "client JWKS for private_key_jwt verification"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/models.py",
+  "line": 978,
+  "api": "jwcrypto.jwk.JWK(kty=oct)",
+  "what": "HMAC symmetric key from client secret (client_secret_jwt)"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/models.py",
+  "line": 1016,
+  "api": "algorithm table",
+  "what": "PKCE code_challenge_method S256 (SHA-256)"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/oauth2_validators.py",
+  "line": 118,
+  "api": "jwcrypto.jws.JWS",
+  "what": "parse unverified JWS"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/oauth2_validators.py",
+  "line": 250,
+  "api": "django.contrib.auth.hashers.identify_hasher",
+  "what": "password hash identification (client secret)"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/oauth2_validators.py",
+  "line": 251,
+  "api": "django.contrib.auth.hashers.check_password",
+  "what": "client secret password hash verification"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/oauth2_validators.py",
+  "line": 253,
+  "api": "django.utils.crypto.constant_time_compare",
+  "what": "constant-time client secret comparison"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/oauth2_validators.py",
+  "line": 1191,
+  "api": "hashlib.sha256",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/oauth2_validators.py",
+  "line": 1282,
+  "api": "hashlib.sha256",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/oauth2_validators.py",
+  "line": 1607,
+  "api": "jwk.JWK.thumbprint",
+  "what": "RSA JWK thumbprint (kid, SHA-256)"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/oauth2_validators.py",
+  "line": 1609,
+  "api": "jwcrypto.jwt.JWT",
+  "what": "ID token JWT, alg RS256 or HS256 per application"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/oauth2_validators.py",
+  "line": 1613,
+  "api": "jwcrypto.jwt.JWT.make_signed_token",
+  "what": "ID token signature RS256 (RSA) or HS256 (HMAC-SHA-256)"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/oauth2_validators.py",
+  "line": 1651,
+  "api": "jwcrypto.jwt.JWT",
+  "what": "ID token signature verification (RS256/HS256)"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/oauth2_validators.py",
+  "line": 1917,
+  "api": "core.utils.jwk_from_pem",
+  "what": "RSA private key PEM (OIDC_RSA_PRIVATE_KEY) for UserInfo signing"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/oauth2_validators.py",
+  "line": 1920,
+  "api": "algorithm binding",
+  "what": "UserInfo JWT alg RS256"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/oauth2_validators.py",
+  "line": 1921,
+  "api": "jwk.JWK.thumbprint",
+  "what": "RSA JWK thumbprint (kid, SHA-256)"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/oauth2_validators.py",
+  "line": 1927,
+  "api": "jwcrypto.jwt.JWT.make_signed_token",
+  "what": "UserInfo JWT signature RS256 (RSA PKCS#1 v1.5 SHA-256)"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/resource_server/middleware.py",
+  "line": 59,
+  "api": "hashlib.sha256",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/resource_server/validators.py",
+  "line": 276,
+  "api": "hashlib.sha256",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/resource_server/validators.py",
+  "line": 322,
+  "api": "core make_client_assertion",
+  "what": "private_key_jwt assertion to introspection endpoint, alg from RESOURCE_SERVER_INTROSPECTION_JWT_ALG or inferred"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/resource_server/validators.py",
+  "line": 408,
+  "api": "hashlib.sha256",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/settings.py",
+  "line": 111,
+  "api": "setting",
+  "what": "CLIENT_SECRET_HASHER default Django password hasher"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/settings.py",
+  "line": 204,
+  "api": "algorithm table",
+  "what": "private_key_jwt algs: RS256/384/512, ES256/384/512, PS256/384/512"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/settings.py",
+  "line": 215,
+  "api": "algorithm table",
+  "what": "client_secret_jwt algs: HS256/384/512"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/settings.py",
+  "line": 256,
+  "api": "setting",
+  "what": "OIDC_RSA_PRIVATE_KEY (RSA PEM)"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/settings.py",
+  "line": 278,
+  "api": "algorithm table",
+  "what": "request object algs: none, RS/ES/PS 256-512"
+ },
+ {
+  "repo": "django-oauth-toolkit",
+  "file": "oauth2_provider/settings.py",
+  "line": 323,
+  "api": "setting",
+  "what": "RESOURCE_SERVER_INTROSPECTION_JWT_PRIVATE_KEY (PEM or JWK)"
+ }
+]

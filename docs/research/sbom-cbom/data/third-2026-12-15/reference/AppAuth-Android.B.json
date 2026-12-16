@@ -1,0 +1,107 @@
+[
+ {
+  "repo": "AppAuth-Android",
+  "file": "library/java/net/openid/appauth/AuthorizationManagementUtil.java",
+  "line": 37,
+  "api": "SecureRandom",
+  "what": "random OAuth state (16 bytes)"
+ },
+ {
+  "repo": "AppAuth-Android",
+  "file": "library/java/net/openid/appauth/CodeVerifierUtil.java",
+  "line": 113,
+  "api": "SecureRandom",
+  "what": "PKCE code verifier entropy source"
+ },
+ {
+  "repo": "AppAuth-Android",
+  "file": "library/java/net/openid/appauth/CodeVerifierUtil.java",
+  "line": 127,
+  "api": "SecureRandom.nextBytes",
+  "what": "PKCE code verifier random bytes"
+ },
+ {
+  "repo": "AppAuth-Android",
+  "file": "library/java/net/openid/appauth/CodeVerifierUtil.java",
+  "line": 139,
+  "api": "MessageDigest.getInstance",
+  "what": "SHA-256 (PKCE S256 challenge)"
+ },
+ {
+  "repo": "AppAuth-Android",
+  "file": "library/java/net/openid/appauth/CodeVerifierUtil.java",
+  "line": 159,
+  "api": "MessageDigest.getInstance",
+  "what": "SHA-256 (PKCE support check)"
+ },
+ {
+  "repo": "AppAuth-Android",
+  "file": "library/java/net/openid/appauth/AuthorizationRequest.java",
+  "line": 57,
+  "api": "CODE_CHALLENGE_METHOD_S256",
+  "what": "PKCE S256 method name bound to SHA-256"
+ },
+ {
+  "repo": "AppAuth-Android",
+  "file": "library/java/net/openid/appauth/browser/BrowserDescriptor.java",
+  "line": 150,
+  "api": "MessageDigest.getInstance",
+  "what": "SHA-512 (browser signing cert hash)"
+ },
+ {
+  "repo": "AppAuth-Android",
+  "file": "app/java/net/openid/appauthdemo/ConnectionBuilderForTesting.java",
+  "line": 59,
+  "api": "X509TrustManager",
+  "what": "trust-all X509 trust manager (no certificate validation)"
+ },
+ {
+  "repo": "AppAuth-Android",
+  "file": "app/java/net/openid/appauthdemo/ConnectionBuilderForTesting.java",
+  "line": 72,
+  "api": "HostnameVerifier",
+  "what": "accept-all hostname verifier"
+ },
+ {
+  "repo": "AppAuth-Android",
+  "file": "app/java/net/openid/appauthdemo/ConnectionBuilderForTesting.java",
+  "line": 84,
+  "api": "SSLContext.getInstance",
+  "what": "TLS context protocol 'SSL'"
+ },
+ {
+  "repo": "AppAuth-Android",
+  "file": "app/java/net/openid/appauthdemo/ConnectionBuilderForTesting.java",
+  "line": 93,
+  "api": "SSLContext.init",
+  "what": "trust-all TrustManager with SecureRandom"
+ },
+ {
+  "repo": "AppAuth-Android",
+  "file": "app/java/net/openid/appauthdemo/ConnectionBuilderForTesting.java",
+  "line": 93,
+  "api": "SecureRandom",
+  "what": "SSLContext random source"
+ },
+ {
+  "repo": "AppAuth-Android",
+  "file": "app/java/net/openid/appauthdemo/ConnectionBuilderForTesting.java",
+  "line": 120,
+  "api": "HttpsURLConnection.setSSLSocketFactory",
+  "what": "trust-all TLS socket factory"
+ },
+ {
+  "repo": "AppAuth-Android",
+  "file": "app/java/net/openid/appauthdemo/ConnectionBuilderForTesting.java",
+  "line": 121,
+  "api": "HttpsURLConnection.setHostnameVerifier",
+  "what": "accept-all hostname verification"
+ },
+ {
+  "repo": "AppAuth-Android",
+  "file": "config/keystore.gradle",
+  "line": 10,
+  "api": "keytool -genkey",
+  "what": "RSA 2048 signing keystore key (keyalg RSA, keysize 2048)"
+ }
+]

@@ -1,0 +1,127 @@
+[
+ {
+  "id": "f051",
+  "verdict": "CORRECT",
+  "reason": "x509.CertificateBuilder builds an X.509 certificate"
+ },
+ {
+  "id": "f285",
+  "verdict": "CORRECT",
+  "reason": "sign(key, hashes.SHA256()) uses SHA-256"
+ },
+ {
+  "id": "f080",
+  "verdict": "WRONG",
+  "reason": "Import of random only; not a security PRNG use"
+ },
+ {
+  "id": "f188",
+  "verdict": "WRONG",
+  "reason": "Import line only; md5 use is at line 86"
+ },
+ {
+  "id": "f361",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha256(content) computed"
+ },
+ {
+  "id": "f302",
+  "verdict": "WRONG",
+  "reason": "Import only"
+ },
+ {
+  "id": "f372",
+  "verdict": "WRONG",
+  "reason": "Import only"
+ },
+ {
+  "id": "f055",
+  "verdict": "WRONG",
+  "reason": "Import only"
+ },
+ {
+  "id": "f378",
+  "verdict": "PARTIAL",
+  "reason": "SecureRandom.getInstanceStrong used; algorithm is platform-chosen, drbg not fixed"
+ },
+ {
+  "id": "f003",
+  "verdict": "CORRECT",
+  "reason": "Decodes EC public key from X509EncodedKeySpec"
+ },
+ {
+  "id": "f056",
+  "verdict": "PARTIAL",
+  "reason": "EC key decoded via KeyFactory, not keygen; used for ECDSA verify, not pke"
+ },
+ {
+  "id": "f087",
+  "verdict": "PARTIAL",
+  "reason": "EC key factory used; primitive other is vague, code means ECDSA signature"
+ },
+ {
+  "id": "f032",
+  "verdict": "WRONG",
+  "reason": "Exception class import only"
+ },
+ {
+  "id": "f013",
+  "verdict": "WRONG",
+  "reason": "Import only"
+ },
+ {
+  "id": "f145",
+  "verdict": "WRONG",
+  "reason": "Exception class import only"
+ },
+ {
+  "id": "f048",
+  "verdict": "CORRECT",
+  "reason": "SSLContext.getInstance(\"TLS\")"
+ },
+ {
+  "id": "f185",
+  "verdict": "CORRECT",
+  "reason": "SSLContext.getInstance(\"TLS\")"
+ },
+ {
+  "id": "f022",
+  "verdict": "WRONG",
+  "reason": "Import only"
+ },
+ {
+  "id": "f238",
+  "verdict": "WRONG",
+  "reason": "Exception class import only"
+ },
+ {
+  "id": "f219",
+  "verdict": "WRONG",
+  "reason": "Exception class import only"
+ },
+ {
+  "id": "f263",
+  "verdict": "PARTIAL",
+  "reason": "KeyStore.getInstance loads cacerts, a certificate truststore not keys"
+ },
+ {
+  "id": "f235",
+  "verdict": "WRONG",
+  "reason": "Import only"
+ },
+ {
+  "id": "f247",
+  "verdict": "PARTIAL",
+  "reason": "Digest of SHA256 via MessageDigestSupplier; algorithm is known, claim says unknown"
+ },
+ {
+  "id": "f371",
+  "verdict": "PARTIAL",
+  "reason": "SHA-256 digest of public key; claim names no algorithm"
+ },
+ {
+  "id": "f036",
+  "verdict": "WRONG",
+  "reason": "Interface import only"
+ }
+]

@@ -1,0 +1,664 @@
+[
+ {
+  "repo": "lego",
+  "file": "certcrypto/crypto_go127.go",
+  "line": 65,
+  "claim": {
+   "name": "Quantum-vulnerable key pair generation (Go)",
+   "description": "## Description"
+  },
+  "id": "t053"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/crypto_go127.go",
+  "line": 67,
+  "claim": {
+   "name": "Quantum-vulnerable key pair generation (Go)",
+   "description": "## Description"
+  },
+  "id": "t045"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/crypto_go127.go",
+  "line": 69,
+  "claim": {
+   "name": "Quantum-vulnerable key pair generation (Go)",
+   "description": "## Description"
+  },
+  "id": "t004"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/crypto_go127.go",
+  "line": 71,
+  "claim": {
+   "name": "Quantum-vulnerable key pair generation (Go)",
+   "description": "## Description"
+  },
+  "id": "t039"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/crypto_go127.go",
+  "line": 73,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "t061"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/crypto_go127.go",
+  "line": 73,
+  "claim": {
+   "name": "Quantum-vulnerable key pair generation (Go)",
+   "description": "## Description"
+  },
+  "id": "t085"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/keytypes_go126_test.go",
+  "line": 30,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "t084"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/keytypes_go127.go",
+  "line": 61,
+  "claim": {
+   "name": "ML-DSA-44",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "parameterSetIdentifier": "44"
+   }
+  },
+  "id": "t149"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/keytypes_go127.go",
+  "line": 63,
+  "claim": {
+   "name": "ML-DSA-65",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "parameterSetIdentifier": "65"
+   }
+  },
+  "id": "t154"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/keytypes_go127_test.go",
+  "line": 39,
+  "claim": {
+   "name": "RSA-2048",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke",
+    "parameterSetIdentifier": "2048",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  },
+  "id": "t033"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/keytypes_go127_test.go",
+  "line": 51,
+  "claim": {
+   "name": "ML-DSA",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature"
+   }
+  },
+  "id": "t168"
+ },
+ {
+  "repo": "lego",
+  "file": "certificate/certificates.go",
+  "line": 583,
+  "claim": {
+   "name": "X.509 certificate",
+   "assetType": "certificate",
+   "certificateProperties": {
+    "certificateFormat": "X.509"
+   }
+  },
+  "id": "t178"
+ },
+ {
+  "repo": "lego",
+  "file": "certificate/certificates_test.go",
+  "line": 135,
+  "claim": {
+   "name": "DST Root CA X3",
+   "assetType": "certificate",
+   "certificateProperties": {
+    "subjectName": "CN=DST Root CA X3,O=Digital Signature Trust Co.",
+    "issuerName": "CN=DST Root CA X3,O=Digital Signature Trust Co.",
+    "notValidBefore": "2000-09-30T21:12:19Z",
+    "notValidAfter": "2021-09-30T14:01:15Z",
+    "signatureAlgorithmRef": "crypto/algorithm/RSA-PKCS1-1.5-SHA-1",
+    "certificateFormat": "X.509",
+    "certificateExtension": "go"
+   }
+  },
+  "id": "t052"
+ },
+ {
+  "repo": "lego",
+  "file": "certificate/certificates_test.go",
+  "line": 299,
+  "claim": {
+   "name": "RSA-2048",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke",
+    "parameterSetIdentifier": "2048",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  },
+  "id": "t082"
+ },
+ {
+  "repo": "lego",
+  "file": "challenge/http01/http_challenge_test.go",
+  "line": 422,
+  "claim": {
+   "name": "RSA-1024",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke",
+    "parameterSetIdentifier": "1024",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  },
+  "id": "t107"
+ },
+ {
+  "repo": "lego",
+  "file": "challenge/resolver/solver_manager_test.go",
+  "line": 316,
+  "claim": {
+   "name": "RSA-PKCS1-1.5-SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "padding": "pkcs1v15",
+    "cryptoFunctions": [
+     "sign"
+    ]
+   }
+  },
+  "id": "t063"
+ },
+ {
+  "repo": "lego",
+  "file": "challenge/tlsalpn01/tls_alpn_challenge_test.go",
+  "line": 60,
+  "claim": {
+   "name": "SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  },
+  "id": "t102"
+ },
+ {
+  "repo": "lego",
+  "file": "challenge/tlsalpn01/tls_alpn_challenge_test.go",
+  "line": 169,
+  "claim": {
+   "name": "SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  },
+  "id": "t022"
+ },
+ {
+  "repo": "lego",
+  "file": "e2e/http_challenge_stateless_test.go",
+  "line": 68,
+  "claim": {
+   "name": "ECDSA-P-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "curve": "P-256",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  },
+  "id": "t076"
+ },
+ {
+  "repo": "lego",
+  "file": "e2e/http_challenge_test.go",
+  "line": 101,
+  "claim": {
+   "name": "EC-P-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "other",
+    "curve": "P-256"
+   }
+  },
+  "id": "t007"
+ },
+ {
+  "repo": "lego",
+  "file": "e2e/http_challenge_test.go",
+  "line": 191,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "t044"
+ },
+ {
+  "repo": "lego",
+  "file": "e2e/tls_challenge_test.go",
+  "line": 254,
+  "claim": {
+   "name": "X.509 certificate",
+   "assetType": "certificate",
+   "certificateProperties": {
+    "certificateFormat": "X.509"
+   }
+  },
+  "id": "t181"
+ },
+ {
+  "repo": "lego",
+  "file": "lego/client_config.go",
+  "line": 135,
+  "claim": {
+   "name": "X.509 certificate",
+   "assetType": "certificate",
+   "certificateProperties": {
+    "certificateFormat": "X.509"
+   }
+  },
+  "id": "t185"
+ },
+ {
+  "repo": "lego",
+  "file": "providers/dns/dns51/internal/client.go",
+  "line": 204,
+  "claim": {
+   "name": "MD5",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  },
+  "id": "t132"
+ },
+ {
+  "repo": "lego",
+  "file": "providers/dns/hyperone/internal/token.go",
+  "line": 43,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Go)",
+   "description": "## Description"
+  },
+  "id": "t155"
+ },
+ {
+  "repo": "lego",
+  "file": "providers/dns/hyperone/internal/token.go",
+  "line": 43,
+  "claim": {
+   "name": "RSA-PKCS1-1.5-SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "padding": "pkcs1v15",
+    "cryptoFunctions": [
+     "sign"
+    ]
+   }
+  },
+  "id": "t162"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/common.py",
+  "line": 277,
+  "claim": {
+   "name": "RSA-PKCS1-1.5-SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "padding": "pkcs1v15",
+    "cryptoFunctions": [
+     "sign"
+    ]
+   }
+  },
+  "id": "t103"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/common.py",
+  "line": 286,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Python)",
+   "description": "## Description"
+  },
+  "id": "t109"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/common.py",
+  "line": 286,
+  "claim": {
+   "name": "unspecified signature",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "cryptoFunctions": [
+     "verify"
+    ]
+   }
+  },
+  "id": "t125"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/common.py",
+  "line": 337,
+  "claim": {
+   "name": "SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  },
+  "id": "t046"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/oauth1/rfc5849/signature.py",
+  "line": 411,
+  "claim": {
+   "name": "SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  },
+  "id": "t034"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "oauthlib/oauth2/rfc6749/clients/service_application.py",
+  "line": 179,
+  "claim": {
+   "name": "RSA-PKCS1-1.5-SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "padding": "pkcs1v15",
+    "cryptoFunctions": [
+     "sign"
+    ]
+   }
+  },
+  "id": "t090"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "tests/oauth2/rfc6749/clients/test_service_application.py",
+  "line": 93,
+  "claim": {
+   "name": "unspecified signature",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "cryptoFunctions": [
+     "verify"
+    ]
+   }
+  },
+  "id": "t070"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "tests/oauth2/rfc6749/clients/test_service_application.py",
+  "line": 128,
+  "claim": {
+   "name": "unspecified signature",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "cryptoFunctions": [
+     "verify"
+    ]
+   }
+  },
+  "id": "t161"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "tests/oauth2/rfc6749/clients/test_service_application.py",
+  "line": 155,
+  "claim": {
+   "name": "unspecified signature",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "cryptoFunctions": [
+     "verify"
+    ]
+   }
+  },
+  "id": "t119"
+ },
+ {
+  "repo": "oauthlib",
+  "file": "tests/test_common.py",
+  "line": 381,
+  "claim": {
+   "name": "SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  },
+  "id": "t024"
+ },
+ {
+  "repo": "pem",
+  "file": "lib/ca.ts",
+  "line": 197,
+  "claim": {
+   "name": "Quantum-vulnerable certificate signing (JavaScript)",
+   "description": "## Description"
+  },
+  "id": "t112"
+ },
+ {
+  "repo": "pem",
+  "file": "test/fixtures/hostile_san.csr",
+  "line": 1,
+  "claim": {
+   "name": "RSA-PKCS1-1.5-SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "padding": "pkcs1v15"
+   }
+  },
+  "id": "t175"
+ },
+ {
+  "repo": "pem",
+  "file": "test/fixtures/test.csr",
+  "line": 1,
+  "claim": {
+   "name": "certificate request byo.zw",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "other",
+    "algorithmRef": "crypto/algorithm/RSA-2048",
+    "size": 2048,
+    "format": "PEM"
+   }
+  },
+  "id": "t069"
+ },
+ {
+  "repo": "pem",
+  "file": "test/fixtures/test.dh",
+  "line": 1,
+  "claim": {
+   "name": "FFDH-2048 parameters",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "other",
+    "algorithmRef": "crypto/algorithm/FFDH-2048",
+    "size": 2048,
+    "format": "PEM"
+   }
+  },
+  "id": "t176"
+ },
+ {
+  "repo": "pem",
+  "file": "types/pem.test-d.ts",
+  "line": 12,
+  "claim": {
+   "name": "Quantum-vulnerable certificate signing (JavaScript)",
+   "description": "## Description"
+  },
+  "id": "t051"
+ },
+ {
+  "repo": "pem",
+  "file": "types/pem.test-d.ts",
+  "line": 13,
+  "claim": {
+   "name": "Quantum-vulnerable certificate signing (JavaScript)",
+   "description": "## Description"
+  },
+  "id": "t100"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/bootstrap/proxy_protocol_test.go",
+  "line": 410,
+  "claim": {
+   "name": "TLS",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "tls"
+   }
+  },
+  "id": "t167"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/bootstrap/router_bootstrap.go",
+  "line": 368,
+  "claim": {
+   "name": "TLS",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "tls"
+   }
+  },
+  "id": "t096"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/cmds/healthcheck_test.go",
+  "line": 219,
+  "claim": {
+   "name": "TLS",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "tls"
+   }
+  },
+  "id": "t088"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/cmds/key_rotate.go",
+  "line": 72,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Go)",
+   "description": "## Description"
+  },
+  "id": "t077"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/cmds/key_rotate.go",
+  "line": 73,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Go)",
+   "description": "## Description"
+  },
+  "id": "t118"
+ }
+]

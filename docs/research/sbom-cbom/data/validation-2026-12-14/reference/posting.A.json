@@ -1,0 +1,247 @@
+[
+ {
+  "repo": "posting",
+  "file": "internal/ui/kind_grpc.go",
+  "line": 305,
+  "api": "crypto/sha256.New",
+  "what": "SHA-256 (cache key over credentials)"
+ },
+ {
+  "repo": "posting",
+  "file": "internal/collection/dir.go",
+  "line": 144,
+  "api": "crypto/rand.Text",
+  "what": "secure random token (temp file name)"
+ },
+ {
+  "repo": "posting",
+  "file": "internal/model/generators.go",
+  "line": 20,
+  "api": "crypto/rand.Read",
+  "what": "secure random 16 bytes (UUID v4)"
+ },
+ {
+  "repo": "posting",
+  "file": "internal/model/generators.go",
+  "line": 36,
+  "api": "crypto/rand.Read",
+  "what": "secure random 4 bytes ($randomInt)"
+ },
+ {
+  "repo": "posting",
+  "file": "internal/history/history.go",
+  "line": 34,
+  "api": "crypto/sha256.Sum256",
+  "what": "SHA-256 (history file name)"
+ },
+ {
+  "repo": "posting",
+  "file": "internal/client/digest.go",
+  "line": 91,
+  "api": "crypto/md5.New",
+  "what": "MD5 (HTTP Digest auth)"
+ },
+ {
+  "repo": "posting",
+  "file": "internal/client/digest.go",
+  "line": 93,
+  "api": "crypto/sha256.New",
+  "what": "SHA-256 (HTTP Digest auth)"
+ },
+ {
+  "repo": "posting",
+  "file": "internal/client/digest.go",
+  "line": 103,
+  "api": "crypto/rand.Read",
+  "what": "secure random 8-byte cnonce (HTTP Digest)"
+ },
+ {
+  "repo": "posting",
+  "file": "internal/client/tls.go",
+  "line": 40,
+  "api": "crypto/x509.SystemCertPool",
+  "what": "system root CA pool"
+ },
+ {
+  "repo": "posting",
+  "file": "internal/client/tls.go",
+  "line": 42,
+  "api": "crypto/x509.NewCertPool",
+  "what": "empty X.509 CA pool"
+ },
+ {
+  "repo": "posting",
+  "file": "internal/client/tls.go",
+  "line": 46,
+  "api": "x509.CertPool.AppendCertsFromPEM",
+  "what": "PEM CA bundle parsing (X.509 certificates)"
+ },
+ {
+  "repo": "posting",
+  "file": "internal/client/tls.go",
+  "line": 80,
+  "api": "crypto/tls.X509KeyPair",
+  "what": "client certificate and private key PEM parsing"
+ },
+ {
+  "repo": "posting",
+  "file": "internal/client/tls.go",
+  "line": 87,
+  "api": "encoding/pem.Decode",
+  "what": "PEM private key/certificate decoding"
+ },
+ {
+  "repo": "posting",
+  "file": "internal/client/tls.go",
+  "line": 78,
+  "api": "encoding/pem.EncodeToMemory",
+  "what": "PEM private key serialization (PKCS#8 / legacy)"
+ },
+ {
+  "repo": "posting",
+  "file": "internal/client/tls.go",
+  "line": 101,
+  "api": "crypto/x509.IsEncryptedPEMBlock",
+  "what": "detect legacy OpenSSL-encrypted PEM key"
+ },
+ {
+  "repo": "posting",
+  "file": "internal/client/tls.go",
+  "line": 108,
+  "api": "pkcs8.ParsePKCS8PrivateKey",
+  "what": "decrypt PKCS#8 encrypted private key with password"
+ },
+ {
+  "repo": "posting",
+  "file": "internal/client/tls.go",
+  "line": 112,
+  "api": "crypto/x509.MarshalPKCS8PrivateKey",
+  "what": "PKCS#8 private key serialization"
+ },
+ {
+  "repo": "posting",
+  "file": "internal/client/tls.go",
+  "line": 118,
+  "api": "crypto/x509.DecryptPEMBlock",
+  "what": "legacy OpenSSL PEM private key decryption (password-based, MD5 KDF/AES or 3DES CBC)"
+ },
+ {
+  "repo": "posting",
+  "file": "internal/client/tls.go",
+  "line": 128,
+  "api": "crypto/tls.Config",
+  "what": "TLS client config: InsecureSkipVerify, RootCAs, client Certificates (default min version)"
+ },
+ {
+  "repo": "posting",
+  "file": "internal/client/tls.go",
+  "line": 129,
+  "api": "crypto/tls.Config.InsecureSkipVerify",
+  "what": "server certificate verification disabled per request"
+ },
+ {
+  "repo": "posting",
+  "file": "internal/client/http.go",
+  "line": 327,
+  "api": "http.Transport.TLSClientConfig",
+  "what": "TLS client config with root CAs and client certificates"
+ },
+ {
+  "repo": "posting",
+  "file": "internal/client/grpc.go",
+  "line": 545,
+  "api": "google.golang.org/grpc/credentials.NewTLS",
+  "what": "gRPC TLS transport credentials with tls.Config"
+ },
+ {
+  "repo": "posting",
+  "file": "internal/client/websocket.go",
+  "line": 184,
+  "api": "http.Transport.TLSClientConfig",
+  "what": "TLS client config reused for websocket dial"
+ },
+ {
+  "repo": "posting",
+  "file": "internal/client/wire.go",
+  "line": 30,
+  "api": "crypto/tls.VersionTLS13",
+  "what": "TLS 1.3 version label from negotiated state"
+ },
+ {
+  "repo": "posting",
+  "file": "internal/client/wire.go",
+  "line": 32,
+  "api": "crypto/tls.VersionTLS12",
+  "what": "TLS 1.2 version label from negotiated state"
+ },
+ {
+  "repo": "posting",
+  "file": "internal/client/wire.go",
+  "line": 34,
+  "api": "crypto/tls.VersionTLS11",
+  "what": "TLS 1.1 version label from negotiated state"
+ },
+ {
+  "repo": "posting",
+  "file": "internal/client/wire.go",
+  "line": 36,
+  "api": "crypto/tls.VersionTLS10",
+  "what": "TLS 1.0 version label from negotiated state"
+ },
+ {
+  "repo": "posting",
+  "file": "internal/client/oauth.go",
+  "line": 77,
+  "api": "crypto/sha256.Sum256",
+  "what": "SHA-256 (OAuth token cache key)"
+ },
+ {
+  "repo": "posting",
+  "file": "internal/client/oauth.go",
+  "line": 298,
+  "api": "oauth2.GenerateVerifier",
+  "what": "secure random PKCE code verifier and state (OAuth)"
+ },
+ {
+  "repo": "posting",
+  "file": "internal/client/oauth.go",
+  "line": 313,
+  "api": "crypto/subtle.ConstantTimeCompare",
+  "what": "constant-time compare of OAuth state"
+ },
+ {
+  "repo": "posting",
+  "file": "internal/client/oauth.go",
+  "line": 341,
+  "api": "oauth2.S256ChallengeOption",
+  "what": "PKCE code challenge S256 (SHA-256)"
+ },
+ {
+  "repo": "posting",
+  "file": "internal/importing/openapi/security.go",
+  "line": 170,
+  "api": "crypto/sha256.Sum256",
+  "what": "SHA-256 (variable name suffix)"
+ },
+ {
+  "repo": "posting",
+  "file": "src/posting/app.py",
+  "line": 437,
+  "api": "ssl.create_default_context",
+  "what": "TLS default context with CA directory (capath)"
+ },
+ {
+  "repo": "posting",
+  "file": "src/posting/app.py",
+  "line": 439,
+  "api": "ssl.create_default_context",
+  "what": "TLS default context with CA file (cafile)"
+ },
+ {
+  "repo": "posting",
+  "file": "src/posting/history.py",
+  "line": 50,
+  "api": "hashlib.sha256",
+  "what": "SHA-256 (history file name)"
+ }
+]

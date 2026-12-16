@@ -1,0 +1,108 @@
+[
+ {
+  "id": "django-allauth-1",
+  "verdict": "keep",
+  "line": 39,
+  "reason": "jwt.decode fixes RS256 algorithm list"
+ },
+ {
+  "id": "django-allauth-2",
+  "verdict": "drop",
+  "reason": "header parse only, no algorithm fixed"
+ },
+ {
+  "id": "django-allauth-3",
+  "verdict": "drop",
+  "reason": "type check only; PEM load is separate site"
+ },
+ {
+  "id": "django-allauth-4",
+  "verdict": "drop",
+  "reason": "default name only, not an algorithm table"
+ },
+ {
+  "id": "django-allauth-5",
+  "verdict": "drop",
+  "reason": "header read, no algorithm fixed or crypto done"
+ },
+ {
+  "id": "django-allauth-6",
+  "verdict": "keep",
+  "line": 72,
+  "reason": "configures SAML SP private key"
+ },
+ {
+  "id": "django-allauth-7",
+  "verdict": "keep",
+  "line": 110,
+  "reason": "SAML metadata signing config"
+ },
+ {
+  "id": "django-allauth-8",
+  "verdict": "keep",
+  "line": 111,
+  "reason": "SAML assertion encryption config"
+ },
+ {
+  "id": "django-allauth-9",
+  "verdict": "keep",
+  "line": 112,
+  "reason": "SAML assertion signature config"
+ },
+ {
+  "id": "django-allauth-10",
+  "verdict": "keep",
+  "line": 113,
+  "reason": "SAML message signature config"
+ },
+ {
+  "id": "django-allauth-11",
+  "verdict": "keep",
+  "line": 99,
+  "reason": "AES-CTR decryptor call"
+ },
+ {
+  "id": "django-allauth-12",
+  "verdict": "drop",
+  "reason": "delegates to Django generator; class is the site"
+ },
+ {
+  "id": "django-allauth-13",
+  "verdict": "drop",
+  "reason": "delegates to Django generator; class is the site"
+ },
+ {
+  "id": "django-allauth-14",
+  "verdict": "keep",
+  "line": 120,
+  "reason": "oauthlib request signing (HMAC-SHA1 default)"
+ },
+ {
+  "id": "django-allauth-15",
+  "verdict": "drop",
+  "reason": "JWK member table, no hash/curve binding"
+ },
+ {
+  "id": "django-allauth-16",
+  "verdict": "drop",
+  "reason": "instance creation of generator, duplicate of class"
+ },
+ {
+  "id": "django-allauth-17",
+  "verdict": "keep",
+  "line": 378,
+  "reason": "Django password hashing via set_password"
+ },
+ {
+  "id": "django-allauth-18",
+  "verdict": "keep",
+  "line": 626,
+  "reason": "Django password hashing via set_password"
+ },
+ {
+  "id": "django-allauth-19",
+  "verdict": "keep",
+  "line": 100,
+  "reason": "password hasher run for timing equalization"
+ }
+]

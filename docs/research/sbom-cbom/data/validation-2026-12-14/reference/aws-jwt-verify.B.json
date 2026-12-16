@@ -1,0 +1,142 @@
+[
+ {
+  "repo": "aws-jwt-verify",
+  "file": "src/jwt-verifier.ts",
+  "line": 39,
+  "api": "supportedSignatureAlgorithms",
+  "what": "JWS alg table: RS256/384/512, ES256/384/512, EdDSA"
+ },
+ {
+  "repo": "aws-jwt-verify",
+  "file": "src/node-web-compat-node.ts",
+  "line": 14,
+  "api": "JwtSignatureAlgorithmHashNames",
+  "what": "JWS alg to OpenSSL digest: RS*->RSA-SHA256/384/512 (ES* mapped to same names)"
+ },
+ {
+  "repo": "aws-jwt-verify",
+  "file": "src/node-web-compat-node.ts",
+  "line": 26,
+  "api": "crypto.createPublicKey",
+  "what": "public key from JWK (RSA/EC/OKP)"
+ },
+ {
+  "repo": "aws-jwt-verify",
+  "file": "src/node-web-compat-node.ts",
+  "line": 31,
+  "api": "crypto.createPublicKey",
+  "what": "public key from JWK (RSA/EC/OKP)"
+ },
+ {
+  "repo": "aws-jwt-verify",
+  "file": "src/node-web-compat-node.ts",
+  "line": 40,
+  "api": "crypto.createVerify",
+  "what": "RSA-SHA256/384/512 or ECDSA SHA-256/384/512 verify"
+ },
+ {
+  "repo": "aws-jwt-verify",
+  "file": "src/node-web-compat-node.ts",
+  "line": 42,
+  "api": "Verify.verify",
+  "what": "RSA PKCS1 / ECDSA signature verify, dsaEncoding ieee-p1363"
+ },
+ {
+  "repo": "aws-jwt-verify",
+  "file": "src/node-web-compat-node.ts",
+  "line": 50,
+  "api": "crypto.verify",
+  "what": "EdDSA (Ed25519/Ed448) signature verify"
+ },
+ {
+  "repo": "aws-jwt-verify",
+  "file": "src/node-web-compat-node.ts",
+  "line": 64,
+  "api": "crypto.createPublicKey",
+  "what": "PEM public key parse (ES256 key from ALB)"
+ },
+ {
+  "repo": "aws-jwt-verify",
+  "file": "src/node-web-compat-node.ts",
+  "line": 67,
+  "api": "KeyObject.export",
+  "what": "export public key as JWK"
+ },
+ {
+  "repo": "aws-jwt-verify",
+  "file": "src/node-web-compat-web.ts",
+  "line": 18,
+  "api": "NamedCurvesWebCrypto",
+  "what": "ES256->P-256, ES384->P-384, ES512->P-521"
+ },
+ {
+  "repo": "aws-jwt-verify",
+  "file": "src/node-web-compat-web.ts",
+  "line": 82,
+  "api": "WebCrypto RsaHashedImportParams",
+  "what": "RSASSA-PKCS1-v1_5 with SHA-256/384/512"
+ },
+ {
+  "repo": "aws-jwt-verify",
+  "file": "src/node-web-compat-web.ts",
+  "line": 87,
+  "api": "WebCrypto EcKeyImportParams",
+  "what": "ECDSA P-256/P-384/P-521"
+ },
+ {
+  "repo": "aws-jwt-verify",
+  "file": "src/node-web-compat-web.ts",
+  "line": 94,
+  "api": "crypto.subtle.importKey",
+  "what": "import JWK public key: RSASSA-PKCS1-v1_5, ECDSA, or Ed25519/Ed448 (verify)"
+ },
+ {
+  "repo": "aws-jwt-verify",
+  "file": "src/node-web-compat-web.ts",
+  "line": 103,
+  "api": "crypto.subtle.verify",
+  "what": "RSASSA-PKCS1-v1_5 / ECDSA with SHA-256/384/512 / Ed25519/Ed448 verify"
+ },
+ {
+  "repo": "aws-jwt-verify",
+  "file": "src/node-web-compat-web.ts",
+  "line": 128,
+  "api": "WebCrypto RsaHashedImportParams",
+  "what": "RSASSA-PKCS1-v1_5 SHA-256/384/512 (PEM import)"
+ },
+ {
+  "repo": "aws-jwt-verify",
+  "file": "src/node-web-compat-web.ts",
+  "line": 136,
+  "api": "WebCrypto EcKeyImportParams",
+  "what": "ECDSA P-256/P-384/P-521 (PEM import)"
+ },
+ {
+  "repo": "aws-jwt-verify",
+  "file": "src/node-web-compat-web.ts",
+  "line": 149,
+  "api": "crypto.subtle.importKey",
+  "what": "SPKI (PEM) public key import, RSA or ECDSA, verify"
+ },
+ {
+  "repo": "aws-jwt-verify",
+  "file": "src/node-web-compat-web.ts",
+  "line": 163,
+  "api": "crypto.subtle.exportKey",
+  "what": "export public key as JWK"
+ },
+ {
+  "repo": "aws-jwt-verify",
+  "file": "src/alb-cache.ts",
+  "line": 87,
+  "api": "nodeWebCompat.transformPemToJwk",
+  "what": "PEM public key to JWK (ALB, ES256)"
+ },
+ {
+  "repo": "aws-jwt-verify",
+  "file": "src/alb-cache.ts",
+  "line": 91,
+  "api": "alg literal",
+  "what": "JWK alg ES256 (ECDSA P-256 SHA-256) bound to ALB keys"
+ }
+]

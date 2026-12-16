@@ -1,0 +1,1150 @@
+[
+ {
+  "repo": "sslyze",
+  "file": "sslyze/connection_helpers/tls_connection.py",
+  "line": 149,
+  "api": "nassl SslClient groups constant",
+  "what": "TLS 1.3 groups X25519MLKEM768, x25519, secp256r1, x448, secp521r1, secp384r1"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/connection_helpers/tls_connection.py",
+  "line": 210,
+  "api": "SslClient_OpenSSL_*(tls_version, client_certificate_chain, client_key, client_key_password)",
+  "what": "TLS client with TLS version and client-auth certificate and private key"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/connection_helpers/tls_connection.py",
+  "line": 222,
+  "api": "SslClient_OpenSSL_*(tls_version, ssl_verify)",
+  "what": "TLS client with selected TLS/SSL version, certificate verification disabled"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/connection_helpers/tls_connection.py",
+  "line": 232,
+  "api": "set_cipher_list",
+  "what": "OpenSSL cipher list HIGH:MEDIUM:-aNULL:-eNULL:-3DES:-SRP:-PSK:-CAMELLIA"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/connection_helpers/tls_connection.py",
+  "line": 237,
+  "api": "set1_groups_list",
+  "what": "TLS 1.3 supported groups incl. X25519MLKEM768"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/connection_helpers/tls_connection.py",
+  "line": 333,
+  "api": "ssl_client.do_handshake",
+  "what": "TLS handshake"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/server_setting.py",
+  "line": 150,
+  "api": "SslClient_OpenSSL_1_1_1(client_certificate_chain, client_key, client_key_type, client_key_password)",
+  "what": "load client certificate chain and private key (PEM/DER, password-protected)"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/server_connectivity.py",
+  "line": 72,
+  "api": "TlsVersionEnum.TLS_1_2",
+  "what": "TLS version probing order TLS 1.2"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/server_connectivity.py",
+  "line": 73,
+  "api": "TlsVersionEnum.TLS_1_1",
+  "what": "TLS version probing TLS 1.1"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/server_connectivity.py",
+  "line": 74,
+  "api": "TlsVersionEnum.TLS_1_0",
+  "what": "TLS version probing TLS 1.0"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/server_connectivity.py",
+  "line": 75,
+  "api": "TlsVersionEnum.SSL_3_0",
+  "what": "TLS version probing SSL 3.0"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/server_connectivity.py",
+  "line": 76,
+  "api": "TlsVersionEnum.SSL_2_0",
+  "what": "TLS version probing SSL 2.0"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/server_connectivity.py",
+  "line": 201,
+  "api": "set_ciphersuites",
+  "what": "TLS 1.3 cipher suites from probing result"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/server_connectivity.py",
+  "line": 203,
+  "api": "set_cipher_list",
+  "what": "TLS 1.2 and below cipher list from probing result"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/server_connectivity.py",
+  "line": 273,
+  "api": "cipher list string",
+  "what": "OpenSSL cipher list SSLv2"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/server_connectivity.py",
+  "line": 275,
+  "api": "cipher list string",
+  "what": "OpenSSL cipher list DEFAULT"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/server_connectivity.py",
+  "line": 280,
+  "api": "cipher list strings",
+  "what": "OpenSSL cipher list ALL:COMPLEMENTOFALL:-PSK:-SRP"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/server_connectivity.py",
+  "line": 287,
+  "api": "set_cipher_list",
+  "what": "OpenSSL cipher list DEFAULT or ALL:COMPLEMENTOFALL:-PSK:-SRP"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/server_connectivity.py",
+  "line": 423,
+  "api": "set_cipher_list",
+  "what": "cipher list reused for client auth detection"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/server_connectivity.py",
+  "line": 474,
+  "api": "set_ciphersuites",
+  "what": "TLS 1.3 suites TLS_AES_128_GCM_SHA256, TLS_AES_256_GCM_SHA384, TLS_CHACHA20_POLY1305_SHA256, TLS_AES_128_CCM_SHA256, TLS_AES_128_CCM_8_SHA256"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/server_connectivity.py",
+  "line": 480,
+  "api": "set_cipher_list",
+  "what": "OpenSSL cipher list ECDH (ECDH key exchange suites)"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/cipher_suites.py",
+  "line": 32,
+  "api": "cipher suite table",
+  "what": "TLS 1.3 cipher suites AES-128-GCM, AES-128-CCM, AES-256-GCM, AES-128-CCM-8, ChaCha20-Poly1305"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/cipher_suites.py",
+  "line": 49,
+  "api": "cipher string",
+  "what": "OpenSSL cipher string ALL:COMPLEMENTOFALL:-PSK:-SRP"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/cipher_suites.py",
+  "line": 56,
+  "api": "SslClient_OpenSSL_1_0_2",
+  "what": "TLS client SSL 2.0/3.0 via OpenSSL 1.0.2"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/cipher_suites.py",
+  "line": 57,
+  "api": "set_cipher_list",
+  "what": "enumerate all OpenSSL 1.0.2 cipher suites for SSL 2.0/3.0"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/cipher_suites.py",
+  "line": 64,
+  "api": "SslClient_OpenSSL_1_0_2",
+  "what": "TLS client TLS 1.0-1.2 via OpenSSL 1.0.2"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/cipher_suites.py",
+  "line": 65,
+  "api": "set_cipher_list",
+  "what": "enumerate all OpenSSL 1.0.2 cipher suites"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/cipher_suites.py",
+  "line": 68,
+  "api": "SslClient_OpenSSL_1_1_1",
+  "what": "TLS client TLS 1.0-1.2 via OpenSSL 1.1.1"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/cipher_suites.py",
+  "line": 69,
+  "api": "set_cipher_list",
+  "what": "enumerate all OpenSSL 1.1.1 cipher suites"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/cipher_suites.py",
+  "line": 72,
+  "api": "SslClient_OpenSSL_4_0_0",
+  "what": "TLS client TLS 1.0-1.2 via OpenSSL 4.0.0"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/cipher_suites.py",
+  "line": 73,
+  "api": "set_cipher_list",
+  "what": "enumerate all OpenSSL 4.0.0 cipher suites"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 3,
+  "api": "cipher suite name table",
+  "what": "SSLv2 OpenSSL to RFC cipher suite names (RC4, RC2, IDEA, DES, 3DES with MD5)"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 17,
+  "api": "cipher suite name table",
+  "what": "TLS OpenSSL to RFC cipher suite names (algorithm to cipher/hash/key exchange binding)"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 297,
+  "api": "cipher suite name table",
+  "what": "TLS RFC to OpenSSL cipher suite names"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 300,
+  "api": "cipher suite key size table",
+  "what": "cipher suite name to symmetric key size in bits"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_test_cipher_suite.py",
+  "line": 50,
+  "api": "set_ciphersuites",
+  "what": "single TLS 1.3 cipher suite under test"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_test_cipher_suite.py",
+  "line": 53,
+  "api": "set_cipher_list",
+  "what": "single TLS 1.2-and-below cipher suite under test"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_test_cipher_suite.py",
+  "line": 66,
+  "api": "get_ephemeral_key",
+  "what": "negotiated ephemeral DH/ECDH key"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_test_cipher_suite.py",
+  "line": 75,
+  "api": "get_ephemeral_key",
+  "what": "negotiated ephemeral DH/ECDH key"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/supported_groups_plugin.py",
+  "line": 238,
+  "api": "OpenSslGroupNameEnum.get_supported_by_tls_version",
+  "what": "TLS 1.0-1.2 key exchange groups (EC, FFDH)"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/supported_groups_plugin.py",
+  "line": 244,
+  "api": "OpenSslGroupNameEnum.get_supported_by_tls_version",
+  "what": "TLS 1.3 key exchange groups incl. post-quantum hybrid"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/supported_groups_plugin.py",
+  "line": 245,
+  "api": "OpenSslGroupNameEnum.get_supported_by_tls_version",
+  "what": "TLS 1.2 key exchange groups"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/supported_groups_plugin.py",
+  "line": 348,
+  "api": "set_groups_list",
+  "what": "single FFDH or post-quantum group under test (OpenSSL 4.0.0)"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/supported_groups_plugin.py",
+  "line": 379,
+  "api": "get_group_name",
+  "what": "negotiated key exchange group"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/supported_groups_plugin.py",
+  "line": 398,
+  "api": "enable_ecdh_cipher_suites",
+  "what": "ECDH cipher suites for EC group test"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/supported_groups_plugin.py",
+  "line": 399,
+  "api": "set_groups_list",
+  "what": "single elliptic curve group under test"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/supported_groups_plugin.py",
+  "line": 403,
+  "api": "get_ephemeral_key",
+  "what": "negotiated ECDHE ephemeral key"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/supported_groups_plugin.py",
+  "line": 407,
+  "api": "get_ephemeral_key",
+  "what": "negotiated ECDHE ephemeral key"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/supported_groups_plugin.py",
+  "line": 432,
+  "api": "get_group_name",
+  "what": "negotiated EC group"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/early_data_plugin.py",
+  "line": 85,
+  "api": "get_preconfigured_tls_connection",
+  "what": "TLS 1.3 connection for early data (0-RTT) test"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/early_data_plugin.py",
+  "line": 97,
+  "api": "get_session",
+  "what": "TLS 1.3 session ticket"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/early_data_plugin.py",
+  "line": 116,
+  "api": "set_session",
+  "what": "resume TLS 1.3 session"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/early_data_plugin.py",
+  "line": 123,
+  "api": "write_early_data",
+  "what": "TLS 1.3 early data"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/early_data_plugin.py",
+  "line": 124,
+  "api": "do_handshake",
+  "what": "TLS 1.3 resumption handshake with early data"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/ems_extension_plugin.py",
+  "line": 89,
+  "api": "get_extended_master_secret_support",
+  "what": "TLS extended master secret"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/compression_plugin.py",
+  "line": 91,
+  "api": "openssl_version OPENSSL_1_0_2",
+  "what": "TLS 1.2 or lower with OpenSSL 1.0.2 for compression test"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/compression_plugin.py",
+  "line": 96,
+  "api": "get_available_compression_methods",
+  "what": "TLS zlib compression"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/compression_plugin.py",
+  "line": 103,
+  "api": "get_current_compression_method",
+  "what": "TLS compression method"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/fallback_scsv_plugin.py",
+  "line": 95,
+  "api": "enable_fallback_scsv",
+  "what": "TLS_FALLBACK_SCSV signaling cipher suite"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/session_renegotiation_plugin.py",
+  "line": 155,
+  "api": "get_secure_renegotiation_support",
+  "what": "TLS secure renegotiation"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/session_renegotiation_plugin.py",
+  "line": 206,
+  "api": "do_renegotiate",
+  "what": "TLS client-initiated renegotiation"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/heartbleed_plugin.py",
+  "line": 129,
+  "api": "_ssl.do_handshake",
+  "what": "TLS handshake with heartbeat probe"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/heartbleed_plugin.py",
+  "line": 144,
+  "api": "TlsHeartbeatRequestRecord.from_parameters",
+  "what": "TLS heartbeat request record (Heartbleed)"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_ccs_injection_plugin.py",
+  "line": 130,
+  "api": "_ssl.do_handshake",
+  "what": "TLS handshake with CCS injection probe"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_ccs_injection_plugin.py",
+  "line": 189,
+  "api": "TlsChangeCipherSpecRecord.from_parameters",
+  "what": "TLS ChangeCipherSpec record injected early"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/encrypted_client_hello_plugin.py",
+  "line": 237,
+  "api": "openssl_version OPENSSL_4_0_0",
+  "what": "TLS 1.3 with Encrypted Client Hello"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/encrypted_client_hello_plugin.py",
+  "line": 245,
+  "api": "set_ech_config",
+  "what": "ECHConfigList (HPKE KEM/KDF/AEAD config) from DNS"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/encrypted_client_hello_plugin.py",
+  "line": 254,
+  "api": "get_ech_status",
+  "what": "ECH status"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/encrypted_client_hello_plugin.py",
+  "line": 255,
+  "api": "get_ech_retry_config",
+  "what": "ECH retry configs"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/encrypted_client_hello_plugin.py",
+  "line": 321,
+  "api": "enable_ech_grease",
+  "what": "ECH GREASE"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/session_resumption/_resumption_with_id.py",
+  "line": 58,
+  "api": "disable_stateless_session_resumption",
+  "what": "disable TLS session tickets to test session ID resumption"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/session_resumption/_resumption_with_id.py",
+  "line": 61,
+  "api": "set_session",
+  "what": "resume TLS 1.2 session"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/session_resumption/_resumption_with_id.py",
+  "line": 66,
+  "api": "get_session",
+  "what": "TLS session"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/robot/_robot_tester.py",
+  "line": 57,
+  "api": "RSA PKCS#1 v1.5 padding payload",
+  "what": "ROBOT oracle PKCS#1 v1.5 encrypted premaster secret padding (0002 ... 00)"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/robot/_robot_tester.py",
+  "line": 64,
+  "api": "hardcoded pre-master secret",
+  "what": "ROBOT hardcoded TLS pre-master secret"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/robot/_robot_tester.py",
+  "line": 82,
+  "api": "TlsRsaClientKeyExchangeRecord.from_parameters",
+  "what": "TLS RSA ClientKeyExchange with server RSA public key (exponent, modulus)"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/robot/_robot_tester.py",
+  "line": 98,
+  "api": "hardcoded Finished record",
+  "what": "TLS encrypted Finished record for ROBOT"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/robot/_robot_tester.py",
+  "line": 167,
+  "api": "cipher string",
+  "what": "RSA key exchange GCM suites AES128-GCM-SHA256:AES256-GCM-SHA384"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/robot/_robot_tester.py",
+  "line": 172,
+  "api": "cipher string",
+  "what": "OpenSSL cipher list RSA (RSA key exchange)"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/robot/_robot_tester.py",
+  "line": 236,
+  "api": "set_cipher_list",
+  "what": "RSA key exchange cipher list"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/robot/_robot_tester.py",
+  "line": 241,
+  "api": "get_received_chain",
+  "what": "server certificate chain PEM"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/robot/_robot_tester.py",
+  "line": 242,
+  "api": "cryptography.x509.load_pem_x509_certificate",
+  "what": "server X.509 certificate PEM parse"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/robot/_robot_tester.py",
+  "line": 256,
+  "api": "Certificate.public_key",
+  "what": "server certificate public key"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/robot/_robot_tester.py",
+  "line": 257,
+  "api": "RSAPublicKey isinstance",
+  "what": "RSA public key check"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/robot/_robot_tester.py",
+  "line": 258,
+  "api": "RSAPublicKey.public_numbers",
+  "what": "RSA modulus and exponent"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/robot/_robot_tester.py",
+  "line": 298,
+  "api": "set_cipher_list",
+  "what": "RSA key exchange cipher list for ROBOT payload"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/robot/_robot_tester.py",
+  "line": 344,
+  "api": "_ssl.do_handshake",
+  "what": "TLS handshake with ROBOT payload"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/robot/_robot_tester.py",
+  "line": 394,
+  "api": "TlsChangeCipherSpecRecord.from_parameters",
+  "what": "TLS ChangeCipherSpec record"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/implementation.py",
+  "line": 84,
+  "api": "TlsVersionEnum.TLS_1_3",
+  "what": "TLS 1.3 certificate chain retrieval"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/implementation.py",
+  "line": 88,
+  "api": "cipher string",
+  "what": "TLS 1.2 aRSA authentication cipher list (RSA certificates)"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/implementation.py",
+  "line": 89,
+  "api": "cipher string",
+  "what": "TLS 1.2 ALL:-aRSA cipher list (non-RSA certificates)"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/_get_cert_chain.py",
+  "line": 22,
+  "api": "set_cipher_list",
+  "what": "cipher list to select certificate type"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/_get_cert_chain.py",
+  "line": 25,
+  "api": "set_tlsext_status_ocsp",
+  "what": "TLS OCSP stapling request"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/_get_cert_chain.py",
+  "line": 29,
+  "api": "get_tlsext_status_ocsp_resp",
+  "what": "stapled OCSP response"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/_get_cert_chain.py",
+  "line": 30,
+  "api": "get_received_chain",
+  "what": "server certificate chain PEM"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/_cert_chain_analyzer.py",
+  "line": 98,
+  "api": "Certificate.public_bytes(Encoding.PEM)",
+  "what": "X.509 certificate PEM serialization"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/_cert_chain_analyzer.py",
+  "line": 105,
+  "api": "Certificate.public_bytes(Encoding.PEM)",
+  "what": "X.509 certificate PEM serialization"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/_cert_chain_analyzer.py",
+  "line": 129,
+  "api": "cryptography.x509.load_pem_x509_certificate",
+  "what": "X.509 certificate PEM parse"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/_cert_chain_analyzer.py",
+  "line": 137,
+  "api": "Extensions.get_extension_for_oid",
+  "what": "X.509 TLS Feature (OCSP must-staple) extension"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/_cert_chain_analyzer.py",
+  "line": 183,
+  "api": "Extensions.get_extension_for_oid",
+  "what": "X.509 SCT (certificate transparency) extension"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/_cert_chain_analyzer.py",
+  "line": 230,
+  "api": "Certificate.signature_hash_algorithm / hashes.SHA1",
+  "what": "certificate signature hash SHA-1 check"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/_cert_chain_analyzer.py",
+  "line": 245,
+  "api": "cryptography.x509.ocsp.load_der_ocsp_response",
+  "what": "OCSP response DER parse"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/_cert_chain_analyzer.py",
+  "line": 253,
+  "api": "nassl.ocsp_response.verify_ocsp_response",
+  "what": "OCSP response signature verification against trust store"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/_certificate_utils.py",
+  "line": 27,
+  "api": "Extensions.get_extension_for_oid",
+  "what": "X.509 subject alternative name extension"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/_certificate_utils.py",
+  "line": 51,
+  "api": "Name.get_attributes_for_oid",
+  "what": "X.509 subject common name"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/_certificate_utils.py",
+  "line": 55,
+  "api": "Certificate.public_key().public_bytes",
+  "what": "public key DER SubjectPublicKeyInfo"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/_certificate_utils.py",
+  "line": 56,
+  "api": "hashlib.sha256",
+  "what": "SHA-256 of SubjectPublicKeyInfo (public key pin)"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/_symantec.py",
+  "line": 16,
+  "api": "SHA-256 public key hash table",
+  "what": "Symantec CA public key SHA-256 blacklist"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/_symantec.py",
+  "line": 78,
+  "api": "SHA-256 public key hash table",
+  "what": "Symantec CA public key SHA-256 whitelist"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/_symantec.py",
+  "line": 110,
+  "api": "get_public_key_sha256",
+  "what": "SHA-256 hash of CA public key"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/trust_stores/trust_store.py",
+  "line": 60,
+  "api": "cryptography.x509.load_pem_x509_certificates / verification.Store",
+  "what": "root certificate store from PEM file"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/trust_stores/trust_store.py",
+  "line": 68,
+  "api": "Extensions.get_extension_for_oid",
+  "what": "X.509 certificate policies extension (EV OIDs)"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/trust_stores/trust_store.py",
+  "line": 85,
+  "api": "cryptography.x509.verification.PolicyBuilder",
+  "what": "X.509 path validation policy with trust store"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/trust_stores/trust_store.py",
+  "line": 87,
+  "api": "PolicyBuilder.build_server_verifier",
+  "what": "X.509 server certificate verifier for hostname/IP"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/trust_stores/trust_store.py",
+  "line": 89,
+  "api": "cryptography.x509.load_pem_x509_certificate",
+  "what": "leaf certificate PEM parse"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/trust_stores/trust_store.py",
+  "line": 90,
+  "api": "cryptography.x509.load_pem_x509_certificate",
+  "what": "intermediate certificates PEM parse"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/trust_stores/trust_store.py",
+  "line": 93,
+  "api": "ServerVerifier.verify",
+  "what": "X.509 certificate chain path validation"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/trust_stores/trust_store_repository.py",
+  "line": 79,
+  "api": "cryptography.x509.ObjectIdentifier",
+  "what": "Mozilla EV policy OIDs"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/json_output.py",
+  "line": 63,
+  "api": "public key class name",
+  "what": "public key algorithm (RSA, EC, Ed25519, Ed448)"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/json_output.py",
+  "line": 66,
+  "api": "EllipticCurvePublicKey.curve.name",
+  "what": "EC curve name"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/json_output.py",
+  "line": 67,
+  "api": "EllipticCurvePublicKey.public_numbers",
+  "what": "EC public point x"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/json_output.py",
+  "line": 70,
+  "api": "RSAPublicKey.public_numbers",
+  "what": "RSA public exponent"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/json_output.py",
+  "line": 71,
+  "api": "RSAPublicKey.public_numbers",
+  "what": "RSA modulus"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/json_output.py",
+  "line": 183,
+  "api": "Certificate.public_bytes(Encoding.PEM)",
+  "what": "X.509 certificate PEM serialization"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/json_output.py",
+  "line": 184,
+  "api": "get_public_key_sha256",
+  "what": "SHA-256 public key pin (HPKP)"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/json_output.py",
+  "line": 185,
+  "api": "Certificate.fingerprint(hashes.SHA1())",
+  "what": "SHA-1 certificate fingerprint"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/json_output.py",
+  "line": 186,
+  "api": "Certificate.fingerprint(hashes.SHA256())",
+  "what": "SHA-256 certificate fingerprint"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/json_output.py",
+  "line": 194,
+  "api": "Certificate.signature_hash_algorithm",
+  "what": "certificate signature hash algorithm"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/json_output.py",
+  "line": 195,
+  "api": "Certificate.signature_algorithm_oid",
+  "what": "certificate signature algorithm OID"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/json_output.py",
+  "line": 198,
+  "api": "Certificate.public_key",
+  "what": "certificate public key"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/_cli_connector.py",
+  "line": 83,
+  "api": "Certificate.public_key",
+  "what": "leaf certificate public key algorithm"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/_cli_connector.py",
+  "line": 292,
+  "api": "Certificate.fingerprint(hashes.SHA1())",
+  "what": "SHA-1 certificate fingerprint"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/_cli_connector.py",
+  "line": 299,
+  "api": "Certificate.public_key",
+  "what": "public key algorithm"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/_cli_connector.py",
+  "line": 305,
+  "api": "Certificate.signature_hash_algorithm",
+  "what": "certificate signature hash algorithm"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/_cli_connector.py",
+  "line": 308,
+  "api": "EllipticCurvePublicKey",
+  "what": "EC public key curve and key size"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/_cli_connector.py",
+  "line": 311,
+  "api": "RSAPublicKey",
+  "what": "RSA public key size and exponent"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/tls_config_checker/tls_config_checker.py",
+  "line": 36,
+  "api": "ANSI to SECG curve name table",
+  "what": "prime256v1->secp256r1, prime192v1->secp192r1, X25519, X448"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/tls_config_checker/tls_config_checker.py",
+  "line": 282,
+  "api": "TLS version table",
+  "what": "SSLv2, SSLv3, TLSv1, TLSv1.1, TLSv1.2, TLSv1.3"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/tls_config_checker/tls_config_checker.py",
+  "line": 299,
+  "api": "EcDhEphemeralKeyInfo",
+  "what": "ECDH ephemeral curve and key size"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/tls_config_checker/tls_config_checker.py",
+  "line": 304,
+  "api": "DhEphemeralKeyInfo",
+  "what": "DH ephemeral parameter size"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/tls_config_checker/tls_config_checker.py",
+  "line": 357,
+  "api": "Certificate.public_key",
+  "what": "leaf certificate public key"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/tls_config_checker/tls_config_checker.py",
+  "line": 358,
+  "api": "EllipticCurvePublicKey",
+  "what": "ECDSA certificate with curve check"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/tls_config_checker/tls_config_checker.py",
+  "line": 365,
+  "api": "RSAPublicKey",
+  "what": "RSA certificate with minimum key size check"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/tls_config_checker/tls_config_checker.py",
+  "line": 375,
+  "api": "Certificate.signature_algorithm_oid",
+  "what": "certificate signature algorithm"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/tls_config_checker/6.0.json",
+  "line": 6,
+  "api": "TLS profile certificate_curves",
+  "what": "modern profile certificate curves prime256v1, secp384r1"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/tls_config_checker/6.0.json",
+  "line": 7,
+  "api": "TLS profile certificate_signatures",
+  "what": "modern profile ecdsa-with-SHA256/384/512"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/tls_config_checker/6.0.json",
+  "line": 8,
+  "api": "TLS profile certificate_types",
+  "what": "modern profile ecdsa certificates"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/tls_config_checker/6.0.json",
+  "line": 13,
+  "api": "TLS profile ciphersuites",
+  "what": "modern profile TLS 1.3 AES-128-GCM, AES-256-GCM, ChaCha20-Poly1305"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/tls_config_checker/6.0.json",
+  "line": 19,
+  "api": "TLS profile ecdh_param_size",
+  "what": "modern profile ECDH 256 bits"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/tls_config_checker/6.0.json",
+  "line": 27,
+  "api": "TLS profile tls_curves",
+  "what": "modern profile groups X25519MLKEM768, X25519, prime256v1, secp384r1"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/tls_config_checker/6.0.json",
+  "line": 28,
+  "api": "TLS profile tls_versions",
+  "what": "modern profile TLS 1.3 only"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/tls_config_checker/6.0.json",
+  "line": 31,
+  "api": "TLS profile certificate_curves",
+  "what": "intermediate profile certificate curves prime256v1, secp384r1"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/tls_config_checker/6.0.json",
+  "line": 32,
+  "api": "TLS profile certificate_signatures",
+  "what": "intermediate profile sha256WithRSAEncryption, ecdsa-with-SHA256/384/512"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/tls_config_checker/6.0.json",
+  "line": 33,
+  "api": "TLS profile certificate_types",
+  "what": "intermediate profile ecdsa, rsa certificates"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/tls_config_checker/6.0.json",
+  "line": 34,
+  "api": "TLS profile ciphers",
+  "what": "intermediate profile ECDHE-ECDSA/RSA with AES-128-GCM, AES-256-GCM, ChaCha20-Poly1305 (IANA and OpenSSL names)"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/tls_config_checker/6.0.json",
+  "line": 52,
+  "api": "TLS profile ciphersuites",
+  "what": "intermediate profile TLS 1.3 AES-128-GCM, AES-256-GCM, ChaCha20-Poly1305"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/tls_config_checker/6.0.json",
+  "line": 57,
+  "api": "TLS profile dh_param_size",
+  "what": "intermediate profile DH 2048 bits"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/tls_config_checker/6.0.json",
+  "line": 58,
+  "api": "TLS profile ecdh_param_size",
+  "what": "intermediate profile ECDH 256 bits"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/tls_config_checker/6.0.json",
+  "line": 64,
+  "api": "TLS profile rsa_key_size",
+  "what": "intermediate profile RSA 2048 bits"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/tls_config_checker/6.0.json",
+  "line": 66,
+  "api": "TLS profile tls_curves",
+  "what": "intermediate profile groups X25519MLKEM768, X25519, prime256v1, secp384r1"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/tls_config_checker/6.0.json",
+  "line": 67,
+  "api": "TLS profile tls_versions",
+  "what": "intermediate profile TLS 1.2 and 1.3"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/cli/command_line_parser.py",
+  "line": 237,
+  "api": "OpenSslFileTypeEnum.ASN1",
+  "what": "client private key DER format"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/cli/command_line_parser.py",
+  "line": 239,
+  "api": "OpenSslFileTypeEnum.PEM",
+  "what": "client private key PEM format"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/cli/command_line_parser.py",
+  "line": 243,
+  "api": "ClientAuthenticationCredentials",
+  "what": "TLS client certificate chain, private key, passphrase"
+ }
+]

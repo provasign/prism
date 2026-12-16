@@ -1,0 +1,127 @@
+[
+ {
+  "id": "f064",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand Read fills buffer"
+ },
+ {
+  "id": "f353",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand Read fills buffer"
+ },
+ {
+  "id": "f016",
+  "verdict": "CORRECT",
+  "reason": "crypto.getRandomValues"
+ },
+ {
+  "id": "f204",
+  "verdict": "CORRECT",
+  "reason": "Node crypto randomInt is CSPRNG"
+ },
+ {
+  "id": "f169",
+  "verdict": "PARTIAL",
+  "reason": "Cipher suite names in TLS test config; two suites listed, not only AES-256"
+ },
+ {
+  "id": "f109",
+  "verdict": "WRONG",
+  "reason": "Cipher suite name string in test data, no AES-GCM use"
+ },
+ {
+  "id": "f249",
+  "verdict": "WRONG",
+  "reason": "Comment only"
+ },
+ {
+  "id": "f166",
+  "verdict": "CORRECT",
+  "reason": "sha1.New used to verify htpasswd"
+ },
+ {
+  "id": "f308",
+  "verdict": "CORRECT",
+  "reason": "crypto.SHA1 used for HMAC auth"
+ },
+ {
+  "id": "f070",
+  "verdict": "WRONG",
+  "reason": "Import only"
+ },
+ {
+  "id": "f201",
+  "verdict": "CORRECT",
+  "reason": "cipher.NewCFBDecrypter over AES block"
+ },
+ {
+  "id": "f243",
+  "verdict": "WRONG",
+  "reason": "Import only"
+ },
+ {
+  "id": "f220",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand Reader fills secret"
+ },
+ {
+  "id": "f236",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand Reader fills data"
+ },
+ {
+  "id": "f210",
+  "verdict": "WRONG",
+  "reason": "Import only"
+ },
+ {
+  "id": "f165",
+  "verdict": "WRONG",
+  "reason": "Import only"
+ },
+ {
+  "id": "f323",
+  "verdict": "CORRECT",
+  "reason": "hmac.New used for cookie signature"
+ },
+ {
+  "id": "f376",
+  "verdict": "WRONG",
+  "reason": "Import only"
+ },
+ {
+  "id": "f160",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand Reader fills secret"
+ },
+ {
+  "id": "f138",
+  "verdict": "PARTIAL",
+  "reason": "RSA 1028 keygen is five lines above; this line uses public key"
+ },
+ {
+  "id": "f282",
+  "verdict": "CORRECT",
+  "reason": "x509 certificate added to cert pool"
+ },
+ {
+  "id": "f046",
+  "verdict": "CORRECT",
+  "reason": "Sets tls MinVersion TLS 1.3"
+ },
+ {
+  "id": "f232",
+  "verdict": "CORRECT",
+  "reason": "tls.X509KeyPair parses certificate"
+ },
+ {
+  "id": "f342",
+  "verdict": "WRONG",
+  "reason": "Cipher suite name string in test; no ECDH use"
+ },
+ {
+  "id": "f129",
+  "verdict": "PARTIAL",
+  "reason": "Real suite name passed to TLS config; decomposition right but only a string"
+ }
+]

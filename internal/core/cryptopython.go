@@ -49,6 +49,12 @@ func cryptoRuleKey(key string) string {
 // arguments a rule reads, in positional order. An argument passed by
 // keyword is read at its parameter's position.
 var cryptoParams = map[string][]string{
+	"py:jwt.encode":          {"payload", "key", "algorithm", "headers"},
+	"py:jwt.decode":          {"jwt", "key", "algorithms", "options"},
+	"py:jose.jwt.encode":     {"claims", "key", "algorithm", "headers"},
+	"py:jose.jwt.decode":     {"token", "key", "algorithms", "options"},
+	"py:jose.jws.sign":       {"payload", "key", "headers", "algorithm"},
+	"py:jose.jws.verify":     {"token", "key", "algorithms"},
 	"py:hashlib.new":         {"name", "data"},
 	"py:hashlib.pbkdf2_hmac": {"hash_name", "password", "salt", "iterations", "dklen"},
 	"py:hashlib.file_digest": {"fileobj", "digest"},
@@ -259,6 +265,14 @@ func pyCryptographyCatalog(named namedFn, byArg byArgFn, op, none whyFn) {
 	named(c+"fernet", algorithm("Fernet", "ae"), "")
 	none(c+"fernet.InvalidToken", whyError)
 	named(c+"x509", x509Certificate, "")
+	// A distinguished name and its attributes: parts of a certificate or
+	// request, listed where it is built or parsed. An OCSP response's
+	// status is a value read off a response.
+	for _, x := range []string{"x509.Name", "x509.NameAttribute", "x509.RelativeDistinguishedName"} {
+		none(c+x, whyX509Name)
+	}
+	none(c+"x509.ocsp.OCSPResponseStatus", whyStatus)
+	none(c+"x509.ocsp.OCSPCertStatus", whyStatus)
 	named(p+"hashes", unresolved("hash"), "digest")
 	for _, n := range []string{"SHA1", "SHA224", "SHA256", "SHA384", "SHA512", "SHA512_224", "SHA512_256", "SHA3_224", "SHA3_256",
 		"SHA3_384", "SHA3_512", "SHAKE128", "SHAKE256", "MD5", "BLAKE2b", "BLAKE2s", "SM3"} {
@@ -314,6 +328,11 @@ func pyCryptographyCatalog(named namedFn, byArg byArgFn, op, none whyFn) {
 	as := p + "asymmetric."
 	named(as+"rsa", pyRSA, "")
 	byArg(as+"rsa.generate_private_key", 1, withParams(pyRSA), pyRSA, "keygen")
+	// The CRT helpers compute a private key's parts from its primes; the
+	// key is listed where RSAPrivateNumbers makes it.
+	for _, f := range []string{"rsa_crt_iqmp", "rsa_crt_dmp1", "rsa_crt_dmq1", "rsa_recover_prime_factors", "rsa_recover_private_exponent"} {
+		op(as+"rsa."+f, whyKeyPart)
+	}
 	named(as+"ec", pyEC, "")
 	for n, cv := range map[string]string{"SECP192R1": "P-192", "SECP224R1": "P-224", "SECP256R1": "P-256", "SECP384R1": "P-384",
 		"SECP521R1": "P-521", "SECP256K1": "secp256k1", "BrainpoolP256R1": "brainpoolP256r1", "BrainpoolP384R1": "brainpoolP384r1",

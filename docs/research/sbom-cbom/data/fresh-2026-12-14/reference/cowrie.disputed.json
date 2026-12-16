@@ -1,0 +1,178 @@
+[
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/output/oraclecloud.py",
+  "line": 29,
+  "api": "secrets.choice",
+  "what": "random 32-char log id",
+  "id": "cowrie-1"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/vendor/ja4/common.py",
+  "line": 89,
+  "api": "hashlib.sha256",
+  "what": "SHA-256 truncated to 12 chars (JA4)",
+  "id": "cowrie-2"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/vendor/ja4/common.py",
+  "line": 91,
+  "api": "hashlib.sha256",
+  "what": "SHA-256 truncated to 12 chars (JA4)",
+  "id": "cowrie-3"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/vendor/ja4/ja4x.py",
+  "line": 86,
+  "api": "hashlib.sha256",
+  "what": "SHA-256 of cert extension OIDs (JA4X)",
+  "id": "cowrie-4"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/core/download.py",
+  "line": 91,
+  "api": "twisted.web.client.BrowserLikePolicyForHTTPS",
+  "what": "default TLS verification policy",
+  "id": "cowrie-5"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/core/download.py",
+  "line": 101,
+  "api": "twisted.internet.endpoints.wrapClientTLS",
+  "what": "TLS client wrapping for https download",
+  "id": "cowrie-6"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/factory.py",
+  "line": 127,
+  "api": "transport.supportedKeyExchanges",
+  "what": "SSH key exchange list; removes diffie-hellman-group-exchange-sha1/sha256 without moduli",
+  "id": "cowrie-7"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/kex.py",
+  "line": 17,
+  "api": "GROUP_EXCHANGE_KEX",
+  "what": "diffie-hellman-group-exchange-sha1 and -sha256",
+  "id": "cowrie-8"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/transport.py",
+  "line": 96,
+  "api": "twisted transport.SSHCiphers",
+  "what": "SSH null cipher/MAC initial state (none)",
+  "id": "cowrie-9"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/transport.py",
+  "line": 259,
+  "api": "twisted randbytes.secureRandom",
+  "what": "secure random SSH packet padding",
+  "id": "cowrie-10"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/transport.py",
+  "line": 262,
+  "api": "SSHCiphers.encrypt",
+  "what": "SSH packet encryption",
+  "id": "cowrie-11"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/transport.py",
+  "line": 264,
+  "api": "SSHCiphers.makeMAC",
+  "what": "SSH packet MAC",
+  "id": "cowrie-12"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh_proxy/server_transport.py",
+  "line": 110,
+  "api": "twisted transport.SSHCiphers",
+  "what": "SSH null cipher/MAC initial state (none)",
+  "id": "cowrie-13"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh_proxy/server_transport.py",
+  "line": 338,
+  "api": "twisted randbytes.secureRandom",
+  "what": "secure random SSH packet padding",
+  "id": "cowrie-14"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh_proxy/server_transport.py",
+  "line": 341,
+  "api": "SSHCiphers.encrypt",
+  "what": "SSH packet encryption",
+  "id": "cowrie-15"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh_proxy/server_transport.py",
+  "line": 343,
+  "api": "SSHCiphers.makeMAC",
+  "what": "SSH packet MAC",
+  "id": "cowrie-16"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/data/etc/cowrie.cfg.dist",
+  "line": 733,
+  "api": "public_key_auth config",
+  "what": "ssh-rsa, ecdsa-sha2-nistp256, ssh-ed25519",
+  "id": "cowrie-17"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/data/etc/cowrie.cfg.dist",
+  "line": 781,
+  "api": "ssh ciphers config",
+  "what": "aes128/192/256-ctr, aes256/192/128-cbc, 3des-cbc, cast128-cbc",
+  "id": "cowrie-18"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/data/etc/cowrie.cfg.dist",
+  "line": 798,
+  "api": "ssh macs config",
+  "what": "hmac-sha2-512/384/256, hmac-sha1, hmac-md5",
+  "id": "cowrie-19"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/factory.py",
+  "line": 134,
+  "api": "SSHServerTransport.supportedKeyExchanges",
+  "what": "SSH KEX list with diffie-hellman-group-exchange-sha1/sha256 removed when no moduli",
+  "id": "cowrie-20"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh_proxy/client_transport.py",
+  "line": 69,
+  "api": "SSHClientTransport.verifyHostKey",
+  "what": "SSH backend host key verification disabled (always accepts)",
+  "id": "cowrie-21"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/output/dshield.py",
+  "line": 171,
+  "api": "hashlib.sha256",
+  "what": "HMAC digest SHA-256",
+  "id": "cowrie-22"
+ }
+]

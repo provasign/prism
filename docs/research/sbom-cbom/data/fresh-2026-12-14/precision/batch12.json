@@ -1,0 +1,393 @@
+[
+ {
+  "repo": "gost",
+  "file": "wss_test.go",
+  "line": 161,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f064"
+ },
+ {
+  "repo": "gost",
+  "file": "wss_test.go",
+  "line": 499,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f353"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/core/src/lib/utils/web.ts",
+  "line": 113,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f016"
+ },
+ {
+  "repo": "next-auth",
+  "file": "packages/utils/adapter.ts",
+  "line": 612,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f204"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/apis/options/legacy_options_test.go",
+  "line": 823,
+  "claim": {
+   "name": "TLS",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "protocolType": "tls",
+    "cipherSuites": [
+     {
+      "name": "TLS_RSA_WITH_AES_256_GCM_SHA384"
+     }
+    ]
+   }
+  },
+  "id": "f169"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/apis/options/legacy_options_test.go",
+  "line": 845,
+  "claim": {
+   "name": "AES-256-GCM",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "ae",
+    "parameterSetIdentifier": "256",
+    "mode": "gcm"
+   }
+  },
+  "id": "f109"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/apis/options/server.go",
+  "line": 45,
+  "claim": {
+   "name": "TLS",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "protocolType": "tls",
+    "cipherSuites": [
+     {
+      "name": "TLS_RSA_WITH_AES_256_GCM_SHA384"
+     }
+    ]
+   }
+  },
+  "id": "f249"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/authentication/basic/htpasswd.go",
+  "line": 163,
+  "claim": {
+   "name": "SHA-1",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  },
+  "id": "f166"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/authentication/hmacauth/hmacauth_test.go",
+  "line": 284,
+  "claim": {
+   "name": "SHA-1",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  },
+  "id": "f308"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/encryption/cipher.go",
+  "line": 4,
+  "claim": {
+   "name": "AES",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "block-cipher"
+   }
+  },
+  "id": "f070"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/encryption/cipher.go",
+  "line": 82,
+  "claim": {
+   "name": "CFB",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "block-cipher",
+    "mode": "cfb",
+    "cryptoFunctions": [
+     "decrypt",
+     "encrypt"
+    ]
+   }
+  },
+  "id": "f201"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/encryption/cipher_test.go",
+  "line": 4,
+  "claim": {
+   "name": "CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "random-number-generator"
+   }
+  },
+  "id": "f243"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/encryption/cipher_test.go",
+  "line": 222,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f220"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/encryption/cipher_test.go",
+  "line": 235,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f236"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/encryption/nonce.go",
+  "line": 4,
+  "claim": {
+   "name": "HMAC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac"
+   }
+  },
+  "id": "f210"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/encryption/utils.go",
+  "line": 4,
+  "claim": {
+   "name": "HMAC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac"
+   }
+  },
+  "id": "f165"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/encryption/utils.go",
+  "line": 108,
+  "claim": {
+   "name": "HMAC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac",
+    "cryptoFunctions": [
+     "tag"
+    ]
+   }
+  },
+  "id": "f323"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/encryption/utils_test.go",
+  "line": 5,
+  "claim": {
+   "name": "SHA1",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash"
+   }
+  },
+  "id": "f376"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/encryption/utils_test.go",
+  "line": 24,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f160"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/providers/oidc/verifier_test.go",
+  "line": 233,
+  "claim": {
+   "name": "RSA-1028",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke",
+    "parameterSetIdentifier": "1028",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  },
+  "id": "f138"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/proxyhttp/http_suite_test.go",
+  "line": 83,
+  "claim": {
+   "name": "X.509 certificate",
+   "assetType": "certificate",
+   "certificateProperties": {
+    "certificateFormat": "X.509"
+   }
+  },
+  "id": "f282"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/proxyhttp/server.go",
+  "line": 212,
+  "claim": {
+   "name": "TLS",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "protocolType": "tls",
+    "version": "TLSv1.3"
+   }
+  },
+  "id": "f046"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/proxyhttp/server.go",
+  "line": 316,
+  "claim": {
+   "name": "X.509 certificate",
+   "assetType": "certificate",
+   "certificateProperties": {
+    "certificateFormat": "X.509"
+   }
+  },
+  "id": "f232"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/proxyhttp/server_test.go",
+  "line": 352,
+  "claim": {
+   "name": "ECDH",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "key-agree"
+   }
+  },
+  "id": "f342"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/proxyhttp/server_test.go",
+  "line": 369,
+  "claim": {
+   "name": "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "tls",
+    "cipherSuites": [
+     {
+      "name": "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+      "algorithms": [
+       "crypto/algorithm/ECDH",
+       "crypto/algorithm/RSA#2",
+       "crypto/algorithm/AES-128-CBC",
+       "crypto/algorithm/HMAC-SHA-1"
+      ],
+      "identifiers": [
+       "0xC0,0x13"
+      ]
+     }
+    ]
+   }
+  },
+  "id": "f129"
+ }
+]

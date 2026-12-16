@@ -1,0 +1,358 @@
+[
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-modules/eladmin-tools/src/main/java/vip/eladmin/tools/service/impl/SmtpCredentialCipher.java",
+  "line": 108,
+  "claim": {
+   "name": "secret-key@26f905c8-8ee5-41b6-9c0d-4c1188bae941",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "secret-key"
+   }
+  },
+  "id": "f072"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-modules/eladmin-tools/src/main/java/vip/eladmin/tools/service/impl/SmtpCredentialCipher.java",
+  "line": 108,
+  "claim": {
+   "name": "AES-128",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "block-cipher",
+    "parameterSetIdentifier": "128",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  },
+  "id": "f106"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-modules/eladmin-tools/src/main/java/vip/eladmin/tools/service/impl/SmtpCredentialCipher.java",
+  "line": 108,
+  "claim": {
+   "name": "secret-key@a666af1e-bf76-4293-b3ef-72219012c954",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "secret-key"
+   }
+  },
+  "id": "f261"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-modules/eladmin-tools/src/main/java/vip/eladmin/tools/service/impl/SmtpCredentialCipher.java",
+  "line": 108,
+  "claim": {
+   "name": "secret-key@afcb2898-dc60-4834-b3e3-bbd542052a89",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "secret-key"
+   }
+  },
+  "id": "f309"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-modules/eladmin-tools/src/main/java/vip/eladmin/tools/service/impl/SmtpCredentialCipher.java",
+  "line": 108,
+  "claim": {
+   "name": "secret-key@e2328ff4-c9ab-494c-ad3a-6adcfedad1d3",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "secret-key"
+   }
+  },
+  "id": "f312"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-modules/eladmin-tools/src/main/java/vip/eladmin/tools/service/impl/SmtpCredentialCipher.java",
+  "line": 108,
+  "claim": {
+   "name": "secret-key@6a2c336b-d601-4fa5-956a-b7aa65b5401e",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "secret-key"
+   }
+  },
+  "id": "f351"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-modules/eladmin-tools/src/main/java/vip/eladmin/tools/utils/AlipayUtils.java",
+  "line": 40,
+  "claim": {
+   "name": "PRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f101"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-system/src/main/java/vip/eladmin/system/auth/token/TokenProvider.java",
+  "line": 34,
+  "claim": {
+   "name": "KEY",
+   "assetType": "algorithm"
+  },
+  "id": "f131"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-system/src/main/java/vip/eladmin/system/service/impl/UserServiceImpl.java",
+  "line": 91,
+  "claim": {
+   "name": "PRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f103"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-system/src/main/java/vip/eladmin/system/service/impl/VerifyServiceImpl.java",
+  "line": 43,
+  "claim": {
+   "name": "PRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f325"
+ },
+ {
+  "repo": "gost",
+  "file": "dns.go",
+  "line": 6,
+  "claim": {
+   "name": "TLS",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "protocol"
+   }
+  },
+  "id": "f164"
+ },
+ {
+  "repo": "gost",
+  "file": "dns.go",
+  "line": 327,
+  "claim": {
+   "name": "TLS",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "tls"
+   }
+  },
+  "id": "f237"
+ },
+ {
+  "repo": "gost",
+  "file": "examples/quic/quicc.go",
+  "line": 4,
+  "claim": {
+   "name": "TLS",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "protocol"
+   }
+  },
+  "id": "f230"
+ },
+ {
+  "repo": "gost",
+  "file": "examples/quic/quics.go",
+  "line": 4,
+  "claim": {
+   "name": "TLS",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "protocol"
+   }
+  },
+  "id": "f385"
+ },
+ {
+  "repo": "gost",
+  "file": "forward_test.go",
+  "line": 273,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f015"
+ },
+ {
+  "repo": "gost",
+  "file": "gost.go",
+  "line": 8,
+  "claim": {
+   "name": "CRYPTO (see usage)",
+   "assetType": "algorithm"
+  },
+  "id": "f350"
+ },
+ {
+  "repo": "gost",
+  "file": "handler_test.go",
+  "line": 39,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f193"
+ },
+ {
+  "repo": "gost",
+  "file": "handler_test.go",
+  "line": 217,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f341"
+ },
+ {
+  "repo": "gost",
+  "file": "http2.go",
+  "line": 618,
+  "claim": {
+   "name": "TLS",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "tls"
+   }
+  },
+  "id": "f073"
+ },
+ {
+  "repo": "gost",
+  "file": "http2_test.go",
+  "line": 524,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f099"
+ },
+ {
+  "repo": "gost",
+  "file": "http2_test.go",
+  "line": 858,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f054"
+ },
+ {
+  "repo": "gost",
+  "file": "kcp_test.go",
+  "line": 160,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f024"
+ },
+ {
+  "repo": "gost",
+  "file": "kcp_test.go",
+  "line": 244,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f386"
+ },
+ {
+  "repo": "gost",
+  "file": "kcp_test.go",
+  "line": 402,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f066"
+ },
+ {
+  "repo": "gost",
+  "file": "obfs_test.go",
+  "line": 4,
+  "claim": {
+   "name": "CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "random-number-generator"
+   }
+  },
+  "id": "f026"
+ }
+]

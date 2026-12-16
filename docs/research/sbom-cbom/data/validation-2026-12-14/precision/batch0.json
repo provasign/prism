@@ -1,0 +1,460 @@
+[
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/crypto/KeyStoreHandle.java",
+  "line": 94,
+  "claim": {
+   "name": "AES-GCM",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "ae",
+    "mode": "gcm",
+    "cryptoFunctions": [
+     "decrypt",
+     "encrypt"
+    ]
+   }
+  },
+  "id": "v081"
+ },
+ {
+  "repo": "Aegis",
+  "file": "app/src/main/java/com/beemdevelopment/aegis/importers/FreeOtpImporter.java",
+  "line": 160,
+  "claim": {
+   "name": "unspecified algorithm",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "other",
+    "cryptoFunctions": [
+     "decrypt",
+     "keygen"
+    ]
+   }
+  },
+  "id": "v092"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "scripts/generate-secret.ts",
+  "line": 114,
+  "claim": {
+   "name": "EC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "other",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  },
+  "id": "v048"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "scripts/generate-secret.ts",
+  "line": 114,
+  "claim": {
+   "name": "Quantum-vulnerable key pair generation (JavaScript)",
+   "description": "## Description"
+  },
+  "id": "v067"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/configs/auth.config.ts",
+  "line": 78,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (JavaScript)",
+   "description": "## Description"
+  },
+  "id": "v063"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/configs/auth.config.ts",
+  "line": 90,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (JavaScript)",
+   "description": "## Description"
+  },
+  "id": "v109"
+ },
+ {
+  "repo": "aws-jwt-verify",
+  "file": "src/alb-cache.ts",
+  "line": 88,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (JavaScript)",
+   "description": "## Description"
+  },
+  "id": "v006"
+ },
+ {
+  "repo": "aws-jwt-verify",
+  "file": "src/node-web-compat-node.ts",
+  "line": 40,
+  "claim": {
+   "name": "Quantum-vulnerable digital signature (JavaScript)",
+   "description": "## Description"
+  },
+  "id": "v045"
+ },
+ {
+  "repo": "aws-jwt-verify",
+  "file": "src/node-web-compat-web.ts",
+  "line": 103,
+  "claim": {
+   "name": "Quantum-vulnerable digital signature (JavaScript)",
+   "description": "## Description"
+  },
+  "id": "v060"
+ },
+ {
+  "repo": "cfworker",
+  "file": "packages/jwt/src/verify.ts",
+  "line": 26,
+  "claim": {
+   "name": "Quantum-vulnerable digital signature (JavaScript)",
+   "description": "## Description"
+  },
+  "id": "v015"
+ },
+ {
+  "repo": "kopia",
+  "file": "internal/bigmap/bigmap_map.go",
+  "line": 117,
+  "claim": {
+   "name": "AES-256-GCM",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "ae",
+    "parameterSetIdentifier": "256",
+    "mode": "gcm"
+   }
+  },
+  "id": "v057"
+ },
+ {
+  "repo": "kopia",
+  "file": "internal/bigmap/bigmap_set_test.go",
+  "line": 32,
+  "claim": {
+   "name": "SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  },
+  "id": "v095"
+ },
+ {
+  "repo": "kopia",
+  "file": "internal/server/server.go",
+  "line": 283,
+  "claim": {
+   "name": "HMAC-SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac",
+    "cryptoFunctions": [
+     "sign",
+     "tag"
+    ]
+   }
+  },
+  "id": "v020"
+ },
+ {
+  "repo": "kopia",
+  "file": "internal/tlsutil/tlsutil.go",
+  "line": 39,
+  "claim": {
+   "name": "Quantum-vulnerable key pair generation (Go)",
+   "description": "## Description"
+  },
+  "id": "v129"
+ },
+ {
+  "repo": "kopia",
+  "file": "internal/tlsutil/tlsutil.go",
+  "line": 76,
+  "claim": {
+   "name": "Quantum-vulnerable certificate signing (Go)",
+   "description": "## Description"
+  },
+  "id": "v021"
+ },
+ {
+  "repo": "kopia",
+  "file": "repo/content/indexblob/index_blob_manager_v1.go",
+  "line": 108,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "v009"
+ },
+ {
+  "repo": "kopia",
+  "file": "repo/hashing/sha_hashes.go",
+  "line": 10,
+  "claim": {
+   "name": "SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  },
+  "id": "v008"
+ },
+ {
+  "repo": "kopia",
+  "file": "site/content/signing-key",
+  "line": 1,
+  "claim": {
+   "name": "OpenPGP public key",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "public-key",
+    "format": "OpenPGP"
+   }
+  },
+  "id": "v038"
+ },
+ {
+  "repo": "scribejava",
+  "file": "scribejava-apis/src/main/java/com/github/scribejava/apis/odnoklassniki/OdnoklassnikiOAuthService.java",
+  "line": 61,
+  "claim": {
+   "name": "MD5",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  },
+  "id": "v071"
+ },
+ {
+  "repo": "scribejava",
+  "file": "scribejava-core/src/main/java/com/github/scribejava/core/pkce/PKCEService.java",
+  "line": 13,
+  "claim": {
+   "name": "SecureRandom",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "v035"
+ },
+ {
+  "repo": "scribejava",
+  "file": "scribejava-core/src/main/java/com/github/scribejava/core/services/RSASha1SignatureService.java",
+  "line": 33,
+  "claim": {
+   "name": "Quantum-vulnerable digital signature (Java)",
+   "description": "## Description"
+  },
+  "id": "v104"
+ },
+ {
+  "repo": "springdoc-openapi",
+  "file": "springdoc-openapi-tests/springdoc-openapi-security-tests/src/test/java/test/org/springdoc/api/v30/app13/security/JWTAuthenticationFilter.java",
+  "line": 94,
+  "claim": {
+   "name": "HMAC-SHA-512",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac",
+    "cryptoFunctions": [
+     "sign"
+    ]
+   }
+  },
+  "id": "v042"
+ },
+ {
+  "repo": "springdoc-openapi",
+  "file": "springdoc-openapi-tests/springdoc-openapi-security-tests/src/test/java/test/org/springdoc/api/v30/app6/security/JWTAuthenticationFilter.java",
+  "line": 94,
+  "claim": {
+   "name": "HMAC-SHA-512",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac",
+    "cryptoFunctions": [
+     "sign"
+    ]
+   }
+  },
+  "id": "v098"
+ },
+ {
+  "repo": "springdoc-openapi",
+  "file": "springdoc-openapi-tests/springdoc-openapi-security-tests/src/test/java/test/org/springdoc/api/v31/app13/security/JWTAuthenticationFilter.java",
+  "line": 94,
+  "claim": {
+   "name": "HMAC-SHA-512",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac",
+    "cryptoFunctions": [
+     "sign"
+    ]
+   }
+  },
+  "id": "v103"
+ },
+ {
+  "repo": "springdoc-openapi",
+  "file": "springdoc-openapi-tests/springdoc-openapi-security-tests/src/test/java/test/org/springdoc/api/v31/app6/security/JWTAuthenticationFilter.java",
+  "line": 94,
+  "claim": {
+   "name": "HMAC-SHA-512",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac",
+    "cryptoFunctions": [
+     "sign"
+    ]
+   }
+  },
+  "id": "v120"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/exasol/adapter.py",
+  "line": 98,
+  "claim": {
+   "name": "X.509 certificate",
+   "assetType": "certificate",
+   "certificateProperties": {
+    "certificateFormat": "X.509"
+   }
+  },
+  "id": "v051"
+ },
+ {
+  "repo": "sqlit",
+  "file": "tests/connections/providers/exasol/test_connect.py",
+  "line": 163,
+  "claim": {
+   "name": "X.509 certificate",
+   "assetType": "certificate",
+   "certificateProperties": {
+    "certificateFormat": "X.509"
+   }
+  },
+  "id": "v052"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/certificate_info/_cert_chain_analyzer.py",
+  "line": 250,
+  "claim": {
+   "name": "X.509 certificate",
+   "assetType": "certificate",
+   "certificateProperties": {
+    "certificateFormat": "X.509"
+   }
+  },
+  "id": "v046"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 12,
+  "claim": {
+   "name": "TLS_RSA_WITH_NULL_MD5",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "tls",
+    "cipherSuites": [
+     {
+      "name": "TLS_RSA_WITH_NULL_MD5",
+      "algorithms": [
+       "crypto/algorithm/RSA",
+       "crypto/algorithm/HMAC-MD5"
+      ],
+      "identifiers": [
+       "0x00,0x01"
+      ]
+     }
+    ]
+   }
+  },
+  "id": "v056"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 21,
+  "claim": {
+   "name": "HMAC-MD5",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac"
+   }
+  },
+  "id": "v100"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 29,
+  "claim": {
+   "name": "DES-CBC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "block-cipher",
+    "mode": "cbc"
+   }
+  },
+  "id": "v028"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 34,
+  "claim": {
+   "name": "FFDH",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "key-agree"
+   }
+  },
+  "id": "v031"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 37,
+  "claim": {
+   "name": "RSA",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature"
+   }
+  },
+  "id": "v118"
+ }
+]

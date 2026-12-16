@@ -1,0 +1,218 @@
+[
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/oidc/federated_client_auth.go",
+  "line": 149,
+  "api": "jwt.ParseInsecure",
+  "what": "JWT parse without signature verification",
+  "id": "pocket-id-1"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/oidc/provider.go",
+  "line": 60,
+  "api": "fosite.Config.EnforcePKCEForPublicClients",
+  "what": "PKCE enforced for public clients",
+  "id": "pocket-id-2"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/oidc/provider.go",
+  "line": 61,
+  "api": "fosite.Config.EnablePKCEPlainChallengeMethod",
+  "what": "PKCE plain method enabled",
+  "id": "pocket-id-3"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/oidc/provider.go",
+  "line": 114,
+  "api": "compose.OAuth2PKCEFactory",
+  "what": "PKCE (S256) handler",
+  "id": "pocket-id-4"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/oidc/discovery_handler.go",
+  "line": 107,
+  "api": "code_challenge_methods_supported",
+  "what": "PKCE methods plain, S256",
+  "id": "pocket-id-5"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/key_provider_database.go",
+  "line": 149,
+  "api": "cryptoutils.Decrypt",
+  "what": "AES-256-GCM decrypt of stored JWK",
+  "id": "pocket-id-6"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/jwk/key_provider_database.go",
+  "line": 236,
+  "api": "cryptoutils.Encrypt",
+  "what": "AES-256-GCM encrypt of stored JWK",
+  "id": "pocket-id-7"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/crypto/crypto.go",
+  "line": 40,
+  "api": "cipher.AEAD.Seal",
+  "what": "AES-GCM encrypt",
+  "id": "pocket-id-8"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/utils/crypto/crypto.go",
+  "line": 62,
+  "api": "cipher.AEAD.Open",
+  "what": "AES-GCM decrypt",
+  "id": "pocket-id-9"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/model/types/encrypted_string.go",
+  "line": 91,
+  "api": "cryptoutils.Decrypt",
+  "what": "AES-256-GCM decrypt with AAD",
+  "id": "pocket-id-10"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/model/types/encrypted_string.go",
+  "line": 101,
+  "api": "cryptoutils.Encrypt",
+  "what": "AES-256-GCM encrypt with AAD",
+  "id": "pocket-id-11"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/webauthn/attestation_metadata.go",
+  "line": 100,
+  "api": "metadata decoder.Decode",
+  "what": "FIDO MDS blob JWT signature verification",
+  "id": "pocket-id-12"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/email/module.go",
+  "line": 293,
+  "api": "smtp tls query",
+  "what": "SMTP TLS mode none/starttls/tls",
+  "id": "pocket-id-13"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/email/module.go",
+  "line": 295,
+  "api": "insecureSkipVerify",
+  "what": "SMTP TLS certificate verification skip",
+  "id": "pocket-id-14"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/bootstrap/actors_bootstrap.go",
+  "line": 162,
+  "api": "remote.WithHostBootstrapPSK",
+  "what": "pre-shared key for actor host bootstrap",
+  "id": "pocket-id-15"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/oidc/access_token_keys.go",
+  "line": 21,
+  "api": "jwk.Import",
+  "what": "HMAC secret imported as symmetric JWK for access tokens",
+  "id": "pocket-id-16"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/oidc/provider.go",
+  "line": 75,
+  "api": "jwt.DefaultSigner (fosite)",
+  "what": "fosite JWT signer with instance signing keys for ID tokens",
+  "id": "pocket-id-17"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/oidc/provider.go",
+  "line": 79,
+  "api": "jwt.DefaultSigner (fosite)",
+  "what": "fosite JWT signer for access tokens with signing keys plus HS256 internal key",
+  "id": "pocket-id-18"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/oidc/provider.go",
+  "line": 99,
+  "api": "compose.NewOAuth2HMACStrategy",
+  "what": "fosite HMAC strategy for opaque tokens using the global secret",
+  "id": "pocket-id-19"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/oidc/end_session_service.go",
+  "line": 121,
+  "api": "jwt.ParseString (lestrrat-go/jwx)",
+  "what": "ID token hint signature verification with signing key set",
+  "id": "pocket-id-20"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/cmds/key_rotate.go",
+  "line": 131,
+  "api": "jwkutils.GenerateSessionKey",
+  "what": "256-bit random HS256 internal token secret",
+  "id": "pocket-id-21"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/session/binding.go",
+  "line": 187,
+  "api": "jws.Parse",
+  "what": "DBSC proof JWS parsing",
+  "id": "pocket-id-22"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/backchannellogout/logout_token.go",
+  "line": 63,
+  "api": "keySigner.key.Sign",
+  "what": "logout token JWT signed with client's ID token algorithm",
+  "id": "pocket-id-23"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/webauthn/service.go",
+  "line": 71,
+  "api": "protocol.VerificationRequired",
+  "what": "WebAuthn user verification required",
+  "id": "pocket-id-24"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/webauthn/service.go",
+  "line": 140,
+  "api": "protocol.PreferDirectAttestation",
+  "what": "WebAuthn direct attestation conveyance",
+  "id": "pocket-id-25"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/webauthn/service.go",
+  "line": 251,
+  "api": "webAuthn.CreateCredential",
+  "what": "WebAuthn registration response and attestation verification",
+  "id": "pocket-id-26"
+ },
+ {
+  "repo": "pocket-id",
+  "file": "backend/internal/oidc/store.go",
+  "line": 922,
+  "api": "utils.CreateSha256Hash",
+  "what": "SHA-256 of token signature as session storage key",
+  "id": "pocket-id-27"
+ }
+]

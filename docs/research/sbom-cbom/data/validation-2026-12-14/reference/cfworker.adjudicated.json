@@ -1,0 +1,1 @@
+[{"id":"cfworker-1","verdict":"drop","reason":"Only a key algorithm name check; the crypto call is crypto.subtle.verify at line 25"}]

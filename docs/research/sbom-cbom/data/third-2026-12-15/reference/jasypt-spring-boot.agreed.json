@@ -1,0 +1,426 @@
+[
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/util/AsymmetricCryptography.java",
+  "line": 94,
+  "api": "PKCS8EncodedKeySpec",
+  "what": "PKCS#8 RSA private key",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/util/AsymmetricCryptography.java",
+  "line": 95,
+  "api": "KeyFactory.getInstance",
+  "what": "RSA private key",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/util/AsymmetricCryptography.java",
+  "line": 124,
+  "api": "X509EncodedKeySpec",
+  "what": "X.509 SubjectPublicKeyInfo RSA public key",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/util/AsymmetricCryptography.java",
+  "line": 125,
+  "api": "KeyFactory.getInstance",
+  "what": "RSA public key",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/util/AsymmetricCryptography.java",
+  "line": 138,
+  "api": "Cipher.getInstance",
+  "what": "RSA encryption (algorithm configurable, default RSA)",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/util/AsymmetricCryptography.java",
+  "line": 145,
+  "api": "KeyGenerator.getInstance",
+  "what": "AES key generation (hybrid)",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/util/AsymmetricCryptography.java",
+  "line": 146,
+  "api": "KeyGenerator.init",
+  "what": "AES-128 key size",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/util/AsymmetricCryptography.java",
+  "line": 149,
+  "api": "SecureRandom.nextBytes",
+  "what": "12-byte GCM IV",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/util/AsymmetricCryptography.java",
+  "line": 151,
+  "api": "Cipher.getInstance",
+  "what": "AES/GCM/NoPadding (hybrid encrypt)",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/util/AsymmetricCryptography.java",
+  "line": 152,
+  "api": "GCMParameterSpec",
+  "what": "GCM 128-bit tag, 96-bit IV",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/util/AsymmetricCryptography.java",
+  "line": 183,
+  "api": "Cipher.getInstance",
+  "what": "RSA decryption (algorithm configurable, default RSA)",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/util/AsymmetricCryptography.java",
+  "line": 205,
+  "api": "SecretKeySpec",
+  "what": "AES key from RSA-decrypted bytes",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/util/AsymmetricCryptography.java",
+  "line": 206,
+  "api": "Cipher.getInstance",
+  "what": "AES/GCM/NoPadding (hybrid decrypt)",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/util/AsymmetricCryptography.java",
+  "line": 207,
+  "api": "GCMParameterSpec",
+  "what": "GCM 128-bit tag",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/encryptor/SimpleGCMByteEncryptor.java",
+  "line": 99,
+  "api": "GCMParameterSpec",
+  "what": "AES-GCM 128-bit tag, 96-bit IV",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/encryptor/SimpleGCMByteEncryptor.java",
+  "line": 114,
+  "api": "GCMParameterSpec",
+  "what": "AES-GCM 128-bit tag",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/encryptor/SimpleGCMByteEncryptor.java",
+  "line": 197,
+  "api": "SecretKeySpec",
+  "what": "AES key loaded from base64 resource",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/encryptor/SimpleGCMByteEncryptor.java",
+  "line": 207,
+  "api": "KeyGenerator.getInstance",
+  "what": "AES key generation",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/encryptor/SimpleGCMByteEncryptor.java",
+  "line": 208,
+  "api": "SecureRandom.getInstanceStrong",
+  "what": "strong SecureRandom for key generation",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/encryptor/SimpleGCMByteEncryptor.java",
+  "line": 209,
+  "api": "KeyGenerator.init",
+  "what": "AES-256 key size",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/encryptor/SimpleGCMByteEncryptor.java",
+  "line": 249,
+  "api": "SecretKeyFactory.getInstance",
+  "what": "password-based KDF, default PBKDF2WithHmacSHA256",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/encryptor/SimpleGCMByteEncryptor.java",
+  "line": 250,
+  "api": "PBEKeySpec",
+  "what": "PBKDF2 256-bit key derivation, configurable iterations",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/encryptor/SimpleGCMByteEncryptor.java",
+  "line": 251,
+  "api": "SecretKeySpec",
+  "what": "AES-256 key derived from password",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/encryptor/SimpleGCMByteEncryptor.java",
+  "line": 273,
+  "api": "Cipher.getInstance",
+  "what": "AES/GCM/NoPadding with Provider",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/encryptor/SimpleGCMByteEncryptor.java",
+  "line": 278,
+  "api": "Cipher.getInstance",
+  "what": "AES/GCM/NoPadding with provider name",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/encryptor/SimpleGCMByteEncryptor.java",
+  "line": 283,
+  "api": "Cipher.getInstance",
+  "what": "AES/GCM/NoPadding (default algorithm)",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/encryptor/SimpleGCMConfig.java",
+  "line": 34,
+  "api": "SimpleGCMConfig.algorithm",
+  "what": "default cipher AES/GCM/NoPadding",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/encryptor/SimpleGCMConfig.java",
+  "line": 35,
+  "api": "SimpleGCMConfig.secretKeyAlgorithm",
+  "what": "default KDF PBKDF2WithHmacSHA256",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/encryptor/SimpleGCMConfig.java",
+  "line": 40,
+  "api": "SimpleGCMConfig.secretKeyIterations",
+  "what": "PBKDF2-HMAC-SHA256 600000 iterations",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/encryptor/KeyDerivationDefaults.java",
+  "line": 18,
+  "api": "KeyDerivationDefaults.HMAC_SHA512_ITERATIONS",
+  "what": "PBKDF2-HMAC-SHA512 210000 iterations",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/encryptor/KeyDerivationDefaults.java",
+  "line": 21,
+  "api": "KeyDerivationDefaults.HMAC_SHA256_ITERATIONS",
+  "what": "PBKDF2-HMAC-SHA256 600000 iterations",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/encryptor/SecureRandomSaltGenerator.java",
+  "line": 16,
+  "api": "new SecureRandom",
+  "what": "random salt source",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/encryptor/SecureRandomIvGenerator.java",
+  "line": 12,
+  "api": "new SecureRandom",
+  "what": "random IV source",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/encryptor/SimplePBEByteEncryptor.java",
+  "line": 32,
+  "api": "SecretKeyFactory.getInstance",
+  "what": "PBE key factory, configurable (default PBEWITHHMACSHA512ANDAES_256)",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/encryptor/SimplePBEByteEncryptor.java",
+  "line": 34,
+  "api": "PBEKeySpec",
+  "what": "PBE password key with salt and iterations",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/encryptor/SimplePBEByteEncryptor.java",
+  "line": 38,
+  "api": "Cipher.getInstance",
+  "what": "PBE cipher, configurable (default PBEWITHHMACSHA512ANDAES_256)",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/encryptor/SimplePBEByteEncryptor.java",
+  "line": 67,
+  "api": "SecretKeyFactory.getInstance",
+  "what": "PBE key factory (decrypt)",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/encryptor/SimplePBEByteEncryptor.java",
+  "line": 72,
+  "api": "AlgorithmParameters.getInstance",
+  "what": "PBE algorithm parameters (decrypt)",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/encryptor/SimplePBEByteEncryptor.java",
+  "line": 76,
+  "api": "Cipher.getInstance",
+  "what": "PBE cipher (decrypt)",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/configuration/StringEncryptorBuilder.java",
+  "line": 77,
+  "api": "SimpleGCMConfig.setSecretKeyAlgorithm",
+  "what": "PBKDF2WithHmacSHA256 default",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/configuration/StringEncryptorBuilder.java",
+  "line": 104,
+  "api": "SimpleAsymmetricConfig.setAlgorithm",
+  "what": "RSA default",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/configuration/StringEncryptorBuilder.java",
+  "line": 113,
+  "api": "SimpleStringPBEConfig.setAlgorithm",
+  "what": "PBEWITHHMACSHA512ANDAES_256 default",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/properties/JasyptEncryptorConfigurationProperties.java",
+  "line": 100,
+  "api": "JasyptEncryptorConfigurationProperties.algorithm",
+  "what": "PBEWITHHMACSHA512ANDAES_256 default",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/properties/JasyptEncryptorConfigurationProperties.java",
+  "line": 106,
+  "api": "JasyptEncryptorConfigurationProperties.asymmetricAlgorithm",
+  "what": "RSA default",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/properties/JasyptEncryptorConfigurationProperties.java",
+  "line": 290,
+  "api": "JasyptEncryptorConfigurationProperties.gcmSecretKeyAlgorithm",
+  "what": "PBKDF2WithHmacSHA256 default",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-maven-plugin/src/main/java/com/ulisesbocchio/jasyptmavenplugin/mojo/UpgradeMojo.java",
+  "line": 54,
+  "api": "JasyptEncryptorConfigurationProperties.setAlgorithm",
+  "what": "PBEWithMD5AndDES (legacy)",
+  "source": "both"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/util/AsymmetricCryptography.java",
+  "line": 47,
+  "api": "AsymmetricCryptography constructor",
+  "what": "default asymmetric algorithm RSA",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/encryptor/SecureRandomSaltGenerator.java",
+  "line": 22,
+  "api": "SecureRandom.nextBytes",
+  "what": "random salt bytes",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/encryptor/SecureRandomIvGenerator.java",
+  "line": 18,
+  "api": "SecureRandom.nextBytes",
+  "what": "random IV bytes",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/encryptor/SimpleGCMConfig.java",
+  "line": 116,
+  "api": "Class.forName Provider",
+  "what": "JCA Provider loaded by class name",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/configuration/StringEncryptorBuilder.java",
+  "line": 110,
+  "api": "new PooledPBEStringEncryptor",
+  "what": "Jasypt pooled PBE encryptor",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/configuration/StringEncryptorBuilder.java",
+  "line": 117,
+  "api": "setProviderName",
+  "what": "JCA provider name for PBE",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "jasypt-spring-boot",
+  "file": "jasypt-spring-boot/src/main/java/com/ulisesbocchio/jasyptspringboot/configuration/StringEncryptorBuilder.java",
+  "line": 118,
+  "api": "setProviderClassName",
+  "what": "JCA provider class for PBE",
+  "source": "adjudicated"
+ }
+]

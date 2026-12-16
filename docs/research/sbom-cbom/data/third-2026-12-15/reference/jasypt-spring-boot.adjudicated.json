@@ -1,0 +1,134 @@
+[
+ {
+  "id": "jasypt-spring-boot-1",
+  "verdict": "keep",
+  "line": 47,
+  "reason": "Passes RSA as the key algorithm"
+ },
+ {
+  "id": "jasypt-spring-boot-2",
+  "verdict": "drop",
+  "reason": "Plain base64 decoding of PEM body"
+ },
+ {
+  "id": "jasypt-spring-boot-3",
+  "verdict": "drop",
+  "reason": "Constant naming default class only"
+ },
+ {
+  "id": "jasypt-spring-boot-4",
+  "verdict": "drop",
+  "reason": "Constant default iteration count only"
+ },
+ {
+  "id": "jasypt-spring-boot-5",
+  "verdict": "keep",
+  "line": 22,
+  "reason": "SecureRandom fills salt bytes"
+ },
+ {
+  "id": "jasypt-spring-boot-6",
+  "verdict": "keep",
+  "line": 18,
+  "reason": "SecureRandom fills IV bytes"
+ },
+ {
+  "id": "jasypt-spring-boot-7",
+  "verdict": "drop",
+  "reason": "Key size constant only"
+ },
+ {
+  "id": "jasypt-spring-boot-8",
+  "verdict": "drop",
+  "reason": "IV length constant only"
+ },
+ {
+  "id": "jasypt-spring-boot-9",
+  "verdict": "drop",
+  "reason": "Tag length constant only"
+ },
+ {
+  "id": "jasypt-spring-boot-10",
+  "verdict": "drop",
+  "reason": "Delegates to generator; no crypto API here"
+ },
+ {
+  "id": "jasypt-spring-boot-11",
+  "verdict": "drop",
+  "reason": "Delegates to generator; no crypto API here"
+ },
+ {
+  "id": "jasypt-spring-boot-12",
+  "verdict": "drop",
+  "reason": "Iteration count selection, no crypto API call"
+ },
+ {
+  "id": "jasypt-spring-boot-13",
+  "verdict": "drop",
+  "reason": "Constructor reference; random use kept elsewhere"
+ },
+ {
+  "id": "jasypt-spring-boot-14",
+  "verdict": "keep",
+  "line": 116,
+  "reason": "Instantiates JCA Provider by class name"
+ },
+ {
+  "id": "jasypt-spring-boot-15",
+  "verdict": "drop",
+  "reason": "Commented-out code"
+ },
+ {
+  "id": "jasypt-spring-boot-16",
+  "verdict": "drop",
+  "reason": "Class-name string default only"
+ },
+ {
+  "id": "jasypt-spring-boot-17",
+  "verdict": "keep",
+  "line": 110,
+  "reason": "Constructs Jasypt PBE encryptor"
+ },
+ {
+  "id": "jasypt-spring-boot-18",
+  "verdict": "keep",
+  "line": 117,
+  "reason": "Configures JCA provider for PBE"
+ },
+ {
+  "id": "jasypt-spring-boot-19",
+  "verdict": "keep",
+  "line": 118,
+  "reason": "Configures JCA provider class for PBE"
+ },
+ {
+  "id": "jasypt-spring-boot-20",
+  "verdict": "drop",
+  "reason": "Class-name string default only"
+ },
+ {
+  "id": "jasypt-spring-boot-21",
+  "verdict": "drop",
+  "reason": "Class-name string default only"
+ },
+ {
+  "id": "jasypt-spring-boot-22",
+  "verdict": "drop",
+  "reason": "Property default class name only"
+ },
+ {
+  "id": "jasypt-spring-boot-23",
+  "verdict": "drop",
+  "reason": "Property default class name only"
+ },
+ {
+  "id": "jasypt-spring-boot-24",
+  "verdict": "drop",
+  "reason": "Class-name string setter, no crypto call"
+ },
+ {
+  "id": "jasypt-spring-boot-25",
+  "verdict": "drop",
+  "reason": "Class-name string setter, no crypto call"
+ }
+]

@@ -1,0 +1,207 @@
+[
+ {
+  "id": "gost-1",
+  "verdict": "keep",
+  "line": 299,
+  "reason": "calls or configures crypto/TLS/SSH/cipher API"
+ },
+ {
+  "id": "gost-2",
+  "verdict": "keep",
+  "line": 390,
+  "reason": "calls or configures crypto/TLS/SSH/cipher API"
+ },
+ {
+  "id": "gost-3",
+  "verdict": "keep",
+  "line": 445,
+  "reason": "calls or configures crypto/TLS/SSH/cipher API"
+ },
+ {
+  "id": "gost-4",
+  "verdict": "keep",
+  "line": 452,
+  "reason": "calls or configures crypto/TLS/SSH/cipher API"
+ },
+ {
+  "id": "gost-5",
+  "verdict": "keep",
+  "line": 305,
+  "reason": "calls or configures crypto/TLS/SSH/cipher API"
+ },
+ {
+  "id": "gost-6",
+  "verdict": "keep",
+  "line": 309,
+  "reason": "calls or configures crypto/TLS/SSH/cipher API"
+ },
+ {
+  "id": "gost-7",
+  "verdict": "keep",
+  "line": 320,
+  "reason": "calls or configures crypto/TLS/SSH/cipher API"
+ },
+ {
+  "id": "gost-8",
+  "verdict": "keep",
+  "line": 609,
+  "reason": "calls or configures crypto/TLS/SSH/cipher API"
+ },
+ {
+  "id": "gost-9",
+  "verdict": "keep",
+  "line": 675,
+  "reason": "calls or configures crypto/TLS/SSH/cipher API"
+ },
+ {
+  "id": "gost-10",
+  "verdict": "keep",
+  "line": 740,
+  "reason": "calls or configures crypto/TLS/SSH/cipher API"
+ },
+ {
+  "id": "gost-11",
+  "verdict": "keep",
+  "line": 163,
+  "reason": "calls or configures crypto/TLS/SSH/cipher API"
+ },
+ {
+  "id": "gost-12",
+  "verdict": "keep",
+  "line": 244,
+  "reason": "calls or configures crypto/TLS/SSH/cipher API"
+ },
+ {
+  "id": "gost-13",
+  "verdict": "keep",
+  "line": 838,
+  "reason": "calls or configures crypto/TLS/SSH/cipher API"
+ },
+ {
+  "id": "gost-14",
+  "verdict": "keep",
+  "line": 871,
+  "reason": "calls or configures crypto/TLS/SSH/cipher API"
+ },
+ {
+  "id": "gost-15",
+  "verdict": "keep",
+  "line": 167,
+  "reason": "calls or configures crypto/TLS/SSH/cipher API"
+ },
+ {
+  "id": "gost-16",
+  "verdict": "keep",
+  "line": 533,
+  "reason": "calls or configures crypto/TLS/SSH/cipher API"
+ },
+ {
+  "id": "gost-17",
+  "verdict": "keep",
+  "line": 760,
+  "reason": "calls or configures crypto/TLS/SSH/cipher API"
+ },
+ {
+  "id": "gost-18",
+  "verdict": "keep",
+  "line": 223,
+  "reason": "calls or configures crypto/TLS/SSH/cipher API"
+ },
+ {
+  "id": "gost-19",
+  "verdict": "keep",
+  "line": 297,
+  "reason": "calls or configures crypto/TLS/SSH/cipher API"
+ },
+ {
+  "id": "gost-20",
+  "verdict": "keep",
+  "line": 303,
+  "reason": "calls or configures crypto/TLS/SSH/cipher API"
+ },
+ {
+  "id": "gost-21",
+  "verdict": "drop",
+  "reason": "new obfs4.Transport is construction only; no key handling"
+ },
+ {
+  "id": "gost-22",
+  "verdict": "keep",
+  "line": 693,
+  "reason": "calls or configures crypto/TLS/SSH/cipher API"
+ },
+ {
+  "id": "gost-23",
+  "verdict": "keep",
+  "line": 705,
+  "reason": "calls or configures crypto/TLS/SSH/cipher API"
+ },
+ {
+  "id": "gost-24",
+  "verdict": "keep",
+  "line": 238,
+  "reason": "calls or configures crypto/TLS/SSH/cipher API"
+ },
+ {
+  "id": "gost-25",
+  "verdict": "keep",
+  "line": 628,
+  "reason": "calls or configures crypto/TLS/SSH/cipher API"
+ },
+ {
+  "id": "gost-26",
+  "verdict": "keep",
+  "line": 121,
+  "reason": "calls or configures crypto/TLS/SSH/cipher API"
+ },
+ {
+  "id": "gost-27",
+  "verdict": "keep",
+  "line": 183,
+  "reason": "calls or configures crypto/TLS/SSH/cipher API"
+ },
+ {
+  "id": "gost-28",
+  "verdict": "keep",
+  "line": 75,
+  "reason": "calls or configures crypto/TLS/SSH/cipher API"
+ },
+ {
+  "id": "gost-29",
+  "verdict": "keep",
+  "line": 287,
+  "reason": "calls or configures crypto/TLS/SSH/cipher API"
+ },
+ {
+  "id": "gost-30",
+  "verdict": "drop",
+  "reason": "handshake call only; no TLS configuration here"
+ },
+ {
+  "id": "gost-31",
+  "verdict": "keep",
+  "line": 497,
+  "reason": "calls or configures crypto/TLS/SSH/cipher API"
+ },
+ {
+  "id": "gost-32",
+  "verdict": "keep",
+  "line": 312,
+  "reason": "signature algorithm table (line 312) used by fake ClientHello"
+ },
+ {
+  "id": "gost-33",
+  "verdict": "drop",
+  "reason": "record header version bytes in fake framing, not TLS config"
+ },
+ {
+  "id": "gost-34",
+  "verdict": "drop",
+  "reason": "record header version bytes in fake framing, not TLS config"
+ },
+ {
+  "id": "gost-35",
+  "verdict": "drop",
+  "reason": "record header version bytes in fake framing, not TLS config"
+ }
+]

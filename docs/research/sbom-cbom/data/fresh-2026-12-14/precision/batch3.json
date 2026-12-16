@@ -1,0 +1,285 @@
+[
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/commands/ssh.py",
+  "line": 10,
+  "claim": {
+   "name": "HASHING (see usage)",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash"
+   }
+  },
+  "id": "f096"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/commands/ssh.py",
+  "line": 99,
+  "claim": {
+   "name": "Use of algorithm MD5"
+  },
+  "id": "f068"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/commands/yum.py",
+  "line": 80,
+  "claim": {
+   "name": "SHA1",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash"
+   }
+  },
+  "id": "f033"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/commands/yum.py",
+  "line": 80,
+  "claim": {
+   "name": "Use of algorithm SHA1"
+  },
+  "id": "f146"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/core/artifact.py",
+  "line": 71,
+  "claim": {
+   "name": "Use of algorithm SHA256"
+  },
+  "id": "f300"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/core/ttylog.py",
+  "line": 92,
+  "claim": {
+   "name": "Use of algorithm SHA256"
+  },
+  "id": "f149"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/core/utils.py",
+  "line": 9,
+  "claim": {
+   "name": "Use of algorithm MD5"
+  },
+  "id": "f349"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/output/dshield.py",
+  "line": 171,
+  "claim": {
+   "name": "Use of algorithm SHA256"
+  },
+  "id": "f377"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/output/misp.py",
+  "line": 8,
+  "claim": {
+   "name": "HASHING (see usage)",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash"
+   }
+  },
+  "id": "f211"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/output/misp.py",
+  "line": 35,
+  "claim": {
+   "name": "Use of algorithm MD5"
+  },
+  "id": "f327"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/shell/fs.py",
+  "line": 621,
+  "claim": {
+   "name": "Use of algorithm SHA256"
+  },
+  "id": "f172"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/shell/procfs.py",
+  "line": 22,
+  "claim": {
+   "name": "INSECURE_PRNG",
+   "assetType": "algorithm"
+  },
+  "id": "f344"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/shell/pwd.py",
+  "line": 10,
+  "claim": {
+   "name": "INSECURE_PRNG",
+   "assetType": "algorithm"
+  },
+  "id": "f141"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/keys.py",
+  "line": 38,
+  "claim": {
+   "name": "Use of algorithm RSA"
+  },
+  "id": "f143"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/keys.py",
+  "line": 78,
+  "claim": {
+   "name": "EC-secp256r1",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke",
+    "curve": "secp256r1",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  },
+  "id": "f095"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/keys.py",
+  "line": 78,
+  "claim": {
+   "name": "private-key@be0b144e-26da-4972-9c56-3fc7b2efcd48",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "private-key"
+   }
+  },
+  "id": "f176"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/keys.py",
+  "line": 78,
+  "claim": {
+   "name": "Use of algorithm SECP256R1"
+  },
+  "id": "f208"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/keys.py",
+  "line": 78,
+  "claim": {
+   "name": "Use of algorithm SECP256R1 with key size (in bits) 256"
+  },
+  "id": "f276"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/keys.py",
+  "line": 90,
+  "claim": {
+   "name": "EC-secp256r1",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke",
+    "curve": "secp256r1",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  },
+  "id": "f078"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/keys.py",
+  "line": 90,
+  "claim": {
+   "name": "Use of algorithm SECP256R1 with key size (in bits) 256"
+  },
+  "id": "f158"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/keys.py",
+  "line": 90,
+  "claim": {
+   "name": "private-key@b4227d33-e187-48dc-a53d-5f2a2576ec18",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "private-key"
+   }
+  },
+  "id": "f259"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/keys.py",
+  "line": 90,
+  "claim": {
+   "name": "Asymmetric key generation for algorithm SECP256R1 with key config source [ControlFlowNode for Attribute()](1)"
+  },
+  "id": "f281"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/keys.py",
+  "line": 110,
+  "claim": {
+   "name": "Ed25519",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "curve": "Edwards25519",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  },
+  "id": "f090"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/keys.py",
+  "line": 110,
+  "claim": {
+   "name": "SHA-512",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "parameterSetIdentifier": "512",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  },
+  "id": "f231"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/keys.py",
+  "line": 110,
+  "claim": {
+   "name": "private-key@9f5186f1-1326-4043-bc80-bd50dcd61e71",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "private-key"
+   }
+  },
+  "id": "f275"
+ }
+]

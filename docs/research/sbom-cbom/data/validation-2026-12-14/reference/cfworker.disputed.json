@@ -1,0 +1,10 @@
+[
+ {
+  "repo": "cfworker",
+  "file": "packages/jwt/src/verify.ts",
+  "line": 12,
+  "api": "key.algorithm.name check",
+  "what": "RSASSA-PKCS1-v1_5 key algorithm",
+  "id": "cfworker-1"
+ }
+]

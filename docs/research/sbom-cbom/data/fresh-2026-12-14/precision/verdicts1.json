@@ -1,0 +1,127 @@
+[
+ {
+  "id": "f317",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha256 call on this line"
+ },
+ {
+  "id": "f217",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha256 call on this line"
+ },
+ {
+  "id": "f390",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha256 call on this line"
+ },
+ {
+  "id": "f060",
+  "verdict": "WRONG",
+  "reason": "import line only, no use on the line"
+ },
+ {
+  "id": "f001",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha256 call on this line"
+ },
+ {
+  "id": "f121",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha256 call on this line"
+ },
+ {
+  "id": "f028",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha256 call on this line"
+ },
+ {
+  "id": "f348",
+  "verdict": "CORRECT",
+  "reason": "os.urandom call generates random bytes"
+ },
+ {
+  "id": "f330",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha256 call on this line"
+ },
+ {
+  "id": "f187",
+  "verdict": "WRONG",
+  "reason": "import line only, no use on the line"
+ },
+ {
+  "id": "f071",
+  "verdict": "WRONG",
+  "reason": "import line only, no use on the line"
+ },
+ {
+  "id": "f295",
+  "verdict": "CORRECT",
+  "reason": "os.urandom call generates random bytes"
+ },
+ {
+  "id": "f279",
+  "verdict": "WRONG",
+  "reason": "import line only, no use on the line"
+ },
+ {
+  "id": "f294",
+  "verdict": "WRONG",
+  "reason": "import line only, no use on the line"
+ },
+ {
+  "id": "f234",
+  "verdict": "WRONG",
+  "reason": "import line only, no use on the line"
+ },
+ {
+  "id": "f284",
+  "verdict": "WRONG",
+  "reason": "import line only, no use on the line"
+ },
+ {
+  "id": "f370",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha256 call on this line"
+ },
+ {
+  "id": "f339",
+  "verdict": "WRONG",
+  "reason": "import line only, no use on the line"
+ },
+ {
+  "id": "f197",
+  "verdict": "WRONG",
+  "reason": "import line only, no use on the line"
+ },
+ {
+  "id": "f248",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha256 call on this line"
+ },
+ {
+  "id": "f277",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha256 call on this line"
+ },
+ {
+  "id": "f362",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha256 call on this line"
+ },
+ {
+  "id": "f120",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha256 call on this line"
+ },
+ {
+  "id": "f173",
+  "verdict": "PARTIAL",
+  "reason": "hardcoded test key b'k'*32 is real, but it is a key, not an algorithm"
+ },
+ {
+  "id": "f313",
+  "verdict": "CORRECT",
+  "reason": "os.urandom call generates random bytes"
+ }
+]

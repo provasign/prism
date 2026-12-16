@@ -1,0 +1,200 @@
+[
+ {
+  "id": "cryptomator-1",
+  "verdict": "keep",
+  "line": 62,
+  "reason": "X.509 certificate validity check"
+ },
+ {
+  "id": "cryptomator-2",
+  "verdict": "keep",
+  "line": 83,
+  "reason": "X.509 subject principal DN parsing"
+ },
+ {
+  "id": "cryptomator-3",
+  "verdict": "keep",
+  "line": 23,
+  "reason": "Validates scrypt KDF parameter bounds"
+ },
+ {
+  "id": "cryptomator-4",
+  "verdict": "keep",
+  "line": 112,
+  "reason": "Random passphrase from SecureRandom at definition"
+ },
+ {
+  "id": "cryptomator-5",
+  "verdict": "drop",
+  "reason": "Plain UUID, not a crypto API"
+ },
+ {
+  "id": "cryptomator-6",
+  "verdict": "drop",
+  "reason": "Delegates to library; no algorithm fixed here"
+ },
+ {
+  "id": "cryptomator-7",
+  "verdict": "drop",
+  "reason": "Key loader passed to library; no algorithm"
+ },
+ {
+  "id": "cryptomator-8",
+  "verdict": "drop",
+  "reason": "Library call; no crypto done here"
+ },
+ {
+  "id": "cryptomator-9",
+  "verdict": "drop",
+  "reason": "Token parse delegated to library"
+ },
+ {
+  "id": "cryptomator-10",
+  "verdict": "keep",
+  "line": 39,
+  "reason": "Initializes TLS trust store keystore"
+ },
+ {
+  "id": "cryptomator-11",
+  "verdict": "keep",
+  "line": 47,
+  "reason": "KeyStore key lookup"
+ },
+ {
+  "id": "cryptomator-12",
+  "verdict": "keep",
+  "line": 60,
+  "reason": "KeyStore certificate chain lookup"
+ },
+ {
+  "id": "cryptomator-13",
+  "verdict": "keep",
+  "line": 73,
+  "reason": "KeyStore certificate lookup"
+ },
+ {
+  "id": "cryptomator-14",
+  "verdict": "drop",
+  "reason": "Delegates to library; no algorithm fixed here"
+ },
+ {
+  "id": "cryptomator-15",
+  "verdict": "keep",
+  "line": 88,
+  "reason": "Constructs masterkey from raw key bytes"
+ },
+ {
+  "id": "cryptomator-16",
+  "verdict": "drop",
+  "reason": "Helper in library, not shown; no hash visible"
+ },
+ {
+  "id": "cryptomator-17",
+  "verdict": "drop",
+  "reason": "Tool invocation, no algorithm fixed"
+ },
+ {
+  "id": "cryptomator-18",
+  "verdict": "keep",
+  "line": 233,
+  "reason": "sha256sum verification of Maven distribution"
+ },
+ {
+  "id": "cryptomator-19",
+  "verdict": "keep",
+  "line": 237,
+  "reason": "shasum -a 256 verification"
+ },
+ {
+  "id": "cryptomator-20",
+  "verdict": "keep",
+  "line": 144,
+  "reason": "Get-FileHash SHA256 verification"
+ },
+ {
+  "id": "cryptomator-21",
+  "verdict": "drop",
+  "reason": "Checksum list data, not a call"
+ },
+ {
+  "id": "cryptomator-22",
+  "verdict": "drop",
+  "reason": "Key id allow-list, not a call"
+ },
+ {
+  "id": "cryptomator-23",
+  "verdict": "keep",
+  "line": 364,
+  "reason": "SHA-256 checksum computed"
+ },
+ {
+  "id": "cryptomator-24",
+  "verdict": "drop",
+  "reason": "gpg invocation, no algorithm fixed"
+ },
+ {
+  "id": "cryptomator-25",
+  "verdict": "keep",
+  "line": 365,
+  "reason": "SHA-256 checksum computed"
+ },
+ {
+  "id": "cryptomator-26",
+  "verdict": "drop",
+  "reason": "gpg invocation, no algorithm fixed"
+ },
+ {
+  "id": "cryptomator-27",
+  "verdict": "keep",
+  "line": 373,
+  "reason": "SHA-256 checksum computed"
+ },
+ {
+  "id": "cryptomator-28",
+  "verdict": "drop",
+  "reason": "gpg invocation, no algorithm fixed"
+ },
+ {
+  "id": "cryptomator-29",
+  "verdict": "keep",
+  "line": 522,
+  "reason": "SHA-256 checksum computed"
+ },
+ {
+  "id": "cryptomator-30",
+  "verdict": "drop",
+  "reason": "gpg invocation, no algorithm fixed"
+ },
+ {
+  "id": "cryptomator-31",
+  "verdict": "drop",
+  "reason": "gpg invocation, no algorithm fixed"
+ },
+ {
+  "id": "cryptomator-32",
+  "verdict": "keep",
+  "line": 176,
+  "reason": "SHA-256 checksum computed"
+ },
+ {
+  "id": "cryptomator-33",
+  "verdict": "drop",
+  "reason": "gpg invocation, no algorithm fixed"
+ },
+ {
+  "id": "cryptomator-34",
+  "verdict": "drop",
+  "reason": "gpg invocation, no algorithm fixed"
+ },
+ {
+  "id": "cryptomator-35",
+  "verdict": "keep",
+  "line": 265,
+  "reason": "SHA-256 checksum computed"
+ },
+ {
+  "id": "cryptomator-36",
+  "verdict": "drop",
+  "reason": "gpg invocation, no algorithm fixed"
+ }
+]

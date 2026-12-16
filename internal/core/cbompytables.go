@@ -669,14 +669,7 @@ func (b *cbomBuild) pyEnforcedCurve(file, cls string, init grove.IndexSymbol) in
 }
 
 func (b *cbomBuild) pyConstructorCalls(cls string) []grove.ResolvedCall {
-	if b.pyFiles == nil {
-		b.pyFiles = []string{}
-		for _, f := range cbomRepoFiles(b.root) {
-			if strings.HasSuffix(f, ".py") {
-				b.pyFiles = append(b.pyFiles, f)
-			}
-		}
-	}
+	b.pythonFiles()
 	re := regexp.MustCompile(`(^|[^A-Za-z0-9_])` + regexp.QuoteMeta(cls) + `\s*\(`)
 	var out []grove.ResolvedCall
 	for _, file := range b.pyFiles {

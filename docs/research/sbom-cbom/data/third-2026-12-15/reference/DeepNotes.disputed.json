@@ -1,0 +1,34 @@
+[
+ {
+  "repo": "DeepNotes",
+  "file": "apps/app-server/src/utils/crypto.ts",
+  "line": 170,
+  "api": "sodium.memcmp",
+  "what": "constant-time comparison of recovery code hash",
+  "id": "DeepNotes-1"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "apps/app-server/src/trpc/api/sessions/login.ts",
+  "line": 161,
+  "api": "sodium.memcmp",
+  "what": "constant-time comparison of Argon2id login hash",
+  "id": "DeepNotes-2"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "apps/app-server/src/utils/users.ts",
+  "line": 194,
+  "api": "sodium.memcmp",
+  "what": "constant-time comparison of Argon2id login hash",
+  "id": "DeepNotes-3"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "apps/app-server/src/stripe-webhook.ts",
+  "line": 21,
+  "api": "stripe.webhooks.constructEventAsync",
+  "what": "Stripe webhook signature verification (HMAC-SHA-256 via SubtleCrypto)",
+  "id": "DeepNotes-4"
+ }
+]

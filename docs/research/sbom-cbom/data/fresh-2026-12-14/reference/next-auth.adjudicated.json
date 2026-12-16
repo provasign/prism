@@ -1,0 +1,159 @@
+[
+ {
+  "id": "next-auth-1",
+  "verdict": "drop",
+  "reason": "random UUID record id, not key/nonce/token"
+ },
+ {
+  "id": "next-auth-2",
+  "verdict": "drop",
+  "reason": "random UUID record id, not key/nonce/token"
+ },
+ {
+  "id": "next-auth-3",
+  "verdict": "drop",
+  "reason": "random UUID record id, not key/nonce/token"
+ },
+ {
+  "id": "next-auth-4",
+  "verdict": "drop",
+  "reason": "random UUID record id, not key/nonce/token"
+ },
+ {
+  "id": "next-auth-5",
+  "verdict": "drop",
+  "reason": "random UUID record id, not key/nonce/token"
+ },
+ {
+  "id": "next-auth-6",
+  "verdict": "drop",
+  "reason": "random UUID record id, not key/nonce/token"
+ },
+ {
+  "id": "next-auth-7",
+  "verdict": "drop",
+  "reason": "library call; code fixes no algorithm"
+ },
+ {
+  "id": "next-auth-8",
+  "verdict": "drop",
+  "reason": "random UUID record id, not key/nonce/token"
+ },
+ {
+  "id": "next-auth-9",
+  "verdict": "drop",
+  "reason": "random UUID record id, not key/nonce/token"
+ },
+ {
+  "id": "next-auth-10",
+  "verdict": "drop",
+  "reason": "random UUID record id, not key/nonce/token"
+ },
+ {
+  "id": "next-auth-11",
+  "verdict": "drop",
+  "reason": "random UUID record id, not key/nonce/token"
+ },
+ {
+  "id": "next-auth-12",
+  "verdict": "drop",
+  "reason": "random UUID record id, not key/nonce/token"
+ },
+ {
+  "id": "next-auth-13",
+  "verdict": "drop",
+  "reason": "random UUID record id, not key/nonce/token"
+ },
+ {
+  "id": "next-auth-14",
+  "verdict": "drop",
+  "reason": "random UUID record id, not key/nonce/token"
+ },
+ {
+  "id": "next-auth-15",
+  "verdict": "drop",
+  "reason": "random UUID record id, not key/nonce/token"
+ },
+ {
+  "id": "next-auth-16",
+  "verdict": "drop",
+  "reason": "random UUID record id, not key/nonce/token"
+ },
+ {
+  "id": "next-auth-17",
+  "verdict": "drop",
+  "reason": "random UUID record id, not key/nonce/token"
+ },
+ {
+  "id": "next-auth-18",
+  "verdict": "drop",
+  "reason": "random UUID record id, not key/nonce/token"
+ },
+ {
+  "id": "next-auth-19",
+  "verdict": "drop",
+  "reason": "random UUID record id, not key/nonce/token"
+ },
+ {
+  "id": "next-auth-20",
+  "verdict": "drop",
+  "reason": "random UUID record id, not key/nonce/token"
+ },
+ {
+  "id": "next-auth-21",
+  "verdict": "drop",
+  "reason": "random UUID record id, not key/nonce/token"
+ },
+ {
+  "id": "next-auth-22",
+  "verdict": "drop",
+  "reason": "random UUID record id, not key/nonce/token"
+ },
+ {
+  "id": "next-auth-23",
+  "verdict": "drop",
+  "reason": "random UUID record id, not key/nonce/token"
+ },
+ {
+  "id": "next-auth-24",
+  "verdict": "drop",
+  "reason": "random UUID record id, not key/nonce/token"
+ },
+ {
+  "id": "next-auth-25",
+  "verdict": "drop",
+  "reason": "random UUID record id, not key/nonce/token"
+ },
+ {
+  "id": "next-auth-26",
+  "verdict": "drop",
+  "reason": "random UUID record id, not key/nonce/token"
+ },
+ {
+  "id": "next-auth-27",
+  "verdict": "drop",
+  "reason": "random UUID record id, not key/nonce/token"
+ },
+ {
+  "id": "next-auth-28",
+  "verdict": "drop",
+  "reason": "random UUID record id, not key/nonce/token"
+ },
+ {
+  "id": "next-auth-29",
+  "verdict": "drop",
+  "reason": "import only"
+ },
+ {
+  "id": "next-auth-30",
+  "verdict": "keep",
+  "line": 145,
+  "reason": "configures expected JWS signature algorithm for client"
+ },
+ {
+  "id": "next-auth-31",
+  "verdict": "keep",
+  "line": 93,
+  "reason": "configures expected JWS signature algorithm for client"
+ }
+]

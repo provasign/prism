@@ -1,0 +1,354 @@
+[
+ {
+  "repo": "gost",
+  "file": "quic.go",
+  "line": 8,
+  "claim": {
+   "name": "TLS",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "protocol"
+   }
+  },
+  "id": "f102"
+ },
+ {
+  "repo": "gost",
+  "file": "quic_test.go",
+  "line": 43,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f345"
+ },
+ {
+  "repo": "gost",
+  "file": "sni_test.go",
+  "line": 7,
+  "claim": {
+   "name": "TLS",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "protocol"
+   }
+  },
+  "id": "f387"
+ },
+ {
+  "repo": "gost",
+  "file": "socks.go",
+  "line": 6,
+  "claim": {
+   "name": "TLS",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "protocol"
+   }
+  },
+  "id": "f039"
+ },
+ {
+  "repo": "gost",
+  "file": "socks_test.go",
+  "line": 118,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f154"
+ },
+ {
+  "repo": "gost",
+  "file": "socks_test.go",
+  "line": 273,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f167"
+ },
+ {
+  "repo": "gost",
+  "file": "ssh.go",
+  "line": 5,
+  "claim": {
+   "name": "TLS",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "protocol"
+   }
+  },
+  "id": "f333"
+ },
+ {
+  "repo": "gost",
+  "file": "ssh.go",
+  "line": 38,
+  "claim": {
+   "name": "SSH",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "ssh"
+   }
+  },
+  "id": "f177"
+ },
+ {
+  "repo": "gost",
+  "file": "ssh.go",
+  "line": 236,
+  "claim": {
+   "name": "SSH",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "ssh"
+   }
+  },
+  "id": "f116"
+ },
+ {
+  "repo": "gost",
+  "file": "ssh.go",
+  "line": 464,
+  "claim": {
+   "name": "SSH",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "ssh"
+   }
+  },
+  "id": "f218"
+ },
+ {
+  "repo": "gost",
+  "file": "ssh.go",
+  "line": 600,
+  "claim": {
+   "name": "SSH",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "ssh"
+   }
+  },
+  "id": "f002"
+ },
+ {
+  "repo": "gost",
+  "file": "ssh.go",
+  "line": 668,
+  "claim": {
+   "name": "SSH",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "ssh"
+   }
+  },
+  "id": "f223"
+ },
+ {
+  "repo": "gost",
+  "file": "ssh.go",
+  "line": 745,
+  "claim": {
+   "name": "SSH",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "ssh"
+   }
+  },
+  "id": "f114"
+ },
+ {
+  "repo": "gost",
+  "file": "ssh.go",
+  "line": 749,
+  "claim": {
+   "name": "SSH",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "ssh"
+   }
+  },
+  "id": "f384"
+ },
+ {
+  "repo": "gost",
+  "file": "ssh.go",
+  "line": 796,
+  "claim": {
+   "name": "SSH",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "ssh"
+   }
+  },
+  "id": "f213"
+ },
+ {
+  "repo": "gost",
+  "file": "ssh.go",
+  "line": 892,
+  "claim": {
+   "name": "SSH",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "ssh"
+   }
+  },
+  "id": "f228"
+ },
+ {
+  "repo": "gost",
+  "file": "ssh_test.go",
+  "line": 4,
+  "claim": {
+   "name": "CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "random-number-generator"
+   }
+  },
+  "id": "f318"
+ },
+ {
+  "repo": "gost",
+  "file": "ssh_test.go",
+  "line": 85,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f025"
+ },
+ {
+  "repo": "gost",
+  "file": "ssh_test.go",
+  "line": 214,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f181"
+ },
+ {
+  "repo": "gost",
+  "file": "ssh_test.go",
+  "line": 271,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f225"
+ },
+ {
+  "repo": "gost",
+  "file": "tls_test.go",
+  "line": 209,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f358"
+ },
+ {
+  "repo": "gost",
+  "file": "tls_test.go",
+  "line": 340,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f367"
+ },
+ {
+  "repo": "gost",
+  "file": "tls_test.go",
+  "line": 404,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f209"
+ },
+ {
+  "repo": "gost",
+  "file": "ws.go",
+  "line": 4,
+  "claim": {
+   "name": "CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "random-number-generator"
+   }
+  },
+  "id": "f214"
+ },
+ {
+  "repo": "gost",
+  "file": "ws.go",
+  "line": 6,
+  "claim": {
+   "name": "TLS",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "protocol"
+   }
+  },
+  "id": "f127"
+ }
+]

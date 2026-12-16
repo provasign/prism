@@ -1,0 +1,66 @@
+[
+ {
+  "repo": "brook",
+  "file": "websocket.go",
+  "line": 89,
+  "api": "utls.Config.RootCAs",
+  "what": "root CA pool for TLS verification",
+  "id": "brook-1"
+ },
+ {
+  "repo": "brook",
+  "file": "brooklink.go",
+  "line": 104,
+  "api": "tls.Config.NextProtos",
+  "what": "ALPN http/1.1",
+  "id": "brook-2"
+ },
+ {
+  "repo": "brook",
+  "file": "brooklink.go",
+  "line": 107,
+  "api": "tls.Config.NextProtos",
+  "what": "ALPN h3",
+  "id": "brook-3"
+ },
+ {
+  "repo": "brook",
+  "file": "brooklink.go",
+  "line": 112,
+  "api": "SHA256Bytes (crypto/sha256)",
+  "what": "SHA-256 of password as key",
+  "id": "brook-4"
+ },
+ {
+  "repo": "brook",
+  "file": "quicclient.go",
+  "line": 69,
+  "api": "SHA256Bytes (crypto/sha256)",
+  "what": "SHA-256 of password as key",
+  "id": "brook-5"
+ },
+ {
+  "repo": "brook",
+  "file": "quicserver.go",
+  "line": 73,
+  "api": "SHA256Bytes (crypto/sha256)",
+  "what": "SHA-256 of password as key",
+  "id": "brook-6"
+ },
+ {
+  "repo": "brook",
+  "file": "wsclient.go",
+  "line": 59,
+  "api": "SHA256Bytes (crypto/sha256)",
+  "what": "SHA-256 of password as key",
+  "id": "brook-7"
+ },
+ {
+  "repo": "brook",
+  "file": "wsserver.go",
+  "line": 53,
+  "api": "SHA256Bytes (crypto/sha256)",
+  "what": "SHA-256 of password as key",
+  "id": "brook-8"
+ }
+]

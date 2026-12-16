@@ -1,0 +1,127 @@
+[
+ {
+  "id": "f364",
+  "verdict": "CORRECT",
+  "reason": "SecretKeySpec over 32 Argon2 bytes, AES key, 256 bits"
+ },
+ {
+  "id": "f119",
+  "verdict": "WRONG",
+  "reason": "Import of SecretKey only"
+ },
+ {
+  "id": "f310",
+  "verdict": "WRONG",
+  "reason": "Import of SecretKey only"
+ },
+ {
+  "id": "f159",
+  "verdict": "WRONG",
+  "reason": "Import of exception class only"
+ },
+ {
+  "id": "f063",
+  "verdict": "WRONG",
+  "reason": "Import of PBEKeySpec only"
+ },
+ {
+  "id": "f126",
+  "verdict": "PARTIAL",
+  "reason": "SHA-256 only inside PBKDF2 HMAC; size not stated"
+ },
+ {
+  "id": "f337",
+  "verdict": "CORRECT",
+  "reason": "java.util.Random with fixed seed, insecure PRNG"
+ },
+ {
+  "id": "f018",
+  "verdict": "CORRECT",
+  "reason": "generateSecret on PBKDF2WithHmacSHA256 factory"
+ },
+ {
+  "id": "f085",
+  "verdict": "CORRECT",
+  "reason": "PBKDF2 key derivation via generateSecret"
+ },
+ {
+  "id": "f161",
+  "verdict": "PARTIAL",
+  "reason": "128-bit AES key derived, not generated; keygen is loose"
+ },
+ {
+  "id": "f324",
+  "verdict": "CORRECT",
+  "reason": "Derived key wrapped as AES secret key"
+ },
+ {
+  "id": "f174",
+  "verdict": "WRONG",
+  "reason": "Import of SecureRandom only"
+ },
+ {
+  "id": "f206",
+  "verdict": "WRONG",
+  "reason": "Import of SecretKey only"
+ },
+ {
+  "id": "f374",
+  "verdict": "PARTIAL",
+  "reason": "SecureRandom; DRBG primitive is a platform default"
+ },
+ {
+  "id": "f086",
+  "verdict": "PARTIAL",
+  "reason": "AES/GCM/NoPadding constant; mode not stated"
+ },
+ {
+  "id": "f251",
+  "verdict": "PARTIAL",
+  "reason": "AES/GCM/NoPadding constant; mode not stated"
+ },
+ {
+  "id": "f255",
+  "verdict": "PARTIAL",
+  "reason": "SecureRandom; DRBG primitive is a platform default"
+ },
+ {
+  "id": "f392",
+  "verdict": "PARTIAL",
+  "reason": "AES/GCM correct; key size 128 not fixed, keys can be 256"
+ },
+ {
+  "id": "f394",
+  "verdict": "PARTIAL",
+  "reason": "AES/GCM correct; key size 128 not fixed, keys can be 256"
+ },
+ {
+  "id": "f190",
+  "verdict": "CORRECT",
+  "reason": "GCM IV is 12 bytes, 96 bits"
+ },
+ {
+  "id": "f014",
+  "verdict": "PARTIAL",
+  "reason": "SecureRandom; DRBG primitive is a platform default"
+ },
+ {
+  "id": "f020",
+  "verdict": "CORRECT",
+  "reason": "MessageDigest SHA-256 on download"
+ },
+ {
+  "id": "f021",
+  "verdict": "CORRECT",
+  "reason": "MessageDigest digest operation"
+ },
+ {
+  "id": "f100",
+  "verdict": "PARTIAL",
+  "reason": "SHA-256 used; claim SHA2 lacks size"
+ },
+ {
+  "id": "f170",
+  "verdict": "CORRECT",
+  "reason": "SHA-256 digest of response body"
+ }
+]

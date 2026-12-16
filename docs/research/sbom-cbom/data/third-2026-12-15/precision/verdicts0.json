@@ -1,0 +1,237 @@
+[
+ {
+  "id": "t093",
+  "verdict": "CORRECT",
+  "reason": "new SecureRandom() passed to SSLContext.init"
+ },
+ {
+  "id": "t158",
+  "verdict": "CORRECT",
+  "reason": "MessageDigest.getInstance(\"SHA-256\")"
+ },
+ {
+  "id": "t138",
+  "verdict": "WRONG",
+  "reason": "Test fixture string list \"RS256\"; no JWT operation"
+ },
+ {
+  "id": "t179",
+  "verdict": "WRONG",
+  "reason": "Test fixture string list \"RS256\"; no JWT operation"
+ },
+ {
+  "id": "t177",
+  "verdict": "CORRECT",
+  "reason": "KeyPairGenerator Ed25519 generateKeyPair"
+ },
+ {
+  "id": "t126",
+  "verdict": "CORRECT",
+  "reason": "AES/GCM/NoPadding decrypt with GCMParameterSpec"
+ },
+ {
+  "id": "t147",
+  "verdict": "WRONG",
+  "reason": "KeyFactory decodes public key; no key pair generated"
+ },
+ {
+  "id": "t042",
+  "verdict": "CORRECT",
+  "reason": "Ed25519 KeyFactory/Signature verify on adjacent lines"
+ },
+ {
+  "id": "t166",
+  "verdict": "CORRECT",
+  "reason": "Signature.getInstance Ed25519 verify"
+ },
+ {
+  "id": "t041",
+  "verdict": "CORRECT",
+  "reason": "Ed25519 Signature sign"
+ },
+ {
+  "id": "t011",
+  "verdict": "CORRECT",
+  "reason": "new SecureRandom().nextBytes"
+ },
+ {
+  "id": "t143",
+  "verdict": "WRONG",
+  "reason": "KeyFactory builds private key from seed; not generation"
+ },
+ {
+  "id": "t049",
+  "verdict": "CORRECT",
+  "reason": "SecureRandom instance for CSRF tokens"
+ },
+ {
+  "id": "t116",
+  "verdict": "CORRECT",
+  "reason": "SHA1withRSA signature verify, PKCS1v1.5"
+ },
+ {
+  "id": "t172",
+  "verdict": "CORRECT",
+  "reason": "Ed25519 KeyPairGenerator"
+ },
+ {
+  "id": "t110",
+  "verdict": "CORRECT",
+  "reason": "generateKeyPair on Ed25519 generator, prior line"
+ },
+ {
+  "id": "t008",
+  "verdict": "CORRECT",
+  "reason": "Mac HmacSHA1"
+ },
+ {
+  "id": "t141",
+  "verdict": "CORRECT",
+  "reason": "Ed25519 KeyPairGenerator"
+ },
+ {
+  "id": "t067",
+  "verdict": "CORRECT",
+  "reason": "generateKeyPair on Ed25519 generator, prior line"
+ },
+ {
+  "id": "t073",
+  "verdict": "CORRECT",
+  "reason": "KeyPairGenerator Ed25519"
+ },
+ {
+  "id": "t182",
+  "verdict": "CORRECT",
+  "reason": "Ed25519 Signature sign"
+ },
+ {
+  "id": "t029",
+  "verdict": "WRONG",
+  "reason": "KeyFactory loads existing private key; not generation"
+ },
+ {
+  "id": "t030",
+  "verdict": "CORRECT",
+  "reason": "AES/GCM/NoPadding Cipher"
+ },
+ {
+  "id": "t014",
+  "verdict": "CORRECT",
+  "reason": "GCMParameterSpec for AES/GCM"
+ },
+ {
+  "id": "t037",
+  "verdict": "CORRECT",
+  "reason": "doFinal of AES/GCM cipher initialised on prior line"
+ },
+ {
+  "id": "t104",
+  "verdict": "PARTIAL",
+  "reason": "jsonwebtoken.verify with string secret; HMAC (HS*) not stated"
+ },
+ {
+  "id": "t098",
+  "verdict": "PARTIAL",
+  "reason": "jsonwebtoken.verify with string secret; HMAC (HS*) not stated"
+ },
+ {
+  "id": "t006",
+  "verdict": "CORRECT",
+  "reason": "crypto.randomBytes"
+ },
+ {
+  "id": "t101",
+  "verdict": "PARTIAL",
+  "reason": "jwt.verify with string secret; HMAC (HS*) not stated"
+ },
+ {
+  "id": "t113",
+  "verdict": "PARTIAL",
+  "reason": "jwt.sign default HS256 not fixed by code"
+ },
+ {
+  "id": "t150",
+  "verdict": "PARTIAL",
+  "reason": "Cipher suite table entry; SHA-384 only implied by suite name"
+ },
+ {
+  "id": "t005",
+  "verdict": "CORRECT",
+  "reason": "os.urandom"
+ },
+ {
+  "id": "t038",
+  "verdict": "CORRECT",
+  "reason": "X25519PrivateKey.generate"
+ },
+ {
+  "id": "t001",
+  "verdict": "CORRECT",
+  "reason": "X25519PrivateKey.generate"
+ },
+ {
+  "id": "t144",
+  "verdict": "CORRECT",
+  "reason": "X448PrivateKey.generate"
+ },
+ {
+  "id": "t122",
+  "verdict": "CORRECT",
+  "reason": "ec.generate_private_key"
+ },
+ {
+  "id": "t047",
+  "verdict": "CORRECT",
+  "reason": "ECDH exchange"
+ },
+ {
+  "id": "t021",
+  "verdict": "WRONG",
+  "reason": "Type annotation only, no Ed448 use"
+ },
+ {
+  "id": "t050",
+  "verdict": "CORRECT",
+  "reason": "ChaCha20-Poly1305 suite offered in default list"
+ },
+ {
+  "id": "t026",
+  "verdict": "WRONG",
+  "reason": "Default parameter value for expected suite; no operation"
+ },
+ {
+  "id": "t115",
+  "verdict": "CORRECT",
+  "reason": "Suite option passed to connection; HKDF-SHA256 used"
+ },
+ {
+  "id": "t081",
+  "verdict": "CORRECT",
+  "reason": "ChaCha20 suite used to set up decryption"
+ },
+ {
+  "id": "t089",
+  "verdict": "CORRECT",
+  "reason": "Suite passed to key derivation using SHA-256"
+ },
+ {
+  "id": "t056",
+  "verdict": "CORRECT",
+  "reason": "ChaCha20-Poly1305 suite used to encrypt"
+ },
+ {
+  "id": "t074",
+  "verdict": "WRONG",
+  "reason": "Session ticket fixture data field; no operation"
+ },
+ {
+  "id": "t173",
+  "verdict": "WRONG",
+  "reason": "Docstring and ticket fixture field; no operation"
+ },
+ {
+  "id": "t146",
+  "verdict": "WRONG",
+  "reason": "Session ticket fixture data field; no operation"
+ }
+]

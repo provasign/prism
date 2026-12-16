@@ -1,0 +1,1098 @@
+[
+ {
+  "repo": "fq",
+  "file": "format/crypto/hash.go",
+  "line": 34,
+  "api": "md4.New",
+  "what": "MD4",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/crypto/hash.go",
+  "line": 36,
+  "api": "crypto/md5.New",
+  "what": "MD5",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/crypto/hash.go",
+  "line": 38,
+  "api": "crypto/sha1.New",
+  "what": "SHA-1",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/crypto/hash.go",
+  "line": 40,
+  "api": "crypto/sha256.New",
+  "what": "SHA-256",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/crypto/hash.go",
+  "line": 42,
+  "api": "crypto/sha512.New",
+  "what": "SHA-512",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/crypto/hash.go",
+  "line": 44,
+  "api": "crypto/sha3.New224",
+  "what": "SHA3-224",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/crypto/hash.go",
+  "line": 46,
+  "api": "crypto/sha3.New256",
+  "what": "SHA3-256",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/crypto/hash.go",
+  "line": 48,
+  "api": "crypto/sha3.New384",
+  "what": "SHA3-384",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/crypto/hash.go",
+  "line": 50,
+  "api": "crypto/sha3.New512",
+  "what": "SHA3-512",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/flac/flac.go",
+  "line": 55,
+  "api": "crypto/md5.New",
+  "what": "MD5 of decoded samples",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "pkg/interp/interp.go",
+  "line": 1084,
+  "api": "crypto/md5.New",
+  "what": "MD5",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/prf.go",
+  "line": 44,
+  "api": "hmac.New",
+  "what": "HMAC (P_hash of TLS PRF)",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/prf.go",
+  "line": 65,
+  "api": "crypto/sha1.New",
+  "what": "SHA-1 (TLS 1.0 PRF)",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/prf.go",
+  "line": 66,
+  "api": "crypto/md5.New",
+  "what": "MD5 (TLS 1.0 PRF)",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/prf.go",
+  "line": 96,
+  "api": "crypto/sha1.New",
+  "what": "SHA-1 (SSL 3.0 PRF)",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/prf.go",
+  "line": 97,
+  "api": "crypto/md5.New",
+  "what": "MD5 (SSL 3.0 PRF)",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/prf.go",
+  "line": 127,
+  "api": "crypto/md5.New",
+  "what": "MD5 (SSL 3.0 export PRF)",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/prf.go",
+  "line": 138,
+  "api": "crypto/sha512.New384",
+  "what": "SHA-384 (TLS 1.2 PRF)",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/prf.go",
+  "line": 140,
+  "api": "crypto/sha256.New",
+  "what": "SHA-256 (TLS 1.2 PRF)",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/key_schedule.go",
+  "line": 59,
+  "api": "hkdf.Expand",
+  "what": "HKDF-Expand-Label (TLS 1.3), suite hash",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/key_schedule.go",
+  "line": 79,
+  "api": "hkdf.Extract",
+  "what": "HKDF-Extract (TLS 1.3), suite hash",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/key_schedule.go",
+  "line": 100,
+  "api": "hmac.New",
+  "what": "HMAC with TLS 1.3 suite hash (Finished)",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 227,
+  "api": "crypto/rc4.NewCipher",
+  "what": "RC4",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 232,
+  "api": "crypto/des.NewTripleDESCipher",
+  "what": "3DES-CBC",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 234,
+  "api": "cipher.NewCBCDecrypter",
+  "what": "3DES-CBC decrypt",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 236,
+  "api": "cipher.NewCBCEncrypter",
+  "what": "3DES-CBC encrypt",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 240,
+  "api": "crypto/des.NewCipher",
+  "what": "DES-CBC",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 242,
+  "api": "cipher.NewCBCDecrypter",
+  "what": "DES-CBC decrypt",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 244,
+  "api": "cipher.NewCBCEncrypter",
+  "what": "DES-CBC encrypt",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 248,
+  "api": "crypto/aes.NewCipher",
+  "what": "AES-CBC",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 250,
+  "api": "cipher.NewCBCDecrypter",
+  "what": "AES-CBC decrypt",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 252,
+  "api": "cipher.NewCBCEncrypter",
+  "what": "AES-CBC encrypt",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 257,
+  "api": "crypto/sha1.New",
+  "what": "HMAC-SHA-1 TLS MAC",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 261,
+  "api": "hmac.New",
+  "what": "HMAC-SHA-1",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 267,
+  "api": "hmac.New",
+  "what": "HMAC-SHA-256",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 281,
+  "api": "hmac.New",
+  "what": "HMAC-SHA-384",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 285,
+  "api": "crypto/md5.New",
+  "what": "HMAC-MD5 TLS MAC",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 289,
+  "api": "hmac.New",
+  "what": "HMAC-MD5",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 367,
+  "api": "crypto/aes.NewCipher",
+  "what": "AES-GCM (TLS 1.2)",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 373,
+  "api": "cipher.NewGCM",
+  "what": "AES-GCM",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 387,
+  "api": "crypto/aes.NewCipher",
+  "what": "AES-GCM (TLS 1.3)",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 391,
+  "api": "cipher.NewGCM",
+  "what": "AES-GCM",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 405,
+  "api": "chacha20poly1305.New",
+  "what": "ChaCha20-Poly1305",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/conn.go",
+  "line": 231,
+  "api": "crypto/subtle.ConstantTimeSelect",
+  "what": "constant-time select in CBC padding check",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/conn.go",
+  "line": 244,
+  "api": "crypto/subtle.ConstantTimeCompare",
+  "what": "constant-time MAC comparison",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 88,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 89,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 90,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 91,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 92,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 93,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 94,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 95,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 96,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 97,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 98,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 99,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 100,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_RSA_WITH_AES_128_GCM_SHA256",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 101,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_RSA_WITH_AES_256_GCM_SHA384",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 102,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_RSA_WITH_AES_128_CBC_SHA256",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 103,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_RSA_WITH_AES_128_CBC_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 104,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_RSA_WITH_AES_256_CBC_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 105,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDHE_RSA_WITH_3DES_EDE_CBC_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 106,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_RSA_WITH_3DES_EDE_CBC_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 107,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_RSA_WITH_RC4_128_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 108,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDHE_RSA_WITH_RC4_128_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 109,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDHE_ECDSA_WITH_RC4_128_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 110,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 111,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 112,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDHE_RSA_WITH_RC4_128_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 113,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDHE_ECDSA_WITH_RC4_128_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 114,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 115,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 116,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 117,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 118,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 119,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 120,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_DHE_RSA_WITH_CHACHA20_POLY1305_SHA256",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 121,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_DHE_RSA_WITH_AES_128_GCM_SHA256",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 122,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_DHE_RSA_WITH_AES_256_GCM_SHA384",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 123,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_DHE_RSA_WITH_AES_128_CBC_SHA256",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 124,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_DHE_RSA_WITH_AES_256_CBC_SHA256",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 125,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_DHE_RSA_WITH_AES_128_CBC_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 126,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_DHE_RSA_WITH_AES_256_CBC_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 127,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_RSA_WITH_AES_128_GCM_SHA256",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 128,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_RSA_WITH_AES_256_GCM_SHA384",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 129,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_RSA_WITH_RC4_128_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 130,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_RSA_WITH_RC4_128_MD5",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 131,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_RSA_WITH_AES_128_CBC_SHA256",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 132,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_RSA_WITH_AES_256_CBC_SHA256",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 133,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_RSA_WITH_AES_128_CBC_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 134,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_RSA_WITH_AES_256_CBC_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 135,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDHE_RSA_WITH_3DES_EDE_CBC_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 136,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_DHE_RSA_WITH_3DES_EDE_CBC_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 137,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_RSA_WITH_3DES_EDE_CBC_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 139,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDHE_PSK_WITH_AES_128_GCM_SHA256",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 140,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_PSK_WITH_RC4_128_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 141,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_PSK_WITH_AES_128_CBC_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 142,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_PSK_WITH_AES_256_CBC_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 143,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDHE_PSK_WITH_AES_128_CBC_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 144,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDHE_PSK_WITH_AES_256_CBC_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 145,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_RSA_EXPORT_WITH_RC4_40_MD5",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 146,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_RSA_EXPORT_WITH_DES40_CBC_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 148,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_DHE_RSA_EXPORT_WITH_DES40_CBC_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 150,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_DHE_DSS_EXPORT_WITH_DES40_CBC_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 152,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_DH_ANON_EXPORT_WITH_DES40_CBC_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 153,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_DH_ANON_EXPORT_WITH_RC4_40_MD5",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 155,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_DHE_DSS_WITH_AES_128_CBC_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 156,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDHE_ECDSA_WITH_3DES_EDE_CBC_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 158,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_DHE_DSS_WITH_DES_CBC_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 159,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_DHE_DSS_WITH_3DES_EDE_CBC_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 160,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_DHE_RSA_WITH_DES_CBC_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 162,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_DHE_DSS_WITH_AES_256_CBC_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 163,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_DHE_DSS_WITH_AES_128_CBC_SHA256",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 164,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_DHE_DSS_WITH_RC4_128_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 165,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_DHE_DSS_WITH_AES_256_CBC_SHA256",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 166,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_DHE_DSS_WITH_AES_128_GCM_SHA256",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 167,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_DHE_DSS_WITH_AES_256_GCM_SHA384",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 182,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDH_ECDSA_WITH_3DES_EDE_CBC_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 183,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDH_ECDSA_WITH_AES_128_CBC_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 184,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDH_ECDSA_WITH_AES_128_CBC_SHA256",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 185,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDH_ECDSA_WITH_AES_128_GCM_SHA256",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 186,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDH_ECDSA_WITH_AES_256_CBC_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 187,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDH_ECDSA_WITH_AES_256_CBC_SHA384",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 188,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDH_ECDSA_WITH_AES_256_GCM_SHA384",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 189,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDH_ECDSA_WITH_RC4_128_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 190,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDH_RSA_WITH_3DES_EDE_CBC_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 191,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDH_RSA_WITH_AES_128_CBC_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 192,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDH_RSA_WITH_AES_128_CBC_SHA256",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 193,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDH_RSA_WITH_AES_128_GCM_SHA256",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 194,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDH_RSA_WITH_AES_256_CBC_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 195,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDH_RSA_WITH_AES_256_CBC_SHA384",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 196,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDH_RSA_WITH_AES_256_GCM_SHA384",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 197,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_ECDH_RSA_WITH_RC4_128_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tlsdecrypt/cipher_suites.go",
+  "line": 198,
+  "api": "cipherSuites table entry",
+  "what": "TLS cipher suite TLS_RSA_WITH_DES_CBC_SHA",
+  "source": "both"
+ },
+ {
+  "repo": "fq",
+  "file": "format/tls/tls.go",
+  "line": 451,
+  "api": "tlsdecrypt.Decryptor",
+  "what": "TLS decryption from keylog master secret, suite chosen from server hello",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "fq",
+  "file": "format/opentimestamps/opentimestamps.go",
+  "line": 69,
+  "api": "digestSizes table",
+  "what": "hash op to digest size: SHA-1 20, RIPEMD-160 20, SHA-256 32, Keccak-256 32",
+  "source": "adjudicated"
+ }
+]

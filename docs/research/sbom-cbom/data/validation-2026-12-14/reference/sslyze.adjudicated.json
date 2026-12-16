@@ -1,0 +1,287 @@
+[
+ {
+  "id": "sslyze-1",
+  "verdict": "keep",
+  "line": 58,
+  "reason": "key_size read from cryptography public key"
+ },
+ {
+  "id": "sslyze-2",
+  "verdict": "keep",
+  "line": 93,
+  "reason": "cipher string aRSA configures TLS connection"
+ },
+ {
+  "id": "sslyze-3",
+  "verdict": "keep",
+  "line": 94,
+  "reason": "cipher string ALL:-aRSA configures TLS connection"
+ },
+ {
+  "id": "sslyze-4",
+  "verdict": "keep",
+  "line": 171,
+  "reason": "custom CA file trust store for certificate validation"
+ },
+ {
+  "id": "sslyze-5",
+  "verdict": "drop",
+  "reason": "not a crypto call/config; name, getter, list or data"
+ },
+ {
+  "id": "sslyze-6",
+  "verdict": "drop",
+  "reason": "not a crypto call/config; name, getter, list or data"
+ },
+ {
+  "id": "sslyze-7",
+  "verdict": "drop",
+  "reason": "not a crypto call/config; name, getter, list or data"
+ },
+ {
+  "id": "sslyze-8",
+  "verdict": "drop",
+  "reason": "not a crypto call/config; name, getter, list or data"
+ },
+ {
+  "id": "sslyze-9",
+  "verdict": "drop",
+  "reason": "not a crypto call/config; name, getter, list or data"
+ },
+ {
+  "id": "sslyze-10",
+  "verdict": "drop",
+  "reason": "not a crypto call/config; name, getter, list or data"
+ },
+ {
+  "id": "sslyze-11",
+  "verdict": "drop",
+  "reason": "not a crypto call/config; name, getter, list or data"
+ },
+ {
+  "id": "sslyze-12",
+  "verdict": "keep",
+  "line": 226,
+  "reason": "configures connection with TLS 1.3 version"
+ },
+ {
+  "id": "sslyze-13",
+  "verdict": "drop",
+  "reason": "not a crypto call/config; name, getter, list or data"
+ },
+ {
+  "id": "sslyze-14",
+  "verdict": "drop",
+  "reason": "not a crypto call/config; name, getter, list or data"
+ },
+ {
+  "id": "sslyze-15",
+  "verdict": "drop",
+  "reason": "not a crypto call/config; name, getter, list or data"
+ },
+ {
+  "id": "sslyze-16",
+  "verdict": "drop",
+  "reason": "not a crypto call/config; name, getter, list or data"
+ },
+ {
+  "id": "sslyze-17",
+  "verdict": "drop",
+  "reason": "not a crypto call/config; name, getter, list or data"
+ },
+ {
+  "id": "sslyze-18",
+  "verdict": "drop",
+  "reason": "not a crypto call/config; name, getter, list or data"
+ },
+ {
+  "id": "sslyze-19",
+  "verdict": "drop",
+  "reason": "not a crypto call/config; name, getter, list or data"
+ },
+ {
+  "id": "sslyze-20",
+  "verdict": "drop",
+  "reason": "not a crypto call/config; name, getter, list or data"
+ },
+ {
+  "id": "sslyze-21",
+  "verdict": "keep",
+  "line": 17,
+  "reason": "cipher suite name table binds OpenSSL and RFC names"
+ },
+ {
+  "id": "sslyze-22",
+  "verdict": "drop",
+  "reason": "not a crypto call/config; name, getter, list or data"
+ },
+ {
+  "id": "sslyze-23",
+  "verdict": "drop",
+  "reason": "not a crypto call/config; name, getter, list or data"
+ },
+ {
+  "id": "sslyze-24",
+  "verdict": "drop",
+  "reason": "not a crypto call/config; name, getter, list or data"
+ },
+ {
+  "id": "sslyze-25",
+  "verdict": "drop",
+  "reason": "not a crypto call/config; name, getter, list or data"
+ },
+ {
+  "id": "sslyze-26",
+  "verdict": "keep",
+  "line": 85,
+  "reason": "connection configured with TLS 1.3 override"
+ },
+ {
+  "id": "sslyze-27",
+  "verdict": "drop",
+  "reason": "not a crypto call/config; name, getter, list or data"
+ },
+ {
+  "id": "sslyze-28",
+  "verdict": "drop",
+  "reason": "not a crypto call/config; name, getter, list or data"
+ },
+ {
+  "id": "sslyze-29",
+  "verdict": "drop",
+  "reason": "not a crypto call/config; name, getter, list or data"
+ },
+ {
+  "id": "sslyze-30",
+  "verdict": "drop",
+  "reason": "not a crypto call/config; name, getter, list or data"
+ },
+ {
+  "id": "sslyze-31",
+  "verdict": "drop",
+  "reason": "not a crypto call/config; name, getter, list or data"
+ },
+ {
+  "id": "sslyze-32",
+  "verdict": "drop",
+  "reason": "not a crypto call/config; name, getter, list or data"
+ },
+ {
+  "id": "sslyze-33",
+  "verdict": "drop",
+  "reason": "not a crypto call/config; name, getter, list or data"
+ },
+ {
+  "id": "sslyze-34",
+  "verdict": "drop",
+  "reason": "not a crypto call/config; name, getter, list or data"
+ },
+ {
+  "id": "sslyze-35",
+  "verdict": "drop",
+  "reason": "not a crypto call/config; name, getter, list or data"
+ },
+ {
+  "id": "sslyze-36",
+  "verdict": "drop",
+  "reason": "not a crypto call/config; name, getter, list or data"
+ },
+ {
+  "id": "sslyze-37",
+  "verdict": "drop",
+  "reason": "not a crypto call/config; name, getter, list or data"
+ },
+ {
+  "id": "sslyze-38",
+  "verdict": "drop",
+  "reason": "not a crypto call/config; name, getter, list or data"
+ },
+ {
+  "id": "sslyze-39",
+  "verdict": "drop",
+  "reason": "not a crypto call/config; name, getter, list or data"
+ },
+ {
+  "id": "sslyze-40",
+  "verdict": "keep",
+  "line": 321,
+  "reason": "enables ECH GREASE on TLS client"
+ },
+ {
+  "id": "sslyze-41",
+  "verdict": "drop",
+  "reason": "not a crypto call/config; name, getter, list or data"
+ },
+ {
+  "id": "sslyze-42",
+  "verdict": "drop",
+  "reason": "not a crypto call/config; name, getter, list or data"
+ },
+ {
+  "id": "sslyze-43",
+  "verdict": "drop",
+  "reason": "not a crypto call/config; name, getter, list or data"
+ },
+ {
+  "id": "sslyze-44",
+  "verdict": "keep",
+  "line": 27,
+  "reason": "X.509 SAN extension parsing"
+ },
+ {
+  "id": "sslyze-45",
+  "verdict": "keep",
+  "line": 51,
+  "reason": "X.509 subject common name read"
+ },
+ {
+  "id": "sslyze-46",
+  "verdict": "drop",
+  "reason": "not a crypto call/config; name, getter, list or data"
+ },
+ {
+  "id": "sslyze-47",
+  "verdict": "drop",
+  "reason": "not a crypto call/config; name, getter, list or data"
+ },
+ {
+  "id": "sslyze-48",
+  "verdict": "keep",
+  "line": 54,
+  "reason": "SHA-256 digest of DER public key"
+ },
+ {
+  "id": "sslyze-49",
+  "verdict": "drop",
+  "reason": "not a crypto call/config; name, getter, list or data"
+ },
+ {
+  "id": "sslyze-50",
+  "verdict": "keep",
+  "line": 198,
+  "reason": "certificate public key via cryptography"
+ },
+ {
+  "id": "sslyze-51",
+  "verdict": "keep",
+  "line": 83,
+  "reason": "leaf certificate public key algorithm"
+ },
+ {
+  "id": "sslyze-52",
+  "verdict": "drop",
+  "reason": "not a crypto call/config; name, getter, list or data"
+ },
+ {
+  "id": "sslyze-53",
+  "verdict": "keep",
+  "line": 237,
+  "reason": "client private key DER format selection"
+ },
+ {
+  "id": "sslyze-54",
+  "verdict": "keep",
+  "line": 239,
+  "reason": "client private key PEM format selection"
+ }
+]

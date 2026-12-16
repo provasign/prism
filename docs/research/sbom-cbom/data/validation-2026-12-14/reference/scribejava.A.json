@@ -1,0 +1,142 @@
+[
+ {
+  "repo": "scribejava",
+  "file": "scribejava-apis/src/main/java/com/github/scribejava/apis/SalesforceApi.java",
+  "line": 42,
+  "api": "SSLContext.getDefault",
+  "what": "default TLS context; checks TLSv1.1+ enabled on socket"
+ },
+ {
+  "repo": "scribejava",
+  "file": "scribejava-apis/src/main/java/com/github/scribejava/apis/SalesforceApi.java",
+  "line": 87,
+  "api": "SSLSocket.getEnabledProtocols",
+  "what": "TLS protocol check, requires TLSv1.x"
+ },
+ {
+  "repo": "scribejava",
+  "file": "scribejava-apis/src/main/java/com/github/scribejava/apis/SalesforceApi.java",
+  "line": 107,
+  "api": "SSLContext.getDefault",
+  "what": "default TLS context"
+ },
+ {
+  "repo": "scribejava",
+  "file": "scribejava-apis/src/main/java/com/github/scribejava/apis/SalesforceApi.java",
+  "line": 111,
+  "api": "SSLSocket.getSupportedProtocols",
+  "what": "TLS supported protocols, picks highest TLSv1.*"
+ },
+ {
+  "repo": "scribejava",
+  "file": "scribejava-apis/src/main/java/com/github/scribejava/apis/SalesforceApi.java",
+  "line": 116,
+  "api": "SSLContext.getInstance",
+  "what": "TLS protocol selected from TLSv1.x (highest supported)"
+ },
+ {
+  "repo": "scribejava",
+  "file": "scribejava-apis/src/main/java/com/github/scribejava/apis/SalesforceApi.java",
+  "line": 117,
+  "api": "SSLContext.init",
+  "what": "SSLContext init with default key/trust managers and random"
+ },
+ {
+  "repo": "scribejava",
+  "file": "scribejava-apis/src/main/java/com/github/scribejava/apis/SalesforceApi.java",
+  "line": 118,
+  "api": "SSLContext.setDefault",
+  "what": "set default TLS context"
+ },
+ {
+  "repo": "scribejava",
+  "file": "scribejava-apis/src/main/java/com/github/scribejava/apis/facebook/FacebookService.java",
+  "line": 31,
+  "api": "Mac.getInstance",
+  "what": "HMAC-SHA-256"
+ },
+ {
+  "repo": "scribejava",
+  "file": "scribejava-apis/src/main/java/com/github/scribejava/apis/facebook/FacebookService.java",
+  "line": 32,
+  "api": "SecretKeySpec",
+  "what": "HMAC-SHA-256 key (appsecret_proof)"
+ },
+ {
+  "repo": "scribejava",
+  "file": "scribejava-apis/src/main/java/com/github/scribejava/apis/mailru/MailruOAuthService.java",
+  "line": 63,
+  "api": "MessageDigest.getInstance",
+  "what": "MD5"
+ },
+ {
+  "repo": "scribejava",
+  "file": "scribejava-apis/src/main/java/com/github/scribejava/apis/odnoklassniki/OdnoklassnikiOAuthService.java",
+  "line": 61,
+  "api": "MessageDigest.getInstance",
+  "what": "MD5"
+ },
+ {
+  "repo": "scribejava",
+  "file": "scribejava-core/src/main/java/com/github/scribejava/core/pkce/PKCECodeChallengeMethod.java",
+  "line": 13,
+  "api": "MessageDigest.getInstance",
+  "what": "SHA-256 (PKCE S256 code challenge)"
+ },
+ {
+  "repo": "scribejava",
+  "file": "scribejava-core/src/main/java/com/github/scribejava/core/pkce/PKCEService.java",
+  "line": 13,
+  "api": "SecureRandom",
+  "what": "SecureRandom default (PKCE code verifier)"
+ },
+ {
+  "repo": "scribejava",
+  "file": "scribejava-core/src/main/java/com/github/scribejava/core/pkce/PKCEService.java",
+  "line": 41,
+  "api": "SecureRandom.nextBytes",
+  "what": "random bytes for PKCE code verifier (32 octets default)"
+ },
+ {
+  "repo": "scribejava",
+  "file": "scribejava-core/src/main/java/com/github/scribejava/core/services/RSASha1SignatureService.java",
+  "line": 18,
+  "api": "Signature algorithm name",
+  "what": "SHA1withRSA"
+ },
+ {
+  "repo": "scribejava",
+  "file": "scribejava-core/src/main/java/com/github/scribejava/core/services/RSASha1SignatureService.java",
+  "line": 33,
+  "api": "Signature.getInstance",
+  "what": "SHA1withRSA (RSA-SHA1 OAuth 1.0a signature)"
+ },
+ {
+  "repo": "scribejava",
+  "file": "scribejava-core/src/main/java/com/github/scribejava/core/services/RSASha1SignatureService.java",
+  "line": 34,
+  "api": "Signature.initSign",
+  "what": "RSA private key signing"
+ },
+ {
+  "repo": "scribejava",
+  "file": "scribejava-core/src/main/java/com/github/scribejava/core/services/HMACSha1SignatureService.java",
+  "line": 21,
+  "api": "algorithm name constant",
+  "what": "HmacSHA1"
+ },
+ {
+  "repo": "scribejava",
+  "file": "scribejava-core/src/main/java/com/github/scribejava/core/services/HMACSha1SignatureService.java",
+  "line": 40,
+  "api": "SecretKeySpec",
+  "what": "HMAC-SHA-1 key"
+ },
+ {
+  "repo": "scribejava",
+  "file": "scribejava-core/src/main/java/com/github/scribejava/core/services/HMACSha1SignatureService.java",
+  "line": 41,
+  "api": "Mac.getInstance",
+  "what": "HMAC-SHA-1 (OAuth 1.0a signature)"
+ }
+]

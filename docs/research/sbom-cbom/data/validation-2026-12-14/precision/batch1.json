@@ -1,0 +1,571 @@
+[
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 50,
+  "claim": {
+   "name": "3DES-CBC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "block-cipher",
+    "mode": "cbc"
+   }
+  },
+  "id": "v001"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 77,
+  "claim": {
+   "name": "RSA",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke"
+   }
+  },
+  "id": "v043"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 94,
+  "claim": {
+   "name": "TLS_DHE_RSA_WITH_AES_256_CBC_SHA256",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "tls",
+    "cipherSuites": [
+     {
+      "name": "TLS_DHE_RSA_WITH_AES_256_CBC_SHA256",
+      "algorithms": [
+       "crypto/algorithm/FFDH",
+       "crypto/algorithm/RSA#2",
+       "crypto/algorithm/AES-256-CBC",
+       "crypto/algorithm/HMAC-SHA-256"
+      ],
+      "identifiers": [
+       "0x00,0x6B"
+      ]
+     }
+    ]
+   }
+  },
+  "id": "v097"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 104,
+  "claim": {
+   "name": "HMAC-SHA-1",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac"
+   }
+  },
+  "id": "v004"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 126,
+  "claim": {
+   "name": "TLS_DHE_DSS_WITH_AES_256_GCM_SHA384",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "tls",
+    "cipherSuites": [
+     {
+      "name": "TLS_DHE_DSS_WITH_AES_256_GCM_SHA384",
+      "algorithms": [
+       "crypto/algorithm/FFDH",
+       "crypto/algorithm/DSA",
+       "crypto/algorithm/AES-256-GCM",
+       "crypto/algorithm/SHA-384"
+      ],
+      "identifiers": [
+       "0x00,0xA3"
+      ]
+     }
+    ]
+   }
+  },
+  "id": "v011"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 126,
+  "claim": {
+   "name": "SHA-384",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash"
+   }
+  },
+  "id": "v087"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 135,
+  "claim": {
+   "name": "TLS_DHE_RSA_WITH_CAMELLIA_128_CBC_SHA256",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "tls",
+    "cipherSuites": [
+     {
+      "name": "TLS_DHE_RSA_WITH_CAMELLIA_128_CBC_SHA256",
+      "algorithms": [
+       "crypto/algorithm/FFDH",
+       "crypto/algorithm/RSA#2",
+       "crypto/algorithm/CAMELLIA-128-CBC",
+       "crypto/algorithm/HMAC-SHA-256"
+      ],
+      "identifiers": [
+       "0x00,0xBE"
+      ]
+     }
+    ]
+   }
+  },
+  "id": "v125"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 137,
+  "claim": {
+   "name": "CAMELLIA-256-CBC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "block-cipher",
+    "parameterSetIdentifier": "256",
+    "mode": "cbc"
+   }
+  },
+  "id": "v117"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 139,
+  "claim": {
+   "name": "CAMELLIA-256-CBC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "block-cipher",
+    "parameterSetIdentifier": "256",
+    "mode": "cbc"
+   }
+  },
+  "id": "v026"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 153,
+  "claim": {
+   "name": "ECDH",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "key-agree"
+   }
+  },
+  "id": "v047"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 157,
+  "claim": {
+   "name": "TLS_ECDH_RSA_WITH_AES_128_CBC_SHA",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "tls",
+    "cipherSuites": [
+     {
+      "name": "TLS_ECDH_RSA_WITH_AES_128_CBC_SHA",
+      "algorithms": [
+       "crypto/algorithm/ECDH",
+       "crypto/algorithm/RSA#2",
+       "crypto/algorithm/AES-128-CBC",
+       "crypto/algorithm/HMAC-SHA-1"
+      ],
+      "identifiers": [
+       "0xC0,0x0E"
+      ]
+     }
+    ]
+   }
+  },
+  "id": "v079"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 179,
+  "claim": {
+   "name": "ECDSA",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature"
+   }
+  },
+  "id": "v049"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 185,
+  "claim": {
+   "name": "TLS_ECDH_RSA_WITH_AES_256_CBC_SHA384",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "tls",
+    "cipherSuites": [
+     {
+      "name": "TLS_ECDH_RSA_WITH_AES_256_CBC_SHA384",
+      "algorithms": [
+       "crypto/algorithm/ECDH",
+       "crypto/algorithm/RSA#2",
+       "crypto/algorithm/AES-256-CBC",
+       "crypto/algorithm/HMAC-SHA-384"
+      ],
+      "identifiers": [
+       "0xC0,0x2A"
+      ]
+     }
+    ]
+   }
+  },
+  "id": "v041"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 198,
+  "claim": {
+   "name": "HMAC-SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac"
+   }
+  },
+  "id": "v073"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 201,
+  "claim": {
+   "name": "CAMELLIA-256-CBC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "block-cipher",
+    "parameterSetIdentifier": "256",
+    "mode": "cbc"
+   }
+  },
+  "id": "v114"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 218,
+  "claim": {
+   "name": "ECDH",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "key-agree"
+   }
+  },
+  "id": "v090"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 236,
+  "claim": {
+   "name": "AES-256-GCM",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "ae",
+    "parameterSetIdentifier": "256",
+    "mode": "gcm"
+   }
+  },
+  "id": "v119"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 245,
+  "claim": {
+   "name": "FFDH",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "key-agree"
+   }
+  },
+  "id": "v059"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 251,
+  "claim": {
+   "name": "TLS_ECDHE_ECDSA_WITH_ARIA_256_GCM_SHA384",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "tls",
+    "cipherSuites": [
+     {
+      "name": "TLS_ECDHE_ECDSA_WITH_ARIA_256_GCM_SHA384",
+      "algorithms": [
+       "crypto/algorithm/ECDH",
+       "crypto/algorithm/ECDSA",
+       "crypto/algorithm/ARIA-256-GCM",
+       "crypto/algorithm/SHA-384"
+      ],
+      "identifiers": [
+       "0xC0,0x5D"
+      ]
+     }
+    ]
+   }
+  },
+  "id": "v070"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 259,
+  "claim": {
+   "name": "TLS_ECDHE_PSK_WITH_CHACHA20_POLY1305_SHA256",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "tls",
+    "cipherSuites": [
+     {
+      "name": "TLS_ECDHE_PSK_WITH_CHACHA20_POLY1305_SHA256",
+      "algorithms": [
+       "crypto/algorithm/ECDH",
+       "crypto/algorithm/ChaCha20-Poly1305",
+       "crypto/algorithm/SHA-256"
+      ],
+      "identifiers": [
+       "0xCC,0xAC"
+      ]
+     }
+    ]
+   }
+  },
+  "id": "v126"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 262,
+  "claim": {
+   "name": "HMAC-SHA-384",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac"
+   }
+  },
+  "id": "v065"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 284,
+  "claim": {
+   "name": "TLS_RSA_PSK_WITH_AES_256_CBC_SHA384",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "tls",
+    "cipherSuites": [
+     {
+      "name": "TLS_RSA_PSK_WITH_AES_256_CBC_SHA384",
+      "algorithms": [
+       "crypto/algorithm/RSA",
+       "crypto/algorithm/AES-256-CBC",
+       "crypto/algorithm/HMAC-SHA-384"
+      ],
+      "identifiers": [
+       "0x00,0xB7"
+      ]
+     }
+    ]
+   }
+  },
+  "id": "v003"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 302,
+  "claim": {
+   "name": "TLS_RSA_WITH_NULL_SHA",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "tls",
+    "cipherSuites": [
+     {
+      "name": "TLS_RSA_WITH_NULL_SHA",
+      "algorithms": [
+       "crypto/algorithm/RSA",
+       "crypto/algorithm/HMAC-SHA-1"
+      ],
+      "identifiers": [
+       "0x00,0x02"
+      ]
+     }
+    ]
+   }
+  },
+  "id": "v019"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 302,
+  "claim": {
+   "name": "HMAC-SHA-1",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac"
+   }
+  },
+  "id": "v108"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 304,
+  "claim": {
+   "name": "DSA",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature"
+   }
+  },
+  "id": "v066"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 313,
+  "claim": {
+   "name": "HMAC-SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac"
+   }
+  },
+  "id": "v116"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 314,
+  "claim": {
+   "name": "AES-128-CBC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "block-cipher",
+    "parameterSetIdentifier": "128",
+    "mode": "cbc"
+   }
+  },
+  "id": "v089"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 316,
+  "claim": {
+   "name": "DSA",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature"
+   }
+  },
+  "id": "v074"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 324,
+  "claim": {
+   "name": "CAMELLIA-256-CBC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "block-cipher",
+    "parameterSetIdentifier": "256",
+    "mode": "cbc"
+   }
+  },
+  "id": "v054"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 336,
+  "claim": {
+   "name": "SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  },
+  "id": "v034"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 345,
+  "claim": {
+   "name": "CAMELLIA-128-CBC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "block-cipher",
+    "parameterSetIdentifier": "128",
+    "mode": "cbc"
+   }
+  },
+  "id": "v107"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 347,
+  "claim": {
+   "name": "HMAC-SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac"
+   }
+  },
+  "id": "v072"
+ },
+ {
+  "repo": "sslyze",
+  "file": "sslyze/plugins/openssl_cipher_suites/_cipher_suites_rfc_names.py",
+  "line": 368,
+  "claim": {
+   "name": "HMAC-SHA-384",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac"
+   }
+  },
+  "id": "v027"
+ }
+]

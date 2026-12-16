@@ -1,0 +1,373 @@
+[
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/common/helper/services/helper.hash.service.ts",
+  "line": 8,
+  "api": "bcryptjs.genSaltSync",
+  "what": "bcrypt salt generation (cost from config, 12)"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/common/helper/services/helper.hash.service.ts",
+  "line": 12,
+  "api": "bcryptjs.hashSync",
+  "what": "bcrypt password hash"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/common/helper/services/helper.hash.service.ts",
+  "line": 16,
+  "api": "bcryptjs.compareSync",
+  "what": "bcrypt password verify"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/common/helper/services/helper.hash.service.ts",
+  "line": 20,
+  "api": "crypto.createHash",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/common/helper/services/helper.hash.service.ts",
+  "line": 28,
+  "api": "crypto.timingSafeEqual",
+  "what": "constant-time comparison of SHA-256 digests"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/common/helper/services/helper.encryption.service.ts",
+  "line": 40,
+  "api": "crypto.hkdfSync",
+  "what": "HKDF-SHA-256 key derivation (32-byte key, random salt, purpose as info)"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/common/helper/services/helper.encryption.service.ts",
+  "line": 64,
+  "api": "crypto.randomBytes",
+  "what": "16-byte random HKDF salt"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/common/helper/services/helper.encryption.service.ts",
+  "line": 65,
+  "api": "crypto.randomBytes",
+  "what": "12-byte random AES-GCM IV"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/common/helper/services/helper.encryption.service.ts",
+  "line": 67,
+  "api": "crypto.createCipheriv",
+  "what": "AES-256-GCM encryption, 16-byte tag"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/common/helper/services/helper.encryption.service.ts",
+  "line": 73,
+  "api": "Cipher.setAAD",
+  "what": "AES-GCM additional authenticated data"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/common/helper/services/helper.encryption.service.ts",
+  "line": 120,
+  "api": "crypto.createDecipheriv",
+  "what": "AES-256-GCM decryption, 16-byte tag"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/common/helper/constants/helper.constant.ts",
+  "line": 21,
+  "api": "CipherGCMTypes",
+  "what": "AES-256-GCM algorithm constant"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/common/helper/constants/helper.constant.ts",
+  "line": 27,
+  "api": "HKDF digest constant",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/common/helper/services/helper.number.service.ts",
+  "line": 18,
+  "api": "crypto.randomInt",
+  "what": "CSPRNG integer (OTP-style digits)"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/common/helper/services/helper.string.service.ts",
+  "line": 22,
+  "api": "crypto.randomInt",
+  "what": "CSPRNG character selection (random strings, jti, API key secrets, backup codes)"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/modules/auth/domains/auth.jwt.domain.ts",
+  "line": 99,
+  "api": "crypto.createPrivateKey",
+  "what": "PKCS#8 DER EC private key parse, export PEM"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/modules/auth/domains/auth.jwt.domain.ts",
+  "line": 125,
+  "api": "crypto.createPublicKey",
+  "what": "SPKI DER EC public key parse, export PEM"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/modules/auth/domains/auth.jwt.domain.ts",
+  "line": 146,
+  "api": "JwtService.sign",
+  "what": "JWT access token signing, ES256 (ECDSA P-256 SHA-256) from config"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/modules/auth/domains/auth.jwt.domain.ts",
+  "line": 165,
+  "api": "JwtService.sign",
+  "what": "JWT refresh token signing, ES512 (ECDSA P-521 SHA-512) from config"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/modules/auth/domains/auth.jwt.domain.ts",
+  "line": 179,
+  "api": "JwtService.verify",
+  "what": "JWT access token verification, algorithms=[ES256]"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/modules/auth/domains/auth.jwt.domain.ts",
+  "line": 196,
+  "api": "JwtService.verify",
+  "what": "JWT refresh token verification, algorithms=[ES512]"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/configs/auth.config.ts",
+  "line": 81,
+  "api": "jsonwebtoken Algorithm",
+  "what": "JWT access token algorithm ES256"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/configs/auth.config.ts",
+  "line": 93,
+  "api": "jsonwebtoken Algorithm",
+  "what": "JWT refresh token algorithm ES512"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/configs/auth.config.ts",
+  "line": 112,
+  "api": "bcrypt cost config",
+  "what": "bcrypt salt rounds 12"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/configs/auth.config.ts",
+  "line": 136,
+  "api": "otplib HashAlgorithm",
+  "what": "TOTP HMAC-SHA-1"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/modules/auth/guards/jwt/strategies/auth.jwt.access.strategy.ts",
+  "line": 33,
+  "api": "jwks-rsa.passportJwtSecret",
+  "what": "JWKS public key retrieval for access token verification"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/modules/auth/guards/jwt/strategies/auth.jwt.access.strategy.ts",
+  "line": 41,
+  "api": "passport-jwt Strategy algorithms",
+  "what": "JWT access token verification, ES256"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/modules/auth/guards/jwt/strategies/auth.jwt.refresh.strategy.ts",
+  "line": 33,
+  "api": "jwks-rsa.passportJwtSecret",
+  "what": "JWKS public key retrieval for refresh token verification"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/modules/auth/guards/jwt/strategies/auth.jwt.refresh.strategy.ts",
+  "line": 41,
+  "api": "passport-jwt Strategy algorithms",
+  "what": "JWT refresh token verification, ES512"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/modules/auth/domains/auth.social.domain.ts",
+  "line": 37,
+  "api": "google-auth-library OAuth2Client.verifyIdToken",
+  "what": "Google ID token (RS256 JWT) signature verification"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/modules/auth/domains/auth.social.domain.ts",
+  "line": 60,
+  "api": "verify-apple-id-token",
+  "what": "Apple ID token (RS256 JWT) verification via Apple JWKS"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/modules/auth/domains/auth.two-factor.domain.ts",
+  "line": 112,
+  "api": "otplib.generateSecret",
+  "what": "TOTP secret generation (32 chars, random)"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/modules/auth/domains/auth.two-factor.domain.ts",
+  "line": 119,
+  "api": "otplib.verifySync",
+  "what": "TOTP verification, HMAC-SHA-1, 6 digits, 30s"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/modules/auth/utils/auth.two-factor.util.ts",
+  "line": 31,
+  "api": "otplib.generateURI",
+  "what": "otpauth URI, TOTP HMAC-SHA-1"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/common/firebase/utils/firebase.util.ts",
+  "line": 22,
+  "api": "crypto.createPrivateKey",
+  "what": "PKCS#8 DER private key parse, export PEM"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "scripts/generate-secret.ts",
+  "line": 114,
+  "api": "crypto.generateKeyPairSync",
+  "what": "EC key pair, prime256v1 (P-256) or secp521r1 (P-521), SPKI/PKCS8 PEM"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "scripts/generate-secret.ts",
+  "line": 150,
+  "api": "crypto.createPublicKey",
+  "what": "EC public key PEM parse, export JWK"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "scripts/generate-secret.ts",
+  "line": 191,
+  "api": "JWK construction",
+  "what": "EC JWK, alg ES256 / ES512, use sig"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "scripts/generate-secret.ts",
+  "line": 212,
+  "api": "crypto.randomBytes",
+  "what": "16-byte random JWK kid (access)"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "scripts/generate-secret.ts",
+  "line": 213,
+  "api": "crypto.randomBytes",
+  "what": "16-byte random JWK kid (refresh)"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "scripts/generate-secret.ts",
+  "line": 250,
+  "api": "crypto.randomBytes",
+  "what": "48-byte random encryption root secret"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/common/aws/services/aws.s3.service.ts",
+  "line": 517,
+  "api": "S3 ServerSideEncryption",
+  "what": "AES-256 (SSE-S3)"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/common/aws/services/aws.s3.service.ts",
+  "line": 711,
+  "api": "S3 ServerSideEncryption",
+  "what": "AES-256 (SSE-S3)"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/common/aws/services/aws.s3.service.ts",
+  "line": 950,
+  "api": "S3 ServerSideEncryption",
+  "what": "AES-256 (SSE-S3)"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/common/aws/services/aws.s3.service.ts",
+  "line": 1074,
+  "api": "S3 ServerSideEncryption",
+  "what": "AES-256 (SSE-S3)"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/common/aws/services/aws.s3.service.ts",
+  "line": 518,
+  "api": "S3 ChecksumAlgorithm",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/common/aws/services/aws.s3.service.ts",
+  "line": 712,
+  "api": "S3 ChecksumAlgorithm",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/common/aws/services/aws.s3.service.ts",
+  "line": 951,
+  "api": "S3 ChecksumAlgorithm",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/common/aws/services/aws.s3.service.ts",
+  "line": 1223,
+  "api": "S3 ChecksumAlgorithm",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/common/aws/services/aws.s3.service.ts",
+  "line": 892,
+  "api": "@aws-sdk/s3-request-presigner.getSignedUrl",
+  "what": "AWS SigV4 presigned URL (HMAC-SHA-256)"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/common/aws/services/aws.s3.service.ts",
+  "line": 957,
+  "api": "@aws-sdk/s3-request-presigner.getSignedUrl",
+  "what": "AWS SigV4 presigned URL (HMAC-SHA-256)"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/common/aws/services/aws.s3.service.ts",
+  "line": 999,
+  "api": "@aws-sdk/s3-request-presigner.getSignedUrl",
+  "what": "AWS SigV4 presigned URL (HMAC-SHA-256)"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "ci/vault/config.hcl",
+  "line": 7,
+  "api": "Vault listener tls_disable",
+  "what": "TLS disabled on Vault tcp listener (dev)"
+ }
+]

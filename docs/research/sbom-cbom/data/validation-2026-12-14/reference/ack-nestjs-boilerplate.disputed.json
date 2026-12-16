@@ -1,0 +1,98 @@
+[
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "scripts/generate-secret.ts",
+  "line": 155,
+  "api": "KeyObject.export",
+  "what": "EC public key export as JWK",
+  "id": "ack-nestjs-boilerplate-1"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "scripts/generate-secret.ts",
+  "line": 216,
+  "api": "createJwk",
+  "what": "JWK alg ES512 (ECDSA P-521) binding",
+  "id": "ack-nestjs-boilerplate-2"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/common/firebase/services/firebase.service.ts",
+  "line": 58,
+  "api": "firebaseAdmin.cert",
+  "what": "Firebase service-account private key credential",
+  "id": "ack-nestjs-boilerplate-3"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/common/helper/services/helper.encryption.service.ts",
+  "line": 73,
+  "api": "Cipher.setAAD",
+  "what": "AES-GCM additional authenticated data",
+  "id": "ack-nestjs-boilerplate-4"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/modules/auth/domains/auth.social.domain.ts",
+  "line": 37,
+  "api": "google-auth-library OAuth2Client.verifyIdToken",
+  "what": "Google ID token (RS256 JWT) signature verification",
+  "id": "ack-nestjs-boilerplate-5"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/modules/auth/domains/auth.social.domain.ts",
+  "line": 60,
+  "api": "verify-apple-id-token",
+  "what": "Apple ID token (RS256 JWT) verification via Apple JWKS",
+  "id": "ack-nestjs-boilerplate-6"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "scripts/generate-secret.ts",
+  "line": 191,
+  "api": "JWK construction",
+  "what": "EC JWK, alg ES256 / ES512, use sig",
+  "id": "ack-nestjs-boilerplate-7"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/common/aws/services/aws.s3.service.ts",
+  "line": 1223,
+  "api": "S3 ChecksumAlgorithm",
+  "what": "SHA-256",
+  "id": "ack-nestjs-boilerplate-8"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/common/aws/services/aws.s3.service.ts",
+  "line": 892,
+  "api": "@aws-sdk/s3-request-presigner.getSignedUrl",
+  "what": "AWS SigV4 presigned URL (HMAC-SHA-256)",
+  "id": "ack-nestjs-boilerplate-9"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/common/aws/services/aws.s3.service.ts",
+  "line": 957,
+  "api": "@aws-sdk/s3-request-presigner.getSignedUrl",
+  "what": "AWS SigV4 presigned URL (HMAC-SHA-256)",
+  "id": "ack-nestjs-boilerplate-10"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "src/common/aws/services/aws.s3.service.ts",
+  "line": 999,
+  "api": "@aws-sdk/s3-request-presigner.getSignedUrl",
+  "what": "AWS SigV4 presigned URL (HMAC-SHA-256)",
+  "id": "ack-nestjs-boilerplate-11"
+ },
+ {
+  "repo": "ack-nestjs-boilerplate",
+  "file": "ci/vault/config.hcl",
+  "line": 7,
+  "api": "Vault listener tls_disable",
+  "what": "TLS disabled on Vault tcp listener (dev)",
+  "id": "ack-nestjs-boilerplate-12"
+ }
+]

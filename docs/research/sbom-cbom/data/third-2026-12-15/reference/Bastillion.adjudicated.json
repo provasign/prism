@@ -1,0 +1,305 @@
+[
+ {
+  "id": "Bastillion-1",
+  "verdict": "keep",
+  "line": 69,
+  "reason": "Keystore key pair configured for SAML signing"
+ },
+ {
+  "id": "Bastillion-2",
+  "verdict": "keep",
+  "line": 98,
+  "reason": "Signs redirect request with SigAlg and SP key"
+ },
+ {
+  "id": "Bastillion-3",
+  "verdict": "keep",
+  "line": 97,
+  "reason": "Library validates SAML signature and certificate"
+ },
+ {
+  "id": "Bastillion-4",
+  "verdict": "keep",
+  "line": 125,
+  "reason": "JCEKS keystore stored with password"
+ },
+ {
+  "id": "Bastillion-5",
+  "verdict": "keep",
+  "line": 38,
+  "reason": "Ed25519 public key SPKI used to verify licenses"
+ },
+ {
+  "id": "Bastillion-6",
+  "verdict": "drop",
+  "reason": "Constant names key type; no algorithm binding"
+ },
+ {
+  "id": "Bastillion-7",
+  "verdict": "drop",
+  "reason": "Constant names cert type; serialization is line 127"
+ },
+ {
+  "id": "Bastillion-8",
+  "verdict": "keep",
+  "line": 81,
+  "reason": "RSA key blob modulus size check"
+ },
+ {
+  "id": "Bastillion-9",
+  "verdict": "keep",
+  "line": 84,
+  "reason": "ECDSA curve names bound to point lengths"
+ },
+ {
+  "id": "Bastillion-10",
+  "verdict": "keep",
+  "line": 49,
+  "reason": "Accepted ECDSA curve sizes"
+ },
+ {
+  "id": "Bastillion-11",
+  "verdict": "drop",
+  "reason": "Default constant only"
+ },
+ {
+  "id": "Bastillion-12",
+  "verdict": "drop",
+  "reason": "SSH auth method list, not cryptographic"
+ },
+ {
+  "id": "Bastillion-13",
+  "verdict": "keep",
+  "line": 313,
+  "reason": "Parses trusted host key blob"
+ },
+ {
+  "id": "Bastillion-14",
+  "verdict": "keep",
+  "line": 380,
+  "reason": "ECDSA key type for generation"
+ },
+ {
+  "id": "Bastillion-15",
+  "verdict": "keep",
+  "line": 384,
+  "reason": "RSA key type for generation"
+ },
+ {
+  "id": "Bastillion-16",
+  "verdict": "keep",
+  "line": 386,
+  "reason": "Ed448 key type for generation"
+ },
+ {
+  "id": "Bastillion-17",
+  "verdict": "keep",
+  "line": 410,
+  "reason": "Private key serialized with passphrase wrapping"
+ },
+ {
+  "id": "Bastillion-18",
+  "verdict": "keep",
+  "line": 127,
+  "reason": "PBKDF2 password hashing call"
+ },
+ {
+  "id": "Bastillion-19",
+  "verdict": "keep",
+  "line": 232,
+  "reason": "PBKDF2 password hashing call"
+ },
+ {
+  "id": "Bastillion-20",
+  "verdict": "keep",
+  "line": 318,
+  "reason": "PBKDF2 password hashing call"
+ },
+ {
+  "id": "Bastillion-21",
+  "verdict": "drop",
+  "reason": "Config flag only, no algorithm"
+ },
+ {
+  "id": "Bastillion-22",
+  "verdict": "keep",
+  "line": 29,
+  "reason": "SHA-256 checksum of jar"
+ },
+ {
+  "id": "Bastillion-23",
+  "verdict": "keep",
+  "line": 32,
+  "reason": "SHA-256 checksum of jar"
+ },
+ {
+  "id": "Bastillion-24",
+  "verdict": "keep",
+  "line": 66,
+  "reason": "32-byte password salt"
+ },
+ {
+  "id": "Bastillion-25",
+  "verdict": "keep",
+  "line": 75,
+  "reason": "SHA-256 legacy password hash"
+ },
+ {
+  "id": "Bastillion-26",
+  "verdict": "keep",
+  "line": 106,
+  "reason": "PBKDF2WithHmacSHA256 password hash"
+ },
+ {
+  "id": "Bastillion-27",
+  "verdict": "keep",
+  "line": 107,
+  "reason": "PBKDF2 210000 iterations, 256-bit key"
+ },
+ {
+  "id": "Bastillion-28",
+  "verdict": "drop",
+  "reason": "Constant-time compare, not in-scope crypto primitive"
+ },
+ {
+  "id": "Bastillion-29",
+  "verdict": "keep",
+  "line": 150,
+  "reason": "12-byte AES-GCM IV"
+ },
+ {
+  "id": "Bastillion-30",
+  "verdict": "keep",
+  "line": 152,
+  "reason": "AES/GCM/NoPadding encrypt"
+ },
+ {
+  "id": "Bastillion-31",
+  "verdict": "keep",
+  "line": 153,
+  "reason": "AES key"
+ },
+ {
+  "id": "Bastillion-32",
+  "verdict": "keep",
+  "line": 154,
+  "reason": "AES-GCM 128-bit tag"
+ },
+ {
+  "id": "Bastillion-33",
+  "verdict": "keep",
+  "line": 181,
+  "reason": "AES/GCM/NoPadding decrypt"
+ },
+ {
+  "id": "Bastillion-34",
+  "verdict": "keep",
+  "line": 183,
+  "reason": "AES-GCM 128-bit tag"
+ },
+ {
+  "id": "Bastillion-35",
+  "verdict": "keep",
+  "line": 200,
+  "reason": "AES/ECB/PKCS5Padding legacy decrypt"
+ },
+ {
+  "id": "Bastillion-36",
+  "verdict": "keep",
+  "line": 201,
+  "reason": "AES key (ECB legacy)"
+ },
+ {
+  "id": "Bastillion-37",
+  "verdict": "keep",
+  "line": 56,
+  "reason": "JCEKS keystore load"
+ },
+ {
+  "id": "Bastillion-38",
+  "verdict": "keep",
+  "line": 76,
+  "reason": "JCEKS secret key entry read"
+ },
+ {
+  "id": "Bastillion-39",
+  "verdict": "keep",
+  "line": 89,
+  "reason": "AES secret key stored in keystore"
+ },
+ {
+  "id": "Bastillion-40",
+  "verdict": "keep",
+  "line": 110,
+  "reason": "JCEKS keystore create"
+ },
+ {
+  "id": "Bastillion-41",
+  "verdict": "keep",
+  "line": 115,
+  "reason": "AES key generation"
+ },
+ {
+  "id": "Bastillion-42",
+  "verdict": "keep",
+  "line": 116,
+  "reason": "AES-256 key size"
+ },
+ {
+  "id": "Bastillion-43",
+  "verdict": "keep",
+  "line": 182,
+  "reason": "keytool PKCS12 keystore generation"
+ },
+ {
+  "id": "Bastillion-44",
+  "verdict": "keep",
+  "line": 137,
+  "reason": "Keystore key pair for SAML SP"
+ },
+ {
+  "id": "Bastillion-45",
+  "verdict": "keep",
+  "line": 173,
+  "reason": "keytool PKCS12 keystore generation"
+ },
+ {
+  "id": "Bastillion-46",
+  "verdict": "keep",
+  "line": 259,
+  "reason": "Parses OpenSSH private key PEM"
+ },
+ {
+  "id": "Bastillion-47",
+  "verdict": "keep",
+  "line": 127,
+  "reason": "Builds Ed25519 SSH certificate"
+ },
+ {
+  "id": "Bastillion-48",
+  "verdict": "keep",
+  "line": 67,
+  "reason": "RSA key length bounds for generation"
+ },
+ {
+  "id": "Bastillion-49",
+  "verdict": "drop",
+  "reason": "Type branch; curve sizes set kept at line 49 of SSHUtil duplicate"
+ },
+ {
+  "id": "Bastillion-50",
+  "verdict": "keep",
+  "line": 160,
+  "reason": "SSH key type name table"
+ },
+ {
+  "id": "Bastillion-51",
+  "verdict": "drop",
+  "reason": "Cipher-none detection only, no algorithm configured"
+ },
+ {
+  "id": "Bastillion-52",
+  "verdict": "drop",
+  "reason": "Config default only"
+ }
+]

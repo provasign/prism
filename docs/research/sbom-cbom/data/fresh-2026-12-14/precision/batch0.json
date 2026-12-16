@@ -1,0 +1,334 @@
+[
+ {
+  "repo": "PKI.js",
+  "file": "src/CryptoEngine/AbstractCryptoEngine.ts",
+  "line": 174,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f040"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/EnvelopedData.ts",
+  "line": 649,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f115"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "test/NodeEngine/NodeEngineNodeSpecific.ts",
+  "line": 10,
+  "claim": {
+   "name": "unspecified hash",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  },
+  "id": "f328"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "test/NodeEngine/NodeEngineNodeSpecific.ts",
+  "line": 46,
+  "claim": {
+   "name": "unspecified algorithm",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "other",
+    "cryptoFunctions": [
+     "decrypt",
+     "encrypt",
+     "keygen"
+    ]
+   }
+  },
+  "id": "f207"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "test/NodeEngine/NodeEngineNodeSpecific.ts",
+  "line": 83,
+  "claim": {
+   "name": "unspecified algorithm",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "other",
+    "cryptoFunctions": [
+     "decrypt",
+     "encrypt",
+     "keygen"
+    ]
+   }
+  },
+  "id": "f200"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "test/NodeEngine/NodeEngineNodeSpecific.ts",
+  "line": 409,
+  "claim": {
+   "name": "HMAC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac",
+    "cryptoFunctions": [
+     "tag"
+    ]
+   }
+  },
+  "id": "f041"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "website/src/content/docs/examples/signing-and-encryption-with-CMS/working-with-CMS-signing.example.ts",
+  "line": 13,
+  "claim": {
+   "name": "SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  },
+  "id": "f050"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/archiver/benchmark_cmd.py",
+  "line": 333,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f076"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/chunkers/phte_core.h",
+  "line": 277,
+  "claim": {
+   "name": "ENCRYPTION (see usage)",
+   "assetType": "algorithm"
+  },
+  "id": "f182"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/chunkers/phte_core.h",
+  "line": 279,
+  "claim": {
+   "name": "EVP (see usage)",
+   "assetType": "algorithm"
+  },
+  "id": "f260"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/crypto/file_integrity.py",
+  "line": 1,
+  "claim": {
+   "name": "HASHING (see usage)",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash"
+   }
+  },
+  "id": "f196"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/crypto/file_integrity.py",
+  "line": 4,
+  "claim": {
+   "name": "HMAC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac"
+   }
+  },
+  "id": "f293"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/crypto/file_integrity.py",
+  "line": 111,
+  "claim": {
+   "name": "Use of algorithm SHA256"
+  },
+  "id": "f270"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/crypto/key.py",
+  "line": 5,
+  "claim": {
+   "name": "SHA256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash"
+   }
+  },
+  "id": "f047"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/crypto/key.py",
+  "line": 5,
+  "claim": {
+   "name": "Use of algorithm SHA256"
+  },
+  "id": "f258"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/digests.py",
+  "line": 66,
+  "claim": {
+   "name": "Use of algorithm UNKNOWN"
+  },
+  "id": "f029"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/helpers/fs.py",
+  "line": 2,
+  "claim": {
+   "name": "HASHING (see usage)",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash"
+   }
+  },
+  "id": "f269"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/helpers/fs.py",
+  "line": 392,
+  "claim": {
+   "name": "Use of algorithm SHA256"
+  },
+  "id": "f334"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/helpers/parseformat.py",
+  "line": 18,
+  "claim": {
+   "name": "Use of algorithm SHA256"
+  },
+  "id": "f110"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/legacy/crypto/key.py",
+  "line": 22,
+  "claim": {
+   "name": "Use of key derivation algorithm PBKDF2HMAC"
+  },
+  "id": "f292"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/legacy/repository.py",
+  "line": 325,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f134"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/testsuite/archiver/check_cmd_test.py",
+  "line": 1196,
+  "claim": {
+   "name": "HARDCODED_KEY",
+   "assetType": "algorithm"
+  },
+  "id": "f242"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/testsuite/archiver/compact_cmd_test.py",
+  "line": 134,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f212"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/testsuite/archiver/compact_cmd_test.py",
+  "line": 415,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f301"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/testsuite/archiver/compact_cmd_test.py",
+  "line": 572,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f035"
+ }
+]

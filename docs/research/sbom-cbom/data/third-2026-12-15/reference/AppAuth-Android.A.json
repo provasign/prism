@@ -1,0 +1,51 @@
+[
+ {
+  "repo": "AppAuth-Android",
+  "file": "library/java/net/openid/appauth/AuthorizationManagementUtil.java",
+  "line": 37,
+  "api": "SecureRandom",
+  "what": "secure random for OAuth state (16 bytes)"
+ },
+ {
+  "repo": "AppAuth-Android",
+  "file": "library/java/net/openid/appauth/AuthorizationManagementUtil.java",
+  "line": 39,
+  "api": "SecureRandom.nextBytes",
+  "what": "secure random bytes for state parameter"
+ },
+ {
+  "repo": "AppAuth-Android",
+  "file": "library/java/net/openid/appauth/CodeVerifierUtil.java",
+  "line": 113,
+  "api": "SecureRandom",
+  "what": "secure random source for PKCE code verifier"
+ },
+ {
+  "repo": "AppAuth-Android",
+  "file": "library/java/net/openid/appauth/CodeVerifierUtil.java",
+  "line": 127,
+  "api": "SecureRandom.nextBytes",
+  "what": "random bytes for PKCE code verifier"
+ },
+ {
+  "repo": "AppAuth-Android",
+  "file": "library/java/net/openid/appauth/CodeVerifierUtil.java",
+  "line": 139,
+  "api": "MessageDigest.getInstance",
+  "what": "SHA-256 (PKCE S256 code challenge)"
+ },
+ {
+  "repo": "AppAuth-Android",
+  "file": "library/java/net/openid/appauth/CodeVerifierUtil.java",
+  "line": 159,
+  "api": "MessageDigest.getInstance",
+  "what": "SHA-256 (probe for PKCE S256 support)"
+ },
+ {
+  "repo": "AppAuth-Android",
+  "file": "library/java/net/openid/appauth/browser/BrowserDescriptor.java",
+  "line": 150,
+  "api": "MessageDigest.getInstance",
+  "what": "SHA-512 of browser app signature"
+ }
+]

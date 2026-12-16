@@ -1,0 +1,185 @@
+[
+ {
+  "id": "lego-1",
+  "verdict": "keep",
+  "line": 91,
+  "reason": "CSR template built"
+ },
+ {
+  "id": "lego-2",
+  "verdict": "keep",
+  "line": 109,
+  "reason": "PEM encode of key/CSR/cert"
+ },
+ {
+  "id": "lego-3",
+  "verdict": "keep",
+  "line": 113,
+  "reason": "PEM decode of key/CSR/cert"
+ },
+ {
+  "id": "lego-4",
+  "verdict": "keep",
+  "line": 243,
+  "reason": "x509 self-signed cert template"
+ },
+ {
+  "id": "lego-5",
+  "verdict": "drop",
+  "reason": "import only"
+ },
+ {
+  "id": "lego-6",
+  "verdict": "drop",
+  "reason": "type-only switch case"
+ },
+ {
+  "id": "lego-7",
+  "verdict": "drop",
+  "reason": "type-only switch case"
+ },
+ {
+  "id": "lego-8",
+  "verdict": "drop",
+  "reason": "type-only switch case"
+ },
+ {
+  "id": "lego-9",
+  "verdict": "drop",
+  "reason": "type-only switch case"
+ },
+ {
+  "id": "lego-10",
+  "verdict": "drop",
+  "reason": "type-only switch case"
+ },
+ {
+  "id": "lego-11",
+  "verdict": "keep",
+  "line": 44,
+  "reason": "private key parse with password"
+ },
+ {
+  "id": "lego-12",
+  "verdict": "keep",
+  "line": 380,
+  "reason": "CSR creation with private key"
+ },
+ {
+  "id": "lego-13",
+  "verdict": "keep",
+  "line": 695,
+  "reason": "private key generation"
+ },
+ {
+  "id": "lego-14",
+  "verdict": "keep",
+  "line": 332,
+  "reason": "account key generation"
+ },
+ {
+  "id": "lego-15",
+  "verdict": "keep",
+  "line": 104,
+  "reason": "account key generation for rollover"
+ },
+ {
+  "id": "lego-16",
+  "verdict": "keep",
+  "line": 91,
+  "reason": "PEM private key parse"
+ },
+ {
+  "id": "lego-17",
+  "verdict": "keep",
+  "line": 129,
+  "reason": "CSR PEM decode"
+ },
+ {
+  "id": "lego-18",
+  "verdict": "keep",
+  "line": 108,
+  "reason": "cert PEM decode"
+ },
+ {
+  "id": "lego-19",
+  "verdict": "keep",
+  "line": 128,
+  "reason": "PKCS#12 encoder selection"
+ },
+ {
+  "id": "lego-20",
+  "verdict": "keep",
+  "line": 47,
+  "reason": "TLS verification disabled"
+ },
+ {
+  "id": "lego-21",
+  "verdict": "keep",
+  "line": 181,
+  "reason": "TLS verification disabled"
+ },
+ {
+  "id": "lego-22",
+  "verdict": "keep",
+  "line": 151,
+  "reason": "issuer cert PEM decode"
+ },
+ {
+  "id": "lego-23",
+  "verdict": "keep",
+  "line": 165,
+  "reason": "chain PEM decode"
+ },
+ {
+  "id": "lego-24",
+  "verdict": "keep",
+  "line": 99,
+  "reason": "TLS Feature extension in CSR"
+ },
+ {
+  "id": "lego-25",
+  "verdict": "keep",
+  "line": 251,
+  "reason": "x509 key usage on cert"
+ },
+ {
+  "id": "lego-26",
+  "verdict": "drop",
+  "reason": "constant naming default password"
+ },
+ {
+  "id": "lego-27",
+  "verdict": "keep",
+  "line": 140,
+  "reason": "JWS signing of payload"
+ },
+ {
+  "id": "lego-28",
+  "verdict": "drop",
+  "reason": "base64 of AKI, no crypto"
+ },
+ {
+  "id": "lego-29",
+  "verdict": "drop",
+  "reason": "function signature; parse is line 44 (lego-11)"
+ },
+ {
+  "id": "lego-30",
+  "verdict": "keep",
+  "line": 101,
+  "reason": "HMAC-SHA1 TSIG default algorithm"
+ },
+ {
+  "id": "lego-31",
+  "verdict": "keep",
+  "line": 355,
+  "reason": "HMAC-SHA1 TSIG fallback algorithm"
+ },
+ {
+  "id": "lego-32",
+  "verdict": "keep",
+  "line": 362,
+  "reason": "TSIG algorithm HMAC list"
+ }
+]

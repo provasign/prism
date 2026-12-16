@@ -1,0 +1,58 @@
+[
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-system/src/main/java/vip/eladmin/system/service/impl/VerifyServiceImpl.java",
+  "line": 58,
+  "api": "SecureRandom.nextInt",
+  "what": "6-digit verification code",
+  "id": "eladmin-1"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-modules/eladmin-tools/src/main/java/vip/eladmin/tools/utils/AlipayUtils.java",
+  "line": 49,
+  "api": "SecureRandom.nextInt",
+  "what": "6-digit random order suffix",
+  "id": "eladmin-2"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-modules/eladmin-tools/src/main/java/vip/eladmin/tools/service/impl/AliPayServiceImpl.java",
+  "line": 229,
+  "api": "normalizeSignType",
+  "what": "sign type table RSA2 / RSA",
+  "id": "eladmin-3"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-common/src/main/java/vip/eladmin/common/config/RedissonConfiguration.java",
+  "line": 62,
+  "api": "RedisProperties.isSsl",
+  "what": "Redis TLS (rediss://)",
+  "id": "eladmin-4"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-modules/eladmin-tools/src/main/java/vip/eladmin/tools/model/entity/AlipayConfig.java",
+  "line": 53,
+  "api": "signType",
+  "what": "RSA2 default signature algorithm",
+  "id": "eladmin-5"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-server/src/main/resources/config/application-dev.yml",
+  "line": 7,
+  "api": "JDBC useSSL=false",
+  "what": "MySQL TLS disabled",
+  "id": "eladmin-6"
+ },
+ {
+  "repo": "eladmin",
+  "file": "eladmin/eladmin-server/src/main/resources/config/application-prod.yml",
+  "line": 7,
+  "api": "JDBC useSSL=false",
+  "what": "MySQL TLS disabled",
+  "id": "eladmin-7"
+ }
+]

@@ -110,7 +110,7 @@ func cbomJSNameRefs(root string, have []grove.ExternalRef) []grove.ExternalRef {
 
 func cbomJSFileRefs(abs, rel string) []grove.ExternalRef {
 	src, err := os.ReadFile(abs)
-	if err != nil || !jsMayUseCrypto(src) {
+	if err != nil || !jsMayUseCrypto(src) && !reJSLibImport.Match(src) && !reJSLibRequire.Match(src) {
 		return nil
 	}
 	code := jsStripComments(string(src))
@@ -188,7 +188,8 @@ func cbomJSFileRefs(abs, rel string) []grove.ExternalRef {
 			}
 		}
 	}
-	return append(out, jsValueCalls(lines, out)...)
+	out = append(out, jsValueCalls(lines, out)...)
+	return append(out, cbomJSLibRefs(code, lines, offsets, rel)...)
 }
 
 // jsMayUseCrypto is a cheap test before a file is read closely.
@@ -420,7 +421,8 @@ func jsShadowed(lines []string, at int, name string) bool {
 		`|\bfunction\b[^(]*\([^)]*\b` + q + `\b|\(([^()]*[\s,])?` + q + `(\s*[,)])[^\n]*=>`)
 	for i := at; i >= 0 && i > at-400; i-- {
 		l := lines[i]
-		if !strings.Contains(l, name) || !decl.MatchString(l) || reJSRequire.MatchString(l) || reJSImport.MatchString(l) {
+		if !strings.Contains(l, name) || !decl.MatchString(l) || reJSRequire.MatchString(l) || reJSImport.MatchString(l) ||
+			reJSLibRequire.MatchString(l) || reJSLibImport.MatchString(l) {
 			continue
 		}
 		// The declaration's block is still open at the call: the depth

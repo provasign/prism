@@ -1,0 +1,105 @@
+[
+ {
+  "id": "xpipe-1",
+  "verdict": "keep",
+  "line": 323,
+  "reason": "X.509 certificate DER encoding for PEM"
+ },
+ {
+  "id": "xpipe-2",
+  "verdict": "keep",
+  "line": 37,
+  "reason": "SSLParameters fixing TLSv1.2 protocol"
+ },
+ {
+  "id": "xpipe-3",
+  "verdict": "keep",
+  "line": 127,
+  "reason": "PGP signing of release artifacts"
+ },
+ {
+  "id": "xpipe-4",
+  "verdict": "keep",
+  "line": 134,
+  "reason": "PGP signing of checksums file"
+ },
+ {
+  "id": "xpipe-5",
+  "verdict": "keep",
+  "line": 19,
+  "reason": "Argon2id KDF iterations parameter"
+ },
+ {
+  "id": "xpipe-6",
+  "verdict": "drop",
+  "reason": "non-secure java.util.Random, not a cryptographic API"
+ },
+ {
+  "id": "xpipe-7",
+  "verdict": "drop",
+  "reason": "string prefix check, no crypto API call"
+ },
+ {
+  "id": "xpipe-8",
+  "verdict": "keep",
+  "line": 79,
+  "reason": "SHA-256 passed to MessageDigest fingerprint"
+ },
+ {
+  "id": "xpipe-9",
+  "verdict": "keep",
+  "line": 80,
+  "reason": "SHA-1 passed to MessageDigest fingerprint"
+ },
+ {
+  "id": "xpipe-10",
+  "verdict": "keep",
+  "line": 151,
+  "reason": "UUID.randomUUID used as local auth secret"
+ },
+ {
+  "id": "xpipe-11",
+  "verdict": "keep",
+  "line": 48,
+  "reason": "UUID.randomUUID used as session token"
+ },
+ {
+  "id": "xpipe-12",
+  "verdict": "keep",
+  "line": 167,
+  "reason": "KeyStore.getCertificate reads X.509 trust anchors"
+ },
+ {
+  "id": "xpipe-13",
+  "verdict": "drop",
+  "reason": "duplicate of xpipe-1 on same line"
+ },
+ {
+  "id": "xpipe-14",
+  "verdict": "keep",
+  "line": 321,
+  "reason": "PEM certificate serialization"
+ },
+ {
+  "id": "xpipe-15",
+  "verdict": "keep",
+  "line": 42,
+  "reason": "custom X509TrustManager for TLS certificate trust"
+ },
+ {
+  "id": "xpipe-16",
+  "verdict": "keep",
+  "line": 31,
+  "reason": "SSLContext created with TLS protocol"
+ },
+ {
+  "id": "xpipe-17",
+  "verdict": "drop",
+  "reason": "pure delegation, no algorithm fixed"
+ },
+ {
+  "id": "xpipe-18",
+  "verdict": "drop",
+  "reason": "pure delegation, no algorithm fixed"
+ }
+]

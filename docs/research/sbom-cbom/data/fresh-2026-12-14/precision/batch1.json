@@ -1,0 +1,276 @@
+[
+ {
+  "repo": "borg",
+  "file": "src/borg/testsuite/archiver/create_cmd_test.py",
+  "line": 2163,
+  "claim": {
+   "name": "Use of algorithm SHA256"
+  },
+  "id": "f317"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/testsuite/archiver/tar_cmds_test.py",
+  "line": 241,
+  "claim": {
+   "name": "Use of algorithm SHA256"
+  },
+  "id": "f217"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/testsuite/archiver/tar_cmds_test.py",
+  "line": 241,
+  "claim": {
+   "name": "SHA256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash"
+   }
+  },
+  "id": "f390"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/testsuite/archiver/transfer_cmd_test.py",
+  "line": 5,
+  "claim": {
+   "name": "INSECURE_PRNG",
+   "assetType": "algorithm"
+  },
+  "id": "f060"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/testsuite/archiver/transfer_cmd_test.py",
+  "line": 587,
+  "claim": {
+   "name": "SHA256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash"
+   }
+  },
+  "id": "f001"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/testsuite/archiver/transfer_cmd_test.py",
+  "line": 587,
+  "claim": {
+   "name": "Use of algorithm SHA256"
+  },
+  "id": "f121"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/testsuite/archiver/transfer_cmd_test.py",
+  "line": 612,
+  "claim": {
+   "name": "Use of algorithm SHA256"
+  },
+  "id": "f028"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/testsuite/benchmark_test.py",
+  "line": 51,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f348"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/testsuite/cache_test.py",
+  "line": 573,
+  "claim": {
+   "name": "Use of algorithm SHA256"
+  },
+  "id": "f330"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/testsuite/chunkers/buzhash64_test.py",
+  "line": 1,
+  "claim": {
+   "name": "Use of algorithm SHA256"
+  },
+  "id": "f187"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/testsuite/chunkers/fastcdc_test.py",
+  "line": 1,
+  "claim": {
+   "name": "Use of algorithm SHA256"
+  },
+  "id": "f071"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/testsuite/chunkers/fastcdc_test.py",
+  "line": 202,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f295"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/testsuite/chunkers/fixed_test.py",
+  "line": 3,
+  "claim": {
+   "name": "INSECURE_PRNG",
+   "assetType": "algorithm"
+  },
+  "id": "f279"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/testsuite/chunkers/phte_chunkers_test.py",
+  "line": 10,
+  "claim": {
+   "name": "Use of algorithm SHA256"
+  },
+  "id": "f294"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/testsuite/chunkers/phte_chunkers_test.py",
+  "line": 14,
+  "claim": {
+   "name": "INSECURE_PRNG",
+   "assetType": "algorithm"
+  },
+  "id": "f234"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/testsuite/chunkers/toeplitz_aes_test.py",
+  "line": 3,
+  "claim": {
+   "name": "INSECURE_PRNG",
+   "assetType": "algorithm"
+  },
+  "id": "f284"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/testsuite/chunkers/toeplitz_aes_test.py",
+  "line": 20,
+  "claim": {
+   "name": "SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  },
+  "id": "f370"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/testsuite/crypto/crypto_test.py",
+  "line": 11,
+  "claim": {
+   "name": "Use of algorithm SHA256"
+  },
+  "id": "f339"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/testsuite/crypto/file_integrity_test.py",
+  "line": 1,
+  "claim": {
+   "name": "HASHING (see usage)",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash"
+   }
+  },
+  "id": "f197"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/testsuite/crypto/file_integrity_test.py",
+  "line": 164,
+  "claim": {
+   "name": "Use of algorithm SHA256"
+  },
+  "id": "f248"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/testsuite/crypto/file_integrity_test.py",
+  "line": 164,
+  "claim": {
+   "name": "SHA256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash"
+   }
+  },
+  "id": "f277"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/testsuite/crypto/file_integrity_test.py",
+  "line": 171,
+  "claim": {
+   "name": "Use of algorithm SHA256"
+  },
+  "id": "f362"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/testsuite/crypto/file_integrity_test.py",
+  "line": 179,
+  "claim": {
+   "name": "Use of algorithm SHA256"
+  },
+  "id": "f120"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/testsuite/crypto/low_level_test.py",
+  "line": 126,
+  "claim": {
+   "name": "HARDCODED_KEY",
+   "assetType": "algorithm"
+  },
+  "id": "f173"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/testsuite/crypto/sealed_stream_test.py",
+  "line": 112,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f313"
+ }
+]

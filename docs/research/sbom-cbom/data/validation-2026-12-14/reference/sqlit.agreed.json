@@ -1,0 +1,498 @@
+[
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/duckdb/data_files.py",
+  "line": 104,
+  "api": "hashlib.sha1",
+  "what": "SHA-1",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/query/store/saved_queries.py",
+  "line": 52,
+  "api": "hashlib.sha256",
+  "what": "SHA-256",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/query/store/saved_queries.py",
+  "line": 74,
+  "api": "hashlib.sha256",
+  "what": "SHA-256",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/query/store/saved_queries.py",
+  "line": 159,
+  "api": "hashlib.sha256",
+  "what": "SHA-256",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/query/store/saved_queries.py",
+  "line": 61,
+  "api": "hashlib.sha256",
+  "what": "SHA-256 (incremental)",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/query/store/saved_queries.py",
+  "line": 379,
+  "api": "hashlib.sha256",
+  "what": "SHA-256 (incremental)",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/query/store/saved_queries.py",
+  "line": 405,
+  "api": "secrets.token_hex",
+  "what": "random 8-byte hex token (temp file name)",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/query/store/history.py",
+  "line": 80,
+  "api": "hashlib.sha256",
+  "what": "SHA-256",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/query/store/history.py",
+  "line": 86,
+  "api": "hashlib.sha256",
+  "what": "SHA-256",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/app/credentials.py",
+  "line": 115,
+  "api": "secrets.token_hex",
+  "what": "random 8-byte hex token (keyring probe key)",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/app/tunnel.py",
+  "line": 76,
+  "api": "sshtunnel ssh_pkey",
+  "what": "SSH private key file auth",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/app/tunnel.py",
+  "line": 83,
+  "api": "sshtunnel.SSHTunnelForwarder",
+  "what": "SSH tunnel (paramiko)",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/mysql/adapter.py",
+  "line": 99,
+  "api": "pymysql ssl_params/ca",
+  "what": "TLS CA certificate",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/mysql/adapter.py",
+  "line": 101,
+  "api": "pymysql ssl_params/cert",
+  "what": "TLS client certificate",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/mysql/adapter.py",
+  "line": 103,
+  "api": "pymysql ssl_params/key",
+  "what": "TLS client key",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/mysql/adapter.py",
+  "line": 106,
+  "api": "pymysql ssl_params/ssl.CERT_REQUIRED",
+  "what": "TLS server certificate verification required",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/mysql/adapter.py",
+  "line": 108,
+  "api": "pymysql ssl_params/ssl.CERT_NONE",
+  "what": "TLS no certificate verification",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/mysql/adapter.py",
+  "line": 110,
+  "api": "pymysql ssl_params/check_hostname",
+  "what": "TLS hostname verification",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/mariadb/adapter.py",
+  "line": 97,
+  "api": "pymysql ssl_params/ca",
+  "what": "TLS CA certificate",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/mariadb/adapter.py",
+  "line": 99,
+  "api": "pymysql ssl_params/cert",
+  "what": "TLS client certificate",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/mariadb/adapter.py",
+  "line": 101,
+  "api": "pymysql ssl_params/key",
+  "what": "TLS client key",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/mariadb/adapter.py",
+  "line": 104,
+  "api": "pymysql ssl_params/ssl.CERT_REQUIRED",
+  "what": "TLS server certificate verification required",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/mariadb/adapter.py",
+  "line": 106,
+  "api": "pymysql ssl_params/ssl.CERT_NONE",
+  "what": "TLS no certificate verification",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/mariadb/adapter.py",
+  "line": 108,
+  "api": "pymysql ssl_params/check_hostname",
+  "what": "TLS hostname verification",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/exasol/adapter.py",
+  "line": 96,
+  "api": "ssl.CERT_NONE",
+  "what": "TLS no certificate verification (websocket)",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/exasol/adapter.py",
+  "line": 98,
+  "api": "ssl.CERT_REQUIRED",
+  "what": "TLS certificate required + hostname check (websocket)",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/exasol/adapter.py",
+  "line": 101,
+  "api": "websocket_sslopt ca_certs",
+  "what": "TLS CA certificate",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/exasol/adapter.py",
+  "line": 103,
+  "api": "websocket_sslopt certfile",
+  "what": "TLS client certificate",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/exasol/adapter.py",
+  "line": 105,
+  "api": "websocket_sslopt keyfile",
+  "what": "TLS client key",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/postgresql/adapter.py",
+  "line": 124,
+  "api": "psycopg2 connect sslmode",
+  "what": "TLS mode (disable/require/verify-ca/verify-full)",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/postgresql/adapter.py",
+  "line": 127,
+  "api": "psycopg2 connect sslrootcert",
+  "what": "TLS CA certificate",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/postgresql/adapter.py",
+  "line": 129,
+  "api": "psycopg2 connect sslcert",
+  "what": "TLS client certificate",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/postgresql/adapter.py",
+  "line": 131,
+  "api": "psycopg2 connect sslkey",
+  "what": "TLS client key",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/postgresql/adapter.py",
+  "line": 133,
+  "api": "psycopg2 connect sslpassword",
+  "what": "TLS client key password",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/cockroachdb/adapter.py",
+  "line": 76,
+  "api": "connect sslmode",
+  "what": "TLS disabled by default",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/cockroachdb/adapter.py",
+  "line": 78,
+  "api": "connect sslmode",
+  "what": "TLS mode",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/cockroachdb/adapter.py",
+  "line": 82,
+  "api": "connect sslrootcert",
+  "what": "TLS CA certificate",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/cockroachdb/adapter.py",
+  "line": 84,
+  "api": "connect sslcert",
+  "what": "TLS client certificate",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/cockroachdb/adapter.py",
+  "line": 86,
+  "api": "connect sslkey",
+  "what": "TLS client key",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/cockroachdb/adapter.py",
+  "line": 88,
+  "api": "connect sslpassword",
+  "what": "TLS client key password",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/redshift/adapter.py",
+  "line": 122,
+  "api": "connect ssl=False",
+  "what": "TLS disabled",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/redshift/adapter.py",
+  "line": 124,
+  "api": "connect ssl=True",
+  "what": "TLS enabled",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/redshift/adapter.py",
+  "line": 126,
+  "api": "connect sslmode",
+  "what": "TLS mode",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/redshift/adapter.py",
+  "line": 128,
+  "api": "connect sslrootcert",
+  "what": "TLS CA certificate",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/redshift/adapter.py",
+  "line": 130,
+  "api": "connect sslcert",
+  "what": "TLS client certificate",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/redshift/adapter.py",
+  "line": 132,
+  "api": "connect sslkey",
+  "what": "TLS client key",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/clickhouse/adapter.py",
+  "line": 136,
+  "api": "clickhouse connect ca_cert",
+  "what": "TLS CA certificate",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/clickhouse/adapter.py",
+  "line": 138,
+  "api": "clickhouse connect client_cert",
+  "what": "TLS client certificate",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/clickhouse/adapter.py",
+  "line": 140,
+  "api": "clickhouse connect client_cert_key",
+  "what": "TLS client key",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/clickhouse/adapter.py",
+  "line": 142,
+  "api": "clickhouse connect verify",
+  "what": "TLS server certificate verification on/off",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/mssql/adapter.py",
+  "line": 300,
+  "api": "ODBC connection string",
+  "what": "TLS TrustServerCertificate=yes (local host)",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/mssql/adapter.py",
+  "line": 305,
+  "api": "ODBC connection string",
+  "what": "TLS Encrypt=yes/no",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/mssql/adapter.py",
+  "line": 306,
+  "api": "ODBC connection string",
+  "what": "TLS TrustServerCertificate yes/no",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/flight/adapter.py",
+  "line": 112,
+  "api": "grpc+tls scheme",
+  "what": "gRPC TLS",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/flight/adapter.py",
+  "line": 131,
+  "api": "adbc tls_skip_verify",
+  "what": "TLS skip certificate verification",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/impala/adapter.py",
+  "line": 98,
+  "api": "impala use_ssl",
+  "what": "TLS enabled",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/surrealdb/adapter.py",
+  "line": 106,
+  "api": "wss scheme",
+  "what": "WebSocket TLS",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/snowflake/adapter.py",
+  "line": 100,
+  "api": "snowflake private_key_file",
+  "what": "key-pair authentication private key",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/snowflake/adapter.py",
+  "line": 102,
+  "api": "snowflake private_key_file_pwd",
+  "what": "encrypted private key passphrase",
+  "source": "both"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/ui/connection_error_handlers.py",
+  "line": 172,
+  "api": "config tls_mode",
+  "what": "TLS require (no verification)",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/ui/connection_error_handlers.py",
+  "line": 173,
+  "api": "config tls_trust_server_certificate",
+  "what": "TLS trust server certificate",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/clickhouse/adapter.py",
+  "line": 121,
+  "api": "connect_args secure",
+  "what": "HTTPS/TLS enabled",
+  "source": "adjudicated"
+ }
+]

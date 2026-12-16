@@ -1,0 +1,154 @@
+[
+ {
+  "repo": "django-allauth",
+  "file": "allauth/idp/oidc/internal/tokens.py",
+  "line": 39,
+  "api": "jwt.decode(algorithms=)",
+  "what": "JWT algorithm table RS256",
+  "id": "django-allauth-1"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/idp/oidc/internal/tokens.py",
+  "line": 17,
+  "api": "jwt.get_unverified_header",
+  "what": "JWT header parse (kid)",
+  "id": "django-allauth-2"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/core/internal/jwkkit.py",
+  "line": 40,
+  "api": "cryptography.hazmat.primitives.asymmetric.rsa.RSAPrivateKey",
+  "what": "RSA private key type check",
+  "id": "django-allauth-3"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/socialaccount/internal/jwtkit.py",
+  "line": 46,
+  "api": "alg default",
+  "what": "RS256 default JWK alg",
+  "id": "django-allauth-4"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/socialaccount/internal/jwtkit.py",
+  "line": 55,
+  "api": "jwt.get_unverified_header",
+  "what": "JWT header alg/kid read",
+  "id": "django-allauth-5"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/socialaccount/providers/saml/utils.py",
+  "line": 72,
+  "api": "privateKey",
+  "what": "SAML SP private key config",
+  "id": "django-allauth-6"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/socialaccount/providers/saml/utils.py",
+  "line": 110,
+  "api": "signMetadata",
+  "what": "SAML metadata signing option",
+  "id": "django-allauth-7"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/socialaccount/providers/saml/utils.py",
+  "line": 111,
+  "api": "wantAssertionsEncrypted",
+  "what": "SAML assertion encryption option",
+  "id": "django-allauth-8"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/socialaccount/providers/saml/utils.py",
+  "line": 112,
+  "api": "wantAssertionsSigned",
+  "what": "SAML assertion signature required option",
+  "id": "django-allauth-9"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/socialaccount/providers/saml/utils.py",
+  "line": 113,
+  "api": "wantMessagesSigned",
+  "what": "SAML message signature required option",
+  "id": "django-allauth-10"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/headless/tokens/strategies/jwt/internal.py",
+  "line": 99,
+  "api": "Cipher.decryptor",
+  "what": "AES-256-CTR decrypt session key",
+  "id": "django-allauth-11"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/account/internal/flows/password_reset.py",
+  "line": 103,
+  "api": "make_token",
+  "what": "HMAC-based password reset token",
+  "id": "django-allauth-12"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/account/forms.py",
+  "line": 691,
+  "api": "check_token",
+  "what": "HMAC password reset token verification",
+  "id": "django-allauth-13"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/socialaccount/providers/oauth/oauth1_auth.py",
+  "line": 120,
+  "api": "oauthlib Client.sign",
+  "what": "OAuth1 request signing (method from signature_method, default HMAC-SHA1)",
+  "id": "django-allauth-14"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/core/internal/jwkkit.py",
+  "line": 14,
+  "api": "JWK_REQUIRED_MEMBERS",
+  "what": "JWK key type table EC/RSA/oct members (RFC 7638)",
+  "id": "django-allauth-15"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/account/forms.py",
+  "line": 45,
+  "api": "PASSWORD_RESET_TOKEN_GENERATOR instance",
+  "what": "password reset token generator instance",
+  "id": "django-allauth-16"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/account/adapter.py",
+  "line": 378,
+  "api": "user.set_password",
+  "what": "Django password hashing",
+  "id": "django-allauth-17"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/account/adapter.py",
+  "line": 626,
+  "api": "user.set_password",
+  "what": "Django password hashing",
+  "id": "django-allauth-18"
+ },
+ {
+  "repo": "django-allauth",
+  "file": "allauth/account/auth_backends.py",
+  "line": 100,
+  "api": "user.set_password",
+  "what": "Django password hasher run to equalize timing",
+  "id": "django-allauth-19"
+ }
+]

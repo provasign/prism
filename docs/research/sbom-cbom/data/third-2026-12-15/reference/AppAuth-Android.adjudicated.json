@@ -1,0 +1,10 @@
+[
+{"id":"AppAuth-Android-1","verdict":"drop","reason":"Constant naming 'S256' only; no crypto call or algorithm table"},
+{"id":"AppAuth-Android-2","verdict":"keep","line":60,"reason":"Trust-all X509TrustManager configures TLS certificate validation"},
+{"id":"AppAuth-Android-3","verdict":"keep","line":72,"reason":"Accept-all HostnameVerifier configures TLS"},
+{"id":"AppAuth-Android-4","verdict":"keep","line":84,"reason":"SSLContext.getInstance(\"SSL\") selects TLS protocol"},
+{"id":"AppAuth-Android-5","verdict":"keep","line":93,"reason":"SSLContext.init with trust managers and SecureRandom"},
+{"id":"AppAuth-Android-6","verdict":"keep","line":120,"reason":"Sets TLS socket factory from custom SSLContext"},
+{"id":"AppAuth-Android-7","verdict":"keep","line":121,"reason":"Sets hostname verifier on HTTPS connection"},
+{"id":"AppAuth-Android-8","verdict":"keep","line":10,"reason":"keytool generates RSA 2048 key (keyalg/keysize)"}
+]

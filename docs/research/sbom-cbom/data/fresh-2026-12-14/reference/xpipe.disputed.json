@@ -1,0 +1,146 @@
+[
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/core/AppCertStore.java",
+  "line": 320,
+  "api": "X509Certificate.getEncoded",
+  "what": "X.509 certificate DER to PEM serialization",
+  "id": "xpipe-1"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/beacon/BeaconClient.java",
+  "line": 34,
+  "api": "SSLContextSpi",
+  "what": "stub SSLContext Spi, TLS",
+  "id": "xpipe-2"
+ },
+ {
+  "repo": "xpipe",
+  "file": "dist/build.gradle",
+  "line": 127,
+  "api": "signing.sign",
+  "what": "PGP signing of release artifacts",
+  "id": "xpipe-3"
+ },
+ {
+  "repo": "xpipe",
+  "file": "dist/build.gradle",
+  "line": 134,
+  "api": "Sign.sign",
+  "what": "PGP signing of sha256sums.txt",
+  "id": "xpipe-4"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/secret/DataStorageEncryptionKey.java",
+  "line": 19,
+  "api": "Argon2Parameters.withIterations",
+  "what": "Argon2id 3 iterations",
+  "id": "xpipe-5"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/secret/InPlaceSecretValue.java",
+  "line": 70,
+  "api": "java.util.Random.nextBytes",
+  "what": "AES-GCM nonce from seeded non-secure Random (deterministic)",
+  "id": "xpipe-6"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/GithubReleaseDownloader.java",
+  "line": 133,
+  "api": "String.startsWith",
+  "what": "sha256: digest prefix check of GitHub asset digest",
+  "id": "xpipe-7"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/TlsCertificateFormat.java",
+  "line": 79,
+  "api": "fingerprint -> MessageDigest",
+  "what": "SHA-256 certificate fingerprint",
+  "id": "xpipe-8"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/TlsCertificateFormat.java",
+  "line": 80,
+  "api": "fingerprint -> MessageDigest",
+  "what": "SHA-1 certificate fingerprint",
+  "id": "xpipe-9"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/beacon/AppBeaconServer.java",
+  "line": 151,
+  "api": "UUID.randomUUID",
+  "what": "random local beacon auth secret",
+  "id": "xpipe-10"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/beacon/api/HandshakeExchange.java",
+  "line": 48,
+  "api": "UUID.randomUUID",
+  "what": "random beacon session token",
+  "id": "xpipe-11"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/core/AppCertStore.java",
+  "line": 167,
+  "api": "KeyStore.getCertificate",
+  "what": "X.509 trust anchors from cacerts",
+  "id": "xpipe-12"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/core/AppCertStore.java",
+  "line": 323,
+  "api": "X509Certificate.getEncoded",
+  "what": "X.509 DER encoding for PEM output",
+  "id": "xpipe-13"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/core/AppCertStore.java",
+  "line": 326,
+  "api": "PEM encode",
+  "what": "CERTIFICATE PEM serialization (base64 MIME 64 columns)",
+  "id": "xpipe-14"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/core/AppCertStore.java",
+  "line": 42,
+  "api": "X509TrustManager",
+  "what": "custom SavingTrustManager, prompts user to trust untrusted server certificates",
+  "id": "xpipe-15"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/beacon/BeaconClient.java",
+  "line": 26,
+  "api": "SSLContext subclass",
+  "what": "no-op TLS SSLContext stub for plain-http client (protocol TLS)",
+  "id": "xpipe-16"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/PerRequestHttpClient.java",
+  "line": 120,
+  "api": "HttpClient.sslContext",
+  "what": "delegates SSLContext",
+  "id": "xpipe-17"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/PerRequestHttpClient.java",
+  "line": 125,
+  "api": "HttpClient.sslParameters",
+  "what": "delegates SSLParameters",
+  "id": "xpipe-18"
+ }
+]

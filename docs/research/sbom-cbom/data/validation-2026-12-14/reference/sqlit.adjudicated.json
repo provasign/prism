@@ -1,0 +1,11 @@
+[
+{"id":"sqlit-1","verdict":"keep","line":172,"reason":"Sets TLS mode to require, a TLS configuration"},
+{"id":"sqlit-2","verdict":"keep","line":173,"reason":"Configures trusting server certificate without verification"},
+{"id":"sqlit-3","verdict":"keep","line":121,"reason":"Enables TLS (secure=True) on the connection"},
+{"id":"sqlit-4","verdict":"drop","reason":"Only selects driver auth class; no algorithm or crypto here"},
+{"id":"sqlit-5","verdict":"drop","reason":"Only selects driver auth class; no algorithm or crypto here"},
+{"id":"sqlit-6","verdict":"drop","reason":"Maps option names to driver constants; no algorithm fixed"},
+{"id":"sqlit-7","verdict":"drop","reason":"Passes a path to a library; code fixes no algorithm"},
+{"id":"sqlit-8","verdict":"drop","reason":"Passes a path to a library; code fixes no algorithm"},
+{"id":"sqlit-9","verdict":"drop","reason":"Remote OAuth call; no algorithm fixed, no local crypto"}
+]

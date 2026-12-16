@@ -1,0 +1,667 @@
+[
+ {
+  "repo": "oauth2-proxy",
+  "file": "providers/logingov.go",
+  "line": 43,
+  "api": "crypto/rand.Int",
+  "what": "secure random for nonce/state string"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "providers/logingov.go",
+  "line": 120,
+  "api": "jwt.ParseRSAPrivateKeyFromPEM",
+  "what": "RSA private key PEM parse (login.gov JWT signing key)"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "providers/logingov.go",
+  "line": 131,
+  "api": "jwt.ParseRSAPrivateKeyFromPEM",
+  "what": "RSA private key PEM parse from file"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "providers/logingov.go",
+  "line": 155,
+  "api": "jwt.ParseWithClaims",
+  "what": "JWT verify with JWKS public key (login.gov id_token)"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "providers/logingov.go",
+  "line": 156,
+  "api": "jose.JSONWebKeySet",
+  "what": "JWKS public keys"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "providers/logingov.go",
+  "line": 217,
+  "api": "jwt.GetSigningMethod",
+  "what": "JWT RS256 (RSA PKCS1v15 SHA-256)"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "providers/logingov.go",
+  "line": 218,
+  "api": "jwt.Token.SignedString",
+  "what": "JWT RS256 signature with RSA private key (client assertion)"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/encryption/utils.go",
+  "line": 78,
+  "api": "hmac.New via cookieSignature(sha256.New)",
+  "what": "HMAC-SHA-256 cookie signature"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/encryption/utils.go",
+  "line": 89,
+  "api": "crypto/rand.Reader",
+  "what": "secure random PKCE code verifier"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/encryption/utils.go",
+  "line": 100,
+  "api": "crypto/sha256.Sum256",
+  "what": "SHA-256 PKCE S256 code challenge"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/encryption/utils.go",
+  "line": 108,
+  "api": "crypto/hmac.New",
+  "what": "HMAC with caller-supplied hash (SHA-256 for cookies)"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/encryption/utils.go",
+  "line": 121,
+  "api": "cookieSignature(sha256.New)",
+  "what": "HMAC-SHA-256 cookie signature check"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/encryption/utils.go",
+  "line": 133,
+  "api": "crypto/hmac.Equal",
+  "what": "constant-time MAC comparison"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/encryption/nonce.go",
+  "line": 13,
+  "api": "crypto/rand.Read",
+  "what": "secure random nonce"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/encryption/nonce.go",
+  "line": 26,
+  "api": "crypto/sha256.New",
+  "what": "SHA-256 nonce hash"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/encryption/nonce.go",
+  "line": 35,
+  "api": "crypto/hmac.Equal",
+  "what": "constant-time compare of nonce hash"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/encryption/cipher.go",
+  "line": 54,
+  "api": "crypto/aes.NewCipher",
+  "what": "AES block cipher (CFB), key 16/24/32 bytes"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/encryption/cipher.go",
+  "line": 65,
+  "api": "crypto/rand.Reader",
+  "what": "secure random IV for AES-CFB"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/encryption/cipher.go",
+  "line": 69,
+  "api": "cipher.NewCFBEncrypter",
+  "what": "AES-CFB encryption"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/encryption/cipher.go",
+  "line": 82,
+  "api": "cipher.NewCFBDecrypter",
+  "what": "AES-CFB decryption"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/encryption/cipher.go",
+  "line": 94,
+  "api": "crypto/aes.NewCipher",
+  "what": "AES block cipher (GCM)"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/encryption/cipher.go",
+  "line": 103,
+  "api": "cipher.NewGCM",
+  "what": "AES-GCM AEAD encrypt"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/encryption/cipher.go",
+  "line": 108,
+  "api": "crypto/rand.Reader",
+  "what": "secure random AES-GCM nonce"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/encryption/cipher.go",
+  "line": 113,
+  "api": "gcm.Seal",
+  "what": "AES-GCM seal"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/encryption/cipher.go",
+  "line": 119,
+  "api": "cipher.NewGCM",
+  "what": "AES-GCM AEAD decrypt"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/encryption/cipher.go",
+  "line": 130,
+  "api": "gcm.Open",
+  "what": "AES-GCM open"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/sessions/persistence/ticket.go",
+  "line": 50,
+  "api": "crypto/rand.Reader",
+  "what": "secure random 16-byte ticket ID"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/sessions/persistence/ticket.go",
+  "line": 57,
+  "api": "crypto/rand.Reader",
+  "what": "secure random AES-128 ticket secret key (16 bytes)"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/sessions/persistence/ticket.go",
+  "line": 267,
+  "api": "encryption.NewGCMCipher",
+  "what": "AES-GCM session encryption with ticket secret"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/sessions/cookie/session_store.go",
+  "line": 169,
+  "api": "encryption.NewCFBCipher",
+  "what": "AES-CFB session cookie encryption"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/cookies/csrf.go",
+  "line": 328,
+  "api": "encryption.NewCFBCipher",
+  "what": "AES-CFB CSRF cookie encryption"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/util/util.go",
+  "line": 41,
+  "api": "x509.SystemCertPool",
+  "what": "system trust store"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/util/util.go",
+  "line": 33,
+  "api": "x509.NewCertPool",
+  "what": "empty X.509 cert pool"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/util/util.go",
+  "line": 60,
+  "api": "CertPool.AppendCertsFromPEM",
+  "what": "PEM CA certificate parsing"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/util/util.go",
+  "line": 71,
+  "api": "crypto/rsa.GenerateKey",
+  "what": "RSA 2048 key generation"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/util/util.go",
+  "line": 76,
+  "api": "x509.MarshalPKCS8PrivateKey",
+  "what": "PKCS#8 private key serialization"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/util/util.go",
+  "line": 81,
+  "api": "crypto/rand.Int",
+  "what": "random 128-bit certificate serial number"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/util/util.go",
+  "line": 87,
+  "api": "x509.Certificate template",
+  "what": "self-signed server cert, KeyUsage DigitalSignature|KeyEncipherment, ExtKeyUsage ServerAuth"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/util/util.go",
+  "line": 100,
+  "api": "x509.CreateCertificate",
+  "what": "self-signed X.509 certificate with RSA 2048 key"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/providers/oidc/provider_verifier.go",
+  "line": 98,
+  "api": "oidc.Config.SupportedSigningAlgs",
+  "what": "allowed ID token JWS signing algorithms"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/providers/oidc/provider_verifier.go",
+  "line": 137,
+  "api": "oidc.NewRemoteKeySet",
+  "what": "remote JWKS for ID token signature verification"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/providers/oidc/provider_verifier.go",
+  "line": 164,
+  "api": "oidc.NewRemoteKeySet",
+  "what": "remote JWKS from provider discovery"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/providers/oidc/provider_verifier.go",
+  "line": 202,
+  "api": "pem.Decode",
+  "what": "PEM public key decode"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/providers/oidc/provider_verifier.go",
+  "line": 206,
+  "api": "x509.ParsePKIXPublicKey",
+  "what": "PKIX public key parse (RSA/ECDSA/Ed25519)"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/providers/oidc/provider_verifier.go",
+  "line": 235,
+  "api": "oidc.StaticKeySet",
+  "what": "static public keys for ID token verification"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/providers/oidc/provider_verifier.go",
+  "line": 242,
+  "api": "oidc.Config.SupportedSigningAlgs",
+  "what": "JWS signing algorithms set on verifier"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/providers/oidc/verifier.go",
+  "line": 51,
+  "api": "oidc.IDTokenVerifier.Verify",
+  "what": "ID token JWS signature verification"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/proxyhttp/server.go",
+  "line": 158,
+  "api": "tls.CipherSuites",
+  "what": "TLS secure cipher suite table"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/proxyhttp/server.go",
+  "line": 161,
+  "api": "tls.InsecureCipherSuites",
+  "what": "TLS insecure cipher suite table"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/proxyhttp/server.go",
+  "line": 185,
+  "api": "tls.Config",
+  "what": "TLS server config"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/proxyhttp/server.go",
+  "line": 186,
+  "api": "tls.Config.MinVersion",
+  "what": "TLS min version 1.2 default"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/proxyhttp/server.go",
+  "line": 187,
+  "api": "tls.Config.MaxVersion",
+  "what": "TLS max version 1.3"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/proxyhttp/server.go",
+  "line": 197,
+  "api": "tls.Config.Certificates",
+  "what": "server certificate"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/proxyhttp/server.go",
+  "line": 204,
+  "api": "tls.Config.CipherSuites",
+  "what": "configurable TLS cipher suites"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/proxyhttp/server.go",
+  "line": 210,
+  "api": "tls.Config.MinVersion",
+  "what": "TLS min version 1.2"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/proxyhttp/server.go",
+  "line": 212,
+  "api": "tls.Config.MinVersion",
+  "what": "TLS min version 1.3"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/proxyhttp/server.go",
+  "line": 225,
+  "api": "tls.NewListener",
+  "what": "TLS listener"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/proxyhttp/server.go",
+  "line": 316,
+  "api": "tls.X509KeyPair",
+  "what": "X.509 cert + private key PEM parse"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/sessions/redis/redis_store.go",
+  "line": 194,
+  "api": "tls.Config",
+  "what": "Redis TLS config, InsecureSkipVerify option"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/sessions/redis/redis_store.go",
+  "line": 197,
+  "api": "tls.Config.InsecureSkipVerify",
+  "what": "TLS verification disabled (configurable)"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/sessions/redis/redis_store.go",
+  "line": 201,
+  "api": "x509.SystemCertPool",
+  "what": "system CA pool for Redis TLS"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/sessions/redis/redis_store.go",
+  "line": 206,
+  "api": "x509.NewCertPool",
+  "what": "empty CA pool"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/sessions/redis/redis_store.go",
+  "line": 214,
+  "api": "CertPool.AppendCertsFromPEM",
+  "what": "PEM CA cert parse for Redis TLS"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/sessions/redis/redis_store.go",
+  "line": 220,
+  "api": "tls.Config",
+  "what": "Redis TLS config with RootCAs"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/validation/options.go",
+  "line": 37,
+  "api": "tls.Config.InsecureSkipVerify",
+  "what": "TLS verification disabled (configurable)"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/validation/options.go",
+  "line": 42,
+  "api": "tls.Config",
+  "what": "TLS client config with custom RootCAs"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/validation/options.go",
+  "line": 44,
+  "api": "tls.Config.MinVersion",
+  "what": "TLS min version 1.2"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/validation/options.go",
+  "line": 126,
+  "api": "hmacauth.DigestNameToCryptoHash",
+  "what": "HMAC hash algorithm chosen by name for signature-key"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/upstream/http.go",
+  "line": 154,
+  "api": "tls.Config.InsecureSkipVerify",
+  "what": "upstream TLS verification disabled (configurable)"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/upstream/http.go",
+  "line": 253,
+  "api": "tls.Config.InsecureSkipVerify",
+  "what": "websocket upstream TLS verification disabled (configurable)"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/authentication/hmacauth/hmacauth.go",
+  "line": 38,
+  "api": "crypto.Hash",
+  "what": "HMAC hash table entry MD4"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/authentication/hmacauth/hmacauth.go",
+  "line": 39,
+  "api": "crypto.Hash",
+  "what": "HMAC hash table entry MD5"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/authentication/hmacauth/hmacauth.go",
+  "line": 40,
+  "api": "crypto.Hash",
+  "what": "HMAC hash table entry SHA-1"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/authentication/hmacauth/hmacauth.go",
+  "line": 41,
+  "api": "crypto.Hash",
+  "what": "HMAC hash table entry SHA-224"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/authentication/hmacauth/hmacauth.go",
+  "line": 42,
+  "api": "crypto.Hash",
+  "what": "HMAC hash table entry SHA-256"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/authentication/hmacauth/hmacauth.go",
+  "line": 43,
+  "api": "crypto.Hash",
+  "what": "HMAC hash table entry SHA-384"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/authentication/hmacauth/hmacauth.go",
+  "line": 44,
+  "api": "crypto.Hash",
+  "what": "HMAC hash table entry SHA-512"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/authentication/hmacauth/hmacauth.go",
+  "line": 45,
+  "api": "crypto.Hash",
+  "what": "HMAC hash table entry RIPEMD-160"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/authentication/hmacauth/hmacauth.go",
+  "line": 152,
+  "api": "crypto/hmac.New",
+  "what": "HMAC with configurable hash (default per signature-key algorithm)"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/authentication/hmacauth/hmacauth.go",
+  "line": 231,
+  "api": "crypto/hmac.Equal",
+  "what": "constant-time HMAC signature compare"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/authentication/basic/htpasswd.go",
+  "line": 163,
+  "api": "crypto/sha1.New",
+  "what": "SHA-1 htpasswd password hash"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/authentication/basic/htpasswd.go",
+  "line": 170,
+  "api": "bcrypt.CompareHashAndPassword",
+  "what": "bcrypt password verification"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/validation/providers.go",
+  "line": 13,
+  "api": "jose.SignatureAlgorithm",
+  "what": "allowed OIDC JWS algorithm EdDSA"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/validation/providers.go",
+  "line": 14,
+  "api": "jose.SignatureAlgorithm",
+  "what": "allowed OIDC JWS algorithm HS256"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/validation/providers.go",
+  "line": 15,
+  "api": "jose.SignatureAlgorithm",
+  "what": "allowed OIDC JWS algorithm HS384"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/validation/providers.go",
+  "line": 16,
+  "api": "jose.SignatureAlgorithm",
+  "what": "allowed OIDC JWS algorithm HS512"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/validation/providers.go",
+  "line": 17,
+  "api": "jose.SignatureAlgorithm",
+  "what": "allowed OIDC JWS algorithm RS256"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/validation/providers.go",
+  "line": 18,
+  "api": "jose.SignatureAlgorithm",
+  "what": "allowed OIDC JWS algorithm RS384"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/validation/providers.go",
+  "line": 19,
+  "api": "jose.SignatureAlgorithm",
+  "what": "allowed OIDC JWS algorithm RS512"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/validation/providers.go",
+  "line": 20,
+  "api": "jose.SignatureAlgorithm",
+  "what": "allowed OIDC JWS algorithm ES256"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/validation/providers.go",
+  "line": 21,
+  "api": "jose.SignatureAlgorithm",
+  "what": "allowed OIDC JWS algorithm ES384"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/validation/providers.go",
+  "line": 22,
+  "api": "jose.SignatureAlgorithm",
+  "what": "allowed OIDC JWS algorithm ES512"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/validation/providers.go",
+  "line": 23,
+  "api": "jose.SignatureAlgorithm",
+  "what": "allowed OIDC JWS algorithm PS256"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/validation/providers.go",
+  "line": 24,
+  "api": "jose.SignatureAlgorithm",
+  "what": "allowed OIDC JWS algorithm PS384"
+ },
+ {
+  "repo": "oauth2-proxy",
+  "file": "pkg/validation/providers.go",
+  "line": 25,
+  "api": "jose.SignatureAlgorithm",
+  "what": "allowed OIDC JWS algorithm PS512"
+ }
+]

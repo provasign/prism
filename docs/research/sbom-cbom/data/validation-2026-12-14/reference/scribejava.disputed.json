@@ -1,0 +1,26 @@
+[
+ {
+  "repo": "scribejava",
+  "file": "scribejava-core/src/main/java/com/github/scribejava/core/services/RSASha1SignatureService.java",
+  "line": 18,
+  "api": "Signature algorithm name",
+  "what": "SHA1withRSA",
+  "id": "scribejava-1"
+ },
+ {
+  "repo": "scribejava",
+  "file": "scribejava-core/src/main/java/com/github/scribejava/core/services/HMACSha1SignatureService.java",
+  "line": 21,
+  "api": "algorithm name constant",
+  "what": "HmacSHA1",
+  "id": "scribejava-2"
+ },
+ {
+  "repo": "scribejava",
+  "file": "scribejava-apis/src/main/java/com/github/scribejava/apis/facebook/FacebookService.java",
+  "line": 37,
+  "api": "Mac.doFinal",
+  "what": "HMAC-SHA-256 over access token",
+  "id": "scribejava-3"
+ }
+]

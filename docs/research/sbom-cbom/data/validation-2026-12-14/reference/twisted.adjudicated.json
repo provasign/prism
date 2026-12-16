@@ -1,0 +1,352 @@
+[
+ {
+  "id": "twisted-1",
+  "verdict": "keep",
+  "line": 140,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-2",
+  "verdict": "keep",
+  "line": 141,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-3",
+  "verdict": "keep",
+  "line": 142,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-4",
+  "verdict": "keep",
+  "line": 143,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-5",
+  "verdict": "keep",
+  "line": 694,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-6",
+  "verdict": "keep",
+  "line": 802,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-7",
+  "verdict": "keep",
+  "line": 77,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-8",
+  "verdict": "keep",
+  "line": 81,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-9",
+  "verdict": "keep",
+  "line": 1714,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-10",
+  "verdict": "keep",
+  "line": 1727,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-11",
+  "verdict": "keep",
+  "line": 1808,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-12",
+  "verdict": "keep",
+  "line": 1784,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-13",
+  "verdict": "keep",
+  "line": 1102,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-14",
+  "verdict": "keep",
+  "line": 1213,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-15",
+  "verdict": "keep",
+  "line": 1628,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-16",
+  "verdict": "keep",
+  "line": 1823,
+  "reason": "DSA verify with hash algorithm"
+ },
+ {
+  "id": "twisted-17",
+  "verdict": "keep",
+  "line": 1845,
+  "reason": "Ed25519 verify call"
+ },
+ {
+  "id": "twisted-18",
+  "verdict": "keep",
+  "line": 465,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-19",
+  "verdict": "keep",
+  "line": 466,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-20",
+  "verdict": "keep",
+  "line": 467,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-21",
+  "verdict": "keep",
+  "line": 1623,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-22",
+  "verdict": "keep",
+  "line": 1670,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-23",
+  "verdict": "keep",
+  "line": 1774,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-24",
+  "verdict": "keep",
+  "line": 1982,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-25",
+  "verdict": "keep",
+  "line": 2099,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-26",
+  "verdict": "keep",
+  "line": 2159,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-27",
+  "verdict": "keep",
+  "line": 225,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-28",
+  "verdict": "keep",
+  "line": 226,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-29",
+  "verdict": "keep",
+  "line": 227,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-30",
+  "verdict": "keep",
+  "line": 228,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-31",
+  "verdict": "keep",
+  "line": 229,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-32",
+  "verdict": "keep",
+  "line": 230,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-33",
+  "verdict": "keep",
+  "line": 231,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-34",
+  "verdict": "keep",
+  "line": 232,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-35",
+  "verdict": "keep",
+  "line": 233,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-36",
+  "verdict": "keep",
+  "line": 761,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-37",
+  "verdict": "keep",
+  "line": 188,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-38",
+  "verdict": "drop",
+  "reason": "fingerprint format enum choice, no hashing call"
+ },
+ {
+  "id": "twisted-39",
+  "verdict": "drop",
+  "reason": "fingerprint format enum choice, no hashing call"
+ },
+ {
+  "id": "twisted-40",
+  "verdict": "keep",
+  "line": 565,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-41",
+  "verdict": "keep",
+  "line": 258,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-42",
+  "verdict": "drop",
+  "reason": "connection role only, no crypto config"
+ },
+ {
+  "id": "twisted-43",
+  "verdict": "drop",
+  "reason": "connection role only, no crypto config"
+ },
+ {
+  "id": "twisted-44",
+  "verdict": "keep",
+  "line": 425,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-45",
+  "verdict": "keep",
+  "line": 734,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-46",
+  "verdict": "keep",
+  "line": 313,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-47",
+  "verdict": "keep",
+  "line": 1550,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-48",
+  "verdict": "keep",
+  "line": 1632,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-49",
+  "verdict": "keep",
+  "line": 1679,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-50",
+  "verdict": "keep",
+  "line": 1786,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-51",
+  "verdict": "keep",
+  "line": 2319,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-52",
+  "verdict": "keep",
+  "line": 817,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-53",
+  "verdict": "keep",
+  "line": 359,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-54",
+  "verdict": "keep",
+  "line": 1521,
+  "reason": "cipher string expansion for TLS context"
+ },
+ {
+  "id": "twisted-55",
+  "verdict": "keep",
+  "line": 1615,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-56",
+  "verdict": "keep",
+  "line": 1711,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-57",
+  "verdict": "keep",
+  "line": 2067,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-58",
+  "verdict": "keep",
+  "line": 2068,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ },
+ {
+  "id": "twisted-59",
+  "verdict": "keep",
+  "line": 93,
+  "reason": "calls or configures in-scope crypto/TLS API"
+ }
+]

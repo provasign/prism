@@ -1,0 +1,237 @@
+[
+ {
+  "id": "t053",
+  "verdict": "CORRECT",
+  "reason": "RSA/ECDSA key generation call"
+ },
+ {
+  "id": "t045",
+  "verdict": "CORRECT",
+  "reason": "RSA/ECDSA key generation call"
+ },
+ {
+  "id": "t004",
+  "verdict": "CORRECT",
+  "reason": "RSA/ECDSA key generation call"
+ },
+ {
+  "id": "t039",
+  "verdict": "CORRECT",
+  "reason": "RSA/ECDSA key generation call"
+ },
+ {
+  "id": "t061",
+  "verdict": "CORRECT",
+  "reason": "rand.Reader (system CSPRNG) passed to key generation"
+ },
+ {
+  "id": "t085",
+  "verdict": "CORRECT",
+  "reason": "RSA/ECDSA key generation call"
+ },
+ {
+  "id": "t084",
+  "verdict": "CORRECT",
+  "reason": "rand.Reader (system CSPRNG) passed to key generation"
+ },
+ {
+  "id": "t149",
+  "verdict": "CORRECT",
+  "reason": "ML-DSA parameter set matched in switch; right set"
+ },
+ {
+  "id": "t154",
+  "verdict": "CORRECT",
+  "reason": "ML-DSA parameter set matched in switch; right set"
+ },
+ {
+  "id": "t033",
+  "verdict": "CORRECT",
+  "reason": "Code uses the stated asset with matching properties"
+ },
+ {
+  "id": "t168",
+  "verdict": "PARTIAL",
+  "reason": "ML-DSA used, but code fixes parameter set 65"
+ },
+ {
+  "id": "t178",
+  "verdict": "CORRECT",
+  "reason": "Code uses the stated asset with matching properties"
+ },
+ {
+  "id": "t052",
+  "verdict": "CORRECT",
+  "reason": "Code uses the stated asset with matching properties"
+ },
+ {
+  "id": "t082",
+  "verdict": "CORRECT",
+  "reason": "Code uses the stated asset with matching properties"
+ },
+ {
+  "id": "t107",
+  "verdict": "CORRECT",
+  "reason": "Code uses the stated asset with matching properties"
+ },
+ {
+  "id": "t063",
+  "verdict": "PARTIAL",
+  "reason": "RS256 listed for parsing/verifying a JWS, not signing"
+ },
+ {
+  "id": "t102",
+  "verdict": "CORRECT",
+  "reason": "Code uses the stated asset with matching properties"
+ },
+ {
+  "id": "t022",
+  "verdict": "CORRECT",
+  "reason": "Code uses the stated asset with matching properties"
+ },
+ {
+  "id": "t076",
+  "verdict": "CORRECT",
+  "reason": "Code uses the stated asset with matching properties"
+ },
+ {
+  "id": "t007",
+  "verdict": "PARTIAL",
+  "reason": "P-256 correct; primitive 'other' vague, it is ECDSA keygen"
+ },
+ {
+  "id": "t044",
+  "verdict": "CORRECT",
+  "reason": "rand.Reader (system CSPRNG) passed to key generation"
+ },
+ {
+  "id": "t181",
+  "verdict": "WRONG",
+  "reason": "Parses a certificate request (CSR), not a certificate"
+ },
+ {
+  "id": "t185",
+  "verdict": "PARTIAL",
+  "reason": "Loads system certificate pool, no specific certificate parsed"
+ },
+ {
+  "id": "t132",
+  "verdict": "CORRECT",
+  "reason": "Code uses the stated asset with matching properties"
+ },
+ {
+  "id": "t155",
+  "verdict": "CORRECT",
+  "reason": "Code uses the stated asset with matching properties"
+ },
+ {
+  "id": "t162",
+  "verdict": "CORRECT",
+  "reason": "Code uses the stated asset with matching properties"
+ },
+ {
+  "id": "t103",
+  "verdict": "CORRECT",
+  "reason": "Code uses the stated asset with matching properties"
+ },
+ {
+  "id": "t109",
+  "verdict": "CORRECT",
+  "reason": "Code uses the stated asset with matching properties"
+ },
+ {
+  "id": "t125",
+  "verdict": "PARTIAL",
+  "reason": "Verifies RS256 JWT; code fixes RSA-SHA-256"
+ },
+ {
+  "id": "t046",
+  "verdict": "CORRECT",
+  "reason": "Code uses the stated asset with matching properties"
+ },
+ {
+  "id": "t034",
+  "verdict": "CORRECT",
+  "reason": "Code uses the stated asset with matching properties"
+ },
+ {
+  "id": "t090",
+  "verdict": "CORRECT",
+  "reason": "Code uses the stated asset with matching properties"
+ },
+ {
+  "id": "t070",
+  "verdict": "PARTIAL",
+  "reason": "Verifies RS256 JWT; code fixes RSA-SHA-256"
+ },
+ {
+  "id": "t161",
+  "verdict": "PARTIAL",
+  "reason": "Verifies RS256 JWT; code fixes RSA-SHA-256"
+ },
+ {
+  "id": "t119",
+  "verdict": "PARTIAL",
+  "reason": "Verifies RS256 JWT; code fixes RSA-SHA-256"
+ },
+ {
+  "id": "t024",
+  "verdict": "PARTIAL",
+  "reason": "SHA-256 used as HMAC digest, not plain hash"
+ },
+ {
+  "id": "t112",
+  "verdict": "CORRECT",
+  "reason": "Code uses the stated asset with matching properties"
+ },
+ {
+  "id": "t175",
+  "verdict": "CORRECT",
+  "reason": "Code uses the stated asset with matching properties"
+ },
+ {
+  "id": "t069",
+  "verdict": "CORRECT",
+  "reason": "Code uses the stated asset with matching properties"
+ },
+ {
+  "id": "t176",
+  "verdict": "CORRECT",
+  "reason": "Code uses the stated asset with matching properties"
+ },
+ {
+  "id": "t051",
+  "verdict": "WRONG",
+  "reason": "Type-test declaration only, no crypto use"
+ },
+ {
+  "id": "t100",
+  "verdict": "WRONG",
+  "reason": "Type-test declaration only, no crypto use"
+ },
+ {
+  "id": "t167",
+  "verdict": "CORRECT",
+  "reason": "tls.Config built for TLS use"
+ },
+ {
+  "id": "t096",
+  "verdict": "CORRECT",
+  "reason": "tls.Config built for TLS use"
+ },
+ {
+  "id": "t088",
+  "verdict": "CORRECT",
+  "reason": "tls.Config built for TLS use"
+ },
+ {
+  "id": "t077",
+  "verdict": "WRONG",
+  "reason": "Algorithm names in flag allow-list; no crypto operation"
+ },
+ {
+  "id": "t118",
+  "verdict": "WRONG",
+  "reason": "Algorithm names in flag allow-list; no crypto operation"
+ }
+]

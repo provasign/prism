@@ -178,3 +178,78 @@ func cbomCipherSetting(s *CBOMSetting, value string) {
 	s.assets = append(s.assets, list.Assets...)
 	s.Rules = list.Rules
 }
+
+// cbomSuiteData drops the suite names a file holds as data rather than
+// as a cipher list it sets: in test code, a name in a statement that
+// states an expected value (expected_ciphers = {...}, assert ... == {...});
+// anywhere, a name in a mapping table, a run of three or more entries
+// that each pair a name with a value and call nothing
+// ("ECDHE-RSA-AES128-SHA": "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA").
+func cbomSuiteData(named []cbomNamed, data []byte, test bool) []cbomNamed {
+	if len(named) == 0 {
+		return named
+	}
+	lines := strings.Split(string(data), "\n")
+	text := func(n cbomNamed) string { return lines[n.Line-1] }
+	// entryLine: a line that pairs a key with a value and calls nothing.
+	entryLine := func(l string) bool {
+		if reCipherContext.MatchString(l) {
+			return false
+		}
+		rest := reStringLiteral.ReplaceAllString(l, `""`)
+		if strings.Contains(rest, "(") {
+			return false
+		}
+		return strings.Contains(rest, ":") || strings.Contains(rest, "=>")
+	}
+	entry := func(n cbomNamed) bool { return entryLine(text(n)) }
+	// adjacent: two entries of one table, with only blank lines,
+	// comments or other entries between them.
+	adjacent := func(a, b int) bool {
+		for _, l := range lines[a : b-1] {
+			if t := strings.TrimSpace(l); t != "" && !strings.HasPrefix(t, "#") && !strings.HasPrefix(t, "//") && !entryLine(l) {
+				return false
+			}
+		}
+		return true
+	}
+	drop := make([]bool, len(named))
+	for i := 0; i < len(named); {
+		j := i
+		for j < len(named) && entry(named[j]) && (j == i || adjacent(named[j-1].Line, named[j].Line)) {
+			j++
+		}
+		if j-i >= 3 {
+			for k := i; k < j; k++ {
+				drop[k] = true
+			}
+		}
+		i = max(j, i+1)
+	}
+	out := named[:0]
+	for i, n := range named {
+		if drop[i] || test && reExpected.MatchString(statementHead(lines, n.Line)) {
+			continue
+		}
+		out = append(out, n)
+	}
+	return out
+}
+
+// reExpected: a test statement that states what a result should be.
+var reExpected = regexp.MustCompile(`(?i)\bexpect|\bassert`)
+
+// statementHead returns the text from the start of the statement that
+// holds line (1-based) to the line: the lines above it while each ends
+// inside an open list, set, map or call, at most 200.
+func statementHead(lines []string, line int) string {
+	k := line - 1
+	for k > 0 && line-1-k < 200 {
+		prev := strings.TrimSpace(lines[k-1])
+		if prev == "" || !strings.ContainsAny(prev[len(prev)-1:], ",([{\\") {
+			break
+		}
+		k--
+	}
+	return strings.Join(lines[k:line], "\n")
+}

@@ -1,0 +1,203 @@
+[
+ {
+  "id": "borg-1",
+  "verdict": "drop",
+  "reason": "constant only names default iteration count"
+ },
+ {
+  "id": "borg-2",
+  "verdict": "keep",
+  "line": 75,
+  "reason": "AES-128 key schedule for PRF layer"
+ },
+ {
+  "id": "borg-3",
+  "verdict": "keep",
+  "line": 97,
+  "reason": "BLAKE3 call; line 114 only delegates"
+ },
+ {
+  "id": "borg-4",
+  "verdict": "keep",
+  "line": 438,
+  "reason": "HMAC chunk id verification compare"
+ },
+ {
+  "id": "borg-5",
+  "verdict": "keep",
+  "line": 497,
+  "reason": "HMAC-SHA256 call"
+ },
+ {
+  "id": "borg-6",
+  "verdict": "keep",
+  "line": 548,
+  "reason": "cipher suite instantiated with enc and mac keys"
+ },
+ {
+  "id": "borg-7",
+  "verdict": "keep",
+  "line": 691,
+  "reason": "ChaCha20-Poly1305 encryption"
+ },
+ {
+  "id": "borg-8",
+  "verdict": "keep",
+  "line": 1157,
+  "reason": "MAC tag verification compare"
+ },
+ {
+  "id": "borg-9",
+  "verdict": "keep",
+  "line": 1378,
+  "reason": "HMAC chunk id verification compare"
+ },
+ {
+  "id": "borg-10",
+  "verdict": "keep",
+  "line": 1468,
+  "reason": "AEAD cipher instantiated with session key"
+ },
+ {
+  "id": "borg-11",
+  "verdict": "keep",
+  "line": 428,
+  "reason": "constant-time MAC compare"
+ },
+ {
+  "id": "borg-12",
+  "verdict": "keep",
+  "line": 458,
+  "reason": "constant-time MAC compare"
+ },
+ {
+  "id": "borg-13",
+  "verdict": "keep",
+  "line": 627,
+  "reason": "AEAD tag retrieval"
+ },
+ {
+  "id": "borg-14",
+  "verdict": "keep",
+  "line": 698,
+  "reason": "AEAD tag set"
+ },
+ {
+  "id": "borg-15",
+  "verdict": "keep",
+  "line": 832,
+  "reason": "AES-CTR keystream random generator"
+ },
+ {
+  "id": "borg-16",
+  "verdict": "keep",
+  "line": 1122,
+  "reason": "Argon2id KDF selection"
+ },
+ {
+  "id": "borg-17",
+  "verdict": "keep",
+  "line": 226,
+  "reason": "binds AES-256-CTR with HMAC-SHA256"
+ },
+ {
+  "id": "borg-18",
+  "verdict": "keep",
+  "line": 235,
+  "reason": "binds AES-256-CTR with BLAKE2b"
+ },
+ {
+  "id": "borg-19",
+  "verdict": "drop",
+  "reason": "random repository id, not key material"
+ },
+ {
+  "id": "borg-20",
+  "verdict": "keep",
+  "line": 200,
+  "reason": "compare of sha256 integrity digests"
+ },
+ {
+  "id": "borg-21",
+  "verdict": "keep",
+  "line": 265,
+  "reason": "algorithm table: argon2 with chacha20-poly1305"
+ },
+ {
+  "id": "borg-22",
+  "verdict": "drop",
+  "reason": "calls wrapper; no algorithm shown here"
+ },
+ {
+  "id": "borg-23",
+  "verdict": "drop",
+  "reason": "random repository id, not key material"
+ },
+ {
+  "id": "borg-24",
+  "verdict": "keep",
+  "line": 310,
+  "reason": "AES-NI round instruction"
+ },
+ {
+  "id": "borg-25",
+  "verdict": "keep",
+  "line": 432,
+  "reason": "VAES round instruction"
+ },
+ {
+  "id": "borg-26",
+  "verdict": "drop",
+  "reason": "benchmark command file, out of scope"
+ },
+ {
+  "id": "borg-27",
+  "verdict": "drop",
+  "reason": "benchmark command file, out of scope"
+ },
+ {
+  "id": "borg-28",
+  "verdict": "drop",
+  "reason": "benchmark command file, out of scope"
+ },
+ {
+  "id": "borg-29",
+  "verdict": "drop",
+  "reason": "benchmark command file, out of scope"
+ },
+ {
+  "id": "borg-30",
+  "verdict": "drop",
+  "reason": "benchmark command file, out of scope"
+ },
+ {
+  "id": "borg-31",
+  "verdict": "drop",
+  "reason": "benchmark command file, out of scope"
+ },
+ {
+  "id": "borg-32",
+  "verdict": "drop",
+  "reason": "benchmark command file, out of scope"
+ },
+ {
+  "id": "borg-33",
+  "verdict": "drop",
+  "reason": "benchmark command file, out of scope"
+ },
+ {
+  "id": "borg-34",
+  "verdict": "drop",
+  "reason": "benchmark command file, out of scope"
+ },
+ {
+  "id": "borg-35",
+  "verdict": "drop",
+  "reason": "benchmark command file, out of scope"
+ },
+ {
+  "id": "borg-36",
+  "verdict": "drop",
+  "reason": "build link flag, no crypto call"
+ }
+]

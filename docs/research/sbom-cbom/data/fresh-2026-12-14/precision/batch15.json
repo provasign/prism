@@ -1,0 +1,259 @@
+[
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/GithubReleaseDownloader.java",
+  "line": 47,
+  "claim": {
+   "name": "KnownHashingOperationAlgorithm: SHA2"
+  },
+  "id": "f335"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/GithubReleaseDownloader.java",
+  "line": 101,
+  "claim": {
+   "name": "SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "parameterSetIdentifier": "256",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  },
+  "id": "f079"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/GithubReleaseDownloader.java",
+  "line": 101,
+  "claim": {
+   "name": "KnownHashingAlgorithm: SHA2"
+  },
+  "id": "f156"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/GithubReleaseDownloader.java",
+  "line": 105,
+  "claim": {
+   "name": "KnownHashingOperation:"
+  },
+  "id": "f286"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/HttpHelper.java",
+  "line": 39,
+  "claim": {
+   "name": "TLS",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "tls"
+   }
+  },
+  "id": "f000"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/HttpHelper.java",
+  "line": 39,
+  "claim": {
+   "name": "TLS",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "tls"
+   }
+  },
+  "id": "f023"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/HttpHelper.java",
+  "line": 65,
+  "claim": {
+   "name": "PRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f321"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/HttpHelper.java",
+  "line": 70,
+  "claim": {
+   "name": "TLS",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "tls"
+   }
+  },
+  "id": "f357"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/RemminaHelper.java",
+  "line": 22,
+  "claim": {
+   "name": "SECRETKEYSPEC",
+   "assetType": "algorithm"
+  },
+  "id": "f273"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/RemminaHelper.java",
+  "line": 57,
+  "claim": {
+   "name": "KnownCipherAlgorithm: DES"
+  },
+  "id": "f049"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/RemminaHelper.java",
+  "line": 57,
+  "claim": {
+   "name": "secret-key@73fa5254-ae87-4040-8d70-dfdd8402deda",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "secret-key"
+   }
+  },
+  "id": "f130"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/RemminaHelper.java",
+  "line": 57,
+  "claim": {
+   "name": "KnownSymmetricCipherAlgorithm: DES"
+  },
+  "id": "f253"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/RemminaHelper.java",
+  "line": 57,
+  "claim": {
+   "name": "3DES-CBC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "block-cipher",
+    "parameterSetIdentifier": "64",
+    "mode": "cbc",
+    "cryptoFunctions": [
+     "encrypt"
+    ]
+   }
+  },
+  "id": "f319"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/RemminaHelper.java",
+  "line": 58,
+  "claim": {
+   "name": "3DES",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "block-cipher",
+    "parameterSetIdentifier": "64",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  },
+  "id": "f195"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/RemminaHelper.java",
+  "line": 58,
+  "claim": {
+   "name": "secret-key@ab3f42af-efb2-43aa-a76e-63dac7d47eef",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "secret-key"
+   }
+  },
+  "id": "f380"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/TlsCertificateFormat.java",
+  "line": 35,
+  "claim": {
+   "name": "X.509 certificate",
+   "assetType": "certificate",
+   "certificateProperties": {
+    "certificateFormat": "X.509"
+   }
+  },
+  "id": "f278"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/TlsCertificateFormat.java",
+  "line": 78,
+  "claim": {
+   "name": "X.509 certificate",
+   "assetType": "certificate",
+   "certificateProperties": {
+    "certificateFormat": "X.509"
+   }
+  },
+  "id": "f262"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/TlsCertificateFormat.java",
+  "line": 79,
+  "claim": {
+   "name": "KnownHashingAlgorithm: SHA2"
+  },
+  "id": "f125"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/TlsCertificateFormat.java",
+  "line": 79,
+  "claim": {
+   "name": "SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "parameterSetIdentifier": "256",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  },
+  "id": "f192"
+ },
+ {
+  "repo": "xpipe",
+  "file": "app/src/main/java/io/xpipe/app/util/TlsCertificateFormat.java",
+  "line": 80,
+  "claim": {
+   "name": "SHA-1",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "parameterSetIdentifier": "160",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  },
+  "id": "f012"
+ }
+]

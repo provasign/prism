@@ -1,0 +1,82 @@
+[
+ {
+  "repo": "aws-jwt-verify",
+  "file": "src/node-web-compat-node.ts",
+  "line": 6,
+  "api": "crypto import",
+  "what": "createPublicKey/createVerify/verify from node crypto",
+  "id": "aws-jwt-verify-1"
+ },
+ {
+  "repo": "aws-jwt-verify",
+  "file": "src/node-web-compat-node.ts",
+  "line": 17,
+  "api": "JwtSignatureAlgorithmHashNames",
+  "what": "RS512 -> RSA-SHA512",
+  "id": "aws-jwt-verify-2"
+ },
+ {
+  "repo": "aws-jwt-verify",
+  "file": "src/node-web-compat-node.ts",
+  "line": 18,
+  "api": "JwtSignatureAlgorithmHashNames",
+  "what": "ES256 -> ECDSA with SHA-256",
+  "id": "aws-jwt-verify-3"
+ },
+ {
+  "repo": "aws-jwt-verify",
+  "file": "src/node-web-compat-node.ts",
+  "line": 19,
+  "api": "JwtSignatureAlgorithmHashNames",
+  "what": "ES384 -> ECDSA with SHA-384",
+  "id": "aws-jwt-verify-4"
+ },
+ {
+  "repo": "aws-jwt-verify",
+  "file": "src/node-web-compat-node.ts",
+  "line": 20,
+  "api": "JwtSignatureAlgorithmHashNames",
+  "what": "ES512 -> ECDSA with SHA-512",
+  "id": "aws-jwt-verify-5"
+ },
+ {
+  "repo": "aws-jwt-verify",
+  "file": "src/node-web-compat-web.ts",
+  "line": 6,
+  "api": "NamedCurvesWebCrypto",
+  "what": "ES256 -> P-256",
+  "id": "aws-jwt-verify-6"
+ },
+ {
+  "repo": "aws-jwt-verify",
+  "file": "src/node-web-compat-web.ts",
+  "line": 7,
+  "api": "NamedCurvesWebCrypto",
+  "what": "ES384 -> P-384",
+  "id": "aws-jwt-verify-7"
+ },
+ {
+  "repo": "aws-jwt-verify",
+  "file": "src/node-web-compat-web.ts",
+  "line": 8,
+  "api": "NamedCurvesWebCrypto",
+  "what": "ES512 -> P-521",
+  "id": "aws-jwt-verify-8"
+ },
+ {
+  "repo": "aws-jwt-verify",
+  "file": "src/node-web-compat-web.ts",
+  "line": 18,
+  "api": "NamedCurvesWebCrypto",
+  "what": "ES256->P-256, ES384->P-384, ES512->P-521",
+  "id": "aws-jwt-verify-9"
+ },
+ {
+  "repo": "aws-jwt-verify",
+  "file": "src/alb-cache.ts",
+  "line": 87,
+  "api": "nodeWebCompat.transformPemToJwk",
+  "what": "PEM public key to JWK (ALB, ES256)",
+  "id": "aws-jwt-verify-10"
+ }
+]

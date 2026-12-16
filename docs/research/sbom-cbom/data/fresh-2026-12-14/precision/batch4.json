@@ -1,0 +1,319 @@
+[
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/keys.py",
+  "line": 122,
+  "claim": {
+   "name": "SHA-512",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "parameterSetIdentifier": "512",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  },
+  "id": "f037"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/keys.py",
+  "line": 122,
+  "claim": {
+   "name": "Ed25519",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "curve": "Edwards25519",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  },
+  "id": "f135"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh/keys.py",
+  "line": 122,
+  "claim": {
+   "name": "private-key@cc0ed3c5-d5f2-4c66-9d23-a9124a5036ac",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "private-key"
+   }
+  },
+  "id": "f163"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/ssh_proxy/protocols/sftp.py",
+  "line": 223,
+  "claim": {
+   "name": "Use of algorithm SHA256"
+  },
+  "id": "f150"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/test/test_artifact.py",
+  "line": 10,
+  "claim": {
+   "name": "HASHING (see usage)",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash"
+   }
+  },
+  "id": "f052"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/test/test_artifact.py",
+  "line": 216,
+  "claim": {
+   "name": "Use of algorithm SHA256"
+  },
+  "id": "f031"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/test/test_checkers.py",
+  "line": 129,
+  "claim": {
+   "name": "Ed25519",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "curve": "Edwards25519",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  },
+  "id": "f203"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/test/test_checkers.py",
+  "line": 129,
+  "claim": {
+   "name": "private-key@6cd63355-9d37-4ecf-9421-aeb4037bc86f",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "private-key"
+   }
+  },
+  "id": "f336"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/test/test_checkers.py",
+  "line": 129,
+  "claim": {
+   "name": "SHA-512",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "parameterSetIdentifier": "512",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  },
+  "id": "f365"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/test/test_checkers.py",
+  "line": 152,
+  "claim": {
+   "name": "SHA-512",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "parameterSetIdentifier": "512",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  },
+  "id": "f005"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/test/test_checkers.py",
+  "line": 152,
+  "claim": {
+   "name": "private-key@6d35e820-1764-453f-92d7-9ae6cb95215f",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "private-key"
+   }
+  },
+  "id": "f305"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/test/test_checkers.py",
+  "line": 152,
+  "claim": {
+   "name": "Ed25519",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "curve": "Edwards25519",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  },
+  "id": "f382"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/test/test_fs.py",
+  "line": 349,
+  "claim": {
+   "name": "Use of algorithm SHA256"
+  },
+  "id": "f246"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/test/test_fs.py",
+  "line": 393,
+  "claim": {
+   "name": "Use of algorithm SHA256"
+  },
+  "id": "f256"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/test/test_misp.py",
+  "line": 10,
+  "claim": {
+   "name": "HASHING (see usage)",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash"
+   }
+  },
+  "id": "f338"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/test/test_misp.py",
+  "line": 127,
+  "claim": {
+   "name": "MD5",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  },
+  "id": "f356"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/test/test_output_rethinkdblog.py",
+  "line": 11,
+  "claim": {
+   "name": "HASHING (see usage)",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash"
+   }
+  },
+  "id": "f244"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/test/test_output_rethinkdblog.py",
+  "line": 107,
+  "claim": {
+   "name": "Use of algorithm SHA256"
+  },
+  "id": "f151"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/test/test_output_rethinkdblog.py",
+  "line": 108,
+  "claim": {
+   "name": "Use of algorithm SHA256"
+  },
+  "id": "f224"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/test/test_output_tls.py",
+  "line": 17,
+  "claim": {
+   "name": "X509",
+   "assetType": "algorithm"
+  },
+  "id": "f007"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/test/test_output_tls.py",
+  "line": 36,
+  "claim": {
+   "name": "private-key@9dc19209-dc22-456d-aead-bdab9a0115f4",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "private-key"
+   }
+  },
+  "id": "f097"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/test/test_output_tls.py",
+  "line": 36,
+  "claim": {
+   "name": "Use of algorithm SECP256R1"
+  },
+  "id": "f132"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/test/test_output_tls.py",
+  "line": 36,
+  "claim": {
+   "name": "EC-secp256r1",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke",
+    "curve": "secp256r1",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  },
+  "id": "f229"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/test/test_output_tls.py",
+  "line": 36,
+  "claim": {
+   "name": "Asymmetric key generation for algorithm SECP256R1 with key config source [ControlFlowNode for Attribute()](1)"
+  },
+  "id": "f315"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/test/test_output_tls.py",
+  "line": 36,
+  "claim": {
+   "name": "Use of algorithm SECP256R1 with key size (in bits) 256"
+  },
+  "id": "f343"
+ }
+]

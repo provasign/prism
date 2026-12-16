@@ -1,0 +1,178 @@
+[
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/algorithms.ts",
+  "line": 57,
+  "api": "JWT algorithm registry (WebCrypto importParams)",
+  "what": "HS256 HMAC-SHA-256",
+  "source": "both"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/algorithms.ts",
+  "line": 65,
+  "api": "JWT algorithm registry (WebCrypto importParams)",
+  "what": "HS384 HMAC-SHA-384",
+  "source": "both"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/algorithms.ts",
+  "line": 73,
+  "api": "JWT algorithm registry (WebCrypto importParams)",
+  "what": "HS512 HMAC-SHA-512",
+  "source": "both"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/algorithms.ts",
+  "line": 81,
+  "api": "JWT algorithm registry (WebCrypto importParams)",
+  "what": "RS256 RSASSA-PKCS1-v1_5 SHA-256",
+  "source": "both"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/algorithms.ts",
+  "line": 89,
+  "api": "JWT algorithm registry (WebCrypto importParams)",
+  "what": "RS384 RSASSA-PKCS1-v1_5 SHA-384",
+  "source": "both"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/algorithms.ts",
+  "line": 97,
+  "api": "JWT algorithm registry (WebCrypto importParams)",
+  "what": "RS512 RSASSA-PKCS1-v1_5 SHA-512",
+  "source": "both"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/algorithms.ts",
+  "line": 105,
+  "api": "JWT algorithm registry (WebCrypto importParams)",
+  "what": "PS256 RSA-PSS SHA-256 salt 32",
+  "source": "both"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/algorithms.ts",
+  "line": 113,
+  "api": "JWT algorithm registry (WebCrypto importParams)",
+  "what": "PS384 RSA-PSS SHA-384 salt 48",
+  "source": "both"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/algorithms.ts",
+  "line": 121,
+  "api": "JWT algorithm registry (WebCrypto importParams)",
+  "what": "PS512 RSA-PSS SHA-512 salt 64",
+  "source": "both"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/algorithms.ts",
+  "line": 130,
+  "api": "JWT algorithm registry (WebCrypto importParams)",
+  "what": "ES256 ECDSA P-256 SHA-256",
+  "source": "both"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/algorithms.ts",
+  "line": 139,
+  "api": "JWT algorithm registry (WebCrypto importParams)",
+  "what": "ES384 ECDSA P-384 SHA-384",
+  "source": "both"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/algorithms.ts",
+  "line": 148,
+  "api": "JWT algorithm registry (WebCrypto importParams)",
+  "what": "ES512 ECDSA P-521 SHA-512",
+  "source": "both"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/algorithms.ts",
+  "line": 156,
+  "api": "JWT algorithm registry (WebCrypto importParams)",
+  "what": "EdDSA Ed25519",
+  "source": "both"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/keys.ts",
+  "line": 20,
+  "api": "SPKI PEM regex",
+  "what": "PEM public key (SPKI) parsing",
+  "source": "both"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/keys.ts",
+  "line": 21,
+  "api": "PKCS8 PEM regex",
+  "what": "PEM private key (PKCS#8) parsing",
+  "source": "both"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/keys.ts",
+  "line": 175,
+  "api": "crypto.subtle.importKey",
+  "what": "raw HMAC secret key import (Uint8Array)",
+  "source": "both"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/keys.ts",
+  "line": 189,
+  "api": "crypto.subtle.importKey",
+  "what": "raw HMAC secret key import (string)",
+  "source": "both"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/keys.ts",
+  "line": 199,
+  "api": "crypto.subtle.importKey",
+  "what": "SPKI/PKCS#8 asymmetric key import (RSA/RSA-PSS/ECDSA/Ed25519)",
+  "source": "both"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/keys.ts",
+  "line": 217,
+  "api": "crypto.subtle.importKey",
+  "what": "JWK key import (HMAC/RSA/EC/Ed25519)",
+  "source": "both"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/index.ts",
+  "line": 313,
+  "api": "crypto.subtle.sign",
+  "what": "JWT signature (HMAC/RSA/RSA-PSS/ECDSA/Ed25519 per algorithm)",
+  "source": "both"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/index.ts",
+  "line": 440,
+  "api": "crypto.subtle.verify",
+  "what": "JWT signature verification against JWKS candidate",
+  "source": "both"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "src/index.ts",
+  "line": 447,
+  "api": "crypto.subtle.verify",
+  "what": "JWT signature verification",
+  "source": "both"
+ }
+]

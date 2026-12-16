@@ -1,0 +1,778 @@
+[
+ {
+  "repo": "PKI.js",
+  "file": "src/CryptoEngine/CryptoEngine.ts",
+  "line": 172,
+  "api": "CryptoEngine.importKey spki",
+  "what": "RSA-PSS public key spki import",
+  "id": "PKI.js-1"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/CryptoEngine/CryptoEngine.ts",
+  "line": 211,
+  "api": "CryptoEngine.importKey spki",
+  "what": "RSASSA-PKCS1-v1_5 public key spki import",
+  "id": "PKI.js-2"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/CryptoEngine/CryptoEngine.ts",
+  "line": 249,
+  "api": "CryptoEngine.importKey spki",
+  "what": "ECDSA public key spki import",
+  "id": "PKI.js-3"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/CryptoEngine/CryptoEngine.ts",
+  "line": 252,
+  "api": "CryptoEngine.importKey spki",
+  "what": "ECDH public key spki import",
+  "id": "PKI.js-4"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/CryptoEngine/CryptoEngine.ts",
+  "line": 274,
+  "api": "CryptoEngine.importKey spki",
+  "what": "RSA-OAEP public key spki import",
+  "id": "PKI.js-5"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/CryptoEngine/CryptoEngine.ts",
+  "line": 309,
+  "api": "CryptoEngine.importKey spki",
+  "what": "RSAES-PKCS1-v1_5 public key spki import",
+  "id": "PKI.js-6"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/CryptoEngine/CryptoEngine.ts",
+  "line": 342,
+  "api": "CryptoEngine.importKey pkcs8",
+  "what": "PKCS#8 private key import switch: RSA-PSS/RSASSA/ECDSA/ECDH/RSA-OAEP/RSAES",
+  "id": "PKI.js-7"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/CryptoEngine/CryptoEngine.ts",
+  "line": 327,
+  "api": "CryptoEngine.importKey pkcs8",
+  "what": "PrivateKeyInfo PKCS#8 parse",
+  "id": "PKI.js-8"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/CryptoEngine/CryptoEngine.ts",
+  "line": 536,
+  "api": "PrivateKeyInfo.fromJSON",
+  "what": "JWK to PKCS#8 serialization",
+  "id": "PKI.js-9"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/CryptoEngine/CryptoEngine.ts",
+  "line": 1018,
+  "api": "getAlgorithmParameters default table",
+  "what": "default RSASSA hash SHA-256",
+  "id": "PKI.js-10"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/CryptoEngine/CryptoEngine.ts",
+  "line": 1057,
+  "api": "getAlgorithmParameters default table",
+  "what": "default RSA-PSS saltLength 20",
+  "id": "PKI.js-11"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/CryptoEngine/CryptoEngine.ts",
+  "line": 1069,
+  "api": "getAlgorithmParameters default table",
+  "what": "default RSA-PSS generateKey hash SHA-1",
+  "id": "PKI.js-12"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/CryptoEngine/CryptoEngine.ts",
+  "line": 1102,
+  "api": "getAlgorithmParameters default table",
+  "what": "default RSA-OAEP encrypt/decrypt",
+  "id": "PKI.js-13"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/CryptoEngine/CryptoEngine.ts",
+  "line": 1114,
+  "api": "getAlgorithmParameters default table",
+  "what": "default RSA-OAEP hash SHA-256",
+  "id": "PKI.js-14"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/CryptoEngine/CryptoEngine.ts",
+  "line": 1342,
+  "api": "getAlgorithmParameters default table",
+  "what": "default HMAC sign/verify",
+  "id": "PKI.js-15"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/CryptoEngine/CryptoEngine.ts",
+  "line": 1355,
+  "api": "getAlgorithmParameters default table",
+  "what": "default HMAC hash SHA-256",
+  "id": "PKI.js-16"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/CryptoEngine/CryptoEngine.ts",
+  "line": 1400,
+  "api": "getAlgorithmParameters default table",
+  "what": "default PBKDF2 iterations 10000",
+  "id": "PKI.js-17"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/CryptoEngine/CryptoEngine.ts",
+  "line": 1450,
+  "api": "getHashAlgorithm table",
+  "what": "RSA-PSS hash from params",
+  "id": "PKI.js-18"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/CryptoEngine/CryptoEngine.ts",
+  "line": 1472,
+  "api": "getOIDByAlgorithm",
+  "what": "PBES2 content encryption OID",
+  "id": "PKI.js-19"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/CryptoEngine/CryptoEngine.ts",
+  "line": 1567,
+  "api": "PBES2 OID",
+  "what": "pkcs5PBES2 1.2.840.113549.1.5.13",
+  "id": "PKI.js-20"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/CryptoEngine/CryptoEngine.ts",
+  "line": 1693,
+  "api": "HMAC algorithm params",
+  "what": "HMAC with caller-chosen SHA-x (PKCS#12)",
+  "id": "PKI.js-21"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/CryptoEngine/CryptoEngine.ts",
+  "line": 1743,
+  "api": "HMAC algorithm params",
+  "what": "HMAC verify (PKCS#12)",
+  "id": "PKI.js-22"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/CryptoEngine/CryptoEngine.ts",
+  "line": 1773,
+  "api": "getAlgorithmParameters",
+  "what": "signing algorithm params for private key",
+  "id": "PKI.js-23"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/CryptoEngine/CryptoEngine.ts",
+  "line": 1790,
+  "api": "getOIDByAlgorithm",
+  "what": "RSASSA-PKCS1-v1_5/ECDSA signature OID with hash",
+  "id": "PKI.js-24"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/CryptoEngine/CryptoEngine.ts",
+  "line": 1813,
+  "api": "getOIDByAlgorithm",
+  "what": "RSA-PSS hash OID",
+  "id": "PKI.js-25"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/CryptoEngine/CryptoEngine.ts",
+  "line": 1875,
+  "api": "getAlgorithmParameters importKey",
+  "what": "public key import params from signature algorithm",
+  "id": "PKI.js-26"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/CryptoEngine/CryptoEngine.ts",
+  "line": 1892,
+  "api": "getAlgorithmByOID",
+  "what": "ECDSA named curve from SPKI params",
+  "id": "PKI.js-27"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/CryptoEngine/CryptoEngine.ts",
+  "line": 1974,
+  "api": "getAlgorithmParameters verify",
+  "what": "verification algorithm params",
+  "id": "PKI.js-28"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/common.ts",
+  "line": 184,
+  "api": "createCMSECDSASignature",
+  "what": "ECDSA signature r||s -> DER",
+  "id": "PKI.js-29"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/common.ts",
+  "line": 207,
+  "api": "createECDSASignatureFromCMS",
+  "what": "ECDSA signature DER -> r||s",
+  "id": "PKI.js-30"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/common.ts",
+  "line": 262,
+  "api": "kdfWithCounter hash whitelist",
+  "what": "X9.63 KDF hash SHA-1",
+  "id": "PKI.js-31"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/common.ts",
+  "line": 263,
+  "api": "kdfWithCounter hash whitelist",
+  "what": "X9.63 KDF hash SHA-256",
+  "id": "PKI.js-32"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/common.ts",
+  "line": 264,
+  "api": "kdfWithCounter hash whitelist",
+  "what": "X9.63 KDF hash SHA-384",
+  "id": "PKI.js-33"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/common.ts",
+  "line": 265,
+  "api": "kdfWithCounter hash whitelist",
+  "what": "X9.63 KDF hash SHA-512",
+  "id": "PKI.js-34"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/common.ts",
+  "line": 350,
+  "api": "common.kdf / kdfWithCounter",
+  "what": "ANSI X9.63 key derivation function loop (ECDH shared secret)",
+  "id": "PKI.js-35"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/EnvelopedData.ts",
+  "line": 44,
+  "api": "curveLengthByName",
+  "what": "P-521 -> 528 bit",
+  "id": "PKI.js-36"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/EnvelopedData.ts",
+  "line": 593,
+  "api": "iterationCount default",
+  "what": "PBKDF2 2048 iterations default",
+  "id": "PKI.js-37"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/EnvelopedData.ts",
+  "line": 598,
+  "api": "keyEncryptionAlgorithm default",
+  "what": "AES-KW 256 default",
+  "id": "PKI.js-38"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/EnvelopedData.ts",
+  "line": 677,
+  "api": "getOIDByAlgorithm",
+  "what": "password recipient key-encryption algorithm OID",
+  "id": "PKI.js-39"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/EnvelopedData.ts",
+  "line": 893,
+  "api": "Certificate.getPublicKey",
+  "what": "recipient ECDH public key import",
+  "id": "PKI.js-40"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/EnvelopedData.ts",
+  "line": 1014,
+  "api": "Certificate.getPublicKey",
+  "what": "RSA recipient public key import (encrypt/wrapKey)",
+  "id": "PKI.js-41"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/EnvelopedData.ts",
+  "line": 1371,
+  "api": "getAlgorithmByOID",
+  "what": "RSA key transport algorithm (decrypt)",
+  "id": "PKI.js-42"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/EnvelopedData.ts",
+  "line": 1378,
+  "api": "getAlgorithmByOID",
+  "what": "RSA-OAEP hash from params (decrypt)",
+  "id": "PKI.js-43"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/SignedCertificateTimestamp.ts",
+  "line": 171,
+  "api": "SCT DigitallySigned algorithm table",
+  "what": "SCT hash algorithm MD5",
+  "id": "PKI.js-44"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/SignedCertificateTimestamp.ts",
+  "line": 174,
+  "api": "SCT DigitallySigned algorithm table",
+  "what": "SCT hash SHA-1",
+  "id": "PKI.js-45"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/SignedCertificateTimestamp.ts",
+  "line": 177,
+  "api": "SCT DigitallySigned algorithm table",
+  "what": "SCT hash SHA-224",
+  "id": "PKI.js-46"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/SignedCertificateTimestamp.ts",
+  "line": 180,
+  "api": "SCT DigitallySigned algorithm table",
+  "what": "SCT hash SHA-256",
+  "id": "PKI.js-47"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/SignedCertificateTimestamp.ts",
+  "line": 183,
+  "api": "SCT DigitallySigned algorithm table",
+  "what": "SCT hash SHA-384",
+  "id": "PKI.js-48"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/SignedCertificateTimestamp.ts",
+  "line": 186,
+  "api": "SCT DigitallySigned algorithm table",
+  "what": "SCT hash SHA-512",
+  "id": "PKI.js-49"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/SignedCertificateTimestamp.ts",
+  "line": 199,
+  "api": "SCT DigitallySigned algorithm table",
+  "what": "SCT signature RSA",
+  "id": "PKI.js-50"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/SignedCertificateTimestamp.ts",
+  "line": 202,
+  "api": "SCT DigitallySigned algorithm table",
+  "what": "SCT signature DSA",
+  "id": "PKI.js-51"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/SignedCertificateTimestamp.ts",
+  "line": 205,
+  "api": "SCT DigitallySigned algorithm table",
+  "what": "SCT signature ECDSA",
+  "id": "PKI.js-52"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/SignedCertificateTimestamp.ts",
+  "line": 252,
+  "api": "SCT DigitallySigned algorithm table",
+  "what": "SCT hash id 1 MD5",
+  "id": "PKI.js-53"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/SignedCertificateTimestamp.ts",
+  "line": 255,
+  "api": "SCT DigitallySigned algorithm table",
+  "what": "SCT hash id 2 SHA-1",
+  "id": "PKI.js-54"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/SignedCertificateTimestamp.ts",
+  "line": 258,
+  "api": "SCT DigitallySigned algorithm table",
+  "what": "SCT hash id 3 SHA-224",
+  "id": "PKI.js-55"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/SignedCertificateTimestamp.ts",
+  "line": 261,
+  "api": "SCT DigitallySigned algorithm table",
+  "what": "SCT hash id 4 SHA-256",
+  "id": "PKI.js-56"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/SignedCertificateTimestamp.ts",
+  "line": 264,
+  "api": "SCT DigitallySigned algorithm table",
+  "what": "SCT hash id 5 SHA-384",
+  "id": "PKI.js-57"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/SignedCertificateTimestamp.ts",
+  "line": 267,
+  "api": "SCT DigitallySigned algorithm table",
+  "what": "SCT hash id 6 SHA-512",
+  "id": "PKI.js-58"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/SignedCertificateTimestamp.ts",
+  "line": 282,
+  "api": "SCT DigitallySigned algorithm table",
+  "what": "SCT sig id 1 RSA",
+  "id": "PKI.js-59"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/SignedCertificateTimestamp.ts",
+  "line": 285,
+  "api": "SCT DigitallySigned algorithm table",
+  "what": "SCT sig id 2 DSA",
+  "id": "PKI.js-60"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/SignedCertificateTimestamp.ts",
+  "line": 288,
+  "api": "SCT DigitallySigned algorithm table",
+  "what": "SCT sig id 3 ECDSA",
+  "id": "PKI.js-61"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/BasicOCSPResponse.ts",
+  "line": 778,
+  "api": "getAlgorithmByOID",
+  "what": "OCSP CertID hash for issuer match",
+  "id": "PKI.js-62"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/BasicOCSPResponse.ts",
+  "line": 856,
+  "api": "Certificate.verify",
+  "what": "OCSP responder cert signature verify",
+  "id": "PKI.js-63"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/TimeStampResp.ts",
+  "line": 264,
+  "api": "SignedData.sign",
+  "what": "timestamp response CMS signature",
+  "id": "PKI.js-64"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/AuthenticatedSafe.ts",
+  "line": 342,
+  "api": "encryptionAlgorithm check",
+  "what": "AES-CBC accepted",
+  "id": "PKI.js-65"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/AuthenticatedSafe.ts",
+  "line": 343,
+  "api": "encryptionAlgorithm check",
+  "what": "AES-GCM accepted",
+  "id": "PKI.js-66"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/AuthenticatedSafe.ts",
+  "line": 350,
+  "api": "AES key length check",
+  "what": "AES-128",
+  "id": "PKI.js-67"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/AuthenticatedSafe.ts",
+  "line": 351,
+  "api": "AES key length check",
+  "what": "AES-192",
+  "id": "PKI.js-68"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/AuthenticatedSafe.ts",
+  "line": 352,
+  "api": "AES key length check",
+  "what": "AES-256",
+  "id": "PKI.js-69"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/AuthenticatedSafe.ts",
+  "line": 364,
+  "api": "EnvelopedData.addRecipientByCertificate",
+  "what": "PKCS#12 certificate-based safe privacy",
+  "id": "PKI.js-70"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/AuthenticatedSafe.ts",
+  "line": 368,
+  "api": "EnvelopedData.encrypt",
+  "what": "PKCS#12 safe contents CMS enveloped encryption",
+  "id": "PKI.js-71"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/AuthenticatedSafe.ts",
+  "line": 315,
+  "api": "EncryptedData.encrypt",
+  "what": "PKCS#12 password-based safe encryption",
+  "id": "PKI.js-72"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/AuthenticatedSafe.ts",
+  "line": 202,
+  "api": "EnvelopedData.decrypt",
+  "what": "PKCS#12 safe contents CMS decryption",
+  "id": "PKI.js-73"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/AuthenticatedSafe.ts",
+  "line": 233,
+  "api": "EncryptedData.decrypt",
+  "what": "PKCS#12 password-based safe decryption",
+  "id": "PKI.js-74"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/PublicKeyInfo.ts",
+  "line": 200,
+  "api": "PublicKeyInfo.toJSON",
+  "what": "JWK kty EC",
+  "id": "PKI.js-75"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/PublicKeyInfo.ts",
+  "line": 204,
+  "api": "PublicKeyInfo.toJSON",
+  "what": "JWK kty RSA",
+  "id": "PKI.js-76"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/ECPublicKey.ts",
+  "line": 112,
+  "api": "ECNamedCurves.find",
+  "what": "EC public key point validation by curve",
+  "id": "PKI.js-77"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/ECPrivateKey.ts",
+  "line": 236,
+  "api": "ECNamedCurves.find",
+  "what": "EC private key JWK crv",
+  "id": "PKI.js-78"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/RSASSAPSSParams.ts",
+  "line": 95,
+  "api": "default algorithm params",
+  "what": "RSA-PSS default saltLength 20",
+  "id": "PKI.js-79"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/RSAESOAEPParams.ts",
+  "line": 78,
+  "api": "default algorithm params",
+  "what": "RSA-OAEP pSpecified",
+  "id": "PKI.js-80"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/CryptoEngine/CryptoEngineInit.ts",
+  "line": 13,
+  "api": "globalThis.crypto (WebCrypto)",
+  "what": "WebCrypto engine (browser/Node globalThis.crypto)",
+  "id": "PKI.js-81"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/CryptoEngine/CryptoEngineInit.ts",
+  "line": 18,
+  "api": "crypto.webcrypto",
+  "what": "Node.js webcrypto engine",
+  "id": "PKI.js-82"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/common.ts",
+  "line": 58,
+  "api": "self.crypto",
+  "what": "WebCrypto engine from browser self.crypto",
+  "id": "PKI.js-83"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/common.ts",
+  "line": 69,
+  "api": "new CryptoEngine({crypto})",
+  "what": "WebCrypto engine from supplied crypto (subtle + getRandomValues)",
+  "id": "PKI.js-84"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/CryptoEngine/AbstractCryptoEngine.ts",
+  "line": 19,
+  "api": "crypto.subtle",
+  "what": "WebCrypto SubtleCrypto binding (webkitSubtle on Safari)",
+  "id": "PKI.js-85"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/CryptoEngine/CryptoEngine.ts",
+  "line": 280,
+  "api": "jwk.alg binding",
+  "what": "JWK alg RSA-OAEP (RSA-OAEP)",
+  "id": "PKI.js-86"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/CryptoEngine/CryptoEngine.ts",
+  "line": 433,
+  "api": "jwk.alg binding",
+  "what": "JWK alg RSA-OAEP (RSA-OAEP)",
+  "id": "PKI.js-87"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/CryptoEngine/CryptoEngine.ts",
+  "line": 1765,
+  "api": "getSignatureParameters",
+  "what": "default hash SHA-1 for signing",
+  "id": "PKI.js-88"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/CryptoEngine/CryptoEngine.ts",
+  "line": 1895,
+  "api": "namedCurve",
+  "what": "ECDSA curve from public key OID (P-256/384/521)",
+  "id": "PKI.js-89"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/CryptoEngine/CryptoEngine.ts",
+  "line": 1960,
+  "api": "namedCurve",
+  "what": "ECDSA curve from public key OID",
+  "id": "PKI.js-90"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/PFX.ts",
+  "line": 511,
+  "api": "SignedData.verify",
+  "what": "PKCS#12 public-key integrity verification",
+  "id": "PKI.js-91"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/SignedCertificateTimestamp.ts",
+  "line": 369,
+  "api": "hash algorithm",
+  "what": "SHA-256 for SCT signature",
+  "id": "PKI.js-92"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/ObjectIdentifiers.ts",
+  "line": 61,
+  "api": "id_sha1",
+  "what": "SHA-1 OID",
+  "id": "PKI.js-93"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/ObjectIdentifiers.ts",
+  "line": 62,
+  "api": "id_sha256",
+  "what": "SHA-256 OID",
+  "id": "PKI.js-94"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/ObjectIdentifiers.ts",
+  "line": 63,
+  "api": "id_sha384",
+  "what": "SHA-384 OID",
+  "id": "PKI.js-95"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/ObjectIdentifiers.ts",
+  "line": 64,
+  "api": "id_sha512",
+  "what": "SHA-512 OID",
+  "id": "PKI.js-96"
+ },
+ {
+  "repo": "PKI.js",
+  "file": "src/CertificateChainValidationEngine.ts",
+  "line": 790,
+  "api": "ocsp.getCertificateStatus",
+  "what": "OCSP status with CertID hash",
+  "id": "PKI.js-97"
+ }
+]

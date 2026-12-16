@@ -1,0 +1,506 @@
+[
+ {
+  "repo": "brook",
+  "file": "streamclient.go",
+  "line": 59,
+  "api": "crypto/rand.Reader",
+  "what": "secure random nonce/salt (12 bytes) for HKDF and AES-GCM"
+ },
+ {
+  "repo": "brook",
+  "file": "streamclient.go",
+  "line": 64,
+  "api": "golang.org/x/crypto/hkdf.New",
+  "what": "HKDF-SHA-256 key derivation from password, info \"brook\""
+ },
+ {
+  "repo": "brook",
+  "file": "streamclient.go",
+  "line": 111,
+  "api": "golang.org/x/crypto/hkdf.New",
+  "what": "HKDF-SHA-256 key derivation from password, info \"brook\""
+ },
+ {
+  "repo": "brook",
+  "file": "streamclient.go",
+  "line": 64,
+  "api": "crypto/sha256.New",
+  "what": "SHA-256 as HKDF hash"
+ },
+ {
+  "repo": "brook",
+  "file": "streamclient.go",
+  "line": 111,
+  "api": "crypto/sha256.New",
+  "what": "SHA-256 as HKDF hash"
+ },
+ {
+  "repo": "brook",
+  "file": "streamclient.go",
+  "line": 74,
+  "api": "crypto/aes.NewCipher",
+  "what": "AES block cipher (32-byte key, AES-256)"
+ },
+ {
+  "repo": "brook",
+  "file": "streamclient.go",
+  "line": 118,
+  "api": "crypto/aes.NewCipher",
+  "what": "AES block cipher (32-byte key, AES-256)"
+ },
+ {
+  "repo": "brook",
+  "file": "streamclient.go",
+  "line": 81,
+  "api": "crypto/cipher.NewGCM",
+  "what": "AES-GCM AEAD"
+ },
+ {
+  "repo": "brook",
+  "file": "streamclient.go",
+  "line": 127,
+  "api": "crypto/cipher.NewGCM",
+  "what": "AES-GCM AEAD"
+ },
+ {
+  "repo": "brook",
+  "file": "streamserver.go",
+  "line": 101,
+  "api": "crypto/rand.Reader",
+  "what": "secure random nonce/salt (12 bytes) for HKDF and AES-GCM"
+ },
+ {
+  "repo": "brook",
+  "file": "streamserver.go",
+  "line": 60,
+  "api": "golang.org/x/crypto/hkdf.New",
+  "what": "HKDF-SHA-256 key derivation from password, info \"brook\""
+ },
+ {
+  "repo": "brook",
+  "file": "streamserver.go",
+  "line": 108,
+  "api": "golang.org/x/crypto/hkdf.New",
+  "what": "HKDF-SHA-256 key derivation from password, info \"brook\""
+ },
+ {
+  "repo": "brook",
+  "file": "streamserver.go",
+  "line": 60,
+  "api": "crypto/sha256.New",
+  "what": "SHA-256 as HKDF hash"
+ },
+ {
+  "repo": "brook",
+  "file": "streamserver.go",
+  "line": 108,
+  "api": "crypto/sha256.New",
+  "what": "SHA-256 as HKDF hash"
+ },
+ {
+  "repo": "brook",
+  "file": "streamserver.go",
+  "line": 65,
+  "api": "crypto/aes.NewCipher",
+  "what": "AES block cipher (32-byte key, AES-256)"
+ },
+ {
+  "repo": "brook",
+  "file": "streamserver.go",
+  "line": 122,
+  "api": "crypto/aes.NewCipher",
+  "what": "AES block cipher (32-byte key, AES-256)"
+ },
+ {
+  "repo": "brook",
+  "file": "streamserver.go",
+  "line": 72,
+  "api": "crypto/cipher.NewGCM",
+  "what": "AES-GCM AEAD"
+ },
+ {
+  "repo": "brook",
+  "file": "streamserver.go",
+  "line": 131,
+  "api": "crypto/cipher.NewGCM",
+  "what": "AES-GCM AEAD"
+ },
+ {
+  "repo": "brook",
+  "file": "packetclient.go",
+  "line": 111,
+  "api": "crypto/rand.Reader",
+  "what": "secure random nonce/salt (12 bytes) for HKDF and AES-GCM"
+ },
+ {
+  "repo": "brook",
+  "file": "packetclient.go",
+  "line": 68,
+  "api": "golang.org/x/crypto/hkdf.New",
+  "what": "HKDF-SHA-256 key derivation from password, info \"brook\""
+ },
+ {
+  "repo": "brook",
+  "file": "packetclient.go",
+  "line": 116,
+  "api": "golang.org/x/crypto/hkdf.New",
+  "what": "HKDF-SHA-256 key derivation from password, info \"brook\""
+ },
+ {
+  "repo": "brook",
+  "file": "packetclient.go",
+  "line": 68,
+  "api": "crypto/sha256.New",
+  "what": "SHA-256 as HKDF hash"
+ },
+ {
+  "repo": "brook",
+  "file": "packetclient.go",
+  "line": 116,
+  "api": "crypto/sha256.New",
+  "what": "SHA-256 as HKDF hash"
+ },
+ {
+  "repo": "brook",
+  "file": "packetclient.go",
+  "line": 73,
+  "api": "crypto/aes.NewCipher",
+  "what": "AES block cipher (32-byte key, AES-256)"
+ },
+ {
+  "repo": "brook",
+  "file": "packetclient.go",
+  "line": 120,
+  "api": "crypto/aes.NewCipher",
+  "what": "AES block cipher (32-byte key, AES-256)"
+ },
+ {
+  "repo": "brook",
+  "file": "packetclient.go",
+  "line": 80,
+  "api": "crypto/cipher.NewGCM",
+  "what": "AES-GCM AEAD"
+ },
+ {
+  "repo": "brook",
+  "file": "packetclient.go",
+  "line": 126,
+  "api": "crypto/cipher.NewGCM",
+  "what": "AES-GCM AEAD"
+ },
+ {
+  "repo": "brook",
+  "file": "packetserver.go",
+  "line": 62,
+  "api": "crypto/rand.Reader",
+  "what": "secure random nonce/salt (12 bytes) for HKDF and AES-GCM"
+ },
+ {
+  "repo": "brook",
+  "file": "packetserver.go",
+  "line": 67,
+  "api": "golang.org/x/crypto/hkdf.New",
+  "what": "HKDF-SHA-256 key derivation from password, info \"brook\""
+ },
+ {
+  "repo": "brook",
+  "file": "packetserver.go",
+  "line": 67,
+  "api": "crypto/sha256.New",
+  "what": "SHA-256 as HKDF hash"
+ },
+ {
+  "repo": "brook",
+  "file": "packetserver.go",
+  "line": 72,
+  "api": "crypto/aes.NewCipher",
+  "what": "AES block cipher (32-byte key, AES-256)"
+ },
+ {
+  "repo": "brook",
+  "file": "packetserver.go",
+  "line": 79,
+  "api": "crypto/cipher.NewGCM",
+  "what": "AES-GCM AEAD"
+ },
+ {
+  "repo": "brook",
+  "file": "packetserverconn.go",
+  "line": 51,
+  "api": "golang.org/x/crypto/hkdf.New",
+  "what": "HKDF-SHA-256 key derivation from password, info \"brook\""
+ },
+ {
+  "repo": "brook",
+  "file": "packetserverconn.go",
+  "line": 51,
+  "api": "crypto/sha256.New",
+  "what": "SHA-256 as HKDF hash"
+ },
+ {
+  "repo": "brook",
+  "file": "packetserverconn.go",
+  "line": 56,
+  "api": "crypto/aes.NewCipher",
+  "what": "AES block cipher (32-byte key, AES-256)"
+ },
+ {
+  "repo": "brook",
+  "file": "packetserverconn.go",
+  "line": 62,
+  "api": "crypto/cipher.NewGCM",
+  "what": "AES-GCM AEAD"
+ },
+ {
+  "repo": "brook",
+  "file": "util.go",
+  "line": 90,
+  "api": "crypto/sha256.New",
+  "what": "SHA-256 hash of password (SHA256Bytes)"
+ },
+ {
+  "repo": "brook",
+  "file": "websocket.go",
+  "line": 124,
+  "api": "crypto/rand.Reader",
+  "what": "random 16-byte Sec-WebSocket-Key"
+ },
+ {
+  "repo": "brook",
+  "file": "websocket.go",
+  "line": 160,
+  "api": "crypto/sha1.New",
+  "what": "SHA-1 for WebSocket Sec-WebSocket-Accept (RFC 6455)"
+ },
+ {
+  "repo": "brook",
+  "file": "websocket.go",
+  "line": 66,
+  "api": "crypto/tls.Client",
+  "what": "TLS client handshake with tls.Config"
+ },
+ {
+  "repo": "brook",
+  "file": "websocket.go",
+  "line": 76,
+  "api": "tls.Config.InsecureSkipVerify",
+  "what": "certificate verification skip check; VerifyHostname at line 77"
+ },
+ {
+  "repo": "brook",
+  "file": "websocket.go",
+  "line": 77,
+  "api": "tls.Conn.VerifyHostname",
+  "what": "X.509 hostname verification"
+ },
+ {
+  "repo": "brook",
+  "file": "websocket.go",
+  "line": 85,
+  "api": "utls.UClient",
+  "what": "uTLS client with fingerprinted ClientHello, ServerName/NextProtos/InsecureSkipVerify/RootCAs"
+ },
+ {
+  "repo": "brook",
+  "file": "websocket.go",
+  "line": 89,
+  "api": "utls.Config.RootCAs",
+  "what": "root CA pool for TLS verification"
+ },
+ {
+  "repo": "brook",
+  "file": "websocket.go",
+  "line": 114,
+  "api": "tls.Config.InsecureSkipVerify",
+  "what": "certificate verification skip check for uTLS conn"
+ },
+ {
+  "repo": "brook",
+  "file": "websocket.go",
+  "line": 115,
+  "api": "utls.UConn.VerifyHostname",
+  "what": "X.509 hostname verification"
+ },
+ {
+  "repo": "brook",
+  "file": "brooklink.go",
+  "line": 91,
+  "api": "crypto/tls.Config",
+  "what": "TLS client config ServerName"
+ },
+ {
+  "repo": "brook",
+  "file": "brooklink.go",
+  "line": 93,
+  "api": "tls.Config.InsecureSkipVerify",
+  "what": "disable certificate verification via insecure=true"
+ },
+ {
+  "repo": "brook",
+  "file": "brooklink.go",
+  "line": 96,
+  "api": "crypto/x509.NewCertPool",
+  "what": "root CA pool"
+ },
+ {
+  "repo": "brook",
+  "file": "brooklink.go",
+  "line": 97,
+  "api": "x509.CertPool.AppendCertsFromPEM",
+  "what": "parse PEM root CA certificate(s)"
+ },
+ {
+  "repo": "brook",
+  "file": "brooklink.go",
+  "line": 101,
+  "api": "tls.Config.RootCAs",
+  "what": "custom root CA trust"
+ },
+ {
+  "repo": "brook",
+  "file": "brooklink.go",
+  "line": 104,
+  "api": "tls.Config.NextProtos",
+  "what": "ALPN http/1.1"
+ },
+ {
+  "repo": "brook",
+  "file": "brooklink.go",
+  "line": 107,
+  "api": "tls.Config.NextProtos",
+  "what": "ALPN h3"
+ },
+ {
+  "repo": "brook",
+  "file": "brooklink.go",
+  "line": 120,
+  "api": "utls.HelloChrome_Auto",
+  "what": "uTLS Chrome ClientHello fingerprint"
+ },
+ {
+  "repo": "brook",
+  "file": "wsclient.go",
+  "line": 79,
+  "api": "crypto/tls.Config",
+  "what": "TLS client config ServerName, ALPN http/1.1"
+ },
+ {
+  "repo": "brook",
+  "file": "quicclient.go",
+  "line": 87,
+  "api": "crypto/tls.Config",
+  "what": "TLS client config (QUIC) ServerName, ALPN h3"
+ },
+ {
+  "repo": "brook",
+  "file": "quicserver.go",
+  "line": 95,
+  "api": "autocert.Manager",
+  "what": "ACME / Let's Encrypt automatic certificate issuance"
+ },
+ {
+  "repo": "brook",
+  "file": "quicserver.go",
+  "line": 110,
+  "api": "crypto/tls.Config",
+  "what": "TLS server config with autocert GetCertificate, ALPN h3"
+ },
+ {
+  "repo": "brook",
+  "file": "quicserver.go",
+  "line": 113,
+  "api": "crypto/tls.X509KeyPair",
+  "what": "parse PEM X.509 certificate and private key"
+ },
+ {
+  "repo": "brook",
+  "file": "quicserver.go",
+  "line": 117,
+  "api": "crypto/tls.Config",
+  "what": "TLS server config with static certificate, ALPN h3"
+ },
+ {
+  "repo": "brook",
+  "file": "quicserver.go",
+  "line": 119,
+  "api": "quic.ListenAddr",
+  "what": "QUIC server (TLS 1.3) with tls.Config"
+ },
+ {
+  "repo": "brook",
+  "file": "quicserver.go",
+  "line": 233,
+  "api": "quic.DialAddr",
+  "what": "QUIC client dial with tls.Config ALPN h3 (default verification)"
+ },
+ {
+  "repo": "brook",
+  "file": "dohserver.go",
+  "line": 94,
+  "api": "autocert.Manager",
+  "what": "ACME / Let's Encrypt automatic certificate issuance"
+ },
+ {
+  "repo": "brook",
+  "file": "dohserver.go",
+  "line": 106,
+  "api": "crypto/tls.Config",
+  "what": "TLS server config with autocert GetCertificate"
+ },
+ {
+  "repo": "brook",
+  "file": "dohserver.go",
+  "line": 109,
+  "api": "crypto/tls.X509KeyPair",
+  "what": "parse PEM X.509 certificate and private key"
+ },
+ {
+  "repo": "brook",
+  "file": "dohserver.go",
+  "line": 113,
+  "api": "crypto/tls.Config",
+  "what": "TLS server config with static certificate"
+ },
+ {
+  "repo": "brook",
+  "file": "wsserver.go",
+  "line": 99,
+  "api": "autocert.Manager",
+  "what": "ACME / Let's Encrypt automatic certificate issuance"
+ },
+ {
+  "repo": "brook",
+  "file": "wsserver.go",
+  "line": 111,
+  "api": "crypto/tls.Config",
+  "what": "TLS server config with autocert GetCertificate, ALPN http/1.1"
+ },
+ {
+  "repo": "brook",
+  "file": "wsserver.go",
+  "line": 114,
+  "api": "crypto/tls.X509KeyPair",
+  "what": "parse PEM X.509 certificate and private key"
+ },
+ {
+  "repo": "brook",
+  "file": "wsserver.go",
+  "line": 118,
+  "api": "crypto/tls.Config",
+  "what": "TLS server config with static certificate, ALPN http/1.1"
+ },
+ {
+  "repo": "brook",
+  "file": "dohserver.go",
+  "line": 132,
+  "api": "http.Server.ListenAndServeTLS",
+  "what": "HTTPS server using TLS config"
+ },
+ {
+  "repo": "brook",
+  "file": "wsserver.go",
+  "line": 137,
+  "api": "http.Server.ListenAndServeTLS",
+  "what": "HTTPS (wss) server using TLS config"
+ }
+]

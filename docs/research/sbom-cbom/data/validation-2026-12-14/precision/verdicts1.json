@@ -1,0 +1,167 @@
+[
+ {
+  "id": "v001",
+  "verdict": "WRONG",
+  "reason": "Cipher suite name string in OpenSSL-to-RFC name mapping dict; no crypto operation"
+ },
+ {
+  "id": "v043",
+  "verdict": "WRONG",
+  "reason": "Cipher suite name string in OpenSSL-to-RFC name mapping dict; no crypto operation"
+ },
+ {
+  "id": "v097",
+  "verdict": "WRONG",
+  "reason": "Cipher suite name string in OpenSSL-to-RFC name mapping dict; no crypto operation"
+ },
+ {
+  "id": "v004",
+  "verdict": "WRONG",
+  "reason": "Cipher suite name string in OpenSSL-to-RFC name mapping dict; no crypto operation"
+ },
+ {
+  "id": "v011",
+  "verdict": "WRONG",
+  "reason": "Cipher suite name string in OpenSSL-to-RFC name mapping dict; no crypto operation"
+ },
+ {
+  "id": "v087",
+  "verdict": "WRONG",
+  "reason": "Cipher suite name string in OpenSSL-to-RFC name mapping dict; no crypto operation"
+ },
+ {
+  "id": "v125",
+  "verdict": "WRONG",
+  "reason": "Cipher suite name string in OpenSSL-to-RFC name mapping dict; no crypto operation"
+ },
+ {
+  "id": "v117",
+  "verdict": "WRONG",
+  "reason": "Cipher suite name string in OpenSSL-to-RFC name mapping dict; no crypto operation"
+ },
+ {
+  "id": "v026",
+  "verdict": "WRONG",
+  "reason": "Cipher suite name string in OpenSSL-to-RFC name mapping dict; no crypto operation"
+ },
+ {
+  "id": "v047",
+  "verdict": "WRONG",
+  "reason": "Cipher suite name string in OpenSSL-to-RFC name mapping dict; no crypto operation"
+ },
+ {
+  "id": "v079",
+  "verdict": "WRONG",
+  "reason": "Cipher suite name string in OpenSSL-to-RFC name mapping dict; no crypto operation"
+ },
+ {
+  "id": "v049",
+  "verdict": "WRONG",
+  "reason": "Cipher suite name string in OpenSSL-to-RFC name mapping dict; no crypto operation"
+ },
+ {
+  "id": "v041",
+  "verdict": "WRONG",
+  "reason": "Cipher suite name string in OpenSSL-to-RFC name mapping dict; no crypto operation"
+ },
+ {
+  "id": "v073",
+  "verdict": "WRONG",
+  "reason": "Cipher suite name string in OpenSSL-to-RFC name mapping dict; no crypto operation"
+ },
+ {
+  "id": "v114",
+  "verdict": "WRONG",
+  "reason": "Cipher suite name string in OpenSSL-to-RFC name mapping dict; no crypto operation"
+ },
+ {
+  "id": "v090",
+  "verdict": "WRONG",
+  "reason": "Cipher suite name string in OpenSSL-to-RFC name mapping dict; no crypto operation"
+ },
+ {
+  "id": "v119",
+  "verdict": "WRONG",
+  "reason": "Cipher suite name string in OpenSSL-to-RFC name mapping dict; no crypto operation"
+ },
+ {
+  "id": "v059",
+  "verdict": "WRONG",
+  "reason": "Cipher suite name string in OpenSSL-to-RFC name mapping dict; no crypto operation"
+ },
+ {
+  "id": "v070",
+  "verdict": "WRONG",
+  "reason": "Cipher suite name string in OpenSSL-to-RFC name mapping dict; no crypto operation"
+ },
+ {
+  "id": "v126",
+  "verdict": "WRONG",
+  "reason": "Cipher suite name string in OpenSSL-to-RFC name mapping dict; no crypto operation"
+ },
+ {
+  "id": "v065",
+  "verdict": "WRONG",
+  "reason": "Cipher suite name string in OpenSSL-to-RFC name mapping dict; no crypto operation"
+ },
+ {
+  "id": "v003",
+  "verdict": "WRONG",
+  "reason": "Cipher suite name string in OpenSSL-to-RFC name mapping dict; no crypto operation"
+ },
+ {
+  "id": "v019",
+  "verdict": "WRONG",
+  "reason": "Suite name used as key in key-size lookup dict; data only, no crypto operation"
+ },
+ {
+  "id": "v108",
+  "verdict": "WRONG",
+  "reason": "Suite name used as key in key-size lookup dict; data only, no crypto operation"
+ },
+ {
+  "id": "v066",
+  "verdict": "WRONG",
+  "reason": "Suite name used as key in key-size lookup dict; data only, no crypto operation"
+ },
+ {
+  "id": "v116",
+  "verdict": "WRONG",
+  "reason": "Suite name used as key in key-size lookup dict; data only, no crypto operation"
+ },
+ {
+  "id": "v089",
+  "verdict": "WRONG",
+  "reason": "Suite name used as key in key-size lookup dict; data only, no crypto operation"
+ },
+ {
+  "id": "v074",
+  "verdict": "WRONG",
+  "reason": "Suite name used as key in key-size lookup dict; data only, no crypto operation"
+ },
+ {
+  "id": "v054",
+  "verdict": "WRONG",
+  "reason": "Suite name used as key in key-size lookup dict; data only, no crypto operation"
+ },
+ {
+  "id": "v034",
+  "verdict": "WRONG",
+  "reason": "Suite name used as key in key-size lookup dict; data only, no crypto operation"
+ },
+ {
+  "id": "v107",
+  "verdict": "WRONG",
+  "reason": "Suite name used as key in key-size lookup dict; data only, no crypto operation"
+ },
+ {
+  "id": "v072",
+  "verdict": "WRONG",
+  "reason": "Suite name used as key in key-size lookup dict; data only, no crypto operation"
+ },
+ {
+  "id": "v027",
+  "verdict": "WRONG",
+  "reason": "Suite name used as key in key-size lookup dict; data only, no crypto operation"
+ }
+]

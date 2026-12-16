@@ -1,0 +1,623 @@
+[
+ {
+  "repo": "AppAuth-Android",
+  "file": "app/java/net/openid/appauthdemo/ConnectionBuilderForTesting.java",
+  "line": 93,
+  "claim": {
+   "name": "SecureRandom",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "t093"
+ },
+ {
+  "repo": "AppAuth-Android",
+  "file": "library/java/net/openid/appauth/CodeVerifierUtil.java",
+  "line": 159,
+  "claim": {
+   "name": "SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  },
+  "id": "t158"
+ },
+ {
+  "repo": "AppAuth-Android",
+  "file": "library/javatests/net/openid/appauth/AuthorizationServiceConfigurationTest.java",
+  "line": 67,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Java)",
+   "description": "## Description"
+  },
+  "id": "t138"
+ },
+ {
+  "repo": "AppAuth-Android",
+  "file": "library/javatests/net/openid/appauth/AuthorizationServiceDiscoveryTest.java",
+  "line": 45,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Java)",
+   "description": "## Description"
+  },
+  "id": "t179"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/db/CertAuthorityDB.java",
+  "line": 108,
+  "claim": {
+   "name": "Quantum-vulnerable key pair generation (Java)",
+   "description": "## Description"
+  },
+  "id": "t177"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/EncryptionUtil.java",
+  "line": 183,
+  "claim": {
+   "name": "AES-GCM",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "ae",
+    "mode": "gcm"
+   }
+  },
+  "id": "t126"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/LicenseUtil.java",
+  "line": 159,
+  "claim": {
+   "name": "Quantum-vulnerable key pair generation (Java)",
+   "description": "## Description"
+  },
+  "id": "t147"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/LicenseUtil.java",
+  "line": 160,
+  "claim": {
+   "name": "Ed25519",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature"
+   }
+  },
+  "id": "t042"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/LicenseUtil.java",
+  "line": 161,
+  "claim": {
+   "name": "Quantum-vulnerable digital signature (Java)",
+   "description": "## Description"
+  },
+  "id": "t166"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/SshCertificateUtil.java",
+  "line": 113,
+  "claim": {
+   "name": "Quantum-vulnerable digital signature (Java)",
+   "description": "## Description"
+  },
+  "id": "t041"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/SshCertificateUtil.java",
+  "line": 143,
+  "claim": {
+   "name": "SecureRandom",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg"
+   }
+  },
+  "id": "t011"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/SshCertificateUtil.java",
+  "line": 250,
+  "claim": {
+   "name": "Quantum-vulnerable key pair generation (Java)",
+   "description": "## Description"
+  },
+  "id": "t143"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/loophole/mvc/filter/CSRFFilter.java",
+  "line": 36,
+  "claim": {
+   "name": "SecureRandom",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "t049"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/test/java/io/bastillion/common/saml/SamlSettingsUtilTest.java",
+  "line": 151,
+  "claim": {
+   "name": "RSA-PKCS1-1.5-SHA-1",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "padding": "pkcs1v15"
+   }
+  },
+  "id": "t116"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/test/java/io/bastillion/manage/control/AuthKeysKtrlTest.java",
+  "line": 79,
+  "claim": {
+   "name": "Ed25519",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  },
+  "id": "t172"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/test/java/io/bastillion/manage/control/AuthKeysKtrlTest.java",
+  "line": 80,
+  "claim": {
+   "name": "Ed25519",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature"
+   }
+  },
+  "id": "t110"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/test/java/io/bastillion/manage/util/OTPUtilTest.java",
+  "line": 33,
+  "claim": {
+   "name": "HMAC-SHA-1",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac"
+   }
+  },
+  "id": "t008"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/test/java/io/bastillion/manage/util/SSHUtilTest.java",
+  "line": 125,
+  "claim": {
+   "name": "Ed25519",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  },
+  "id": "t141"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/test/java/io/bastillion/manage/util/SshCertificateUtilTest.java",
+  "line": 187,
+  "claim": {
+   "name": "Ed25519",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature"
+   }
+  },
+  "id": "t067"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "tools/licensing/LicenseGenerator.java",
+  "line": 65,
+  "claim": {
+   "name": "Quantum-vulnerable key pair generation (Java)",
+   "description": "## Description"
+  },
+  "id": "t073"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "tools/licensing/LicenseGenerator.java",
+  "line": 101,
+  "claim": {
+   "name": "Quantum-vulnerable digital signature (Java)",
+   "description": "## Description"
+  },
+  "id": "t182"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "tools/licensing/LicenseGenerator.java",
+  "line": 126,
+  "claim": {
+   "name": "Quantum-vulnerable key pair generation (Java)",
+   "description": "## Description"
+  },
+  "id": "t029"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "tools/migrate/src/main/java/io/bastillion/manage/util/EncryptionUtil.java",
+  "line": 152,
+  "claim": {
+   "name": "AES-GCM",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "ae",
+    "mode": "gcm"
+   }
+  },
+  "id": "t030"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "tools/migrate/src/main/java/io/bastillion/manage/util/EncryptionUtil.java",
+  "line": 154,
+  "claim": {
+   "name": "GCM",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "ae",
+    "mode": "gcm"
+   }
+  },
+  "id": "t014"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "tools/migrate/src/main/java/io/bastillion/manage/util/EncryptionUtil.java",
+  "line": 184,
+  "claim": {
+   "name": "AES-GCM",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "ae",
+    "mode": "gcm"
+   }
+  },
+  "id": "t037"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "apps/app-server/test/jwt.spec.ts",
+  "line": 61,
+  "claim": {
+   "name": "unspecified signature",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "cryptoFunctions": [
+     "verify"
+    ]
+   }
+  },
+  "id": "t104"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "apps/app-server/test/jwt.spec.ts",
+  "line": 64,
+  "claim": {
+   "name": "unspecified signature",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "cryptoFunctions": [
+     "verify"
+    ]
+   }
+  },
+  "id": "t098"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "packages/@deeplib/data/test/purge-expired-rows.spec.ts",
+  "line": 72,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "t006"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "packages/@deeplib/workers/src/auth.ts",
+  "line": 17,
+  "claim": {
+   "name": "unspecified signature",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "cryptoFunctions": [
+     "verify"
+    ]
+   }
+  },
+  "id": "t101"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "packages/@deeplib/workers/test/access-token.spec.ts",
+  "line": 18,
+  "claim": {
+   "name": "HMAC-SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac",
+    "cryptoFunctions": [
+     "sign"
+    ]
+   }
+  },
+  "id": "t113"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/quic/crypto.py",
+  "line": 13,
+  "claim": {
+   "name": "SHA-384",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash"
+   }
+  },
+  "id": "t150"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/quic/packet.py",
+  "line": 325,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "t005"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1183,
+  "claim": {
+   "name": "Quantum-vulnerable key pair generation (Python)",
+   "description": "## Description"
+  },
+  "id": "t038"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1185,
+  "claim": {
+   "name": "Quantum-vulnerable key pair generation (Python)",
+   "description": "## Description"
+  },
+  "id": "t001"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1187,
+  "claim": {
+   "name": "Quantum-vulnerable key pair generation (Python)",
+   "description": "## Description"
+  },
+  "id": "t144"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1189,
+  "claim": {
+   "name": "Quantum-vulnerable key pair generation (Python)",
+   "description": "## Description"
+  },
+  "id": "t122"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1232,
+  "claim": {
+   "name": "Quantum-vulnerable key exchange (Python)",
+   "description": "## Description"
+  },
+  "id": "t047"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1499,
+  "claim": {
+   "name": "Ed448",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature"
+   }
+  },
+  "id": "t021"
+ },
+ {
+  "repo": "aioquic",
+  "file": "src/aioquic/tls.py",
+  "line": 1530,
+  "claim": {
+   "name": "ChaCha20-Poly1305",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "ae"
+   }
+  },
+  "id": "t050"
+ },
+ {
+  "repo": "aioquic",
+  "file": "tests/test_connection.py",
+  "line": 4060,
+  "claim": {
+   "name": "AES-256-GCM",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "ae",
+    "parameterSetIdentifier": "256",
+    "mode": "gcm"
+   }
+  },
+  "id": "t026"
+ },
+ {
+  "repo": "aioquic",
+  "file": "tests/test_connection.py",
+  "line": 4383,
+  "claim": {
+   "name": "SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash"
+   }
+  },
+  "id": "t115"
+ },
+ {
+  "repo": "aioquic",
+  "file": "tests/test_crypto_v1.py",
+  "line": 196,
+  "claim": {
+   "name": "TLS_CHACHA20_POLY1305_SHA256",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "tls",
+    "version": "1.3",
+    "cipherSuites": [
+     {
+      "name": "TLS_CHACHA20_POLY1305_SHA256",
+      "algorithms": [
+       "crypto/algorithm/ChaCha20-Poly1305",
+       "crypto/algorithm/SHA-256"
+      ],
+      "identifiers": [
+       "0x13,0x03"
+      ]
+     }
+    ]
+   }
+  },
+  "id": "t081"
+ },
+ {
+  "repo": "aioquic",
+  "file": "tests/test_crypto_v2.py",
+  "line": 165,
+  "claim": {
+   "name": "SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash"
+   }
+  },
+  "id": "t089"
+ },
+ {
+  "repo": "aioquic",
+  "file": "tests/test_crypto_v2.py",
+  "line": 247,
+  "claim": {
+   "name": "ChaCha20-Poly1305",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "ae"
+   }
+  },
+  "id": "t056"
+ },
+ {
+  "repo": "aioquic",
+  "file": "tests/test_tls.py",
+  "line": 98,
+  "claim": {
+   "name": "SHA-384",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash"
+   }
+  },
+  "id": "t074"
+ },
+ {
+  "repo": "aioquic",
+  "file": "tests/test_tls.py",
+  "line": 2174,
+  "claim": {
+   "name": "SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash"
+   }
+  },
+  "id": "t173"
+ },
+ {
+  "repo": "aioquic",
+  "file": "tests/test_tls.py",
+  "line": 2180,
+  "claim": {
+   "name": "AES-128-GCM",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "ae",
+    "parameterSetIdentifier": "128",
+    "mode": "gcm"
+   }
+  },
+  "id": "t146"
+ }
+]

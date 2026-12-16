@@ -1,0 +1,318 @@
+[
+ {
+  "repo": "borg",
+  "file": "src/borg/testsuite/digests_test.py",
+  "line": 65,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f307"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/testsuite/digests_test.py",
+  "line": 112,
+  "claim": {
+   "name": "Use of algorithm SHA256"
+  },
+  "id": "f352"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/testsuite/digests_test.py",
+  "line": 135,
+  "claim": {
+   "name": "Use of algorithm UNKNOWN"
+  },
+  "id": "f117"
+ },
+ {
+  "repo": "borg",
+  "file": "src/borg/vfs.py",
+  "line": 397,
+  "claim": {
+   "name": "SHA256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash"
+   }
+  },
+  "id": "f252"
+ },
+ {
+  "repo": "brook",
+  "file": "brooklink.go",
+  "line": 19,
+  "claim": {
+   "name": "X509",
+   "assetType": "algorithm"
+  },
+  "id": "f179"
+ },
+ {
+  "repo": "brook",
+  "file": "brooklink.go",
+  "line": 97,
+  "claim": {
+   "name": "X.509 certificate",
+   "assetType": "certificate",
+   "certificateProperties": {
+    "certificateFormat": "X.509"
+   }
+  },
+  "id": "f264"
+ },
+ {
+  "repo": "brook",
+  "file": "docs/static/tdesign.min.js",
+  "line": 14,
+  "claim": {
+   "name": "INSECURE_PRNG",
+   "assetType": "algorithm"
+  },
+  "id": "f133"
+ },
+ {
+  "repo": "brook",
+  "file": "dohserver.go",
+  "line": 109,
+  "claim": {
+   "name": "X.509 certificate",
+   "assetType": "certificate",
+   "certificateProperties": {
+    "certificateFormat": "X.509"
+   }
+  },
+  "id": "f298"
+ },
+ {
+  "repo": "brook",
+  "file": "packetclient.go",
+  "line": 20,
+  "claim": {
+   "name": "CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "random-number-generator"
+   }
+  },
+  "id": "f108"
+ },
+ {
+  "repo": "brook",
+  "file": "packetclient.go",
+  "line": 85,
+  "claim": {
+   "name": "AES-GCM",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "ae",
+    "mode": "gcm"
+   }
+  },
+  "id": "f289"
+ },
+ {
+  "repo": "brook",
+  "file": "packetclient.go",
+  "line": 130,
+  "claim": {
+   "name": "AES-GCM",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "ae",
+    "mode": "gcm"
+   }
+  },
+  "id": "f329"
+ },
+ {
+  "repo": "brook",
+  "file": "packetserver.go",
+  "line": 18,
+  "claim": {
+   "name": "AES",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "block-cipher"
+   }
+  },
+  "id": "f271"
+ },
+ {
+  "repo": "brook",
+  "file": "packetserver.go",
+  "line": 21,
+  "claim": {
+   "name": "SHA256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash"
+   }
+  },
+  "id": "f363"
+ },
+ {
+  "repo": "brook",
+  "file": "packetserverconn.go",
+  "line": 19,
+  "claim": {
+   "name": "CIPHER (see usage)",
+   "assetType": "algorithm"
+  },
+  "id": "f314"
+ },
+ {
+  "repo": "brook",
+  "file": "packetserverconn.go",
+  "line": 56,
+  "claim": {
+   "name": "AES",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "block-cipher"
+   }
+  },
+  "id": "f092"
+ },
+ {
+  "repo": "brook",
+  "file": "streamclient.go",
+  "line": 19,
+  "claim": {
+   "name": "CIPHER (see usage)",
+   "assetType": "algorithm"
+  },
+  "id": "f053"
+ },
+ {
+  "repo": "brook",
+  "file": "streamserver.go",
+  "line": 122,
+  "claim": {
+   "name": "AES",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "block-cipher"
+   }
+  },
+  "id": "f389"
+ },
+ {
+  "repo": "brook",
+  "file": "websocket.go",
+  "line": 21,
+  "claim": {
+   "name": "SHA1",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash"
+   }
+  },
+  "id": "f057"
+ },
+ {
+  "repo": "brook",
+  "file": "wsserver.go",
+  "line": 106,
+  "claim": {
+   "name": "ACME",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "other"
+   }
+  },
+  "id": "f030"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "tests/jwks.spec.ts",
+  "line": 7,
+  "claim": {
+   "name": "Ed25519",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  },
+  "id": "f340"
+ },
+ {
+  "repo": "cloudflare-worker-jwt",
+  "file": "tests/utils.spec.ts",
+  "line": 131,
+  "claim": {
+   "name": "ECDSA-P-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "curve": "P-256",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  },
+  "id": "f008"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/backend_pool/libvirt/backend_service.py",
+  "line": 13,
+  "claim": {
+   "name": "INSECURE_PRNG",
+   "assetType": "algorithm"
+  },
+  "id": "f098"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/commands/dig.py",
+  "line": 26,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f107"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/commands/dig.py",
+  "line": 53,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "f083"
+ },
+ {
+  "repo": "cowrie",
+  "file": "src/cowrie/commands/ping.py",
+  "line": 82,
+  "claim": {
+   "name": "Use of algorithm MD5"
+  },
+  "id": "f189"
+ }
+]

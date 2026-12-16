@@ -1,0 +1,346 @@
+[
+ {
+  "repo": "kopia",
+  "file": "internal/tlsutil/tlsutil.go",
+  "line": 133,
+  "api": "crypto/sha256.Size",
+  "what": "SHA-256 certificate fingerprint length check",
+  "id": "kopia-1"
+ },
+ {
+  "repo": "kopia",
+  "file": "internal/crypto/aesgcm.go",
+  "line": 20,
+  "api": "crypto.DeriveKeyFromMasterKey",
+  "what": "HKDF-SHA-256 derivation of 32-byte AES key",
+  "id": "kopia-2"
+ },
+ {
+  "repo": "kopia",
+  "file": "internal/crypto/aesgcm.go",
+  "line": 25,
+  "api": "crypto.DeriveKeyFromMasterKey",
+  "what": "HKDF-SHA-256 derivation of 32-byte auth data",
+  "id": "kopia-3"
+ },
+ {
+  "repo": "kopia",
+  "file": "internal/blobcrypto/blob_crypto.go",
+  "line": 30,
+  "api": "crypto/aes.BlockSize",
+  "what": "AES block size (16-byte IV taken from blob ID)",
+  "id": "kopia-4"
+ },
+ {
+  "repo": "kopia",
+  "file": "internal/servertesting/servertesting.go",
+  "line": 79,
+  "api": "crypto/sha256.Sum256",
+  "what": "SHA-256 server certificate fingerprint (test helper)",
+  "id": "kopia-5"
+ },
+ {
+  "repo": "kopia",
+  "file": "internal/reposervertesting/reposervertesting.go",
+  "line": 65,
+  "api": "crypto/sha256.Sum256",
+  "what": "SHA-256 server certificate fingerprint (test helper)",
+  "id": "kopia-6"
+ },
+ {
+  "repo": "kopia",
+  "file": "internal/blobtesting/concurrent.go",
+  "line": 45,
+  "api": "crypto/rand.Read",
+  "what": "CSPRNG random blob ID bytes (test helper)",
+  "id": "kopia-7"
+ },
+ {
+  "repo": "kopia",
+  "file": "internal/server/server.go",
+  "line": 291,
+  "api": "jwt.Token.SignedString",
+  "what": "JWT HS256 signature with authCookieSigningKey",
+  "id": "kopia-8"
+ },
+ {
+  "repo": "kopia",
+  "file": "internal/user/user_profile_pw_hash.go",
+  "line": 45,
+  "api": "crypto.DeriveKeyFromPassword",
+  "what": "password hashing with scrypt-65536-8-1 (default) or pbkdf2-sha256-600000",
+  "id": "kopia-9"
+ },
+ {
+  "repo": "kopia",
+  "file": "internal/user/user_profile.go",
+  "line": 15,
+  "api": "password hash algorithm table",
+  "what": "scryptHashAlgorithm = scrypt-65536-8-1 (bound to ScryptHashVersion)",
+  "id": "kopia-10"
+ },
+ {
+  "repo": "kopia",
+  "file": "internal/user/user_profile.go",
+  "line": 20,
+  "api": "password hash algorithm table",
+  "what": "pbkdf2HashAlgorithm = pbkdf2-sha256-600000 (bound to Pbkdf2HashVersion)",
+  "id": "kopia-11"
+ },
+ {
+  "repo": "kopia",
+  "file": "internal/cacheprot/storage_protection.go",
+  "line": 54,
+  "api": "internal/hmac.Append",
+  "what": "HMAC-SHA-256 cache protection",
+  "id": "kopia-12"
+ },
+ {
+  "repo": "kopia",
+  "file": "internal/cacheprot/storage_protection.go",
+  "line": 60,
+  "api": "internal/hmac.VerifyAndStrip",
+  "what": "HMAC-SHA-256 cache verification",
+  "id": "kopia-13"
+ },
+ {
+  "repo": "kopia",
+  "file": "internal/cacheprot/storage_protection.go",
+  "line": 16,
+  "api": "algorithm name constant",
+  "what": "AES256-GCM-HMAC-SHA256 cache protection algorithm",
+  "id": "kopia-14"
+ },
+ {
+  "repo": "kopia",
+  "file": "internal/listcache/listcache.go",
+  "line": 47,
+  "api": "internal/hmac.Append",
+  "what": "HMAC-SHA-256 list cache integrity",
+  "id": "kopia-15"
+ },
+ {
+  "repo": "kopia",
+  "file": "internal/listcache/listcache.go",
+  "line": 67,
+  "api": "internal/hmac.VerifyAndStrip",
+  "what": "HMAC-SHA-256 list cache verification",
+  "id": "kopia-16"
+ },
+ {
+  "repo": "kopia",
+  "file": "internal/apiclient/apiclient.go",
+  "line": 214,
+  "api": "tlsutil.TransportTrustingSingleCertificate",
+  "what": "TLS client trusting only a SHA-256-fingerprint-pinned certificate (InsecureSkipVerify + VerifyConnection)",
+  "id": "kopia-17"
+ },
+ {
+  "repo": "kopia",
+  "file": "cli/command_server_tls.go",
+  "line": 30,
+  "api": "tlsutil.GenerateServerCertificate",
+  "what": "RSA self-signed server certificate, key size from flag",
+  "id": "kopia-18"
+ },
+ {
+  "repo": "kopia",
+  "file": "repo/initialize.go",
+  "line": 62,
+  "api": "format encryption algorithm binding",
+  "what": "AES256_GCM format blob encryption (format.DefaultFormatEncryption)",
+  "id": "kopia-19"
+ },
+ {
+  "repo": "kopia",
+  "file": "repo/encryption/encryption.go",
+  "line": 56,
+  "api": "algorithm name constant",
+  "what": "default encryption AES256-GCM-HMAC-SHA256",
+  "id": "kopia-20"
+ },
+ {
+  "repo": "kopia",
+  "file": "repo/format/format_blob.go",
+  "line": 18,
+  "api": "algorithm name constant",
+  "what": "format blob encryption AES256_GCM (DefaultFormatEncryption)",
+  "id": "kopia-21"
+ },
+ {
+  "repo": "kopia",
+  "file": "repo/format/format_blob.go",
+  "line": 21,
+  "api": "algorithm name constant",
+  "what": "aes256GcmEncryption = AES256_GCM",
+  "id": "kopia-22"
+ },
+ {
+  "repo": "kopia",
+  "file": "repo/format/format_blob.go",
+  "line": 73,
+  "api": "crypto.DeriveKeyFromPassword",
+  "what": "format blob encryption key from repository password using configured KDF (scrypt/pbkdf2)",
+  "id": "kopia-23"
+ },
+ {
+  "repo": "kopia",
+  "file": "repo/format/format_blob.go",
+  "line": 198,
+  "api": "crypto.EncryptAes256Gcm",
+  "what": "AES-256-GCM format blob encryption",
+  "id": "kopia-24"
+ },
+ {
+  "repo": "kopia",
+  "file": "repo/format/format_blob.go",
+  "line": 207,
+  "api": "crypto.DecryptAes256Gcm",
+  "what": "AES-256-GCM format blob decryption",
+  "id": "kopia-25"
+ },
+ {
+  "repo": "kopia",
+  "file": "repo/open.go",
+  "line": 159,
+  "api": "crypto.DeriveKeyFromPassword",
+  "what": "local cache encryption key from password via scrypt (default) or pbkdf2",
+  "id": "kopia-26"
+ },
+ {
+  "repo": "kopia",
+  "file": "repo/open.go",
+  "line": 402,
+  "api": "crypto.DeriveKeyFromMasterKey",
+  "what": "HKDF-SHA-256 local cache integrity HMAC secret",
+  "id": "kopia-27"
+ },
+ {
+  "repo": "kopia",
+  "file": "repo/repository.go",
+  "line": 149,
+  "api": "crypto.DeriveKeyFromMasterKey",
+  "what": "HKDF-SHA-256 derive key for purpose",
+  "id": "kopia-28"
+ },
+ {
+  "repo": "kopia",
+  "file": "repo/repository.go",
+  "line": 160,
+  "api": "crypto.DeriveKeyFromMasterKey",
+  "what": "HKDF-SHA-256 derive key for purpose",
+  "id": "kopia-29"
+ },
+ {
+  "repo": "kopia",
+  "file": "repo/server_repo_cache_enc_key.go",
+  "line": 8,
+  "api": "algorithm name constant",
+  "what": "default local cache KDF scrypt-65536-8-1",
+  "id": "kopia-30"
+ },
+ {
+  "repo": "kopia",
+  "file": "repo/grpc_repository_client.go",
+  "line": 896,
+  "api": "tlsutil.TLSConfigTrustingSingleCertificate",
+  "what": "gRPC TLS config pinning server certificate by SHA-256 fingerprint",
+  "id": "kopia-31"
+ },
+ {
+  "repo": "kopia",
+  "file": "repo/blob/s3/s3_storage.go",
+  "line": 321,
+  "api": "tls.Config.RootCAs",
+  "what": "TLS trust anchors from custom root CA",
+  "id": "kopia-32"
+ },
+ {
+  "repo": "kopia",
+  "file": "repo/blob/rclone/rclone_storage.go",
+  "line": 293,
+  "api": "tlsutil.WriteCertificateToFile",
+  "what": "X.509 certificate PEM",
+  "id": "kopia-33"
+ },
+ {
+  "repo": "kopia",
+  "file": "repo/blob/webdav/webdav_storage.go",
+  "line": 269,
+  "api": "tlsutil.TransportTrustingSingleCertificate",
+  "what": "TLS transport pinning SHA-256 fingerprint",
+  "id": "kopia-34"
+ },
+ {
+  "repo": "kopia",
+  "file": "repo/blob/sftp/sftp_storage.go",
+  "line": 429,
+  "api": "golang.org/x/crypto/ssh.Password",
+  "what": "SSH password authentication",
+  "id": "kopia-35"
+ },
+ {
+  "repo": "kopia",
+  "file": "repo/blob/azure/azure_storage.go",
+  "line": 450,
+  "api": "azidentity.ParseCertificates",
+  "what": "PEM client certificate and private key parsing",
+  "id": "kopia-36"
+ },
+ {
+  "repo": "kopia",
+  "file": "repo/blob/azure/azure_storage.go",
+  "line": 455,
+  "api": "azidentity.NewClientCertificateCredential",
+  "what": "Azure AD client certificate credential (certificate-signed assertion)",
+  "id": "kopia-37"
+ },
+ {
+  "repo": "kopia",
+  "file": "app/public/electron.js",
+  "line": 84,
+  "api": "Hash.update",
+  "what": "SHA-256 update",
+  "id": "kopia-38"
+ },
+ {
+  "repo": "kopia",
+  "file": "app/public/electron.js",
+  "line": 85,
+  "api": "Hash.digest",
+  "what": "SHA-256 digest hex",
+  "id": "kopia-39"
+ },
+ {
+  "repo": "kopia",
+  "file": "app/public/electron.js",
+  "line": 234,
+  "api": "electron certificate-error",
+  "what": "certificate pinning: compares certificate.fingerprint (sha256/ base64) against server SHA-256 cert fingerprint",
+  "id": "kopia-40"
+ },
+ {
+  "repo": "kopia",
+  "file": "internal/bigmap/bigmapbench/main.go",
+  "line": 68,
+  "api": "crypto/sha256.New",
+  "what": "SHA-256 (benchmark tool key hashing)",
+  "id": "kopia-41"
+ },
+ {
+  "repo": "kopia",
+  "file": "cli/command_server_start.go",
+  "line": 121,
+  "api": "kingpin Flag tls-generate-rsa-key-size",
+  "what": "RSA key size default 4096",
+  "id": "kopia-42"
+ },
+ {
+  "repo": "kopia",
+  "file": "repo/blob/sftp/sftp_storage.go",
+  "line": 522,
+  "api": "golang.org/x/crypto/ssh.Dial",
+  "what": "SSH client connection",
+  "id": "kopia-43"
+ }
+]

@@ -1,0 +1,48 @@
+[
+ {
+  "id": "brook-1",
+  "verdict": "keep",
+  "line": 89,
+  "reason": "Sets root CA pool for TLS certificate verification"
+ },
+ {
+  "id": "brook-2",
+  "verdict": "drop",
+  "reason": "ALPN protocol name, not a cryptographic algorithm or certificate setting"
+ },
+ {
+  "id": "brook-3",
+  "verdict": "drop",
+  "reason": "ALPN protocol name, not a cryptographic algorithm or certificate setting"
+ },
+ {
+  "id": "brook-4",
+  "verdict": "keep",
+  "line": 112,
+  "reason": "Calls SHA256Bytes (sha256 wrapper) deriving key from password"
+ },
+ {
+  "id": "brook-5",
+  "verdict": "keep",
+  "line": 69,
+  "reason": "Calls SHA256Bytes (sha256 wrapper) deriving key from password"
+ },
+ {
+  "id": "brook-6",
+  "verdict": "keep",
+  "line": 73,
+  "reason": "Calls SHA256Bytes (sha256 wrapper) deriving key from password"
+ },
+ {
+  "id": "brook-7",
+  "verdict": "keep",
+  "line": 59,
+  "reason": "Calls SHA256Bytes (sha256 wrapper) deriving key from password"
+ },
+ {
+  "id": "brook-8",
+  "verdict": "keep",
+  "line": 53,
+  "reason": "Calls SHA256Bytes (sha256 wrapper) deriving key from password"
+ }
+]

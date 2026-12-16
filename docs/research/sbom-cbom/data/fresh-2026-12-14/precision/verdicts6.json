@@ -1,0 +1,127 @@
+[
+ {
+  "id": "f198",
+  "verdict": "WRONG",
+  "reason": "KeyFactory decodes an existing key; no key generation"
+ },
+ {
+  "id": "f205",
+  "verdict": "CORRECT",
+  "reason": "Private key decoded via generatePrivate on next line"
+ },
+ {
+  "id": "f104",
+  "verdict": "CORRECT",
+  "reason": "Public key decoded via generatePublic on next line"
+ },
+ {
+  "id": "f311",
+  "verdict": "WRONG",
+  "reason": "KeyFactory decodes a key; keygen function is wrong"
+ },
+ {
+  "id": "f366",
+  "verdict": "WRONG",
+  "reason": "Import of KeyFactory only"
+ },
+ {
+  "id": "f265",
+  "verdict": "WRONG",
+  "reason": "Import of ECPrivateKey only"
+ },
+ {
+  "id": "f059",
+  "verdict": "PARTIAL",
+  "reason": "KeyFactory EC used for decoding a key; primitive 'other' vague"
+ },
+ {
+  "id": "f113",
+  "verdict": "WRONG",
+  "reason": "Exception import/throws clause, not an algorithm"
+ },
+ {
+  "id": "f105",
+  "verdict": "CORRECT",
+  "reason": "SecureRandom.getInstanceStrong() used as CSPRNG"
+ },
+ {
+  "id": "f186",
+  "verdict": "WRONG",
+  "reason": "java.util.Random test data generator, not cryptographic"
+ },
+ {
+  "id": "f084",
+  "verdict": "WRONG",
+  "reason": "Lazy module proxy name string, no algorithm use"
+ },
+ {
+  "id": "f391",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha256 on JWK members"
+ },
+ {
+  "id": "f081",
+  "verdict": "WRONG",
+  "reason": "Type annotation only"
+ },
+ {
+  "id": "f006",
+  "verdict": "WRONG",
+  "reason": "Return type annotation only"
+ },
+ {
+  "id": "f222",
+  "verdict": "WRONG",
+  "reason": "Import of hashlib only"
+ },
+ {
+  "id": "f010",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha256 of rate-limit key"
+ },
+ {
+  "id": "f283",
+  "verdict": "CORRECT",
+  "reason": "sha256 derives AES key from SECRET_KEY"
+ },
+ {
+  "id": "f221",
+  "verdict": "PARTIAL",
+  "reason": "AES with 256-bit key in CTR mode; claim omits them"
+ },
+ {
+  "id": "f239",
+  "verdict": "WRONG",
+  "reason": "Key is 32-byte SHA256, so AES-256 not 128"
+ },
+ {
+  "id": "f009",
+  "verdict": "CORRECT",
+  "reason": "secrets.token_bytes(16) is system CSPRNG"
+ },
+ {
+  "id": "f393",
+  "verdict": "CORRECT",
+  "reason": "IV generated randomly with secrets.token_bytes"
+ },
+ {
+  "id": "f011",
+  "verdict": "PARTIAL",
+  "reason": "IV is read from ciphertext prefix, not generated"
+ },
+ {
+  "id": "f290",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha256 token hash"
+ },
+ {
+  "id": "f139",
+  "verdict": "WRONG",
+  "reason": "Import of hashlib only"
+ },
+ {
+  "id": "f075",
+  "verdict": "CORRECT",
+  "reason": "hashlib.sha256 of auth hash"
+ }
+]

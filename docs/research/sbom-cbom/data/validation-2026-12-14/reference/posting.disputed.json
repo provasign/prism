@@ -1,0 +1,26 @@
+[
+ {
+  "repo": "posting",
+  "file": "internal/client/oauth.go",
+  "line": 298,
+  "api": "oauth2.GenerateVerifier",
+  "what": "secure random PKCE code verifier and state (OAuth)",
+  "id": "posting-1"
+ },
+ {
+  "repo": "posting",
+  "file": "internal/client/oauth.go",
+  "line": 341,
+  "api": "oauth2.S256ChallengeOption",
+  "what": "PKCE code challenge S256 (SHA-256)",
+  "id": "posting-2"
+ },
+ {
+  "repo": "posting",
+  "file": "src/posting/app.py",
+  "line": 442,
+  "api": "httpx.AsyncClient(verify=,cert=)",
+  "what": "TLS verification and client certificate/key/password",
+  "id": "posting-3"
+ }
+]

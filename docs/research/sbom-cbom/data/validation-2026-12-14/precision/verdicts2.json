@@ -1,0 +1,167 @@
+[
+ {
+  "id": "v076",
+  "verdict": "WRONG",
+  "reason": "Entry in name-to-key-size mapping table; no crypto use"
+ },
+ {
+  "id": "v110",
+  "verdict": "WRONG",
+  "reason": "Entry in name-to-key-size mapping table; no crypto use"
+ },
+ {
+  "id": "v030",
+  "verdict": "WRONG",
+  "reason": "Entry in name-to-key-size mapping table; no crypto use"
+ },
+ {
+  "id": "v094",
+  "verdict": "WRONG",
+  "reason": "Entry in name-to-key-size mapping table; no crypto use"
+ },
+ {
+  "id": "v111",
+  "verdict": "WRONG",
+  "reason": "Entry in name-to-key-size mapping table; no crypto use"
+ },
+ {
+  "id": "v058",
+  "verdict": "WRONG",
+  "reason": "Entry in name-to-key-size mapping table; no crypto use"
+ },
+ {
+  "id": "v025",
+  "verdict": "WRONG",
+  "reason": "Entry in name-to-key-size mapping table; no crypto use"
+ },
+ {
+  "id": "v024",
+  "verdict": "WRONG",
+  "reason": "Entry in name-to-key-size mapping table; no crypto use"
+ },
+ {
+  "id": "v091",
+  "verdict": "WRONG",
+  "reason": "Entry in name-to-key-size mapping table; no crypto use"
+ },
+ {
+  "id": "v102",
+  "verdict": "WRONG",
+  "reason": "Entry in name-to-key-size mapping table; no crypto use"
+ },
+ {
+  "id": "v000",
+  "verdict": "WRONG",
+  "reason": "Entry in name-to-key-size mapping table; no crypto use"
+ },
+ {
+  "id": "v084",
+  "verdict": "WRONG",
+  "reason": "Entry in name-to-key-size mapping table; no crypto use"
+ },
+ {
+  "id": "v082",
+  "verdict": "WRONG",
+  "reason": "Entry in name-to-key-size mapping table; no crypto use"
+ },
+ {
+  "id": "v014",
+  "verdict": "WRONG",
+  "reason": "Entry in name-to-key-size mapping table; no crypto use"
+ },
+ {
+  "id": "v106",
+  "verdict": "WRONG",
+  "reason": "Entry in name-to-key-size mapping table; no crypto use"
+ },
+ {
+  "id": "v029",
+  "verdict": "WRONG",
+  "reason": "Entry in name-to-key-size mapping table; no crypto use"
+ },
+ {
+  "id": "v044",
+  "verdict": "WRONG",
+  "reason": "Entry in name-to-key-size mapping table; no crypto use"
+ },
+ {
+  "id": "v018",
+  "verdict": "WRONG",
+  "reason": "Entry in name-to-key-size mapping table; no crypto use"
+ },
+ {
+  "id": "v064",
+  "verdict": "WRONG",
+  "reason": "Entry in name-to-key-size mapping table; no crypto use"
+ },
+ {
+  "id": "v039",
+  "verdict": "WRONG",
+  "reason": "Entry in name-to-key-size mapping table; no crypto use"
+ },
+ {
+  "id": "v013",
+  "verdict": "CORRECT",
+  "reason": "Cipher string passed to configure the connection"
+ },
+ {
+  "id": "v012",
+  "verdict": "CORRECT",
+  "reason": "load_pem_x509_certificate call parses X.509 cert"
+ },
+ {
+  "id": "v037",
+  "verdict": "CORRECT",
+  "reason": "Embedded PEM cert used as chain input; fields decode as stated"
+ },
+ {
+  "id": "v061",
+  "verdict": "CORRECT",
+  "reason": "Cipher list joined into server cipher string"
+ },
+ {
+  "id": "v022",
+  "verdict": "CORRECT",
+  "reason": "Cipher list joined into server cipher string; RSA auth"
+ },
+ {
+  "id": "v088",
+  "verdict": "CORRECT",
+  "reason": "Cipher list joined into server cipher string; RSA auth"
+ },
+ {
+  "id": "v115",
+  "verdict": "WRONG",
+  "reason": "Name string in test expectation set; no crypto use"
+ },
+ {
+  "id": "v128",
+  "verdict": "WRONG",
+  "reason": "Name string in test expectation set; no crypto use"
+ },
+ {
+  "id": "v077",
+  "verdict": "WRONG",
+  "reason": "Name string in test expectation set; no crypto use"
+ },
+ {
+  "id": "v033",
+  "verdict": "CORRECT",
+  "reason": "Passed in openssl_cipher_string to configure test server"
+ },
+ {
+  "id": "v101",
+  "verdict": "CORRECT",
+  "reason": "NULL-SHA in openssl_cipher_string configuring test server"
+ },
+ {
+  "id": "v002",
+  "verdict": "WRONG",
+  "reason": "Name string in test expectation set; no crypto use"
+ },
+ {
+  "id": "v068",
+  "verdict": "WRONG",
+  "reason": "Name string in test expectation set; no crypto use"
+ }
+]

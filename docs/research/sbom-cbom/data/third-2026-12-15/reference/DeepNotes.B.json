@@ -1,0 +1,373 @@
+[
+ {
+  "repo": "DeepNotes",
+  "file": "packages/@stdlib/crypto/src/sha256.ts",
+  "line": 7,
+  "api": "sodium.crypto_hash_sha256",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "packages/@stdlib/crypto/src/sha256.ts",
+  "line": 24,
+  "api": "sodium.crypto_auth_hmacsha256_init",
+  "what": "HMAC-SHA-256"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "packages/@stdlib/crypto/src/sha256.ts",
+  "line": 26,
+  "api": "sodium.crypto_auth_hmacsha256_update",
+  "what": "HMAC-SHA-256"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "packages/@stdlib/crypto/src/sha256.ts",
+  "line": 28,
+  "api": "sodium.crypto_auth_hmacsha256_final",
+  "what": "HMAC-SHA-256"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "packages/@stdlib/crypto/src/password-hashing.ts",
+  "line": 9,
+  "api": "encodePasswordHash",
+  "what": "Argon2id v=19 encoded hash format (algorithm name bound to parameters)"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "packages/@stdlib/crypto/src/keys/symmetric-key.ts",
+  "line": 5,
+  "api": "sodium.crypto_aead_xchacha20poly1305_ietf_keygen",
+  "what": "XChaCha20-Poly1305 key generation"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "packages/@stdlib/crypto/src/keys/symmetric-key.ts",
+  "line": 27,
+  "api": "sodium.randombytes_buf",
+  "what": "random 24-byte XChaCha20-Poly1305 nonce"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "packages/@stdlib/crypto/src/keys/symmetric-key.ts",
+  "line": 36,
+  "api": "sodium.crypto_aead_xchacha20poly1305_ietf_encrypt",
+  "what": "XChaCha20-Poly1305 AEAD encryption"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "packages/@stdlib/crypto/src/keys/symmetric-key.ts",
+  "line": 79,
+  "api": "sodium.crypto_aead_xchacha20poly1305_ietf_decrypt",
+  "what": "XChaCha20-Poly1305 AEAD decryption"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "packages/@stdlib/crypto/src/keys/private-key.ts",
+  "line": 22,
+  "api": "sodium.randombytes_buf",
+  "what": "random crypto_box nonce"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "packages/@stdlib/crypto/src/keys/private-key.ts",
+  "line": 24,
+  "api": "sodium.crypto_box_easy",
+  "what": "X25519-XSalsa20-Poly1305 public-key encryption"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "packages/@stdlib/crypto/src/keys/private-key.ts",
+  "line": 44,
+  "api": "sodium.crypto_box_open_easy",
+  "what": "X25519-XSalsa20-Poly1305 public-key decryption"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "packages/@stdlib/crypto/src/keyrings/symmetric-keyring.ts",
+  "line": 21,
+  "api": "sodium.crypto_aead_xchacha20poly1305_ietf_keygen",
+  "what": "XChaCha20-Poly1305 key generation"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "packages/@stdlib/crypto/src/keyrings/symmetric-keyring.ts",
+  "line": 26,
+  "api": "sodium.crypto_aead_xchacha20poly1305_ietf_keygen",
+  "what": "XChaCha20-Poly1305 key generation"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "packages/@stdlib/crypto/src/keyrings/symmetric-keyring.ts",
+  "line": 137,
+  "api": "sodium.crypto_aead_xchacha20poly1305_ietf_keygen",
+  "what": "XChaCha20-Poly1305 key generation"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "apps/app-server/src/utils/crypto.ts",
+  "line": 20,
+  "api": "sodium.randombytes_buf",
+  "what": "random Argon2 salt (crypto_pwhash_SALTBYTES)"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "apps/app-server/src/utils/crypto.ts",
+  "line": 22,
+  "api": "sodium.crypto_pwhash",
+  "what": "Argon2id KDF, 96 bytes, opslimit 2, memlimit 32 MiB"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "apps/app-server/src/utils/crypto.ts",
+  "line": 45,
+  "api": "sodium.crypto_pwhash_str",
+  "what": "Argon2id password hash string, opslimit 2, memlimit 32 MiB"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "apps/app-server/src/utils/crypto.ts",
+  "line": 58,
+  "api": "sodium.crypto_generichash",
+  "what": "BLAKE2b-128 keyed with user id (device hash)"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "apps/app-server/src/utils/crypto.ts",
+  "line": 160,
+  "api": "sodium.randombytes_buf",
+  "what": "random 16-byte recovery-code salt"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "apps/app-server/src/utils/crypto.ts",
+  "line": 162,
+  "api": "sha256 (libsodium crypto_hash_sha256)",
+  "what": "SHA-256 salted recovery-code hash"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "apps/app-server/src/utils/devices.ts",
+  "line": 76,
+  "api": "sodium.crypto_generichash",
+  "what": "BLAKE2b-128 keyed with user id (trusted-device token hash)"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "apps/app-server/src/utils/groups.ts",
+  "line": 133,
+  "api": "sodium.crypto_pwhash_str_verify",
+  "what": "Argon2id password hash verification"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "apps/app-server/src/utils/sessions.ts",
+  "line": 30,
+  "api": "sodium.crypto_aead_xchacha20poly1305_ietf_keygen",
+  "what": "XChaCha20-Poly1305 session key generation"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "apps/app-server/src/trpc/api/sessions/refresh.ts",
+  "line": 72,
+  "api": "crypto.createHash",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "apps/app-server/src/trpc/api/users/account/two-factor-auth/generate-recovery-codes.ts",
+  "line": 52,
+  "api": "sodium.randombytes_buf",
+  "what": "16 random bytes recovery codes"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "apps/app-server/src/trpc/api/users/account/two-factor-auth/enable/finish.ts",
+  "line": 86,
+  "api": "sodium.randombytes_buf",
+  "what": "16 random bytes recovery codes"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "apps/app-server/src/trpc/api/users/account/two-factor-auth/enable/request.ts",
+  "line": 48,
+  "api": "otplib authenticator.generateSecret",
+  "what": "TOTP secret generation (random base32)"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "apps/app-server/src/utils/authenticator.ts",
+  "line": 7,
+  "api": "otplib authenticator.clone",
+  "what": "TOTP (RFC 6238, HMAC-SHA-1 default, 30 s step, window 1)"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "apps/app-server/src/utils/authenticator.ts",
+  "line": 23,
+  "api": "otplib authenticator.check",
+  "what": "TOTP verification (HMAC-SHA-1)"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "apps/app-server/src/trpc/api/users/account/email-change/request.ts",
+  "line": 39,
+  "api": "crypto.randomInt",
+  "what": "random 6-digit email verification code"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "apps/app-server/src/utils/jwt.ts",
+  "line": 18,
+  "api": "fast-jwt createSigner",
+  "what": "JWT HS256 (default) signing, access token"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "apps/app-server/src/utils/jwt.ts",
+  "line": 22,
+  "api": "fast-jwt createSigner",
+  "what": "JWT HS256 (default) signing, short refresh token"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "apps/app-server/src/utils/jwt.ts",
+  "line": 26,
+  "api": "fast-jwt createSigner",
+  "what": "JWT HS256 (default) signing, long refresh token"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "apps/app-server/src/utils/jwt.ts",
+  "line": 31,
+  "api": "fast-jwt createVerifier",
+  "what": "JWT HS256 verification, access token"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "apps/app-server/src/utils/jwt.ts",
+  "line": 43,
+  "api": "fast-jwt createVerifier",
+  "what": "JWT HS256 verification, refresh token"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "apps/app-server/src/utils/jwt.ts",
+  "line": 66,
+  "api": "fast-jwt createVerifier",
+  "what": "JWT HS256 verification, refresh token ignoring expiration"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "apps/app-server/src/stripe-webhook.ts",
+  "line": 18,
+  "api": "Stripe.createSubtleCryptoProvider",
+  "what": "WebCrypto SubtleCrypto provider for Stripe webhook HMAC-SHA-256 signature"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "apps/app-server/src/stripe-webhook.ts",
+  "line": 21,
+  "api": "stripe.webhooks.constructEventAsync",
+  "what": "Stripe webhook signature verification (HMAC-SHA-256 via SubtleCrypto)"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "packages/@deeplib/data/src/emails.ts",
+  "line": 83,
+  "api": "hmacSha256",
+  "what": "HMAC-SHA-256 email hash keyed with USER_EMAIL_SECRET"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "packages/@deeplib/workers/src/auth.ts",
+  "line": 17,
+  "api": "jsonwebtoken jwt.verify",
+  "what": "JWT HMAC verification (HS256 default) of access token"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "packages/@stdlib/locks/src/postgres-locker.ts",
+  "line": 108,
+  "api": "crypto.randomUUID",
+  "what": "random UUID v4 lock token"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "apps/collab-worker/src/connection.ts",
+  "line": 416,
+  "api": "crypto.randomBytes",
+  "what": "16 random bytes request id"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "apps/client/src/core/crypto.ts",
+  "line": 47,
+  "api": "argon2.hash (argon2-browser)",
+  "what": "Argon2id KDF, 96 bytes, time 8, mem 32 MiB, parallelism 1"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "apps/client/src/core/crypto.ts",
+  "line": 78,
+  "api": "sodium.crypto_generichash",
+  "what": "BLAKE2b-16 of email (Argon2 salt)"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "apps/client/src/core/crypto.ts",
+  "line": 97,
+  "api": "sodium.crypto_box_keypair",
+  "what": "X25519 key pair generation (user keys)"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "apps/client/src/core/crypto.ts",
+  "line": 134,
+  "api": "sodium.crypto_box_keypair",
+  "what": "X25519 key pair generation (group keys)"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "apps/client/src/features/groups/api/key-rotation.ts",
+  "line": 144,
+  "api": "sodium.crypto_box_keypair",
+  "what": "X25519 key pair generation (group key rotation)"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "apps/client/src/features/account/api/rotate-keys.ts",
+  "line": 80,
+  "api": "sodium.crypto_box_keypair",
+  "what": "X25519 key pair generation (user key rotation)"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "apps/client/scripts/csp.mjs",
+  "line": 48,
+  "api": "crypto.createHash",
+  "what": "SHA-256 CSP script hash"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "packages/@deeplib/data/src/postgres.ts",
+  "line": 11,
+  "api": "pg ssl option",
+  "what": "TLS to Postgres: verified TLS default, custom CA via POSTGRES_CA_CERTIFICATE, or disabled"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "packages/@deeplib/data/src/pubsub.ts",
+  "line": 28,
+  "api": "pg ssl option",
+  "what": "TLS setting passed through to Postgres pubsub client"
+ },
+ {
+  "repo": "DeepNotes",
+  "file": "packages/@deeplib/workers/src/knex.ts",
+  "line": 51,
+  "api": "pg ssl option",
+  "what": "TLS disabled to Hyperdrive connection string"
+ }
+]

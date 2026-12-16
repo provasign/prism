@@ -1,0 +1,399 @@
+[
+ {
+  "repo": "sslyze",
+  "file": "tests/python_tls_server.py",
+  "line": 43,
+  "claim": {
+   "name": "TLS 1.2",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "tls",
+    "version": "1.2"
+   }
+  },
+  "id": "v127"
+ },
+ {
+  "repo": "sslyze",
+  "file": "tests/test_tls_config_checker/test_custom_tls_config.py",
+  "line": 48,
+  "claim": {
+   "name": "SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  },
+  "id": "v085"
+ },
+ {
+  "repo": "twisted",
+  "file": "SECURITY.md",
+  "line": 91,
+  "claim": {
+   "name": "OpenPGP public key",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "public-key",
+    "format": "OpenPGP"
+   }
+  },
+  "id": "v130"
+ },
+ {
+  "repo": "twisted",
+  "file": "docs/security.rst",
+  "line": 90,
+  "claim": {
+   "name": "OpenPGP public key",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "public-key",
+    "format": "OpenPGP"
+   }
+  },
+  "id": "v010"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/scripts/ckeygen.py",
+  "line": 141,
+  "claim": {
+   "name": "Quantum-vulnerable key pair generation (Python)",
+   "description": "## Description"
+  },
+  "id": "v007"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/scripts/ckeygen.py",
+  "line": 154,
+  "claim": {
+   "name": "Quantum-vulnerable key pair generation (Python)",
+   "description": "## Description"
+  },
+  "id": "v055"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/scripts/ckeygen.py",
+  "line": 168,
+  "claim": {
+   "name": "Quantum-vulnerable key pair generation (Python)",
+   "description": "## Description"
+  },
+  "id": "v083"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/scripts/ckeygen.py",
+  "line": 175,
+  "claim": {
+   "name": "Quantum-vulnerable key pair generation (Python)",
+   "description": "## Description"
+  },
+  "id": "v005"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 781,
+  "claim": {
+   "name": "RSA",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  },
+  "id": "v112"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 786,
+  "claim": {
+   "name": "RSA",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  },
+  "id": "v016"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 1364,
+  "claim": {
+   "name": "RSA",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  },
+  "id": "v123"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 1745,
+  "claim": {
+   "name": "Quantum-vulnerable digital signature (Python)",
+   "description": "## Description"
+  },
+  "id": "v096"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 1758,
+  "claim": {
+   "name": "Quantum-vulnerable digital signature (Python)",
+   "description": "## Description"
+  },
+  "id": "v023"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/keys.py",
+  "line": 1896,
+  "claim": {
+   "name": "Quantum-vulnerable key pair generation (Python)",
+   "description": "## Description"
+  },
+  "id": "v080"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 1158,
+  "claim": {
+   "name": "Quantum-vulnerable key pair generation (Python)",
+   "description": "## Description"
+  },
+  "id": "v062"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 1362,
+  "claim": {
+   "name": "Quantum-vulnerable key pair generation (Python)",
+   "description": "## Description"
+  },
+  "id": "v053"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 1364,
+  "claim": {
+   "name": "Quantum-vulnerable key pair generation (Python)",
+   "description": "## Description"
+  },
+  "id": "v032"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 1422,
+  "claim": {
+   "name": "Quantum-vulnerable key exchange (Python)",
+   "description": "## Description"
+  },
+  "id": "v113"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 1589,
+  "claim": {
+   "name": "Quantum-vulnerable key pair generation (Python)",
+   "description": "## Description"
+  },
+  "id": "v050"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/ssh/transport.py",
+  "line": 1593,
+  "claim": {
+   "name": "Quantum-vulnerable key exchange (Python)",
+   "description": "## Description"
+  },
+  "id": "v086"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/conch/test/test_transport.py",
+  "line": 2335,
+  "claim": {
+   "name": "MD5",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  },
+  "id": "v124"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 129,
+  "claim": {
+   "name": "X.509 certificate",
+   "assetType": "certificate",
+   "certificateProperties": {
+    "certificateFormat": "X.509"
+   }
+  },
+  "id": "v121"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 722,
+  "claim": {
+   "name": "X.509 certificate",
+   "assetType": "certificate",
+   "certificateProperties": {
+    "certificateFormat": "X.509"
+   }
+  },
+  "id": "v105"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 806,
+  "claim": {
+   "name": "Quantum-vulnerable certificate signing (Python)",
+   "description": "## Description"
+  },
+  "id": "v122"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/internet/_sslverify.py",
+  "line": 1507,
+  "claim": {
+   "name": "TLS",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "tls"
+   }
+  },
+  "id": "v036"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/test/test_sslverify.py",
+  "line": 105,
+  "claim": {
+   "name": "RSA-1024",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke",
+    "parameterSetIdentifier": "1024"
+   }
+  },
+  "id": "v099"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/test/test_sslverify.py",
+  "line": 1286,
+  "claim": {
+   "name": "TLS",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "tls"
+   }
+  },
+  "id": "v075"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/test/test_sslverify.py",
+  "line": 1369,
+  "claim": {
+   "name": "TLS",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "tls"
+   }
+  },
+  "id": "v093"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/test/test_sslverify.py",
+  "line": 1471,
+  "claim": {
+   "name": "TLS",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "tls"
+   }
+  },
+  "id": "v040"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/test/test_sslverify.py",
+  "line": 1674,
+  "claim": {
+   "name": "TLS",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "tls"
+   }
+  },
+  "id": "v078"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/test/test_sslverify.py",
+  "line": 3526,
+  "claim": {
+   "name": "EC-P-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "other",
+    "curve": "P-256",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  },
+  "id": "v069"
+ },
+ {
+  "repo": "twisted",
+  "file": "src/twisted/test/test_sslverify.py",
+  "line": 3529,
+  "claim": {
+   "name": "X.509 certificate",
+   "assetType": "certificate",
+   "certificateProperties": {
+    "certificateFormat": "X.509"
+   }
+  },
+  "id": "v017"
+ }
+]

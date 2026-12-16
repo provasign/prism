@@ -1,0 +1,74 @@
+[
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/ui/connection_error_handlers.py",
+  "line": 172,
+  "api": "config tls_mode",
+  "what": "TLS require (no verification)",
+  "id": "sqlit-1"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/ui/connection_error_handlers.py",
+  "line": 173,
+  "api": "config tls_trust_server_certificate",
+  "what": "TLS trust server certificate",
+  "id": "sqlit-2"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/clickhouse/adapter.py",
+  "line": 121,
+  "api": "connect_args secure",
+  "what": "HTTPS/TLS enabled",
+  "id": "sqlit-3"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/trino/adapter.py",
+  "line": 147,
+  "api": "trino.auth.KerberosAuthentication",
+  "what": "Kerberos authentication",
+  "id": "sqlit-4"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/trino/adapter.py",
+  "line": 156,
+  "api": "trino.auth.GSSAPIAuthentication",
+  "what": "GSSAPI/Kerberos authentication",
+  "id": "sqlit-5"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/trino/adapter.py",
+  "line": 186,
+  "api": "requests_kerberos mutual_authentication",
+  "what": "Kerberos mutual authentication mode",
+  "id": "sqlit-6"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/bigquery/adapter.py",
+  "line": 163,
+  "api": "service_account.Credentials.from_service_account_file",
+  "what": "Google service account key file (RSA, JWT)",
+  "id": "sqlit-7"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/spanner/adapter.py",
+  "line": 135,
+  "api": "service_account.Credentials.from_service_account_file",
+  "what": "Google service account key file (RSA, JWT)",
+  "id": "sqlit-8"
+ },
+ {
+  "repo": "sqlit",
+  "file": "sqlit/domains/connections/providers/databricks/adapter.py",
+  "line": 285,
+  "api": "databricks.sdk oauth_service_principal",
+  "what": "OAuth M2M client credentials",
+  "id": "sqlit-9"
+ }
+]

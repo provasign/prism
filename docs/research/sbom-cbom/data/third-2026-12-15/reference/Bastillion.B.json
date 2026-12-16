@@ -1,0 +1,856 @@
+[
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/EncryptionUtil.java",
+  "line": 66,
+  "api": "SecureRandom.nextBytes",
+  "what": "32-byte password salt"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/EncryptionUtil.java",
+  "line": 75,
+  "api": "MessageDigest.getInstance",
+  "what": "SHA-256 legacy password hash"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/EncryptionUtil.java",
+  "line": 106,
+  "api": "SecretKeyFactory.getInstance",
+  "what": "PBKDF2WithHmacSHA256 password hash"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/EncryptionUtil.java",
+  "line": 107,
+  "api": "PBEKeySpec",
+  "what": "PBKDF2 210000 iterations, 256-bit key"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/EncryptionUtil.java",
+  "line": 131,
+  "api": "MessageDigest.isEqual",
+  "what": "constant-time hash comparison"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/EncryptionUtil.java",
+  "line": 150,
+  "api": "SecureRandom.nextBytes",
+  "what": "12-byte AES-GCM IV"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/EncryptionUtil.java",
+  "line": 152,
+  "api": "Cipher.getInstance",
+  "what": "AES/GCM/NoPadding encrypt"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/EncryptionUtil.java",
+  "line": 153,
+  "api": "SecretKeySpec",
+  "what": "AES key"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/EncryptionUtil.java",
+  "line": 154,
+  "api": "GCMParameterSpec",
+  "what": "AES-GCM 128-bit tag"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/EncryptionUtil.java",
+  "line": 181,
+  "api": "Cipher.getInstance",
+  "what": "AES/GCM/NoPadding decrypt"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/EncryptionUtil.java",
+  "line": 183,
+  "api": "GCMParameterSpec",
+  "what": "AES-GCM 128-bit tag"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/EncryptionUtil.java",
+  "line": 200,
+  "api": "Cipher.getInstance",
+  "what": "AES/ECB/PKCS5Padding legacy decrypt"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/EncryptionUtil.java",
+  "line": 201,
+  "api": "SecretKeySpec",
+  "what": "AES key (ECB legacy)"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/KeyStoreUtil.java",
+  "line": 56,
+  "api": "KeyStore.getInstance",
+  "what": "JCEKS keystore load"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/KeyStoreUtil.java",
+  "line": 76,
+  "api": "KeyStore.getEntry",
+  "what": "JCEKS secret key entry read"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/KeyStoreUtil.java",
+  "line": 89,
+  "api": "SecretKeySpec",
+  "what": "AES secret key stored in keystore"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/KeyStoreUtil.java",
+  "line": 110,
+  "api": "KeyStore.getInstance",
+  "what": "JCEKS keystore create"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/KeyStoreUtil.java",
+  "line": 115,
+  "api": "KeyGenerator.getInstance",
+  "what": "AES key generation"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/KeyStoreUtil.java",
+  "line": 116,
+  "api": "KeyGenerator.init",
+  "what": "AES-256 key size"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "tools/migrate/src/main/java/io/bastillion/manage/util/EncryptionUtil.java",
+  "line": 66,
+  "api": "SecureRandom.nextBytes",
+  "what": "32-byte password salt"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "tools/migrate/src/main/java/io/bastillion/manage/util/EncryptionUtil.java",
+  "line": 75,
+  "api": "MessageDigest.getInstance",
+  "what": "SHA-256 legacy password hash"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "tools/migrate/src/main/java/io/bastillion/manage/util/EncryptionUtil.java",
+  "line": 106,
+  "api": "SecretKeyFactory.getInstance",
+  "what": "PBKDF2WithHmacSHA256 password hash"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "tools/migrate/src/main/java/io/bastillion/manage/util/EncryptionUtil.java",
+  "line": 107,
+  "api": "PBEKeySpec",
+  "what": "PBKDF2 210000 iterations, 256-bit key"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "tools/migrate/src/main/java/io/bastillion/manage/util/EncryptionUtil.java",
+  "line": 131,
+  "api": "MessageDigest.isEqual",
+  "what": "constant-time hash comparison"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "tools/migrate/src/main/java/io/bastillion/manage/util/EncryptionUtil.java",
+  "line": 150,
+  "api": "SecureRandom.nextBytes",
+  "what": "12-byte AES-GCM IV"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "tools/migrate/src/main/java/io/bastillion/manage/util/EncryptionUtil.java",
+  "line": 152,
+  "api": "Cipher.getInstance",
+  "what": "AES/GCM/NoPadding encrypt"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "tools/migrate/src/main/java/io/bastillion/manage/util/EncryptionUtil.java",
+  "line": 153,
+  "api": "SecretKeySpec",
+  "what": "AES key"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "tools/migrate/src/main/java/io/bastillion/manage/util/EncryptionUtil.java",
+  "line": 154,
+  "api": "GCMParameterSpec",
+  "what": "AES-GCM 128-bit tag"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "tools/migrate/src/main/java/io/bastillion/manage/util/EncryptionUtil.java",
+  "line": 181,
+  "api": "Cipher.getInstance",
+  "what": "AES/GCM/NoPadding decrypt"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "tools/migrate/src/main/java/io/bastillion/manage/util/EncryptionUtil.java",
+  "line": 183,
+  "api": "GCMParameterSpec",
+  "what": "AES-GCM 128-bit tag"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "tools/migrate/src/main/java/io/bastillion/manage/util/EncryptionUtil.java",
+  "line": 200,
+  "api": "Cipher.getInstance",
+  "what": "AES/ECB/PKCS5Padding legacy decrypt"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "tools/migrate/src/main/java/io/bastillion/manage/util/EncryptionUtil.java",
+  "line": 201,
+  "api": "SecretKeySpec",
+  "what": "AES key (ECB legacy)"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "tools/migrate/src/main/java/io/bastillion/manage/util/KeyStoreUtil.java",
+  "line": 56,
+  "api": "KeyStore.getInstance",
+  "what": "JCEKS keystore load"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "tools/migrate/src/main/java/io/bastillion/manage/util/KeyStoreUtil.java",
+  "line": 76,
+  "api": "KeyStore.getEntry",
+  "what": "JCEKS secret key entry read"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "tools/migrate/src/main/java/io/bastillion/manage/util/KeyStoreUtil.java",
+  "line": 89,
+  "api": "SecretKeySpec",
+  "what": "AES secret key stored in keystore"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "tools/migrate/src/main/java/io/bastillion/manage/util/KeyStoreUtil.java",
+  "line": 110,
+  "api": "KeyStore.getInstance",
+  "what": "JCEKS keystore create"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "tools/migrate/src/main/java/io/bastillion/manage/util/KeyStoreUtil.java",
+  "line": 115,
+  "api": "KeyGenerator.getInstance",
+  "what": "AES key generation"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "tools/migrate/src/main/java/io/bastillion/manage/util/KeyStoreUtil.java",
+  "line": 116,
+  "api": "KeyGenerator.init",
+  "what": "AES-256 key size"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "tools/migrate/src/main/java/io/bastillion/migrate/MigrateCommon.java",
+  "line": 72,
+  "api": "H2 JDBC CIPHER=AES",
+  "what": "H2 database file encryption AES"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/OTPUtil.java",
+  "line": 51,
+  "api": "SecureRandom.nextBytes",
+  "what": "TOTP shared secret and scratch code random bytes"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/OTPUtil.java",
+  "line": 97,
+  "api": "SecretKeySpec",
+  "what": "HMAC-SHA1 TOTP key"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/OTPUtil.java",
+  "line": 100,
+  "api": "Mac.getInstance",
+  "what": "HmacSHA1 TOTP"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/OTPUtil.java",
+  "line": 102,
+  "api": "Mac.doFinal",
+  "what": "HMAC-SHA-1 TOTP (RFC 6238)"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/Main.java",
+  "line": 133,
+  "api": "SslContextFactory.Server",
+  "what": "TLS server context (Jetty defaults, no explicit protocol/cipher settings)"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/Main.java",
+  "line": 134,
+  "api": "SslContextFactory.setKeyStorePath",
+  "what": "PKCS12 TLS keystore"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/Main.java",
+  "line": 135,
+  "api": "SslContextFactory.setKeyStorePassword",
+  "what": "TLS keystore password"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/Main.java",
+  "line": 160,
+  "api": "SecureRandom",
+  "what": "random 32-char keystore password"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/Main.java",
+  "line": 177,
+  "api": "keytool -genkeypair",
+  "what": "self-signed X.509 certificate"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/Main.java",
+  "line": 179,
+  "api": "keytool -keyalg/-keysize/-sigalg",
+  "what": "RSA 2048, SHA256withRSA"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/Main.java",
+  "line": 182,
+  "api": "keytool -storetype",
+  "what": "PKCS12 keystore"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/common/saml/SamlSettingsUtil.java",
+  "line": 51,
+  "api": "SettingsBuilder.SECURITY_WANT_ASSERTIONS_SIGNED",
+  "what": "SAML assertions must be signed"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/common/saml/SamlSettingsUtil.java",
+  "line": 56,
+  "api": "SettingsBuilder.SECURITY_AUTHREQUEST_SIGNED",
+  "what": "SAML AuthnRequest signing"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/common/saml/SamlSettingsUtil.java",
+  "line": 58,
+  "api": "SettingsBuilder.SECURITY_WANT_ASSERTIONS_ENCRYPTED",
+  "what": "SAML assertion encryption (configurable)"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/common/saml/SamlSettingsUtil.java",
+  "line": 76,
+  "api": "SettingsBuilder.IDP_X509CERT_PROPERTY_KEY",
+  "what": "SAML IdP X.509 certificate"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/common/saml/SamlSettingsUtil.java",
+  "line": 101,
+  "api": "Util.sign",
+  "what": "SAML redirect-binding signature with SP private key, signature algorithm from settings"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/common/saml/SamlSettingsUtil.java",
+  "line": 133,
+  "api": "KeyStore.getInstance",
+  "what": "PKCS12 SAML SP keystore"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/common/saml/SamlSettingsUtil.java",
+  "line": 137,
+  "api": "KeyStoreSettings",
+  "what": "SAML SP key pair from keystore"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/common/saml/SamlSettingsUtil.java",
+  "line": 151,
+  "api": "SecureRandom",
+  "what": "random 32-char SP keystore password"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/common/saml/SamlSettingsUtil.java",
+  "line": 168,
+  "api": "keytool -genkeypair",
+  "what": "self-signed SAML SP X.509 certificate"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/common/saml/SamlSettingsUtil.java",
+  "line": 170,
+  "api": "keytool -keyalg/-keysize/-sigalg",
+  "what": "RSA 2048, SHA256withRSA"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/common/saml/SamlSettingsUtil.java",
+  "line": 173,
+  "api": "keytool -storetype",
+  "what": "PKCS12 keystore"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/SshCertificateUtil.java",
+  "line": 113,
+  "api": "Signature.getInstance",
+  "what": "Ed25519 SSH certificate signature"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/SshCertificateUtil.java",
+  "line": 143,
+  "api": "SecureRandom.nextBytes",
+  "what": "SSH certificate nonce"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/SshCertificateUtil.java",
+  "line": 250,
+  "api": "KeyFactory.getInstance",
+  "what": "Ed25519 CA private key from seed"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/SshCertificateUtil.java",
+  "line": 251,
+  "api": "EdECPrivateKeySpec/NamedParameterSpec.ED25519",
+  "what": "Ed25519 private key"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/SshCertificateUtil.java",
+  "line": 259,
+  "api": "openssh-key-v1 PEM parse",
+  "what": "OpenSSH private key PEM parsing (Ed25519, cipher none only)"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/SshCertificateUtil.java",
+  "line": 127,
+  "api": "ssh-ed25519-cert-v01@openssh.com",
+  "what": "OpenSSH Ed25519 user certificate serialization"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/db/CertAuthorityDB.java",
+  "line": 108,
+  "api": "KeyPairGenerator.getInstance",
+  "what": "Ed25519 SSH CA key generation"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/db/CertAuthorityDB.java",
+  "line": 120,
+  "api": "EncryptionUtil.encrypt",
+  "what": "CA private key encrypted with AES-GCM"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/LicenseUtil.java",
+  "line": 159,
+  "api": "KeyFactory.getInstance",
+  "what": "Ed25519 license public key (X509EncodedKeySpec)"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/LicenseUtil.java",
+  "line": 161,
+  "api": "Signature.getInstance",
+  "what": "Ed25519 license signature verify"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "tools/licensing/LicenseGenerator.java",
+  "line": 65,
+  "api": "KeyPairGenerator.getInstance",
+  "what": "Ed25519 license key generation"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "tools/licensing/LicenseGenerator.java",
+  "line": 101,
+  "api": "Signature.getInstance",
+  "what": "Ed25519 license signing"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "tools/licensing/LicenseGenerator.java",
+  "line": 126,
+  "api": "KeyFactory.getInstance",
+  "what": "Ed25519 private key (PKCS8EncodedKeySpec)"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/loophole/mvc/filter/CSRFFilter.java",
+  "line": 36,
+  "api": "SecureRandom",
+  "what": "CSRF token source"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/loophole/mvc/filter/CSRFFilter.java",
+  "line": 52,
+  "api": "BigInteger(165, SecureRandom)",
+  "what": "165-bit CSRF token"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/loophole/mvc/filter/CSRFFilter.java",
+  "line": 79,
+  "api": "MessageDigest.isEqual",
+  "what": "constant-time CSRF token comparison"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/SSHUtil.java",
+  "line": 67,
+  "api": "sshKeyType/sshKeyLength",
+  "what": "RSA key length minimum 1024, default 4096"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/SSHUtil.java",
+  "line": 75,
+  "api": "sshKeyType/sshKeyLength",
+  "what": "ECDSA curve sizes 256/384/521"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/SSHUtil.java",
+  "line": 153,
+  "api": "KeyPair.ED25519/RSA/ECDSA/ED448",
+  "what": "SSH key type table selected from sshKeyType"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/SSHUtil.java",
+  "line": 160,
+  "api": "KeyPair.genKeyPair",
+  "what": "JSch SSH key pair generation (RSA/ECDSA by configured length)"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/SSHUtil.java",
+  "line": 169,
+  "api": "KeyPairGenerator.getInstance",
+  "what": "Ed25519 or Ed448 key generation"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/SSHUtil.java",
+  "line": 164,
+  "api": "KeyPair.writePrivateKey",
+  "what": "SSH private key encrypted with passphrase"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/SSHUtil.java",
+  "line": 190,
+  "api": "KeyPair.getFingerPrint",
+  "what": "SSH key fingerprint"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/SSHUtil.java",
+  "line": 125,
+  "api": "UUID.randomUUID",
+  "what": "random default SSH key passphrase"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/SSHUtil.java",
+  "line": 378,
+  "api": "JSch.addIdentity",
+  "what": "SSH private key + OpenSSH certificate parsing"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/SSHUtil.java",
+  "line": 381,
+  "api": "JSch.addIdentity",
+  "what": "SSH private key parsing"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/SSHUtil.java",
+  "line": 681,
+  "api": "JSch.addIdentity",
+  "what": "SSH private key + certificate parsing"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/SSHUtil.java",
+  "line": 739,
+  "api": "KeyPair.load",
+  "what": "SSH private/public key pair parsing"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/SSHUtil.java",
+  "line": 745,
+  "api": "KeyPair.decrypt",
+  "what": "SSH private key passphrase decryption"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/SSHUtil.java",
+  "line": 342,
+  "api": "StrictHostKeyChecking=yes",
+  "what": "SSH host key verification"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/SSHUtil.java",
+  "line": 338,
+  "api": "StrictHostKeyChecking=no",
+  "what": "SSH host key checking disabled when verifier off"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/OpenSSHKeyUtil.java",
+  "line": 77,
+  "api": "switch on public key algorithm",
+  "what": "SSH key type table: ssh-ed25519 32B, ssh-ed448 57B, ssh-rsa, ssh-dss, ecdsa-sha2-nistp256/384/521 point sizes"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/OpenSSHKeyUtil.java",
+  "line": 132,
+  "api": "KeyPair.load",
+  "what": "SSH public key parsing"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/OpenSSHKeyUtil.java",
+  "line": 134,
+  "api": "KeyPair.getFingerPrint",
+  "what": "SSH key fingerprint"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/OpenSSHKeyUtil.java",
+  "line": 157,
+  "api": "KeyPair.load",
+  "what": "SSH public key type detection"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/OpenSSHKeyUtil.java",
+  "line": 160,
+  "api": "KeyPair.DSA/RSA/ECDSA/ED25519/ED448",
+  "what": "SSH key type name table"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/OpenSSHKeyUtil.java",
+  "line": 176,
+  "api": "keyType selection",
+  "what": "ssh-ed25519 / ssh-ed448 key type"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/OpenSSHKeyUtil.java",
+  "line": 178,
+  "api": "openssh-key-v1 serialization",
+  "what": "OpenSSH private key format, cipher none"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/OpenSSHKeyUtil.java",
+  "line": 191,
+  "api": "SecureRandom.nextInt",
+  "what": "OpenSSH private key check integer"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/OpenSSHKeyUtil.java",
+  "line": 215,
+  "api": "algo selection",
+  "what": "ssh-ed25519 / ssh-ed448 public key serialization"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/OpenSSHKeyUtil.java",
+  "line": 272,
+  "api": "ssh-keygen -p -N -a 16",
+  "what": "OpenSSH private key passphrase wrap, bcrypt KDF 16 rounds"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/OpenSSHKeyUtil.java",
+  "line": 355,
+  "api": "cipher field check",
+  "what": "OpenSSH key encryption detection (cipher != none)"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/control/AuthKeysKtrl.java",
+  "line": 399,
+  "api": "KeyPairGenerator.getInstance",
+  "what": "Ed25519 or Ed448 user key generation"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/control/AuthKeysKtrl.java",
+  "line": 415,
+  "api": "KeyPair.genKeyPair",
+  "what": "JSch RSA/ECDSA user key generation"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/control/AuthKeysKtrl.java",
+  "line": 418,
+  "api": "KeyPair.writePrivateKey",
+  "what": "SSH private key passphrase encryption"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/control/AuthKeysKtrl.java",
+  "line": 413,
+  "api": "EncryptionUtil.encrypt",
+  "what": "private key AES-GCM encrypted in session"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/HostKeyVerifier.java",
+  "line": 100,
+  "api": "new HostKey",
+  "what": "SSH host key parsing"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/HostKeyVerifier.java",
+  "line": 112,
+  "api": "HostKey.getFingerPrint",
+  "what": "SSH host key fingerprint"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/HostKeyVerifier.java",
+  "line": 305,
+  "api": "host key algorithm list",
+  "what": "ssh-ed25519, ecdsa-sha2-nistp256, rsa-sha2-512, ssh-rsa preference"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/HostKeyVerifier.java",
+  "line": 286,
+  "api": "new HostKey(...GUESS...)",
+  "what": "known_hosts / CA host key parsing"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/common/db/DBInitServlet.java",
+  "line": 133,
+  "api": "RandomStringUtils.random",
+  "what": "random 32-char database password (commons-lang, not SecureRandom)"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/common/db/DBInitServlet.java",
+  "line": 160,
+  "api": "EncryptionUtil.hashV2",
+  "what": "PBKDF2WithHmacSHA256 default admin password hash"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/common/db/DBInitServlet.java",
+  "line": 159,
+  "api": "EncryptionUtil.generateSalt",
+  "what": "32-byte random salt"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/db/AuthDB.java",
+  "line": 67,
+  "api": "UUID.randomUUID",
+  "what": "session auth token"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/ExternalAccountUtil.java",
+  "line": 87,
+  "api": "UUID.randomUUID",
+  "what": "session auth token"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/java/io/bastillion/manage/util/DSPool.java",
+  "line": 61,
+  "api": "H2 CIPHER=",
+  "what": "H2 database file encryption (AES)"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/resources/BastillionConfig.properties",
+  "line": 24,
+  "api": "sshKeyType",
+  "what": "default ed25519 application SSH key"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/resources/BastillionConfig.properties",
+  "line": 28,
+  "api": "sshKeyLength",
+  "what": "256 (curve size / length)"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/resources/BastillionConfig.properties",
+  "line": 31,
+  "api": "defaultUserKeyType",
+  "what": "ed25519 user key default"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/resources/BastillionConfig.properties",
+  "line": 255,
+  "api": "samlWantEncryptedAssertions",
+  "what": "SAML assertion encryption default false"
+ },
+ {
+  "repo": "Bastillion",
+  "file": "src/main/resources/BastillionConfig.properties",
+  "line": 280,
+  "api": "dbConnectionURL CIPHER=AES",
+  "what": "H2 database AES file encryption"
+ }
+]

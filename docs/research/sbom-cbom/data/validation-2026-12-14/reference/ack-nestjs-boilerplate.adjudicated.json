@@ -1,0 +1,14 @@
+[
+{"id":"ack-nestjs-boilerplate-1","verdict":"keep","line":155,"reason":"EC public key exported as JWK"},
+{"id":"ack-nestjs-boilerplate-2","verdict":"keep","line":216,"reason":"Binds ES512 alg to EC key JWK"},
+{"id":"ack-nestjs-boilerplate-3","verdict":"drop","reason":"Credential passed to Firebase SDK; no algorithm fixed"},
+{"id":"ack-nestjs-boilerplate-4","verdict":"keep","line":73,"reason":"AES-GCM AAD set on cipher"},
+{"id":"ack-nestjs-boilerplate-5","verdict":"drop","reason":"Library call; no algorithm fixed by code"},
+{"id":"ack-nestjs-boilerplate-6","verdict":"drop","reason":"Library call; no algorithm fixed by code"},
+{"id":"ack-nestjs-boilerplate-7","verdict":"drop","reason":"Generic JWK object literal; alg passed through, no binding"},
+{"id":"ack-nestjs-boilerplate-8","verdict":"keep","line":1223,"reason":"Explicit SHA256 checksum algorithm configured"},
+{"id":"ack-nestjs-boilerplate-9","verdict":"drop","reason":"SDK presign call; code fixes no algorithm"},
+{"id":"ack-nestjs-boilerplate-10","verdict":"drop","reason":"SDK presign call; code fixes no algorithm"},
+{"id":"ack-nestjs-boilerplate-11","verdict":"drop","reason":"SDK presign call; code fixes no algorithm"},
+{"id":"ack-nestjs-boilerplate-12","verdict":"keep","line":7,"reason":"TLS configuration of Vault listener (disabled)"}
+]

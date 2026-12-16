@@ -1,0 +1,765 @@
+[
+ {
+  "repo": "lego",
+  "file": "certcrypto/crypto.go",
+  "line": 54,
+  "api": "x509.ParseCertificate",
+  "what": "X.509 certificate parsing (PEM bundle)"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/crypto.go",
+  "line": 48,
+  "api": "pem.Decode",
+  "what": "PEM certificate block decoding"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/crypto.go",
+  "line": 105,
+  "api": "x509.CreateCertificateRequest",
+  "what": "PKCS#10 CSR creation, signature algorithm chosen from key, crypto/rand"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/crypto.go",
+  "line": 99,
+  "api": "pkix.Extension",
+  "what": "TLS Feature (OCSP must-staple) extension in CSR"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/crypto.go",
+  "line": 131,
+  "api": "x509.ParseCertificateRequest",
+  "what": "X.509 CSR parsing"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/crypto.go",
+  "line": 143,
+  "api": "x509.ParseCertificate",
+  "what": "X.509 certificate parsing from PEM"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/crypto.go",
+  "line": 234,
+  "api": "rand.Int",
+  "what": "crypto/rand 128-bit certificate serial number"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/crypto.go",
+  "line": 251,
+  "api": "x509.KeyUsage",
+  "what": "KeyEncipherment|DigitalSignature key usage on temporary self-signed cert"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/crypto.go",
+  "line": 263,
+  "api": "x509.CreateCertificate",
+  "what": "self-signed X.509 certificate (RSA key, default signature alg)"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/crypto_go126.go",
+  "line": 33,
+  "api": "x509.ParsePKCS1PrivateKey",
+  "what": "RSA private key parsing PKCS#1"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/crypto_go126.go",
+  "line": 37,
+  "api": "x509.ParsePKCS8PrivateKey",
+  "what": "private key parsing PKCS#8 (RSA, ECDSA, Ed25519)"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/crypto_go126.go",
+  "line": 50,
+  "api": "x509.ParseECPrivateKey",
+  "what": "EC private key parsing SEC1"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/crypto_go126.go",
+  "line": 60,
+  "api": "ecdsa.GenerateKey",
+  "what": "ECDSA P-256 key generation, crypto/rand"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/crypto_go126.go",
+  "line": 62,
+  "api": "ecdsa.GenerateKey",
+  "what": "ECDSA P-384 key generation, crypto/rand"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/crypto_go126.go",
+  "line": 64,
+  "api": "rsa.GenerateKey",
+  "what": "RSA 2048 key generation"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/crypto_go126.go",
+  "line": 66,
+  "api": "rsa.GenerateKey",
+  "what": "RSA 3072 key generation"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/crypto_go126.go",
+  "line": 68,
+  "api": "rsa.GenerateKey",
+  "what": "RSA 4096 key generation"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/crypto_go126.go",
+  "line": 70,
+  "api": "rsa.GenerateKey",
+  "what": "RSA 8192 key generation"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/crypto_go126.go",
+  "line": 81,
+  "api": "x509.MarshalPKCS8PrivateKey",
+  "what": "PKCS#8 private key serialization (RSA/ECDSA)"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/crypto_go127.go",
+  "line": 34,
+  "api": "x509.ParsePKCS1PrivateKey",
+  "what": "RSA private key parsing PKCS#1"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/crypto_go127.go",
+  "line": 38,
+  "api": "x509.ParsePKCS8PrivateKey",
+  "what": "private key parsing PKCS#8 (RSA, ECDSA, Ed25519, ML-DSA)"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/crypto_go127.go",
+  "line": 53,
+  "api": "x509.ParseECPrivateKey",
+  "what": "EC private key parsing SEC1"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/crypto_go127.go",
+  "line": 63,
+  "api": "ecdsa.GenerateKey",
+  "what": "ECDSA P-256 key generation, crypto/rand"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/crypto_go127.go",
+  "line": 65,
+  "api": "ecdsa.GenerateKey",
+  "what": "ECDSA P-384 key generation, crypto/rand"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/crypto_go127.go",
+  "line": 67,
+  "api": "rsa.GenerateKey",
+  "what": "RSA 2048 key generation"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/crypto_go127.go",
+  "line": 69,
+  "api": "rsa.GenerateKey",
+  "what": "RSA 3072 key generation"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/crypto_go127.go",
+  "line": 71,
+  "api": "rsa.GenerateKey",
+  "what": "RSA 4096 key generation"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/crypto_go127.go",
+  "line": 73,
+  "api": "rsa.GenerateKey",
+  "what": "RSA 8192 key generation"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/crypto_go127.go",
+  "line": 90,
+  "api": "x509.MarshalPKCS8PrivateKey",
+  "what": "PKCS#8 private key serialization (RSA/ECDSA/ML-DSA)"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/crypto_go127.go",
+  "line": 75,
+  "api": "mldsa.GenerateKey",
+  "what": "ML-DSA-44 key generation"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/crypto_go127.go",
+  "line": 77,
+  "api": "mldsa.GenerateKey",
+  "what": "ML-DSA-65 key generation"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/crypto_go127.go",
+  "line": 79,
+  "api": "mldsa.GenerateKey",
+  "what": "ML-DSA-87 key generation"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/keytypes.go",
+  "line": 71,
+  "api": "big.Int.BitLen",
+  "what": "RSA modulus size to key type (2048/3072/4096/8192)"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/keytypes.go",
+  "line": 87,
+  "api": "elliptic.P256",
+  "what": "ECDSA P-256 curve to key type EC256"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/keytypes.go",
+  "line": 89,
+  "api": "elliptic.P384",
+  "what": "ECDSA P-384 curve to key type EC384"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/keytypes_go127.go",
+  "line": 61,
+  "api": "mldsa.MLDSA44",
+  "what": "ML-DSA-44 parameter set to key type"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/keytypes_go127.go",
+  "line": 63,
+  "api": "mldsa.MLDSA65",
+  "what": "ML-DSA-65 parameter set to key type"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/keytypes_go127.go",
+  "line": 65,
+  "api": "mldsa.MLDSA87",
+  "what": "ML-DSA-87 parameter set to key type"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/pkcs12.go",
+  "line": 38,
+  "api": "pkcs12.Modern2026",
+  "what": "PKCS#12 encoder PBMAC1 modern 2026 profile"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/pkcs12.go",
+  "line": 40,
+  "api": "pkcs12.Modern2023",
+  "what": "PKCS#12 encoder modern 2023 profile (SHA-256 MAC, AES)"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/pkcs12.go",
+  "line": 42,
+  "api": "pkcs12.LegacyDES",
+  "what": "PKCS#12 legacy 3DES encoder"
+ },
+ {
+  "repo": "lego",
+  "file": "certcrypto/pkcs12.go",
+  "line": 44,
+  "api": "pkcs12.LegacyRC2",
+  "what": "PKCS#12 legacy RC2 encoder"
+ },
+ {
+  "repo": "lego",
+  "file": "cmd/internal/storage/storage_certificates_writer.go",
+  "line": 133,
+  "api": "pkcs12.Encoder.Encode",
+  "what": "PKCS#12 PFX bundle encryption with password"
+ },
+ {
+  "repo": "lego",
+  "file": "cmd/internal/storage/storage_certificates_writer.go",
+  "line": 113,
+  "api": "x509.ParseCertificate",
+  "what": "X.509 certificate parsing"
+ },
+ {
+  "repo": "lego",
+  "file": "cmd/internal/storage/storage_certificates_writer.go",
+  "line": 159,
+  "api": "x509.ParseCertificate",
+  "what": "X.509 chain certificate parsing"
+ },
+ {
+  "repo": "lego",
+  "file": "cmd/internal/storage/storage_certificates.go",
+  "line": 145,
+  "api": "x509.ParseCertificateRequest",
+  "what": "X.509 CSR parsing"
+ },
+ {
+  "repo": "lego",
+  "file": "cmd/internal/storage/storage_accounts.go",
+  "line": 415,
+  "api": "pem.EncodeToMemory",
+  "what": "PEM private key (PKCS#8) serialization of account key"
+ },
+ {
+  "repo": "lego",
+  "file": "cmd/internal/flags/flags.go",
+  "line": 561,
+  "api": "pkcs12.DefaultPassword",
+  "what": "default PKCS#12 password"
+ },
+ {
+  "repo": "lego",
+  "file": "acme/api/internal/secure/signer.go",
+  "line": 59,
+  "api": "jose.HS256",
+  "what": "JWS HMAC-SHA-256 for ACME external account binding"
+ },
+ {
+  "repo": "lego",
+  "file": "acme/api/internal/secure/signer.go",
+  "line": 86,
+  "api": "jose.JSONWebKey.Thumbprint",
+  "what": "JWK thumbprint SHA-256 (ACME key authorization)"
+ },
+ {
+  "repo": "lego",
+  "file": "acme/api/internal/secure/signer.go",
+  "line": 31,
+  "api": "jose.SigningKey",
+  "what": "JWS signing with algorithm from account key (RS256/ES256/ES384/ES512/ML-DSA)"
+ },
+ {
+  "repo": "lego",
+  "file": "acme/api/internal/secure/signer.go",
+  "line": 115,
+  "api": "jose.SigningKey",
+  "what": "JWS signing with new key for account key rollover"
+ },
+ {
+  "repo": "lego",
+  "file": "acme/api/internal/secure/signer.go",
+  "line": 135,
+  "api": "jose.NewSigner",
+  "what": "JWS signer creation"
+ },
+ {
+  "repo": "lego",
+  "file": "acme/api/internal/secure/signer.go",
+  "line": 140,
+  "api": "jose.Signer.Sign",
+  "what": "JWS signature over ACME payload"
+ },
+ {
+  "repo": "lego",
+  "file": "acme/api/internal/secure/signer_go126.go",
+  "line": 19,
+  "api": "jose.RS256",
+  "what": "RSA PKCS#1 v1.5 with SHA-256 (JWS)"
+ },
+ {
+  "repo": "lego",
+  "file": "acme/api/internal/secure/signer_go126.go",
+  "line": 22,
+  "api": "jose.ES256",
+  "what": "ECDSA P-256 with SHA-256 (JWS)"
+ },
+ {
+  "repo": "lego",
+  "file": "acme/api/internal/secure/signer_go126.go",
+  "line": 24,
+  "api": "jose.ES384",
+  "what": "ECDSA P-384 with SHA-384 (JWS)"
+ },
+ {
+  "repo": "lego",
+  "file": "acme/api/internal/secure/signer_go127.go",
+  "line": 20,
+  "api": "jose.RS256",
+  "what": "RSA PKCS#1 v1.5 with SHA-256 (JWS)"
+ },
+ {
+  "repo": "lego",
+  "file": "acme/api/internal/secure/signer_go127.go",
+  "line": 24,
+  "api": "jose.ES256",
+  "what": "ECDSA P-256 with SHA-256 (JWS)"
+ },
+ {
+  "repo": "lego",
+  "file": "acme/api/internal/secure/signer_go127.go",
+  "line": 26,
+  "api": "jose.ES384",
+  "what": "ECDSA P-384 with SHA-384 (JWS)"
+ },
+ {
+  "repo": "lego",
+  "file": "acme/api/internal/secure/signer_go127.go",
+  "line": 28,
+  "api": "jose.ES512",
+  "what": "ECDSA P-521 with SHA-512 (JWS)"
+ },
+ {
+  "repo": "lego",
+  "file": "acme/api/internal/secure/signer_go127.go",
+  "line": 33,
+  "api": "jose.MLDSA44",
+  "what": "ML-DSA-44 (JWS)"
+ },
+ {
+  "repo": "lego",
+  "file": "acme/api/internal/secure/signer_go127.go",
+  "line": 35,
+  "api": "jose.MLDSA65",
+  "what": "ML-DSA-65 (JWS)"
+ },
+ {
+  "repo": "lego",
+  "file": "acme/api/internal/secure/signer_go127.go",
+  "line": 37,
+  "api": "jose.MLDSA87",
+  "what": "ML-DSA-87 (JWS)"
+ },
+ {
+  "repo": "lego",
+  "file": "cmd/cmd_accounts_list.go",
+  "line": 197,
+  "api": "jose.JSONWebKey.Thumbprint",
+  "what": "JWK thumbprint SHA-256 of account key"
+ },
+ {
+  "repo": "lego",
+  "file": "certificate/certificates.go",
+  "line": 583,
+  "api": "x509.ParseCertificate",
+  "what": "X.509 issuer certificate parsing"
+ },
+ {
+  "repo": "lego",
+  "file": "certificate/certificates.go",
+  "line": 596,
+  "api": "ocsp.CreateRequest",
+  "what": "OCSP request creation (golang.org/x/crypto/ocsp, default hash SHA-1 for CertID)"
+ },
+ {
+  "repo": "lego",
+  "file": "certificate/certificates.go",
+  "line": 619,
+  "api": "ocsp.ParseResponse",
+  "what": "OCSP response parsing and signature verification against issuer"
+ },
+ {
+  "repo": "lego",
+  "file": "challenge/dns01/dns_challenge.go",
+  "line": 207,
+  "api": "sha256.Sum256",
+  "what": "SHA-256 of key authorization (DNS-01 TXT value)"
+ },
+ {
+  "repo": "lego",
+  "file": "challenge/tlsalpn01/tls_alpn_challenge.go",
+  "line": 101,
+  "api": "sha256.Sum256",
+  "what": "SHA-256 of key authorization (TLS-ALPN-01 extension)"
+ },
+ {
+  "repo": "lego",
+  "file": "challenge/tlsalpn01/tls_alpn_challenge.go",
+  "line": 120,
+  "api": "certcrypto.GeneratePrivateKey",
+  "what": "RSA 2048 temporary key for TLS-ALPN-01 challenge cert"
+ },
+ {
+  "repo": "lego",
+  "file": "challenge/tlsalpn01/tls_alpn_challenge.go",
+  "line": 128,
+  "api": "certcrypto.GeneratePemCert",
+  "what": "self-signed X.509 challenge certificate with acmeValidation extension"
+ },
+ {
+  "repo": "lego",
+  "file": "challenge/tlsalpn01/tls_alpn_challenge.go",
+  "line": 147,
+  "api": "tls.X509KeyPair",
+  "what": "TLS certificate/key pair loading from PEM"
+ },
+ {
+  "repo": "lego",
+  "file": "challenge/tlsalpn01/tls_alpn_challenge_server.go",
+  "line": 80,
+  "api": "tls.Config",
+  "what": "TLS server config with challenge certificate, ALPN acme-tls/1, default protocol versions"
+ },
+ {
+  "repo": "lego",
+  "file": "challenge/tlsalpn01/tls_alpn_challenge_server.go",
+  "line": 96,
+  "api": "tls.NewListener",
+  "what": "TLS listener for TLS-ALPN-01"
+ },
+ {
+  "repo": "lego",
+  "file": "lego/client_config.go",
+  "line": 76,
+  "api": "tls.Config",
+  "what": "TLS client config with custom RootCAs and ServerName, default MinVersion"
+ },
+ {
+  "repo": "lego",
+  "file": "lego/client_config.go",
+  "line": 132,
+  "api": "x509.NewCertPool",
+  "what": "X.509 root CA pool"
+ },
+ {
+  "repo": "lego",
+  "file": "lego/client_config.go",
+  "line": 135,
+  "api": "x509.SystemCertPool",
+  "what": "system root CA pool"
+ },
+ {
+  "repo": "lego",
+  "file": "lego/client_config.go",
+  "line": 122,
+  "api": "x509.CertPool.AppendCertsFromPEM",
+  "what": "custom CA certificates loaded from PEM"
+ },
+ {
+  "repo": "lego",
+  "file": "cmd/internal/clock/renewclock.go",
+  "line": 74,
+  "api": "sha256.Sum256",
+  "what": "SHA-256 of certificate serial number to seed deterministic renewal jitter"
+ },
+ {
+  "repo": "lego",
+  "file": "acme/api/certificate_renewal.go",
+  "line": 56,
+  "api": "x509.Certificate.AuthorityKeyId",
+  "what": "ARI certificate ID from AKI and serial (RFC 9773)"
+ },
+ {
+  "repo": "lego",
+  "file": "providers/dns/namesurfer/internal/client.go",
+  "line": 222,
+  "api": "hmac.New",
+  "what": "HMAC-SHA-256 request signature"
+ },
+ {
+  "repo": "lego",
+  "file": "providers/dns/nifcloud/internal/client.go",
+  "line": 133,
+  "api": "hmac.New",
+  "what": "HMAC-SHA-1 request signature"
+ },
+ {
+  "repo": "lego",
+  "file": "providers/dns/internal/active24/internal/client.go",
+  "line": 166,
+  "api": "hmac.New",
+  "what": "HMAC-SHA-1 request signature"
+ },
+ {
+  "repo": "lego",
+  "file": "providers/dns/internal/westcn/internal/client.go",
+  "line": 138,
+  "api": "md5.Sum",
+  "what": "MD5 token of username+password+timestamp"
+ },
+ {
+  "repo": "lego",
+  "file": "providers/dns/constellix/internal/auth.go",
+  "line": 89,
+  "api": "hmac.New",
+  "what": "HMAC-SHA-1 request signature"
+ },
+ {
+  "repo": "lego",
+  "file": "providers/dns/dynadot/internal/signer.go",
+  "line": 22,
+  "api": "hmac.New",
+  "what": "HMAC-SHA-256 request signature"
+ },
+ {
+  "repo": "lego",
+  "file": "providers/dns/gname/internal/client.go",
+  "line": 139,
+  "api": "md5.Sum",
+  "what": "MD5 request signature with app key"
+ },
+ {
+  "repo": "lego",
+  "file": "providers/dns/wedos/internal/token.go",
+  "line": 16,
+  "api": "sha1.New",
+  "what": "SHA-1 hashing of password / auth token"
+ },
+ {
+  "repo": "lego",
+  "file": "providers/dns/dnsmadeeasy/internal/client.go",
+  "line": 176,
+  "api": "hmac.New",
+  "what": "HMAC-SHA-1 request signature"
+ },
+ {
+  "repo": "lego",
+  "file": "providers/dns/xinnet/internal/signer.go",
+  "line": 49,
+  "api": "hmac.New",
+  "what": "HMAC-SHA-256 request signature"
+ },
+ {
+  "repo": "lego",
+  "file": "providers/dns/nearlyfreespeech/internal/client.go",
+  "line": 122,
+  "api": "sha1.Sum",
+  "what": "SHA-1 of request body"
+ },
+ {
+  "repo": "lego",
+  "file": "providers/dns/nearlyfreespeech/internal/client.go",
+  "line": 132,
+  "api": "sha1.Sum",
+  "what": "SHA-1 authentication header hash"
+ },
+ {
+  "repo": "lego",
+  "file": "providers/dns/dns51/internal/client.go",
+  "line": 204,
+  "api": "md5.New",
+  "what": "MD5 request signature with API secret"
+ },
+ {
+  "repo": "lego",
+  "file": "providers/dns/hyperone/internal/token.go",
+  "line": 43,
+  "api": "jose.SigningKey",
+  "what": "JWT RS256 (RSA PKCS#1 v1.5 SHA-256)"
+ },
+ {
+  "repo": "lego",
+  "file": "providers/dns/hyperone/internal/token.go",
+  "line": 49,
+  "api": "jose.NewSigner",
+  "what": "JWS RSA signer creation"
+ },
+ {
+  "repo": "lego",
+  "file": "providers/dns/hyperone/internal/token.go",
+  "line": 66,
+  "api": "jwt.Signed",
+  "what": "JWT signed with RS256"
+ },
+ {
+  "repo": "lego",
+  "file": "providers/dns/hyperone/internal/token.go",
+  "line": 77,
+  "api": "pem.Decode",
+  "what": "PEM RSA private key decoding"
+ },
+ {
+  "repo": "lego",
+  "file": "providers/dns/hyperone/internal/token.go",
+  "line": 79,
+  "api": "x509.ParsePKCS1PrivateKey",
+  "what": "RSA private key parsing PKCS#1"
+ },
+ {
+  "repo": "lego",
+  "file": "providers/dns/hyperone/internal/token.go",
+  "line": 83,
+  "api": "x509.ParsePKCS8PrivateKey",
+  "what": "private key parsing PKCS#8 (RSA expected)"
+ },
+ {
+  "repo": "lego",
+  "file": "providers/dns/oraclecloud/configurationprovider.go",
+  "line": 38,
+  "api": "common.PrivateKeyFromBytesWithPassword",
+  "what": "RSA private key parsing (OCI SDK, optional password)"
+ },
+ {
+  "repo": "lego",
+  "file": "providers/dns/regru/regru.go",
+  "line": 112,
+  "api": "tls.X509KeyPair",
+  "what": "TLS client certificate/key pair from PEM"
+ },
+ {
+  "repo": "lego",
+  "file": "providers/dns/regru/regru.go",
+  "line": 118,
+  "api": "tls.Config",
+  "what": "TLS client certificate (mutual TLS) configuration"
+ },
+ {
+  "repo": "lego",
+  "file": "providers/dns/namesurfer/namesurfer.go",
+  "line": 88,
+  "api": "tls.Config",
+  "what": "TLS InsecureSkipVerify=true (certificate verification disabled)"
+ },
+ {
+  "repo": "lego",
+  "file": "providers/dns/ispconfig/ispconfig.go",
+  "line": 113,
+  "api": "tls.Config",
+  "what": "TLS InsecureSkipVerify=true (certificate verification disabled)"
+ },
+ {
+  "repo": "lego",
+  "file": "providers/dns/efficientip/efficientip.go",
+  "line": 116,
+  "api": "tls.Config",
+  "what": "TLS InsecureSkipVerify=true (certificate verification disabled)"
+ },
+ {
+  "repo": "lego",
+  "file": "providers/dns/dnsupdate/dnsupdate.go",
+  "line": 101,
+  "api": "dns.HmacSHA1",
+  "what": "default TSIG algorithm HMAC-SHA-1"
+ },
+ {
+  "repo": "lego",
+  "file": "providers/dns/dnsupdate/dnsupdate.go",
+  "line": 355,
+  "api": "dns.HmacSHA1",
+  "what": "TSIG fallback algorithm HMAC-SHA-1"
+ },
+ {
+  "repo": "lego",
+  "file": "providers/dns/dnsupdate/dnsupdate.go",
+  "line": 362,
+  "api": "dns.HmacSHA1..HmacSHA512",
+  "what": "TSIG allowed algorithms HMAC-SHA-1/224/256/384/512 and GSS-TSIG"
+ }
+]
