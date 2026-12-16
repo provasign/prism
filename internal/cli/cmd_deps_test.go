@@ -10,6 +10,7 @@ import (
 // Review acceptance test: deps is a read. It answers from the index as
 // written and runs no build tool, even after a build file changed.
 func TestDepsReadsTheIndexOffline(t *testing.T) {
+	noMaven(t)
 	base, _ := filepath.EvalSymlinks(t.TempDir())
 	t.Setenv("PRISM_STATE_DIR", filepath.Join(base, "state"))
 	repo := filepath.Join(base, "repo")
