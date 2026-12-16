@@ -105,6 +105,10 @@ func joseAlgorithm(s string) (CryptoAsset, bool) {
 		return CryptoAsset{Type: "algorithm", Name: "AES-" + k[1:4] + "-GCM", Primitive: "ae", Mode: "gcm"}, true
 	case "A128CBCHS256", "A192CBCHS384", "A256CBCHS512":
 		return CryptoAsset{Type: "algorithm", Name: "AES-" + k[1:4] + "-CBC-HMAC-SHA-" + k[9:], Primitive: "ae", Mode: "cbc"}, true
+	case "MLDSA44", "MLDSA65", "MLDSA87":
+		// The JOSE names of FIPS 204 (draft-ietf-cose-dilithium), as jose 6
+		// and other libraries accept them.
+		return CryptoAsset{Type: "algorithm", Name: "ML-DSA-" + k[5:], Primitive: "signature", Params: k[5:]}, true
 	case "PBES2HS256A128KW", "PBES2HS384A192KW", "PBES2HS512A256KW":
 		return algorithm("PBES2-HS"+k[7:10]+"+A"+k[11:14]+"KW", "kdf"), true
 	}

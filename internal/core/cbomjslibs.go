@@ -68,7 +68,15 @@ func cbomJSLibRefs(code string, lines []string, offsets []int, rel string) []gro
 	add := func(key string, line, col, open int) {
 		var args []string
 		if open >= 0 {
-			args = jsLibArgs(key, jsRawArgs(code, open))
+			raw := jsRawArgs(code, open)
+			for i, a := range raw {
+				// jwtVerify(t, key, options): an object a const above
+				// in the file holds.
+				if obj := jsConstObject(code, a, open); obj != "" {
+					raw[i] = obj
+				}
+			}
+			args = jsLibArgs(key, raw)
 		}
 		out = append(out, grove.ExternalRef{Key: key, File: rel, Line: line + 1, Col: col + 1, Args: args, From: jsEnclosing(lines, line)})
 	}
@@ -174,6 +182,46 @@ func jsLibKey(path string, whole, member map[string]string) string {
 	return ""
 }
 
+// jsConstObject is the object literal `const name = { ... }` assigns,
+// the last such declaration before offset before, or "" when name is not
+// a plain identifier or no such declaration is found.
+func jsConstObject(code, name string, before int) string {
+	if !reJSIdent.MatchString(name) {
+		return ""
+	}
+	re := regexp.MustCompile(`\b(?:const|let|var)\s+` + regexp.QuoteMeta(name) + `\s*(?::[^=]+)?=\s*\{`)
+	locs := re.FindAllStringIndex(code[:before], -1)
+	if len(locs) == 0 {
+		return ""
+	}
+	start := locs[len(locs)-1][1] - 1 // the brace
+	depth := 0
+	var quote byte
+	for i := start; i < len(code) && i < start+4000; i++ {
+		c := code[i]
+		switch {
+		case quote != 0:
+			if c == '\\' {
+				i++
+			} else if c == quote {
+				quote = 0
+			}
+		case c == '"' || c == '\'' || c == '`':
+			quote = c
+		case c == '{':
+			depth++
+		case c == '}':
+			depth--
+			if depth == 0 {
+				return code[start : i+1]
+			}
+		}
+	}
+	return ""
+}
+
+var reJSIdent = regexp.MustCompile(`^[\p{L}_$][\p{L}\p{N}_$]*$`)
+
 // jsRawArgs is a call's arguments as written (open is the offset of its
 // opening parenthesis in code).
 func jsRawArgs(code string, open int) []string {
@@ -209,6 +257,10 @@ func jsRawArgs(code string, open int) []string {
 	return nil
 }
 
+// joseVerify: jose's verifiers, whose third argument's algorithms option
+// names what they accept.
+var joseVerify = map[string]bool{"jwtVerify": true, "compactVerify": true, "flattenedVerify": true, "generalVerify": true}
+
 // jsLibArgs turns a call's written arguments into the values its rule
 // reads: a string literal's value, the algorithm an options object names.
 func jsLibArgs(key string, raw []string) []string {
@@ -231,7 +283,7 @@ func jsLibArgs(key string, raw []string) []string {
 					}
 				}
 			}
-		case strings.HasPrefix(key, "npm:jsonwebtoken#"):
+		case strings.HasPrefix(key, "npm:jsonwebtoken#") || joseVerify[strings.TrimPrefix(key, "npm:jose#")]:
 			if i != 2 {
 				continue
 			}
@@ -291,6 +343,11 @@ func jsLibCatalog(named namedFn, byArg byArgFn, op, none whyFn) {
 	byArg("npm:jose#generateKeyPair", 0, joseAlgorithm, jws, "keygen")
 	byArg("npm:jose#generateSecret", 0, joseAlgorithm, unresolved("mac"), "keygen")
 	byArg("npm:jose#setProtectedHeader", 0, joseAlgorithm, jws, "sign")
+	// jwtVerify(jwt, key, { algorithms }) and the JWS verifiers, read as
+	// jsonwebtoken's verify is.
+	for f := range joseVerify {
+		byArg("npm:jose#"+f, 2, joseAlgorithmList, jws, "verify")
+	}
 	// jsencrypt: RSA with PKCS #1 v1.5 padding.
 	rsa15 := CryptoAsset{Type: "algorithm", Name: "RSA-PKCS1-1.5", Primitive: "pke", Padding: "pkcs1v15"}
 	named("npm:jsencrypt#JSEncrypt", rsa15, "encrypt")

@@ -415,6 +415,10 @@ func TestSBOMDeclaredVersionIsNotCalledUnpinned(t *testing.T) {
 // Maven's classpath): the SBOM says so and is incomplete.
 func TestSBOMGradleBesidePOM(t *testing.T) {
 	isolateCaches(t)
+	// The classpath record is written below: Maven need not run, and with
+	// HOME empty it would fetch its plugins from Maven Central (a CI runner
+	// waited out the 15-minute test timeout on it).
+	t.Setenv("GROVE_UNTRUSTED", "1")
 	dir := cbomFixture(t, map[string]string{
 		"pom.xml":              "<project><modelVersion>4.0.0</modelVersion><groupId>x</groupId><artifactId>a</artifactId><version>1</version></project>\n",
 		"build.gradle":         "dependencies { implementation 'com.google.guava:guava:33.0.0-jre' }\n",
@@ -468,6 +472,10 @@ func TestCDXIndirectGoEdges(t *testing.T) {
 // SBOM says the rest is not known.
 func TestSBOMNamedOnlyPackages(t *testing.T) {
 	isolateCaches(t)
+	// The classpath record is written below: Maven need not run, and with
+	// HOME empty it would fetch its plugins from Maven Central (a CI runner
+	// waited out the 15-minute test timeout on it).
+	t.Setenv("GROVE_UNTRUSTED", "1")
 	dir := cbomFixture(t, map[string]string{
 		"pom.xml": `<project><modelVersion>4.0.0</modelVersion><groupId>x</groupId><artifactId>a</artifactId><version>1</version><dependencies>
 <dependency><groupId>org.example</groupId><artifactId>codec</artifactId><version>1.0</version></dependency>

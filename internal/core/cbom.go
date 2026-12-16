@@ -996,7 +996,18 @@ func cbomOperationUses(b *cbomBuild, assets map[CryptoAsset]*cbomAssetEntry) {
 // TypeScript calls on values the checker could not type.
 func cbomByName(cov []DepsCoverage, root string, caps, ext []grove.ExternalRef) []grove.ExternalRef {
 	out := cbomGoUntyped(cov, root)
-	return append(out, cbomJSUntyped(cov, root, append(append(caps, out...), ext...))...)
+	have := make([]grove.ExternalRef, 0, len(caps)+len(out)+len(ext))
+	have = append(append(append(have, caps...), out...), ext...)
+	js, args := cbomJSUntyped(cov, root, have)
+	// A call the compiler recorded takes the arguments read by name.
+	for _, refs := range [][]grove.ExternalRef{caps, ext} {
+		for i := range refs {
+			if a, ok := args[jsRefPlace(refs[i])]; ok && len(refs[i].Args) == 0 {
+				refs[i].Args = a
+			}
+		}
+	}
+	return append(out, js...)
 }
 
 // pyUnread adds the Python reads and method calls the index does not

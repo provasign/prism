@@ -7,12 +7,14 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/provasign/prism/v2/internal/grove"
 )
 
 func TestJOSEAlgorithm(t *testing.T) {
 	for in, want := range map[string]string{
 		"RS256": "RSA-PKCS1-1.5-SHA-256", `"PS384"`: "RSA-PSS-SHA-384", "ES256": "ECDSA-P-256-SHA-256",
-		"ES512": "ECDSA-P-521-SHA-512", "ES256K": "ECDSA-secp256k1-SHA-256", "HS512": "HMAC-SHA-512",
+		"ES512": "ECDSA-P-521-SHA-512", "ES256K": "ECDSA-secp256k1-SHA-256", "HS512": "HMAC-SHA-512", "ML-DSA-65": "ML-DSA-65",
 		"EdDSA": "EdDSA", "RSA_OAEP_256": "RSA-OAEP-SHA-256", "RSA-OAEP": "RSA-OAEP", "RSA1_5": "RSA-PKCS1-1.5",
 		"ECDH-ES+A128KW": "ECDH-ES", "ECDH_ES": "ECDH-ES", "A256GCM": "AES-256-GCM", "A128CBC-HS256": "AES-128-CBC-HMAC-SHA-256",
 		"A256KW": "AES-256-KW", "PBES2-HS256+A128KW": "PBES2-HS256+A128KW", "ECDSA512": "ECDSA-P-521-SHA-512", "RSA256": "RSA-PKCS1-1.5-SHA-256",
@@ -66,7 +68,8 @@ func TestCryptoCatalogJOSE(t *testing.T) {
 		"npm:jsonwebtoken#sign":                  "by-arg",
 		"npm:jose#importPKCS8":                   "by-arg",
 		"npm:jose#setProtectedHeader":            "by-arg",
-		"npm:jose#jwtVerify":                     "not-asset",
+		"npm:jose#jwtVerify":                     "by-arg",
+		"npm:jose#decodeJwt":                     "not-asset",
 		"npm:jsencrypt#JSEncrypt":                "asset RSA-PKCS1-1.5",
 		"npm:jsencrypt#JSEncrypt.setPublicKey":   "operation",
 		"npm:tweetnacl#sign.detached":            "asset Ed25519",
@@ -104,7 +107,7 @@ func TestCryptoCatalogJOSE(t *testing.T) {
 
 func TestCBOMJSLibRefs(t *testing.T) {
 	src := `import jwt from 'jsonwebtoken'
-import { SignJWT, importPKCS8 } from "jose"
+import { SignJWT, importPKCS8, jwtVerify } from "jose"
 import JSEncrypt from 'jsencrypt/bin/jsencrypt.min'
 const nacl = require('tweetnacl')
 const other = require('jose-utils')
@@ -116,6 +119,9 @@ export function a(k) {
   const u = jwt.sign({ sub: 1 }, k)
   jwt.verify(t, k, { algorithms: ['ES384'] })
   const key = await importPKCS8(pem, 'ES256')
+  await jwtVerify(t, key, { algorithms: ['RS512'], issuer: 'x' })
+  const opts = { issuer: 'y', algorithms: ['ML-DSA-65'] }
+  await jwtVerify(t, key, opts)
   await new SignJWT({}).setProtectedHeader({ alg: 'PS256' }).sign(key)
   const enc = new JSEncrypt()
   enc.setPublicKey(pub)
@@ -140,14 +146,14 @@ export function a(k) {
 	for _, want := range []string{
 		"npm:jsonwebtoken#sign ||RS256", "npm:jsonwebtoken#sign |", "npm:jose#SignJWT ", "npm:jsonwebtoken#verify ||ES384",
 		"npm:jose#importPKCS8 |ES256", "npm:jose#setProtectedHeader PS256", "npm:jsencrypt#JSEncrypt ",
-		"npm:jsencrypt#JSEncrypt.setPublicKey ", "npm:tweetnacl#sign.detached |", "npm:elliptic#ec secp256k1",
+		"npm:jsencrypt#JSEncrypt.setPublicKey ", "npm:tweetnacl#sign.detached |", "npm:elliptic#ec secp256k1", "npm:jose#jwtVerify ||RS512", "npm:jose#jwtVerify ||ML-DSA-65",
 	} {
 		if !got[want] {
 			t.Errorf("missing %q; have %v", want, got)
 		}
 	}
-	if len(got) != 10 {
-		t.Errorf("%d refs, want 10 (the comment and the string are not calls): %v", len(got), got)
+	if len(got) != 12 {
+		t.Errorf("%d refs, want 12 (the comment and the string are not calls): %v", len(got), got)
 	}
 }
 
@@ -198,5 +204,25 @@ func TestCryptoCatalogParts(t *testing.T) {
 		if r, ok := classifyCrypto(key); !ok || r.Kind != want {
 			t.Errorf("%s: kind %v (found %v), want %v", key, r.Kind, ok, want)
 		}
+	}
+}
+
+// A call the compiler pass recorded has no arguments; the reading by name
+// finds the same call and lends it its arguments, so generateKeyPair('RS256')
+// names RSA rather than an unspecified signature.
+func TestCBOMByNameLendsArgs(t *testing.T) {
+	dir := t.TempDir()
+	src := "import { generateKeyPair } from 'jose'\nexport async function k() {\n  return generateKeyPair('RS256')\n}\n"
+	if err := os.WriteFile(filepath.Join(dir, "k.ts"), []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	cov := []DepsCoverage{{Language: "typescript", Files: 1, State: "complete"}}
+	ext := []grove.ExternalRef{{Key: "npm:jose#generateKeyPair", File: "k.ts", Line: 3, Col: 10}}
+	added := cbomByName(cov, dir, nil, ext)
+	if len(added) != 0 {
+		t.Errorf("the call was added again: %+v", added)
+	}
+	if strings.Join(ext[0].Args, "|") != "RS256" {
+		t.Errorf("args: %q", ext[0].Args)
 	}
 }
