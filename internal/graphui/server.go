@@ -138,6 +138,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/packages", s.packagesView)
 	mux.HandleFunc("GET /api/sbom", s.sbomView)
 	mux.HandleFunc("GET /api/library", s.libraryView)
+	mux.HandleFunc("GET /api/sbom/crypto", s.sbomCryptoView)
 	mux.HandleFunc("GET /api/library-sites", s.librarySitesView)
 	mux.HandleFunc("GET /api/crypto", s.cryptoView)
 	mux.HandleFunc("GET /api/advisory", s.advisoryView)

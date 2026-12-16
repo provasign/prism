@@ -28,6 +28,9 @@ import (
 type CBOMOptions struct {
 	// NoTests leaves out sites in test files.
 	NoTests bool
+	// SBOM: the SBOM's components, when the caller has them (prism sbom
+	// --crypto); nil reads them when a site goes through a package.
+	SBOM []SBOMComponent
 }
 
 // CBOMSite is one reference into a cryptography API and what the catalog
@@ -355,7 +358,7 @@ func CBOM(ctx context.Context, root string, opts CBOMOptions) (CBOMReport, error
 	for k := range unclassified {
 		rep.Unclassified = append(rep.Unclassified, k)
 	}
-	cbomQuantumAndProviders(ctx, &rep, root)
+	cbomQuantumAndProviders(ctx, &rep, root, opts.SBOM)
 	return rep, nil
 }
 
@@ -363,9 +366,12 @@ func CBOM(ctx context.Context, root string, opts CBOMOptions) (CBOMReport, error
 // the sites to the runtimes and packages they go through, reading the
 // SBOM offline (the versions the build files and lockfiles state) only
 // when a site goes through a package.
-func cbomQuantumAndProviders(ctx context.Context, rep *CBOMReport, root string) {
+func cbomQuantumAndProviders(ctx context.Context, rep *CBOMReport, root string, comps []SBOMComponent) {
 	cbomQuantum(rep)
 	cbomProviders(rep, root, func() []SBOMComponent {
+		if comps != nil {
+			return comps
+		}
 		sb, err := SBOM(ctx, root, SBOMOptions{})
 		if err != nil {
 			return nil

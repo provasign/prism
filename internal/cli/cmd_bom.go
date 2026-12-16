@@ -32,6 +32,9 @@ type bomArgs struct {
 	// fixtures (sbom): read the build files below test-fixture
 	// directories too.
 	fixtures bool
+	// crypto (sbom): mark the packages the code's cryptography goes
+	// through, from the CBOM; it needs the index.
+	crypto bool
 }
 
 func parseBOMArgs(cmd string, args []string) (bomArgs, int) {
@@ -65,6 +68,11 @@ func parseBOMArgs(cmd string, args []string) (bomArgs, int) {
 				return b, it.unknown()
 			}
 			b.fixtures = true
+		case "--crypto":
+			if cmd != "sbom" {
+				return b, it.unknown()
+			}
+			b.crypto = true
 		case "--vulnerabilities":
 			if cmd != "sbom" {
 				return b, it.unknown()
@@ -204,6 +212,22 @@ func bomIndexReady(ctx context.Context, cmd, root string) int {
 	return 0
 }
 
+// sbomCrypto marks the SBOM's packages the code's cryptography goes
+// through: the CBOM, computed on the same components.
+func sbomCrypto(ctx context.Context, root string, rep *core.SBOMReport) int {
+	cb, err := core.CBOM(ctx, root, core.CBOMOptions{SBOM: rep.Components})
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "sbom --crypto:", err)
+		var stale *core.StaleIndexError
+		if errors.As(err, &stale) {
+			return exitUsage
+		}
+		return exitInternal
+	}
+	core.MarkSBOMCrypto(rep, cb)
+	return 0
+}
+
 // cmdSBOM writes a CycloneDX software bill of materials.
 func cmdSBOM(args []string) int {
 	b, rc := parseBOMArgs("sbom", args)
@@ -214,7 +238,7 @@ func cmdSBOM(args []string) int {
 	// A repository with no index and no Java or Kotlin is read from its
 	// build files: building an index first adds nothing to its SBOM.
 	var sources map[string][]string
-	if indexAbsent(b.root) {
+	if indexAbsent(b.root) && !b.crypto { // the CBOM reads the index
 		sources, _ = core.SBOMSourcesUnindexed(b.root)
 	}
 	if sources == nil {
@@ -226,6 +250,11 @@ func cmdSBOM(args []string) int {
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "sbom:", err)
 		return exitInternal
+	}
+	if b.crypto {
+		if rc := sbomCrypto(ctx, b.root, &rep); rc != 0 {
+			return rc
+		}
 	}
 	name := filepath.Base(b.root)
 	rc = 0

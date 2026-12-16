@@ -237,6 +237,7 @@ prism sbom -o sbom.cdx.json                  # CycloneDX 1.6 software bill of ma
 prism sbom --vulnerabilities --format text   # the same, with known vulnerabilities from OSV
 prism sbom --resolve                         # ask the package manager where no lockfile pins versions
 prism sbom --fixtures                        # also read the lockfiles below test-fixture directories
+prism sbom --crypto --format text            # mark the packages the code's cryptography goes through
 prism cbom -o cbom.cdx.json                  # CycloneDX 1.6 cryptography bill of materials
 prism deps                                   # each build unit's dependencies, versions and use sites
 prism deps github.com/spf13/cobra --sites    # the symbols used from one dependency, every site
@@ -524,6 +525,13 @@ may be newer. A package the table has no line for is named as such, not called u
 CycloneDX CBOM writes each provider as a component (a `platform` for a runtime, a `library` with its
 package URL for a package) whose dependency entry `provides` the assets its sites name. A version
 that offers ML-KEM does not mean the code uses it; what changes is what an upgrade makes available.
+
+The SBOM shows the same link from its side. `prism sbom --crypto` marks each package the code's
+cryptography goes through with its crypto sites, how many are quantum-vulnerable, the assets named
+through it and the post-quantum lines (`prism:crypto:*` properties in CycloneDX, a `crypto` field in
+JSON), and says how many sites go through a runtime instead, which is not an SBOM package. It reads
+the index, offline. In the explorer, the **Libraries** summary has a **Cryptography** section listing
+those packages, and a library's panel shows what goes through it.
 
 Go, Java and TypeScript sites come from each language's compiler, so the name at a site is the
 declaration the compiler resolved. JavaScript and TypeScript call sites need the TypeScript

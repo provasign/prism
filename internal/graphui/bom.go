@@ -132,6 +132,11 @@ type CryptoProvider struct {
 	QuantumVulnerable int      `json:"quantumVulnerable"`
 	PostQuantum       []string `json:"postQuantum,omitempty"`
 	Note              string   `json:"note,omitempty"`
+	// Library: a package's node in the Libraries view (pp:eco|name|version),
+	// when the SBOM lists it.
+	Library string `json:"library,omitempty"`
+	// Assets: the names of the assets named through it.
+	Assets []string `json:"assets,omitempty"`
 }
 
 // CryptoMaterial is a key, certificate or keystore file.
@@ -355,6 +360,31 @@ func (s *Server) sbomView(w http.ResponseWriter, r *http.Request) {
 				out.Vulnerable++
 			}
 		}
+	}
+	writeJSON(w, http.StatusOK, out)
+}
+
+// SBOMCryptoView is /api/sbom/crypto: the SBOM packages the code's
+// cryptography goes through, from the CBOM, and the sites that go through
+// a runtime instead.
+type SBOMCryptoView struct {
+	Packages     []CryptoProvider `json:"packages"`
+	RuntimeSites int              `json:"runtimeSites"`
+}
+
+func (s *Server) sbomCryptoView(w http.ResponseWriter, r *http.Request) {
+	d, err := s.cbomData(r.Context())
+	if err != nil {
+		writeErr(w, http.StatusUnprocessableEntity, err)
+		return
+	}
+	out := SBOMCryptoView{Packages: []CryptoProvider{}}
+	for _, p := range d.Providers {
+		if p.Kind == "runtime" {
+			out.RuntimeSites += p.Sites
+			continue
+		}
+		out.Packages = append(out.Packages, p)
 	}
 	writeJSON(w, http.StatusOK, out)
 }

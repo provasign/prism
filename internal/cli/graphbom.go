@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -117,6 +118,10 @@ func cryptoData(rep core.CBOMReport, doc []byte, now time.Time) *graphui.CryptoD
 	d := &graphui.CryptoData{Complete: rep.Complete, Incomplete: rep.Incomplete, NotCounted: rep.NotCounted, Operations: rep.Operations,
 		NotAssets: rep.NotAssets, Assets: []graphui.CryptoAssetInfo{}, CycloneDX: doc, QuantumNotRead: rep.QuantumNotRead,
 		CallerCaveat: rep.CallerCaveat}
+	assetName := map[string]string{}
+	for _, a := range rep.Assets {
+		assetName[a.Ref] = a.Asset.Name
+	}
 	for _, p := range rep.Providers {
 		name, ver := p.Name, p.Version
 		if p.Kind == "package" && p.Group != "" && p.Name != "Bouncy Castle" {
@@ -130,6 +135,15 @@ func cryptoData(rep core.CBOMReport, doc []byte, now time.Time) *graphui.CryptoD
 		for _, q := range p.PostQuantum {
 			cp.PostQuantum = append(cp.PostQuantum, core.CBOMPostQuantumText(q, p))
 		}
+		if p.Kind == "package" && p.Ecosystem != "" {
+			cp.Library = "pp:" + graphui.LibraryKey(p.Ecosystem, graphName(core.SBOMComponent{Group: p.Group, Name: p.Name}), p.Version)
+		}
+		for _, r := range p.Assets {
+			if n := assetName[r]; n != "" && !slices.Contains(cp.Assets, n) {
+				cp.Assets = append(cp.Assets, n)
+			}
+		}
+		sort.Strings(cp.Assets)
 		d.Providers = append(d.Providers, cp)
 	}
 	for _, a := range rep.Assets {

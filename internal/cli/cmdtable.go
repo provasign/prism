@@ -382,7 +382,7 @@ var commandTable = []*command{
                                   [--format cyclonedx|text|json] (json: each site's
                                   classification; [--json] = --format json)
 `},
-	{name: "sbom", flags: "--fetch-licenses --resolve --vulnerabilities --fixtures --format= --json --output= -o= --dir=", run: cmdSBOM, help: `  prism sbom [dir]                A CycloneDX 1.6 software bill of materials: the packages
+	{name: "sbom", flags: "--fetch-licenses --resolve --vulnerabilities --fixtures --crypto --format= --json --output= -o= --dir=", run: cmdSBOM, help: `  prism sbom [dir]                A CycloneDX 1.6 software bill of materials: the packages
                                   the build units resolve (Go modules, npm locks, the Java
                                   classpath; Cargo, Composer, NuGet, Python, Swift,
                                   CocoaPods, Carthage and Conan locks, vcpkg.json), with
@@ -415,6 +415,11 @@ var commandTable = []*command{
                                   directories (fixtures, __fixtures__). They are left out
                                   otherwise and named in the output: a fixture's lockfile
                                   lists what a test installs, not what the project ships.
+                                  [--crypto] mark each package the repository's own code
+                                  calls for cryptography, from the CBOM: its crypto sites,
+                                  how many are quantum-vulnerable, the algorithms, and what
+                                  its version offers for post-quantum cryptography. Reads
+                                  the index (built when there is none). Offline.
                                   [--vulnerabilities] look up each listed package version
                                   at OSV (osv.dev) and add the known vulnerabilities, with
                                   severity and fixed versions (sends each package's

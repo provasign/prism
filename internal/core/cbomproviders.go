@@ -27,9 +27,11 @@ type CBOMProvider struct {
 	Name string `json:"name"`
 	// Kind: runtime (Go, the JDK, Node.js, the OpenSSL Python links) or
 	// package (an SBOM component).
-	Kind    string `json:"kind"`
-	Group   string `json:"group,omitempty"`
-	Version string `json:"version,omitempty"`
+	Kind string `json:"kind"`
+	// Ecosystem: a package's, when the SBOM lists it (go, npm, maven, pypi).
+	Ecosystem string `json:"ecosystem,omitempty"`
+	Group     string `json:"group,omitempty"`
+	Version   string `json:"version,omitempty"`
 	// VersionFrom: the file and statement the version was read from; for a
 	// package, the SBOM's sources.
 	VersionFrom string `json:"versionFrom,omitempty"`
@@ -430,7 +432,7 @@ func cbomProviders(rep *CBOMReport, root string, sbom func() []SBOMComponent) {
 				}
 			} else {
 				p = CBOMProvider{Kind: "package", Name: c.Name, Group: c.Group, Version: c.Version, PURL: c.PURL, Ref: c.Ref,
-					VersionFrom: strings.Join(c.Sources, ", ")}
+					VersionFrom: strings.Join(c.Sources, ", "), Ecosystem: c.Ecosystem}
 			}
 			table := pk.eco + ":" + pk.group
 			if pk.group == "" {
