@@ -34,6 +34,12 @@ func compactFixture(t *testing.T, files map[string]string) *toolCaller {
 		t.Fatal(err)
 	}
 	t.Cleanup(gc.Shutdown)
+	// Built here, not by the first call: a call builds the index within a
+	// 10-second budget, which a slow CI runner can miss (macos-15-intel,
+	// 2026-12-16), and then answers from the files on disk.
+	if _, err := gc.Index(t.Context(), root); err != nil {
+		t.Fatal(err)
+	}
 	return newCompactCaller(NewHandler(config.Default(), root, gc))
 }
 
