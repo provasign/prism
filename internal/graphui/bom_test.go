@@ -43,6 +43,9 @@ func bomTestServer(t *testing.T, calls *int) *httptest.Server {
 			{Ref: "crypto/algorithm/sha-256", Type: "algorithm", Name: "SHA-256", Sites: []CryptoSite{{File: "a/a.go", Line: 2}}},
 			{Ref: "crypto/algorithm/md5", Type: "algorithm", Name: "MD5", Weak: "broken",
 				Sites: []CryptoSite{{File: "a/a.go", Line: 1, Fn: "digest"}, {File: "a/a.go", Line: 3, Fn: "digest"}, {File: "a/a_test.go", Line: 2, Test: true}}},
+		}, Providers: []CryptoProvider{
+			{Name: "Go", Kind: "runtime", Version: "1.26", Sites: 3},
+			{Name: "c", Kind: "package", Version: "2.0.0", Sites: 2, QuantumVulnerable: 1, Library: "pp:npm|c|2.0.0", Assets: []string{"RSA"}},
 		}}, nil
 	}, func(_ context.Context, eco, name, version string) ([]LibrarySite, string, error) {
 		if eco != "npm" || name != "c" || version != "2.0.0" {
@@ -121,6 +124,20 @@ func TestSBOMInLibrariesView(t *testing.T) {
 	getJSON(t, ts.URL+"/api/library-sites?id="+url.QueryEscape("pp:npm|c|2.0.0"), &sites)
 	if len(sites.Sites) != 2 || sites.Sites[0].NodeID != "s:a/a.go::A@sha1" || sites.Sites[1].NodeID != "" {
 		t.Errorf("library sites: %+v", sites.Sites)
+	}
+}
+
+// /api/sbom/crypto: the CBOM's packages, each with its Libraries node,
+// and the sites that go through a runtime.
+func TestSBOMCryptoView(t *testing.T) {
+	calls := 0
+	ts := bomTestServer(t, &calls)
+	var v SBOMCryptoView
+	if code := getJSON(t, ts.URL+"/api/sbom/crypto", &v); code != 200 {
+		t.Fatalf("sbom/crypto: %d", code)
+	}
+	if v.RuntimeSites != 3 || len(v.Packages) != 1 || v.Packages[0].Library != "pp:npm|c|2.0.0" || v.Packages[0].QuantumVulnerable != 1 {
+		t.Errorf("sbom/crypto: %+v", v)
 	}
 }
 

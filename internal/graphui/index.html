@@ -1486,12 +1486,45 @@ function sbomSummaryInto(holder) {
           el("span", { class: "w" + (v.severity === "critical" || v.severity === "high" ? " weak" : "") }, v.severity));
       }))));
     }
+    const cryptoHolder = el("div");
+    holder.append(cryptoHolder);
+    sbomCryptoInto(cryptoHolder);
     if (d.issues && d.issues.length) {
       const items = d.issues.map(x => ({ node: { label: x.label, type: "pkg", kind: x.id.slice(3).split("|")[0], id: x.id }, sub: x.issues.join(" · ") }));
       holder.append(sec("Libraries with an issue", d.issues.length, ...listOf(items, () => "", it => go(it.node.id, "pkgs"), 30)));
     }
     if (d.notRead && d.notRead.length) holder.append(sec("Not read on purpose", d.notRead.length, el("ul", { class: "list" }, d.notRead.slice(0, 30).map(t => el("li", { title: t }, el("span", { class: "nm" }, t))))));
   }).catch(e => { if (seq === bomSeq) holder.replaceChildren(el("p", { class: "empty" }, "SBOM: " + e.message)); });
+}
+/* The SBOM packages the code's cryptography goes through, from the CBOM:
+   read after the SBOM, since the CBOM takes longer. */
+const cryptoProviderText = p => `${plural(p.sites, "crypto site")}${p.quantumVulnerable ? `, ${fmt(p.quantumVulnerable)} quantum-vulnerable` : ""}`;
+function sbomCryptoInto(holder) {
+  holder.append(el("p", { class: "empty" }, "Reading the CBOM for the packages the cryptography goes through…"));
+  api("/api/sbom/crypto").then(r => {
+    holder.replaceChildren();
+    const ps = r.packages || [], rt = r.runtimeSites || 0;
+    const doc = el("p", { class: "doc" }, ps.length
+      ? `The packages the repository's own code calls for cryptography, from the CBOM, with the post-quantum support of the listed version on hover.${rt ? ` ${plural(rt, "other site")} go through a runtime (Go, the JDK, Node.js, Python's OpenSSL), which is not an SBOM package.` : ""}`
+      : `No crypto site in the code goes through a package${rt ? `; ${plural(rt, "site")} go through a runtime (Go, the JDK, Node.js, Python's OpenSSL)` : ""}.`);
+    const ul = el("ul", { class: "list" });
+    for (const p of ps) ul.append(el("li", { class: p.library ? null : "plain", title: [...(p.postQuantum || []), p.note].filter(Boolean).join("\n"), onclick: p.library ? () => go(p.library, "pkgs") : null },
+      el("span", { class: "nm" }, `${p.name} ${p.version || "(version not stated)"}`, el("small", null, (p.assets || []).join(", "))),
+      el("span", { class: "w" + (p.quantumVulnerable ? " weak" : "") }, cryptoProviderText(p))));
+    holder.append(sec("Cryptography", ps.length, doc, ps.length ? ul : null));
+  }).catch(e => holder.replaceChildren(sec("Cryptography", null, el("p", { class: "empty" }, "CBOM: " + e.message))));
+}
+function libraryCryptoInto(holder, id) {
+  api("/api/sbom/crypto").then(r => {
+    const p = (r.packages || []).find(x => x.library === id);
+    if (!p) return;
+    holder.append(sec("Cryptography", null, dlist([
+      ["Crypto sites", cryptoProviderText(p)],
+      ["Assets", (p.assets || []).join(", ")],
+      ["Post-quantum", (p.postQuantum || []).join("\n")],
+      ["Note", p.note],
+    ])));
+  }).catch(() => {});
 }
 function libraryInto(holder, id) {
   holder.append(el("p", { class: "empty" }, "Reading the SBOM entry…"));
@@ -1509,6 +1542,7 @@ function libraryInto(holder, id) {
       ["Notes", (li.notes || []).join("\n")],
       ["Vulnerabilities", (li.vulnerabilities || []).map(v => v.severity + " " + v.id + (v.fixed && v.fixed.length ? " (fixed in " + v.fixed.join(", ") + ")" : "") + (v.summary ? ": " + v.summary : "")).join("\n")],
     ])));
+    if (!li.local) libraryCryptoInto(holder, id);
   }).catch(e => holder.replaceChildren(el("p", { class: "empty" }, "SBOM: " + e.message)));
 }
 let libSeq = 0;

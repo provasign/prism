@@ -26,6 +26,19 @@ func TestSBOMOptInFlags(t *testing.T) {
 	}
 }
 
+// --crypto is prism sbom's, off unless given.
+func TestSBOMCryptoFlag(t *testing.T) {
+	if b, rc := parseBOMArgs("sbom", []string{"--dir", t.TempDir()}); rc != 0 || b.crypto {
+		t.Errorf("default: rc %d %+v", rc, b)
+	}
+	if b, rc := parseBOMArgs("sbom", []string{"--crypto", "--dir", t.TempDir()}); rc != 0 || !b.crypto {
+		t.Errorf("given: rc %d %+v", rc, b)
+	}
+	if _, rc := parseBOMArgs("cbom", []string{"--crypto"}); rc == 0 {
+		t.Error("prism cbom accepted --crypto")
+	}
+}
+
 // --fixtures is prism sbom's, off unless given.
 func TestSBOMFixturesFlag(t *testing.T) {
 	if b, rc := parseBOMArgs("sbom", []string{"--dir", t.TempDir()}); rc != 0 || b.fixtures {

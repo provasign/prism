@@ -56,6 +56,10 @@ type SBOMComponent struct {
 	// Qualifiers: purl qualifiers the lockfile fixes (rrev,
 	// repository_revision); in PURL, not in Ref.
 	Qualifiers map[string]string `json:"qualifiers,omitempty"`
+	// Crypto: with --crypto, what the CBOM says the repository's own code
+	// does through this package (sbomcrypto.go); nil when not asked or
+	// when no crypto site goes through it.
+	Crypto *SBOMCrypto `json:"crypto,omitempty"`
 }
 
 // SBOMReport is what an SBOM is written from.
@@ -94,6 +98,8 @@ type SBOMReport struct {
 	// purpose (test fixtures, dot-directories other than .github and
 	// tools' own); they do not make the SBOM incomplete.
 	NotRead []grove.SkippedDir `json:"notRead,omitempty"`
+	// Crypto: set when the SBOM was matched against the CBOM.
+	Crypto *SBOMCryptoSummary `json:"crypto,omitempty"`
 }
 
 // SBOMUnit is a build unit: a directory with a build file and lockfile.
@@ -884,6 +890,7 @@ func CycloneDXSBOM(rep SBOMReport, name, toolVersion string) CDXBOM {
 		for _, n := range c.Notes {
 			prop("note", n)
 		}
+		x.Properties = append(x.Properties, cdxSBOMCryptoProps(c)...)
 		bom.Components = append(bom.Components, x)
 	}
 	agg := "complete"
@@ -892,6 +899,11 @@ func CycloneDXSBOM(rep SBOMReport, name, toolVersion string) CDXBOM {
 	}
 	bom.Compositions = []CDXComposition{{Aggregate: agg, Assemblies: []string{cdxRootRef}}}
 	bom.Metadata.Properties = append(bom.Metadata.Properties, sbomScopeProps(rep)...)
+	if rep.Crypto != nil {
+		for _, n := range rep.Crypto.NotInSBOM {
+			bom.Metadata.Properties = append(bom.Metadata.Properties, CDXProperty{Name: "prism:crypto:not-in-sbom", Value: n})
+		}
+	}
 	if len(rep.Edges) == 0 {
 		// No graph: which package needs which is known only for the
 		// repository's direct dependencies.
@@ -1036,6 +1048,7 @@ func FormatSBOMText(rep SBOMReport, name string) string {
 		fmt.Fprintf(&b, "asked of the package manager: %s\n", strings.Join(rep.Resolved, ", "))
 	}
 	b.WriteString(formatVulnerabilities(rep))
+	b.WriteString(sbomCryptoText(rep))
 	if len(rep.Edges) > 0 {
 		fmt.Fprintf(&b, "dependency graph: %d build unit(s), %d edge(s)", len(rep.Units), len(rep.Edges))
 		if rep.GraphIncomplete != "" {
@@ -1062,6 +1075,7 @@ func FormatSBOMText(rep SBOMReport, name string) string {
 		if len(c.Licenses) > 0 {
 			flags += "  " + strings.Join(c.Licenses, ", ")
 		}
+		flags += sbomCryptoFlag(c)
 		fmt.Fprintf(&b, "  %-6s %-50s %-24s %s\n", c.Ecosystem, n, c.Version, flags)
 	}
 	return b.String()
