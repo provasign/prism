@@ -213,6 +213,13 @@ func cbomScanFile(root, rel string, noTests bool) ([]CBOMMaterial, []CBOMSetting
 		sets[i].Test = test
 	}
 	named := cbomSuiteData(cbomSourceSuites(rel, ext, data), data, test)
+	named = append(named, cbomCommandNames(rel, base, ext, data)...)
+	if !test {
+		// A name in a test's strings is test data (an expected value, a
+		// case's label), not an algorithm the code is set to use; what a
+		// test calls is still read from the index.
+		named = append(named, cbomSuiteData(cbomAlgorithmNames(rel, ext, data), data, test)...)
+	}
 	for i := range named {
 		named[i].Test = test
 	}
@@ -991,7 +998,7 @@ func cbomSettings(rel, base string, data []byte) []CBOMSetting {
 		case "ssh":
 			if m := reSSHSetting.FindStringSubmatch(l); m != nil {
 				out = append(out, CBOMSetting{File: rel, Line: line, Kind: kind, Key: m[1], Value: m[2],
-					assets: []CryptoAsset{protocol("SSH", "ssh", "")}})
+					assets: append([]CryptoAsset{protocol("SSH", "ssh", "")}, sshNameList(m[2], true)...)})
 			}
 		case "web":
 			if m := reNginxSetting.FindStringSubmatch(l); m != nil {

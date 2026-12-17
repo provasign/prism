@@ -198,12 +198,32 @@ func cbomFileAssets(rep *CBOMReport, assets map[CryptoAsset]*cbomAssetEntry, roo
 		}
 		rules(st.File, st.Line, st.Rules)
 	}
+	// A JOSE or SSH name a library's rule already named as the same asset,
+	// on its line or in the lines of the call above it (an option of a
+	// call that spans lines), is that asset, not a second one.
+	indexed := map[string]bool{}
+	for _, s := range rep.Sites {
+		if s.Decision == "asset" && !strings.HasPrefix(s.Key, "file:") {
+			indexed[s.File+"\x00"+strconv.Itoa(s.Line)+"\x00"+s.asset.Name] = true
+		}
+	}
+	dup := func(n cbomNamed, a CryptoAsset) bool {
+		for l := n.Line; l > 0 && l >= n.Line-6; l-- {
+			if indexed[n.File+"\x00"+strconv.Itoa(l)+"\x00"+a.Name] {
+				return true
+			}
+		}
+		return false
+	}
 	for _, n := range named {
 		if scope.leftOut(n.File) != "" {
 			left = append(left, n.File)
 			continue
 		}
 		for _, a := range n.assets {
+			if (n.Key == "file:source#jose-algorithm" || n.Key == "file:source#ssh-algorithm") && dup(n, a) {
+				continue
+			}
 			fileSite(a, n.Key, n.File, n.Line, n.Test)
 		}
 		rules(n.File, n.Line, n.Rules)

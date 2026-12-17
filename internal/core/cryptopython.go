@@ -9,7 +9,7 @@ import (
 // Python's cryptography: the standard library (hashlib, hmac, secrets,
 // ssl, os.urandom) and the distributions that implement primitives
 // (cryptography, PyCryptodome, PyNaCl, pyOpenSSL, bcrypt, argon2-cffi,
-// scrypt, ecdsa, rsa).
+// scrypt, ecdsa, rsa) or a protocol on them (paramiko, cryptomorelibs.go).
 //
 // A Python key is written as the file imported the name: the module and
 // the name under it ("py:cryptography.hazmat.primitives#hashes.SHA256",
@@ -19,7 +19,7 @@ import (
 // pyCryptoModules: the top-level modules the CBOM reads.
 var pyCryptoModules = map[string]bool{"hashlib": true, "hmac": true, "ssl": true, "secrets": true,
 	"cryptography": true, "Crypto": true, "Cryptodome": true, "nacl": true, "OpenSSL": true, "bcrypt": true,
-	"argon2": true, "scrypt": true, "ecdsa": true, "rsa": true}
+	"argon2": true, "scrypt": true, "ecdsa": true, "rsa": true, "paramiko": true}
 
 // pyCryptoScope reports a Python key the CBOM reads, as the index writes it
 // ("py:os#urandom") or as a rule does ("py:os.urandom").

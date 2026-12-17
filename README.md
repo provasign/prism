@@ -443,9 +443,10 @@ With defaults, Prism finds 97.9% of the packages the projects' lockfiles pin at 
 (cdxgen 98.1% and 98.9%); with `--resolve`, 99.8%.
 
 The CBOM is compared there with CodeQL's crypto inventory, CBOMkit, qelens, cdxgen and Bearer with Cycode's
-pqc-rules. On 12 repositories picked by a fixed rule after v2.9.0's code was frozen, Prism v2.9.0 finds 65.0% of
-the standard crypto API calls reviewers listed (Bearer 5.5%) and 37.5% of the quantum-vulnerable sites (Bearer
-19.6%), with 82% of a random sample of its claims judged fully correct (Bearer 80%).
+pqc-rules. On 12 repositories picked by a fixed rule after v2.9.0's code was frozen, Prism v2.9.0 lists as an
+asset or an operation on one 61.8% of the standard crypto API calls reviewers listed (Bearer 5.5%) and 32.5% of
+the quantum-vulnerable sites (Bearer 19.6%), with 82% of a random sample of its claims judged fully correct
+(Bearer 80%). Counting also the lines it reads and labels as naming no algorithm, 65.0% and 37.5%.
 
 `prism cbom` lists the cryptographic assets the repository's own Go, Java,
 JavaScript/TypeScript and Python code names: algorithms (with primitive, mode, padding, curve and
@@ -502,8 +503,10 @@ its cryptography, at the version the build states: Go's `crypto` packages to the
 nearest `go.mod`; the JDK's to the Java release the nearest `pom.xml` or Gradle build targets;
 Node's `crypto` and WebCrypto to `.nvmrc`, `.node-version` or `engines.node`; Python's `hashlib`,
 `hmac` and `ssl` to the OpenSSL the interpreter links (no file states it); and a library's API
-(Bouncy Castle, golang.org/x/crypto, a JWT library, pyca `cryptography`) to its version in the SBOM,
-read offline. For each, a table says from which version it offers post-quantum algorithms:
+(Bouncy Castle, golang.org/x/crypto, a JWT library, pyca `cryptography`, JSch, libsodium, a scoped
+npm package such as `@noble/curves`) to its version in the SBOM, read offline. A method called on a
+value of an asset (`cipher.doFinal`, `h.update`) is named with the provider of what made the value,
+and is not counted among the provider's sites. For each, a table says from which version it offers post-quantum algorithms:
 
 | provider | from | offers |
 |---|---|---|
@@ -544,20 +547,38 @@ called on a Python crypto object held in a local name (`h.finalize()`) is an ope
 algorithm, as is a JDK key's or key spec's getter (`RSAKey.getModulus()`, `ECPublicKey.getW()`),
 which reads a part of a key made elsewhere, and every operation on a value whose algorithm is known is listed as a use of that asset. Python sites are read through the names a file imports
 (`hashlib`, `hmac`, `ssl`, `secrets`, `cryptography`, PyCryptodome, PyNaCl, pyOpenSSL, bcrypt,
-argon2, `ecdsa`, `rsa`), which is less exact; a document with Python sites says so and is marked
+argon2, `ecdsa`, `rsa`, paramiko), which is less exact; a document with Python sites says so and is marked
 incomplete. An index an older engine wrote may lack sites and is rebuilt first.
 
-JWT and JOSE libraries are read too: golang-jwt and go-jose in Go; auth0 java-jwt, jjwt and Nimbus
-in Java; PyJWT and python-jose in Python; and `jsonwebtoken`, `jose`, `jsencrypt`, `node-rsa`,
-`elliptic`, `tweetnacl` and `node-forge` in JavaScript, read by name from their imports. An
+JWT and JOSE libraries are read too: golang-jwt, go-jose and lestrrat-go/jwx in Go; auth0 java-jwt,
+jjwt and Nimbus in Java; PyJWT, python-jose and jwcrypto in Python; and `jsonwebtoken`, `jose` and
+`fast-jwt` in JavaScript. Other JavaScript libraries are read by name from their imports:
+`jsencrypt`, `node-rsa`, `elliptic`, `tweetnacl`, `node-forge`, libsodium (`libsodium-wrappers`,
+`libsodium-wrappers-sumo`, `sodium-native`), `crypto-js`, `bcrypt`, `bcryptjs`, `argon2`, and
+`@noble/curves`, `@noble/hashes`, `@noble/ed25519` and `@noble/secp256k1`. In Java, JSch's key types
+and key generation and jasypt's `setAlgorithm` are read. An
 algorithm a token is signed or verified with (`"RS256"`, `SignatureAlgorithm.ES256`,
 `Algorithm.RSA256(...)`, a library's default such as `jsonwebtoken`'s HS256) is listed as the
 signature or MAC it names, the post-quantum JOSE names `ML-DSA-44`, `-65` and `-87` included; a
-verifier's `algorithms` option is read too, also from an options object a `const` above holds. A
+verifier's `algorithms` option is read too, also from an options object a `const` above holds, and
+in Python where the list has one entry (`algorithms=["RS256"]`, jwcrypto's `algs=["ES256"]`). A
 Python module a repository file re-exports (a `LazyModule` or
 `TYPE_CHECKING` import) is followed to the calls made through it. A cipher-suite name in a mapping
 table (`"ECDHE-RSA-AES128-SHA": "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA"`) or in a test's expected
-value names no suite the code uses and is not listed. A component's `cryptoFunctions` are every
+value names no suite the code uses and is not listed.
+
+Three kinds of names are read from text, outside the compiler's references. A command line that
+generates a key or names an algorithm: `openssl` (`genrsa`, `genpkey`, `ecparam`, `dhparam`,
+`req -newkey`, `dgst`, `enc`), `keytool` (`-keyalg`, `-keysize`, `-sigalg`) and `ssh-keygen` (`-t`,
+`-b`), in shell scripts, Makefiles, Dockerfiles, YAML and Gradle files, and in the argument lists
+source code passes to a process (`"-keyalg", "RSA", "-keysize", "2048"`). An SSH algorithm name in a
+source string or an `sshd_config` list (`"ssh-ed25519"`, `curve25519-sha256,ecdh-sha2-nistp256`). A
+JOSE algorithm name in a source string (`"RS256"`, `"ECDH-ES+A256KW"`). A name is read only where
+the whole string is the name or a list of such names. Not read: a table's key (`"RS256": ...`), a
+member of a TypeScript union type, a docstring or block comment, any string in a test file, and a
+name the call on that line or just above it already gave. A line over 2,000 characters is a bundle's
+or minifier's output and is not read, for cipher strings either. `"ssh-rsa"` alone is the RSA key type; it
+is RSA with SHA-1 only on a line that lists signature algorithms (`rsa-sha2-256`). A component's `cryptoFunctions` are every
 site's; each occurrence's `additionalContext` says the function its own site performs
 (`function: keygen`).
 

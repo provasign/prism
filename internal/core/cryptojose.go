@@ -21,11 +21,17 @@ var joseGoJWT = []string{"github.com/golang-jwt/jwt", "github.com/golang-jwt/jwt
 var joseGoJose = []string{"github.com/go-jose/go-jose/v3", "github.com/go-jose/go-jose/v4",
 	"gopkg.in/square/go-jose.v2", "gopkg.in/go-jose/go-jose.v2"}
 
+// joseGoJWX: lestrrat-go/jwx, by major version. Its packages (jwa, jwt,
+// jws, jwe, jwk) are read under each.
+var joseGoJWX = []string{"github.com/lestrrat-go/jwx", "github.com/lestrrat-go/jwx/v2", "github.com/lestrrat-go/jwx/v3",
+	"github.com/lestrrat-go/jwx/v4"}
+
 // joseJVM: the Java packages read.
 var joseJVM = []string{"com.auth0.jwt", "io.jsonwebtoken", "com.nimbusds.jose", "com.nimbusds.jwt"}
 
-// josePy: the Python modules read (PyJWT is "jwt", python-jose is "jose").
-var josePy = map[string]bool{"jwt": true, "jose": true}
+// josePy: the Python modules read (PyJWT is "jwt", python-jose is "jose",
+// jwcrypto).
+var josePy = map[string]bool{"jwt": true, "jose": true, "jwcrypto": true}
 
 // joseScope reports a key in a JWT or JOSE library the CBOM reads.
 func joseScope(key string) bool {
@@ -34,6 +40,11 @@ func joseScope(key string) bool {
 		pkg, _, _ := strings.Cut(key[3:], "#")
 		for _, p := range append(append([]string{}, joseGoJWT...), joseGoJose...) {
 			if pkg == p {
+				return true
+			}
+		}
+		for _, p := range joseGoJWX {
+			if rest, ok := strings.CutPrefix(pkg, p+"/"); ok && !strings.HasPrefix(rest, "v") {
 				return true
 			}
 		}
@@ -59,6 +70,8 @@ func joseScope(key string) bool {
 const (
 	whyJOSE     = "part of a JWT or JOSE library that names no algorithm (claims, parsing, key sets, options)"
 	whyJOSENone = "the JOSE \"none\" algorithm: an unsigned token, no cryptography"
+	// whyJOSEOption: jwx's jwt.Sign(tok, jwt.WithKey(alg, key)).
+	whyJOSEOption = "signs, verifies or encrypts with the algorithm an option or the key names; the algorithm is listed where it is named"
 )
 
 // joseAlgorithm reads a JOSE algorithm name, as RFC 7518 writes it ("RS256",
@@ -168,6 +181,8 @@ func joseCatalog(named namedFn, byArg byArgFn, op, none whyFn) {
 		op(p+"JSONWebEncryption.Decrypt", whyMethod)
 	}
 
+	jwxCatalog(named, none, op)
+
 	// auth0 java-jwt: Algorithm.RSA256(key), ECDSA512(key), HMAC256(secret).
 	a0 := "jvm:com.auth0.jwt"
 	none(a0+"#", whyJOSE)
@@ -253,7 +268,7 @@ func joseCatalog(named namedFn, byArg byArgFn, op, none whyFn) {
 	// PyJWT: jwt.encode(payload, key, algorithm="HS256") and
 	// jwt.decode(token, key, algorithms=[...]); python-jose the same, and
 	// jws.sign(payload, key, headers, algorithm).
-	for _, m := range []string{"py:jwt", "py:jose", "py:jose.jwt", "py:jose.jws", "py:jose.jwe", "py:jose.jwk"} {
+	for _, m := range []string{"py:jwt", "py:jose", "py:jose.jwt", "py:jose.jws", "py:jose.jwe", "py:jose.jwk", "py:jwcrypto"} {
 		none(m, whyJOSE)
 		none(m+".", whyJOSE)
 	}
@@ -268,6 +283,45 @@ func joseCatalog(named namedFn, byArg byArgFn, op, none whyFn) {
 		op("py:jwt.algorithms."+c+".", whyMethod)
 	}
 	jsLibCatalog(named, byArg, op, none)
+}
+
+// jwxCatalog: lestrrat-go/jwx.
+func jwxCatalog(named namedFn, none, op whyFn) {
+	// lestrrat-go/jwx: jwa.RS256 (a constant up to v2, a function from
+	// v3), the curves jwa.P256 and jwa.Ed25519, and the calls that sign,
+	// verify, encrypt and decrypt with the algorithm an option carries.
+	for _, base := range joseGoJWX {
+		for _, sub := range []string{"jwa", "jwt", "jws", "jwe", "jwk", "jwt/openid", "jws/jwsbb", "jwe/jwebb", "cert", "x25519"} {
+			none("go:"+base+"/"+sub+"#", whyJOSE)
+		}
+		p := "go:" + base + "/jwa#"
+		for _, n := range append(append([]string{}, joseSigningNames...), joseEncryptionNames...) {
+			fn := "sign"
+			if strings.Contains(n, "_") || strings.HasPrefix(n, "A1") || strings.HasPrefix(n, "A2") {
+				fn = "encrypt"
+			}
+			joseNamed(named, p+n, n, fn)
+		}
+		for _, n := range []string{"MLDSA44", "MLDSA65", "MLDSA87"} {
+			joseNamed(named, p+n, n, "sign")
+		}
+		none(p+"NoSignature", whyJOSENone)
+		for c, n := range map[string][2]string{"P256": {"ECDSA-P-256", "P-256"}, "P384": {"ECDSA-P-384", "P-384"},
+			"P521": {"ECDSA-P-521", "P-521"}, "Secp256k1": {"ECDSA-secp256k1", "secp256k1"},
+			"X25519": {"x25519", ""}, "X448": {"x448", ""}} {
+			prim := "signature"
+			if strings.HasPrefix(c, "X") {
+				prim = "key-agree"
+			}
+			named(p+c, CryptoAsset{Type: "algorithm", Name: n[0], Primitive: prim, Curve: n[1]}, "")
+		}
+		for f, why := range map[string]string{
+			"jwt#Sign": whyJOSEOption, "jws#Sign": whyJOSEOption, "jws#Verify": whyJOSEOption, "jwt#Parse": whyJOSEOption,
+			"jwt#ParseString": whyJOSEOption, "jwt#ParseRequest": whyJOSEOption, "jwe#Encrypt": whyJOSEOption,
+			"jwe#Decrypt": whyJOSEOption} {
+			op("go:"+base+"/"+f, why)
+		}
+	}
 }
 
 // joseAlgorithmList reads a list of JOSE names with one entry (["RS256"]);

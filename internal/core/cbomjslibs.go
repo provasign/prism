@@ -8,8 +8,11 @@ import (
 )
 
 // JavaScript and TypeScript cryptography libraries other than Node's
-// crypto module: JWT and JOSE (jsonwebtoken, jose), RSA (jsencrypt,
-// node-rsa), elliptic curves (elliptic), NaCl (tweetnacl) and node-forge.
+// crypto module: JWT and JOSE (jsonwebtoken, jose, fast-jwt), RSA
+// (jsencrypt, node-rsa), elliptic curves (elliptic, @noble/curves), NaCl
+// and libsodium (tweetnacl, libsodium-wrappers, sodium-native), hashes
+// and password hashing (@noble/hashes, bcrypt, bcryptjs, argon2),
+// crypto-js and node-forge.
 // The compiler pass records no call into a dependency, so these are read
 // by name, from the names a file imports from the module.
 
@@ -19,15 +22,37 @@ import (
 var jsLibModules = map[string]string{
 	"jsonwebtoken": "", "jose": "", "jsencrypt": "JSEncrypt", "node-rsa": "NodeRSA",
 	"elliptic": "", "tweetnacl": "", "node-forge": "",
+	"fast-jwt": "", "libsodium-wrappers": "", "libsodium-wrappers-sumo": "", "sodium-native": "",
+	"crypto-js": "", "bcrypt": "", "bcryptjs": "", "argon2": "",
+	"@noble/curves": "", "@noble/hashes": "", "@noble/ed25519": "", "@noble/secp256k1": "",
 }
+
+// jsLibJOSE: the modules that are JWT or JOSE libraries (what the rest of
+// one is, is said in those words).
+var jsLibJOSE = map[string]bool{"jsonwebtoken": true, "jose": true, "fast-jwt": true}
 
 // A path inside the package (jsencrypt/bin/jsencrypt.min, jose/jwt/sign) is
 // the package.
-const jsLibModulePattern = `jsonwebtoken|jose|jsencrypt|node-rsa|elliptic|tweetnacl|node-forge`
+const jsLibModulePattern = `jsonwebtoken|jose|jsencrypt|node-rsa|elliptic|tweetnacl|node-forge|fast-jwt|` +
+	`libsodium-wrappers-sumo|libsodium-wrappers|sodium-native|crypto-js|bcryptjs|bcrypt|argon2|` +
+	`@noble/curves|@noble/hashes|@noble/ed25519|@noble/secp256k1`
+
+// cryptoJSFiles: crypto-js's files that export one function or object
+// (import sha256 from 'crypto-js/sha256'), by the name the package's main
+// export gives it.
+var cryptoJSFiles = map[string]string{
+	"md5": "MD5", "sha1": "SHA1", "sha224": "SHA224", "sha256": "SHA256", "sha384": "SHA384", "sha512": "SHA512",
+	"sha3": "SHA3", "ripemd160": "RIPEMD160", "hmac-md5": "HmacMD5", "hmac-sha1": "HmacSHA1", "hmac-sha224": "HmacSHA224",
+	"hmac-sha256": "HmacSHA256", "hmac-sha384": "HmacSHA384", "hmac-sha512": "HmacSHA512", "hmac-sha3": "HmacSHA3",
+	"hmac-ripemd160": "HmacRIPEMD160", "pbkdf2": "PBKDF2", "aes": "AES", "tripledes": "TripleDES", "rc4": "RC4",
+	"rabbit": "Rabbit", "evpkdf": "EvpKDF",
+}
 
 var (
-	reJSLibImport  = regexp.MustCompile(`(?s)import\s+(?:type\s+)?([^;'"]*?)\s+from\s*['"](` + jsLibModulePattern + `)(?:/[^'"]*)?['"]`)
-	reJSLibRequire = regexp.MustCompile(`(?:const|let|var)\s+([^=;]+?)\s*=\s*require\(\s*['"](` + jsLibModulePattern + `)(?:/[^'"]*)?['"]\s*\)((?:\s*\.\s*[\p{L}_$][\p{L}\p{N}_$]*)*)`)
+	reJSLibImport  = regexp.MustCompile(`(?s)import\s+(?:type\s+)?([^;'"]*?)\s+from\s*['"](` + jsLibModulePattern + `)(/[^'"]*)?['"]`)
+	reJSLibRequire = regexp.MustCompile(`(?:const|let|var)\s+([^=;]+?)\s*=\s*require\(\s*['"](` + jsLibModulePattern + `)(/[^'"]*)?['"]\s*\)((?:\s*\.\s*[\p{L}_$][\p{L}\p{N}_$]*)*)`)
+	reJSLibMode    = regexp.MustCompile(`(?:^|[{,\s])mode\s*:\s*(?:[\p{L}_$][\p{L}\p{N}_$]*\s*\.\s*)*mode\s*\.\s*([A-Za-z0-9]+)`)
+	reJSLibType    = regexp.MustCompile(`(?:^|[{,\s])type\s*:\s*(?:[\p{L}_$][\p{L}\p{N}_$]*\s*\.\s*)*(argon2id|argon2i|argon2d)\b`)
 	reJSLibAlg     = regexp.MustCompile(`(?:^|[{,\s])algs?\s*:\s*['"]([^'"]+)['"]`)
 	reJSLibAlgo    = regexp.MustCompile(`(?:^|[{,\s])algorithms?\s*:\s*(\[?)\s*['"]([^'"]+)['"]\s*(,?)`)
 	reJSLibEnc     = regexp.MustCompile(`(?:^|[{,\s])enc\s*:\s*['"]([^'"]+)['"]`)
@@ -48,14 +73,20 @@ func cbomJSLibRefs(code string, lines []string, offsets []int, rel string) []gro
 	whole := map[string]string{}  // a local bound to the whole module (or a member path of it)
 	member := map[string]string{} // a local bound to one export: module#export
 	for _, m := range reJSLibImport.FindAllStringSubmatch(code, -1) {
+		if jsLibFile(m[1], m[2], m[3], member) {
+			continue
+		}
 		jsLibBind(m[1], m[2], whole, member)
 	}
 	for _, m := range reJSLibRequire.FindAllStringSubmatch(code, -1) {
-		lhs, mod, path := strings.TrimSpace(m[1]), m[2], strings.ReplaceAll(strings.ReplaceAll(m[3], " ", ""), "\t", "")
+		lhs, mod, path := strings.TrimSpace(m[1]), m[2], strings.ReplaceAll(strings.ReplaceAll(m[4], " ", ""), "\t", "")
 		if path != "" {
 			if !strings.HasPrefix(lhs, "{") {
 				member[lhs] = mod + "#" + strings.TrimPrefix(path, ".")
 			}
+			continue
+		}
+		if jsLibFile(lhs, mod, m[3], member) {
 			continue
 		}
 		jsLibBind(lhs, mod, whole, member)
@@ -128,6 +159,22 @@ func cbomJSLibRefs(code string, lines []string, offsets []int, rel string) []gro
 		}
 	}
 	return out
+}
+
+// jsLibFile binds a default import of one of a package's files that
+// exports a single function (import sha256 from 'crypto-js/sha256') to
+// that function, and reports whether it did.
+func jsLibFile(clause, mod, file string, member map[string]string) bool {
+	clause = strings.TrimSpace(clause)
+	if mod != "crypto-js" || file == "" || !reJSIdent.MatchString(clause) {
+		return false
+	}
+	name, ok := cryptoJSFiles[strings.ToLower(strings.TrimSuffix(strings.TrimPrefix(file, "/"), ".js"))]
+	if !ok {
+		return false
+	}
+	member[clause] = mod + "#" + name
+	return true
 }
 
 // jsLibBind records the locals an import or require clause binds.
@@ -292,11 +339,32 @@ func jsLibArgs(key string, raw []string) []string {
 			} else if m == nil && key == "npm:jsonwebtoken#sign" && !strings.Contains(a, "...") {
 				out[i] = "HS256" // jsonwebtoken signs with HS256 unless told otherwise
 			}
+		case strings.HasPrefix(key, "npm:fast-jwt#"):
+			if m := reJSLibAlgo.FindStringSubmatch(a); m != nil && (m[1] == "" || m[3] == "") {
+				out[i] = m[2]
+			}
+		case strings.HasPrefix(key, "npm:crypto-js#"):
+			if m := reJSLibMode.FindStringSubmatch(a); m != nil {
+				out[i] = m[1]
+			} else if i == 2 {
+				out[i] = "CBC" // crypto-js's block ciphers run in CBC unless told otherwise
+			}
+		case strings.HasPrefix(key, "npm:argon2#"):
+			if m := reJSLibType.FindStringSubmatch(a); m != nil {
+				out[i] = m[1]
+			} else if i == 1 {
+				out[i] = "argon2id" // node-argon2's default type
+			}
 		default:
 			if m := reJSLibBits.FindStringSubmatch(a); m != nil {
 				out[i] = m[1]
 			}
 		}
+	}
+	// hmac(sha256, key, msg), pbkdf2(sha512, ...): @noble/hashes takes the
+	// hash as a name the file imported.
+	if strings.HasPrefix(key, "npm:@noble/hashes#") && out[0] == "" && reJSIdent.MatchString(raw[0]) {
+		out[0] = raw[0]
 	}
 	return out
 }
@@ -329,8 +397,13 @@ func jsCurve(s string) (CryptoAsset, bool) {
 func jsLibCatalog(named namedFn, byArg byArgFn, op, none whyFn) {
 	jws := unresolved("signature")
 	for mod := range jsLibModules {
-		none("npm:"+mod+"#", whyJOSE)
+		if jsLibJOSE[mod] {
+			none("npm:"+mod+"#", whyJOSE)
+		} else {
+			none("npm:"+mod+"#", whyCryptoLib)
+		}
 	}
+	jsMoreLibsCatalog(named, byArg, op, none)
 	// jsonwebtoken: sign(payload, key, { algorithm }), verify(token, key,
 	// { algorithms }).
 	byArg("npm:jsonwebtoken#sign", 2, joseAlgorithm, jws, "sign")
@@ -403,6 +476,210 @@ func parseForgeCipher(s string) (CryptoAsset, bool) {
 		return CryptoAsset{Type: "algorithm", Name: "3DES-" + mode, Primitive: "block-cipher", Mode: m}, true
 	case "DES":
 		return CryptoAsset{Type: "algorithm", Name: "DES-" + mode, Primitive: "block-cipher", Mode: m}, true
+	}
+	return CryptoAsset{}, false
+}
+
+const whyCryptoLib = "part of a cryptography library that names no algorithm (encodings, constants, helpers)"
+
+func init() {
+	// crypto-js's block ciphers run in CBC when no options are passed;
+	// node-argon2 hashes with Argon2id.
+	for _, c := range []string{"AES", "TripleDES", "DES"} {
+		cryptoArgDefault["npm:crypto-js#"+c+".encrypt"] = "CBC"
+		cryptoArgDefault["npm:crypto-js#"+c+".decrypt"] = "CBC"
+	}
+	cryptoArgDefault["npm:argon2#hash"] = "argon2id"
+}
+
+// sodiumFamilies: libsodium's function families, each a name prefix
+// (crypto_box_keypair, crypto_box_easy and crypto_box_seal are crypto_box),
+// with the construction libsodium documents for it.
+var sodiumFamilies = []struct {
+	prefix string
+	asset  CryptoAsset
+	fn     string
+}{
+	{"crypto_box", algorithm("NaCl-box-x25519-XSalsa20-Poly1305", "pke"), ""},
+	{"crypto_box_curve25519xchacha20poly1305", algorithm("NaCl-box-x25519-XChaCha20-Poly1305", "pke"), ""},
+	{"crypto_kx", algorithm("x25519", "key-agree"), "keygen"},
+	{"crypto_scalarmult", algorithm("x25519", "key-agree"), ""},
+	{"crypto_scalarmult_ed25519", algorithm("Ed25519", "signature"), ""},
+	{"crypto_sign", algorithm("Ed25519", "signature"), ""},
+	{"crypto_secretbox", algorithm("XSalsa20-Poly1305", "ae"), ""},
+	{"crypto_secretstream_xchacha20poly1305", algorithm("XChaCha20-Poly1305", "ae"), ""},
+	{"crypto_aead_xchacha20poly1305", algorithm("XChaCha20-Poly1305", "ae"), ""},
+	{"crypto_aead_chacha20poly1305", algorithm("ChaCha20-Poly1305", "ae"), ""},
+	{"crypto_aead_aes256gcm", CryptoAsset{Type: "algorithm", Name: "AES-256-GCM", Primitive: "ae", Mode: "gcm", Params: "256"}, ""},
+	{"crypto_aead_aegis128l", algorithm("AEGIS-128L", "ae"), ""},
+	{"crypto_aead_aegis256", algorithm("AEGIS-256", "ae"), ""},
+	{"crypto_generichash", algorithm("BLAKE2b", "hash"), "digest"},
+	{"crypto_hash", algorithm("SHA-512", "hash"), "digest"},
+	{"crypto_hash_sha256", algorithm("SHA-256", "hash"), "digest"},
+	{"crypto_hash_sha512", algorithm("SHA-512", "hash"), "digest"},
+	{"crypto_auth", algorithm("HMAC-SHA-512-256", "mac"), "tag"},
+	{"crypto_auth_hmacsha256", algorithm("HMAC-SHA-256", "mac"), "tag"},
+	{"crypto_auth_hmacsha512", algorithm("HMAC-SHA-512", "mac"), "tag"},
+	{"crypto_auth_hmacsha512256", algorithm("HMAC-SHA-512-256", "mac"), "tag"},
+	{"crypto_onetimeauth", algorithm("Poly1305", "mac"), "tag"},
+	{"crypto_shorthash", algorithm("SipHash-2-4", "mac"), "tag"},
+	{"crypto_pwhash", algorithm("Argon2id", "kdf"), "keyderive"},
+	{"crypto_pwhash_scryptsalsa208sha256", algorithm("scrypt", "kdf"), "keyderive"},
+	{"crypto_kdf", algorithm("BLAKE2b", "kdf"), "keyderive"},
+	{"crypto_kdf_hkdf_sha256", algorithm("HKDF-SHA-256", "kdf"), "keyderive"},
+	{"crypto_kdf_hkdf_sha512", algorithm("HKDF-SHA-512", "kdf"), "keyderive"},
+	{"crypto_stream", algorithm("XSalsa20", "stream-cipher"), ""},
+	{"crypto_stream_chacha20", algorithm("ChaCha20", "stream-cipher"), ""},
+	{"crypto_stream_xchacha20", algorithm("XChaCha20", "stream-cipher"), ""},
+	{"crypto_stream_salsa20", algorithm("Salsa20", "stream-cipher"), ""},
+	{"randombytes", systemRandom, "generate"},
+}
+
+// jsMoreLibsCatalog: libsodium, crypto-js, bcrypt, argon2, fast-jwt and
+// the noble packages.
+func jsMoreLibsCatalog(named namedFn, byArg byArgFn, op, none whyFn) {
+	jws := unresolved("signature")
+	// fast-jwt: createSigner({ algorithm, key }), createVerifier({
+	// algorithms, key }).
+	byArg("npm:fast-jwt#createSigner", 0, joseAlgorithm, jws, "sign")
+	byArg("npm:fast-jwt#createVerifier", 0, joseAlgorithmList, jws, "verify")
+
+	// libsodium: the family a function's name starts with says what it
+	// does. A family is matched as a name or a name followed by "_"
+	// (crypto_box, crypto_box_easy), so crypto_boxed is not one.
+	for _, mod := range []string{"libsodium-wrappers", "libsodium-wrappers-sumo", "sodium-native"} {
+		p := "npm:" + mod + "#"
+		for _, f := range sodiumFamilies {
+			named(p+f.prefix, f.asset, f.fn)
+			named(p+f.prefix+"_*", f.asset, f.fn)
+		}
+		// to_hex, from_base64, memcmp, sodium_malloc and the like are the
+		// module's rule (whyCryptoLib).
+	}
+
+	// crypto-js: CryptoJS.SHA256(m), CryptoJS.HmacSHA256(m, k),
+	// CryptoJS.AES.encrypt(m, key, { mode }), CryptoJS.PBKDF2(p, s, opts).
+	cj := "npm:crypto-js#"
+	for n, h := range map[string]string{"MD5": "MD5", "SHA1": "SHA-1", "SHA224": "SHA-224", "SHA256": "SHA-256",
+		"SHA384": "SHA-384", "SHA512": "SHA-512", "SHA3": "SHA-3", "RIPEMD160": "RIPEMD-160"} {
+		named(cj+n, algorithm(h, "hash"), "digest")
+		named(cj+"Hmac"+n, algorithm("HMAC-"+h, "mac"), "tag")
+		named(cj+"algo."+n+".create", algorithm(h, "hash"), "digest")
+	}
+	named(cj+"PBKDF2", algorithm("PBKDF2", "kdf"), "keyderive")
+	named(cj+"EvpKDF", algorithm("EVP_BytesToKey-MD5", "kdf"), "keyderive")
+	for n, a := range map[string]CryptoAsset{"AES": algorithm("AES", "block-cipher"),
+		"TripleDES": algorithm("3DES", "block-cipher"), "DES": algorithm("DES", "block-cipher")} {
+		for f, fn := range map[string]string{"encrypt": "encrypt", "decrypt": "decrypt"} {
+			byArg(cj+n+"."+f, 2, cryptoJSMode(a), a, fn)
+		}
+	}
+	for n, a := range map[string]CryptoAsset{"RC4": algorithm("RC4", "stream-cipher"), "RC4Drop": algorithm("RC4", "stream-cipher"),
+		"Rabbit": algorithm("Rabbit", "stream-cipher"), "RabbitLegacy": algorithm("Rabbit", "stream-cipher")} {
+		named(cj+n+".encrypt", a, "encrypt")
+		named(cj+n+".decrypt", a, "decrypt")
+	}
+	named(cj+"lib.WordArray.random", systemRandom, "generate")
+
+	// bcrypt and bcryptjs; node-argon2.
+	bc := algorithm("bcrypt", "kdf")
+	for _, mod := range []string{"bcrypt", "bcryptjs"} {
+		for _, f := range []string{"hash", "hashSync", "compare", "compareSync", "genSalt", "genSaltSync"} {
+			named("npm:"+mod+"#"+f, bc, "keyderive")
+		}
+	}
+	byArg("npm:argon2#hash", 1, jsArgon2Type, algorithm("Argon2", "kdf"), "keyderive")
+	named("npm:argon2#verify", algorithm("Argon2", "kdf"), "keyderive")
+
+	// @noble/curves: the export is the curve (ed25519.sign, x25519.
+	// getSharedSecret, secp256k1.sign, p256.verify).
+	nc := "npm:@noble/curves#"
+	for n, a := range map[string]CryptoAsset{
+		"ed25519": algorithm("Ed25519", "signature"), "ed25519ph": algorithm("Ed25519ph", "signature"),
+		"ed25519ctx": algorithm("Ed25519", "signature"), "ed448": algorithm("Ed448", "signature"),
+		"ed448ph": algorithm("Ed448ph", "signature"),
+		"x25519":  algorithm("x25519", "key-agree"), "x448": algorithm("x448", "key-agree"),
+		"secp256k1": {Type: "algorithm", Name: "ECDSA-secp256k1", Primitive: "signature", Curve: "secp256k1"},
+		"schnorr":   {Type: "algorithm", Name: "ECDSA-secp256k1", Primitive: "signature", Curve: "secp256k1"},
+		"p256":      {Type: "algorithm", Name: "ECDSA-P-256", Primitive: "signature", Curve: "P-256"},
+		"secp256r1": {Type: "algorithm", Name: "ECDSA-P-256", Primitive: "signature", Curve: "P-256"},
+		"p384":      {Type: "algorithm", Name: "ECDSA-P-384", Primitive: "signature", Curve: "P-384"},
+		"secp384r1": {Type: "algorithm", Name: "ECDSA-P-384", Primitive: "signature", Curve: "P-384"},
+		"p521":      {Type: "algorithm", Name: "ECDSA-P-521", Primitive: "signature", Curve: "P-521"},
+		"secp521r1": {Type: "algorithm", Name: "ECDSA-P-521", Primitive: "signature", Curve: "P-521"},
+	} {
+		named(nc+n, a, "")
+	}
+	// @noble/ed25519 and @noble/secp256k1: the module is the curve.
+	for _, f := range []string{"sign", "signAsync", "verify", "verifyAsync", "getPublicKey", "getPublicKeyAsync", "keygen", "keygenAsync"} {
+		named("npm:@noble/ed25519#"+f, algorithm("Ed25519", "signature"), "")
+		named("npm:@noble/secp256k1#"+f, CryptoAsset{Type: "algorithm", Name: "ECDSA-secp256k1", Primitive: "signature", Curve: "secp256k1"}, "")
+	}
+	named("npm:@noble/secp256k1#getSharedSecret", CryptoAsset{Type: "algorithm", Name: "ECDH-secp256k1", Primitive: "key-agree", Curve: "secp256k1"}, "")
+	// @noble/hashes: the export is the function.
+	nh := "npm:@noble/hashes#"
+	for n, h := range nobleHashes {
+		named(nh+n, algorithm(h, "hash"), "digest")
+	}
+	nobleHash := func(prefix, primitive string) func(string) (CryptoAsset, bool) {
+		return func(s string) (CryptoAsset, bool) {
+			if h, ok := nobleHashes[strings.TrimSpace(s)]; ok {
+				return algorithm(prefix+"-"+h, primitive), true
+			}
+			return CryptoAsset{}, false
+		}
+	}
+	byArg(nh+"hmac", 0, nobleHash("HMAC", "mac"), algorithm("HMAC", "mac"), "tag")
+	for _, f := range []string{"pbkdf2", "pbkdf2Async"} {
+		byArg(nh+f, 0, nobleHash("PBKDF2", "kdf"), algorithm("PBKDF2", "kdf"), "keyderive")
+	}
+	byArg(nh+"hkdf", 0, nobleHash("HKDF", "kdf"), algorithm("HKDF", "kdf"), "keyderive")
+	for _, f := range []string{"scrypt", "scryptAsync"} {
+		named(nh+f, algorithm("scrypt", "kdf"), "keyderive")
+	}
+	for n, a := range map[string]string{"argon2id": "Argon2id", "argon2i": "Argon2i", "argon2d": "Argon2d"} {
+		named(nh+n, algorithm(a, "kdf"), "keyderive")
+		named(nh+n+"Async", algorithm(a, "kdf"), "keyderive")
+	}
+	named(nh+"randomBytes", systemRandom, "generate")
+}
+
+// nobleHashes: @noble/hashes' hash functions, by export.
+var nobleHashes = map[string]string{"sha1": "SHA-1", "sha224": "SHA-224", "sha256": "SHA-256", "sha384": "SHA-384",
+	"sha512": "SHA-512", "sha512_256": "SHA-512/256", "sha3_224": "SHA3-224", "sha3_256": "SHA3-256", "sha3_384": "SHA3-384",
+	"sha3_512": "SHA3-512", "keccak_256": "Keccak-256", "keccak_512": "Keccak-512", "blake2b": "BLAKE2b", "blake2s": "BLAKE2s",
+	"blake3": "BLAKE3", "ripemd160": "RIPEMD-160", "md5": "MD5"}
+
+// cryptoJSMode reads a crypto-js mode of operation (CBC, ECB, CTR) onto
+// the block cipher a.
+func cryptoJSMode(a CryptoAsset) func(string) (CryptoAsset, bool) {
+	return func(s string) (CryptoAsset, bool) {
+		m := strings.ToLower(strings.TrimSpace(s))
+		switch m {
+		case "cbc", "ecb", "ctr", "cfb", "ofb":
+			r := a
+			r.Mode = m
+			r.Name += "-" + strings.ToUpper(m)
+			return r, true
+		case "ctrgladman":
+			r := a
+			r.Mode = "ctr"
+			r.Name += "-CTR"
+			return r, true
+		}
+		return CryptoAsset{}, false
+	}
+}
+
+// jsArgon2Type reads node-argon2's type option (argon2id, argon2i, argon2d).
+func jsArgon2Type(s string) (CryptoAsset, bool) {
+	switch strings.ToLower(strings.TrimSpace(s)) {
+	case "argon2id":
+		return algorithm("Argon2id", "kdf"), true
+	case "argon2i":
+		return algorithm("Argon2i", "kdf"), true
+	case "argon2d":
+		return algorithm("Argon2d", "kdf"), true
 	}
 	return CryptoAsset{}, false
 }

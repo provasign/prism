@@ -140,6 +140,11 @@ func classifyCrypto(key string) (cryptoRule, bool) {
 	if strings.HasPrefix(key, "jvm:") && strings.HasSuffix(key, ".serialVersionUID") {
 		return cryptoRule{Prefix: key, Kind: cryptoNotAsset, Why: whySerial}, true
 	}
+	// jasypt: setAlgorithm on any of its encryptors, digesters and
+	// configurations takes a JCA algorithm name.
+	if strings.HasPrefix(key, "jvm:org.jasypt") && strings.HasSuffix(key, ".setAlgorithm") {
+		return cryptoRule{Prefix: key, Kind: cryptoByArg, Arg: 0, Parse: parseJCAAlgorithm, Asset: unresolved("other")}, true
+	}
 	key = cryptoRuleKey(key)
 	best := -1
 	for i, r := range cryptoCatalog {
@@ -195,6 +200,9 @@ func cryptoScope(key string) bool {
 				return true
 			}
 		}
+		if moreLibsScope(key) {
+			return true
+		}
 	case strings.HasPrefix(key, "npm:node:crypto#"), strings.HasPrefix(key, "npm:node:tls#"):
 		return true
 	}
@@ -221,6 +229,7 @@ var cryptoCatalog = func() []cryptoRule {
 	nodeCatalog(named, byArg, op, none)
 	pyCatalog(named, byArg, op, none)
 	joseCatalog(named, byArg, op, none)
+	moreLibsCatalog(named, byArg, op, none)
 	return r
 }()
 

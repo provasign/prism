@@ -214,7 +214,7 @@ func TestCBOMScanFiles(t *testing.T) {
 		"conf/nginx.conf:3 nginx ssl_ciphers = ECDHE-RSA-AES128-GCM-SHA256 -> TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
 		"conf/openssl.cnf:2 openssl MinProtocol = TLSv1.2 -> TLS 1.2",
 		"conf/openssl.cnf:3 openssl CipherString = DEFAULT@SECLEVEL=2 -> (not expanded: DEFAULT)",
-		"conf/sshd_config:2 ssh Ciphers = aes256-gcm@openssh.com -> SSH",
+		"conf/sshd_config:2 ssh Ciphers = aes256-gcm@openssh.com -> SSH AES-256-GCM",
 	}
 	if strings.Join(got, "\n") != strings.Join(wantSets, "\n") {
 		t.Errorf("settings:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(wantSets, "\n"))

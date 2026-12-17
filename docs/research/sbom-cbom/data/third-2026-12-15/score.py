@@ -1,17 +1,24 @@
 """Third set 2026-12-15 (untouched): recall of Prism v2.8.0, the frozen candidate and Bearer + Cycode pqc-rules
 against the reviewer reference. Same rules as the fresh set: a reference item is found when the tool
-reports a site in the same file within one line. QV = quantum-vulnerable subset (same regex as the fresh set)."""
+reports a site in the same file within one line. QV = quantum-vulnerable subset (same regex as the fresh set).
+
+Prism's site list includes lines it read and labelled not-asset (they name no algorithm). By default those
+count as reported, as in recall.txt. STRICT=1 counts only sites Prism lists as an asset or an operation on
+one (recall-strict.txt), which is the figure to compare with a tool whose every finding is a claim."""
 import json, re, collections, math, os
 V = os.path.dirname(os.path.abspath(__file__))
 repos = [l.split()[0] for l in open(V + '/repos.txt')]
 ref = json.load(open(V + '/crypto-reference.json'))
 QV = re.compile(r'\brsa|\bRS(256|384|512)\b|\bPS(256|384|512)\b|withrsa|pss|ecdsa|\bES(256|384|512)\b|ed25519|ed448|eddsa|ecdh|x25519|x448|curve25519|\bdsa\b|diffie|\bdh\b|elliptic|secp|p-?256|p-?384|p-?521|\bec\b|ecc|keypairgenerator|generatekeypair|rsa_|_rsa', re.I)
 STD = re.compile(r'^(crypto[/.]|crypto$|encoding/pem|golang\.org/x/crypto|java\.security|javax\.crypto|javax\.net\.ssl|MessageDigest|Signature|Mac\b|Cipher|KeyFactory|KeyPairGenerator|SecureRandom|hashlib|hmac|secrets|cryptography|crypto\.)', re.I)
+STRICT = bool(os.environ.get('STRICT'))
 def prism(p):
     o = collections.defaultdict(set)
     if not os.path.exists(p) or os.path.getsize(p) == 0: return o
     d = json.load(open(p))
-    for s in d.get('sites', []): o[s['file']].add(s['line'])
+    for s in d.get('sites', []):
+        if STRICT and s.get('decision') in ('not-asset', 'unclassified'): continue
+        o[s['file']].add(s['line'])
     for a in d.get('assets', []):
         for s in a.get('sites', []): o[s['file']].add(s['line'])
     return o

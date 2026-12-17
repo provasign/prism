@@ -391,6 +391,9 @@ func (b *cbomBuild) jsAlias(w *cbomWork) {
 // argument's line (hashlib.sha512, hashes.SHA256(), AES.MODE_GCM) is that
 // reference; an argument passed by keyword is placed at its parameter's
 // position (cryptoParams).
+// rePyStringList: a list or tuple of one plain string literal.
+var rePyStringList = regexp.MustCompile(`^[\[(]\s*[rbu]?(?:"[^"\\]*"|'[^'\\]*')\s*,?\s*[\])]$`)
+
 func (b *cbomBuild) readPythonArgs(w *cbomWork) {
 	ruleKey := cryptoRuleKey(w.site.Key)
 	_, hasExtra := cryptoExtras[ruleKey]
@@ -438,6 +441,17 @@ func (b *cbomBuild) readPythonArgs(w *cbomWork) {
 		}
 		return ""
 	}
+	// A list of one string given for a parameter that takes algorithm
+	// names (algorithms=["RS256"]) is kept as written, for the rule to
+	// read; a longer list fixes no one algorithm.
+	list := func(i int, text, v string) string {
+		if v == "" && i < len(params) && (params[i] == "algorithms" || params[i] == "algs") {
+			if t := strings.TrimSpace(text); rePyStringList.MatchString(t) {
+				return t
+			}
+		}
+		return v
+	}
 	var out []string
 	set := func(i int, v string) {
 		for len(out) <= i {
@@ -454,13 +468,13 @@ func (b *cbomBuild) readPythonArgs(w *cbomWork) {
 			keyword = true
 			for pi, pn := range params {
 				if pn == m[1] {
-					set(pi, value(m[2], a.line))
+					set(pi, list(pi, m[2], value(m[2], a.line)))
 				}
 			}
 			continue
 		}
 		if !keyword {
-			set(i, value(a.text, a.line))
+			set(i, list(i, a.text, value(a.text, a.line)))
 			if m := rePySelfAttr.FindStringSubmatch(strings.TrimSpace(a.text)); m != nil {
 				if w.pySelf == nil {
 					w.pySelf = map[int]string{}

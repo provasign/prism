@@ -141,6 +141,11 @@ func cbomProviderOf(key string) (providerKey, bool) {
 			return providerKey{eco: "maven", group: "io.jsonwebtoken", names: []string{"jjwt-api", "jjwt-impl", "jjwt"}}, true
 		case strings.HasPrefix(pkg, "com.nimbusds"):
 			return providerKey{eco: "maven", group: "com.nimbusds", names: []string{"nimbus-jose-jwt"}}, true
+		case strings.HasPrefix(pkg, "com.jcraft.jsch"):
+			// com.jcraft:jsch and its maintained fork com.github.mwiede:jsch.
+			return providerKey{eco: "maven", group: "com", names: []string{"jsch"}}, true
+		case strings.HasPrefix(pkg, "org.jasypt"):
+			return providerKey{eco: "maven", group: "org.jasypt", names: []string{"jasypt"}}, true
 		}
 	case strings.HasPrefix(key, "npm:node:"):
 		return providerKey{runtime: "node"}, true
@@ -148,10 +153,14 @@ func cbomProviderOf(key string) (providerKey, bool) {
 		mod, _, _ := strings.Cut(key[4:], "#")
 		name := mod
 		if strings.HasPrefix(mod, "@") {
+			// A scoped package: the SBOM holds the scope as the group
+			// (@noble) and the rest as the name (curves).
 			if i := strings.Index(mod, "/"); i > 0 {
-				if j := strings.Index(mod[i+1:], "/"); j >= 0 {
-					name = mod[:i+1+j]
+				rest := mod[i+1:]
+				if j := strings.Index(rest, "/"); j >= 0 {
+					rest = rest[:j]
 				}
+				return providerKey{eco: "npm", group: mod[:i], names: []string{rest}}, true
 			}
 		} else if i := strings.Index(mod, "/"); i >= 0 {
 			name = mod[:i]
@@ -176,6 +185,7 @@ var pyDistributions = map[string][]string{
 	"cryptography": {"cryptography"}, "Crypto": {"pycryptodome"}, "Cryptodome": {"pycryptodomex"},
 	"nacl": {"pynacl"}, "OpenSSL": {"pyopenssl"}, "bcrypt": {"bcrypt"}, "argon2": {"argon2-cffi"},
 	"scrypt": {"scrypt"}, "ecdsa": {"ecdsa"}, "rsa": {"rsa"}, "jwt": {"pyjwt"}, "jose": {"python-jose"},
+	"jwcrypto": {"jwcrypto"}, "paramiko": {"paramiko"},
 }
 
 // pqStatus says whether version offers what since names.
@@ -390,14 +400,11 @@ func cbomProviders(rep *CBOMReport, root string, sbom func() []SBOMComponent) {
 			quantum[a.Ref] = true
 		}
 	}
-	for i := range rep.Sites {
-		s := &rep.Sites[i]
-		if s.Decision != "asset" {
-			continue
-		}
+	// of is the provider a site's key goes through, for the file it is in.
+	of := func(s *CBOMSite) (CBOMProvider, bool) {
 		pk, ok := cbomProviderOf(s.Key)
 		if !ok {
-			continue
+			return CBOMProvider{}, false
 		}
 		var p CBOMProvider
 		if pk.runtime != "" {
@@ -446,6 +453,17 @@ func cbomProviders(rep *CBOMReport, root string, sbom func() []SBOMComponent) {
 				p.Note += "; " + pqNotInTable
 			}
 		}
+		return p, true
+	}
+	for i := range rep.Sites {
+		s := &rep.Sites[i]
+		if s.Decision != "asset" {
+			continue
+		}
+		p, ok := of(s)
+		if !ok {
+			continue
+		}
 		e := byRef[p.Ref]
 		if e == nil {
 			e = &p
@@ -485,6 +503,15 @@ func cbomProviders(rep *CBOMReport, root string, sbom func() []SBOMComponent) {
 		for j := range rep.Assets[i].Sites {
 			s := &rep.Assets[i].Sites[j]
 			s.Provider = byPlace[rep.Assets[i].Ref+"\x00"+s.File+"\x00"+strconv.Itoa(s.Line)+"\x00"+strconv.Itoa(s.Col)+"\x00"+s.Key]
+			// A method called on a value of the asset (cipher.doFinal,
+			// h.update) goes through what made the value. It is named
+			// here and not counted: a provider's sites are where an
+			// asset is named.
+			if s.Provider == "" && s.Decision == "operation" {
+				if p, ok := of(s); ok && byRef[p.Ref] != nil {
+					s.Provider = p.Ref
+				}
+			}
 		}
 	}
 }

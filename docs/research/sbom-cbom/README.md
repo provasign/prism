@@ -152,6 +152,23 @@ Standard crypto API sites, third set: Prism 65.0% (223 of 343), Bearer 5.5%. Fir
 finds more quantum-vulnerable sites than Bearer in 5 of the third set's repositories and fewer in 2 (pocket-id,
 django-oauth-toolkit); in 4 neither finds any. Both still miss most quantum-vulnerable sites.
 
+**Counting rule, corrected 2026-12-17.** The table counts a reference site as found when Prism lists any site on
+that line. Prism's list includes lines it read and labelled `not-asset` (a PEM decode, a certificate field: the
+line names no algorithm), so those counted as found. Bearer's findings are all claims. Counting only the sites
+Prism lists as an asset or an operation on one, which is the like-for-like figure:
+
+| set | Prism v2.8.0 | Prism v2.9.0 | Bearer + pqc-rules |
+|---|---|---|---|
+| first (tuned on) | not rescored | 22.9% (73) | 17.9% (57) |
+| second | 36.0% (76) | 36.0% (76) | 10.4% (22) |
+| **third** | 30.3% (96) | **32.5% (103), 95% CI 28–38** | **19.6% (62), CI 16–24** |
+
+Standard crypto API sites under the same rule: third set 61.8% (212 of 343), first set 62.4% (269 of 431); all
+third-set sites 40.9% (417 of 1,019), not 44.4%. Prism still finds more than Bearer on every set, and the
+per-repository count on the third set is unchanged (more in 5, fewer in 2). Use these figures when comparing
+with Bearer. `STRICT=1` on the second and third sets' `score.py` gives them (`recall-strict.txt`); the default
+still reproduces `recall.txt`.
+
 Precision, judged blind as above (claims drawn at random; on the third set each claim shows the function Prism
 reports at that line, not the asset's functions over all its sites):
 
@@ -173,6 +190,27 @@ What Prism misses on the third set: algorithm constants of lestrrat-go/jwx (pock
 jwcrypto calls and `RS256` names in django-oauth-toolkit (Bearer 3, Prism 0), JSch and libsodium calls; fq's own TLS suite table (75 rows); algorithms
 passed to the `openssl` command (pem); and aioquic's algorithm enums. They were found on the third set and are not
 fixed here, so that set stays a measurement.
+
+**After v2.12.0 (2026-12-17): the third set becomes development data.** Those misses were then worked on:
+lestrrat-go/jwx, jwcrypto, JSch, jasypt, paramiko, libsodium, crypto-js, bcrypt, argon2, fast-jwt and the noble
+libraries; `openssl`, `keytool` and `ssh-keygen` command lines; SSH and JOSE algorithm names in source strings;
+a Python `algorithms=["RS256"]` list. The build was written while looking at the third set, so its figures there
+show what moved and measure nothing: 49.8% (158 of 317) of the quantum-vulnerable sites listed as an asset or an
+operation (55.2%, 175, counting any listed line), 51.5% (525) of all sites, and standard API sites unchanged at
+61.8%, since nothing added is a standard API. Still missed there: fq's vendored TLS suite table (76 sites, bare
+Go identifiers, not read so as not to repeat the second set's name-table false positives), aioquic's TLS group
+and signature-scheme enums (30), `openssl` options pem builds from variables (16), and defaults, tables and
+configuration values that name an algorithm without calling anything.
+
+Over the 36 repositories of the three sets the build lists 6,317 asset sites where v2.12.0 lists 5,745: 583
+added, 240 of them in tests, 223 read from text (names and command lines) and 360 from library rules. Eleven
+v2.12.0 sites are gone: nine "unspecified signature" sites that now name their algorithm, and two read from a
+minified bundle (`dist/index.js`), which is no longer read. Code sites tied to a runtime or package rose from
+85.9% to 95.1%. Precision was not measured blind. The agent that wrote the change read 60 added claims drawn at
+random against their source: none named a wrong algorithm; five were imprecise or repeated (a lone `"ssh-rsa"`
+read as RSA with SHA-1, jwcrypto's `algs=` not read, a name repeated from the call above it), and those cases
+were then fixed. Names in test files' strings were dropped as a class before that sample. A fourth set, picked
+by the same rule and reviewed before this build is run on it, is needed to measure recall and precision.
 
 Data: [first](data/fresh-2026-12-14), [second](data/validation-2026-12-14), [third](data/third-2026-12-15): the
 selection, pinned commits, both reviewers' lists, adjudications, references, the recall results

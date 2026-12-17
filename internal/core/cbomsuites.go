@@ -55,7 +55,7 @@ func cbomSourceSuites(rel, ext string, data []byte) []cbomNamed {
 	var out []cbomNamed
 	for i, l := range strings.Split(string(data), "\n") {
 		t := strings.TrimSpace(l)
-		if t == "" || strings.HasPrefix(t, "//") || strings.HasPrefix(t, "/*") || strings.HasPrefix(t, "*") ||
+		if t == "" || len(l) > cbomLongLine || strings.HasPrefix(t, "//") || strings.HasPrefix(t, "/*") || strings.HasPrefix(t, "*") ||
 			strings.HasPrefix(t, "#") && ext != ".c" && ext != ".h" && ext != ".cpp" && ext != ".cc" {
 			continue
 		}
