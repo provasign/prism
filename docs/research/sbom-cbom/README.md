@@ -212,6 +212,43 @@ read as RSA with SHA-1, jwcrypto's `algs=` not read, a name repeated from the ca
 were then fixed. Names in test files' strings were dropped as a class before that sample. A fourth set, picked
 by the same rule and reviewed before this build is run on it, is needed to measure recall and precision.
 
+**A fault in the third set's reference.** 76 of its 317 quantum-vulnerable sites are rows of fq's TLS suite
+table (`format/tls/tlsdecrypt/cipher_suites.go`). The rows carry names such as
+`TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256`, but fq decrypts captured traffic from a key log and does no key
+exchange: the table's key-agreement entries (`ecdheRSAKA`, `ecdheECDSAKA`) are stubs that return nil, and the
+file says fq uses only the cipher, MAC and AEAD. Those 76 are not uses of RSA or ECDHE. No tool reported them,
+so every tool's quantum-vulnerable recall on this set is understated by the same 76 sites in the denominator.
+The reference is left as the reviewers wrote it; a next set's reviewer brief should ask for a use, not a name.
+
+**Not built, and why.** Listing fq's table rows or aioquic's TLS enum declarations: they define names and use
+nothing. Following the repository's own enum or constant to the algorithm it stands for (aioquic's
+`Group.SECP256R1`, lego's `certcrypto.RSA2048`): correct where it works, but a new mechanism that would add about
+ten sites here, and it should come with its own blind precision check. Listing every caller of a helper whose
+algorithm is fixed inside it (aioquic's `hkdf_expand_label`, Bastillion's `hashV2`): the algorithm is already
+listed where the helper calls it, a caller adds no asset, and `prism query` lists the callers; Prism already
+lists a caller where the caller chooses the algorithm. Labelling key loading (`jwk.ParseKey`,
+`load_pem_private_key`) as an asset: the line names no algorithm, so it would add claims that say nothing.
+`openssl` arguments pem assembles from variables, and UUIDs, are not read.
+
+**Library models added after that (2026-12-17).** Chosen from how widely the libraries are used, not from the
+benchmark's misses: Spring Security's crypto module, jBCrypt, Commons Codec, Guava `Hashing`, Cloudflare circl,
+pquerna/otp, passlib, Werkzeug, Django's hashers, signing and crypto utilities, itsdangerous, pyotp, otplib,
+speakeasy and argon2-browser. Four of them occur in the 36 repositories and add 53 sites there, 20 in tests
+and 13 with the algorithm unspecified because a setting or a variable decides it (bcrypt in eladmin and
+springdoc-openapi, Django signing and password hashing in django-allauth and django-oauth-toolkit, one-time
+passwords in lego, DeepNotes and ack-nestjs-boilerplate); none is lost, and Guava's `Hashing.crc32()` in
+cryptomator is correctly not listed. All 53 were read against their source by the agent that wrote the rules
+and name the right algorithm; that is not a blind check. The rest are covered by unit tests, and circl and
+pquerna/otp by a real Go module read through the compiler. On the third set this moves all sites from 525 to
+529 and nothing else.
+
+The post-quantum table gained lines for golang.org/x/crypto, circl, jwx v4, go-jose v4, the maintained JSch
+fork, npm `jose`, jwcrypto, paramiko and PyCryptodome, each from the project's own release notes or changelog
+as read on 2026-12-17. Left out because no released version, or no confirmed one, offers a post-quantum
+algorithm: Nimbus JOSE+JWT (planned for 11.0), PyNaCl, sodium-native, the libsodium npm wrappers (0.8.3 ships
+libsodium 1.0.22's `crypto_kem`, but which package exposes it was not confirmed), jsonwebtoken, fast-jwt, PyJWT,
+python-jose, golang-jwt, jjwt and auth0 java-jwt.
+
 Data: [first](data/fresh-2026-12-14), [second](data/validation-2026-12-14), [third](data/third-2026-12-15): the
 selection, pinned commits, both reviewers' lists, adjudications, references, the recall results
 (`recall.txt`), precision claims, verdicts and keys, and the scorers. Each tool's raw output is kept by us and

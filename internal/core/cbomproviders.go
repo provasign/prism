@@ -95,6 +95,39 @@ var pqTable = map[string][]pqOffer{
 	"pypi:cryptography": {
 		{"ML-KEM and ML-DSA, in wheels built with OpenSSL 3.5 or later", "48.0.0", "pyca/cryptography 48.0.0 changelog"},
 	},
+	"go:golang.org/x/crypto": {
+		{"mlkem768x25519-sha256 key exchange in x/crypto/ssh, on by default, with Go 1.24 or later", "0.38.0", "golang.org/x/crypto v0.38.0, ssh/mlkem.go"},
+	},
+	"go:github.com/cloudflare/circl": {
+		{"ML-KEM (kem/mlkem)", "1.4.0", "circl v1.4.0 release notes"},
+		{"ML-DSA (sign/mldsa) and the X25519MLKEM768 hybrid KEM", "1.5.0", "circl v1.5.0 release notes"},
+		{"SLH-DSA (sign/slhdsa)", "1.6.2", "circl v1.6.2 release notes"},
+	},
+	"go:github.com/lestrrat-go/jwx/v4": {
+		{"ML-DSA and ML-KEM, through the companion modules jwx-go/mldsa and jwx-go/mlkem", "4.0.0", "jwx v4.0.0 release notes"},
+	},
+	"go:github.com/go-jose/go-jose/v4": {
+		{"ML-DSA-44, ML-DSA-65 and ML-DSA-87 signatures, with Go 1.27 or later", "4.1.8", "go-jose v4.1.8 release notes"},
+	},
+	"maven:com.github.mwiede/jsch": {
+		{"sntrup761x25519-sha512@openssh.com key exchange", "0.2.16", "mwiede/jsch 0.2.16 release notes"},
+		{"mlkem768x25519-sha256, mlkem768nistp256-sha256 and mlkem1024nistp384-sha384 key exchanges, with Bouncy Castle", "0.2.22", "mwiede/jsch 0.2.22 release notes"},
+		{"the ML-KEM key exchanges on the JDK's own ML-KEM (JEP 496)", "0.2.25", "mwiede/jsch 0.2.25 release notes"},
+	},
+	"npm:jose": {
+		{"ML-DSA-44, ML-DSA-65 and ML-DSA-87 signatures, where the runtime offers ML-DSA", "6.1.0", "jose 6.1.0 changelog"},
+	},
+	"pypi:jwcrypto": {
+		{"ML-DSA signatures (RFC 9964)", "1.5.9", "jwcrypto 1.5.9 release notes"},
+	},
+	"pypi:paramiko": {
+		{"mlkem768x25519-sha256 key exchange, where cryptography offers ML-KEM", "5.1.0", "paramiko 5.1.0 changelog"},
+	},
+	"pypi:pycryptodome": {
+		{"ML-DSA (Crypto.PublicKey.MLDSA)", "4.1.0", "PyCryptodome 4.1.0 changelog"},
+		{"ML-KEM (Crypto.PublicKey.MLKEM)", "4.2.0", "PyCryptodome 4.2.0 changelog"},
+		{"SLH-DSA", "4.6.0", "PyCryptodome 4.6.0 changelog"},
+	},
 }
 
 // pqNotInTable is said of a package the table has no entry for.
@@ -144,6 +177,14 @@ func cbomProviderOf(key string) (providerKey, bool) {
 		case strings.HasPrefix(pkg, "com.jcraft.jsch"):
 			// com.jcraft:jsch and its maintained fork com.github.mwiede:jsch.
 			return providerKey{eco: "maven", group: "com", names: []string{"jsch"}}, true
+		case strings.HasPrefix(pkg, "org.springframework.security.crypto"):
+			return providerKey{eco: "maven", group: "org.springframework.security", names: []string{"spring-security-crypto", "spring-security-core"}}, true
+		case strings.HasPrefix(pkg, "org.apache.commons.codec"):
+			return providerKey{eco: "maven", group: "commons-codec", names: []string{"commons-codec"}}, true
+		case strings.HasPrefix(pkg, "com.google.common.hash"):
+			return providerKey{eco: "maven", group: "com.google.guava", names: []string{"guava"}}, true
+		case strings.HasPrefix(pkg, "org.mindrot.jbcrypt"):
+			return providerKey{eco: "maven", group: "org.mindrot", names: []string{"jbcrypt"}}, true
 		case strings.HasPrefix(pkg, "org.jasypt"):
 			return providerKey{eco: "maven", group: "org.jasypt", names: []string{"jasypt"}}, true
 		}
@@ -185,7 +226,8 @@ var pyDistributions = map[string][]string{
 	"cryptography": {"cryptography"}, "Crypto": {"pycryptodome"}, "Cryptodome": {"pycryptodomex"},
 	"nacl": {"pynacl"}, "OpenSSL": {"pyopenssl"}, "bcrypt": {"bcrypt"}, "argon2": {"argon2-cffi"},
 	"scrypt": {"scrypt"}, "ecdsa": {"ecdsa"}, "rsa": {"rsa"}, "jwt": {"pyjwt"}, "jose": {"python-jose"},
-	"jwcrypto": {"jwcrypto"}, "paramiko": {"paramiko"},
+	"jwcrypto": {"jwcrypto"}, "paramiko": {"paramiko"}, "passlib": {"passlib"}, "itsdangerous": {"itsdangerous"},
+	"pyotp": {"pyotp"}, "werkzeug": {"werkzeug"}, "django": {"django"},
 }
 
 // pqStatus says whether version offers what since names.
@@ -444,6 +486,13 @@ func cbomProviders(rep *CBOMReport, root string, sbom func() []SBOMComponent) {
 			table := pk.eco + ":" + pk.group
 			if pk.group == "" {
 				table = pk.eco + ":" + strings.ToLower(p.Name)
+			}
+			// A line for one artifact of a group (com.github.mwiede:jsch,
+			// not the unmaintained com.jcraft:jsch).
+			if exact := pk.eco + ":" + p.Group + "/" + strings.ToLower(p.Name); p.Group != "" {
+				if _, ok := pqTable[exact]; ok {
+					table = exact
+				}
 			}
 			if _, ok := pqTable[table]; ok {
 				p.PostQuantum = pqFor(table, p.Version)

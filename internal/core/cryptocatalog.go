@@ -190,7 +190,8 @@ func cryptoScope(key string) bool {
 	case strings.HasPrefix(key, "go:"):
 		pkg, _, _ := strings.Cut(key[3:], "#")
 		return pkg == "crypto" || strings.HasPrefix(pkg, "crypto/") ||
-			pkg == "golang.org/x/crypto" || strings.HasPrefix(pkg, "golang.org/x/crypto/") || joseScope(key)
+			pkg == "golang.org/x/crypto" || strings.HasPrefix(pkg, "golang.org/x/crypto/") || joseScope(key) ||
+			popularLibsScope(key)
 	case strings.HasPrefix(key, bcPrefix):
 		return bcScope(key)
 	case strings.HasPrefix(key, "jvm:"):
@@ -200,13 +201,13 @@ func cryptoScope(key string) bool {
 				return true
 			}
 		}
-		if moreLibsScope(key) {
+		if moreLibsScope(key) || popularLibsScope(key) {
 			return true
 		}
 	case strings.HasPrefix(key, "npm:node:crypto#"), strings.HasPrefix(key, "npm:node:tls#"):
 		return true
 	}
-	return pyCryptoScope(key) || joseScope(key)
+	return pyCryptoScope(key) || joseScope(key) || popularLibsScope(key)
 }
 
 var cryptoCatalog = func() []cryptoRule {
@@ -230,6 +231,7 @@ var cryptoCatalog = func() []cryptoRule {
 	pyCatalog(named, byArg, op, none)
 	joseCatalog(named, byArg, op, none)
 	moreLibsCatalog(named, byArg, op, none)
+	popularLibsCatalog(named, byArg, op, none)
 	return r
 }()
 

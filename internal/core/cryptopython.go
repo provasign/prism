@@ -19,7 +19,8 @@ import (
 // pyCryptoModules: the top-level modules the CBOM reads.
 var pyCryptoModules = map[string]bool{"hashlib": true, "hmac": true, "ssl": true, "secrets": true,
 	"cryptography": true, "Crypto": true, "Cryptodome": true, "nacl": true, "OpenSSL": true, "bcrypt": true,
-	"argon2": true, "scrypt": true, "ecdsa": true, "rsa": true, "paramiko": true}
+	"argon2": true, "scrypt": true, "ecdsa": true, "rsa": true, "paramiko": true,
+	"passlib": true, "itsdangerous": true, "pyotp": true}
 
 // pyCryptoScope reports a Python key the CBOM reads, as the index writes it
 // ("py:os#urandom") or as a rule does ("py:os.urandom").

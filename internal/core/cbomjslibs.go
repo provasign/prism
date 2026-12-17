@@ -25,6 +25,7 @@ var jsLibModules = map[string]string{
 	"fast-jwt": "", "libsodium-wrappers": "", "libsodium-wrappers-sumo": "", "sodium-native": "",
 	"crypto-js": "", "bcrypt": "", "bcryptjs": "", "argon2": "",
 	"@noble/curves": "", "@noble/hashes": "", "@noble/ed25519": "", "@noble/secp256k1": "",
+	"otplib": "", "speakeasy": "", "argon2-browser": "",
 }
 
 // jsLibJOSE: the modules that are JWT or JOSE libraries (what the rest of
@@ -34,7 +35,8 @@ var jsLibJOSE = map[string]bool{"jsonwebtoken": true, "jose": true, "fast-jwt": 
 // A path inside the package (jsencrypt/bin/jsencrypt.min, jose/jwt/sign) is
 // the package.
 const jsLibModulePattern = `jsonwebtoken|jose|jsencrypt|node-rsa|elliptic|tweetnacl|node-forge|fast-jwt|` +
-	`libsodium-wrappers-sumo|libsodium-wrappers|sodium-native|crypto-js|bcryptjs|bcrypt|argon2|` +
+	`libsodium-wrappers-sumo|libsodium-wrappers|sodium-native|crypto-js|bcryptjs|bcrypt|argon2-browser|argon2|` +
+	`otplib|speakeasy|` +
 	`@noble/curves|@noble/hashes|@noble/ed25519|@noble/secp256k1`
 
 // cryptoJSFiles: crypto-js's files that export one function or object
@@ -49,14 +51,17 @@ var cryptoJSFiles = map[string]string{
 }
 
 var (
-	reJSLibImport  = regexp.MustCompile(`(?s)import\s+(?:type\s+)?([^;'"]*?)\s+from\s*['"](` + jsLibModulePattern + `)(/[^'"]*)?['"]`)
-	reJSLibRequire = regexp.MustCompile(`(?:const|let|var)\s+([^=;]+?)\s*=\s*require\(\s*['"](` + jsLibModulePattern + `)(/[^'"]*)?['"]\s*\)((?:\s*\.\s*[\p{L}_$][\p{L}\p{N}_$]*)*)`)
-	reJSLibMode    = regexp.MustCompile(`(?:^|[{,\s])mode\s*:\s*(?:[\p{L}_$][\p{L}\p{N}_$]*\s*\.\s*)*mode\s*\.\s*([A-Za-z0-9]+)`)
-	reJSLibType    = regexp.MustCompile(`(?:^|[{,\s])type\s*:\s*(?:[\p{L}_$][\p{L}\p{N}_$]*\s*\.\s*)*(argon2id|argon2i|argon2d)\b`)
-	reJSLibAlg     = regexp.MustCompile(`(?:^|[{,\s])algs?\s*:\s*['"]([^'"]+)['"]`)
-	reJSLibAlgo    = regexp.MustCompile(`(?:^|[{,\s])algorithms?\s*:\s*(\[?)\s*['"]([^'"]+)['"]\s*(,?)`)
-	reJSLibEnc     = regexp.MustCompile(`(?:^|[{,\s])enc\s*:\s*['"]([^'"]+)['"]`)
-	reJSLibBits    = regexp.MustCompile(`(?:^|[{,\s])(?:b|bits)\s*:\s*(\d+)`)
+	reJSLibImport    = regexp.MustCompile(`(?s)import\s+(?:type\s+)?([^;'"]*?)\s+from\s*['"](` + jsLibModulePattern + `)(/[^'"]*)?['"]`)
+	reJSLibRequire   = regexp.MustCompile(`(?:const|let|var)\s+([^=;]+?)\s*=\s*require\(\s*['"](` + jsLibModulePattern + `)(/[^'"]*)?['"]\s*\)((?:\s*\.\s*[\p{L}_$][\p{L}\p{N}_$]*)*)`)
+	reJSLibMode      = regexp.MustCompile(`(?:^|[{,\s])mode\s*:\s*(?:[\p{L}_$][\p{L}\p{N}_$]*\s*\.\s*)*mode\s*\.\s*([A-Za-z0-9]+)`)
+	reJSLibArgonType = regexp.MustCompile(`(?:^|[{,\s])type\s*:\s*(?:[\p{L}_$][\p{L}\p{N}_$]*\s*\.\s*)*(Argon2id|Argon2i|Argon2d)\b`)
+	reJSLibHasAlgo   = regexp.MustCompile(`\balgorithm\b`)
+	reJSLibHashOpt   = regexp.MustCompile(`(?:^|[{,\s])algorithm\s*:\s*['"]([A-Za-z0-9-]+)['"]`)
+	reJSLibType      = regexp.MustCompile(`(?:^|[{,\s])type\s*:\s*(?:[\p{L}_$][\p{L}\p{N}_$]*\s*\.\s*)*(argon2id|argon2i|argon2d)\b`)
+	reJSLibAlg       = regexp.MustCompile(`(?:^|[{,\s])algs?\s*:\s*['"]([^'"]+)['"]`)
+	reJSLibAlgo      = regexp.MustCompile(`(?:^|[{,\s])algorithms?\s*:\s*(\[?)\s*['"]([^'"]+)['"]\s*(,?)`)
+	reJSLibEnc       = regexp.MustCompile(`(?:^|[{,\s])enc\s*:\s*['"]([^'"]+)['"]`)
+	reJSLibBits      = regexp.MustCompile(`(?:^|[{,\s])(?:b|bits)\s*:\s*(\d+)`)
 )
 
 // jsLibInstanceMethods: methods on an object a library constructor made.
@@ -348,6 +353,16 @@ func jsLibArgs(key string, raw []string) []string {
 				out[i] = m[1]
 			} else if i == 2 {
 				out[i] = "CBC" // crypto-js's block ciphers run in CBC unless told otherwise
+			}
+		case strings.HasPrefix(key, "npm:argon2-browser#"):
+			if m := reJSLibArgonType.FindStringSubmatch(a); m != nil {
+				out[i] = strings.ToLower(m[1])
+			}
+		case strings.HasPrefix(key, "npm:speakeasy#") || strings.HasPrefix(key, "npm:otplib#"):
+			if m := reJSLibHashOpt.FindStringSubmatch(a); m != nil {
+				out[i] = m[1]
+			} else if i == 0 && !reJSLibHasAlgo.MatchString(a) && !strings.Contains(a, "...") {
+				out[i] = "sha1" // the default of both, where the options name no algorithm
 			}
 		case strings.HasPrefix(key, "npm:argon2#"):
 			if m := reJSLibType.FindStringSubmatch(a); m != nil {

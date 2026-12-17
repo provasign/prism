@@ -519,6 +519,18 @@ and is not counted among the provider's sites. For each, a table says from which
 | OpenSSL | 3.5.0 | ML-KEM, ML-DSA, SLH-DSA; X25519MLKEM768 a default TLS key share |
 | Bouncy Castle (Java) | 1.79 | ML-KEM, ML-DSA, SLH-DSA in the BC provider |
 | pyca `cryptography` | 48.0.0 | ML-KEM and ML-DSA, in wheels built with OpenSSL 3.5 or later |
+| golang.org/x/crypto | 0.38.0 | `mlkem768x25519-sha256` key exchange in `x/crypto/ssh`, on by default, with Go 1.24 or later |
+| Cloudflare circl | 1.4.0 | ML-KEM (`kem/mlkem`) |
+| Cloudflare circl | 1.5.0 | ML-DSA (`sign/mldsa`) and the X25519MLKEM768 hybrid KEM |
+| Cloudflare circl | 1.6.2 | SLH-DSA (`sign/slhdsa`) |
+| lestrrat-go/jwx v4 | 4.0.0 | ML-DSA and ML-KEM, through the companion modules `jwx-go/mldsa` and `jwx-go/mlkem` |
+| go-jose v4 | 4.1.8 | ML-DSA-44, -65 and -87 signatures, with Go 1.27 or later |
+| JSch (`com.github.mwiede:jsch`) | 0.2.16 | `sntrup761x25519-sha512@openssh.com` key exchange |
+| JSch (`com.github.mwiede:jsch`) | 0.2.22 | ML-KEM hybrid key exchanges, with Bouncy Castle; from 0.2.25 on the JDK's own ML-KEM |
+| `jose` (npm) | 6.1.0 | ML-DSA-44, -65 and -87 signatures, where the runtime offers ML-DSA |
+| jwcrypto | 1.5.9 | ML-DSA signatures (RFC 9964) |
+| paramiko | 5.1.0 | `mlkem768x25519-sha256` key exchange, where `cryptography` offers ML-KEM |
+| PyCryptodome | 4.1.0 | ML-DSA; ML-KEM from 4.2.0, SLH-DSA from 4.6.0 |
 
 Each provider is listed with its sites, how many are quantum-vulnerable, and for each line of the
 table whether the stated version offers it. A Java compile target and an `engines` range state the
@@ -547,7 +559,8 @@ called on a Python crypto object held in a local name (`h.finalize()`) is an ope
 algorithm, as is a JDK key's or key spec's getter (`RSAKey.getModulus()`, `ECPublicKey.getW()`),
 which reads a part of a key made elsewhere, and every operation on a value whose algorithm is known is listed as a use of that asset. Python sites are read through the names a file imports
 (`hashlib`, `hmac`, `ssl`, `secrets`, `cryptography`, PyCryptodome, PyNaCl, pyOpenSSL, bcrypt,
-argon2, `ecdsa`, `rsa`, paramiko), which is less exact; a document with Python sites says so and is marked
+argon2, `ecdsa`, `rsa`, paramiko, passlib, itsdangerous, pyotp, and the crypto modules of Werkzeug and
+Django), which is less exact; a document with Python sites says so and is marked
 incomplete. An index an older engine wrote may lack sites and is rebuilt first.
 
 JWT and JOSE libraries are read too: golang-jwt, go-jose and lestrrat-go/jwx in Go; auth0 java-jwt,
@@ -556,7 +569,20 @@ jjwt and Nimbus in Java; PyJWT, python-jose and jwcrypto in Python; and `jsonweb
 `jsencrypt`, `node-rsa`, `elliptic`, `tweetnacl`, `node-forge`, libsodium (`libsodium-wrappers`,
 `libsodium-wrappers-sumo`, `sodium-native`), `crypto-js`, `bcrypt`, `bcryptjs`, `argon2`, and
 `@noble/curves`, `@noble/hashes`, `@noble/ed25519` and `@noble/secp256k1`. In Java, JSch's key types
-and key generation and jasypt's `setAlgorithm` are read. An
+and key generation and jasypt's `setAlgorithm` are read.
+
+Widely used helper libraries are read where a call names its algorithm. Password hashing: Spring
+Security's encoders (`BCryptPasswordEncoder`, `Argon2PasswordEncoder`, `Encryptors.stronger`), jBCrypt,
+passlib (`passlib.hash.bcrypt`, `CryptContext(schemes=["bcrypt"])`), Werkzeug's
+`generate_password_hash(method=...)`, Django's `make_password(hasher=...)` and hasher classes, and
+`argon2-browser`. Digests: Commons Codec (`DigestUtils.sha256Hex`, `HmacUtils`) and Guava's `Hashing`
+(its cryptographic functions; `crc32` and `murmur3` are not listed). Signed tokens: itsdangerous and
+Django's `signing` and `salted_hmac`. One-time passwords: pquerna/otp, pyotp, otplib and speakeasy, as
+the HMAC they compute. Post-quantum algorithms taken from Cloudflare's circl are listed by package
+(`kem/mlkem/mlkem768` is ML-KEM-768, `sign/mldsa/mldsa65` ML-DSA-65, `kem/hybrid.X25519MLKEM768` the
+hybrid). Where the algorithm is a library default that a setting or a stored value decides (Werkzeug
+and Django password hashing without a named method, a one-time password whose options sit in a
+variable), the site is listed with the algorithm unspecified, not guessed. An
 algorithm a token is signed or verified with (`"RS256"`, `SignatureAlgorithm.ES256`,
 `Algorithm.RSA256(...)`, a library's default such as `jsonwebtoken`'s HS256) is listed as the
 signature or MAC it names, the post-quantum JOSE names `ML-DSA-44`, `-65` and `-87` included; a

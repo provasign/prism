@@ -445,7 +445,7 @@ func (b *cbomBuild) readPythonArgs(w *cbomWork) {
 	// names (algorithms=["RS256"]) is kept as written, for the rule to
 	// read; a longer list fixes no one algorithm.
 	list := func(i int, text, v string) string {
-		if v == "" && i < len(params) && (params[i] == "algorithms" || params[i] == "algs") {
+		if v == "" && i < len(params) && (params[i] == "algorithms" || params[i] == "algs" || params[i] == "schemes") {
 			if t := strings.TrimSpace(text); rePyStringList.MatchString(t) {
 				return t
 			}
