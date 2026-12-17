@@ -1,0 +1,8 @@
+[
+{"id":"script-server-1","verdict":"keep","line":631,"reason":"crypto.getRandomValues generates secure random bytes"},
+{"id":"script-server-2","verdict":"keep","line":102,"reason":"starttls() configures TLS on SMTP connection"},
+{"id":"script-server-3","verdict":"keep","line":118,"reason":"APR1 MD5 hash computed for password check"},
+{"id":"script-server-4","verdict":"keep","line":123,"reason":"SHA-1 hash computed for password check"},
+{"id":"script-server-5","verdict":"keep","line":925,"reason":"HTTPServer given SSLContext enabling TLS with certificate"},
+{"id":"script-server-6","verdict":"drop","reason":"import only; md5 calls are on later lines"}
+]

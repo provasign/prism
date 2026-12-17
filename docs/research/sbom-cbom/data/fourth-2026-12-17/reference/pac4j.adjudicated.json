@@ -1,0 +1,404 @@
+[
+ {
+  "id": "pac4j-1",
+  "verdict": "drop",
+  "reason": "constant naming default keystore type"
+ },
+ {
+  "id": "pac4j-2",
+  "verdict": "keep",
+  "line": 112,
+  "reason": "keystore stores private key with certificate"
+ },
+ {
+  "id": "pac4j-3",
+  "verdict": "keep",
+  "line": 302,
+  "reason": "key size selects RS384"
+ },
+ {
+  "id": "pac4j-4",
+  "verdict": "keep",
+  "line": 304,
+  "reason": "key size selects RS256"
+ },
+ {
+  "id": "pac4j-5",
+  "verdict": "keep",
+  "line": 326,
+  "reason": "key length selects HS384"
+ },
+ {
+  "id": "pac4j-6",
+  "verdict": "keep",
+  "line": 329,
+  "reason": "key length selects HS256"
+ },
+ {
+  "id": "pac4j-7",
+  "verdict": "keep",
+  "line": 357,
+  "reason": "HMAC signer created"
+ },
+ {
+  "id": "pac4j-8",
+  "verdict": "keep",
+  "line": 397,
+  "reason": "HMAC verifier created"
+ },
+ {
+  "id": "pac4j-9",
+  "verdict": "drop",
+  "reason": "constant-time compare, no algorithm"
+ },
+ {
+  "id": "pac4j-10",
+  "verdict": "drop",
+  "reason": "duplicate of Kerberos module config"
+ },
+ {
+  "id": "pac4j-11",
+  "verdict": "drop",
+  "reason": "constant-time compare, no algorithm"
+ },
+ {
+  "id": "pac4j-12",
+  "verdict": "drop",
+  "reason": "allow-list of library names"
+ },
+ {
+  "id": "pac4j-13",
+  "verdict": "drop",
+  "reason": "allow-list of library names"
+ },
+ {
+  "id": "pac4j-14",
+  "verdict": "keep",
+  "line": 139,
+  "reason": "logout token signature validator with fixed JWS algorithm"
+ },
+ {
+  "id": "pac4j-15",
+  "verdict": "keep",
+  "line": 449,
+  "reason": "TLS socket factory configured"
+ },
+ {
+  "id": "pac4j-16",
+  "verdict": "keep",
+  "line": 261,
+  "reason": "EC private key parsed"
+ },
+ {
+  "id": "pac4j-17",
+  "verdict": "keep",
+  "line": 285,
+  "reason": "keys selected and converted by JWS algorithm"
+ },
+ {
+  "id": "pac4j-18",
+  "verdict": "keep",
+  "line": 158,
+  "reason": "SD-JWT signature verification"
+ },
+ {
+  "id": "pac4j-19",
+  "verdict": "keep",
+  "line": 140,
+  "reason": "mdoc digest verification"
+ },
+ {
+  "id": "pac4j-20",
+  "verdict": "keep",
+  "line": 163,
+  "reason": "COSE key converted to public key"
+ },
+ {
+  "id": "pac4j-21",
+  "verdict": "keep",
+  "line": 177,
+  "reason": "certificate public key parsed to JWK"
+ },
+ {
+  "id": "pac4j-22",
+  "verdict": "keep",
+  "line": 47,
+  "reason": "key info credential resolver for signature trust"
+ },
+ {
+  "id": "pac4j-23",
+  "verdict": "keep",
+  "line": 120,
+  "reason": "sets metadata signature algorithm"
+ },
+ {
+  "id": "pac4j-24",
+  "verdict": "keep",
+  "line": 326,
+  "reason": "sets digest method algorithm in metadata"
+ },
+ {
+  "id": "pac4j-25",
+  "verdict": "drop",
+  "reason": "allow-list of names"
+ },
+ {
+  "id": "pac4j-26",
+  "verdict": "drop",
+  "reason": "UUID randomness helper call, no crypto API"
+ },
+ {
+  "id": "pac4j-27",
+  "verdict": "drop",
+  "reason": "UUID randomness helper call, no crypto API"
+ },
+ {
+  "id": "pac4j-28",
+  "verdict": "keep",
+  "line": 260,
+  "reason": "X.509 chain on EC JWK"
+ },
+ {
+  "id": "pac4j-29",
+  "verdict": "keep",
+  "line": 263,
+  "reason": "X.509 chain on RSA JWK"
+ },
+ {
+  "id": "pac4j-30",
+  "verdict": "keep",
+  "line": 124,
+  "reason": "JWK set parsing"
+ },
+ {
+  "id": "pac4j-31",
+  "verdict": "keep",
+  "line": 490,
+  "reason": "octet JWK key parsing"
+ },
+ {
+  "id": "pac4j-32",
+  "verdict": "keep",
+  "line": 41,
+  "reason": "JWE header with algorithm and method"
+ },
+ {
+  "id": "pac4j-33",
+  "verdict": "keep",
+  "line": 288,
+  "reason": "JWT signature verification"
+ },
+ {
+  "id": "pac4j-34",
+  "verdict": "keep",
+  "line": 183,
+  "reason": "DPoP proof signature verification"
+ },
+ {
+  "id": "pac4j-35",
+  "verdict": "keep",
+  "line": 62,
+  "reason": "X.509 certificate subject parsing"
+ },
+ {
+  "id": "pac4j-36",
+  "verdict": "keep",
+  "line": 145,
+  "reason": "X.509 SAN parsing"
+ },
+ {
+  "id": "pac4j-37",
+  "verdict": "drop",
+  "reason": "default generator field, no crypto API"
+ },
+ {
+  "id": "pac4j-38",
+  "verdict": "drop",
+  "reason": "duplicate Kerberos options, no algorithm"
+ },
+ {
+  "id": "pac4j-39",
+  "verdict": "keep",
+  "line": 224,
+  "reason": "Kerberos login module configured"
+ },
+ {
+  "id": "pac4j-40",
+  "verdict": "drop",
+  "reason": "default generator field, no crypto API"
+ },
+ {
+  "id": "pac4j-41",
+  "verdict": "drop",
+  "reason": "default generator field, no crypto API"
+ },
+ {
+  "id": "pac4j-42",
+  "verdict": "drop",
+  "reason": "generator call, no crypto API"
+ },
+ {
+  "id": "pac4j-43",
+  "verdict": "drop",
+  "reason": "remote chain resolution, no algorithm fixed"
+ },
+ {
+  "id": "pac4j-44",
+  "verdict": "keep",
+  "line": 79,
+  "reason": "JWK set parsing"
+ },
+ {
+  "id": "pac4j-45",
+  "verdict": "drop",
+  "reason": "generator field, no crypto API"
+ },
+ {
+  "id": "pac4j-46",
+  "verdict": "drop",
+  "reason": "generator field, no crypto API"
+ },
+ {
+  "id": "pac4j-47",
+  "verdict": "drop",
+  "reason": "generator field, no crypto API"
+ },
+ {
+  "id": "pac4j-48",
+  "verdict": "keep",
+  "line": 138,
+  "reason": "ECDH-ES algorithm bound to generated EC key"
+ },
+ {
+  "id": "pac4j-49",
+  "verdict": "drop",
+  "reason": "generator call, no crypto API"
+ },
+ {
+  "id": "pac4j-50",
+  "verdict": "drop",
+  "reason": "lambda delegating to selectKeys, duplicate"
+ },
+ {
+  "id": "pac4j-51",
+  "verdict": "drop",
+  "reason": "allow-list of algorithm names"
+ },
+ {
+  "id": "pac4j-52",
+  "verdict": "keep",
+  "line": 214,
+  "reason": "code accepts only COSE ES256"
+ },
+ {
+  "id": "pac4j-53",
+  "verdict": "keep",
+  "line": 190,
+  "reason": "X.509 validity check"
+ },
+ {
+  "id": "pac4j-54",
+  "verdict": "keep",
+  "line": 192,
+  "reason": "X.509 key usage check"
+ },
+ {
+  "id": "pac4j-55",
+  "verdict": "keep",
+  "line": 197,
+  "reason": "PKIX validation parameters"
+ },
+ {
+  "id": "pac4j-56",
+  "verdict": "keep",
+  "line": 258,
+  "reason": "trust anchor from certificate"
+ },
+ {
+  "id": "pac4j-57",
+  "verdict": "drop",
+  "reason": "config pass-through, no crypto"
+ },
+ {
+  "id": "pac4j-58",
+  "verdict": "drop",
+  "reason": "config pass-through, no crypto"
+ },
+ {
+  "id": "pac4j-59",
+  "verdict": "drop",
+  "reason": "type-only field"
+ },
+ {
+  "id": "pac4j-60",
+  "verdict": "drop",
+  "reason": "type-only field"
+ },
+ {
+  "id": "pac4j-61",
+  "verdict": "keep",
+  "line": 87,
+  "reason": "signing credential set"
+ },
+ {
+  "id": "pac4j-62",
+  "verdict": "drop",
+  "reason": "credential resolver, duplicate of kept site"
+ },
+ {
+  "id": "pac4j-63",
+  "verdict": "keep",
+  "line": 60,
+  "reason": "wrapped signature trust validation call"
+ },
+ {
+  "id": "pac4j-64",
+  "verdict": "keep",
+  "line": 107,
+  "reason": "signature signing parameters created"
+ },
+ {
+  "id": "pac4j-65",
+  "verdict": "drop",
+  "reason": "config pass-through, no crypto"
+ },
+ {
+  "id": "pac4j-66",
+  "verdict": "drop",
+  "reason": "config pass-through, no crypto"
+ },
+ {
+  "id": "pac4j-67",
+  "verdict": "drop",
+  "reason": "UUID randomness helper call, no crypto API"
+ },
+ {
+  "id": "pac4j-68",
+  "verdict": "keep",
+  "line": 203,
+  "reason": "SigAlg URI from signing parameters"
+ },
+ {
+  "id": "pac4j-69",
+  "verdict": "drop",
+  "reason": "class declaration only"
+ },
+ {
+  "id": "pac4j-70",
+  "verdict": "keep",
+  "line": 63,
+  "reason": "signing parameters set on message"
+ },
+ {
+  "id": "pac4j-71",
+  "verdict": "keep",
+  "line": 136,
+  "reason": "outbound message signing handler"
+ },
+ {
+  "id": "pac4j-72",
+  "verdict": "keep",
+  "line": 273,
+  "reason": "signing parameters handler"
+ }
+]

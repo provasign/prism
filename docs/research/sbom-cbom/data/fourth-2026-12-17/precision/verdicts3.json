@@ -1,0 +1,287 @@
+[
+ {
+  "id": "t219",
+  "verdict": "CORRECT",
+  "reason": "PemWriter writes X.509 certificate encoding"
+ },
+ {
+  "id": "t107",
+  "verdict": "CORRECT",
+  "reason": "BCryptPasswordEncoder instantiated"
+ },
+ {
+  "id": "t063",
+  "verdict": "PARTIAL",
+  "reason": "PEM cert literal is sha256WithRSA signed; no signature operation on line"
+ },
+ {
+  "id": "t068",
+  "verdict": "CORRECT",
+  "reason": "Cert literal matches subject, dates, sha256WithRSA verified via openssl"
+ },
+ {
+  "id": "t141",
+  "verdict": "CORRECT",
+  "reason": "Cert literal: subject, dates, sha1WithRSA verified via openssl"
+ },
+ {
+  "id": "t207",
+  "verdict": "CORRECT",
+  "reason": "RSA private key PEM literal"
+ },
+ {
+  "id": "t169",
+  "verdict": "CORRECT",
+  "reason": "RSA private key PEM literal"
+ },
+ {
+  "id": "t097",
+  "verdict": "CORRECT",
+  "reason": "RSA key literal is 1024-bit per openssl"
+ },
+ {
+  "id": "t088",
+  "verdict": "CORRECT",
+  "reason": "Writes X.509 cert DER bytes"
+ },
+ {
+  "id": "t115",
+  "verdict": "PARTIAL",
+  "reason": "Cert literal signed sha256WithRSA; no signing operation on line"
+ },
+ {
+  "id": "t061",
+  "verdict": "CORRECT",
+  "reason": "RSA private key literal is 511-bit per openssl, PEM"
+ },
+ {
+  "id": "t089",
+  "verdict": "CORRECT",
+  "reason": "RSA key literal is 1024-bit per openssl"
+ },
+ {
+  "id": "t195",
+  "verdict": "CORRECT",
+  "reason": "KeyPairGenerator RSA, size parameterised"
+ },
+ {
+  "id": "t051",
+  "verdict": "CORRECT",
+  "reason": "BCryptPasswordEncoder instantiated"
+ },
+ {
+  "id": "t194",
+  "verdict": "PARTIAL",
+  "reason": "Cert literal signed sha256WithRSA; no signing operation on line"
+ },
+ {
+  "id": "t034",
+  "verdict": "CORRECT",
+  "reason": "SSLContext TLS init"
+ },
+ {
+  "id": "t130",
+  "verdict": "CORRECT",
+  "reason": "SSLContext TLS init, TLSv1.2 enabled"
+ },
+ {
+  "id": "t033",
+  "verdict": "WRONG",
+  "reason": "KeyManager delegate getPrivateKey wrapper; no TLS use on line"
+ },
+ {
+  "id": "t015",
+  "verdict": "CORRECT",
+  "reason": "RSA KeyPairGenerator initialize(2048) adjacent"
+ },
+ {
+  "id": "t184",
+  "verdict": "CORRECT",
+  "reason": "RSA KeyPairGenerator initialize(2048) adjacent"
+ },
+ {
+  "id": "t189",
+  "verdict": "CORRECT",
+  "reason": "RSA private key literal is 1024-bit PEM"
+ },
+ {
+  "id": "t133",
+  "verdict": "CORRECT",
+  "reason": "Encrypted RSA private key PEM literal"
+ },
+ {
+  "id": "t117",
+  "verdict": "CORRECT",
+  "reason": "openssl genrsa 2048"
+ },
+ {
+  "id": "t094",
+  "verdict": "CORRECT",
+  "reason": "openssl req -sha256"
+ },
+ {
+  "id": "t162",
+  "verdict": "CORRECT",
+  "reason": "openssl req -x509 -sha256"
+ },
+ {
+  "id": "t053",
+  "verdict": "CORRECT",
+  "reason": "PKCS8 RSA key literal is 1024-bit per openssl"
+ },
+ {
+  "id": "t126",
+  "verdict": "CORRECT",
+  "reason": "tls.Config literal pins CurvePreferences to P-521/384/256/X25519"
+ },
+ {
+  "id": "t204",
+  "verdict": "CORRECT",
+  "reason": "Cipher suite constant in tls.Config"
+ },
+ {
+  "id": "t083",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand.Read generating AES key"
+ },
+ {
+  "id": "t203",
+  "verdict": "CORRECT",
+  "reason": "ecdsa.Sign"
+ },
+ {
+  "id": "t047",
+  "verdict": "CORRECT",
+  "reason": "ecdsa.Sign"
+ },
+ {
+  "id": "t129",
+  "verdict": "CORRECT",
+  "reason": "ecdsa.Verify"
+ },
+ {
+  "id": "t045",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand.Read generating key"
+ },
+ {
+  "id": "t147",
+  "verdict": "CORRECT",
+  "reason": "ecdsa.Verify"
+ },
+ {
+  "id": "t069",
+  "verdict": "CORRECT",
+  "reason": "ecdsa.Verify"
+ },
+ {
+  "id": "t105",
+  "verdict": "CORRECT",
+  "reason": "ecdsa.Verify"
+ },
+ {
+  "id": "t125",
+  "verdict": "CORRECT",
+  "reason": "ecdsa.Verify"
+ },
+ {
+  "id": "t185",
+  "verdict": "CORRECT",
+  "reason": "ecdsa.Verify"
+ },
+ {
+  "id": "t006",
+  "verdict": "CORRECT",
+  "reason": "ecdsa.Verify"
+ },
+ {
+  "id": "t156",
+  "verdict": "CORRECT",
+  "reason": "ecdsa.GenerateKey"
+ },
+ {
+  "id": "t220",
+  "verdict": "PARTIAL",
+  "reason": "ecdsa.GenerateKey API but key used for ephemeral ECDH shared point, not signing"
+ },
+ {
+  "id": "t217",
+  "verdict": "CORRECT",
+  "reason": "ecdsa.Verify"
+ },
+ {
+  "id": "t191",
+  "verdict": "CORRECT",
+  "reason": "ecdsa.Verify"
+ },
+ {
+  "id": "t030",
+  "verdict": "CORRECT",
+  "reason": "ecdsa.Verify"
+ },
+ {
+  "id": "t008",
+  "verdict": "CORRECT",
+  "reason": "ecdsa.Verify"
+ },
+ {
+  "id": "t144",
+  "verdict": "CORRECT",
+  "reason": "ecdsa.Verify"
+ },
+ {
+  "id": "t027",
+  "verdict": "CORRECT",
+  "reason": "ecdsa.Verify"
+ },
+ {
+  "id": "t077",
+  "verdict": "CORRECT",
+  "reason": "ecdsa.Verify"
+ },
+ {
+  "id": "t132",
+  "verdict": "CORRECT",
+  "reason": "ecdsa.Verify"
+ },
+ {
+  "id": "t168",
+  "verdict": "CORRECT",
+  "reason": "ecdsa.Verify"
+ },
+ {
+  "id": "t187",
+  "verdict": "CORRECT",
+  "reason": "sha256.New digest"
+ },
+ {
+  "id": "t028",
+  "verdict": "CORRECT",
+  "reason": "ecdsa.GenerateKey P-521"
+ },
+ {
+  "id": "t176",
+  "verdict": "CORRECT",
+  "reason": "x509.CreateCertificate signs certificate"
+ },
+ {
+  "id": "t150",
+  "verdict": "CORRECT",
+  "reason": "Cipher suite string with AES_128_GCM in TLS cipher list"
+ },
+ {
+  "id": "t142",
+  "verdict": "CORRECT",
+  "reason": "ECDHE_RSA_AES_256_GCM_SHA384 cipher suite in list"
+ },
+ {
+  "id": "t221",
+  "verdict": "CORRECT",
+  "reason": "AES_256_GCM in cipher suite string"
+ },
+ {
+  "id": "t023",
+  "verdict": "CORRECT",
+  "reason": "ECDHE in cipher suite string implies ECDH key agreement"
+ }
+]

@@ -448,6 +448,13 @@ asset or an operation on one 61.8% of the standard crypto API calls reviewers li
 the quantum-vulnerable sites (Bearer 19.6%), with 82% of a random sample of its claims judged fully correct
 (Bearer 80%). Counting also the lines it reads and labels as naming no algorithm, 65.0% and 37.5%.
 
+A fourth set of 12, picked by the same rule and reviewed before any tool was run on it (2026-12-17), measures
+the code after v2.12.0 (the library and name reading described above), frozen first: 81.6% of the standard
+crypto API calls (Bearer 7.7%) and 65.7% of the quantum-vulnerable sites (Prism v2.12.0 57.2%, Bearer 25.8%).
+Of 100 of its claims drawn at random, 70 were judged fully correct, 21 right but less specific than the code,
+and 9 wrong. Bearer finds far fewer sites and is more exact: 73 of its 74 findings were fully correct. Recall on
+quantum-vulnerable sites differs widely from set to set, so read these as measurements of these repositories.
+
 `prism cbom` lists the cryptographic assets the repository's own Go, Java,
 JavaScript/TypeScript and Python code names: algorithms (with primitive, mode, padding, curve and
 key size where the code fixes them), protocols, certificates and key material, each with every

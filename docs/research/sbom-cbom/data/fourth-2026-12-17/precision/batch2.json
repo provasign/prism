@@ -1,0 +1,784 @@
+[
+ {
+  "repo": "pac4j",
+  "file": "pac4j-dpop/src/test/java/org/pac4j/dpop/http/DPoPHttpInterceptorTests.java",
+  "line": 139,
+  "claim": {
+   "name": "ECDSA-P-256-SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "curve": "P-256",
+    "cryptoFunctions": [
+     "sign"
+    ]
+   }
+  },
+  "id": "t080"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-jwt/src/main/java/org/pac4j/jwt/config/encryption/SecretEncryptionConfiguration.java",
+  "line": 125,
+  "claim": {
+   "name": "AES-KW",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "block-cipher",
+    "cryptoFunctions": [
+     "decrypt"
+    ]
+   }
+  },
+  "id": "t114"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-jwt/src/main/java/org/pac4j/jwt/config/signature/ECSignatureConfiguration.java",
+  "line": 91,
+  "claim": {
+   "name": "Quantum-vulnerable digital signature (Java)",
+   "description": "## Description"
+  },
+  "id": "t002"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-jwt/src/main/java/org/pac4j/jwt/config/signature/RSASignatureConfiguration.java",
+  "line": 105,
+  "claim": {
+   "name": "RSA",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "cryptoFunctions": [
+     "verify"
+    ]
+   }
+  },
+  "id": "t075"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-jwt/src/test/java/org/pac4j/jwt/config/encryption/RSAEncryptionConfigurationTests.java",
+  "line": 63,
+  "claim": {
+   "name": "AES-192-CBC-HMAC-SHA-384",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "ae",
+    "mode": "cbc",
+    "cryptoFunctions": [
+     "encrypt"
+    ]
+   }
+  },
+  "id": "t158"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-jwt/src/test/java/org/pac4j/jwt/config/signature/SecretSignatureConfigurationTests.java",
+  "line": 92,
+  "claim": {
+   "name": "HMAC-SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac",
+    "cryptoFunctions": [
+     "sign"
+    ]
+   }
+  },
+  "id": "t099"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oauth/src/main/java/org/pac4j/oauth/profile/ok/OkProfileDefinition.java",
+  "line": 111,
+  "claim": {
+   "name": "MD5",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash"
+   }
+  },
+  "id": "t079"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oidc/src/main/java/org/pac4j/oidc/config/AppleOidcConfiguration.java",
+  "line": 113,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Java)",
+   "description": "## Description"
+  },
+  "id": "t031"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oidc/src/main/java/org/pac4j/oidc/config/AppleOidcConfiguration.java",
+  "line": 140,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Java)",
+   "description": "## Description"
+  },
+  "id": "t131"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oidc/src/main/java/org/pac4j/oidc/config/AppleOidcConfiguration.java",
+  "line": 144,
+  "claim": {
+   "name": "Quantum-vulnerable digital signature (Java)",
+   "description": "## Description"
+  },
+  "id": "t205"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oidc/src/test/java/org/pac4j/oidc/federation/entity/DefaultEntityConfigurationGeneratorTests.java",
+  "line": 475,
+  "claim": {
+   "name": "RSA",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  },
+  "id": "t165"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oidc/src/test/java/org/pac4j/oidc/profile/creator/TokenValidatorTests.java",
+  "line": 122,
+  "claim": {
+   "name": "RSA-PKCS1-1.5-SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "padding": "pkcs1v15",
+    "cryptoFunctions": [
+     "sign"
+    ]
+   }
+  },
+  "id": "t090"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/config/OpenId4VpConfiguration.java",
+  "line": 403,
+  "claim": {
+   "name": "SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  },
+  "id": "t214"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/redirect/OpenId4VpRedirectionActionBuilder.java",
+  "line": 135,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Java)",
+   "description": "## Description"
+  },
+  "id": "t200"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/verifier/SdJwtVcVerifier.java",
+  "line": 85,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Java)",
+   "description": "## Description"
+  },
+  "id": "t113"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/verifier/SdJwtVcVerifier.java",
+  "line": 87,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Java)",
+   "description": "## Description"
+  },
+  "id": "t000"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/test/java/org/pac4j/openid4vp/credentials/authenticator/OpenId4VpAuthenticatorTests.java",
+  "line": 182,
+  "claim": {
+   "name": "AES-128-GCM",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "ae",
+    "mode": "gcm",
+    "cryptoFunctions": [
+     "encrypt"
+    ]
+   }
+  },
+  "id": "t173"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/test/java/org/pac4j/openid4vp/credentials/authenticator/OpenId4VpAuthenticatorTests.java",
+  "line": 212,
+  "claim": {
+   "name": "AES-128-GCM",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "ae",
+    "mode": "gcm",
+    "cryptoFunctions": [
+     "encrypt"
+    ]
+   }
+  },
+  "id": "t157"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/test/java/org/pac4j/openid4vp/request/OpenId4VpRequestObjectBuilderTests.java",
+  "line": 98,
+  "claim": {
+   "name": "ECDSA",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "cryptoFunctions": [
+     "verify"
+    ]
+   }
+  },
+  "id": "t066"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/test/java/org/pac4j/openid4vp/verifier/SdJwtVcVerifierTests.java",
+  "line": 289,
+  "claim": {
+   "name": "PKCS12 key store",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "key"
+   }
+  },
+  "id": "t010"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/util/SAML2UrlResource.java",
+  "line": 35,
+  "claim": {
+   "name": "TLS",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "tls"
+   }
+  },
+  "id": "t177"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/test/java/org/pac4j/saml/metadata/SAML2IdentityProviderMetadataResolverTest.java",
+  "line": 48,
+  "claim": {
+   "name": "SSL",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "tls"
+   }
+  },
+  "id": "t201"
+ },
+ {
+  "repo": "uaa",
+  "file": "model/src/main/java/org/cloudfoundry/identity/uaa/account/OpenIdConfiguration.java",
+  "line": 29,
+  "claim": {
+   "name": "RSA-PKCS1-1.5-SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "padding": "pkcs1v15"
+   }
+  },
+  "id": "t012"
+ },
+ {
+  "repo": "uaa",
+  "file": "scripts/certificates/generate.sh",
+  "line": 26,
+  "claim": {
+   "name": "RSA-4096",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke",
+    "parameterSetIdentifier": "4096"
+   }
+  },
+  "id": "t046"
+ },
+ {
+  "repo": "uaa",
+  "file": "scripts/certificates/generate.sh",
+  "line": 34,
+  "claim": {
+   "name": "SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash"
+   }
+  },
+  "id": "t153"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/cbom/CryptoAlgorithms.java",
+  "line": 29,
+  "claim": {
+   "name": "RSA-PKCS1-1.5-SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "padding": "pkcs1v15"
+   }
+  },
+  "id": "t086"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/cbom/CryptoAlgorithms.java",
+  "line": 33,
+  "claim": {
+   "name": "RSA-PSS-SHA-384",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "padding": "other"
+   }
+  },
+  "id": "t181"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/cbom/CryptoAlgorithms.java",
+  "line": 39,
+  "claim": {
+   "name": "HMAC-SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac"
+   }
+  },
+  "id": "t137"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/cbom/CryptoAlgorithms.java",
+  "line": 40,
+  "claim": {
+   "name": "HMAC-SHA-384",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac"
+   }
+  },
+  "id": "t143"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/cbom/CryptoAlgorithms.java",
+  "line": 69,
+  "claim": {
+   "name": "ECDSA-P-256-SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "curve": "P-256"
+   }
+  },
+  "id": "t215"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/cbom/CryptoAlgorithms.java",
+  "line": 71,
+  "claim": {
+   "name": "ECDSA-P-384-SHA-384",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "curve": "P-384"
+   }
+  },
+  "id": "t223"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/KeyInfo.java",
+  "line": 77,
+  "claim": {
+   "name": "Quantum-vulnerable digital signature (Java)",
+   "description": "## Description"
+  },
+  "id": "t182"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/KeyInfo.java",
+  "line": 155,
+  "claim": {
+   "name": "SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  },
+  "id": "t225"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtAlgorithms.java",
+  "line": 34,
+  "claim": {
+   "name": "HMAC-SHA-384",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac"
+   }
+  },
+  "id": "t166"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtAlgorithms.java",
+  "line": 35,
+  "claim": {
+   "name": "HMAC-SHA-512",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac"
+   }
+  },
+  "id": "t082"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtAlgorithms.java",
+  "line": 36,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Java)",
+   "description": "## Description"
+  },
+  "id": "t178"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtAlgorithms.java",
+  "line": 37,
+  "claim": {
+   "name": "RSA-PKCS1-1.5-SHA-384",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "padding": "pkcs1v15"
+   }
+  },
+  "id": "t159"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtAlgorithms.java",
+  "line": 37,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Java)",
+   "description": "## Description"
+  },
+  "id": "t227"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtAlgorithms.java",
+  "line": 38,
+  "claim": {
+   "name": "RSA-PKCS1-1.5-SHA-512",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "padding": "pkcs1v15"
+   }
+  },
+  "id": "t001"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtAlgorithms.java",
+  "line": 38,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Java)",
+   "description": "## Description"
+  },
+  "id": "t091"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtAlgorithms.java",
+  "line": 39,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Java)",
+   "description": "## Description"
+  },
+  "id": "t025"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtAlgorithms.java",
+  "line": 40,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Java)",
+   "description": "## Description"
+  },
+  "id": "t226"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtAlgorithms.java",
+  "line": 41,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Java)",
+   "description": "## Description"
+  },
+  "id": "t036"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtAlgorithms.java",
+  "line": 42,
+  "claim": {
+   "name": "ECDSA-P-256-SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "curve": "P-256"
+   }
+  },
+  "id": "t160"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtAlgorithms.java",
+  "line": 42,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Java)",
+   "description": "## Description"
+  },
+  "id": "t198"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtAlgorithms.java",
+  "line": 43,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Java)",
+   "description": "## Description"
+  },
+  "id": "t087"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtAlgorithms.java",
+  "line": 44,
+  "claim": {
+   "name": "ECDSA-P-384-SHA-384",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "curve": "P-384"
+   }
+  },
+  "id": "t058"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtAlgorithms.java",
+  "line": 44,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Java)",
+   "description": "## Description"
+  },
+  "id": "t212"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtAlgorithms.java",
+  "line": 45,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Java)",
+   "description": "## Description"
+  },
+  "id": "t112"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtAlgorithms.java",
+  "line": 47,
+  "claim": {
+   "name": "RSA-PKCS1-1.5",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke",
+    "padding": "pkcs1v15"
+   }
+  },
+  "id": "t055"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtAlgorithms.java",
+  "line": 47,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Java)",
+   "description": "## Description"
+  },
+  "id": "t190"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/SignatureVerifier.java",
+  "line": 42,
+  "claim": {
+   "name": "RSA-PKCS1-1.5-SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "padding": "pkcs1v15",
+    "cryptoFunctions": [
+     "sign"
+    ]
+   }
+  },
+  "id": "t060"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/SignatureVerifier.java",
+  "line": 47,
+  "claim": {
+   "name": "ECDSA-P-256-SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "curve": "P-256",
+    "cryptoFunctions": [
+     "sign"
+    ]
+   }
+  },
+  "id": "t111"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/tls/MtlsClaimsEnhancer.java",
+  "line": 323,
+  "claim": {
+   "name": "X.509 certificate",
+   "assetType": "certificate",
+   "certificateProperties": {
+    "certificateFormat": "X.509"
+   }
+  },
+  "id": "t040"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/tls/TlsClientAuthentication.java",
+  "line": 284,
+  "claim": {
+   "name": "X.509 certificate",
+   "assetType": "certificate",
+   "certificateProperties": {
+    "certificateFormat": "X.509"
+   }
+  },
+  "id": "t106"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/ldap/PasswordComparisonAuthenticator.java",
+  "line": 55,
+  "claim": {
+   "name": "SHA-1",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "keyderive"
+    ]
+   }
+  },
+  "id": "t134"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/oauth/ExternalOAuthAuthenticationManager.java",
+  "line": 793,
+  "claim": {
+   "name": "HMAC-SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac",
+    "cryptoFunctions": [
+     "sign"
+    ]
+   }
+  },
+  "id": "t148"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/util/CachingPasswordEncoder.java",
+  "line": 50,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "t171"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/util/beans/BackwardsCompatibleDelegatingPasswordEncoder.java",
+  "line": 14,
+  "claim": {
+   "name": "bcrypt",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "kdf",
+    "cryptoFunctions": [
+     "keyderive"
+    ]
+   }
+  },
+  "id": "t127"
+ }
+]

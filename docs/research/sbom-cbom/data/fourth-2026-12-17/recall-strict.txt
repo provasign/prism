@@ -1,0 +1,30 @@
+
+== quantum-vulnerable: 283 reference sites
+  Prism v2.9.0 code           162 ( 57.2%, 95% CI 51.4-62.9)
+  Prism v2.12.0               162 ( 57.2%, 95% CI 51.4-62.9)
+  Candidate (ff924d6)         186 ( 65.7%, 95% CI 60.0-71.0)
+  Bearer 2.1.3 + pqc-rules     73 ( 25.8%, 95% CI 21.0-31.2)
+
+== standard-API: 483 reference sites
+  Prism v2.9.0 code           394 ( 81.6%, 95% CI 77.9-84.8)
+  Prism v2.12.0               394 ( 81.6%, 95% CI 77.9-84.8)
+  Candidate (ff924d6)         394 ( 81.6%, 95% CI 77.9-84.8)
+  Bearer 2.1.3 + pqc-rules     37 (  7.7%, 95% CI 5.6-10.4)
+
+== all sites: 1208 reference sites
+  Prism v2.9.0 code           588 ( 48.7%, 95% CI 45.9-51.5)
+  Prism v2.12.0               588 ( 48.7%, 95% CI 45.9-51.5)
+  Candidate (ff924d6)         641 ( 53.1%, 95% CI 50.2-55.9)
+  Bearer 2.1.3 + pqc-rules     76 (  6.3%, 95% CI 5.1-7.8)
+
+quantum-vulnerable per repository (v2.9.0 code / v2.12.0 / candidate / Bearer):
+  hanko                      21  11 / 11 / 18 / 10
+  gopass                     30  12 / 12 / 12 / 4
+  upspin                     50  45 / 45 / 45 / 20
+  pac4j                      63  40 / 40 / 40 / 19
+  uaa                        32  8 / 8 / 20 / 11
+  opscloud4                   1  0 / 0 / 1 / 0
+  wreq-python                 4  0 / 0 / 0 / 0
+  gun                        48  22 / 22 / 22 / 0
+  electerm                    9  1 / 1 / 3 / 0
+  nodewarden                 25  23 / 23 / 25 / 9

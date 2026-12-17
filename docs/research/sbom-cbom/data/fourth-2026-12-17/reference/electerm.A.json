@@ -1,0 +1,527 @@
+[
+ {
+  "repo": "electerm",
+  "file": "src/app/lib/enc.js",
+  "line": 25,
+  "api": "crypto.scrypt",
+  "what": "scrypt KDF (async, 32-byte key, GCM format)"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/lib/enc.js",
+  "line": 40,
+  "api": "crypto.randomBytes",
+  "what": "12-byte random IV for AES-256-GCM"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/lib/enc.js",
+  "line": 41,
+  "api": "crypto.randomBytes",
+  "what": "16-byte random salt for scrypt"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/lib/enc.js",
+  "line": 42,
+  "api": "crypto.scryptSync",
+  "what": "scrypt KDF, 32-byte key"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/lib/enc.js",
+  "line": 43,
+  "api": "crypto.createCipheriv",
+  "what": "AES-256-GCM encrypt (default algorithm)"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/lib/enc.js",
+  "line": 63,
+  "api": "crypto.scryptSync",
+  "what": "scrypt KDF, 32-byte key"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/lib/enc.js",
+  "line": 64,
+  "api": "crypto.createDecipheriv",
+  "what": "AES-256-GCM decrypt"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/lib/enc.js",
+  "line": 71,
+  "api": "crypto.scryptSync",
+  "what": "scrypt KDF, legacy static salt, 24-byte key"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/lib/enc.js",
+  "line": 72,
+  "api": "crypto.createDecipheriv",
+  "what": "AES-192-CBC decrypt, static zero IV (legacy)"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/lib/enc.js",
+  "line": 84,
+  "api": "crypto.randomBytes",
+  "what": "12-byte random IV for AES-256-GCM"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/lib/enc.js",
+  "line": 85,
+  "api": "crypto.randomBytes",
+  "what": "16-byte random salt for scrypt"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/lib/enc.js",
+  "line": 86,
+  "api": "crypto.scrypt",
+  "what": "scrypt KDF (async, 32-byte key)"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/lib/enc.js",
+  "line": 87,
+  "api": "crypto.createCipheriv",
+  "what": "AES-256-GCM encrypt (default algorithm)"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/lib/enc.js",
+  "line": 108,
+  "api": "crypto.createDecipheriv",
+  "what": "AES-256-GCM decrypt"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/lib/enc.js",
+  "line": 115,
+  "api": "scryptAsync",
+  "what": "scrypt KDF, legacy static salt, 24-byte key"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/lib/enc.js",
+  "line": 116,
+  "api": "crypto.createDecipheriv",
+  "what": "AES-192-CBC decrypt, static zero IV (legacy)"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/lib/auth.js",
+  "line": 82,
+  "api": "crypto.pbkdf2Sync",
+  "what": "PBKDF2-HMAC-SHA-512, 1000 iterations, 64 bytes (app password verifier)"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/lib/auth.js",
+  "line": 92,
+  "api": "crypto.randomBytes",
+  "what": "16-byte random salt for password hash"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/lib/storage-key.js",
+  "line": 30,
+  "api": "crypto.randomBytes",
+  "what": "32-byte random storage key (256-bit)"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/lib/ai-chat-files.js",
+  "line": 70,
+  "api": "crypto.randomBytes",
+  "what": "32-byte random AES-256 key"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/lib/ai-chat-files.js",
+  "line": 71,
+  "api": "crypto.randomBytes",
+  "what": "random IV/nonce for AES-256-GCM"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/lib/ai-chat-files.js",
+  "line": 72,
+  "api": "crypto.createCipheriv",
+  "what": "AES-256-GCM encrypt"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/lib/ai-chat-files.js",
+  "line": 134,
+  "api": "crypto.createDecipheriv",
+  "what": "AES-256-GCM decrypt"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/lib/ssh-config-path.js",
+  "line": 16,
+  "api": "crypto.createHash",
+  "what": "SHA-1 (ssh_config %C token)"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/lib/icon-download.js",
+  "line": 181,
+  "api": "crypto.createHash",
+  "what": "SHA-256 (content-derived file name)"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/widgets/widget-registry.js",
+  "line": 42,
+  "api": "crypto.createHash",
+  "what": "SHA-256 digest of canonical widget manifest"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/widgets/widget-registry.js",
+  "line": 192,
+  "api": "crypto.createHash",
+  "what": "SHA-256 digest of widget file"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/widgets/widget-mcp-server.js",
+  "line": 227,
+  "api": "crypto.timingSafeEqual",
+  "what": "constant-time API key comparison"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/widgets/widget-mcp-server.js",
+  "line": 241,
+  "api": "crypto.randomBytes",
+  "what": "16-byte random API key"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/widgets/client-assets.js",
+  "line": 157,
+  "api": "crypto.randomBytes",
+  "what": "16-byte random CSP nonce"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/build/bin/prepare-linux-tar.js",
+  "line": 11,
+  "api": "crypto.createHash",
+  "what": "SHA-256 of chrome-sandbox helper"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/ssh-known-hosts.js",
+  "line": 49,
+  "api": "crypto.createHmac",
+  "what": "HMAC-SHA-1 (hashed known_hosts host match)"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/ssh-known-hosts.js",
+  "line": 123,
+  "api": "ssh2 keyParser.parseKey",
+  "what": "SSH public host key parsing"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/ssh-known-hosts.js",
+  "line": 130,
+  "api": "crypto.createHash",
+  "what": "SHA-256 host key fingerprint"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/session-ssh/agent.js",
+  "line": 5,
+  "api": "crypto.createHash",
+  "what": "SHA-256 SSH key fingerprint"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/session-ssh/agent.js",
+  "line": 10,
+  "api": "ssh2 utils.parseKey",
+  "what": "SSH public key parsing"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/session-ssh/agent.js",
+  "line": 22,
+  "api": "ssh2 utils.parseKey",
+  "what": "SSH private key parsing, passphrase decrypt"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/session-ssh/agent.js",
+  "line": 39,
+  "api": "ssh2 utils.parseKey",
+  "what": "OpenSSH key blob parsing (openssh-key-v1)"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/session-ssh/signing-identities.js",
+  "line": 15,
+  "api": "ssh2 utils.parseKey",
+  "what": "SSH private key parse/decrypt with passphrase"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/session-ssh/signing-identities.js",
+  "line": 20,
+  "api": "ssh2 key.sign",
+  "what": "SSH publickey authentication signature, hash chosen by ssh2 (options.hash)"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/session-ssh/signing-identities.js",
+  "line": 51,
+  "api": "ssh2 utils.parseKey",
+  "what": "SSH private key parse/decrypt"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/session-ssh/signing-identities.js",
+  "line": 75,
+  "api": "ssh2 utils.parseKey",
+  "what": "SSH private key parse/decrypt"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/session-ssh/options.js",
+  "line": 53,
+  "api": "ssh2 utils.parseKey",
+  "what": "SSH public key file parsing"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/session-ssh/options.js",
+  "line": 123,
+  "api": "ssh2 algorithms option",
+  "what": "SSH kex/cipher/hmac/hostkey algorithm preference lists via bookmarkAlgorithms"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/session-ssh/connect.js",
+  "line": 84,
+  "api": "ssh2 algorithms option",
+  "what": "SSH legacy algorithm fallback list (algAlt)"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/session-ssh/connect.js",
+  "line": 95,
+  "api": "ssh2 algorithms option",
+  "what": "SSH legacy algorithm fallback list (algAlt)"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/ssh2-supported.js",
+  "line": 18,
+  "api": "ssh2 kex algorithm list",
+  "what": "SSH KEX: mlkem768x25519-sha256, sntrup761x25519, curve25519-sha256, DH group14-18, ecdh-sha2-nistp256/384/521, group-exchange, legacy sha1 groups"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/ssh2-supported.js",
+  "line": 39,
+  "api": "ssh2 hmac algorithm list",
+  "what": "SSH MACs: hmac-sha2-256/512, sha1, md5, ripemd160, -96 and etm variants"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/ssh2-alg.js",
+  "line": 7,
+  "api": "crypto.createDiffieHellmanGroup patch",
+  "what": "Diffie-Hellman groups replaced by diffie-hellman/browser implementation"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/ssh2-alg.js",
+  "line": 8,
+  "api": "crypto.createDiffieHellman patch",
+  "what": "Diffie-Hellman replaced by diffie-hellman/browser implementation"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/ssh2-alg.js",
+  "line": 32,
+  "api": "ssh2 cipher algorithm list",
+  "what": "SSH ciphers: aes-ctr/gcm/cbc, blowfish-cbc, 3des-cbc, arcfour (legacy fallback)"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/ssh2-alg.js",
+  "line": 49,
+  "api": "ssh2 serverHostKey algorithm list",
+  "what": "SSH host keys: ssh-rsa, ssh-ed25519, ecdsa-sha2-nistp256/384/521, ssh-dss, rsa-sha2-256/512 (legacy fallback)"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/common/ssh-keygen.js",
+  "line": 16,
+  "api": "ssh private key cipher",
+  "what": "aes256-ctr passphrase cipher for generated OpenSSH key"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/common/ssh-keygen.js",
+  "line": 99,
+  "api": "ssh2 utils.generateKeyPair",
+  "what": "SSH key pair generation: ed25519, RSA 2048/3072/4096, ECDSA 256/384/521"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/common/ssh-keygen.js",
+  "line": 132,
+  "api": "ssh2 generateKeyPair opts.cipher",
+  "what": "aes256-ctr private key passphrase encryption"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/widgets/widget-ssh-server.js",
+  "line": 416,
+  "api": "ssh2 utils.generateKeyPairSync",
+  "what": "Ed25519 SSH server host key generation"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/widgets/widget-ssh-server.js",
+  "line": 419,
+  "api": "ssh2 Server hostKeys",
+  "what": "SSH server host key (Ed25519)"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/rdp-proxy.js",
+  "line": 554,
+  "api": "forge.pki.certificateToAsn1",
+  "what": "X.509 certificate to ASN.1/DER conversion"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/rdp-proxy.js",
+  "line": 608,
+  "api": "tls.connect",
+  "what": "RDP TLS client, default protocol versions/ciphers"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/rdp-proxy.js",
+  "line": 613,
+  "api": "tls.connect rejectUnauthorized",
+  "what": "TLS certificate verification disabled (self-signed RDP servers)"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/rdp-proxy.js",
+  "line": 654,
+  "api": "forge.tls.createConnection",
+  "what": "node-forge TLS client fallback, accepts all certificates"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/rdp-proxy.js",
+  "line": 813,
+  "api": "tls.connect maxVersion",
+  "what": "TLS max version 1.2 (RDP fallback strategy)"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/rdp-proxy.js",
+  "line": 814,
+  "api": "tls.connect ciphers",
+  "what": "TLS cipher list AES256-GCM-SHA384:AES128-GCM-SHA256:AES128-SHA (RSA key exchange)"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/spice-proxy.js",
+  "line": 217,
+  "api": "tls.connect",
+  "what": "SPICE TLS client with optional CA"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/spice-proxy.js",
+  "line": 220,
+  "api": "tls.connect ca",
+  "what": "custom CA certificate trust"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/spice-proxy.js",
+  "line": 221,
+  "api": "tls.connect rejectUnauthorized",
+  "what": "certificate verification only when CA supplied"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/spice-proxy.js",
+  "line": 226,
+  "api": "tls.checkServerIdentity",
+  "what": "certificate hostname verification"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/spice-proxy.js",
+  "line": 234,
+  "api": "X.509 certificate subject match",
+  "what": "peer certificate host-subject check"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/webdav-sync.js",
+  "line": 25,
+  "api": "https-proxy-agent rejectUnauthorized",
+  "what": "TLS certificate verification disabled"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/webdav-sync.js",
+  "line": 32,
+  "api": "https.Agent rejectUnauthorized",
+  "what": "TLS certificate verification disabled"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/webdav-sync.js",
+  "line": 33,
+  "api": "https.Agent rejectUnauthorized",
+  "what": "TLS certificate verification disabled"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/ftp-client.js",
+  "line": 104,
+  "api": "basic-ftp useTLS",
+  "what": "FTPS explicit TLS upgrade with secureOptions"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/lib/windows-intermediates.js",
+  "line": 9,
+  "api": "tls.setDefaultCACertificates",
+  "what": "adds Windows intermediate CA certificates (PEM) to trust store"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/lib/system-ca.js",
+  "line": 126,
+  "api": "X509Store (PowerShell)",
+  "what": "reads X.509 certificates from Windows CA store"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/server.js",
+  "line": 51,
+  "api": "tls.getCACertificates",
+  "what": "reads system CA certificate store"
+ }
+]

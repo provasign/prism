@@ -1,0 +1,806 @@
+[
+ {
+  "repo": "crypto-attacks",
+  "file": "test/test_cbc.py",
+  "line": 22,
+  "claim": {
+   "name": "AES",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "block-cipher"
+   }
+  },
+  "id": "t170"
+ },
+ {
+  "repo": "crypto-attacks",
+  "file": "test/test_gcm.py",
+  "line": 25,
+  "claim": {
+   "name": "AES",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "block-cipher"
+   }
+  },
+  "id": "t019"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/common/ssh-keygen.js",
+  "line": 137,
+  "claim": {
+   "name": "Quantum-vulnerable key pair generation (JavaScript)",
+   "description": "## Description"
+  },
+  "id": "t078"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/lib/enc.js",
+  "line": 25,
+  "claim": {
+   "name": "scrypt",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "kdf",
+    "cryptoFunctions": [
+     "keyderive"
+    ]
+   }
+  },
+  "id": "t172"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/lib/enc.js",
+  "line": 43,
+  "claim": {
+   "name": "unspecified algorithm",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "other",
+    "cryptoFunctions": [
+     "encrypt"
+    ]
+   }
+  },
+  "id": "t056"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/rdp-proxy.js",
+  "line": 812,
+  "claim": {
+   "name": "TLS version capped below 1.3 (JavaScript)",
+   "description": "## Description"
+  },
+  "id": "t197"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/rdp-proxy.js",
+  "line": 814,
+  "claim": {
+   "name": "AES-128-CBC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "block-cipher",
+    "parameterSetIdentifier": "128",
+    "mode": "cbc"
+   }
+  },
+  "id": "t054"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/rdp-proxy.js",
+  "line": 814,
+  "claim": {
+   "name": "TLS_RSA_WITH_AES_128_CBC_SHA",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "tls",
+    "cipherSuites": [
+     {
+      "name": "TLS_RSA_WITH_AES_128_CBC_SHA",
+      "algorithms": [
+       "crypto/algorithm/RSA",
+       "crypto/algorithm/AES-128-CBC",
+       "crypto/algorithm/HMAC-SHA-1"
+      ],
+      "identifiers": [
+       "0x00,0x2F"
+      ]
+     }
+    ]
+   }
+  },
+  "id": "t118"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/ssh2-alg.js",
+  "line": 37,
+  "claim": {
+   "name": "AES-128-GCM",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "ae",
+    "parameterSetIdentifier": "128",
+    "mode": "gcm"
+   }
+  },
+  "id": "t152"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/ssh2-alg.js",
+  "line": 39,
+  "claim": {
+   "name": "AES-256-GCM",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "ae",
+    "parameterSetIdentifier": "256",
+    "mode": "gcm"
+   }
+  },
+  "id": "t218"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/ssh2-alg.js",
+  "line": 44,
+  "claim": {
+   "name": "3DES-CBC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "block-cipher",
+    "mode": "cbc"
+   }
+  },
+  "id": "t228"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/ssh2-alg.js",
+  "line": 54,
+  "claim": {
+   "name": "ECDSA-P-521-SHA-512",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "curve": "P-521"
+   }
+  },
+  "id": "t093"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/ssh2-alg.js",
+  "line": 57,
+  "claim": {
+   "name": "RSA-PKCS1-1.5-SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "padding": "pkcs1v15"
+   }
+  },
+  "id": "t073"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/ssh2-supported.js",
+  "line": 19,
+  "claim": {
+   "name": "X25519MLKEM768",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "key-agree"
+   }
+  },
+  "id": "t122"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/ssh2-supported.js",
+  "line": 20,
+  "claim": {
+   "name": "sntrup761x25519-sha512",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "key-agree"
+   }
+  },
+  "id": "t196"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/ssh2-supported.js",
+  "line": 23,
+  "claim": {
+   "name": "x25519",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "key-agree",
+    "curve": "Curve25519"
+   }
+  },
+  "id": "t186"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/ssh2-supported.js",
+  "line": 27,
+  "claim": {
+   "name": "FFDH-6144",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "key-agree",
+    "parameterSetIdentifier": "6144"
+   }
+  },
+  "id": "t224"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/ssh2-supported.js",
+  "line": 30,
+  "claim": {
+   "name": "ECDH-P-384",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "key-agree",
+    "curve": "P-384"
+   }
+  },
+  "id": "t005"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/ssh2-supported.js",
+  "line": 31,
+  "claim": {
+   "name": "ECDH-P-521",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "key-agree",
+    "curve": "P-521"
+   }
+  },
+  "id": "t042"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/ssh2-supported.js",
+  "line": 32,
+  "claim": {
+   "name": "FFDH",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "key-agree"
+   }
+  },
+  "id": "t155"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/ssh2-supported.js",
+  "line": 36,
+  "claim": {
+   "name": "FFDH",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "key-agree"
+   }
+  },
+  "id": "t136"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/ssh2-supported.js",
+  "line": 37,
+  "claim": {
+   "name": "FFDH-1024",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "key-agree",
+    "parameterSetIdentifier": "1024"
+   }
+  },
+  "id": "t103"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/build/bin/local-ssh-test-server.sh",
+  "line": 215,
+  "claim": {
+   "name": "Ed25519",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature"
+   }
+  },
+  "id": "t100"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/crypto/age/recipients_test.go",
+  "line": 27,
+  "claim": {
+   "name": "SSH",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "ssh"
+   }
+  },
+  "id": "t188"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/crypto/age/recipients_test.go",
+  "line": 30,
+  "claim": {
+   "name": "SSH",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "ssh"
+   }
+  },
+  "id": "t183"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/crypto/gpg/cli/keyring_test.go",
+  "line": 25,
+  "claim": {
+   "name": "OpenPGP public key",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "public-key",
+    "format": "OpenPGP"
+   }
+  },
+  "id": "t070"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/secretservice/crypto/dh.go",
+  "line": 143,
+  "claim": {
+   "name": "AES",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "block-cipher"
+   }
+  },
+  "id": "t213"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/secretservice/crypto/dh.go",
+  "line": 152,
+  "claim": {
+   "name": "AES",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "block-cipher"
+   }
+  },
+  "id": "t146"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/secretservice/crypto/dh.go",
+  "line": 189,
+  "claim": {
+   "name": "AES-CBC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "block-cipher",
+    "mode": "cbc",
+    "cryptoFunctions": [
+     "decrypt"
+    ]
+   }
+  },
+  "id": "t192"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/fsutil/fsutil_test.go",
+  "line": 143,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "t059"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/passkey/cose.go",
+  "line": 74,
+  "claim": {
+   "name": "RSA-PKCS1-1.5-SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "padding": "pkcs1v15"
+   }
+  },
+  "id": "t208"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/passkey/cose.go",
+  "line": 115,
+  "claim": {
+   "name": "Quantum-vulnerable key pair generation (Go)",
+   "description": "## Description"
+  },
+  "id": "t121"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/passkey/cose.go",
+  "line": 122,
+  "claim": {
+   "name": "Quantum-vulnerable key pair generation (Go)",
+   "description": "## Description"
+  },
+  "id": "t174"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/passkey/cose.go",
+  "line": 129,
+  "claim": {
+   "name": "Quantum-vulnerable key pair generation (Go)",
+   "description": "## Description"
+  },
+  "id": "t021"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/passkey/cose.go",
+  "line": 158,
+  "claim": {
+   "name": "Quantum-vulnerable key pair generation (Go)",
+   "description": "## Description"
+  },
+  "id": "t022"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/passkey/cose.go",
+  "line": 250,
+  "claim": {
+   "name": "private key",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "private-key"
+   }
+  },
+  "id": "t128"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/passkey/cose_test.go",
+  "line": 184,
+  "claim": {
+   "name": "ECDSA-P-384",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "curve": "P-384",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  },
+  "id": "t211"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/passkey/credential_test.go",
+  "line": 36,
+  "claim": {
+   "name": "SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  },
+  "id": "t096"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/passkey/helpers_test.go",
+  "line": 47,
+  "claim": {
+   "name": "Ed25519",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  },
+  "id": "t123"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/passkey/helpers_test.go",
+  "line": 116,
+  "claim": {
+   "name": "public key",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "public-key"
+   }
+  },
+  "id": "t151"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/pwgen/pwgen_test.go",
+  "line": 42,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "t206"
+ },
+ {
+  "repo": "gopass",
+  "file": "tests/secret_service_dh_test.go",
+  "line": 83,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "t108"
+ },
+ {
+  "repo": "gun",
+  "file": "examples/react-native/src/extensions/sea.js",
+  "line": 334,
+  "claim": {
+   "name": "unspecified algorithm",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "other",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  },
+  "id": "t161"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 57,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "t135"
+ },
+ {
+  "repo": "gun",
+  "file": "test/https/server.csr",
+  "line": 1,
+  "claim": {
+   "name": "certificate request mark",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "other",
+    "algorithmRef": "crypto/algorithm/RSA-1024",
+    "size": 1024,
+    "format": "PEM"
+   }
+  },
+  "id": "t109"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/cmd/siwa/siwa.go",
+  "line": 56,
+  "claim": {
+   "name": "ECDSA-P-256-SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "curve": "P-256",
+    "cryptoFunctions": [
+     "sign"
+    ]
+   }
+  },
+  "id": "t011"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/cmd/siwa/siwa.go",
+  "line": 56,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Go)",
+   "description": "## Description"
+  },
+  "id": "t074"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/crypto/aes_gcm/aes_gcm.go",
+  "line": 82,
+  "claim": {
+   "name": "AES",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "block-cipher"
+   }
+  },
+  "id": "t179"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/crypto/jwk/aws_kms/adapter.go",
+  "line": 101,
+  "claim": {
+   "name": "SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  },
+  "id": "t035"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/crypto/jwk/aws_kms/adapter.go",
+  "line": 102,
+  "claim": {
+   "name": "Quantum-vulnerable cloud KMS key or algorithm (Go)",
+   "description": "## Description"
+  },
+  "id": "t013"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/crypto/jwk/aws_kms/adapter.go",
+  "line": 104,
+  "claim": {
+   "name": "Quantum-vulnerable cloud KMS key or algorithm (Go)",
+   "description": "## Description"
+  },
+  "id": "t145"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/crypto/jwk/aws_kms/adapter.go",
+  "line": 106,
+  "claim": {
+   "name": "Quantum-vulnerable cloud KMS key or algorithm (Go)",
+   "description": "## Description"
+  },
+  "id": "t084"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/crypto/jwk/aws_kms/adapter.go",
+  "line": 138,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Go)",
+   "description": "## Description"
+  },
+  "id": "t007"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/crypto/jwk/aws_kms/adapter.go",
+  "line": 144,
+  "claim": {
+   "name": "RSA-PKCS1-1.5-SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "padding": "pkcs1v15",
+    "cryptoFunctions": [
+     "verify"
+    ]
+   }
+  },
+  "id": "t048"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/crypto/jwk/aws_kms/adapter.go",
+  "line": 144,
+  "claim": {
+   "name": "Quantum-vulnerable digital signature (Go)",
+   "description": "## Description"
+  },
+  "id": "t062"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/crypto/jwk/aws_kms/manager.go",
+  "line": 33,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Go)",
+   "description": "## Description"
+  },
+  "id": "t064"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/crypto/jwk/local_db/generator_rsa.go",
+  "line": 16,
+  "claim": {
+   "name": "Quantum-vulnerable key pair generation (Go)",
+   "description": "## Description"
+  },
+  "id": "t014"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/crypto/jwk/local_db/generator_rsa.go",
+  "line": 33,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Go)",
+   "description": "## Description"
+  },
+  "id": "t016"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/crypto/jwk/local_db/generator_rsa.go",
+  "line": 33,
+  "claim": {
+   "name": "RSA-PKCS1-1.5-SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "padding": "pkcs1v15",
+    "cryptoFunctions": [
+     "sign"
+    ]
+   }
+  },
+  "id": "t232"
+ }
+]

@@ -1,0 +1,297 @@
+[
+ {
+  "id": "t180",
+  "verdict": "CORRECT",
+  "reason": "jwt.Sign with RS256 signs a JWT."
+ },
+ {
+  "id": "t210",
+  "verdict": "CORRECT",
+  "reason": "jwt.Sign with RS256 is RSA PKCS1v15 SHA-256 signing."
+ },
+ {
+  "id": "t065",
+  "verdict": "PARTIAL",
+  "reason": "RS256 verification, not sign; algorithm right, function stated is wrong."
+ },
+ {
+  "id": "t163",
+  "verdict": "CORRECT",
+  "reason": "Default TOTP algorithm set to SHA1 (HMAC-SHA-1)."
+ },
+ {
+  "id": "t067",
+  "verdict": "PARTIAL",
+  "reason": "hotp.ValidateCustom is HMAC; hash is configurable, default SHA-1."
+ },
+ {
+  "id": "t071",
+  "verdict": "WRONG",
+  "reason": "totp.Generate only creates a secret; no MAC computed."
+ },
+ {
+  "id": "t154",
+  "verdict": "CORRECT",
+  "reason": "totp.GenerateCode defaults to HMAC-SHA-1."
+ },
+ {
+  "id": "t032",
+  "verdict": "CORRECT",
+  "reason": "totp.GenerateCode defaults to HMAC-SHA-1."
+ },
+ {
+  "id": "t138",
+  "verdict": "CORRECT",
+  "reason": "totp.GenerateCode defaults to HMAC-SHA-1."
+ },
+ {
+  "id": "t041",
+  "verdict": "CORRECT",
+  "reason": "totp.GenerateCode defaults to HMAC-SHA-1."
+ },
+ {
+  "id": "t004",
+  "verdict": "CORRECT",
+  "reason": "totp.GenerateCode defaults to HMAC-SHA-1."
+ },
+ {
+  "id": "t092",
+  "verdict": "CORRECT",
+  "reason": "x509.CreateCertificate builds an X.509 certificate; line is its template argument."
+ },
+ {
+  "id": "t202",
+  "verdict": "CORRECT",
+  "reason": "jwt.Sign with RS256 signs with RSA PKCS1v15 SHA-256."
+ },
+ {
+  "id": "t120",
+  "verdict": "PARTIAL",
+  "reason": "GenerateCodeCustom with SHA1: HMAC-SHA-1, claim says unspecified MAC."
+ },
+ {
+  "id": "t110",
+  "verdict": "CORRECT",
+  "reason": "rsa.GenerateKey generates an RSA key pair."
+ },
+ {
+  "id": "t231",
+  "verdict": "CORRECT",
+  "reason": "rsa.GenerateKey RSA keygen."
+ },
+ {
+  "id": "t098",
+  "verdict": "PARTIAL",
+  "reason": "sha256 is used inside HMAC-SHA-256, not as a plain digest."
+ },
+ {
+  "id": "t102",
+  "verdict": "CORRECT",
+  "reason": "crypto.getRandomValues CSPRNG call."
+ },
+ {
+  "id": "t017",
+  "verdict": "CORRECT",
+  "reason": "crypto.subtle.digest SHA-256."
+ },
+ {
+  "id": "t037",
+  "verdict": "CORRECT",
+  "reason": "HS256 token signed by hmacSha256 with JWT_SECRET."
+ },
+ {
+  "id": "t216",
+  "verdict": "CORRECT",
+  "reason": "JWT header HS256, signed with HMAC-SHA-256 key."
+ },
+ {
+  "id": "t229",
+  "verdict": "CORRECT",
+  "reason": "JWT header HS256, HMAC-SHA-256 signing."
+ },
+ {
+  "id": "t052",
+  "verdict": "PARTIAL",
+  "reason": "HMAC verify; key imported with SHA-256, so hash not stated."
+ },
+ {
+  "id": "t072",
+  "verdict": "PARTIAL",
+  "reason": "HMAC sign; key imported with SHA-256, so hash not stated."
+ },
+ {
+  "id": "t050",
+  "verdict": "CORRECT",
+  "reason": "generateKey RSA-OAEP 2048 key pair."
+ },
+ {
+  "id": "t095",
+  "verdict": "CORRECT",
+  "reason": "crypto.subtle.encrypt RSA-OAEP."
+ },
+ {
+  "id": "t167",
+  "verdict": "CORRECT",
+  "reason": "RSA-OAEP decrypt with private key; RSA encryption use."
+ },
+ {
+  "id": "t175",
+  "verdict": "PARTIAL",
+  "reason": "RSA-OAEP import; code fixes SHA-1 hash, not stated."
+ },
+ {
+  "id": "t026",
+  "verdict": "CORRECT",
+  "reason": "crypto.subtle.encrypt RSA-OAEP."
+ },
+ {
+  "id": "t018",
+  "verdict": "CORRECT",
+  "reason": "generateKey RSA-OAEP with SHA-1, 2048 bits."
+ },
+ {
+  "id": "t038",
+  "verdict": "PARTIAL",
+  "reason": "RSA-OAEP keygen; SHA-1 hash and 2048 bits fixed in code, not stated."
+ },
+ {
+  "id": "t085",
+  "verdict": "CORRECT",
+  "reason": "crypto.getRandomValues CSPRNG call."
+ },
+ {
+  "id": "t222",
+  "verdict": "CORRECT",
+  "reason": "generateKey Ed25519."
+ },
+ {
+  "id": "t057",
+  "verdict": "PARTIAL",
+  "reason": "Only the ssh-ed25519 type string in key serialization; key generated at 87."
+ },
+ {
+  "id": "t124",
+  "verdict": "CORRECT",
+  "reason": "generateKey RSASSA-PKCS1-v1_5 RSA key pair."
+ },
+ {
+  "id": "t009",
+  "verdict": "PARTIAL",
+  "reason": "Serializes RSA key blob; key is a signature key, not pke, line is serialization."
+ },
+ {
+  "id": "t076",
+  "verdict": "PARTIAL",
+  "reason": "Serializes RSA key blob; key is a signature key, not pke."
+ },
+ {
+  "id": "t039",
+  "verdict": "PARTIAL",
+  "reason": "Only the ssh-ed25519 type string in key serialization."
+ },
+ {
+  "id": "t230",
+  "verdict": "CORRECT",
+  "reason": "generateKey Ed25519."
+ },
+ {
+  "id": "t104",
+  "verdict": "WRONG",
+  "reason": "Compares JSch key-type constant to label a string; no DSA operation."
+ },
+ {
+  "id": "t029",
+  "verdict": "WRONG",
+  "reason": "Compares JSch key-type constant to label a string; no RSA operation."
+ },
+ {
+  "id": "t024",
+  "verdict": "CORRECT",
+  "reason": "BCryptPasswordEncoder is bcrypt password hashing."
+ },
+ {
+  "id": "t003",
+  "verdict": "CORRECT",
+  "reason": "BCrypt.gensalt/hashpw bcrypt hashing."
+ },
+ {
+  "id": "t193",
+  "verdict": "CORRECT",
+  "reason": "BCrypt.checkpw bcrypt verification."
+ },
+ {
+  "id": "t101",
+  "verdict": "CORRECT",
+  "reason": "KeyPairGenerator RSA genKeyPair."
+ },
+ {
+  "id": "t164",
+  "verdict": "PARTIAL",
+  "reason": "Line covers ES256/384/512 key generation; P-384 and sign not fixed here."
+ },
+ {
+  "id": "t043",
+  "verdict": "CORRECT",
+  "reason": "Returns EdDSA as JWT algorithm."
+ },
+ {
+  "id": "t233",
+  "verdict": "CORRECT",
+  "reason": "Returns ES256 JWT algorithm."
+ },
+ {
+  "id": "t119",
+  "verdict": "CORRECT",
+  "reason": "Returns ES384 JWT algorithm."
+ },
+ {
+  "id": "t020",
+  "verdict": "CORRECT",
+  "reason": "Returns ES512 JWT algorithm."
+ },
+ {
+  "id": "t044",
+  "verdict": "CORRECT",
+  "reason": "Returns RS512 JWT algorithm."
+ },
+ {
+  "id": "t116",
+  "verdict": "CORRECT",
+  "reason": "Returns RS384 JWT algorithm."
+ },
+ {
+  "id": "t149",
+  "verdict": "CORRECT",
+  "reason": "Returns RS256 JWT algorithm."
+ },
+ {
+  "id": "t209",
+  "verdict": "CORRECT",
+  "reason": "MACSigner is HMAC signing; hash depends on HS alg."
+ },
+ {
+  "id": "t139",
+  "verdict": "CORRECT",
+  "reason": "Ed25519Signer digital signature."
+ },
+ {
+  "id": "t081",
+  "verdict": "CORRECT",
+  "reason": "ECDSASigner digital signature."
+ },
+ {
+  "id": "t199",
+  "verdict": "PARTIAL",
+  "reason": "Generates a 256-bit octet secret key used for MACSigner; MAC itself not here."
+ },
+ {
+  "id": "t140",
+  "verdict": "CORRECT",
+  "reason": "RSAKeyGenerator(2048) RSA keygen."
+ },
+ {
+  "id": "t049",
+  "verdict": "CORRECT",
+  "reason": "Default accepted JWS algorithms for DPoP proof verification."
+ }
+]

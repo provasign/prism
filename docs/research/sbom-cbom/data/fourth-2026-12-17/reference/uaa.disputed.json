@@ -1,0 +1,498 @@
+[
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtAlgorithms.java",
+  "line": 38,
+  "api": "sigAlgs.put",
+  "what": "RS512 -> SHA512withRSA",
+  "id": "uaa-1"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtAlgorithms.java",
+  "line": 39,
+  "api": "sigAlgs.put",
+  "what": "PS256 -> SHA256withRSAandMGF1",
+  "id": "uaa-2"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtAlgorithms.java",
+  "line": 40,
+  "api": "sigAlgs.put",
+  "what": "PS384 -> SHA384withRSAandMGF1",
+  "id": "uaa-3"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtAlgorithms.java",
+  "line": 41,
+  "api": "sigAlgs.put",
+  "what": "PS512 -> SHA512withRSAandMGF1",
+  "id": "uaa-4"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtAlgorithms.java",
+  "line": 42,
+  "api": "sigAlgs.put",
+  "what": "ES256 -> SHA256withECDSA",
+  "id": "uaa-5"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtAlgorithms.java",
+  "line": 43,
+  "api": "sigAlgs.put",
+  "what": "ES256K -> SHA256withECDSA",
+  "id": "uaa-6"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtAlgorithms.java",
+  "line": 44,
+  "api": "sigAlgs.put",
+  "what": "ES384 -> SHA384withECDSA",
+  "id": "uaa-7"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtAlgorithms.java",
+  "line": 45,
+  "api": "sigAlgs.put",
+  "what": "ES512 -> SHA512withECDSA",
+  "id": "uaa-8"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtHelper.java",
+  "line": 173,
+  "api": "JWSObject.sign",
+  "what": "JWS signature with configured signer (RS/ES/HS)",
+  "id": "uaa-9"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtHelper.java",
+  "line": 256,
+  "api": "JWSVerificationKeySelector",
+  "what": "JWS verification key selection by header alg",
+  "id": "uaa-10"
+ },
+ {
+  "repo": "uaa",
+  "file": "model/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwk/JsonWebKey.java",
+  "line": 197,
+  "api": "pemEncodePublicKey",
+  "what": "PEM SubjectPublicKeyInfo serialization of public key",
+  "id": "uaa-11"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/tls/TlsClientAuthentication.java",
+  "line": 284,
+  "api": "X509Certificate.getSubjectX500Principal",
+  "what": "client certificate subject DN claim mapping",
+  "id": "uaa-12"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/tls/TlsClientAuthSubjectMatcher.java",
+  "line": 124,
+  "api": "X509Certificate.getSubjectAlternativeNames",
+  "what": "client certificate SAN match",
+  "id": "uaa-13"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/tls/MtlsClaimsEnhancer.java",
+  "line": 211,
+  "api": "cnf x5t#S256 claim",
+  "what": "certificate-bound access token confirmation (RFC 8705)",
+  "id": "uaa-14"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/web/tomcat/NoAcceptedIssuersTrustManager.java",
+  "line": 31,
+  "api": "X509TrustManager",
+  "what": "trust manager that accepts any client cert at TLS layer, no accepted issuers",
+  "id": "uaa-15"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/ldap/ProcessLdapProperties.java",
+  "line": 121,
+  "api": "DefaultTlsDirContextAuthenticationStrategy",
+  "what": "LDAP StartTLS",
+  "id": "uaa-16"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/ldap/ProcessLdapProperties.java",
+  "line": 124,
+  "api": "ExternalTlsDirContextAuthenticationStrategy",
+  "what": "LDAP StartTLS with external (client cert) auth",
+  "id": "uaa-17"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/saml/SignatureAlgorithm.java",
+  "line": 21,
+  "api": "enum SignatureAlgorithm INVALID",
+  "what": "default RSA-SHA256 signature and SHA-256 digest",
+  "id": "uaa-18"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/saml/SamlMetadataEntityDescriptorCustomizer.java",
+  "line": 206,
+  "api": "CredentialSupport.getSimpleCredential",
+  "what": "SAML signing credential from cert and private key",
+  "id": "uaa-19"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/saml/SamlMetadataEntityDescriptorCustomizer.java",
+  "line": 221,
+  "api": "X509KeyInfoGeneratorFactory",
+  "what": "X.509 KeyInfo in signature",
+  "id": "uaa-20"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/saml/OpenSamlVerificationUtils.java",
+  "line": 70,
+  "api": "new BasicX509Credential",
+  "what": "SAML verification credential from IdP certificate",
+  "id": "uaa-21"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/saml/OpenSamlVerificationUtils.java",
+  "line": 103,
+  "api": "SAMLSignatureProfileValidator",
+  "what": "SAML signature profile validation",
+  "id": "uaa-22"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/saml/OpenSamlVerificationUtils.java",
+  "line": 112,
+  "api": "SignatureTrustEngine.validate",
+  "what": "SAML XML signature verification",
+  "id": "uaa-23"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/saml/OpenSamlDecryptionUtils.java",
+  "line": 103,
+  "api": "CredentialSupport.getSimpleCredential",
+  "what": "SAML decryption credential from cert and private key",
+  "id": "uaa-24"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/saml/OpenSaml5AuthenticationProvider.java",
+  "line": 464,
+  "api": "SAML20AssertionValidators.createSignatureValidator",
+  "what": "SAML assertion signature validation",
+  "id": "uaa-25"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/ldap/PasswordComparisonAuthenticator.java",
+  "line": 95,
+  "api": "PasswordEncoder.encode",
+  "what": "LDAP password comparison with encoded password",
+  "id": "uaa-26"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/ldap/DynamicPasswordComparator.java",
+  "line": 40,
+  "api": "PasswordUtil.findAlgorithm",
+  "what": "LDAP password hash algorithm detection ({sha})",
+  "id": "uaa-27"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/util/CachingPasswordEncoder.java",
+  "line": 91,
+  "api": "PasswordEncoder.matches",
+  "what": "bcrypt verification behind cache",
+  "id": "uaa-28"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/util/UaaTokenUtils.java",
+  "line": 200,
+  "api": "SignedJWT.sign",
+  "what": "JWS signature with supplied JWSSigner",
+  "id": "uaa-29"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtClientAuthentication.java",
+  "line": 262,
+  "api": "JWK.parse",
+  "what": "JWK public key parse for client assertion verification",
+  "id": "uaa-30"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/oauth/OidcMetadataFetcher.java",
+  "line": 385,
+  "api": "JWKSet.parse",
+  "what": "remote JWK set parse",
+  "id": "uaa-31"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/SignatureVerifier.java",
+  "line": 42,
+  "api": "JWSAlgorithm.RS256",
+  "what": "default RS256 verify algorithm for RSA key",
+  "id": "uaa-32"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/SignatureVerifier.java",
+  "line": 47,
+  "api": "JWSAlgorithm.ES256",
+  "what": "default ES256 verify algorithm for EC key",
+  "id": "uaa-33"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/SignatureVerifier.java",
+  "line": 55,
+  "api": "JWSAlgorithm.HS256",
+  "what": "default HS256 verify algorithm for oct key",
+  "id": "uaa-34"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/SignatureVerifier.java",
+  "line": 72,
+  "api": "ECKey.SUPPORTED_CURVES",
+  "what": "EC curve whitelist check (P-256/P-384/P-521/secp256k1)",
+  "id": "uaa-35"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtAlgorithms.java",
+  "line": 24,
+  "api": "JwtAlgorithms.DEFAULT_HMAC",
+  "what": "HMACSHA256",
+  "id": "uaa-36"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtAlgorithms.java",
+  "line": 26,
+  "api": "JwtAlgorithms.DEFAULT_RSA",
+  "what": "SHA256withRSA (used by KeyWithCert key-match test)",
+  "id": "uaa-37"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtClientAuthentication.java",
+  "line": 337,
+  "api": "JWSAlgorithm.RS256",
+  "what": "default RS256 for client assertion signing",
+  "id": "uaa-38"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/oauth/ExternalOAuthProviderConfigurator.java",
+  "line": 111,
+  "api": "S256PkceVerifier.compute",
+  "what": "SHA-256 PKCE code challenge",
+  "id": "uaa-39"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/oauth/ExternalOAuthProviderConfigurator.java",
+  "line": 139,
+  "api": "UaaRandomStringUtil.getSecureRandom",
+  "what": "secure random state parameter (22 chars)",
+  "id": "uaa-40"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/oauth/ExternalOAuthProviderConfigurator.java",
+  "line": 143,
+  "api": "UaaRandomStringUtil.getSecureRandom",
+  "what": "secure random PKCE code verifier (128 chars)",
+  "id": "uaa-41"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/OpenIdSessionStateCalculator.java",
+  "line": 25,
+  "api": "SecureRandom.nextBytes",
+  "what": "32-byte random salt",
+  "id": "uaa-42"
+ },
+ {
+  "repo": "uaa",
+  "file": "model/src/main/java/org/cloudfoundry/identity/uaa/oauth/common/util/RandomValueStringGenerator.java",
+  "line": 52,
+  "api": "Random.nextBytes",
+  "what": "random bytes for token/code strings",
+  "id": "uaa-43"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/util/CachingPasswordEncoder.java",
+  "line": 118,
+  "api": "MessageDigest.digest",
+  "what": "25-iteration salted SHA-256 cache key",
+  "id": "uaa-44"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/beans/OauthEndpointBeanConfiguration.java",
+  "line": 182,
+  "api": "CachingPasswordEncoder",
+  "what": "SHA-256 cache wrapper over bcrypt encoder",
+  "id": "uaa-45"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/ldap/PasswordComparisonAuthenticator.java",
+  "line": 55,
+  "api": "LdapShaPasswordEncoder",
+  "what": "LDAP SHA password encoder (SHA-1)",
+  "id": "uaa-46"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/util/KeyWithCert.java",
+  "line": 90,
+  "api": "getJavaAlgorithm",
+  "what": "EC key -> ECDSA",
+  "id": "uaa-47"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/util/KeyWithCert.java",
+  "line": 92,
+  "api": "JwtAlgorithms.DEFAULT_RSA",
+  "what": "RSA key -> SHA256withRSA",
+  "id": "uaa-48"
+ },
+ {
+  "repo": "uaa",
+  "file": "model/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwk/JsonWebKey.java",
+  "line": 190,
+  "api": "JsonWebKey.pemEncodePublicKey",
+  "what": "PEM SubjectPublicKeyInfo serialization of public key",
+  "id": "uaa-49"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/tls/TlsClientAuthentication.java",
+  "line": 405,
+  "api": "EKU_CLIENT_AUTH",
+  "what": "extended key usage id-kp-clientAuth 1.3.6.1.5.5.7.3.2",
+  "id": "uaa-50"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/web/tomcat/BCJSSESSLContext.java",
+  "line": 44,
+  "api": "Security.getProvider(BouncyCastleJsseProvider)",
+  "what": "BCJSSE provider lookup",
+  "id": "uaa-51"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/web/tomcat/BCJSSESSLContext.java",
+  "line": 58,
+  "api": "SSLContext.init",
+  "what": "server TLS context key/trust managers",
+  "id": "uaa-52"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/web/tomcat/NoAcceptedIssuersTrustManager.java",
+  "line": 34,
+  "api": "X509TrustManager.checkClientTrusted",
+  "what": "trust manager that performs no CA validation",
+  "id": "uaa-53"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/web/tomcat/NoAcceptedIssuersTrustManager.java",
+  "line": 42,
+  "api": "X509TrustManager.checkServerTrusted",
+  "what": "trust manager that performs no CA validation",
+  "id": "uaa-54"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/saml/SamlConfiguration.java",
+  "line": 80,
+  "api": "CONFIG_PROPERTY_ECDH_DEFAULT_KDF",
+  "what": "OpenSAML ECDH default KDF PBKDF2",
+  "id": "uaa-55"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/saml/SamlConfiguration.java",
+  "line": 135,
+  "api": "SignatureAlgorithm.valueOf",
+  "what": "SAML signature algorithm selection from config (SHA1/SHA256/SHA512)",
+  "id": "uaa-56"
+ },
+ {
+  "repo": "uaa",
+  "file": "uaa/src/main/webapp/resources/javascripts/session/session.js",
+  "line": 5,
+  "api": "sjcl.hash.sha256.hash",
+  "what": "SHA-256 OIDC session_state hash (browser)",
+  "id": "uaa-57"
+ },
+ {
+  "repo": "uaa",
+  "file": "scripts/certificates/generate.sh",
+  "line": 26,
+  "api": "openssl genrsa",
+  "what": "RSA 4096 CA key, 3DES-encrypted",
+  "id": "uaa-58"
+ },
+ {
+  "repo": "uaa",
+  "file": "scripts/certificates/generate.sh",
+  "line": 34,
+  "api": "openssl req -x509",
+  "what": "self-signed CA certificate, SHA-256",
+  "id": "uaa-59"
+ },
+ {
+  "repo": "uaa",
+  "file": "scripts/certificates/generate.sh",
+  "line": 39,
+  "api": "openssl req -newkey rsa:4096",
+  "what": "RSA 4096 server key and CSR, SHA-256",
+  "id": "uaa-60"
+ },
+ {
+  "repo": "uaa",
+  "file": "scripts/certificates/generate.sh",
+  "line": 89,
+  "api": "openssl ca",
+  "what": "server certificate signed by CA",
+  "id": "uaa-61"
+ },
+ {
+  "repo": "uaa",
+  "file": "scripts/certificates/generate.sh",
+  "line": 100,
+  "api": "openssl pkcs12 -export",
+  "what": "PKCS12 keystore export",
+  "id": "uaa-62"
+ }
+]

@@ -1,0 +1,90 @@
+[
+ {
+  "repo": "hanko",
+  "file": "backend/crypto/jwk/aws_kms/adapter.go",
+  "line": 115,
+  "api": "kms.Client.Sign",
+  "what": "AWS KMS digest signing RSA PKCS1v15",
+  "id": "hanko-1"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/crypto/aes_gcm/aes_gcm.go",
+  "line": 61,
+  "api": "cipher.AEAD.Seal",
+  "what": "AES-256-GCM encryption",
+  "id": "hanko-2"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/crypto/aes_gcm/aes_gcm.go",
+  "line": 96,
+  "api": "cipher.AEAD.Open",
+  "what": "AES-256-GCM decryption",
+  "id": "hanko-3"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/flow_api/flow/mfa_creation/hook_otp_secret_generate.go",
+  "line": 46,
+  "api": "pquerna/otp/totp.Generate",
+  "what": "TOTP secret generation (default SHA-1, 6 digits, 30s)",
+  "id": "hanko-4"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/thirdparty/state.go",
+  "line": 85,
+  "api": "aes_gcm.Encrypt",
+  "what": "AES-256-GCM encryption of OAuth state",
+  "id": "hanko-5"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/thirdparty/state.go",
+  "line": 142,
+  "api": "aes_gcm.Decrypt",
+  "what": "AES-256-GCM decryption of OAuth state",
+  "id": "hanko-6"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/saml/state.go",
+  "line": 70,
+  "api": "aes_gcm.Encrypt",
+  "what": "AES-256-GCM encryption of SAML state",
+  "id": "hanko-7"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/saml/state.go",
+  "line": 132,
+  "api": "aes_gcm.Decrypt",
+  "what": "AES-256-GCM decryption of SAML state",
+  "id": "hanko-8"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/saml/certificate.go",
+  "line": 129,
+  "api": "crypto/x509.Certificate template",
+  "what": "X.509 self-signed cert template (KeyUsage, ExtKeyUsage server/client auth)",
+  "id": "hanko-9"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/flow_api/flow/shared/action_thirdparty_oauth.go",
+  "line": 95,
+  "api": "oauth2.S256ChallengeOption",
+  "what": "PKCE S256 (SHA-256) code challenge",
+  "id": "hanko-10"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/flow_api/flow/profile/action_connect_thirdparty_oauth_provider.go",
+  "line": 134,
+  "api": "oauth2.S256ChallengeOption",
+  "what": "PKCE S256 (SHA-256) code challenge",
+  "id": "hanko-11"
+ }
+]

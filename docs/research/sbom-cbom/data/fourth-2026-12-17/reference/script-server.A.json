@@ -1,0 +1,100 @@
+[
+ {
+  "repo": "script-server",
+  "file": "src/main.py",
+  "line": 55,
+  "api": "os.urandom",
+  "what": "256 random bytes, cookie/user-hash secret"
+ },
+ {
+  "repo": "script-server",
+  "file": "src/utils/encryption_utils.py",
+  "line": 12,
+  "api": "hashlib.sha1",
+  "what": "SHA-1 (htpasswd {SHA} verification)"
+ },
+ {
+  "repo": "script-server",
+  "file": "src/utils/apr1.py",
+  "line": 93,
+  "api": "hashlib.md5",
+  "what": "MD5 (apr1 password hash)"
+ },
+ {
+  "repo": "script-server",
+  "file": "src/utils/apr1.py",
+  "line": 103,
+  "api": "hashlib.md5",
+  "what": "MD5 (apr1 password hash)"
+ },
+ {
+  "repo": "script-server",
+  "file": "src/utils/apr1.py",
+  "line": 120,
+  "api": "hashlib.md5",
+  "what": "MD5 (apr1 password hash, 1000 rounds)"
+ },
+ {
+  "repo": "script-server",
+  "file": "src/auth/auth_htpasswd.py",
+  "line": 114,
+  "api": "bcrypt.checkpw",
+  "what": "bcrypt password verification ($2y$)"
+ },
+ {
+  "repo": "script-server",
+  "file": "src/auth/auth_htpasswd.py",
+  "line": 128,
+  "api": "crypt.crypt",
+  "what": "Unix crypt(3) password hash verification"
+ },
+ {
+  "repo": "script-server",
+  "file": "src/auth/identification.py",
+  "line": 105,
+  "api": "hmac.compare_digest",
+  "what": "constant-time comparison of proxy user-header secret"
+ },
+ {
+  "repo": "script-server",
+  "file": "src/files/user_file_storage.py",
+  "line": 79,
+  "api": "hashlib.sha256",
+  "what": "SHA-256 of name+secret (user id hashing)"
+ },
+ {
+  "repo": "script-server",
+  "file": "src/web/server.py",
+  "line": 838,
+  "api": "ssl.create_default_context",
+  "what": "TLS server context, Purpose.CLIENT_AUTH, default protocol/ciphers"
+ },
+ {
+  "repo": "script-server",
+  "file": "src/web/server.py",
+  "line": 839,
+  "api": "SSLContext.load_cert_chain",
+  "what": "server TLS certificate and private key from configured paths"
+ },
+ {
+  "repo": "script-server",
+  "file": "src/web/server.py",
+  "line": 885,
+  "api": "tornado cookie_secret",
+  "what": "signed cookies (HMAC-SHA-256 by Tornado) keyed with random secret"
+ },
+ {
+  "repo": "script-server",
+  "file": "web-src/src/common/utils/common.js",
+  "line": 631,
+  "api": "crypto.getRandomValues",
+  "what": "random bytes for UUIDv4 generation"
+ },
+ {
+  "repo": "script-server",
+  "file": "src/communications/destination_email.py",
+  "line": 102,
+  "api": "smtplib.SMTP.starttls",
+  "what": "SMTP STARTTLS (TLS, default context)"
+ }
+]

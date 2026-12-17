@@ -1,0 +1,82 @@
+[
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-manage/src/main/resources/application-local.yml",
+  "line": 57,
+  "api": "jasypt.encryptor.algorithm",
+  "what": "PBEWithMD5AndDES, NoIvGenerator",
+  "id": "opscloud4-1"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-ssh-server/src/main/java/com/baiyi/opscloud/sshserver/SshShellConfiguration.java",
+  "line": 78,
+  "api": "SshServer.setPublickeyAuthenticator",
+  "what": "SSH public key authentication",
+  "id": "opscloud4-2"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-datasource-huaweicloud-ecs/src/main/java/com/baiyi/opscloud/datasource/huaweicloud/ecs/driver/HuaweicloudVpcDriver.java",
+  "line": 46,
+  "api": "HttpConfig.withIgnoreSSLVerification",
+  "what": "TLS certificate verification disabled",
+  "id": "opscloud4-3"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-datasource-huaweicloud-ecs/src/main/java/com/baiyi/opscloud/datasource/huaweicloud/ecs/driver/HuaweicloudEcsDriver.java",
+  "line": 90,
+  "api": "HttpConfig.withIgnoreSSLVerification",
+  "what": "TLS certificate verification disabled",
+  "id": "opscloud4-4"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-otp/src/main/java/com/baiyi/opscloud/otp/OtpUtil.java",
+  "line": 79,
+  "api": "TimeBasedOneTimePasswordGenerator.generateOneTimePasswordString",
+  "what": "TOTP HMAC-SHA-1",
+  "id": "opscloud4-5"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-otp/src/main/java/com/baiyi/opscloud/otp/OtpUtil.java",
+  "line": 80,
+  "api": "TimeBasedOneTimePasswordGenerator.generateOneTimePasswordString",
+  "what": "TOTP HMAC-SHA-1",
+  "id": "opscloud4-6"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-ssh-server/src/main/java/com/baiyi/opscloud/sshserver/auth/SshShellPublicKeyAuthenticationProvider.java",
+  "line": 39,
+  "api": "AuthorizedKeysAuthenticator",
+  "what": "SSH authorized_keys public key parsing",
+  "id": "opscloud4-7"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-ssh-server/src/main/java/com/baiyi/opscloud/sshserver/auth/custom/CustomPublicKeyConfiguration.java",
+  "line": 66,
+  "api": "SshShellPublicKeyAuthenticationProvider.authenticate",
+  "what": "SSH public key authentication",
+  "id": "opscloud4-8"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-datasource-kubernetes/src/main/java/com/baiyi/opscloud/datasource/kubernetes/client/provider/eks/AmazonEksGenerator.java",
+  "line": 61,
+  "api": "SignerFactory.createSigner",
+  "what": "AWS Signature V4 (HMAC-SHA-256) signer for sts",
+  "id": "opscloud4-9"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-datasource-kubernetes/src/main/java/com/baiyi/opscloud/datasource/kubernetes/client/provider/eks/AmazonEksGenerator.java",
+  "line": 70,
+  "api": "PresignerFacade.presign",
+  "what": "AWS SigV4 presigned GetCallerIdentity URL (EKS token)",
+  "id": "opscloud4-10"
+ }
+]

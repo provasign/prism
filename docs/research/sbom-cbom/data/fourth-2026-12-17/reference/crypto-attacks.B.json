@@ -1,0 +1,44 @@
+[
+ {
+  "repo": "crypto-attacks",
+  "file": "attacks/ige/padding_oracle.py",
+  "line": 12,
+  "api": "Crypto.Util.strxor.strxor",
+  "what": "pycryptodome byte-string XOR utility (no cipher/hash selected; borderline cryptographic)"
+ },
+ {
+  "repo": "crypto-attacks",
+  "file": "attacks/ige/padding_oracle.py",
+  "line": 19,
+  "api": "Crypto.Util.strxor.strxor",
+  "what": "pycryptodome byte-string XOR utility (no cipher/hash selected; borderline cryptographic)"
+ },
+ {
+  "repo": "crypto-attacks",
+  "file": "attacks/cbc_mac/length_extension.py",
+  "line": 14,
+  "api": "Crypto.Util.strxor.strxor",
+  "what": "pycryptodome byte-string XOR utility (no cipher/hash selected; borderline cryptographic)"
+ },
+ {
+  "repo": "crypto-attacks",
+  "file": "attacks/cbc/padding_oracle.py",
+  "line": 12,
+  "api": "Crypto.Util.strxor.strxor",
+  "what": "pycryptodome byte-string XOR utility (no cipher/hash selected; borderline cryptographic)"
+ },
+ {
+  "repo": "crypto-attacks",
+  "file": "attacks/cbc/padding_oracle.py",
+  "line": 19,
+  "api": "Crypto.Util.strxor.strxor",
+  "what": "pycryptodome byte-string XOR utility (no cipher/hash selected; borderline cryptographic)"
+ },
+ {
+  "repo": "crypto-attacks",
+  "file": "attacks/cbc/iv_recovery.py",
+  "line": 11,
+  "api": "Crypto.Util.strxor.strxor",
+  "what": "pycryptodome byte-string XOR utility (no cipher/hash selected; borderline cryptographic)"
+ }
+]

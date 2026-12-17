@@ -1,0 +1,297 @@
+[
+ {
+  "id": "t170",
+  "verdict": "PARTIAL",
+  "reason": "AES.new with MODE_CBC; claim omits mode"
+ },
+ {
+  "id": "t019",
+  "verdict": "PARTIAL",
+  "reason": "AES.new with MODE_GCM; claim omits mode"
+ },
+ {
+  "id": "t078",
+  "verdict": "CORRECT",
+  "reason": "ssh2 generateKeyPair for ed25519/rsa/ecdsa"
+ },
+ {
+  "id": "t172",
+  "verdict": "CORRECT",
+  "reason": "crypto.scrypt KDF call"
+ },
+ {
+  "id": "t056",
+  "verdict": "PARTIAL",
+  "reason": "createCipheriv defaults to aes-256-gcm; claim unspecified"
+ },
+ {
+  "id": "t197",
+  "verdict": "CORRECT",
+  "reason": "maxVersion TLSv1.2 in options block"
+ },
+ {
+  "id": "t054",
+  "verdict": "CORRECT",
+  "reason": "AES128-SHA is AES-128-CBC with SHA-1"
+ },
+ {
+  "id": "t118",
+  "verdict": "CORRECT",
+  "reason": "AES128-SHA = TLS_RSA_WITH_AES_128_CBC_SHA"
+ },
+ {
+  "id": "t152",
+  "verdict": "CORRECT",
+  "reason": "aes128-gcm offered in ssh2 cipher list"
+ },
+ {
+  "id": "t218",
+  "verdict": "CORRECT",
+  "reason": "aes256-gcm@openssh.com offered in cipher list"
+ },
+ {
+  "id": "t228",
+  "verdict": "CORRECT",
+  "reason": "3des-cbc offered in cipher list"
+ },
+ {
+  "id": "t093",
+  "verdict": "CORRECT",
+  "reason": "ecdsa-sha2-nistp521 host key algorithm"
+ },
+ {
+  "id": "t073",
+  "verdict": "CORRECT",
+  "reason": "rsa-sha2-256 is RSA PKCS1v15 SHA-256"
+ },
+ {
+  "id": "t122",
+  "verdict": "CORRECT",
+  "reason": "mlkem768x25519-sha256 kex is X25519MLKEM768"
+ },
+ {
+  "id": "t196",
+  "verdict": "CORRECT",
+  "reason": "sntrup761x25519-sha512 kex entry"
+ },
+ {
+  "id": "t186",
+  "verdict": "CORRECT",
+  "reason": "curve25519-sha256@libssh.org is X25519 key agreement"
+ },
+ {
+  "id": "t224",
+  "verdict": "CORRECT",
+  "reason": "group17-sha512 uses the 6144-bit MODP group"
+ },
+ {
+  "id": "t005",
+  "verdict": "CORRECT",
+  "reason": "ecdh-sha2-nistp384 kex entry"
+ },
+ {
+  "id": "t042",
+  "verdict": "CORRECT",
+  "reason": "ecdh-sha2-nistp521 kex entry"
+ },
+ {
+  "id": "t155",
+  "verdict": "CORRECT",
+  "reason": "diffie-hellman-group-exchange-sha256 is finite-field DH"
+ },
+ {
+  "id": "t136",
+  "verdict": "CORRECT",
+  "reason": "diffie-hellman-group-exchange-sha1 is finite-field DH"
+ },
+ {
+  "id": "t103",
+  "verdict": "CORRECT",
+  "reason": "group1-sha1 is the 1024-bit MODP group"
+ },
+ {
+  "id": "t100",
+  "verdict": "CORRECT",
+  "reason": "ssh-keygen -t ed25519"
+ },
+ {
+  "id": "t188",
+  "verdict": "WRONG",
+  "reason": "ssh.NewPublicKey marshals a key format; no SSH protocol used"
+ },
+ {
+  "id": "t183",
+  "verdict": "WRONG",
+  "reason": "MarshalAuthorizedKey formats a key; no SSH protocol"
+ },
+ {
+  "id": "t070",
+  "verdict": "CORRECT",
+  "reason": "embedded PGP public key block"
+ },
+ {
+  "id": "t213",
+  "verdict": "PARTIAL",
+  "reason": "AES block size in CBC padding; mode not stated"
+ },
+ {
+  "id": "t146",
+  "verdict": "PARTIAL",
+  "reason": "AES-CBC IV sized by aes.BlockSize; mode not stated"
+ },
+ {
+  "id": "t192",
+  "verdict": "CORRECT",
+  "reason": "AES CBC decrypter on aes.NewCipher block"
+ },
+ {
+  "id": "t059",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand Read"
+ },
+ {
+  "id": "t208",
+  "verdict": "WRONG",
+  "reason": "returns the string \"RS256\" in a name method"
+ },
+ {
+  "id": "t121",
+  "verdict": "CORRECT",
+  "reason": "ecdsa.GenerateKey P-256"
+ },
+ {
+  "id": "t174",
+  "verdict": "CORRECT",
+  "reason": "ed25519.GenerateKey"
+ },
+ {
+  "id": "t021",
+  "verdict": "CORRECT",
+  "reason": "rsa.GenerateKey"
+ },
+ {
+  "id": "t022",
+  "verdict": "PARTIAL",
+  "reason": "NewKeyFromSeed derives a key pair; validation, not generation"
+ },
+ {
+  "id": "t128",
+  "verdict": "CORRECT",
+  "reason": "MarshalPKCS8PrivateKey encodes private key"
+ },
+ {
+  "id": "t211",
+  "verdict": "CORRECT",
+  "reason": "ecdsa.GenerateKey P-384"
+ },
+ {
+  "id": "t096",
+  "verdict": "CORRECT",
+  "reason": "sha256.Sum256"
+ },
+ {
+  "id": "t123",
+  "verdict": "PARTIAL",
+  "reason": "Ed25519 key derived from seed, not generated"
+ },
+ {
+  "id": "t151",
+  "verdict": "CORRECT",
+  "reason": "x509.ParsePKIXPublicKey parses public key"
+ },
+ {
+  "id": "t206",
+  "verdict": "PARTIAL",
+  "reason": "crand.Reader saved/replaced in test; no generation here"
+ },
+ {
+  "id": "t108",
+  "verdict": "CORRECT",
+  "reason": "crypto/rand Read for IV"
+ },
+ {
+  "id": "t161",
+  "verdict": "PARTIAL",
+  "reason": "WebCrypto ECDH P-256 key generation; claim unspecified"
+ },
+ {
+  "id": "t135",
+  "verdict": "CORRECT",
+  "reason": "nodeCrypto.randomBytes"
+ },
+ {
+  "id": "t109",
+  "verdict": "CORRECT",
+  "reason": "CSR with RSA 1024-bit key, PEM"
+ },
+ {
+  "id": "t011",
+  "verdict": "CORRECT",
+  "reason": "jwt.Sign with jwa.ES256"
+ },
+ {
+  "id": "t074",
+  "verdict": "CORRECT",
+  "reason": "JWT signed with ES256"
+ },
+ {
+  "id": "t179",
+  "verdict": "PARTIAL",
+  "reason": "aes.NewCipher then GCM, 32-byte key; claim omits mode/size"
+ },
+ {
+  "id": "t035",
+  "verdict": "PARTIAL",
+  "reason": "SHA256 case label selecting KMS RSA spec; no digest computed"
+ },
+ {
+  "id": "t013",
+  "verdict": "CORRECT",
+  "reason": "KMS RSASSA-PKCS1-v1.5 SHA-256 spec"
+ },
+ {
+  "id": "t145",
+  "verdict": "CORRECT",
+  "reason": "KMS RSASSA-PKCS1-v1.5 SHA-384 spec"
+ },
+ {
+  "id": "t084",
+  "verdict": "CORRECT",
+  "reason": "KMS RSASSA-PKCS1-v1.5 SHA-512 spec"
+ },
+ {
+  "id": "t007",
+  "verdict": "CORRECT",
+  "reason": "RS256 case for RSA verification"
+ },
+ {
+  "id": "t048",
+  "verdict": "CORRECT",
+  "reason": "rsa.VerifyPKCS1v15 with SHA-256"
+ },
+ {
+  "id": "t062",
+  "verdict": "CORRECT",
+  "reason": "RSA PKCS1v15 signature verification"
+ },
+ {
+  "id": "t064",
+  "verdict": "CORRECT",
+  "reason": "manager algorithm set to jwa.RS256"
+ },
+ {
+  "id": "t014",
+  "verdict": "CORRECT",
+  "reason": "rsa.GenerateKey 4096"
+ },
+ {
+  "id": "t016",
+  "verdict": "CORRECT",
+  "reason": "key alg set to RS256"
+ },
+ {
+  "id": "t232",
+  "verdict": "CORRECT",
+  "reason": "RS256 key alg set for signature use"
+ }
+]

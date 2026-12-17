@@ -1,0 +1,275 @@
+[
+ {
+  "repo": "wreq-python",
+  "file": "src/tls.rs",
+  "line": 16,
+  "api": "TlsVersion enum (into_ffi)",
+  "what": "TLS versions 1.0/1.1/1.2/1.3 mapped to wreq::tls::TlsVersion"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "src/tls.rs",
+  "line": 54,
+  "api": "KeyShare enum (into_ffi)",
+  "what": "TLS 1.3 key exchange groups P-256, P-384, P-521, X25519, X25519MLKEM768, Kyber768 drafts, MLKEM1024, FFDHE2048/3072"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "src/tls.rs",
+  "line": 275,
+  "api": "TlsOptionsBuilder.min_tls_version",
+  "what": "TLS minimum version (configurable)"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "src/tls.rs",
+  "line": 282,
+  "api": "TlsOptionsBuilder.max_tls_version",
+  "what": "TLS maximum version (configurable)"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "src/tls.rs",
+  "line": 286,
+  "api": "TlsOptionsBuilder.pre_shared_key",
+  "what": "TLS PSK cipher suites"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "src/tls.rs",
+  "line": 290,
+  "api": "TlsOptionsBuilder.enable_ech_grease",
+  "what": "TLS Encrypted ClientHello GREASE"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "src/tls.rs",
+  "line": 303,
+  "api": "TlsOptionsBuilder.enable_ocsp_stapling",
+  "what": "TLS OCSP stapling"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "src/tls.rs",
+  "line": 309,
+  "api": "TlsOptionsBuilder.enable_signed_cert_timestamps",
+  "what": "TLS Signed Certificate Timestamps"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "src/tls.rs",
+  "line": 327,
+  "api": "TlsOptionsBuilder.key_shares",
+  "what": "TLS 1.3 key shares (ECDHE/ML-KEM groups)"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "src/tls.rs",
+  "line": 331,
+  "api": "TlsOptionsBuilder.psk_dhe_ke",
+  "what": "TLS PSK with (EC)DHE key establishment"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "src/tls.rs",
+  "line": 336,
+  "api": "TlsOptionsBuilder.delegated_credentials",
+  "what": "TLS delegated credentials (RFC 9345) signature algorithm list"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "src/tls.rs",
+  "line": 339,
+  "api": "TlsOptionsBuilder.curves_list",
+  "what": "TLS supported elliptic curves list"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "src/tls.rs",
+  "line": 340,
+  "api": "TlsOptionsBuilder.cipher_list",
+  "what": "TLS cipher suite list (BoringSSL syntax)"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "src/tls.rs",
+  "line": 341,
+  "api": "TlsOptionsBuilder.sigalgs_list",
+  "what": "TLS signature algorithms list"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "src/tls.rs",
+  "line": 377,
+  "api": "TlsOptionsBuilder.preserve_tls13_cipher_list",
+  "what": "TLS 1.3 cipher list preservation"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "src/tls.rs",
+  "line": 383,
+  "api": "TlsOptionsBuilder.aes_hw_override",
+  "what": "AES hardware acceleration override (cipher preference)"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "src/tls.rs",
+  "line": 389,
+  "api": "TlsOptionsBuilder.random_aes_hw_override",
+  "what": "random AES hardware override for cipher preference"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "src/tls.rs",
+  "line": 395,
+  "api": "TlsOptionsBuilder.grease_sigalgs_enabled",
+  "what": "GREASE value in signature_algorithms extension"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "src/tls.rs",
+  "line": 414,
+  "api": "TlsInfo.peer_certificate",
+  "what": "peer X.509 leaf certificate (DER)"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "src/tls/identity.rs",
+  "line": 31,
+  "api": "Identity::from_pkcs12_der",
+  "what": "PKCS#12 client certificate and private key, password-decrypted"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "src/tls/identity.rs",
+  "line": 47,
+  "api": "Identity::from_pkcs8_pem",
+  "what": "PEM X.509 chain plus PKCS#8 private key (client identity)"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "src/tls/store.rs",
+  "line": 27,
+  "api": "CertStoreBuilder.add_der_certs",
+  "what": "DER X.509 trust anchors"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "src/tls/store.rs",
+  "line": 32,
+  "api": "CertStoreBuilder.add_pem_certs",
+  "what": "PEM X.509 trust anchors"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "src/tls/store.rs",
+  "line": 37,
+  "api": "CertStoreBuilder.set_default_paths",
+  "what": "system default X.509 trust store paths"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "src/tls/store.rs",
+  "line": 51,
+  "api": "CertStore::from_der_certs",
+  "what": "DER X.509 certificate parsing into trust store"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "src/tls/store.rs",
+  "line": 61,
+  "api": "CertStore::from_pem_certs",
+  "what": "PEM X.509 certificate parsing into trust store"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "src/tls/store.rs",
+  "line": 71,
+  "api": "CertStore::from_pem_stack",
+  "what": "PEM X.509 certificate stack parsing into trust store"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "src/tls/keylog.rs",
+  "line": 20,
+  "api": "KeyLog::from_env",
+  "what": "TLS session key logging to SSLKEYLOGFILE"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "src/tls/keylog.rs",
+  "line": 26,
+  "api": "KeyLog::from_file",
+  "what": "TLS session key logging to file"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "src/client.rs",
+  "line": 418,
+  "api": "ClientBuilder.tls_min_version",
+  "what": "TLS minimum version (configurable)"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "src/client.rs",
+  "line": 425,
+  "api": "ClientBuilder.tls_max_version",
+  "what": "TLS maximum version (configurable)"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "src/client.rs",
+  "line": 433,
+  "api": "ClientBuilder.tls_verify_hostname",
+  "what": "TLS hostname verification toggle"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "src/client.rs",
+  "line": 439,
+  "api": "ClientBuilder.tls_identity",
+  "what": "TLS client certificate authentication"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "src/client.rs",
+  "line": 442,
+  "api": "ClientBuilder.tls_keylog",
+  "what": "TLS key logging policy"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "src/client.rs",
+  "line": 443,
+  "api": "ClientBuilder.tls_options",
+  "what": "TLS options (ciphers, curves, sigalgs) applied to client"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "src/client.rs",
+  "line": 446,
+  "api": "ClientBuilder.tls_cert_verification",
+  "what": "TLS server certificate verification on/off"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "src/client.rs",
+  "line": 450,
+  "api": "CertStore::from_pem_stack",
+  "what": "PEM CA bundle read from a file path as trust store"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "src/client.rs",
+  "line": 451,
+  "api": "ClientBuilder.tls_cert_store",
+  "what": "custom X.509 root trust store"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "src/client.rs",
+  "line": 454,
+  "api": "ClientBuilder.tls_cert_store",
+  "what": "custom X.509 root trust store from CertStore"
+ }
+]

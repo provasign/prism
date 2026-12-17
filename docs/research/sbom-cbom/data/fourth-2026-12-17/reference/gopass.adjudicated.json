@@ -1,0 +1,104 @@
+[
+ {
+  "id": "gopass-1",
+  "verdict": "drop",
+  "reason": "Parses plugin recipient name only; no crypto"
+ },
+ {
+  "id": "gopass-2",
+  "verdict": "drop",
+  "reason": "Parses plugin identity name only; no crypto"
+ },
+ {
+  "id": "gopass-3",
+  "verdict": "drop",
+  "reason": "Delegates to SSH agent; no algorithm fixed"
+ },
+ {
+  "id": "gopass-4",
+  "verdict": "keep",
+  "line": 46,
+  "reason": "Parses SSH private key from file"
+ },
+ {
+  "id": "gopass-5",
+  "verdict": "drop",
+  "reason": "Allow-list of algorithm names only"
+ },
+ {
+  "id": "gopass-6",
+  "verdict": "keep",
+  "line": 145,
+  "reason": "Fixes ECDSA curve to P-256"
+ },
+ {
+  "id": "gopass-7",
+  "verdict": "keep",
+  "line": 158,
+  "reason": "Ed25519 key derivation from seed"
+ },
+ {
+  "id": "gopass-8",
+  "verdict": "keep",
+  "line": 182,
+  "reason": "RSA key validation and size limits"
+ },
+ {
+  "id": "gopass-9",
+  "verdict": "keep",
+  "line": 204,
+  "reason": "ECDSA key converted via ECDH for consistency check"
+ },
+ {
+  "id": "gopass-10",
+  "verdict": "keep",
+  "line": 312,
+  "reason": "COSE EC2 curve P-256 binding in key encoding"
+ },
+ {
+  "id": "gopass-11",
+  "verdict": "drop",
+  "reason": "Runs gpg CLI; no crypto API in code"
+ },
+ {
+  "id": "gopass-12",
+  "verdict": "keep",
+  "line": 303,
+  "reason": "ECDSA public key point serialization for COSE"
+ },
+ {
+  "id": "gopass-13",
+  "verdict": "keep",
+  "line": 87,
+  "reason": "Argon2id hash generation"
+ },
+ {
+  "id": "gopass-14",
+  "verdict": "keep",
+  "line": 46,
+  "reason": "Argon2id verification"
+ },
+ {
+  "id": "gopass-15",
+  "verdict": "keep",
+  "line": 180,
+  "reason": "Argon2i hash generation"
+ },
+ {
+  "id": "gopass-16",
+  "verdict": "keep",
+  "line": 196,
+  "reason": "Argon2id hash generation"
+ },
+ {
+  "id": "gopass-17",
+  "verdict": "keep",
+  "line": 207,
+  "reason": "bcrypt hash generation"
+ },
+ {
+  "id": "gopass-18",
+  "verdict": "drop",
+  "reason": "Library URL parse; no crypto done by code"
+ }
+]

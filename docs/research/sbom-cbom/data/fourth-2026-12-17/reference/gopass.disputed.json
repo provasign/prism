@@ -1,0 +1,146 @@
+[
+ {
+  "repo": "gopass",
+  "file": "internal/backend/crypto/age/plugins.go",
+  "line": 29,
+  "api": "plugin.ParseRecipient",
+  "what": "age plugin recipient parse",
+  "id": "gopass-1"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/crypto/age/plugins.go",
+  "line": 31,
+  "api": "plugin.ParseIdentity",
+  "what": "age plugin identity parse",
+  "id": "gopass-2"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/storage/gogit/auth.go",
+  "line": 42,
+  "api": "ssh.NewSSHAgentAuth",
+  "what": "SSH agent authentication",
+  "id": "gopass-3"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/storage/gogit/auth.go",
+  "line": 46,
+  "api": "ssh.NewPublicKeysFromFile",
+  "what": "SSH private key file parse",
+  "id": "gopass-4"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/otp/otp.go",
+  "line": 179,
+  "api": "strings.ToLower switch",
+  "what": "OTP algorithms accepted: sha1, sha256, sha512",
+  "id": "gopass-5"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/passkey/cose.go",
+  "line": 145,
+  "api": "crypto/elliptic.P256",
+  "what": "ECDSA key restricted to P-256",
+  "id": "gopass-6"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/passkey/cose.go",
+  "line": 158,
+  "api": "crypto/ed25519.NewKeyFromSeed",
+  "what": "Ed25519 private key consistency check",
+  "id": "gopass-7"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/passkey/cose.go",
+  "line": 182,
+  "api": "crypto/rsa.PrivateKey.Validate",
+  "what": "RSA key validation (2048-bit min, size limits)",
+  "id": "gopass-8"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/passkey/cose.go",
+  "line": 204,
+  "api": "crypto/ecdsa.PrivateKey.ECDH",
+  "what": "ECDSA P-256 key consistency check",
+  "id": "gopass-9"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/passkey/cose.go",
+  "line": 312,
+  "api": "coseKey EC2",
+  "what": "COSE EC2 key, P-256 (crv 1), alg ES256",
+  "id": "gopass-10"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/crypto/gpg/cli/encrypt.go",
+  "line": 29,
+  "api": "gpg --encrypt (exec)",
+  "what": "OpenPGP encryption via gpg CLI",
+  "id": "gopass-11"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/passkey/cose.go",
+  "line": 300,
+  "api": "crypto/ecdsa.PublicKey (COSE_Key encoding)",
+  "what": "COSE EC2 key, ES256, curve P-256",
+  "id": "gopass-12"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/clipboard/pidfile.go",
+  "line": 87,
+  "api": "argon2id.Generate",
+  "what": "Argon2id (m=512MiB,t=3,p=4) checksum of clipboard content",
+  "id": "gopass-13"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/clipboard/unclip.go",
+  "line": 46,
+  "api": "argon2id.Validate",
+  "what": "Argon2id verification",
+  "id": "gopass-14"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/tpl/funcs.go",
+  "line": 180,
+  "api": "argon2i.Generate",
+  "what": "Argon2i password hash",
+  "id": "gopass-15"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/tpl/funcs.go",
+  "line": 196,
+  "api": "argon2id.Generate",
+  "what": "Argon2id password hash",
+  "id": "gopass-16"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/tpl/funcs.go",
+  "line": 207,
+  "api": "bcrypt.Generate",
+  "what": "bcrypt password hash",
+  "id": "gopass-17"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/otp/otp.go",
+  "line": 124,
+  "api": "otp.NewKeyFromURL",
+  "what": "OTP key URI parse (algorithm SHA1/SHA256/SHA512)",
+  "id": "gopass-18"
+ }
+]

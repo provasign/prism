@@ -1,0 +1,797 @@
+[
+ {
+  "repo": "hanko",
+  "file": "backend/crypto/jwk/local_db/manager.go",
+  "line": 126,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Go)",
+   "description": "## Description"
+  },
+  "id": "t180"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/crypto/jwk/local_db/manager_test.go",
+  "line": 53,
+  "claim": {
+   "name": "RSA-PKCS1-1.5-SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "padding": "pkcs1v15",
+    "cryptoFunctions": [
+     "sign"
+    ]
+   }
+  },
+  "id": "t210"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/crypto/jwk/local_db/manager_test.go",
+  "line": 61,
+  "claim": {
+   "name": "RSA-PKCS1-1.5-SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "padding": "pkcs1v15",
+    "cryptoFunctions": [
+     "sign"
+    ]
+   }
+  },
+  "id": "t065"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/flow_api/services/totp.go",
+  "line": 38,
+  "claim": {
+   "name": "HMAC-SHA-1",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac",
+    "cryptoFunctions": [
+     "tag"
+    ]
+   }
+  },
+  "id": "t163"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/flow_api/services/totp.go",
+  "line": 100,
+  "claim": {
+   "name": "unspecified MAC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac",
+    "cryptoFunctions": [
+     "tag"
+    ]
+   }
+  },
+  "id": "t067"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/flow_api/services/totp_test.go",
+  "line": 18,
+  "claim": {
+   "name": "unspecified MAC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac",
+    "cryptoFunctions": [
+     "tag"
+    ]
+   }
+  },
+  "id": "t071"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/flow_api/services/totp_test.go",
+  "line": 35,
+  "claim": {
+   "name": "HMAC-SHA-1",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac",
+    "cryptoFunctions": [
+     "tag"
+    ]
+   }
+  },
+  "id": "t154"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/flow_api/services/totp_test.go",
+  "line": 80,
+  "claim": {
+   "name": "HMAC-SHA-1",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac",
+    "cryptoFunctions": [
+     "tag"
+    ]
+   }
+  },
+  "id": "t032"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/flow_api/services/totp_test.go",
+  "line": 115,
+  "claim": {
+   "name": "HMAC-SHA-1",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac",
+    "cryptoFunctions": [
+     "tag"
+    ]
+   }
+  },
+  "id": "t138"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/flow_api/services/totp_test.go",
+  "line": 136,
+  "claim": {
+   "name": "HMAC-SHA-1",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac",
+    "cryptoFunctions": [
+     "tag"
+    ]
+   }
+  },
+  "id": "t041"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/flow_api/services/totp_test.go",
+  "line": 158,
+  "claim": {
+   "name": "HMAC-SHA-1",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac",
+    "cryptoFunctions": [
+     "tag"
+    ]
+   }
+  },
+  "id": "t004"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/handler/saml_idp_initiated_test.go",
+  "line": 73,
+  "claim": {
+   "name": "X.509 certificate",
+   "assetType": "certificate",
+   "certificateProperties": {
+    "certificateFormat": "X.509"
+   }
+  },
+  "id": "t092"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/handler/thirdparty_test.go",
+  "line": 163,
+  "claim": {
+   "name": "RSA-PKCS1-1.5-SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "padding": "pkcs1v15",
+    "cryptoFunctions": [
+     "sign"
+    ]
+   }
+  },
+  "id": "t202"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/persistence/otp_secret_persister_test.go",
+  "line": 63,
+  "claim": {
+   "name": "unspecified MAC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac",
+    "cryptoFunctions": [
+     "tag"
+    ]
+   }
+  },
+  "id": "t120"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/saml/certificate.go",
+  "line": 51,
+  "claim": {
+   "name": "Quantum-vulnerable key pair generation (Go)",
+   "description": "## Description"
+  },
+  "id": "t110"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/saml/certificate.go",
+  "line": 51,
+  "claim": {
+   "name": "RSA",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  },
+  "id": "t231"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/thirdparty/provider_facebook.go",
+  "line": 91,
+  "claim": {
+   "name": "SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  },
+  "id": "t098"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/handlers/accounts.ts",
+  "line": 1656,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "t102"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/handlers/identity.ts",
+  "line": 156,
+  "claim": {
+   "name": "SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  },
+  "id": "t017"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/utils/account-passkeys.ts",
+  "line": 126,
+  "claim": {
+   "name": "HMAC-SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac"
+   }
+  },
+  "id": "t037"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/utils/jwt.ts",
+  "line": 43,
+  "claim": {
+   "name": "HMAC-SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac"
+   }
+  },
+  "id": "t216"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/utils/jwt.ts",
+  "line": 257,
+  "claim": {
+   "name": "HMAC-SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac"
+   }
+  },
+  "id": "t229"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/utils/jwt.ts",
+  "line": 293,
+  "claim": {
+   "name": "HMAC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac",
+    "cryptoFunctions": [
+     "verify"
+    ]
+   }
+  },
+  "id": "t052"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/utils/user-verification-token.ts",
+  "line": 28,
+  "claim": {
+   "name": "HMAC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac",
+    "cryptoFunctions": [
+     "sign"
+    ]
+   }
+  },
+  "id": "t072"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/account-passkeys.ts",
+  "line": 319,
+  "claim": {
+   "name": "Quantum-vulnerable key pair generation (JavaScript)",
+   "description": "## Description"
+  },
+  "id": "t050"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/account-passkeys.ts",
+  "line": 331,
+  "claim": {
+   "name": "Quantum-vulnerable RSA encryption (JavaScript)",
+   "description": "## Description"
+  },
+  "id": "t095"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/account-passkeys.ts",
+  "line": 361,
+  "claim": {
+   "name": "Quantum-vulnerable RSA encryption (JavaScript)",
+   "description": "## Description"
+  },
+  "id": "t167"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/auth-requests.ts",
+  "line": 88,
+  "claim": {
+   "name": "RSA-OAEP",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke",
+    "padding": "oaep"
+   }
+  },
+  "id": "t175"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/auth-requests.ts",
+  "line": 92,
+  "claim": {
+   "name": "Quantum-vulnerable RSA encryption (JavaScript)",
+   "description": "## Description"
+  },
+  "id": "t026"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/auth.ts",
+  "line": 447,
+  "claim": {
+   "name": "RSA-OAEP-SHA-1",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke",
+    "padding": "oaep",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  },
+  "id": "t018"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/auth.ts",
+  "line": 449,
+  "claim": {
+   "name": "RSA-OAEP",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke",
+    "padding": "oaep"
+   }
+  },
+  "id": "t038"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/vault.ts",
+  "line": 247,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "t085"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/ssh-key-generator.ts",
+  "line": 87,
+  "claim": {
+   "name": "Quantum-vulnerable key pair generation (JavaScript)",
+   "description": "## Description"
+  },
+  "id": "t222"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/ssh-key-generator.ts",
+  "line": 96,
+  "claim": {
+   "name": "Ed25519",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature"
+   }
+  },
+  "id": "t057"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/ssh-key-generator.ts",
+  "line": 110,
+  "claim": {
+   "name": "Quantum-vulnerable key pair generation (JavaScript)",
+   "description": "## Description"
+  },
+  "id": "t124"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/ssh-key-generator.ts",
+  "line": 123,
+  "claim": {
+   "name": "RSA",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke"
+   }
+  },
+  "id": "t009"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/ssh-key-generator.ts",
+  "line": 125,
+  "claim": {
+   "name": "RSA",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke"
+   }
+  },
+  "id": "t076"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/ssh.ts",
+  "line": 94,
+  "claim": {
+   "name": "Ed25519",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature"
+   }
+  },
+  "id": "t039"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/ssh.ts",
+  "line": 125,
+  "claim": {
+   "name": "Quantum-vulnerable key pair generation (JavaScript)",
+   "description": "## Description"
+  },
+  "id": "t230"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-common/src/main/java/com/baiyi/opscloud/common/util/SSHUtil.java",
+  "line": 61,
+  "claim": {
+   "name": "DSA",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature"
+   }
+  },
+  "id": "t104"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-common/src/main/java/com/baiyi/opscloud/common/util/SSHUtil.java",
+  "line": 63,
+  "claim": {
+   "name": "RSA",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke"
+   }
+  },
+  "id": "t029"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-ssh-server/src/main/java/com/baiyi/opscloud/sshserver/auth/custom/SecurityConfiguration.java",
+  "line": 68,
+  "claim": {
+   "name": "bcrypt",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "kdf",
+    "cryptoFunctions": [
+     "keyderive"
+    ]
+   }
+  },
+  "id": "t024"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/credentials/password/JBCryptPasswordEncoder.java",
+  "line": 19,
+  "claim": {
+   "name": "bcrypt",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "kdf",
+    "cryptoFunctions": [
+     "keyderive"
+    ]
+   }
+  },
+  "id": "t003"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/credentials/password/JBCryptPasswordEncoder.java",
+  "line": 26,
+  "claim": {
+   "name": "bcrypt",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "kdf",
+    "cryptoFunctions": [
+     "keyderive"
+    ]
+   }
+  },
+  "id": "t193"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/keystore/generation/BaseKeystoreGenerator.java",
+  "line": 100,
+  "claim": {
+   "name": "Quantum-vulnerable key pair generation (Java)",
+   "description": "## Description"
+  },
+  "id": "t101"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/util/JwkHelper.java",
+  "line": 178,
+  "claim": {
+   "name": "ECDSA-P-384-SHA-384",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "curve": "P-384",
+    "cryptoFunctions": [
+     "sign"
+    ]
+   }
+  },
+  "id": "t164"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/util/JwkHelper.java",
+  "line": 281,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Java)",
+   "description": "## Description"
+  },
+  "id": "t043"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/util/JwkHelper.java",
+  "line": 289,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Java)",
+   "description": "## Description"
+  },
+  "id": "t233"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/util/JwkHelper.java",
+  "line": 291,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Java)",
+   "description": "## Description"
+  },
+  "id": "t119"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/util/JwkHelper.java",
+  "line": 293,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Java)",
+   "description": "## Description"
+  },
+  "id": "t020"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/util/JwkHelper.java",
+  "line": 300,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Java)",
+   "description": "## Description"
+  },
+  "id": "t044"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/util/JwkHelper.java",
+  "line": 302,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Java)",
+   "description": "## Description"
+  },
+  "id": "t116"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/util/JwkHelper.java",
+  "line": 304,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Java)",
+   "description": "## Description"
+  },
+  "id": "t149"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/util/JwkHelper.java",
+  "line": 357,
+  "claim": {
+   "name": "HMAC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac",
+    "cryptoFunctions": [
+     "tag"
+    ]
+   }
+  },
+  "id": "t209"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/util/JwkHelper.java",
+  "line": 363,
+  "claim": {
+   "name": "Quantum-vulnerable digital signature (Java)",
+   "description": "## Description"
+  },
+  "id": "t139"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/util/JwkHelper.java",
+  "line": 367,
+  "claim": {
+   "name": "Quantum-vulnerable digital signature (Java)",
+   "description": "## Description"
+  },
+  "id": "t081"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/test/java/org/pac4j/core/util/JwkHelperTests.java",
+  "line": 171,
+  "claim": {
+   "name": "unspecified MAC",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "mac",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  },
+  "id": "t199"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/test/java/org/pac4j/core/util/JwkHelperTests.java",
+  "line": 186,
+  "claim": {
+   "name": "RSA",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  },
+  "id": "t140"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-dpop/src/main/java/org/pac4j/dpop/credentials/extractor/DPoPAuthExtractor.java",
+  "line": 71,
+  "claim": {
+   "name": "Quantum-vulnerable JWT algorithm (Java)",
+   "description": "## Description"
+  },
+  "id": "t049"
+ }
+]

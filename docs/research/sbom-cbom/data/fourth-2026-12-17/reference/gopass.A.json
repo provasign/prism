@@ -1,0 +1,856 @@
+[
+ {
+  "repo": "gopass",
+  "file": "internal/cache/disk.go",
+  "line": 77,
+  "api": "crypto/sha256.Sum256",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/cache/ghssh/github.go",
+  "line": 34,
+  "api": "crypto/tls.Config.MinVersion",
+  "what": "TLS min version 1.3"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/cache/ghssh/github.go",
+  "line": 93,
+  "api": "agessh.ParseRecipient",
+  "what": "SSH public key parse (age ssh recipient)"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/cache/ghssh/github.go",
+  "line": 216,
+  "api": "agessh.ParseRecipient",
+  "what": "SSH public key parse (age ssh recipient)"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/cache/ghssh/github.go",
+  "line": 223,
+  "api": "ssh.ParseAuthorizedKey",
+  "what": "SSH authorized key parse"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/secretservice/paths.go",
+  "line": 319,
+  "api": "crypto/rand.Read",
+  "what": "secure random bytes (identifier/token)"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/secretservice/crypto/dh.go",
+  "line": 79,
+  "api": "crypto/rand.Int",
+  "what": "DH private exponent, MODP group 2 1024-bit"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/secretservice/crypto/dh.go",
+  "line": 87,
+  "api": "math/big.Int.Exp",
+  "what": "DH public value g^x mod p, RFC 2409 group 2 (1024-bit)"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/secretservice/crypto/dh.go",
+  "line": 90,
+  "api": "math/big.Int.Exp",
+  "what": "DH shared secret, RFC 2409 group 2 (1024-bit)"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/secretservice/crypto/dh.go",
+  "line": 103,
+  "api": "crypto/hkdf.Key",
+  "what": "HKDF-SHA-256 deriving AES-128 key"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/secretservice/crypto/dh.go",
+  "line": 137,
+  "api": "crypto/aes.NewCipher",
+  "what": "AES-128"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/secretservice/crypto/dh.go",
+  "line": 153,
+  "api": "crypto/rand.Read",
+  "what": "random IV for AES-CBC"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/secretservice/crypto/dh.go",
+  "line": 158,
+  "api": "crypto/cipher.NewCBCEncrypter",
+  "what": "AES-128-CBC encryption (PKCS7)"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/secretservice/crypto/dh.go",
+  "line": 183,
+  "api": "crypto/aes.NewCipher",
+  "what": "AES-128"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/secretservice/crypto/dh.go",
+  "line": 189,
+  "api": "crypto/cipher.NewCBCDecrypter",
+  "what": "AES-128-CBC decryption (PKCS7)"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/updater/update.go",
+  "line": 106,
+  "api": "crypto/sha256.Sum256",
+  "what": "SHA-256 of downloaded archive"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/updater/download.go",
+  "line": 52,
+  "api": "crypto/tls.Config.MinVersion",
+  "what": "TLS min version 1.3"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/updater/verify.go",
+  "line": 107,
+  "api": "openpgp.ReadArmoredKeyRing",
+  "what": "OpenPGP public key parse"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/updater/verify.go",
+  "line": 118,
+  "api": "openpgp.CheckArmoredDetachedSignature",
+  "what": "OpenPGP detached signature verification"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/crypto/age/encrypt.go",
+  "line": 141,
+  "api": "age.Encrypt",
+  "what": "age encryption (X25519/ChaCha20-Poly1305)"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/crypto/age/encrypt.go",
+  "line": 180,
+  "api": "age.NewScryptRecipient",
+  "what": "age scrypt passphrase recipient"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/crypto/age/decrypt.go",
+  "line": 185,
+  "api": "age.Decrypt",
+  "what": "age decryption"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/crypto/age/decrypt.go",
+  "line": 242,
+  "api": "age.NewScryptIdentity",
+  "what": "age scrypt passphrase identity"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/crypto/age/identities.go",
+  "line": 205,
+  "api": "plugin.NewIdentity",
+  "what": "age plugin identity"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/crypto/age/identities.go",
+  "line": 227,
+  "api": "age.ParseHybridIdentity",
+  "what": "age MLKEM768-X25519 hybrid identity parse"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/crypto/age/identities.go",
+  "line": 231,
+  "api": "age.ParseX25519Identity",
+  "what": "age X25519 identity parse"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/crypto/age/identities.go",
+  "line": 325,
+  "api": "age.GenerateHybridIdentity",
+  "what": "key generation MLKEM768-X25519 hybrid"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/crypto/age/identities.go",
+  "line": 335,
+  "api": "age.GenerateHybridIdentity",
+  "what": "key generation MLKEM768-X25519 hybrid"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/crypto/age/identities.go",
+  "line": 590,
+  "api": "age.ParseIdentities",
+  "what": "age identity file parse"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/crypto/age/recipients.go",
+  "line": 38,
+  "api": "agessh.ParseRecipient",
+  "what": "SSH public key as age recipient"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/crypto/age/recipients.go",
+  "line": 46,
+  "api": "agessh.ParseRecipient",
+  "what": "SSH public key as age recipient"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/crypto/age/recipients.go",
+  "line": 83,
+  "api": "tag.ParseRecipient",
+  "what": "age tag (hardware/p256tag) recipient"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/crypto/age/recipients.go",
+  "line": 91,
+  "api": "age.ParseHybridRecipient",
+  "what": "age MLKEM768-X25519 hybrid recipient"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/crypto/age/recipients.go",
+  "line": 99,
+  "api": "plugin.NewRecipient",
+  "what": "age plugin recipient"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/crypto/age/recipients.go",
+  "line": 107,
+  "api": "age.ParseX25519Recipient",
+  "what": "age X25519 recipient"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/crypto/age/recipients.go",
+  "line": 115,
+  "api": "agessh.ParseRecipient",
+  "what": "SSH public key as age recipient (ssh-rsa/ssh-ed25519)"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/crypto/age/recipients.go",
+  "line": 130,
+  "api": "agessh.ParseRecipient",
+  "what": "GitHub SSH public key as age recipient"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/crypto/age/recipients.go",
+  "line": 145,
+  "api": "plugin.NewIdentity",
+  "what": "age plugin identity"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/crypto/age/plugins.go",
+  "line": 29,
+  "api": "plugin.ParseRecipient",
+  "what": "age plugin recipient parse"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/crypto/age/plugins.go",
+  "line": 31,
+  "api": "plugin.ParseIdentity",
+  "what": "age plugin identity parse"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/crypto/age/ssh.go",
+  "line": 75,
+  "api": "ssh.MarshalPrivateKey",
+  "what": "SSH private key serialization (OpenSSH format)"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/crypto/age/ssh.go",
+  "line": 204,
+  "api": "ssh.ParseAuthorizedKey",
+  "what": "SSH public key parse"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/crypto/age/ssh.go",
+  "line": 212,
+  "api": "agessh.ParseIdentity",
+  "what": "SSH private key as age identity (RSA/Ed25519)"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/crypto/age/ssh.go",
+  "line": 233,
+  "api": "agessh.NewEncryptedSSHIdentity",
+  "what": "passphrase-protected SSH identity for age"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/crypto/age/ssh.go",
+  "line": 239,
+  "api": "ssh.ParseRawPrivateKeyWithPassphrase",
+  "what": "encrypted SSH private key parse"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/crypto/age/keyring_review.go",
+  "line": 31,
+  "api": "crypto/sha256.Sum256",
+  "what": "SHA-256 digest of ciphertext"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/crypto/age/keyring_review.go",
+  "line": 45,
+  "api": "ssh.ParseAuthorizedKey",
+  "what": "SSH public key parse"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/crypto/age/keyring_review.go",
+  "line": 47,
+  "api": "agessh.ParseRecipient",
+  "what": "SSH public key as age recipient"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/crypto/age/session.go",
+  "line": 23,
+  "api": "crypto/sha256.New",
+  "what": "SHA-256 session fingerprint"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/crypto/age/askpass.go",
+  "line": 120,
+  "api": "crypto/sha256.Sum256",
+  "what": "SHA-256 keyring entry name"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/crypto/age/agent/session.go",
+  "line": 76,
+  "api": "crypto/rand.Text",
+  "what": "secure random unlock token"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/crypto/age/agent/agent.go",
+  "line": 537,
+  "api": "agessh.ParseIdentity",
+  "what": "SSH private key as age identity"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/crypto/age/agent/agent.go",
+  "line": 657,
+  "api": "age.Decrypt",
+  "what": "age decryption"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/crypto/age/agent/identity.go",
+  "line": 26,
+  "api": "plugin.NewIdentity",
+  "what": "age plugin identity"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/crypto/age/agent/identity.go",
+  "line": 35,
+  "api": "age.ParseHybridIdentity",
+  "what": "age MLKEM768-X25519 hybrid identity parse"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/crypto/age/agent/identity.go",
+  "line": 39,
+  "api": "age.ParseX25519Identity",
+  "what": "age X25519 identity parse"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/crypto/age/agent/socket_unix.go",
+  "line": 72,
+  "api": "crypto/rand.Read",
+  "what": "secure random bytes (socket name/token)"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/storage/cryptfs/crypt.go",
+  "line": 85,
+  "api": "crypto/sha256.New",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/storage/cryptfs/crypt.go",
+  "line": 93,
+  "api": "crypto/rand.Read",
+  "what": "secure random bytes"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/storage/cryptfs/crypt.go",
+  "line": 350,
+  "api": "crypto/sha256.New",
+  "what": "SHA-256 recipients pin"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/storage/gogit/auth.go",
+  "line": 42,
+  "api": "ssh.NewSSHAgentAuth",
+  "what": "SSH agent authentication"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/storage/gogit/auth.go",
+  "line": 46,
+  "api": "ssh.NewPublicKeysFromFile",
+  "what": "SSH private key file parse"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/backend/crypto/gpg/cli/generate.go",
+  "line": 38,
+  "api": "gpg batch key parameters",
+  "what": "RSA 2048 key pair (Key-Type RSA, Subkey RSA)"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/hashsum/hashsums.go",
+  "line": 17,
+  "api": "crypto/md5.Sum",
+  "what": "MD5"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/hashsum/hashsums.go",
+  "line": 25,
+  "api": "crypto/sha1.Sum",
+  "what": "SHA-1"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/hashsum/hashsums.go",
+  "line": 32,
+  "api": "crypto/sha256.Sum256",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/hashsum/hashsums.go",
+  "line": 39,
+  "api": "crypto/sha512.Sum512",
+  "what": "SHA-512"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/hashsum/hashsums.go",
+  "line": 46,
+  "api": "blake3.Sum256",
+  "what": "BLAKE3-256"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/recipients/recipients.go",
+  "line": 163,
+  "api": "crypto/sha256.New",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/action/binary.go",
+  "line": 616,
+  "api": "crypto/sha256.New",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/action/passkey.go",
+  "line": 282,
+  "api": "crypto/rand.Read",
+  "what": "secure random bytes"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/action/reorg.go",
+  "line": 271,
+  "api": "crypto/rand.Read",
+  "what": "secure random bytes"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/action/otp.go",
+  "line": 187,
+  "api": "totp.GenerateCodeCustom",
+  "what": "TOTP (HMAC-SHA-1/256/512 per otpauth URL)"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/action/otp.go",
+  "line": 198,
+  "api": "hotp.GenerateCodeCustom",
+  "what": "HOTP (HMAC-SHA-1/256/512 per otpauth URL)"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/otp/otp.go",
+  "line": 179,
+  "api": "strings.ToLower switch",
+  "what": "OTP algorithms accepted: sha1, sha256, sha512"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/otp/otp.go",
+  "line": 198,
+  "api": "otp.AlgorithmMD5",
+  "what": "OTP MD5 algorithm rejected"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/pwschemes/bcrypt/bcrypt.go",
+  "line": 22,
+  "api": "bcrypt.GenerateFromPassword",
+  "what": "bcrypt cost 12"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/pwschemes/bcrypt/bcrypt.go",
+  "line": 34,
+  "api": "bcrypt.CompareHashAndPassword",
+  "what": "bcrypt verify"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/pwschemes/argon2i/argon2i.go",
+  "line": 84,
+  "api": "crypto/rand.Read",
+  "what": "random salt for Argon2i"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/pwschemes/argon2i/argon2i.go",
+  "line": 88,
+  "api": "argon2.Key",
+  "what": "Argon2i password hash"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/pwschemes/argon2i/argon2i.go",
+  "line": 105,
+  "api": "argon2.Key",
+  "what": "Argon2i verify"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/pwschemes/argon2id/argon2id.go",
+  "line": 84,
+  "api": "crypto/rand.Read",
+  "what": "random salt for Argon2id"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/pwschemes/argon2id/argon2id.go",
+  "line": 88,
+  "api": "argon2.IDKey",
+  "what": "Argon2id password hash"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/pwschemes/argon2id/argon2id.go",
+  "line": 105,
+  "api": "argon2.IDKey",
+  "what": "Argon2id verify"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/tpl/funcs.go",
+  "line": 131,
+  "api": "md5crypt.Generate",
+  "what": "MD5-crypt password hash"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/tpl/funcs.go",
+  "line": 142,
+  "api": "ssha.Generate",
+  "what": "salted SHA-1 (SSHA) password hash"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/tpl/funcs.go",
+  "line": 153,
+  "api": "ssha256.Generate",
+  "what": "salted SHA-256 (SSHA256) password hash"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/tpl/funcs.go",
+  "line": 164,
+  "api": "ssha512.Generate",
+  "what": "salted SHA-512 (SSHA512) password hash"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/store/leaf/recipients.go",
+  "line": 1662,
+  "api": "crypto/sha256.New",
+  "what": "SHA-256 recipients hash"
+ },
+ {
+  "repo": "gopass",
+  "file": "internal/store/leaf/recipients.go",
+  "line": 1680,
+  "api": "crypto/sha256.Sum256",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "gopass",
+  "file": "helpers/postrel/main.go",
+  "line": 576,
+  "api": "crypto/sha256.New",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "gopass",
+  "file": "helpers/postrel/main.go",
+  "line": 577,
+  "api": "crypto/sha512.New",
+  "what": "SHA-512"
+ },
+ {
+  "repo": "gopass",
+  "file": "helpers/semdup/analyzer/analyzer.go",
+  "line": 204,
+  "api": "crypto/sha256.Sum256",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/hibp/api/client.go",
+  "line": 51,
+  "api": "crypto/tls.Config.MinVersion",
+  "what": "TLS min version 1.2"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/hibp/api/client.go",
+  "line": 53,
+  "api": "crypto/tls.Config.MinVersion",
+  "what": "TLS min version raised to 1.2"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/pwgen/pwrules/gen.go",
+  "line": 37,
+  "api": "crypto/tls.Config.MinVersion",
+  "what": "TLS min version 1.2"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/fsutil/fsutil.go",
+  "line": 230,
+  "api": "crypto/rand.Read",
+  "what": "secure random bytes (file overwrite)"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/pwgen/rand.go",
+  "line": 9,
+  "api": "crypto/rand.Int",
+  "what": "secure random integer for password generation"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/clipboard/pidfile.go",
+  "line": 186,
+  "api": "crypto/rand.Read",
+  "what": "secure random bytes"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/passkey/authdata.go",
+  "line": 66,
+  "api": "crypto/sha256.Sum256",
+  "what": "SHA-256 of RP ID"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/passkey/clientdata.go",
+  "line": 71,
+  "api": "crypto/sha256.Sum256",
+  "what": "SHA-256 client data hash"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/passkey/store.go",
+  "line": 652,
+  "api": "crypto/sha256.Sum256",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/passkey/store.go",
+  "line": 1039,
+  "api": "crypto/sha256.Sum256",
+  "what": "SHA-256 credential ID"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/passkey/cxf.go",
+  "line": 51,
+  "api": "crypto/sha256.Sum256",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/passkey/cxf.go",
+  "line": 158,
+  "api": "crypto/sha256.Sum256",
+  "what": "SHA-256 credential ID"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/passkey/credential.go",
+  "line": 104,
+  "api": "crypto/rand.Read",
+  "what": "random credential ID"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/passkey/credential.go",
+  "line": 166,
+  "api": "crypto/x509.MarshalPKIXPublicKey",
+  "what": "DER SubjectPublicKeyInfo"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/passkey/cose.go",
+  "line": 115,
+  "api": "crypto/ecdsa.GenerateKey",
+  "what": "ES256: ECDSA P-256 key generation"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/passkey/cose.go",
+  "line": 122,
+  "api": "crypto/ed25519.GenerateKey",
+  "what": "EdDSA: Ed25519 key generation"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/passkey/cose.go",
+  "line": 129,
+  "api": "crypto/rsa.GenerateKey",
+  "what": "RS256: RSA 2048 key generation"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/passkey/cose.go",
+  "line": 145,
+  "api": "crypto/elliptic.P256",
+  "what": "ECDSA key restricted to P-256"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/passkey/cose.go",
+  "line": 158,
+  "api": "crypto/ed25519.NewKeyFromSeed",
+  "what": "Ed25519 private key consistency check"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/passkey/cose.go",
+  "line": 182,
+  "api": "crypto/rsa.PrivateKey.Validate",
+  "what": "RSA key validation (2048-bit min, size limits)"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/passkey/cose.go",
+  "line": 204,
+  "api": "crypto/ecdsa.PrivateKey.ECDH",
+  "what": "ECDSA P-256 key consistency check"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/passkey/cose.go",
+  "line": 227,
+  "api": "crypto/x509.ParsePKCS8PrivateKey",
+  "what": "PKCS#8 private key parse"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/passkey/cose.go",
+  "line": 250,
+  "api": "crypto/x509.MarshalPKCS8PrivateKey",
+  "what": "PKCS#8 private key serialization"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/passkey/cose.go",
+  "line": 274,
+  "api": "crypto/sha256.Sum256",
+  "what": "SHA-256 digest for ES256/RS256"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/passkey/cose.go",
+  "line": 275,
+  "api": "crypto.Signer.Sign",
+  "what": "ECDSA P-256 / RSA PKCS#1 v1.5 with SHA-256 (ES256/RS256)"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/passkey/cose.go",
+  "line": 278,
+  "api": "crypto.Signer.Sign",
+  "what": "Ed25519 signature (EdDSA)"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/passkey/cose.go",
+  "line": 312,
+  "api": "coseKey EC2",
+  "what": "COSE EC2 key, P-256 (crv 1), alg ES256"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/passkey/cose.go",
+  "line": 316,
+  "api": "coseKey OKP",
+  "what": "COSE OKP key, Ed25519, alg EdDSA"
+ },
+ {
+  "repo": "gopass",
+  "file": "pkg/passkey/cose.go",
+  "line": 323,
+  "api": "coseKey RSA",
+  "what": "COSE RSA key, alg RS256"
+ }
+]

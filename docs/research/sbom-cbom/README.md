@@ -210,7 +210,8 @@ minified bundle (`dist/index.js`), which is no longer read. Code sites tied to a
 random against their source: none named a wrong algorithm; five were imprecise or repeated (a lone `"ssh-rsa"`
 read as RSA with SHA-1, jwcrypto's `algs=` not read, a name repeated from the call above it), and those cases
 were then fixed. Names in test files' strings were dropped as a class before that sample. A fourth set, picked
-by the same rule and reviewed before this build is run on it, is needed to measure recall and precision.
+by the same rule and reviewed before this build is run on it, is needed to measure recall and precision; it
+was run the same day (below).
 
 **A fault in the third set's reference.** 76 of its 317 quantum-vulnerable sites are rows of fq's TLS suite
 table (`format/tls/tlsdecrypt/cipher_suites.go`). The rows carry names such as
@@ -249,7 +250,73 @@ algorithm: Nimbus JOSE+JWT (planned for 11.0), PyNaCl, sodium-native, the libsod
 libsodium 1.0.22's `crypto_kem`, but which package exposes it was not confirmed), jsonwebtoken, fast-jwt, PyJWT,
 python-jose, golang-jwt, jjwt and auth0 java-jwt.
 
-Data: [first](data/fresh-2026-12-14), [second](data/validation-2026-12-14), [third](data/third-2026-12-15): the
+### Fourth set (2026-12-17): the build above, on repositories it was not tuned on
+
+The build with the gap work and the library models (`cbom-gaps` ff924d6, binary checksum recorded) was frozen,
+then a fourth set of 12 repositories was picked by the same rule and reviewed, and only then were the tools run.
+
+| reference sites | Prism v2.12.0 | frozen build | Bearer + pqc-rules |
+|---|---|---|---|
+| quantum-vulnerable, 283 | 57.2% (162), CI 51–63 | **65.7% (186), 95% CI 60–71** | **25.8% (73), CI 21–31** |
+| standard crypto API, 483 | 81.6% (394) | **81.6% (394), CI 78–85** | 7.7% (37) |
+| all, 1,208 | 48.7% (588) | 53.1% (641) | 6.3% (76) |
+
+These count only sites Prism lists as an asset or an operation on one (`recall-strict.txt`). Counting also the
+lines it labels as naming no algorithm: 71.4%, 84.5% and 62.7% for the frozen build (`recall-any-line.txt`). The
+v2.9.0 code gives the same figures as v2.12.0 on this set. Prism finds more quantum-vulnerable sites than Bearer in
+9 of the 10 repositories that have any (v2.12.0: in 7, fewer in uaa); in wreq-python neither finds one.
+
+Precision, judged blind (234 claims in four batches, reviewers not told the tool):
+
+| sample | claims | fully correct | correct or under-specified | wrong |
+|---|---|---|---|---|
+| **frozen build, drawn at random** | 100 | **70% (60–78%)** | **91% (84–95%)** | 9 |
+| frozen build, sites v2.12.0 does not report | 69 | 68% (56–78%) | 83% (72–90%) | 12 |
+| **Bearer + pqc-rules, every finding** | 74 | **99% (93–100%)** | **100%** | 0 |
+
+Prism reports about eight times as many of the reference sites as Bearer and is less exact: 9 of 100 claims were
+wrong and 21 named the right algorithm with less detail than the code fixes (a mode, a hash, a key size) or with
+the wrong function. Bearer's 74 findings were all right. Fully-correct precision is lower than on the third set
+(82%).
+
+What was wrong in the frozen build's claims, from the verdicts:
+
+- Algorithm names read from string literals where the code performs nothing: seven lines of uaa's own catalog of
+  algorithm names (`cbom/CryptoAlgorithms.java`), its OIDC discovery document, a `"RS256"` returned by a name
+  method in gopass. This is the name reader added after v2.12.0 and it is the largest group: 9 of the 12 wrong
+  claims at sites v2.12.0 does not report.
+- A JSch key-type constant compared in a branch (`KeyPair.RSA` in opscloud4's `SSHUtil`), listed as RSA and DSA.
+- `totp.Generate` of pquerna/otp listed as a MAC; it creates a secret.
+- A Spring `BCryptPasswordEncoder` constructor parameter listed as bcrypt.
+- SSH key formatting (`ssh.NewPublicKey`, `MarshalAuthorizedKey`) listed as the SSH protocol; a default
+  algorithm name set in uaa's `SignatureVerifier`; test assertions on an algorithm constant; a `KeyManager`
+  wrapper listed as TLS. These seven are in v2.12.0 as well.
+
+They are not fixed in the measured build, so the figures above are a measurement of it.
+
+What both tools miss: 51 reference sites are in files neither reads (41 Rust lines in wreq-python, which is a
+Python wrapper over a Rust library; YAML and shell in opscloud4 and uaa). crypto-attacks has six sites, all one XOR
+helper. Beyond those, Prism misses calls into libraries it has no model for (OpenSAML and Nimbus validators in
+pac4j, age in gopass, Spring's `PasswordEncoder` interface in uaa), the repository's own wrappers (gun's `SEA`
+functions, hanko's `aes_gcm`), and PEM and key parsing lines that name no algorithm.
+
+How this set differs from the third, all decided before any tool was run on it:
+
+- Go, Java and Python continue the same ranked list from where the third set stopped. That list had no unused
+  JavaScript/TypeScript repository left, so the same search was run again without its 50-results-per-query cap and
+  ranked by stars (`topics-ts.tsv`, `walk.txt`, `qualify.log`).
+- The reviewers' brief has one more sentence: an algorithm table entry counts only where the code acts on it. It
+  answers the third set's fq fault. The adjudicators were given the same sentence.
+- The tools ran on git checkouts at the pinned commits, one copy per build. A first run on copies without `.git`
+  gave no Prism output for hanko and crypto-attacks (Prism takes a directory with no `.git` and no build manifest at
+  its root as no project); that run was discarded before scoring was read into any result.
+
+Limits: one set of 12, one run per tool; the reviewers, adjudicators and precision judges are AI agents (Claude
+Sonnet), as on the earlier sets; quantum-vulnerable recall differs widely between sets (third set 32.5% for
+v2.9.0, this set 57.2% for the same code), so one set's figure does not carry to another codebase.
+
+Data: [first](data/fresh-2026-12-14), [second](data/validation-2026-12-14), [third](data/third-2026-12-15),
+[fourth](data/fourth-2026-12-17): the
 selection, pinned commits, both reviewers' lists, adjudications, references, the recall results
 (`recall.txt`), precision claims, verdicts and keys, and the scorers. Each tool's raw output is kept by us and
 not published; the scorers expect it, unzipped, in an `out/` folder beside them. The run, merge and claim

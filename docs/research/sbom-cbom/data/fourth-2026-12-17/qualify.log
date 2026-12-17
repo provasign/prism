@@ -1,0 +1,35 @@
+go smallstep/certificates lic=apache-2.0 files=177 
+go teamhanko/hanko lic=agpl-3.0 files=26 QUALIFIES
+go mmulet/term.everything lic=agpl-3.0 files=0 
+go go-gost/gost lic=mit files=2 
+go gopasspw/gopass lic=mit files=62 QUALIFIES
+go eddycjy/go-gin-example lic=mit files=1 
+go upspin/upspin lic=apache-2.0 files=32 QUALIFIES
+java vector4wang/spring-boot-quick lic= files=5 
+java Naccl/NBlog lic=mit files=0 
+java pac4j/pac4j lic=apache-2.0 files=48 QUALIFIES
+java techa03/goodsKill lic=mit files=1 
+java yangzongzhuan/RuoYi-Cloud lic=mit files=2 
+java murraco/spring-boot-jwt lic=mit files=2 
+java cloudfoundry/uaa lic=apache-2.0 files=79 QUALIFIES
+java Smith-Cruise/Spring-Boot-Shiro lic= files=0 
+java proyecto26/react-native-inappbrowser lic=mit files=0 
+java ixrjog/opscloud4 lic=apache-2.0 files=8 QUALIFIES
+python bugy/script-server lic=other files=6 QUALIFIES
+python iMerica/dj-rest-auth lic=mit files=1 
+python x011/smtp-tunnel-proxy lic=gpl-3.0 files=4 
+python MayersScott/rkn-block-checker lic=mit files=1 
+python vimalloc/flask-jwt-extended lic=mit files=2 
+python 0x676e67/wreq-python lic=apache-2.0 files=6 QUALIFIES
+python simonrob/email-oauth2-proxy lic=apache-2.0 files=1 
+python LainsNL/OutlookRegister lic= files=3 
+python pahaz/sshtunnel lic=mit files=0 
+python jvdsn/crypto-attacks lic=mit files=14 QUALIFIES
+typescript xtermjs/xterm.js lic=mit files=0 
+typescript amark/gun lic=other files=11 QUALIFIES
+typescript browsh-org/browsh lic=lgpl-2.1 files=0 
+typescript javascript-obfuscator/javascript-obfuscator lic=bsd-2-clause files=0 
+typescript electerm/electerm lic=mit files=30 QUALIFIES
+typescript lesspass/lesspass lic=gpl-3.0 files=3 
+typescript next-terminal/next-terminal lic=apache-2.0 files=0 
+typescript shuaiplus/nodewarden lic=other files=24 QUALIFIES

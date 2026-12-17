@@ -1,0 +1,394 @@
+[
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-common/src/main/java/com/baiyi/opscloud/common/util/HashUtil.java",
+  "line": 40,
+  "api": "MessageDigest.getInstance",
+  "what": "MD5"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-otp/src/main/java/com/baiyi/opscloud/otp/OtpUtil.java",
+  "line": 48,
+  "api": "TimeBasedOneTimePasswordGenerator",
+  "what": "TOTP HMAC-SHA-1 30s"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-otp/src/main/java/com/baiyi/opscloud/otp/OtpUtil.java",
+  "line": 49,
+  "api": "KeyGenerator.getInstance",
+  "what": "HmacSHA1 key generation (160-bit TOTP secret)"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-otp/src/main/java/com/baiyi/opscloud/otp/OtpUtil.java",
+  "line": 55,
+  "api": "Mac.getInstance",
+  "what": "HMAC-SHA-1 (mac length)"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-otp/src/main/java/com/baiyi/opscloud/otp/OtpUtil.java",
+  "line": 63,
+  "api": "TimeBasedOneTimePasswordGenerator.generateOneTimePasswordString",
+  "what": "TOTP HMAC-SHA-1"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-otp/src/main/java/com/baiyi/opscloud/otp/OtpUtil.java",
+  "line": 79,
+  "api": "TimeBasedOneTimePasswordGenerator.generateOneTimePasswordString",
+  "what": "TOTP HMAC-SHA-1"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-otp/src/main/java/com/baiyi/opscloud/otp/OtpUtil.java",
+  "line": 80,
+  "api": "TimeBasedOneTimePasswordGenerator.generateOneTimePasswordString",
+  "what": "TOTP HMAC-SHA-1"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-otp/src/main/java/com/baiyi/opscloud/otp/OtpUtil.java",
+  "line": 92,
+  "api": "SecretKeySpec",
+  "what": "HmacSHA1 TOTP secret key"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-otp/src/main/java/com/baiyi/opscloud/otp/OtpUtil.java",
+  "line": 96,
+  "api": "SecretKeySpec",
+  "what": "HmacSHA1 TOTP secret key"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-manage/src/main/java/com/baiyi/opscloud/util/JasyptUtil.java",
+  "line": 30,
+  "api": "PooledPBEStringEncryptor",
+  "what": "Jasypt PBE string encryptor"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-manage/src/main/java/com/baiyi/opscloud/util/JasyptUtil.java",
+  "line": 43,
+  "api": "PooledPBEStringEncryptor",
+  "what": "Jasypt PBE string encryptor (decrypt)"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-manage/src/main/java/com/baiyi/opscloud/util/JasyptUtil.java",
+  "line": 51,
+  "api": "SimpleStringPBEConfig.setAlgorithm",
+  "what": "PBEWithMD5AndDES (StandardPBEByteEncryptor.DEFAULT_ALGORITHM)"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-manage/src/main/java/com/baiyi/opscloud/util/JasyptUtil.java",
+  "line": 52,
+  "api": "SimpleStringPBEConfig.setKeyObtentionIterations",
+  "what": "PBE key derivation 1000 iterations"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-manage/src/main/java/com/baiyi/opscloud/util/JasyptUtil.java",
+  "line": 54,
+  "api": "SimpleStringPBEConfig.setProviderName",
+  "what": "SunJCE provider"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-manage/src/main/java/com/baiyi/opscloud/util/JasyptUtil.java",
+  "line": 55,
+  "api": "SimpleStringPBEConfig.setSaltGeneratorClassName",
+  "what": "RandomSaltGenerator (random PBE salt)"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-manage/src/main/resources/application-prod.yml",
+  "line": 59,
+  "api": "jasypt.encryptor.algorithm",
+  "what": "PBEWithMD5AndDES, NoIvGenerator"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-manage/src/main/resources/application-github.yml",
+  "line": 53,
+  "api": "jasypt.encryptor.algorithm",
+  "what": "PBEWithMD5AndDES, NoIvGenerator"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-manage/src/main/resources/application-pre.yml",
+  "line": 76,
+  "api": "jasypt.encryptor.algorithm",
+  "what": "PBEWithMD5AndDES, NoIvGenerator"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-manage/src/main/resources/application-dev.yml",
+  "line": 62,
+  "api": "jasypt.encryptor.algorithm",
+  "what": "PBEWithMD5AndDES, NoIvGenerator"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-common/src/main/java/com/baiyi/opscloud/common/util/CredentialUtil.java",
+  "line": 23,
+  "api": "StringEncryptor.decrypt",
+  "what": "Jasypt PBE (PBEWithMD5AndDES per config) decrypt"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-common/src/main/java/com/baiyi/opscloud/common/util/CredentialUtil.java",
+  "line": 26,
+  "api": "StringEncryptor.decrypt",
+  "what": "Jasypt PBE (PBEWithMD5AndDES per config) decrypt"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-common/src/main/java/com/baiyi/opscloud/common/util/CredentialUtil.java",
+  "line": 29,
+  "api": "StringEncryptor.decrypt",
+  "what": "Jasypt PBE (PBEWithMD5AndDES per config) decrypt"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-datasource/src/main/java/com/baiyi/opscloud/datasource/facade/am/AbstractAccessManagementProcessor.java",
+  "line": 51,
+  "api": "StringEncryptor.decrypt",
+  "what": "Jasypt PBE (PBEWithMD5AndDES per config) decrypt"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-datasource/src/main/java/com/baiyi/opscloud/datasource/manager/DsAccountManager.java",
+  "line": 60,
+  "api": "StringEncryptor.decrypt",
+  "what": "Jasypt PBE (PBEWithMD5AndDES per config) decrypt"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-datasource/src/main/java/com/baiyi/opscloud/datasource/manager/DsAuthManager.java",
+  "line": 88,
+  "api": "StringEncryptor.decrypt",
+  "what": "Jasypt PBE (PBEWithMD5AndDES per config) decrypt"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-manage/src/main/java/com/baiyi/opscloud/facade/auth/impl/UserAuthFacadeImpl.java",
+  "line": 153,
+  "api": "StringEncryptor.encrypt",
+  "what": "Jasypt PBE (PBEWithMD5AndDES per config) encrypt"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-manage/src/main/java/com/baiyi/opscloud/facade/auth/impl/AuthPlatformHelperImpl.java",
+  "line": 40,
+  "api": "StringEncryptor.decrypt",
+  "what": "Jasypt PBE (PBEWithMD5AndDES per config) decrypt"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-manage/src/main/java/com/baiyi/opscloud/facade/sys/impl/converter/CredentialConverter.java",
+  "line": 41,
+  "api": "StringEncryptor.encrypt",
+  "what": "Jasypt PBE (PBEWithMD5AndDES per config) encrypt"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-manage/src/main/java/com/baiyi/opscloud/aspect/EncryptorAspect.java",
+  "line": 50,
+  "api": "StringEncryptor.encrypt",
+  "what": "Jasypt PBE (PBEWithMD5AndDES per config) encrypt"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-manage/src/main/java/com/baiyi/opscloud/aspect/DecryptAspect.java",
+  "line": 52,
+  "api": "StringEncryptor.decrypt",
+  "what": "Jasypt PBE (PBEWithMD5AndDES per config) decrypt"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-manage/src/main/java/com/baiyi/opscloud/packer/secret/SecretPacker.java",
+  "line": 22,
+  "api": "StringEncryptor.decrypt",
+  "what": "Jasypt PBE (PBEWithMD5AndDES per config) decrypt"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-manage/src/main/java/com/baiyi/opscloud/packer/secret/SecretPacker.java",
+  "line": 27,
+  "api": "StringEncryptor.encrypt",
+  "what": "Jasypt PBE (PBEWithMD5AndDES per config) encrypt"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-workorder/src/main/java/com/baiyi/opscloud/workorder/delegate/GitLabUserDelegate.java",
+  "line": 49,
+  "api": "StringEncryptor.decrypt",
+  "what": "Jasypt PBE (PBEWithMD5AndDES per config) decrypt"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-datasource-kubernetes/src/main/java/com/baiyi/opscloud/datasource/kubernetes/provider/KubernetesSetConfigProvider.java",
+  "line": 50,
+  "api": "StringEncryptor.decrypt",
+  "what": "Jasypt PBE (PBEWithMD5AndDES per config) decrypt"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-datasource-ansible/src/main/java/com/baiyi/opscloud/datasource/ansible/provider/AnsibleSetConfigProvider.java",
+  "line": 96,
+  "api": "StringEncryptor.decrypt",
+  "what": "Jasypt PBE (PBEWithMD5AndDES per config) decrypt"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-guacamole/src/main/java/com/baiyi/opscloud/guacamole/protocol/impl/AbstractGuacamoleProtocol.java",
+  "line": 77,
+  "api": "StringEncryptor.decrypt",
+  "what": "Jasypt PBE (PBEWithMD5AndDES per config) decrypt"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-datasource-core/src/main/java/com/baiyi/opscloud/core/util/TemplateUtil.java",
+  "line": 65,
+  "api": "StringEncryptor.decrypt",
+  "what": "Jasypt PBE (PBEWithMD5AndDES per config) decrypt"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-common/src/main/java/com/baiyi/opscloud/common/util/SSHUtil.java",
+  "line": 33,
+  "api": "KeyPair.load (JSch)",
+  "what": "SSH public key parsing (RSA/DSA/ECDSA/Ed25519)"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-common/src/main/java/com/baiyi/opscloud/common/util/SSHUtil.java",
+  "line": 35,
+  "api": "KeyPair.getFingerPrint (JSch)",
+  "what": "SSH public key fingerprint (MD5)"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-common/src/main/java/com/baiyi/opscloud/common/util/SSHUtil.java",
+  "line": 58,
+  "api": "KeyPair.load (JSch)",
+  "what": "SSH public key parsing for key type"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-common/src/main/java/com/baiyi/opscloud/common/util/SSHUtil.java",
+  "line": 60,
+  "api": "KeyPair.getKeyType (JSch)",
+  "what": "SSH key type DSA/RSA/ECDSA/ED25519"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-ssh-core/src/main/java/com/baiyi/opscloud/sshcore/handler/RemoteInvokeHandler.java",
+  "line": 62,
+  "api": "JSch.addIdentity",
+  "what": "SSH private key identity with passphrase"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-ssh-core/src/main/java/com/baiyi/opscloud/sshcore/handler/RemoteInvokeHandler.java",
+  "line": 66,
+  "api": "JSch.addIdentity",
+  "what": "SSH private+public key identity with passphrase"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-ssh-core/src/main/java/com/baiyi/opscloud/sshcore/util/SessionConfigUtil.java",
+  "line": 23,
+  "api": "Session.setConfig StrictHostKeyChecking",
+  "what": "SSH host key checking disabled (no)"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-ssh-core/src/main/java/com/baiyi/opscloud/sshcore/util/SessionConfigUtil.java",
+  "line": 24,
+  "api": "Session.setConfig PreferredAuthentications",
+  "what": "SSH auth methods publickey,keyboard-interactive,password"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-ssh-server/src/main/java/com/baiyi/opscloud/sshserver/SshShellConfiguration.java",
+  "line": 74,
+  "api": "SimpleGeneratorHostKeyProvider",
+  "what": "SSH server host key pair generation/load"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-ssh-server/src/main/java/com/baiyi/opscloud/sshserver/auth/SshShellPublicKeyAuthenticationProvider.java",
+  "line": 39,
+  "api": "AuthorizedKeysAuthenticator",
+  "what": "SSH authorized_keys public key parsing"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-ssh-server/src/main/java/com/baiyi/opscloud/sshserver/auth/SshShellPublicKeyAuthenticationProvider.java",
+  "line": 45,
+  "api": "AuthorizedKeysAuthenticator.authenticate",
+  "what": "SSH public key authentication"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-ssh-server/src/main/java/com/baiyi/opscloud/sshserver/auth/custom/CustomPublicKeyConfiguration.java",
+  "line": 66,
+  "api": "SshShellPublicKeyAuthenticationProvider.authenticate",
+  "what": "SSH public key authentication"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-ssh-server/src/main/java/com/baiyi/opscloud/sshserver/auth/custom/SecurityConfiguration.java",
+  "line": 68,
+  "api": "BCryptPasswordEncoder",
+  "what": "bcrypt password hashing"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-ssh-server/src/main/java/com/baiyi/opscloud/sshserver/util/SessionUtil.java",
+  "line": 16,
+  "api": "HashUtil.md5",
+  "what": "MD5"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-guacamole/src/main/java/org/apache/guacamole/servlet/GuacamoleHTTPTunnelServlet.java",
+  "line": 77,
+  "api": "SecureRandom",
+  "what": "session token CSPRNG"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-guacamole/src/main/java/org/apache/guacamole/servlet/GuacamoleHTTPTunnelServlet.java",
+  "line": 95,
+  "api": "SecureRandom.nextBytes",
+  "what": "33 random bytes session token"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-guacamole/src/main/java/org/apache/guacamole/net/SSLGuacamoleSocket.java",
+  "line": 84,
+  "api": "SSLSocketFactory.getDefault",
+  "what": "TLS client socket to guacd, default JVM TLS config"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-datasource-kubernetes/src/main/java/com/baiyi/opscloud/datasource/kubernetes/client/provider/eks/AmazonEksGenerator.java",
+  "line": 61,
+  "api": "SignerFactory.createSigner",
+  "what": "AWS Signature V4 (HMAC-SHA-256) signer for sts"
+ },
+ {
+  "repo": "opscloud4",
+  "file": "opscloud-datasource-kubernetes/src/main/java/com/baiyi/opscloud/datasource/kubernetes/client/provider/eks/AmazonEksGenerator.java",
+  "line": 70,
+  "api": "PresignerFacade.presign",
+  "what": "AWS SigV4 presigned GetCallerIdentity URL (EKS token)"
+ }
+]
