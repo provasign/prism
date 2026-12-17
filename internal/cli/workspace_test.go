@@ -894,6 +894,7 @@ func hasJDK() bool {
 // call sites, because the link is recorded at both ends and the application
 // is then analysed against the library's sources.
 func TestWorkspaceJavaLinkedFromTheLibrarySide(t *testing.T) {
+	noMaven(t)
 	if !hasJDK() {
 		t.Skip("no JDK")
 	}
@@ -1577,6 +1578,7 @@ func TestServerAnswersAreCleanedBeforePrinting(t *testing.T) {
 // Java pass, and answers from the sites its Kotlin imports recorded,
 // labelled import-scoped, not resolved.
 func TestWorkspaceChangeImpactKotlinOnlyConsumer(t *testing.T) {
+	noMaven(t)
 	if !hasJDK() {
 		t.Skip("no JDK")
 	}

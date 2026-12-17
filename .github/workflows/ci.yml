@@ -38,8 +38,10 @@ jobs:
         run: go test ./... -count=1 -race -timeout 900s
       - name: Test
         if: runner.os != 'Linux'
-        # macos-15-intel runs internal/core in about ten minutes.
-        run: go test ./... -count=1 -timeout 900s
+        # macos-15-intel runs internal/core in 8 to 13 minutes (473-766 s on
+        # PRs #126-#129, past 900 s on #131's first run with no test stuck),
+        # so the hang guard there is 30 minutes; elsewhere it stays at 15.
+        run: go test ./... -count=1 -timeout ${{ matrix.os == 'macos-15-intel' && '1800s' || '900s' }}
       - run: go build ./...
       # The SBOM and CBOM documents the tests pin are valid CycloneDX 1.6
       # (its own module, so prism's go.mod carries no schema library).
