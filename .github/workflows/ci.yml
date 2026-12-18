@@ -30,7 +30,10 @@ jobs:
       # PRISM_CI=1 turns a missing one into a failure instead of a skip.
       - name: Install test tools (linux)
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y ripgrep
+        run: |
+          sudo apt-get update && sudo apt-get install -y ripgrep
+          npm install --prefix "$RUNNER_TEMP/prism-ts" --ignore-scripts --no-audit --no-fund typescript@5.9.2
+          echo "GROVE_TEST_TYPESCRIPT=$RUNNER_TEMP/prism-ts/node_modules/typescript" >> "$GITHUB_ENV"
       - name: Test (linux, race detector)
         if: runner.os == 'Linux'
         env:
@@ -45,10 +48,21 @@ jobs:
       - run: go build ./...
       # The SBOM and CBOM documents the tests pin are valid CycloneDX 1.6
       # (its own module, so prism's go.mod carries no schema library).
+      - name: BOM measurement checks
+        if: runner.os == 'Linux'
+        run: python3 -B docs/research/sbom-cbom/harness/test_measure.py
       - name: CycloneDX schema
         if: runner.os == 'Linux'
-        working-directory: tools/bomschema
-        run: go test ./... -count=1
+        run: |
+          python3 tools/bomschema/gen_spdx.py --check
+          fixture=$(mktemp -d)
+          printf '{"name":"wrap","version":"1.0.0"}\n' > "$fixture/package.json"
+          printf 'const alg = "A256KW";\n' > "$fixture/main.js"
+          go run ./cmd/prism cbom --dir "$fixture" -o "$RUNNER_TEMP/wrap.cdx"
+          grep -q 'AES-256-KW' "$RUNNER_TEMP/wrap.cdx"
+          go run ./cmd/prism sbom --crypto --dir "$fixture" -o "$RUNNER_TEMP/packages.cdx"
+          cd tools/bomschema
+          BOMSCHEMA_FILES="$RUNNER_TEMP/wrap.cdx $RUNNER_TEMP/packages.cdx" go test ./... -count=1
 
   lint:
     # REL-07: formatting, vet, static analysis, known vulnerabilities and

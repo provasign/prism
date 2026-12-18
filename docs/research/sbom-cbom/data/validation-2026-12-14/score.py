@@ -9,11 +9,20 @@ QV = re.compile(r'\brsa|\bRS(256|384|512)\b|\bPS(256|384|512)\b|withrsa|pss|ecds
 STD = re.compile(r'^(crypto[/.]|crypto$|encoding/pem|golang\.org/x/crypto|java\.security|javax\.crypto|javax\.net\.ssl|MessageDigest|Signature|Mac\b|Cipher|KeyFactory|KeyPairGenerator|SecureRandom|hashlib|hmac|secrets|cryptography|crypto\.)', re.I)
 # STRICT=1 counts only sites Prism lists as an asset or an operation on one, not the lines it read and
 # labelled not-asset (recall-strict.txt); the default counts every listed line, as in recall.txt.
-STRICT = bool(os.environ.get('STRICT'))
+STRICT = os.environ.get('STRICT', '0') == '1'
+
+def read_output(p):
+    import gzip
+    if os.path.isfile(p):
+        with open(p) as f:
+            return json.load(f)
+    archived = os.path.join(V, 'tool-output', os.path.basename(p) + '.gz')
+    with gzip.open(archived) as f:
+        return json.load(f)
+
 def prism(p):
     o = collections.defaultdict(set)
-    if not os.path.exists(p) or os.path.getsize(p) == 0: return o
-    d = json.load(open(p))
+    d = read_output(p)
     for s in d.get('sites', []):
         if STRICT and s.get('decision') in ('not-asset', 'unclassified'): continue
         o[s['file']].add(s['line'])
@@ -22,11 +31,10 @@ def prism(p):
     return o
 def bearer(r):
     o = collections.defaultdict(set); p = f'{V}/out/{r}.bearer.json'
-    if not os.path.exists(p) or os.path.getsize(p) == 0: return o
-    for sev, items in json.load(open(p)).items():
+    for sev, items in read_output(p).items():
         for it in items:
-            f = it['filename']; root = f'{V}/corpus/{r}/'
-            o[f[len(root):] if f.startswith(root) else f].add(it['line_number'])
+            f = it['filename'].split(f'/corpus/{r}/')[-1]
+            o[f].add(it['line_number'])
     return o
 def wilson(k, n, z=1.96):
     if n == 0: return (0, 0)

@@ -38,6 +38,17 @@ type licenseReader struct {
 	// resolved: the licenses a lockfile recorded for a package that
 	// --resolve asked a package manager about (that lockfile is gone).
 	resolved map[string][]string
+	// Every installation of this name and version must have a public origin.
+	npmPublic map[string]bool
+}
+
+func (lr *licenseReader) recordNPM(d grove.ResolvedDependency) {
+	k := d.Name + "@" + d.Version
+	if public, seen := lr.npmPublic[k]; seen && !public {
+		return
+	}
+	entry := lr.caches.entry(lr, d.Source, d.Path, d.Name, d.Version)
+	lr.npmPublic[k] = publicNPMOrigin(entry.resolved)
 }
 
 func licenseKey(d grove.ResolvedDependency) string {

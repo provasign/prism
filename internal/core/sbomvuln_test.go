@@ -83,10 +83,11 @@ func TestLookupVulnerabilities(t *testing.T) {
 	defer srv.Close()
 	t.Setenv("GOPRIVATE", "corp.example/*,*.internal.example")
 	root := t.TempDir()
+	writeCacheFile(t, filepath.Join(root, "package-lock.json"), []byte(`{"packages":{"node_modules/lodash":{"resolved":"https://registry.npmjs.org/lodash/-/lodash-4.17.20.tgz"}}}`))
 	writeCacheFile(t, filepath.Join(root, "yarn.lock"), []byte("# yarn lockfile v1\n\n\n"+
 		"\"@corp/internal@^1.0.0\":\n  version \"1.0.0\"\n  resolved \"https://npm.corp.example/@corp/internal/-/internal-1.0.0.tgz#abc\"\n  integrity sha512-y\n"))
 	comps := []*SBOMComponent{
-		{Ref: "pkg:npm/lodash@4.17.20", Ecosystem: "npm", Name: "lodash", Version: "4.17.20"},
+		{Ref: "pkg:npm/lodash@4.17.20", Ecosystem: "npm", Name: "lodash", Version: "4.17.20", Sources: []string{"package-lock.json"}, Paths: []string{"node_modules/lodash"}},
 		{Ref: "pkg:golang/example.com/mod@v1.2.3", Ecosystem: "go", Name: "example.com/mod", Version: "v1.2.3"},
 		{Ref: "pkg:golang/corp.example/secret@v1.0.0", Ecosystem: "go", Name: "corp.example/secret", Version: "v1.0.0"},
 		{Ref: "pkg:golang/git.internal.example/x/y@v1.0.0", Ecosystem: "go", Name: "git.internal.example/x/y", Version: "v1.0.0"},
@@ -105,8 +106,8 @@ func TestLookupVulnerabilities(t *testing.T) {
 	if look.Asked != 2 || look.Failed != "" || look.At != "2026-12-11T09:00:00Z" {
 		t.Errorf("lookup: %+v", look)
 	}
-	wantNot := "2 Go modules GOPRIVATE covers, 1 built from a directory, 1 from a registry that is not the public one, " +
-		"1 in an ecosystem OSV does not index (cocoapods), 1 with no artifact (a Maven platform or BOM), 1 without a version"
+	wantNot := "1 built from a directory, 1 in an ecosystem OSV does not index (cocoapods), 2 private Go modules, " +
+		"1 with no artifact (a Maven platform or BOM), 1 with private or unknown npm origin, 1 without a version"
 	if got := look.notAskedText(); got != wantNot {
 		t.Errorf("not asked:\n%s\nwant:\n%s", got, wantNot)
 	}
@@ -153,7 +154,7 @@ func TestLookupVulnerabilitiesFailure(t *testing.T) {
 		http.Error(w, "down", http.StatusServiceUnavailable)
 	}))
 	defer srv.Close()
-	comps := []*SBOMComponent{{Ref: "pkg:npm/lodash@4.17.20", Ecosystem: "npm", Name: "lodash", Version: "4.17.20"}}
+	comps := []*SBOMComponent{{Ref: "pkg:golang/example.org/lib@v1.0.0", Ecosystem: "go", Name: "example.org/lib", Version: "v1.0.0"}}
 	vulns, look := lookupVulnerabilities(context.Background(), newLicenseReader(t.TempDir()), srv.URL, comps, time.Now())
 	if vulns == nil || len(vulns) != 0 || !strings.Contains(look.Failed, "the list is partial (OSV answered 503") {
 		t.Errorf("vulns %v, lookup %+v", vulns, look)

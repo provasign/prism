@@ -148,7 +148,7 @@ func (f *cbomFlow) javaField(caller grove.IndexSymbol, text string, depth int, s
 		any := false
 		ok = true
 		for _, c := range f.callsInto(caller.ID) {
-			if f.b.noTests && isTestFilePath(c.File) {
+			if f.b.noTests && cbomTestPath(c.File) {
 				continue
 			}
 			any = true
@@ -299,7 +299,7 @@ func (f *cbomFlow) javaObjectGetter(c grove.ResolvedCall, arg cbomArg, getter st
 			var out []cbomValue
 			complete, any := true, false
 			for _, cc := range f.callsInto(caller.ID) {
-				if f.b.noTests && isTestFilePath(cc.File) {
+				if f.b.noTests && cbomTestPath(cc.File) {
 					continue
 				}
 				any = true

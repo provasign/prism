@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -8,6 +9,42 @@ import (
 
 	"github.com/provasign/prism/v2/internal/core"
 )
+
+func TestCBOMRefreshAndCombinedScope(t *testing.T) {
+	root := t.TempDir()
+	out := filepath.Join(t.TempDir(), "report.json")
+	write := func(file, src string) {
+		t.Helper()
+		if err := os.WriteFile(filepath.Join(root, file), []byte(src), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("go.mod", "module example.org/refresh\n\ngo 1.23\n")
+	scan := func(want string) {
+		t.Helper()
+		if rc := cmdCBOM([]string{root, "--json", "-o", out}); rc != 0 {
+			t.Fatal(rc)
+		}
+		raw, err := os.ReadFile(out)
+		var cb core.CBOMReport
+		if err != nil || json.Unmarshal(raw, &cb) != nil || len(cb.Assets) != 1 || cb.Assets[0].Asset.Name != want || cb.Source == nil || cb.Source.Resolver == "" {
+			t.Fatalf("expected %s, got %s, %v", want, raw, err)
+		}
+	}
+	write("main.go", "package main\nimport \"crypto/sha256\"\nfunc main(){_=sha256.Sum256(nil)}\n")
+	scan("SHA-256")
+	write("main.go", "package main\nimport \"crypto/sha512\"\nfunc main(){_=sha512.Sum512(nil)}\n")
+	scan("SHA-512")
+	write("main_test.go", "package main\nimport \"crypto/md5\"\nfunc check(){_=md5.Sum(nil)}\n")
+	if rc := cmdSBOM([]string{root, "--crypto", "--no-tests", "--json", "-o", out}); rc != 0 {
+		t.Fatal(rc)
+	}
+	raw, err := os.ReadFile(out)
+	var sb core.SBOMReport
+	if err != nil || json.Unmarshal(raw, &sb) != nil || sb.Crypto == nil || !sb.Crypto.NoTests || sb.Crypto.RuntimeSites != 1 {
+		t.Fatalf("unexpected production scope %s, %v", raw, err)
+	}
+}
 
 // --resolve and --vulnerabilities are prism sbom's, off unless given.
 func TestSBOMOptInFlags(t *testing.T) {

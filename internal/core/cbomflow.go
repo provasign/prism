@@ -185,6 +185,7 @@ type cbomWork struct {
 }
 
 type cbomBuild struct {
+	scope   *bomScope
 	ctx     context.Context
 	root    string
 	noTests bool
@@ -205,7 +206,7 @@ type cbomBuild struct {
 }
 
 func newCBOMBuild(ctx context.Context, root string, noTests bool) *cbomBuild {
-	return &cbomBuild{ctx: ctx, root: root, noTests: noTests, byPos: map[cbomPos][]int{}, byLine: map[cbomPos][]int{},
+	return &cbomBuild{ctx: ctx, root: root, scope: newBOMScope(root), noTests: noTests, byPos: map[cbomPos][]int{}, byLine: map[cbomPos][]int{},
 		effects: map[int][]int{}}
 }
 
@@ -624,7 +625,7 @@ func (b *cbomBuild) outcomes(i int) []cbomOutcome {
 			}
 			switch {
 			case ok:
-			case v.derived:
+			case v.derived || strings.HasPrefix(w.site.Key, "py:hashlib#"):
 				complete = false
 				continue
 			default:
@@ -658,7 +659,7 @@ func (b *cbomBuild) outcomes(i int) []cbomOutcome {
 		away, shipped := len(outs) > 0, w.site.Test
 		for _, o := range outs {
 			away = away && o.value.at != nil
-			shipped = shipped || (o.value.at != nil && !isTestFilePath(o.value.at.file))
+			shipped = shipped || (o.value.at != nil && !cbomTestPath(o.value.at.file))
 		}
 		complete = complete && (!away || shipped)
 		if !complete || len(outs) == 0 {
@@ -711,6 +712,46 @@ func nodeKeyOptions(a CryptoAsset, opts string) CryptoAsset {
 		}
 	}
 	return a
+}
+
+// A padding constant inside the key argument of a classified signature
+// contributes to that signature. A standalone choice remains evidence.
+func (b *cbomBuild) signatureOption(s CBOMSite) bool {
+	if !strings.HasSuffix(s.Key, "RSA_PKCS1_PSS_PADDING") && !strings.HasSuffix(s.Key, "RSA_PKCS1_PADDING") {
+		return false
+	}
+	for l := s.Line; l > 0 && l > s.Line-80; l-- {
+		for _, i := range b.byLine[cbomPos{s.File, l, 0}] {
+			call := b.work[i].site
+			key := cryptoRuleKey(call.Key)
+			if key != "npm:node:crypto#sign" && key != "npm:node:crypto#verify" {
+				continue
+			}
+			for _, o := range b.outcomes(i) {
+				if o.asset.Padding != "pss" && o.asset.Padding != "pkcs1v15" {
+					continue
+				}
+				args, ok := b.flow.callArgs(grove.ResolvedCall{File: s.File, Line: l, Col: call.Col}, strings.TrimPrefix(key, "npm:node:crypto#"))
+				if !ok || len(args) < 3 {
+					continue
+				}
+				a := args[2]
+				lines := strings.Split(a.text, "\n")
+				index := s.Line - a.line
+				if index < 0 || index >= len(lines) {
+					continue
+				}
+				first := 1
+				if index == 0 {
+					first = a.col
+				}
+				if s.Col >= first && s.Col < first+len([]rune(lines[index])) {
+					return true
+				}
+			}
+		}
+	}
+	return false
 }
 
 // nodeSignPadding names crypto.sign's scheme from the RSA padding its key
@@ -1176,7 +1217,19 @@ func (f *cbomFlow) source(file string) [][]rune {
 		return lines
 	}
 	var lines [][]rune
-	if data, err := os.ReadFile(filepath.Join(f.b.root, filepath.FromSlash(file))); err == nil {
+	if f.b.scope != nil && f.b.scope.leftOut(file) != "" || f.b.noTests && cbomTestPath(file) {
+		return nil
+	}
+	dir, err := os.OpenRoot(f.b.root)
+	if err != nil {
+		return nil
+	}
+	defer dir.Close()
+	rel := filepath.FromSlash(file)
+	if info, err := dir.Lstat(rel); err != nil || !info.Mode().IsRegular() {
+		return nil
+	}
+	if data, err := dir.ReadFile(rel); err == nil {
 		for _, l := range strings.Split(string(data), "\n") {
 			lines = append(lines, []rune(strings.TrimSuffix(l, "\r")))
 		}
@@ -1217,7 +1270,7 @@ func (f *cbomFlow) paramValues(fn grove.IndexSymbol, param, depth int, seen map[
 		calls = f.javaSelfCalls(fn)
 	}
 	for _, c := range calls {
-		if f.b.noTests && isTestFilePath(c.File) {
+		if f.b.noTests && cbomTestPath(c.File) {
 			continue
 		}
 		any = true

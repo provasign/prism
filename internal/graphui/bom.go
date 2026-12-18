@@ -204,6 +204,22 @@ func (s *Server) SetBOMs(sbom SBOMFunc, cbom CBOMFunc, sites LibrarySitesFunc) {
 	s.sbom, s.cbom, s.libSites = sbom, cbom, sites
 }
 
+// SetBOMStamp installs a read-only checkout check before the first load.
+func (s *Server) SetBOMStamp(stamp func() string) { s.bomStamp = stamp }
+
+func (s *Server) checkBOM() error {
+	if s.bomStamp != nil {
+		at := s.bomLoaded.Load()
+		if at == nil || *at == "" {
+			return errors.New("index freshness could not be verified. Select Re-index to retry and load BOM data")
+		}
+		if *at != s.bomStamp() {
+			return errors.New("checkout or index changed. Select Re-index to refresh BOM data")
+		}
+	}
+	return nil
+}
+
 // bomCache holds one computed report per loaded index.
 type bomCache[T any] struct {
 	mu  sync.Mutex
@@ -226,6 +242,9 @@ func (c *bomCache[T]) get(at int64, f func() (*T, error)) (*T, error) {
 }
 
 func (s *Server) sbomData(ctx context.Context) (*SBOMData, error) {
+	if err := s.checkBOM(); err != nil {
+		return nil, err
+	}
 	if s.sbom == nil {
 		return nil, errors.New("the SBOM is not available in this server")
 	}
@@ -267,6 +286,9 @@ func (c *bomCache[T]) reset() {
 }
 
 func (s *Server) cbomData(ctx context.Context) (*CryptoData, error) {
+	if err := s.checkBOM(); err != nil {
+		return nil, err
+	}
 	if s.cbom == nil {
 		return nil, errors.New("the CBOM is not available in this server")
 	}

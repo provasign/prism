@@ -3,19 +3,29 @@ against the reviewer reference. Same rules as the fresh set: a reference item is
 reports a site in the same file within one line. QV = quantum-vulnerable subset (same regex as the fresh set).
 
 Prism's site list includes lines it read and labelled not-asset (they name no algorithm). By default those
-count as reported, as in recall-any-line.txt. STRICT=1 counts only sites Prism lists as an asset or an operation on
-one (recall-strict.txt), which is the figure to compare with a tool whose every finding is a claim."""
+count as reported, as in recall-any-line.txt. STRICT=1 excludes not-asset and unclassified
+sites but retains forwarded sites and linked operations. Use harness/measure.py for
+quantum-vulnerable labels and harness/score_bearer.py for PQC rule findings."""
 import json, re, collections, math, os
 V = os.path.dirname(os.path.abspath(__file__))
 repos = [l.split()[0] for l in open(V + '/repos.txt')]
 ref = json.load(open(V + '/crypto-reference.json'))
 QV = re.compile(r'\brsa|\bRS(256|384|512)\b|\bPS(256|384|512)\b|withrsa|pss|ecdsa|\bES(256|384|512)\b|ed25519|ed448|eddsa|ecdh|x25519|x448|curve25519|\bdsa\b|diffie|\bdh\b|elliptic|secp|p-?256|p-?384|p-?521|\bec\b|ecc|keypairgenerator|generatekeypair|rsa_|_rsa', re.I)
 STD = re.compile(r'^(crypto[/.]|crypto$|encoding/pem|golang\.org/x/crypto|java\.security|javax\.crypto|javax\.net\.ssl|MessageDigest|Signature|Mac\b|Cipher|KeyFactory|KeyPairGenerator|SecureRandom|hashlib|hmac|secrets|cryptography|crypto\.)', re.I)
-STRICT = bool(os.environ.get('STRICT'))
+STRICT = os.environ.get('STRICT', '0') == '1'
+
+def read_output(p):
+    import gzip
+    if os.path.isfile(p):
+        with open(p) as f:
+            return json.load(f)
+    archived = os.path.join(V, 'tool-output', os.path.basename(p) + '.gz')
+    with gzip.open(archived) as f:
+        return json.load(f)
+
 def prism(p):
     o = collections.defaultdict(set)
-    if not os.path.exists(p) or os.path.getsize(p) == 0: return o
-    d = json.load(open(p))
+    d = read_output(p)
     for s in d.get('sites', []):
         if STRICT and s.get('decision') in ('not-asset', 'unclassified'): continue
         o[s['file']].add(s['line'])
@@ -24,11 +34,10 @@ def prism(p):
     return o
 def bearer(r):
     o = collections.defaultdict(set); p = f'{V}/out/{r}.bearer.json'
-    if not os.path.exists(p) or os.path.getsize(p) == 0: return o
-    for sev, items in json.load(open(p)).items():
+    for sev, items in read_output(p).items():
         for it in items:
-            f = it['filename']; root = f'{V}/corpus/{r}/'
-            o[f[len(root):] if f.startswith(root) else f].add(it['line_number'])
+            f = it['filename'].split(f'/corpus/{r}/')[-1]
+            o[f].add(it['line_number'])
     return o
 def wilson(k, n, z=1.96):
     if n == 0: return (0, 0)

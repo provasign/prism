@@ -7,7 +7,7 @@ be traced to a fixture or a nested project. Never mutates the corpus (resolvers 
 """
 import json, os, re, subprocess, sys, tomllib, glob, shutil, urllib.request
 
-S = "/private/tmp/claude-501/s/313679434905/scratchpad"
+S = os.environ.get("BOM_WORK", "/private/tmp/claude-501/s/313679434905/scratchpad")
 C = S + "/corpus"
 SKIP = ("/node_modules/", "/target/", "/vendor/", "/.git/", "/.prism/", "/.grove/", "/.build/", "/build/", "/.venv/")
 
@@ -28,7 +28,34 @@ def norm(eco, name, ver):
     if eco == "go":
         name = name.lower()
     ver = ver.split("+incompatible")[0]
+    # The seven-tool run stripped trailing numeric zeros. This is only
+    # release-segment normalization, not a full PEP 440 comparator.
+    if eco == "pypi":
+        match = re.fullmatch(r"(\d+(?:\.\d+)*)(.*)", ver)
+        if match:
+            parts = match[1].split(".")
+            while len(parts) > 1 and parts[-1] == "0":
+                parts.pop()
+            ver = ".".join(parts) + match[2]
     return f"{eco}:{name}@{ver}"
+
+
+def canon(key):
+    if key.startswith("pypi:") and "@" in key:
+        return norm("pypi", *key[5:].rsplit("@", 1))
+    return key
+
+
+def read_truth(name):
+    with open(f"{S}/truth/{name}.json") as stream:
+        ref = json.load(stream)
+    packages = {}
+    for key, sources in ref["packages"].items():
+        packages.setdefault(canon(key), []).extend(sources)
+    ref["packages"] = packages
+    ref["edges"] = [[canon(a), canon(b)] for a, b in ref["edges"]]
+    ref["direct"] = [canon(k) for k in ref["direct"]]
+    return ref
 
 
 def files(repo, name):
@@ -753,7 +780,7 @@ LIGHT = {"go": "go.mod", "npm": "package-lock.json", "pnpm": "pnpm-lock.yaml", "
 
 def corpora():
     out = {}
-    for l in open(S + "/h/corpora.txt"):
+    for l in open(os.path.join(os.path.dirname(__file__), "corpora.txt")):
         if l.strip():
             n, kinds = l.split()
             out[n] = kinds.split(",")

@@ -79,6 +79,7 @@ type DepsSite struct {
 	From       string `json:"from"`
 	Test       bool   `json:"test,omitempty"`
 	Dependency string `json:"dependency"` // "name version", or "" when unattributed
+	Ecosystem  string `json:"ecosystem,omitempty"`
 	Evidence   string `json:"evidence"`
 }
 
@@ -169,7 +170,7 @@ func Deps(ctx context.Context, root string, opts DepsOptions) (DepsReport, error
 			s.Versions[v]++
 			if opts.Sites || opts.Symbol != "" {
 				rep.Sites = append(rep.Sites, DepsSite{Key: r.Key, File: r.File, Line: r.Line, Col: r.Col, From: r.From,
-					Test: test, Dependency: label, Evidence: inst[k].Evidence})
+					Test: test, Dependency: label, Ecosystem: inst[k].Ecosystem, Evidence: inst[k].Evidence})
 			}
 		}
 	}

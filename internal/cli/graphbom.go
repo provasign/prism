@@ -26,6 +26,7 @@ func sbomOf(root string) graphui.SBOMFunc {
 		if err != nil {
 			return nil, err
 		}
+		rep.Source = core.ReadBOMSource(ctx, root, true)
 		doc, err := cdxJSON(core.CycloneDXSBOM(rep, filepath.Base(root), version.Version))
 		if err != nil {
 			return nil, err
@@ -106,6 +107,7 @@ func cbomOf(root string, client *grove.Client) graphui.CBOMFunc {
 			return nil, err
 		}
 		cbomCallers(ctx, client, &rep)
+		rep.Source = core.ReadBOMSource(ctx, root, true)
 		doc, err := cdxJSON(core.CycloneDXCBOM(rep, filepath.Base(root), version.Version))
 		if err != nil {
 			return nil, err
@@ -214,17 +216,10 @@ func librarySitesOf(root string) graphui.LibrarySitesFunc {
 		if err != nil {
 			return nil, "", err
 		}
-		exact := name + " " + ver
-		anyExact := false
-		for _, s := range rep.Sites {
-			if s.Dependency == exact {
-				anyExact = true
-				break
-			}
-		}
+		exact := strings.TrimSpace(name + " " + ver)
 		var out []graphui.LibrarySite
 		for _, s := range rep.Sites {
-			if anyExact && s.Dependency != exact {
+			if s.Ecosystem != eco || s.Dependency != exact {
 				continue
 			}
 			out = append(out, graphui.LibrarySite{File: s.File, Line: s.Line, From: s.From, Key: s.Key, Test: s.Test})
@@ -252,7 +247,7 @@ func depsSitesNote(rep core.DepsReport, n int) string {
 		note = strings.TrimPrefix(note+"; "+rep.Missing, "; ")
 	}
 	if n == 0 && note == "" {
-		note = "no reference sites: the code does not use it directly (a transitive dependency, or used only at build or run time)"
+		note = "no indexed reference was attributed to this package and version"
 	}
 	return note
 }

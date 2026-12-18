@@ -76,7 +76,7 @@ printf '%s' '{"name":"web","lockfileVersion":3,"packages":{"":{"name":"web","dep
 	t.Setenv("PATH", bin) // no cargo
 	deps, unlocked := grove.RepositoryDependencies(root), grove.UnlockedManifests(root)
 	now := time.Date(2026, 12, 11, 9, 0, 0, 0, time.UTC)
-	res := resolveUnpinned(context.Background(), root, deps, unlocked, now)
+	res := resolveUnpinned(context.Background(), root, deps, unlocked, now, false)
 
 	// The license the temporary lockfile recorded outlives it.
 	if l := res.licenses["npm\x00a\x001.4.0"]; len(l) != 1 || l[0] != "MIT" {
@@ -150,7 +150,7 @@ printf '%s' '{"name":"web","lockfileVersion":3,"packages":{"":{"name":"web","dep
 	old := grove.Trust
 	grove.Trust = grove.TrustPolicy{IsUntrusted: func(string) bool { return true }}
 	defer func() { grove.Trust = old }()
-	res = resolveUnpinned(context.Background(), root, deps, unlocked, now)
+	res = resolveUnpinned(context.Background(), root, deps, unlocked, now, false)
 	if len(res.done) != 0 || len(res.failed) != 3 || !strings.Contains(res.failed[0], "marked untrusted") {
 		t.Errorf("untrusted: done %v failed %v", res.done, res.failed)
 	}
@@ -163,7 +163,7 @@ func TestResolveNothingUnpinned(t *testing.T) {
 	planWrite(t, root, "package-lock.json", `{"name":"app","lockfileVersion":3,"packages":{"":{"name":"app","dependencies":{"b":"^2.0.0"}},"node_modules/b":{"version":"2.1.0"}}}`)
 	t.Setenv("PATH", t.TempDir())
 	deps := grove.RepositoryDependencies(root)
-	res := resolveUnpinned(context.Background(), root, deps, nil, time.Now())
+	res := resolveUnpinned(context.Background(), root, deps, nil, time.Now(), false)
 	if len(res.done)+len(res.failed) != 0 || len(res.deps) != len(deps) {
 		t.Errorf("done %v failed %v", res.done, res.failed)
 	}
@@ -226,7 +226,7 @@ func TestResolveBelowLockedRoot(t *testing.T) {
 printf '%s' '{"name":"app","lockfileVersion":3,"packages":{"":{"name":"app","dependencies":{"a":"^1.0.0"}},"node_modules/a":{"version":"1.4.0"}}}' > package-lock.json`)
 	t.Setenv("PATH", bin)
 	deps, unlocked := grove.RepositoryDependencies(root), grove.UnlockedManifests(root)
-	res := resolveUnpinned(context.Background(), root, deps, unlocked, time.Date(2026, 12, 11, 9, 0, 0, 0, time.UTC))
+	res := resolveUnpinned(context.Background(), root, deps, unlocked, time.Date(2026, 12, 11, 9, 0, 0, 0, time.UTC), false)
 	var lines []string
 	for _, d := range res.deps {
 		lines = append(lines, d.Scope+" "+d.Name+"@"+d.Version+" "+d.Evidence+" "+d.Source)

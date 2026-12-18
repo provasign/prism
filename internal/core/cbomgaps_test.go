@@ -422,7 +422,7 @@ func TestCBOMAlgorithmNamesInScan(t *testing.T) {
 		"scripts/gen.sh":       []byte("openssl genrsa -out k.pem 2048\n"),
 		"tests/gen.sh":         []byte("ssh-keygen -t ed25519 -f id\n"),
 	})
-	_, _, named := cbomScanFiles(dir, false)
+	_, _, named := scanTestRepoFiles(dir, false)
 	var got []string
 	for _, n := range named {
 		l := n.File + ":" + itoa(n.Line) + " " + n.Key

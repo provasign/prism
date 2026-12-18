@@ -55,8 +55,9 @@ type CBOMProvider struct {
 type CBOMPostQuantum struct {
 	Offers string `json:"offers"`
 	Since  string `json:"since"`
-	// Status: "offered" (the stated version is Since or later), "later"
-	// (it is older) or "unknown" (no version is stated).
+	// "offered" describes the release under the conditions in Offers.
+	// "later" means it predates Since. "unknown" covers an unclear version
+	// or a declared build minimum below a required runtime version.
 	Status string `json:"status"`
 	Source string `json:"source"`
 }
@@ -112,7 +113,7 @@ var pqTable = map[string][]pqOffer{
 	"maven:com.github.mwiede/jsch": {
 		{"sntrup761x25519-sha512@openssh.com key exchange", "0.2.16", "mwiede/jsch 0.2.16 release notes"},
 		{"mlkem768x25519-sha256, mlkem768nistp256-sha256 and mlkem1024nistp384-sha384 key exchanges, with Bouncy Castle", "0.2.22", "mwiede/jsch 0.2.22 release notes"},
-		{"the ML-KEM key exchanges on the JDK's own ML-KEM (JEP 496)", "0.2.25", "mwiede/jsch 0.2.25 release notes"},
+		{"the ML-KEM key exchanges with JDK 24 or later (JEP 496)", "0.2.25", "mwiede/jsch 0.2.25 release notes"},
 	},
 	"npm:jose": {
 		{"ML-DSA-44, ML-DSA-65 and ML-DSA-87 signatures, where the runtime offers ML-DSA", "6.1.0", "jose 6.1.0 changelog"},
@@ -232,7 +233,7 @@ var pyDistributions = map[string][]string{
 
 // pqStatus says whether version offers what since names.
 func pqStatus(version, since string) string {
-	if version == "" {
+	if !releaseNumber.MatchString(version) {
 		return pqUnknown
 	}
 	if versionAtLeast(version, since) {
@@ -242,9 +243,11 @@ func pqStatus(version, since string) string {
 }
 
 // versionAtLeast compares dotted numeric versions ("1.22.3", "v5.2.1",
-// "go1.24", "17"); a missing part is 0, and a suffix after the numbers
-// ("-rc1", "+incompatible") is ignored.
+// "go1.24", "17"). Only release numbers can establish availability.
 func versionAtLeast(v, min string) bool {
+	if !releaseNumber.MatchString(v) || !releaseNumber.MatchString(min) {
+		return false
+	}
 	a, b := versionParts(v), versionParts(min)
 	for i := 0; i < len(a) || i < len(b); i++ {
 		x, y := 0, 0
@@ -262,6 +265,8 @@ func versionAtLeast(v, min string) bool {
 }
 
 var reVersionNumbers = regexp.MustCompile(`\d+(?:\.\d+)*`)
+var releaseNumber = regexp.MustCompile(`^(?:go|v)?[0-9]+(?:\.[0-9]+)*(?:\+[a-zA-Z0-9.-]+)?$`)
+var nodeMinimum = regexp.MustCompile(`^(>=|\^|~|=)?\s*v?([0-9]+(?:\.[0-9]+){0,2})$`)
 
 func versionParts(v string) []int {
 	m := reVersionNumbers.FindString(v)
@@ -326,7 +331,7 @@ func (r *runtimeVersions) read(runtime, dir string) runtimeVersion {
 	case "go":
 		if rel, data := at("go.mod"); data != nil {
 			if m := reGoModGo.FindSubmatch(data); m != nil {
-				return runtimeVersion{version: string(m[1]), from: rel + ": go " + string(m[1])}
+				return runtimeVersion{version: string(m[1]), from: rel + ": go " + string(m[1]), oldest: true}
 			}
 			return runtimeVersion{from: rel + ": no go line"}
 		}
@@ -347,7 +352,7 @@ func (r *runtimeVersions) read(runtime, dir string) runtimeVersion {
 		for _, name := range []string{".nvmrc", ".node-version"} {
 			if rel, data := at(name); data != nil {
 				s := strings.TrimSpace(string(data))
-				if reVersionNumbers.MatchString(s) {
+				if releaseNumber.MatchString(s) {
 					// "20" or "v20.11" picks the newest release of that line.
 					v := strings.TrimPrefix(s, "v")
 					return runtimeVersion{version: v, from: rel + ": " + s, oldest: strings.Count(v, ".") < 2}
@@ -360,8 +365,12 @@ func (r *runtimeVersions) read(runtime, dir string) runtimeVersion {
 			}
 			if json.Unmarshal(data, &pkg) == nil && pkg.Engines["node"] != "" {
 				rng := strings.TrimSpace(pkg.Engines["node"])
-				v := reVersionNumbers.FindString(rng)
-				return runtimeVersion{version: v, from: rel + ": engines.node " + rng, oldest: rng != v || strings.Count(v, ".") < 2}
+				from := rel + ": engines.node " + rng
+				m := nodeMinimum.FindStringSubmatch(rng)
+				if m == nil {
+					return runtimeVersion{from: from}
+				}
+				return runtimeVersion{version: m[2], from: from, oldest: (m[1] != "" && m[1] != "=") || strings.Count(m[2], ".") < 2}
 			}
 		}
 	}
@@ -475,7 +484,7 @@ func cbomProviders(rep *CBOMReport, root string, sbom func() []SBOMComponent) {
 					name = pk.names[0] // for Go, the package: its module is not known
 				}
 				p = CBOMProvider{Kind: "package", Name: name, Group: pk.group, Ref: pk.eco + ":" + strings.Trim(pk.group+"/"+name, "/"),
-					Note: "not in the SBOM: its version is not known"}
+					Note: "not in the SBOM or no unique match in this build unit"}
 				if pk.eco == "maven" && pk.group == "org.bouncycastle" {
 					p.Name, p.Ref = "Bouncy Castle", "maven:org.bouncycastle"
 				}
@@ -496,6 +505,7 @@ func cbomProviders(rep *CBOMReport, root string, sbom func() []SBOMComponent) {
 			}
 			if _, ok := pqTable[table]; ok {
 				p.PostQuantum = pqFor(table, p.Version)
+				rv.checkPQMinimum(&p, table, s.File)
 			} else if p.Note == "" {
 				p.Note = pqNotInTable
 			} else {
@@ -517,6 +527,14 @@ func cbomProviders(rep *CBOMReport, root string, sbom func() []SBOMComponent) {
 		if e == nil {
 			e = &p
 			byRef[p.Ref] = e
+		} else {
+			// A package version can serve several modules. A higher
+			// minimum in one cannot establish support in all of them.
+			for j, q := range p.PostQuantum {
+				if j < len(e.PostQuantum) && q.Status == pqUnknown && e.PostQuantum[j].Status == pqOffered {
+					e.PostQuantum[j], e.Note = q, p.Note
+				}
+			}
 		}
 		s.Provider = e.Ref
 		e.Sites++
@@ -568,23 +586,89 @@ func cbomProviders(rep *CBOMReport, root string, sbom func() []SBOMComponent) {
 func pqFor(table, version string) []CBOMPostQuantum {
 	var out []CBOMPostQuantum
 	for _, o := range pqTable[table] {
-		out = append(out, CBOMPostQuantum{Offers: o.offers, Since: o.since, Status: pqStatus(version, o.since), Source: o.source})
+		status := pqStatus(version, o.since)
+		out = append(out, CBOMPostQuantum{Offers: o.offers, Since: o.since, Status: status, Source: o.source})
 	}
 	return out
 }
 
-// sbomProviderComponent finds the package a site goes through: the
-// component of the ecosystem, group and name whose build unit holds the
-// site's file (the deepest one), else the first by Ref.
+// A qualifying release may still need a backend, a companion module or a
+// newer runtime. Keep that condition visible in Offers. When a build states
+// a lower runtime minimum, a newer deployment remains possible.
+func (r *runtimeVersions) checkPQMinimum(p *CBOMProvider, table, file string) {
+	for i, q := range p.PostQuantum {
+		if q.Status != pqOffered {
+			continue
+		}
+		var runtime, need string
+		switch table + "@" + q.Since {
+		case "go:golang.org/x/crypto@0.38.0":
+			runtime, need = "go", "1.24"
+		case "go:github.com/go-jose/go-jose/v4@4.1.8":
+			runtime, need = "go", "1.27"
+		case "maven:com.github.mwiede/jsch@0.2.25":
+			runtime, need = "jdk", "24"
+		default:
+			continue
+		}
+		v := r.of(runtime, file)
+		if v.version != "" && pqStatus(v.version, need) != pqOffered {
+			p.PostQuantum[i].Status = pqUnknown
+			p.Note = fmt.Sprintf("%s does not establish the required %s %s or later", v.from, runtimeNames[runtime], need)
+		}
+	}
+}
+
+var pyNameSeparator = regexp.MustCompile(`[-_.]+`)
+
+// Match only ancestor build units. npm lockfiles also record the actual
+// installation path. A nested dependency is invisible to a root import.
+func providerDepth(c SBOMComponent, file string) int {
+	depth := -1
+	if len(c.Scopes) == 0 {
+		depth = 0
+	}
+	for _, sc := range c.Scopes {
+		if sc == "." || sc == "" {
+			depth = max(depth, 0)
+		} else if strings.HasPrefix(file, sc+"/") {
+			depth = max(depth, 1+strings.Count(sc, "/"))
+		}
+	}
+	if depth < 0 || c.Ecosystem != "npm" || len(c.Paths) == 0 {
+		return depth
+	}
+	best := -1
+	for dir := path.Dir(file); ; dir = path.Dir(dir) {
+		if slices.Contains(c.Paths, path.Join(dir, "node_modules", c.Group, c.Name)) {
+			best = 1 + strings.Count(dir, "/")
+			if dir != "." {
+				best++
+			}
+			break
+		}
+		if dir == "." || dir == "/" {
+			break
+		}
+	}
+	return best
+}
+
+// sbomProviderComponent declines equally plausible versions.
 func sbomProviderComponent(comps []SBOMComponent, pk providerKey, file string) (SBOMComponent, bool) {
-	norm := func(s string) string { return strings.ReplaceAll(strings.ToLower(s), "_", "-") }
+	norm := func(s string) string {
+		if pk.eco == "pypi" {
+			return pyNameSeparator.ReplaceAllString(strings.ToLower(s), "-")
+		}
+		return s
+	}
 	for _, name := range append(pk.names, "") {
 		var cands []SBOMComponent
 		for _, c := range comps {
 			if c.Ecosystem != pk.eco || c.Local {
 				continue
 			}
-			if pk.group != "" && c.Group != pk.group && !strings.HasPrefix(c.Group, pk.group+".") {
+			if pk.group != "" && c.Group != pk.group && !(pk.eco == "maven" && pk.group == "com" && (c.Group == "com.github.mwiede" || c.Group == "com.jcraft")) {
 				continue
 			}
 			if pk.group == "" && c.Group != "" {
@@ -601,29 +685,29 @@ func sbomProviderComponent(comps []SBOMComponent, pk providerKey, file string) (
 		if len(cands) == 0 {
 			continue
 		}
-		if pk.group == "org.bouncycastle" {
-			// The provider jar carries the algorithms; any artifact of the
-			// release line says its version.
-			sort.SliceStable(cands, func(i, j int) bool {
-				return strings.HasPrefix(cands[i].Name, "bcprov") && !strings.HasPrefix(cands[j].Name, "bcprov")
-			})
-		}
-		best, depth := cands[0], -1
+		var best SBOMComponent
+		score, ambiguous := -1, false
 		for _, c := range cands {
-			for _, sc := range c.Scopes {
-				d := -1
-				switch {
-				case sc == ".":
-					d = 0
-				case strings.HasPrefix(file, sc+"/"):
-					d = strings.Count(sc, "/") + 1
-				}
-				if d > depth {
-					best, depth = c, d
-				}
+			d := providerDepth(c, file)
+			if d < 0 {
+				continue
+			}
+			d *= 2
+			if pk.group == "org.bouncycastle" && strings.HasPrefix(c.Name, "bcprov") {
+				d++
+			}
+			if d > score {
+				score, best, ambiguous = d, c, false
+			} else if d == score {
+				ambiguous = true
 			}
 		}
-		return best, true
+		if ambiguous {
+			return SBOMComponent{}, false
+		}
+		if score >= 0 {
+			return best, true
+		}
 	}
 	return SBOMComponent{}, false
 }
@@ -668,7 +752,11 @@ func pqText(q CBOMPostQuantum, p CBOMProvider) string {
 			s += ", the oldest version the build allows; a newer one it runs on may offer it"
 		}
 	default:
-		s += "the version is not stated"
+		if p.Version == "" {
+			s += "no usable version is stated"
+		} else {
+			s += "availability unverified for " + p.Version
+		}
 	}
 	return s + " (" + q.Source + ")"
 }

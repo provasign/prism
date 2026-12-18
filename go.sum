@@ -1,3 +1,5 @@
+deps.dev/util/semver v0.0.0-20261210221507-d305aa4f6a17 h1:01xpwwZBjbpNJmyo17ZqsqGD/tccj407Djsi/TXhBQ8=
+deps.dev/util/semver v0.0.0-20261210221507-d305aa4f6a17/go.mod h1:jjJweVqtuMQ7Q4zlTQ/kCHpboojkRvpMYlhy/c93DVU=
 github.com/BurntSushi/toml v1.6.0 h1:dRaEfpa2VI55EwlIW72hMRHdWouJeRF7TPYhI+AUQjk=
 github.com/BurntSushi/toml v1.6.0/go.mod h1:ukJfTF/6rtPPRCnwkur4qwRxa8vTRFBF0uk2lLoLwho=
 github.com/davecgh/go-spew v1.1.2-0.20180830191138-d8f796af33cc h1:U9qPSI2PIWSS1VwoXQT9A3Wy9MM3WgvqSxFWenqJduM=

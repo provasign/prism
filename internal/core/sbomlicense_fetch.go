@@ -50,7 +50,11 @@ func fetchLicenses(ctx context.Context, lr *licenseReader, api string, comps []*
 			continue
 		}
 		if c.Ecosystem == "npm" && lr.privateNPM(c) {
-			c.Notes = appendUnique(c.Notes, "license: the lockfile takes the package from a registry that is not the public one; not looked up")
+			c.Notes = appendUnique(c.Notes, "license: private or unknown npm origin; not looked up")
+			continue
+		}
+		if c.Ecosystem == "go" && goPrivate(c.Name) {
+			c.Notes = appendUnique(c.Notes, "license: private Go module; not looked up")
 			continue
 		}
 		ask = append(ask, c)
@@ -178,10 +182,21 @@ func depsDevLicenses(ctx context.Context, client *http.Client, api string, c *SB
 	return licenses, true, nil
 }
 
-// privateNPM reports an npm component one of whose lockfile entries names
-// a tarball on a host other than the public registry's.
+func publicNPMOrigin(resolved string) bool {
+	u, err := url.Parse(resolved)
+	return err == nil && u.Scheme == "https" && u.User == nil && publicNPMRegistries[strings.ToLower(u.Host)]
+}
+
+// Unknown origins are excluded too. Check the actual installation pairs
+// before aggregation because the report stores sources and paths separately.
 func (lr *licenseReader) privateNPM(c *SBOMComponent) bool {
 	name := depsDevName(c)
+	if lr.npmPublic != nil {
+		return !lr.npmPublic[name+"@"+c.Version]
+	}
+	if len(c.Sources) == 0 {
+		return true
+	}
 	for _, source := range c.Sources {
 		paths := c.Paths
 		if len(paths) == 0 {
@@ -189,10 +204,7 @@ func (lr *licenseReader) privateNPM(c *SBOMComponent) bool {
 		}
 		for _, p := range paths {
 			resolved := lr.caches.entry(lr, source, p, name, c.Version).resolved
-			if resolved == "" {
-				continue
-			}
-			if u, err := url.Parse(resolved); err != nil || !publicNPMRegistries[strings.ToLower(u.Hostname())] {
+			if !publicNPMOrigin(resolved) {
 				return true
 			}
 		}

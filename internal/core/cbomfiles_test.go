@@ -164,11 +164,16 @@ func cbomTestFiles(t *testing.T) map[string][]byte {
 // Keys, certificates and keystores are read from the repository's files:
 // a certificate is parsed, a key is named from its public part, a JKS
 // store's certificates are listed, and a store or key under a password is
-// listed without its contents.
+// listed without its contents. scanTestRepoFiles reads every file of the
+// repository, as the CBOM does after its scope is applied.
+func scanTestRepoFiles(root string, noTests bool) ([]CBOMMaterial, []CBOMSetting, []cbomNamed) {
+	return scanScopedFiles(root, noTests, cbomRepoFiles(root), map[string]int{})
+}
+
 func TestCBOMScanFiles(t *testing.T) {
 	dir := t.TempDir()
 	writeCBOMFiles(t, dir, cbomTestFiles(t))
-	mats, sets, _ := cbomScanFiles(dir, false)
+	mats, sets, _ := scanTestRepoFiles(dir, false)
 	want := []string{
 		"crypto/certificate/certs/server.der | example.test | EC-P-256 | DER | ECDSA-SHA-256",
 		"crypto/certificate/certs/server.pem:1 | example.test | EC-P-256 | PEM | ECDSA-SHA-256",
@@ -221,7 +226,7 @@ func TestCBOMScanFiles(t *testing.T) {
 	}
 
 	// --no-tests leaves test data out.
-	shipped, _, _ := cbomScanFiles(dir, true)
+	shipped, _, _ := scanTestRepoFiles(dir, true)
 	for _, m := range shipped {
 		if m.Test || strings.HasPrefix(m.File, "src/test/") {
 			t.Errorf("--no-tests kept %s", m.Ref)

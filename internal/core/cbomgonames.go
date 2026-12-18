@@ -55,19 +55,22 @@ func cbomGoNameRefs(root string) []grove.ExternalRef {
 			}
 			return nil
 		}
-		if strings.HasSuffix(p, ".go") {
+		if d.Type().IsRegular() && strings.HasSuffix(p, ".go") {
 			files = append(files, p)
 		}
 		return nil
 	})
 	sort.Strings(files)
+	scope := newBOMScope(root)
 	var out []grove.ExternalRef
 	for _, p := range files {
 		rel, err := filepath.Rel(root, p)
 		if err != nil {
 			continue
 		}
-		out = append(out, cbomGoFileRefs(p, filepath.ToSlash(rel))...)
+		if scope.leftOut(filepath.ToSlash(rel)) == "" {
+			out = append(out, cbomGoFileRefs(p, filepath.ToSlash(rel))...)
+		}
 	}
 	return out
 }

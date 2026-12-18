@@ -202,15 +202,22 @@ func (c *npmCaches) integrity(lr *licenseReader, d grove.ResolvedDependency) str
 // entry reads a package's lockfile entry: package-lock.json by install
 // path, pnpm-lock.yaml and yarn.lock by name and version.
 func (c *npmCaches) entry(lr *licenseReader, source, installPath, name, version string) npmLockEntry {
+	if entries, ok := c.locks[source]; ok && strings.HasSuffix(source, "package-lock.json") {
+		return entries[installPath]
+	}
 	if strings.HasSuffix(source, "package-lock.json") {
 		var pkgs map[string]struct {
 			Integrity string `json:"integrity"`
 			Resolved  string `json:"resolved"`
 		}
+		entries := map[string]npmLockEntry{}
 		if json.Unmarshal(lr.lock(source)["packages"], &pkgs) == nil {
-			return npmLockEntry{pkgs[installPath].Integrity, pkgs[installPath].Resolved}
+			for p, e := range pkgs {
+				entries[p] = npmLockEntry{e.Integrity, e.Resolved}
+			}
 		}
-		return npmLockEntry{}
+		c.locks[source] = entries
+		return entries[installPath]
 	}
 	m, ok := c.locks[source]
 	if !ok {
@@ -222,8 +229,12 @@ func (c *npmCaches) entry(lr *licenseReader, source, installPath, name, version 
 			if g := reIntegrity.FindStringSubmatch(l); g != nil && e.integrity == "" {
 				e.integrity = g[1]
 			}
-			if g := reResolved.FindStringSubmatch(l); g != nil && e.resolved == "" {
-				e.resolved = g[1]
+			if g := reResolved.FindStringSubmatch(l); g != nil {
+				// Duplicate yarn selectors can resolve the same version from
+				// different registries. A private origin wins in either order.
+				if e.resolved == "" || !publicNPMOrigin(g[1]) {
+					e.resolved = g[1]
+				}
 			}
 			if e != (npmLockEntry{}) {
 				m[key] = e

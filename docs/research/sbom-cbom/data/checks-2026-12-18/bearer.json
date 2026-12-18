@@ -1,0 +1,504 @@
+{
+  "reference": "0f40ee423d5a03abc6365fae379ea866eaa2b6e6ebe805afe6b66ffdc226e783",
+  "reports": {
+    "hanko": {
+      "sha256": "9a55736be6317a7f022f8c45c34d5ddce644c633ba0448be64ec147a535551dd",
+      "findings": [
+        [
+          "backend/cmd/siwa/siwa.go",
+          56,
+          "go_pqc_jwt_algorithm",
+          "Quantum-vulnerable JWT algorithm (Go)"
+        ],
+        [
+          "backend/crypto/jwk/aws_kms/adapter.go",
+          102,
+          "go_pqc_kms_algorithm",
+          "Quantum-vulnerable cloud KMS key or algorithm (Go)"
+        ],
+        [
+          "backend/crypto/jwk/aws_kms/adapter.go",
+          104,
+          "go_pqc_kms_algorithm",
+          "Quantum-vulnerable cloud KMS key or algorithm (Go)"
+        ],
+        [
+          "backend/crypto/jwk/aws_kms/adapter.go",
+          106,
+          "go_pqc_kms_algorithm",
+          "Quantum-vulnerable cloud KMS key or algorithm (Go)"
+        ],
+        [
+          "backend/crypto/jwk/aws_kms/adapter.go",
+          138,
+          "go_pqc_jwt_algorithm",
+          "Quantum-vulnerable JWT algorithm (Go)"
+        ],
+        [
+          "backend/crypto/jwk/aws_kms/adapter.go",
+          144,
+          "go_pqc_signature",
+          "Quantum-vulnerable digital signature (Go)"
+        ],
+        [
+          "backend/crypto/jwk/aws_kms/manager.go",
+          33,
+          "go_pqc_jwt_algorithm",
+          "Quantum-vulnerable JWT algorithm (Go)"
+        ],
+        [
+          "backend/crypto/jwk/local_db/generator_rsa.go",
+          16,
+          "go_pqc_key_generation",
+          "Quantum-vulnerable key pair generation (Go)"
+        ],
+        [
+          "backend/crypto/jwk/local_db/generator_rsa.go",
+          33,
+          "go_pqc_jwt_algorithm",
+          "Quantum-vulnerable JWT algorithm (Go)"
+        ],
+        [
+          "backend/crypto/jwk/local_db/manager.go",
+          126,
+          "go_pqc_jwt_algorithm",
+          "Quantum-vulnerable JWT algorithm (Go)"
+        ],
+        [
+          "backend/saml/certificate.go",
+          51,
+          "go_pqc_key_generation",
+          "Quantum-vulnerable key pair generation (Go)"
+        ]
+      ]
+    },
+    "gopass": {
+      "sha256": "e96abe05ccf9067697f37a2d624402fcb7edeb1558009464d54be5f3eaf3c372",
+      "findings": [
+        [
+          "pkg/passkey/cose.go",
+          115,
+          "go_pqc_key_generation",
+          "Quantum-vulnerable key pair generation (Go)"
+        ],
+        [
+          "pkg/passkey/cose.go",
+          122,
+          "go_pqc_key_generation",
+          "Quantum-vulnerable key pair generation (Go)"
+        ],
+        [
+          "pkg/passkey/cose.go",
+          129,
+          "go_pqc_key_generation",
+          "Quantum-vulnerable key pair generation (Go)"
+        ],
+        [
+          "pkg/passkey/cose.go",
+          158,
+          "go_pqc_key_generation",
+          "Quantum-vulnerable key pair generation (Go)"
+        ]
+      ]
+    },
+    "upspin": {
+      "sha256": "f86033733203405050940efb4dfb6d57ae9341fb595e074c0934b4a5ed677992",
+      "findings": [
+        [
+          "cloud/https/https.go",
+          296,
+          "go_pqc_tls_classical_groups",
+          "TLS key exchange pinned to classical groups (Go)"
+        ],
+        [
+          "factotum/factotum.go",
+          233,
+          "go_pqc_signature",
+          "Quantum-vulnerable digital signature (Go)"
+        ],
+        [
+          "factotum/factotum.go",
+          265,
+          "go_pqc_signature",
+          "Quantum-vulnerable digital signature (Go)"
+        ],
+        [
+          "factotum/factotum.go",
+          279,
+          "go_pqc_signature",
+          "Quantum-vulnerable digital signature (Go)"
+        ],
+        [
+          "pack/ee/ee.go",
+          313,
+          "go_pqc_signature",
+          "Quantum-vulnerable digital signature (Go)"
+        ],
+        [
+          "pack/ee/ee.go",
+          314,
+          "go_pqc_signature",
+          "Quantum-vulnerable digital signature (Go)"
+        ],
+        [
+          "pack/ee/ee.go",
+          561,
+          "go_pqc_signature",
+          "Quantum-vulnerable digital signature (Go)"
+        ],
+        [
+          "pack/ee/ee.go",
+          562,
+          "go_pqc_signature",
+          "Quantum-vulnerable digital signature (Go)"
+        ],
+        [
+          "pack/ee/ee.go",
+          631,
+          "go_pqc_signature",
+          "Quantum-vulnerable digital signature (Go)"
+        ],
+        [
+          "pack/ee/ee.go",
+          679,
+          "go_pqc_key_generation",
+          "Quantum-vulnerable key pair generation (Go)"
+        ],
+        [
+          "pack/eeintegrity/eeintegrity.go",
+          195,
+          "go_pqc_signature",
+          "Quantum-vulnerable digital signature (Go)"
+        ],
+        [
+          "pack/eeintegrity/eeintegrity.go",
+          196,
+          "go_pqc_signature",
+          "Quantum-vulnerable digital signature (Go)"
+        ],
+        [
+          "pack/eeintegrity/eeintegrity.go",
+          294,
+          "go_pqc_signature",
+          "Quantum-vulnerable digital signature (Go)"
+        ],
+        [
+          "pack/eeintegrity/eeintegrity.go",
+          295,
+          "go_pqc_signature",
+          "Quantum-vulnerable digital signature (Go)"
+        ],
+        [
+          "pack/eeintegrity/eeintegrity.go",
+          342,
+          "go_pqc_signature",
+          "Quantum-vulnerable digital signature (Go)"
+        ],
+        [
+          "pack/plain/plain.go",
+          164,
+          "go_pqc_signature",
+          "Quantum-vulnerable digital signature (Go)"
+        ],
+        [
+          "pack/plain/plain.go",
+          165,
+          "go_pqc_signature",
+          "Quantum-vulnerable digital signature (Go)"
+        ],
+        [
+          "pack/plain/plain.go",
+          257,
+          "go_pqc_signature",
+          "Quantum-vulnerable digital signature (Go)"
+        ],
+        [
+          "upbox/generate_cert.go",
+          54,
+          "go_pqc_key_generation",
+          "Quantum-vulnerable key pair generation (Go)"
+        ],
+        [
+          "upbox/generate_cert.go",
+          83,
+          "go_pqc_certificate_signing",
+          "Quantum-vulnerable certificate signing (Go)"
+        ]
+      ]
+    },
+    "pac4j": {
+      "sha256": "c872ef79b57580e1d29d90b33aad717e100e5f323689fca37ec4ab8c3f43c409",
+      "findings": [
+        [
+          "pac4j-core/src/main/java/org/pac4j/core/keystore/generation/BaseKeystoreGenerator.java",
+          100,
+          "java_pqc_key_generation",
+          "Quantum-vulnerable key pair generation (Java)"
+        ],
+        [
+          "pac4j-core/src/main/java/org/pac4j/core/util/JwkHelper.java",
+          281,
+          "java_pqc_jwt_algorithm",
+          "Quantum-vulnerable JWT algorithm (Java)"
+        ],
+        [
+          "pac4j-core/src/main/java/org/pac4j/core/util/JwkHelper.java",
+          289,
+          "java_pqc_jwt_algorithm",
+          "Quantum-vulnerable JWT algorithm (Java)"
+        ],
+        [
+          "pac4j-core/src/main/java/org/pac4j/core/util/JwkHelper.java",
+          291,
+          "java_pqc_jwt_algorithm",
+          "Quantum-vulnerable JWT algorithm (Java)"
+        ],
+        [
+          "pac4j-core/src/main/java/org/pac4j/core/util/JwkHelper.java",
+          293,
+          "java_pqc_jwt_algorithm",
+          "Quantum-vulnerable JWT algorithm (Java)"
+        ],
+        [
+          "pac4j-core/src/main/java/org/pac4j/core/util/JwkHelper.java",
+          300,
+          "java_pqc_jwt_algorithm",
+          "Quantum-vulnerable JWT algorithm (Java)"
+        ],
+        [
+          "pac4j-core/src/main/java/org/pac4j/core/util/JwkHelper.java",
+          302,
+          "java_pqc_jwt_algorithm",
+          "Quantum-vulnerable JWT algorithm (Java)"
+        ],
+        [
+          "pac4j-core/src/main/java/org/pac4j/core/util/JwkHelper.java",
+          304,
+          "java_pqc_jwt_algorithm",
+          "Quantum-vulnerable JWT algorithm (Java)"
+        ],
+        [
+          "pac4j-core/src/main/java/org/pac4j/core/util/JwkHelper.java",
+          363,
+          "java_pqc_signature",
+          "Quantum-vulnerable digital signature (Java)"
+        ],
+        [
+          "pac4j-core/src/main/java/org/pac4j/core/util/JwkHelper.java",
+          367,
+          "java_pqc_signature",
+          "Quantum-vulnerable digital signature (Java)"
+        ],
+        [
+          "pac4j-dpop/src/main/java/org/pac4j/dpop/credentials/extractor/DPoPAuthExtractor.java",
+          71,
+          "java_pqc_jwt_algorithm",
+          "Quantum-vulnerable JWT algorithm (Java)"
+        ],
+        [
+          "pac4j-jwt/src/main/java/org/pac4j/jwt/config/signature/ECSignatureConfiguration.java",
+          91,
+          "java_pqc_signature",
+          "Quantum-vulnerable digital signature (Java)"
+        ],
+        [
+          "pac4j-oidc/src/main/java/org/pac4j/oidc/config/AppleOidcConfiguration.java",
+          113,
+          "java_pqc_jwt_algorithm",
+          "Quantum-vulnerable JWT algorithm (Java)"
+        ],
+        [
+          "pac4j-oidc/src/main/java/org/pac4j/oidc/config/AppleOidcConfiguration.java",
+          140,
+          "java_pqc_jwt_algorithm",
+          "Quantum-vulnerable JWT algorithm (Java)"
+        ],
+        [
+          "pac4j-oidc/src/main/java/org/pac4j/oidc/config/AppleOidcConfiguration.java",
+          144,
+          "java_pqc_signature",
+          "Quantum-vulnerable digital signature (Java)"
+        ],
+        [
+          "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/redirect/OpenId4VpRedirectionActionBuilder.java",
+          135,
+          "java_pqc_jwt_algorithm",
+          "Quantum-vulnerable JWT algorithm (Java)"
+        ],
+        [
+          "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/verifier/SdJwtVcVerifier.java",
+          85,
+          "java_pqc_jwt_algorithm",
+          "Quantum-vulnerable JWT algorithm (Java)"
+        ],
+        [
+          "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/verifier/SdJwtVcVerifier.java",
+          87,
+          "java_pqc_jwt_algorithm",
+          "Quantum-vulnerable JWT algorithm (Java)"
+        ]
+      ]
+    },
+    "uaa": {
+      "sha256": "81f75c2961778e8cd7ee554ac7cbec976a294337b69b4986ecdb7e0fc4e90886",
+      "findings": [
+        [
+          "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/KeyInfo.java",
+          77,
+          "java_pqc_signature",
+          "Quantum-vulnerable digital signature (Java)"
+        ],
+        [
+          "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtAlgorithms.java",
+          36,
+          "java_pqc_jwt_algorithm",
+          "Quantum-vulnerable JWT algorithm (Java)"
+        ],
+        [
+          "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtAlgorithms.java",
+          37,
+          "java_pqc_jwt_algorithm",
+          "Quantum-vulnerable JWT algorithm (Java)"
+        ],
+        [
+          "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtAlgorithms.java",
+          38,
+          "java_pqc_jwt_algorithm",
+          "Quantum-vulnerable JWT algorithm (Java)"
+        ],
+        [
+          "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtAlgorithms.java",
+          39,
+          "java_pqc_jwt_algorithm",
+          "Quantum-vulnerable JWT algorithm (Java)"
+        ],
+        [
+          "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtAlgorithms.java",
+          40,
+          "java_pqc_jwt_algorithm",
+          "Quantum-vulnerable JWT algorithm (Java)"
+        ],
+        [
+          "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtAlgorithms.java",
+          41,
+          "java_pqc_jwt_algorithm",
+          "Quantum-vulnerable JWT algorithm (Java)"
+        ],
+        [
+          "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtAlgorithms.java",
+          42,
+          "java_pqc_jwt_algorithm",
+          "Quantum-vulnerable JWT algorithm (Java)"
+        ],
+        [
+          "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtAlgorithms.java",
+          43,
+          "java_pqc_jwt_algorithm",
+          "Quantum-vulnerable JWT algorithm (Java)"
+        ],
+        [
+          "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtAlgorithms.java",
+          44,
+          "java_pqc_jwt_algorithm",
+          "Quantum-vulnerable JWT algorithm (Java)"
+        ],
+        [
+          "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtAlgorithms.java",
+          45,
+          "java_pqc_jwt_algorithm",
+          "Quantum-vulnerable JWT algorithm (Java)"
+        ],
+        [
+          "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtAlgorithms.java",
+          47,
+          "java_pqc_jwt_algorithm",
+          "Quantum-vulnerable JWT algorithm (Java)"
+        ]
+      ]
+    },
+    "opscloud4": {
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "findings": []
+    },
+    "script-server": {
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "findings": []
+    },
+    "wreq-python": {
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "findings": []
+    },
+    "crypto-attacks": {
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "findings": []
+    },
+    "gun": {
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "findings": []
+    },
+    "electerm": {
+      "sha256": "278b3d978a282b36afd1dc9f50d8b50f4a58fc5a365250adb4bf8c581e3c7006",
+      "findings": [
+        [
+          "src/app/common/ssh-keygen.js",
+          137,
+          "javascript_pqc_key_generation",
+          "Quantum-vulnerable key pair generation (JavaScript)"
+        ],
+        [
+          "src/app/server/rdp-proxy.js",
+          812,
+          "javascript_pqc_tls_max_version",
+          "TLS version capped below 1.3 (JavaScript)"
+        ]
+      ]
+    },
+    "nodewarden": {
+      "sha256": "a0d9bd9835151e81ea2139c69c258025f32342532e8b92fa4bcc30e746071af6",
+      "findings": [
+        [
+          "webapp/src/lib/account-passkeys.ts",
+          319,
+          "javascript_pqc_key_generation",
+          "Quantum-vulnerable key pair generation (JavaScript)"
+        ],
+        [
+          "webapp/src/lib/account-passkeys.ts",
+          331,
+          "javascript_pqc_rsa_encryption",
+          "Quantum-vulnerable RSA encryption (JavaScript)"
+        ],
+        [
+          "webapp/src/lib/account-passkeys.ts",
+          361,
+          "javascript_pqc_rsa_encryption",
+          "Quantum-vulnerable RSA encryption (JavaScript)"
+        ],
+        [
+          "webapp/src/lib/api/auth-requests.ts",
+          92,
+          "javascript_pqc_rsa_encryption",
+          "Quantum-vulnerable RSA encryption (JavaScript)"
+        ],
+        [
+          "webapp/src/lib/ssh-key-generator.ts",
+          87,
+          "javascript_pqc_key_generation",
+          "Quantum-vulnerable key pair generation (JavaScript)"
+        ],
+        [
+          "webapp/src/lib/ssh-key-generator.ts",
+          110,
+          "javascript_pqc_key_generation",
+          "Quantum-vulnerable key pair generation (JavaScript)"
+        ],
+        [
+          "webapp/src/lib/ssh.ts",
+          125,
+          "javascript_pqc_key_generation",
+          "Quantum-vulnerable key pair generation (JavaScript)"
+        ]
+      ]
+    }
+  }
+}

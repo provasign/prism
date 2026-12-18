@@ -79,9 +79,10 @@ type resolveOutcome struct {
 	dropped map[unitKey]bool // the repository's units they replace
 	sources map[string]bool  // the build files of the dropped units
 	// licenses: what the copy's lockfiles recorded, by licenseKey.
-	licenses map[string][]string
-	edges    []grove.DependencyGraphEdge
-	gaps     []grove.DependencyGraphGap
+	licenses  map[string][]string
+	npmPublic map[string]bool
+	edges     []grove.DependencyGraphEdge
+	gaps      []grove.DependencyGraphGap
 }
 
 // graph replaces, in g, the edges and gaps of the units that were
@@ -128,7 +129,7 @@ var resolveTools = map[string]resolveTool{
 
 // resolveUnpinned asks the package managers about the units of the
 // repository that nothing pins and nothing installed answers for.
-func resolveUnpinned(ctx context.Context, root string, deps []grove.ResolvedDependency, unlocked []grove.UnlockedManifest, now time.Time) resolveOutcome {
+func resolveUnpinned(ctx context.Context, root string, deps []grove.ResolvedDependency, unlocked []grove.UnlockedManifest, now time.Time, fixtures bool) resolveOutcome {
 	out := resolveOutcome{deps: deps, unlocked: unlocked, taken: map[unitKey]bool{}, dropped: map[unitKey]bool{}, sources: map[string]bool{}}
 	units, file, also := resolveCandidates(deps, unlocked)
 	if len(units) == 0 {
@@ -149,6 +150,10 @@ func resolveUnpinned(ctx context.Context, root string, deps []grove.ResolvedDepe
 		return failAll(err.Error())
 	}
 	defer removeAllWritable(shadow)
+	if fixtures {
+		grove.ReadFixtureBuilds(shadow, true)
+		defer grove.ReadFixtureBuilds(shadow, false)
+	}
 	if err := copyBuildFiles(root, shadow); err != nil {
 		return failAll(err.Error())
 	}
@@ -366,6 +371,8 @@ func resolveError(err error) string {
 // unlocked list.
 func (r *resolveOutcome) merge(deps, sdeps []grove.ResolvedDependency, unlocked []grove.UnlockedManifest, manifest map[unitKey]string, day, shadow string) {
 	lr := newLicenseReader(shadow) // the copy's lockfiles record licenses (npm, Composer)
+	r.npmPublic = make(map[string]bool)
+	lr.npmPublic = r.npmPublic
 	r.licenses = map[string][]string{}
 	var merged []grove.ResolvedDependency
 	for _, d := range deps {
@@ -389,6 +396,9 @@ func (r *resolveOutcome) merge(deps, sdeps []grove.ResolvedDependency, unlocked 
 			if l, _ := lr.licensesOf(d); len(l) > 0 {
 				r.licenses[licenseKey(d)] = l
 			}
+		}
+		if d.Ecosystem == "npm" {
+			lr.recordNPM(d)
 		}
 		d.Source = manifest[k]
 		merged = append(merged, d)

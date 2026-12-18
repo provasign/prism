@@ -5,8 +5,16 @@ P = V + '/precision' if os.path.isdir(V + '/precision') else V + '/prec'
 key = json.load(open((V + '/precision/prec-key.json') if os.path.exists(V + '/precision/prec-key.json') else V + '/prec-key.json'))
 ver = {}; claims = {}
 for b in range(4):
-    for c in json.load(open(f'{P}/batch{b}.json')): claims[c['id']] = c
-    for v in json.load(open(f'{P}/verdicts{b}.json')): ver[v['id']] = v
+    for c in json.load(open(f'{P}/batch{b}.json')):
+        if c['id'] in claims:
+            raise ValueError("duplicate claim " + c['id'])
+        claims[c['id']] = c
+    for v in json.load(open(f'{P}/verdicts{b}.json')):
+        if v['id'] in ver or v['verdict'] not in {'CORRECT', 'PARTIAL', 'WRONG'}:
+            raise ValueError("duplicate or unrecognized verdict " + v['id'])
+        ver[v['id']] = v
+if set(claims) != set(key) or set(ver) != set(key):
+    raise ValueError("claim IDs, keys and judgments must agree")
 missing = [i for i in key if i not in ver]
 print('claims', len(key), 'judged', len(ver), 'missing', missing)
 def wilson(k, n, z=1.96):
