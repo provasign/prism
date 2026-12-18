@@ -1,6 +1,9 @@
 package core
 
-import "strings"
+import (
+	"strings"
+	"unicode"
+)
 
 // Widely used libraries whose calls name their algorithm: password
 // hashing (Spring Security, jBCrypt, passlib, Werkzeug, Django), digest
@@ -93,7 +96,11 @@ func popularJVMCatalog(named namedFn, byArg byArgFn, none whyFn) {
 		// The delegating encoder encodes with bcrypt.
 		".factory#PasswordEncoderFactories.createDelegatingPasswordEncoder": bcryptKDF,
 	} {
+		// The class named as a type (a field, a parameter, X.class) uses
+		// nothing: cbomBuild.add lists the bare name only where it is
+		// constructed (jvmTypeConstructedOnly).
 		named(sp+cls, a, "keyderive")
+		none(sp+cls+".class", whyTypeName)
 	}
 	byArg(sp+".password#MessageDigestPasswordEncoder", 0, parseJCAAlgorithm, unresolved("hash"), "digest")
 	for m, a := range map[string]CryptoAsset{"stronger": aes256GCM, "delux": aes256GCM, "standard": aes256CBC,
@@ -103,10 +110,11 @@ func popularJVMCatalog(named namedFn, byArg byArgFn, none whyFn) {
 	named(sp+".encrypt#AesBytesEncryptor", algorithm("AES-256", "block-cipher"), "encrypt")
 	named(sp+".encrypt#BouncyCastleAesGcmBytesEncryptor", aes256GCM, "encrypt")
 	named(sp+".encrypt#BouncyCastleAesCbcBytesEncryptor", aes256CBC, "encrypt")
-	named(sp+".keygen#KeyGenerators", systemRandom, "generate")
+	named(sp+".keygen#KeyGenerators.", systemRandom, "generate")
 
 	// jBCrypt.
-	named("jvm:org.mindrot.jbcrypt#BCrypt", bcryptKDF, "keyderive")
+	none("jvm:org.mindrot.jbcrypt#", whyTypeName)
+	named("jvm:org.mindrot.jbcrypt#BCrypt.", bcryptKDF, "keyderive")
 
 	// Commons Codec: DigestUtils.sha256Hex(data), HmacUtils.hmacSha256Hex,
 	// the algorithm name constants, and the crypt(3) schemes.
@@ -203,11 +211,13 @@ func popularGoCatalog(named namedFn, op, none whyFn) {
 		for _, f := range []string{"GenerateCode", "Validate"} {
 			named(o+p+f, hmacSHA1, "tag")
 		}
-		// Generate and the Custom variants take the hash in their options
+		// The Custom variants take the hash in their options
 		// (otp.AlgorithmSHA256 names it where it is set).
-		for _, f := range []string{"Generate", "GenerateCodeCustom", "ValidateCustom"} {
+		for _, f := range []string{"GenerateCodeCustom", "ValidateCustom"} {
 			named(o+p+f, unresolved("mac"), "tag")
 		}
+		// Generate makes a key: a random secret, no code.
+		named(o+p+"Generate", systemRandom, "generate")
 	}
 	for n, h := range map[string]string{"SHA1": "SHA-1", "SHA256": "SHA-256", "SHA512": "SHA-512", "MD5": "MD5"} {
 		named(o+"#Algorithm"+n, algorithm("HMAC-"+h, "mac"), "tag")
@@ -415,4 +425,38 @@ func init() {
 	cryptoParams["py:werkzeug.security.generate_password_hash"] = []string{"password", "method", "salt_length"}
 	cryptoParams["py:django.contrib.auth.hashers.make_password"] = []string{"password", "salt", "hasher"}
 	cryptoParams["py:django.utils.crypto.salted_hmac"] = []string{"key_salt", "value", "secret", "algorithm"}
+}
+
+// jvmTypeConstructedOnly: the key is a class of these libraries named with
+// no member. Without the compiler pass "new X()" and a field of type X
+// have the same key, so the line says which it is.
+func jvmTypeConstructedOnly(key string) bool {
+	if !strings.HasPrefix(key, "jvm:org.springframework.security.crypto") {
+		return false
+	}
+	i := strings.IndexByte(key, '#')
+	return i >= 0 && i+1 < len(key) && !strings.Contains(key[i+1:], ".")
+}
+
+// jvmConstantCompared: the reference at col is a constant (KeyPair.RSA)
+// compared with a value or used as a case label, which names the algorithm
+// without using it.
+func jvmConstantCompared(line []rune, col int, key string) bool {
+	name := []rune(key[strings.LastIndexAny(key, ".#")+1:])
+	if len(name) == 0 || strings.ToUpper(string(name)) != string(name) || !unicode.IsUpper(name[0]) {
+		return false
+	}
+	i := col - 1
+	if i < 0 || i+len(name) > len(line) || string(line[i:i+len(name)]) != string(name) {
+		return false
+	}
+	after := strings.TrimSpace(string(line[i+len(name):]))
+	before := line[:i]
+	for n := len(before); n > 0 && (identRune(before[n-1]) || before[n-1] == '.'); n = len(before) {
+		before = before[:n-1]
+	}
+	b := strings.TrimRight(string(before), " \t")
+	return strings.HasPrefix(after, "==") || strings.HasPrefix(after, "!=") || strings.HasSuffix(b, "==") ||
+		strings.HasSuffix(b, "!=") || strings.HasSuffix(b, "case") && strings.HasPrefix(after, ":") ||
+		strings.HasSuffix(b, "case") && strings.HasPrefix(after, "->")
 }

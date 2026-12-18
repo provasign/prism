@@ -228,6 +228,19 @@ func (b *cbomBuild) add(r grove.ExternalRef, test bool) {
 			w.rule = cryptoRule{Prefix: w.rule.Prefix, Kind: cryptoNotAsset, Why: whyTypeName}
 		}
 	}
+	if w.known && (w.rule.Kind == cryptoNamed || w.rule.Kind == cryptoByArg) && strings.HasPrefix(r.Key, "jvm:") {
+		if b.flow == nil {
+			b.flow = newCBOMFlow(b)
+		}
+		if lines := b.flow.source(r.File); r.Line >= 1 && r.Line <= len(lines) {
+			switch l := lines[r.Line-1]; {
+			case jvmTypeConstructedOnly(r.Key) && !bcConstructed(l, r.Col):
+				w.rule = cryptoRule{Prefix: w.rule.Prefix, Kind: cryptoNotAsset, Why: whyTypeName}
+			case w.rule.Kind == cryptoNamed && jvmConstantCompared(l, r.Col, r.Key):
+				w.rule = cryptoRule{Prefix: w.rule.Prefix, Kind: cryptoNotAsset, Why: whyGoCompared}
+			}
+		}
+	}
 	// A Go member named, not used: a type in a signature, a constant in an
 	// error message, a value compared.
 	if w.known && w.rule.Kind != cryptoNotAsset && strings.HasPrefix(r.Key, "go:") && r.Col > 0 {

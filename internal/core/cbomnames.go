@@ -461,6 +461,29 @@ const cbomLongLine = 2000
 
 var reInlineComment = regexp.MustCompile(`/\*.*?\*/`)
 
+// reMapKeyCall: the text before a map entry's key, where the entry is a
+// call. reCaseIdent: a case label that is one identifier.
+var (
+	reMapKeyCall = regexp.MustCompile(`(?:\b(?:entry|Map\.entry|Map\.of|ImmutableMap\.of|Pair\.of)|\.(?:put|putIfAbsent|set))\(\s*$`)
+	// reJCATableValue: a row's value that is a JCA signature, MAC or
+	// transformation name.
+	reJCATableValue = regexp.MustCompile(`^,\s*"((?i:SHA[\w-]*with\w+|Hmac\w+|\w+/\w+/\w+))"\s*\)`)
+	reCaseIdent     = regexp.MustCompile(`^\s*case\s+(?:\w+\.)*(\w+)\s*:\s*$`)
+)
+
+// jcaTableValue reads a JCA name by its form: a signature
+// (SHA384withRSA), a transformation (RSA/ECB/PKCS1Padding) or a MAC
+// (HmacSHA512).
+func jcaTableValue(s string) (CryptoAsset, bool) {
+	switch {
+	case strings.Contains(strings.ToLower(s), "with"):
+		return parseJCASignature(s)
+	case strings.Contains(s, "/"):
+		return parseJCATransformation(s)
+	}
+	return parseJCAAlgorithm(s)
+}
+
 // cbomAlgorithmNames reads a source file's strings for SSH and JOSE
 // algorithm names.
 func cbomAlgorithmNames(rel, ext string, data []byte) []cbomNamed {
@@ -504,6 +527,26 @@ func cbomAlgorithmNames(rel, ext string, data []byte) []cbomNamed {
 			rest, before := strings.TrimSpace(l[at[1]:]), strings.TrimSpace(l[:at[0]])
 			if !isCase && (strings.HasPrefix(rest, ":") || strings.HasPrefix(rest, "=>")) {
 				continue
+			}
+			// The same key written as a call: entry("RS256", ...),
+			// map.put("RS256", ...), Map.of("RS256", ...). Its value is read
+			// where it is the JDK's name for the algorithm
+			// (put("RS384", "SHA384withRSA")).
+			if strings.HasPrefix(rest, ",") && reMapKeyCall.MatchString(before) {
+				if m := reJCATableValue.FindStringSubmatch(rest); m != nil && reJOSEName.MatchString(lit) {
+					if a, ok := jcaTableValue(m[1]); ok && !seen[a] {
+						seen[a] = true
+						jose = append(jose, a)
+					}
+				}
+				continue
+			}
+			// A name method's answer (case RS256: return "RS256") says how
+			// a value is printed.
+			if i > 0 && strings.HasPrefix(t, "return ") && (rest == "" || rest == ";") {
+				if m := reCaseIdent.FindStringSubmatch(lines[i-1]); m != nil && strings.EqualFold(m[1], lit) {
+					continue
+				}
 			}
 			// A member of a TypeScript union type ('ES256' | 'ES512') says
 			// what a value may be, not what the code uses.

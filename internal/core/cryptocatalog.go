@@ -639,6 +639,17 @@ func goXCatalog(named namedFn, byArg byArgFn, op, none whyFn) {
 		"ServerAuthError", "PartialSuccessError"} {
 		none(x+"ssh#"+e, whyError)
 	}
+	// Keys read, written and wrapped: no connection, and the key's
+	// algorithm is in the key.
+	for _, f := range []string{"NewPublicKey", "MarshalAuthorizedKey", "ParseAuthorizedKey", "ParsePublicKey", "ParseKnownHosts",
+		"ParsePrivateKey", "ParsePrivateKeyWithPassphrase", "ParseRawPrivateKey", "ParseRawPrivateKeyWithPassphrase",
+		"MarshalPrivateKey", "MarshalPrivateKeyWithPassphrase", "NewSignerFromKey", "NewSignerFromSigner",
+		"NewCertSigner", "Marshal", "Unmarshal", "PublicKey.", "CryptoPublicKey."} {
+		none(x+"ssh#"+f, whyKeyCodec)
+	}
+	named(x+"ssh#ParseDSAPrivateKey", algorithm("DSA", "signature"), "")
+	named(x+"ssh#FingerprintSHA256", algorithm("SHA-256", "hash"), "digest")
+	named(x+"ssh#FingerprintLegacyMD5", algorithm("MD5", "hash"), "digest")
 	named(x+"ssh/agent#", protocol("SSH", "ssh", ""), "")
 	named(x+"ssh/knownhosts#", protocol("SSH", "ssh", ""), "")
 	none(x+"ssh/terminal#", "terminal handling, not cryptography")

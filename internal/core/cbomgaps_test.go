@@ -64,6 +64,11 @@ func TestCryptoCatalogMoreLibraries(t *testing.T) {
 
 		"jvm:com.jcraft.jsch#KeyPair.RSA":                                       "asset RSA",
 		"jvm:com.jcraft.jsch#KeyPair.ED25519":                                   "asset Ed25519",
+		"go:golang.org/x/crypto/ssh#MarshalAuthorizedKey":                       "not-asset",
+		"go:golang.org/x/crypto/ssh#ParsePrivateKey":                            "not-asset",
+		"go:golang.org/x/crypto/ssh#PublicKey.Marshal":                          "not-asset",
+		"go:golang.org/x/crypto/ssh#FingerprintSHA256":                          "asset SHA-256",
+		"go:golang.org/x/crypto/ssh#Dial":                                       "asset SSH",
 		"jvm:com.jcraft.jsch#KeyPair.genKeyPair":                                "by-arg",
 		"jvm:com.jcraft.jsch#KeyPair.writePrivateKey":                           "operation",
 		"jvm:com.jcraft.jsch#KeyPair.load":                                      "not-asset",
@@ -372,6 +377,22 @@ other = "Ed25519"
 	goSrc := "switch alg {\ncase \"ES384\":\n\treturn 48\n}\n"
 	if got := gapNamedLines(cbomAlgorithmNames("a.go", ".go", []byte(goSrc))); strings.Join(got, "; ") != "2 source#jose-algorithm: ECDSA-P-384-SHA-384" {
 		t.Errorf("case label: %v", got)
+	}
+	// A map entry's key written as a call, and a name method's answer, are
+	// not uses; the value beside a key still is.
+	javaSrc := "Map.ofEntries(\n  entry(\"RS256\", new Jws(RSA, 256)),\n  entry(\"alg\", \"PS384\"));\nm.put(\"ES256\", x);\nheader.setAlgorithm(\"ES512\");\n"
+	if got := gapNamedLines(cbomAlgorithmNames("A.java", ".java", []byte(javaSrc))); strings.Join(got, "; ") !=
+		"3 source#jose-algorithm: RSA-PSS-SHA-384; 5 source#jose-algorithm: ECDSA-P-521-SHA-512" {
+		t.Errorf("map entry keys: %v", got)
+	}
+	jcaSrc := "sigAlgs.put(\"RS384\", \"SHA384withRSA\");\nsigAlgs.put(\"HS512\", \"HMACSHA512\");\nsigAlgs.put(\"ES256\", DEFAULT_EC);\nm.put(\"RS256\", \"a label\");\n"
+	if got := gapNamedLines(cbomAlgorithmNames("A.java", ".java", []byte(jcaSrc))); strings.Join(got, "; ") !=
+		"1 source#jose-algorithm: RSA-PKCS1-1.5-SHA-384; 2 source#jose-algorithm: HMAC-SHA-512" {
+		t.Errorf("a row's JCA value: %v", got)
+	}
+	nameSrc := "switch a {\ncase RS256:\n\treturn \"RS256\"\ncase other:\n\treturn \"ES256\"\n}\n"
+	if got := gapNamedLines(cbomAlgorithmNames("a.go", ".go", []byte(nameSrc))); strings.Join(got, "; ") != "5 source#jose-algorithm: ECDSA-P-256-SHA-256" {
+		t.Errorf("name method: %v", got)
 	}
 	// sshd_config lists: "+" adds to the defaults, "-" takes away.
 	if a := sshNameList("+ssh-rsa,ssh-dss", true); len(a) != 2 {

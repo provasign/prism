@@ -13,6 +13,8 @@ func TestCryptoCatalogPopularLibraries(t *testing.T) {
 	circl := "go:github.com/cloudflare/circl/"
 	for key, want := range map[string]string{
 		sp + ".bcrypt#BCryptPasswordEncoder":                                     "asset bcrypt",
+		sp + ".bcrypt#BCryptPasswordEncoder.BCryptPasswordEncoder":               "asset bcrypt",
+		sp + ".bcrypt#BCryptPasswordEncoder.class":                               "not-asset",
 		sp + ".bcrypt#BCryptPasswordEncoder.encode":                              "asset bcrypt",
 		sp + ".argon2#Argon2PasswordEncoder.matches":                             "asset Argon2id",
 		sp + ".password#PasswordEncoder.encode":                                  "not-asset",
@@ -49,7 +51,8 @@ func TestCryptoCatalogPopularLibraries(t *testing.T) {
 		circl + "group#P256":                                                     "not-asset",
 		"go:github.com/pquerna/otp/totp#Validate":                                "asset HMAC-SHA-1",
 		"go:github.com/pquerna/otp/totp#ValidateOpts":                            "not-asset",
-		"go:github.com/pquerna/otp/totp#Generate":                                "asset unspecified MAC",
+		"go:github.com/pquerna/otp/totp#Generate":                                "asset system CSPRNG",
+		"jvm:org.mindrot.jbcrypt#BCrypt":                                         "not-asset",
 		circl + "kem#Scheme.Name":                                                "operation",
 		circl + "sign#Scheme.Sign":                                               "operation",
 		"go:github.com/pquerna/otp/totp#ValidateCustom":                          "asset unspecified MAC",
@@ -263,5 +266,44 @@ func TestPQTableLibraries(t *testing.T) {
 	}
 	if _, ok := pqTable["maven:com"]; ok {
 		t.Error("a line for the group alone would also cover com.jcraft:jsch")
+	}
+}
+
+// A class of these libraries is an asset where it is constructed, not where
+// it is a field's or a parameter's type; a constant compared is not a use.
+func TestJVMTypeAndConstantSites(t *testing.T) {
+	bc := "jvm:org.springframework.security.crypto.bcrypt#BCryptPasswordEncoder"
+	if !jvmTypeConstructedOnly(bc) || jvmTypeConstructedOnly(bc+".encode") || jvmTypeConstructedOnly("jvm:java.security#SecureRandom") {
+		t.Error("jvmTypeConstructedOnly: the bare class of the library only")
+	}
+	for line, want := range map[string]bool{
+		"        return new BCryptPasswordEncoder();":                          true,
+		"    private final BCryptPasswordEncoder defaultPasswordEncoder;":      false,
+		"    public Enc(final BCryptPasswordEncoder defaultPasswordEncoder) {": false,
+		"final class Bounded extends BCryptPasswordEncoder {":                  false,
+		"        auth.passwordEncoder(new BCryptPasswordEncoder(12));":         true,
+	} {
+		col := strings.Index(line, "BCryptPasswordEncoder") + 1
+		if got := bcConstructed([]rune(line), col); got != want {
+			t.Errorf("constructed %q: %v", line, got)
+		}
+	}
+	rsa := "jvm:com.jcraft.jsch#KeyPair.RSA"
+	for line, want := range map[string]bool{
+		"            if (KeyPair.RSA == type) {":                                   true,
+		"            } else if (type != KeyPair.RSA) {":                            true,
+		"            case KeyPair.RSA:":                                            true,
+		"            case RSA -> \"ssh-rsa\";":                                     true,
+		"        int type = KeyPair.RSA;":                                          false,
+		"        KeyPair kp = KeyPair.genKeyPair(jsch, KeyPair.RSA, 2048);":        false,
+		"        else if (\"rsa\".equalsIgnoreCase(KEY_TYPE)) type = KeyPair.RSA;": false,
+	} {
+		col := strings.LastIndex(line, "RSA") + 1
+		if got := jvmConstantCompared([]rune(line), col, rsa); got != want {
+			t.Errorf("compared %q: %v", line, got)
+		}
+	}
+	if jvmConstantCompared([]rune("if (x.getInstance == y)"), 7, "jvm:java.security#MessageDigest.getInstance") {
+		t.Error("a method is not a constant")
 	}
 }

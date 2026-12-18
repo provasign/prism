@@ -294,6 +294,30 @@ What was wrong in the frozen build's claims, from the verdicts:
 
 They are not fixed in the measured build, so the figures above are a measurement of it.
 
+**After the measurement (same day): the fourth set becomes development data.** The groups above that have a
+cause in the code were then fixed:
+
+- A map entry's key written as a call (`entry("RS256", ...)`, `m.put("RS256", ...)`) is not read, like the
+  `"RS256": ...` form before it; the row's value is read where it is the JDK's name for the algorithm
+  (`put("RS384", "SHA384withRSA")`). A name method's answer (`case RS256: return "RS256"`) is not read.
+- A Java constant compared or used as a case label (`KeyPair.RSA == type`) is not listed.
+- A class of Spring Security's crypto module is listed where it is constructed, not where it is a field's or a
+  parameter's type or `X.class`.
+- `totp.Generate` and `hotp.Generate` of pquerna/otp are listed as random generation.
+- `golang.org/x/crypto/ssh` functions that read, write or wrap a key are labelled as naming no algorithm, not as
+  the SSH protocol; its fingerprint functions are SHA-256 and MD5.
+
+Over all 48 repositories this removes 82 asset sites and adds 7 (8,349 remain); every removed site was read and
+is one of the cases above. Of the 19 claims the judges called wrong, 10 are no longer made. Of the 110 they
+called fully correct, one is lost: a row of uaa's `JwtAlgorithms` table whose value is a constant
+(`put("ES256", DEFAULT_EC)`); four such rows are no longer listed. Still made: algorithm constants in test
+assertions and defaults (`JWSAlgorithm.RS256`), uaa's list of supported algorithms in its OIDC discovery
+document, the two `case "ES256"` labels in its catalog, a `KeyManager` wrapper. On the fourth set the fixed build
+lists 185 of the 283 quantum-vulnerable sites (measured build 186) and 634 of all 1,208 (641): the seven fewer
+are SSH key parsing lines in gopass, now labelled as naming no algorithm. That is a check that the fixes cost no
+recall, not a measurement: the fixes were written from this set's verdicts, and the fixed build's precision has
+not been judged blind.
+
 What both tools miss: 51 reference sites are in files neither reads (41 Rust lines in wreq-python, which is a
 Python wrapper over a Rust library; YAML and shell in opscloud4 and uaa). crypto-attacks has six sites, all one XOR
 helper. Beyond those, Prism misses calls into libraries it has no model for (OpenSAML and Nimbus validators in

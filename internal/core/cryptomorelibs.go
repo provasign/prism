@@ -37,6 +37,8 @@ func moreLibsCatalog(named namedFn, byArg byArgFn, op, none whyFn) {
 	j := "jvm:com.jcraft.jsch"
 	none(j+"#", whySSHLib)
 	none(j+".", whySSHLib)
+	// A constant compared (KeyPair.RSA == type) is not listed
+	// (jvmConstantCompared).
 	for c, a := range jschKeyTypes {
 		named(j+"#KeyPair."+c, a, "")
 	}

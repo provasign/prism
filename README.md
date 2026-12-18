@@ -454,6 +454,9 @@ crypto API calls (Bearer 7.7%) and 65.7% of the quantum-vulnerable sites (Prism 
 Of 100 of its claims drawn at random, 70 were judged fully correct, 21 right but less specific than the code,
 and 9 wrong. Bearer finds far fewer sites and is more exact: 73 of its 74 findings were fully correct. Recall on
 quantum-vulnerable sites differs widely from set to set, so read these as measurements of these repositories.
+The causes of the wrong claims that lay in the code (map keys, compared constants, a class named as a type, SSH
+key parsing listed as the SSH protocol) were fixed after the measurement; the fixed code has not been measured
+on an untouched set.
 
 `prism cbom` lists the cryptographic assets the repository's own Go, Java,
 JavaScript/TypeScript and Python code names: algorithms (with primitive, mode, padding, curve and
@@ -607,7 +610,9 @@ generates a key or names an algorithm: `openssl` (`genrsa`, `genpkey`, `ecparam`
 source code passes to a process (`"-keyalg", "RSA", "-keysize", "2048"`). An SSH algorithm name in a
 source string or an `sshd_config` list (`"ssh-ed25519"`, `curve25519-sha256,ecdh-sha2-nistp256`). A
 JOSE algorithm name in a source string (`"RS256"`, `"ECDH-ES+A256KW"`). A name is read only where
-the whole string is the name or a list of such names. Not read: a table's key (`"RS256": ...`), a
+the whole string is the name or a list of such names. Not read: a table's key (`"RS256": ...`,
+`put("RS256", ...)`; the value is read where it is the JDK's name, `put("RS384", "SHA384withRSA")`), a name
+method's answer (`case RS256: return "RS256"`), a
 member of a TypeScript union type, a docstring or block comment, any string in a test file, and a
 name the call on that line or just above it already gave. A line over 2,000 characters is a bundle's
 or minifier's output and is not read, for cipher strings either. `"ssh-rsa"` alone is the RSA key type; it
