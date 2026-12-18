@@ -140,6 +140,11 @@ func classifyCrypto(key string) (cryptoRule, bool) {
 	if strings.HasPrefix(key, "jvm:") && strings.HasSuffix(key, ".serialVersionUID") {
 		return cryptoRule{Prefix: key, Kind: cryptoNotAsset, Why: whySerial}, true
 	}
+	// jasypt: setAlgorithm on any of its encryptors, digesters and
+	// configurations takes a JCA algorithm name.
+	if strings.HasPrefix(key, "jvm:org.jasypt") && strings.HasSuffix(key, ".setAlgorithm") {
+		return cryptoRule{Prefix: key, Kind: cryptoByArg, Arg: 0, Parse: parseJCAAlgorithm, Asset: unresolved("other")}, true
+	}
 	key = cryptoRuleKey(key)
 	best := -1
 	for i, r := range cryptoCatalog {
@@ -185,7 +190,8 @@ func cryptoScope(key string) bool {
 	case strings.HasPrefix(key, "go:"):
 		pkg, _, _ := strings.Cut(key[3:], "#")
 		return pkg == "crypto" || strings.HasPrefix(pkg, "crypto/") ||
-			pkg == "golang.org/x/crypto" || strings.HasPrefix(pkg, "golang.org/x/crypto/") || joseScope(key)
+			pkg == "golang.org/x/crypto" || strings.HasPrefix(pkg, "golang.org/x/crypto/") || joseScope(key) ||
+			popularLibsScope(key)
 	case strings.HasPrefix(key, bcPrefix):
 		return bcScope(key)
 	case strings.HasPrefix(key, "jvm:"):
@@ -195,10 +201,13 @@ func cryptoScope(key string) bool {
 				return true
 			}
 		}
+		if moreLibsScope(key) || popularLibsScope(key) {
+			return true
+		}
 	case strings.HasPrefix(key, "npm:node:crypto#"), strings.HasPrefix(key, "npm:node:tls#"):
 		return true
 	}
-	return pyCryptoScope(key) || joseScope(key)
+	return pyCryptoScope(key) || joseScope(key) || popularLibsScope(key)
 }
 
 var cryptoCatalog = func() []cryptoRule {
@@ -221,6 +230,8 @@ var cryptoCatalog = func() []cryptoRule {
 	nodeCatalog(named, byArg, op, none)
 	pyCatalog(named, byArg, op, none)
 	joseCatalog(named, byArg, op, none)
+	moreLibsCatalog(named, byArg, op, none)
+	popularLibsCatalog(named, byArg, op, none)
 	return r
 }()
 
@@ -628,6 +639,17 @@ func goXCatalog(named namedFn, byArg byArgFn, op, none whyFn) {
 		"ServerAuthError", "PartialSuccessError"} {
 		none(x+"ssh#"+e, whyError)
 	}
+	// Keys read, written and wrapped: no connection, and the key's
+	// algorithm is in the key.
+	for _, f := range []string{"NewPublicKey", "MarshalAuthorizedKey", "ParseAuthorizedKey", "ParsePublicKey", "ParseKnownHosts",
+		"ParsePrivateKey", "ParsePrivateKeyWithPassphrase", "ParseRawPrivateKey", "ParseRawPrivateKeyWithPassphrase",
+		"MarshalPrivateKey", "MarshalPrivateKeyWithPassphrase", "NewSignerFromKey", "NewSignerFromSigner",
+		"NewCertSigner", "Marshal", "Unmarshal", "PublicKey.", "CryptoPublicKey."} {
+		none(x+"ssh#"+f, whyKeyCodec)
+	}
+	named(x+"ssh#ParseDSAPrivateKey", algorithm("DSA", "signature"), "")
+	named(x+"ssh#FingerprintSHA256", algorithm("SHA-256", "hash"), "digest")
+	named(x+"ssh#FingerprintLegacyMD5", algorithm("MD5", "hash"), "digest")
 	named(x+"ssh/agent#", protocol("SSH", "ssh", ""), "")
 	named(x+"ssh/knownhosts#", protocol("SSH", "ssh", ""), "")
 	none(x+"ssh/terminal#", "terminal handling, not cryptography")

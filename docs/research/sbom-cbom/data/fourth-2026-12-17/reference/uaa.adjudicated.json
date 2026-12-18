@@ -1,0 +1,364 @@
+[
+ {
+  "id": "uaa-1",
+  "verdict": "keep",
+  "line": 38,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-2",
+  "verdict": "keep",
+  "line": 39,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-3",
+  "verdict": "keep",
+  "line": 40,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-4",
+  "verdict": "keep",
+  "line": 41,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-5",
+  "verdict": "keep",
+  "line": 42,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-6",
+  "verdict": "keep",
+  "line": 43,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-7",
+  "verdict": "keep",
+  "line": 44,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-8",
+  "verdict": "keep",
+  "line": 45,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-9",
+  "verdict": "keep",
+  "line": 173,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-10",
+  "verdict": "keep",
+  "line": 256,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-11",
+  "verdict": "keep",
+  "line": 197,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-12",
+  "verdict": "drop",
+  "reason": "cert field accessor, no crypto call"
+ },
+ {
+  "id": "uaa-13",
+  "verdict": "drop",
+  "reason": "SAN name matching only, no crypto"
+ },
+ {
+  "id": "uaa-14",
+  "verdict": "keep",
+  "line": 323,
+  "reason": "SHA-256 certificate thumbprint for cnf claim"
+ },
+ {
+  "id": "uaa-15",
+  "verdict": "keep",
+  "line": 31,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-16",
+  "verdict": "keep",
+  "line": 121,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-17",
+  "verdict": "keep",
+  "line": 124,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-18",
+  "verdict": "keep",
+  "line": 21,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-19",
+  "verdict": "keep",
+  "line": 206,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-20",
+  "verdict": "keep",
+  "line": 221,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-21",
+  "verdict": "keep",
+  "line": 70,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-22",
+  "verdict": "keep",
+  "line": 103,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-23",
+  "verdict": "keep",
+  "line": 112,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-24",
+  "verdict": "keep",
+  "line": 103,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-25",
+  "verdict": "keep",
+  "line": 464,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-26",
+  "verdict": "keep",
+  "line": 95,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-27",
+  "verdict": "drop",
+  "reason": "demo main; algorithm detection only"
+ },
+ {
+  "id": "uaa-28",
+  "verdict": "keep",
+  "line": 91,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-29",
+  "verdict": "keep",
+  "line": 200,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-30",
+  "verdict": "keep",
+  "line": 262,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-31",
+  "verdict": "keep",
+  "line": 385,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-32",
+  "verdict": "keep",
+  "line": 42,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-33",
+  "verdict": "keep",
+  "line": 47,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-34",
+  "verdict": "keep",
+  "line": 55,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-35",
+  "verdict": "drop",
+  "reason": "allow-list of curve names"
+ },
+ {
+  "id": "uaa-36",
+  "verdict": "drop",
+  "reason": "constant naming default; table entry at line 33"
+ },
+ {
+  "id": "uaa-37",
+  "verdict": "drop",
+  "reason": "constant naming default; table entry at line 36"
+ },
+ {
+  "id": "uaa-38",
+  "verdict": "keep",
+  "line": 337,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-39",
+  "verdict": "keep",
+  "line": 111,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-40",
+  "verdict": "keep",
+  "line": 139,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-41",
+  "verdict": "keep",
+  "line": 143,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-42",
+  "verdict": "keep",
+  "line": 25,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-43",
+  "verdict": "keep",
+  "line": 52,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-44",
+  "verdict": "keep",
+  "line": 119,
+  "reason": "SHA-256 MessageDigest.digest in cache key"
+ },
+ {
+  "id": "uaa-45",
+  "verdict": "drop",
+  "reason": "constructor call; digest is inside CachingPasswordEncoder"
+ },
+ {
+  "id": "uaa-46",
+  "verdict": "keep",
+  "line": 55,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-47",
+  "verdict": "keep",
+  "line": 90,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-48",
+  "verdict": "keep",
+  "line": 92,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-49",
+  "verdict": "drop",
+  "reason": "method declaration; duplicate of PEM site"
+ },
+ {
+  "id": "uaa-50",
+  "verdict": "keep",
+  "line": 436,
+  "reason": "X.509 extended key usage check on client cert"
+ },
+ {
+  "id": "uaa-51",
+  "verdict": "keep",
+  "line": 44,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-52",
+  "verdict": "keep",
+  "line": 58,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-53",
+  "verdict": "drop",
+  "reason": "no-op body; duplicate of trust manager site"
+ },
+ {
+  "id": "uaa-54",
+  "verdict": "drop",
+  "reason": "no-op body; duplicate of trust manager site"
+ },
+ {
+  "id": "uaa-55",
+  "verdict": "keep",
+  "line": 80,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-56",
+  "verdict": "keep",
+  "line": 135,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-57",
+  "verdict": "keep",
+  "line": 5,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-58",
+  "verdict": "keep",
+  "line": 26,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-59",
+  "verdict": "keep",
+  "line": 34,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-60",
+  "verdict": "keep",
+  "line": 39,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-61",
+  "verdict": "keep",
+  "line": 89,
+  "reason": "calls or configures crypto API in scope"
+ },
+ {
+  "id": "uaa-62",
+  "verdict": "keep",
+  "line": 100,
+  "reason": "calls or configures crypto API in scope"
+ }
+]

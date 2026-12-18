@@ -1,0 +1,12 @@
+[
+{"id":"opscloud4-1","verdict":"keep","line":57,"reason":"Jasypt PBEWithMD5AndDES algorithm configured"},
+{"id":"opscloud4-2","verdict":"drop","reason":"Injects an authenticator; no algorithm or key handling here"},
+{"id":"opscloud4-3","verdict":"keep","line":46,"reason":"Disables TLS certificate verification"},
+{"id":"opscloud4-4","verdict":"keep","line":90,"reason":"Disables TLS certificate verification"},
+{"id":"opscloud4-5","verdict":"keep","line":79,"reason":"TOTP generation (HMAC-based) call"},
+{"id":"opscloud4-6","verdict":"keep","line":80,"reason":"TOTP generation (HMAC-based) call"},
+{"id":"opscloud4-7","verdict":"keep","line":39,"reason":"AuthorizedKeysAuthenticator parses and matches SSH public keys"},
+{"id":"opscloud4-8","verdict":"drop","reason":"Delegates to wrapper; crypto already counted at provider"},
+{"id":"opscloud4-9","verdict":"keep","line":61,"reason":"Creates AWS SigV4 signer"},
+{"id":"opscloud4-10","verdict":"drop","reason":"Same SigV4 signing already counted at signer creation"}
+]

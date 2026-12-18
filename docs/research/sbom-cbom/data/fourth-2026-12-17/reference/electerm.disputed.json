@@ -1,0 +1,90 @@
+[
+ {
+  "repo": "electerm",
+  "file": "src/app/server/ssh-known-hosts.js",
+  "line": 123,
+  "api": "ssh2 keyParser.parseKey",
+  "what": "SSH public host key parsing",
+  "id": "electerm-1"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/session-ssh/connect.js",
+  "line": 95,
+  "api": "ssh2 algorithms option",
+  "what": "SSH legacy algorithm fallback list (algAlt)",
+  "id": "electerm-2"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/common/ssh-keygen.js",
+  "line": 16,
+  "api": "ssh private key cipher",
+  "what": "aes256-ctr passphrase cipher for generated OpenSSH key",
+  "id": "electerm-3"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/widgets/widget-ssh-server.js",
+  "line": 419,
+  "api": "ssh2 Server hostKeys",
+  "what": "SSH server host key (Ed25519)",
+  "id": "electerm-4"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/rdp-proxy.js",
+  "line": 613,
+  "api": "tls.connect rejectUnauthorized",
+  "what": "TLS certificate verification disabled (self-signed RDP servers)",
+  "id": "electerm-5"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/ftp-client.js",
+  "line": 104,
+  "api": "basic-ftp useTLS",
+  "what": "FTPS explicit TLS upgrade with secureOptions",
+  "id": "electerm-6"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/lib/system-ca.js",
+  "line": 126,
+  "api": "X509Store (PowerShell)",
+  "what": "reads X.509 certificates from Windows CA store",
+  "id": "electerm-7"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/session-process.js",
+  "line": 288,
+  "api": "crypto.randomUUID",
+  "what": "random share token for SSH session",
+  "id": "electerm-8"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/desktop-session-proxy.js",
+  "line": 30,
+  "api": "crypto.randomUUID",
+  "what": "random desktop session attach token",
+  "id": "electerm-9"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/app/server/rdp-proxy.js",
+  "line": 533,
+  "api": "tls.TLSSocket.getPeerCertificate",
+  "what": "X.509 peer certificate chain extraction",
+  "id": "electerm-10"
+ },
+ {
+  "repo": "electerm",
+  "file": "src/build/bin/build-common.js",
+  "line": 289,
+  "api": "crypto.randomFillSync",
+  "what": "getRandomValues polyfill (secure random)",
+  "id": "electerm-11"
+ }
+]

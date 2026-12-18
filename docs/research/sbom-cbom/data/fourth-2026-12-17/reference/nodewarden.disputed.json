@@ -1,0 +1,258 @@
+[
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/crypto.ts",
+  "line": 327,
+  "api": "TotpHashAlgorithm table",
+  "what": "TOTP SHA-256 name mapping",
+  "id": "nodewarden-1"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/crypto.ts",
+  "line": 328,
+  "api": "TotpHashAlgorithm table",
+  "what": "TOTP SHA-512 name mapping",
+  "id": "nodewarden-2"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/crypto.ts",
+  "line": 399,
+  "api": "TotpHashAlgorithm table",
+  "what": "TOTP algorithm code 2 -> SHA-256",
+  "id": "nodewarden-3"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/crypto.ts",
+  "line": 400,
+  "api": "TotpHashAlgorithm table",
+  "what": "TOTP algorithm code 3 -> SHA-512",
+  "id": "nodewarden-4"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/ssh.ts",
+  "line": 134,
+  "api": "ssh-ed25519 key type",
+  "what": "OpenSSH ssh-ed25519 public key blob",
+  "id": "nodewarden-5"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/ssh-key-generator.ts",
+  "line": 123,
+  "api": "ssh-rsa key type",
+  "what": "OpenSSH ssh-rsa public key blob",
+  "id": "nodewarden-6"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/handlers/accounts.ts",
+  "line": 54,
+  "api": "KDF parameter validation",
+  "what": "PBKDF2-SHA256 min 100000 iterations",
+  "id": "nodewarden-7"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/handlers/accounts.ts",
+  "line": 59,
+  "api": "KDF parameter validation",
+  "what": "Argon2id min 2 iterations / 16 MiB / parallelism 1",
+  "id": "nodewarden-8"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/services/backup-settings-crypto.ts",
+  "line": 17,
+  "api": "RSA-OAEP constant",
+  "what": "RSA-OAEP",
+  "id": "nodewarden-9"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/services/backup-settings-crypto.ts",
+  "line": 18,
+  "api": "RSA-OAEP hash constant",
+  "what": "SHA-1 for RSA-OAEP",
+  "id": "nodewarden-10"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/services/push-relay.ts",
+  "line": 35,
+  "api": "crypto.getRandomValues",
+  "what": "random bytes (installation email id)",
+  "id": "nodewarden-11"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/components/ImportPage.tsx",
+  "line": 147,
+  "api": "hkdfExpand (crypto.ts wrapper)",
+  "what": "HKDF-Expand HMAC-SHA-256 enc key",
+  "id": "nodewarden-12"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/components/ImportPage.tsx",
+  "line": 148,
+  "api": "hkdfExpand (crypto.ts wrapper)",
+  "what": "HKDF-Expand HMAC-SHA-256 mac key",
+  "id": "nodewarden-13"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/account-passkeys.ts",
+  "line": 151,
+  "api": "hkdfExpand (crypto.ts wrapper)",
+  "what": "HKDF-Expand HMAC-SHA-256 (PRF enc key)",
+  "id": "nodewarden-14"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/account-passkeys.ts",
+  "line": 152,
+  "api": "hkdfExpand (crypto.ts wrapper)",
+  "what": "HKDF-Expand HMAC-SHA-256 (PRF mac key)",
+  "id": "nodewarden-15"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/export-formats.ts",
+  "line": 624,
+  "api": "hkdfExpand (crypto.ts wrapper)",
+  "what": "HKDF-Expand HMAC-SHA-256 enc key",
+  "id": "nodewarden-16"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/export-formats.ts",
+  "line": 625,
+  "api": "hkdfExpand (crypto.ts wrapper)",
+  "what": "HKDF-Expand HMAC-SHA-256 mac key",
+  "id": "nodewarden-17"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/auth.ts",
+  "line": 66,
+  "api": "crypto.getRandomValues",
+  "what": "random hex (device identifier)",
+  "id": "nodewarden-18"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/auth.ts",
+  "line": 226,
+  "api": "pbkdf2 (crypto.ts wrapper)",
+  "what": "PBKDF2-HMAC-SHA-256 master key",
+  "id": "nodewarden-19"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/auth.ts",
+  "line": 227,
+  "api": "pbkdf2 (crypto.ts wrapper)",
+  "what": "PBKDF2-HMAC-SHA-256, 1 iteration, master password hash",
+  "id": "nodewarden-20"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/auth.ts",
+  "line": 238,
+  "api": "pbkdf2 (crypto.ts wrapper)",
+  "what": "PBKDF2-HMAC-SHA-256 master key",
+  "id": "nodewarden-21"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/auth.ts",
+  "line": 239,
+  "api": "pbkdf2 (crypto.ts wrapper)",
+  "what": "PBKDF2-HMAC-SHA-256, 1 iteration, master password hash",
+  "id": "nodewarden-22"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/auth.ts",
+  "line": 440,
+  "api": "pbkdf2 (crypto.ts wrapper)",
+  "what": "PBKDF2-HMAC-SHA-256 master key",
+  "id": "nodewarden-23"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/auth.ts",
+  "line": 441,
+  "api": "pbkdf2 (crypto.ts wrapper)",
+  "what": "PBKDF2-HMAC-SHA-256, 1 iteration, master password hash",
+  "id": "nodewarden-24"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/auth.ts",
+  "line": 607,
+  "api": "hkdfExpand (crypto.ts wrapper)",
+  "what": "HKDF-Expand HMAC-SHA-256 enc key",
+  "id": "nodewarden-25"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/auth.ts",
+  "line": 608,
+  "api": "hkdfExpand (crypto.ts wrapper)",
+  "what": "HKDF-Expand HMAC-SHA-256 mac key",
+  "id": "nodewarden-26"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/auth.ts",
+  "line": 628,
+  "api": "hkdfExpand (crypto.ts wrapper)",
+  "what": "HKDF-Expand HMAC-SHA-256 enc key",
+  "id": "nodewarden-27"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/auth.ts",
+  "line": 629,
+  "api": "hkdfExpand (crypto.ts wrapper)",
+  "what": "HKDF-Expand HMAC-SHA-256 mac key",
+  "id": "nodewarden-28"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/auth.ts",
+  "line": 634,
+  "api": "pbkdf2 (crypto.ts wrapper)",
+  "what": "PBKDF2-HMAC-SHA-256 master key",
+  "id": "nodewarden-29"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/auth.ts",
+  "line": 635,
+  "api": "pbkdf2 (crypto.ts wrapper)",
+  "what": "PBKDF2-HMAC-SHA-256, 1 iteration, master password hash",
+  "id": "nodewarden-30"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/auth.ts",
+  "line": 636,
+  "api": "hkdfExpand (crypto.ts wrapper)",
+  "what": "HKDF-Expand HMAC-SHA-256 enc key",
+  "id": "nodewarden-31"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/auth.ts",
+  "line": 637,
+  "api": "hkdfExpand (crypto.ts wrapper)",
+  "what": "HKDF-Expand HMAC-SHA-256 mac key",
+  "id": "nodewarden-32"
+ }
+]

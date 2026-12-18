@@ -1,0 +1,13 @@
+[
+{"id":"electerm-1","verdict":"keep","line":123,"reason":"parseKey parses SSH host public key"},
+{"id":"electerm-2","verdict":"keep","line":95,"reason":"sets ssh2 algorithms option to legacy list"},
+{"id":"electerm-3","verdict":"keep","line":132,"reason":"genOpts.cipher set to aes256-ctr for key passphrase"},
+{"id":"electerm-4","verdict":"keep","line":419,"reason":"SSH Server hostKeys with generated ed25519 key"},
+{"id":"electerm-5","verdict":"keep","line":613,"reason":"TLS connect with certificate verification disabled"},
+{"id":"electerm-6","verdict":"keep","line":104,"reason":"useTLS upgrade with TLS secureOptions"},
+{"id":"electerm-7","verdict":"keep","line":126,"reason":"reads X.509 certificates from Windows store"},
+{"id":"electerm-8","verdict":"keep","line":288,"reason":"randomUUID used as share token"},
+{"id":"electerm-9","verdict":"keep","line":30,"reason":"randomUUID used as session attach token"},
+{"id":"electerm-10","verdict":"keep","line":533,"reason":"getPeerCertificate extracts X.509 chain"},
+{"id":"electerm-11","verdict":"keep","line":289,"reason":"randomFillSync backs getRandomValues polyfill"}
+]

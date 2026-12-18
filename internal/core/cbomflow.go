@@ -228,6 +228,19 @@ func (b *cbomBuild) add(r grove.ExternalRef, test bool) {
 			w.rule = cryptoRule{Prefix: w.rule.Prefix, Kind: cryptoNotAsset, Why: whyTypeName}
 		}
 	}
+	if w.known && (w.rule.Kind == cryptoNamed || w.rule.Kind == cryptoByArg) && strings.HasPrefix(r.Key, "jvm:") {
+		if b.flow == nil {
+			b.flow = newCBOMFlow(b)
+		}
+		if lines := b.flow.source(r.File); r.Line >= 1 && r.Line <= len(lines) {
+			switch l := lines[r.Line-1]; {
+			case jvmTypeConstructedOnly(r.Key) && !bcConstructed(l, r.Col):
+				w.rule = cryptoRule{Prefix: w.rule.Prefix, Kind: cryptoNotAsset, Why: whyTypeName}
+			case w.rule.Kind == cryptoNamed && jvmConstantCompared(l, r.Col, r.Key):
+				w.rule = cryptoRule{Prefix: w.rule.Prefix, Kind: cryptoNotAsset, Why: whyGoCompared}
+			}
+		}
+	}
 	// A Go member named, not used: a type in a signature, a constant in an
 	// error message, a value compared.
 	if w.known && w.rule.Kind != cryptoNotAsset && strings.HasPrefix(r.Key, "go:") && r.Col > 0 {
@@ -391,6 +404,9 @@ func (b *cbomBuild) jsAlias(w *cbomWork) {
 // argument's line (hashlib.sha512, hashes.SHA256(), AES.MODE_GCM) is that
 // reference; an argument passed by keyword is placed at its parameter's
 // position (cryptoParams).
+// rePyStringList: a list or tuple of one plain string literal.
+var rePyStringList = regexp.MustCompile(`^[\[(]\s*[rbu]?(?:"[^"\\]*"|'[^'\\]*')\s*,?\s*[\])]$`)
+
 func (b *cbomBuild) readPythonArgs(w *cbomWork) {
 	ruleKey := cryptoRuleKey(w.site.Key)
 	_, hasExtra := cryptoExtras[ruleKey]
@@ -438,6 +454,17 @@ func (b *cbomBuild) readPythonArgs(w *cbomWork) {
 		}
 		return ""
 	}
+	// A list of one string given for a parameter that takes algorithm
+	// names (algorithms=["RS256"]) is kept as written, for the rule to
+	// read; a longer list fixes no one algorithm.
+	list := func(i int, text, v string) string {
+		if v == "" && i < len(params) && (params[i] == "algorithms" || params[i] == "algs" || params[i] == "schemes") {
+			if t := strings.TrimSpace(text); rePyStringList.MatchString(t) {
+				return t
+			}
+		}
+		return v
+	}
 	var out []string
 	set := func(i int, v string) {
 		for len(out) <= i {
@@ -454,13 +481,13 @@ func (b *cbomBuild) readPythonArgs(w *cbomWork) {
 			keyword = true
 			for pi, pn := range params {
 				if pn == m[1] {
-					set(pi, value(m[2], a.line))
+					set(pi, list(pi, m[2], value(m[2], a.line)))
 				}
 			}
 			continue
 		}
 		if !keyword {
-			set(i, value(a.text, a.line))
+			set(i, list(i, a.text, value(a.text, a.line)))
 			if m := rePySelfAttr.FindStringSubmatch(strings.TrimSpace(a.text)); m != nil {
 				if w.pySelf == nil {
 					w.pySelf = map[int]string{}

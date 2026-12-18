@@ -1,0 +1,10 @@
+[
+ {"id":"upspin-1","verdict":"drop","reason":"digest size constant only; no crypto call"},
+ {"id":"upspin-2","verdict":"drop","reason":"type switch case, type-only mention"},
+ {"id":"upspin-3","verdict":"drop","reason":"type switch case, type-only mention"},
+ {"id":"upspin-4","verdict":"drop","reason":"zero buffer sized by constant; no crypto call"},
+ {"id":"upspin-5","verdict":"keep","line":301,"reason":"TLS cipher suite configured in tls.Config"},
+ {"id":"upspin-6","verdict":"keep","line":302,"reason":"TLS cipher suite configured in tls.Config"},
+ {"id":"upspin-7","verdict":"keep","line":146,"reason":"ECDSA key generation, ScalarBaseMult on curve"},
+ {"id":"upspin-8","verdict":"keep","line":731,"reason":"ECDH scalar multiplication with private key"}
+]

@@ -1,0 +1,618 @@
+[
+ {
+  "repo": "hanko",
+  "file": "backend/handler/saml_certificate.go",
+  "line": 108,
+  "api": "encoding/pem.Decode",
+  "what": "PEM certificate decoding",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/handler/saml_certificate.go",
+  "line": 113,
+  "api": "crypto/x509.ParseCertificate",
+  "what": "X.509 certificate parsing",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/handler/saml_certificate.go",
+  "line": 118,
+  "api": "crypto/rsa.PublicKey",
+  "what": "RSA public key type assertion from certificate",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/cmd/saml/certificate/renew.go",
+  "line": 176,
+  "api": "encoding/pem.Decode",
+  "what": "PEM certificate decoding",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/cmd/saml/certificate/renew.go",
+  "line": 181,
+  "api": "crypto/x509.ParseCertificate",
+  "what": "X.509 certificate parsing",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/cmd/siwa/siwa.go",
+  "line": 39,
+  "api": "encoding/pem.Decode",
+  "what": "PEM private key decoding (Apple Sign in key)",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/cmd/siwa/siwa.go",
+  "line": 40,
+  "api": "crypto/x509.ParsePKCS8PrivateKey",
+  "what": "PKCS#8 private key parsing",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/cmd/siwa/siwa.go",
+  "line": 56,
+  "api": "jwt.Sign / jwa.ES256",
+  "what": "JWT signing ES256 (ECDSA P-256 SHA-256)",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/crypto/passcode.go",
+  "line": 22,
+  "api": "crypto/rand.Int",
+  "what": "secure random 6-digit numeric passcode",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/crypto/passcode.go",
+  "line": 43,
+  "api": "crypto/rand.Int",
+  "what": "secure random alphanumeric passcode",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/crypto/string.go",
+  "line": 14,
+  "api": "crypto/rand.Read",
+  "what": "secure random bytes (nonces, state, token values)",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/crypto/jwk/local_db/generator_rsa.go",
+  "line": 16,
+  "api": "crypto/rsa.GenerateKey",
+  "what": "RSA 4096 key generation",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/crypto/jwk/local_db/generator_rsa.go",
+  "line": 33,
+  "api": "jwk.AlgorithmKey / jwa.RS256",
+  "what": "JWK alg RS256 (RSASSA-PKCS1-v1_5 SHA-256)",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/crypto/jwk/local_db/manager.go",
+  "line": 126,
+  "api": "jwt.Sign / jwa.RS256",
+  "what": "JWT signing RS256",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/crypto/jwk/local_db/manager.go",
+  "line": 139,
+  "api": "jwt.Parse / jwt.WithKeySet",
+  "what": "JWT signature verification with RSA JWK set",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/crypto/jwk/aws_kms/manager.go",
+  "line": 33,
+  "api": "jwa.RS256",
+  "what": "JWT algorithm RS256 for AWS KMS key",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/crypto/jwk/aws_kms/manager.go",
+  "line": 77,
+  "api": "jwt.Sign / jwa.RS256",
+  "what": "JWT signing RS256 via AWS KMS signer",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/crypto/jwk/aws_kms/manager.go",
+  "line": 87,
+  "api": "jwt.Parse / jwt.WithKey",
+  "what": "JWT verification RS256 with KMS public key",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/crypto/jwk/aws_kms/adapter.go",
+  "line": 83,
+  "api": "crypto/x509.ParsePKIXPublicKey",
+  "what": "PKIX public key parsing (KMS RSA public key)",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/crypto/jwk/aws_kms/adapter.go",
+  "line": 101,
+  "api": "kms.Sign / crypto.SHA256",
+  "what": "RSASSA-PKCS1-v1_5 SHA-256 (AWS KMS)",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/crypto/jwk/aws_kms/adapter.go",
+  "line": 103,
+  "api": "kms.Sign / crypto.SHA384",
+  "what": "RSASSA-PKCS1-v1_5 SHA-384 (AWS KMS)",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/crypto/jwk/aws_kms/adapter.go",
+  "line": 105,
+  "api": "kms.Sign / crypto.SHA512",
+  "what": "RSASSA-PKCS1-v1_5 SHA-512 (AWS KMS)",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/crypto/jwk/aws_kms/adapter.go",
+  "line": 143,
+  "api": "crypto/sha256.Sum256",
+  "what": "SHA-256",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/crypto/jwk/aws_kms/adapter.go",
+  "line": 144,
+  "api": "crypto/rsa.VerifyPKCS1v15",
+  "what": "RSA PKCS#1 v1.5 verify with SHA-256",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/crypto/aes_gcm/aes_gcm.go",
+  "line": 39,
+  "api": "crypto/sha256.Sum256",
+  "what": "SHA-256 derives 32-byte AES key from secret",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/crypto/aes_gcm/aes_gcm.go",
+  "line": 45,
+  "api": "crypto/aes.NewCipher",
+  "what": "AES-256 (encrypt)",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/crypto/aes_gcm/aes_gcm.go",
+  "line": 50,
+  "api": "crypto/cipher.NewGCM",
+  "what": "AES-GCM (encrypt)",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/crypto/aes_gcm/aes_gcm.go",
+  "line": 56,
+  "api": "crypto/rand.Reader",
+  "what": "secure random GCM nonce",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/crypto/aes_gcm/aes_gcm.go",
+  "line": 82,
+  "api": "crypto/aes.NewCipher",
+  "what": "AES-256 (decrypt)",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/crypto/aes_gcm/aes_gcm.go",
+  "line": 87,
+  "api": "crypto/cipher.NewGCM",
+  "what": "AES-GCM (decrypt)",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/persistence/models/saml_certificate.go",
+  "line": 68,
+  "api": "encoding/pem.EncodeToMemory / x509.MarshalPKCS1PrivateKey",
+  "what": "PKCS#1 RSA private key PEM serialization",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/persistence/models/saml_certificate.go",
+  "line": 78,
+  "api": "encoding/pem.Decode",
+  "what": "PEM RSA private key decoding",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/persistence/models/saml_certificate.go",
+  "line": 83,
+  "api": "crypto/x509.ParsePKCS1PrivateKey",
+  "what": "RSA private key parsing",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/persistence/models/saml_certificate.go",
+  "line": 29,
+  "api": "aes_gcm.NewAESGCM",
+  "what": "AES-256-GCM encryption of SAML private key",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/persistence/models/saml_certificate.go",
+  "line": 114,
+  "api": "aes_gcm.NewAESGCM",
+  "what": "AES-256-GCM decryption of SAML private key",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/flowpilot/random.go",
+  "line": 20,
+  "api": "crypto/rand.Reader",
+  "what": "secure PRNG availability check",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/flowpilot/random.go",
+  "line": 29,
+  "api": "crypto/rand.Int",
+  "what": "secure random CSRF token characters",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/flow_api/services/passcode.go",
+  "line": 90,
+  "api": "bcrypt.CompareHashAndPassword",
+  "what": "bcrypt passcode verification",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/flow_api/services/passcode.go",
+  "line": 126,
+  "api": "bcrypt.GenerateFromPassword",
+  "what": "bcrypt cost 12 passcode hashing",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/flow_api/services/device_trust.go",
+  "line": 105,
+  "api": "crypto/rand.Read",
+  "what": "secure random device trust token",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/flow_api/services/password.go",
+  "line": 66,
+  "api": "bcrypt.GenerateFromPassword",
+  "what": "bcrypt cost 12 dummy hash",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/flow_api/services/password.go",
+  "line": 104,
+  "api": "bcrypt.CompareHashAndPassword",
+  "what": "bcrypt password comparison (dummy)",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/flow_api/services/password.go",
+  "line": 116,
+  "api": "bcrypt.CompareHashAndPassword",
+  "what": "bcrypt password verification",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/flow_api/services/password.go",
+  "line": 134,
+  "api": "crypto/subtle.ConstantTimeCompare",
+  "what": "constant-time comparison of Firebase scrypt hash",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/flow_api/services/password.go",
+  "line": 158,
+  "api": "golang.org/x/crypto/scrypt.Key",
+  "what": "scrypt KDF (Firebase scrypt, N=2^memCost)",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/flow_api/services/password.go",
+  "line": 171,
+  "api": "crypto/aes.NewCipher",
+  "what": "AES with scrypt-derived key (Firebase scrypt)",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/flow_api/services/password.go",
+  "line": 176,
+  "api": "crypto/cipher.NewCTR",
+  "what": "AES-CTR (Firebase scrypt signer key encryption)",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/flow_api/services/password.go",
+  "line": 289,
+  "api": "bcrypt.GenerateFromPassword",
+  "what": "bcrypt cost 12 password hashing",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/flow_api/services/password.go",
+  "line": 305,
+  "api": "bcrypt.GenerateFromPassword",
+  "what": "bcrypt cost 12 password hashing",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/flow_api/flow/credential_onboarding/action_register_password.go",
+  "line": 52,
+  "api": "bcrypt.GenerateFromPassword",
+  "what": "bcrypt cost 12 password hashing",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/flow_api/services/totp.go",
+  "line": 38,
+  "api": "pquerna/otp.AlgorithmSHA1",
+  "what": "TOTP HMAC-SHA-1 default",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/flow_api/services/totp.go",
+  "line": 100,
+  "api": "pquerna/otp/hotp.ValidateCustom",
+  "what": "HOTP/TOTP code validation (HMAC-SHA-1)",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/thirdparty/provider_facebook.go",
+  "line": 91,
+  "api": "crypto/hmac.New",
+  "what": "HMAC-SHA-256 appsecret_proof",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/thirdparty/provider_microsoft.go",
+  "line": 89,
+  "api": "jwt.Parse / jwt.WithKeySet",
+  "what": "ID token signature verification with Microsoft JWKS (alg inferred from key)",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/thirdparty/provider_apple.go",
+  "line": 86,
+  "api": "jwt.Parse / jwt.WithKeySet",
+  "what": "ID token signature verification with Apple JWKS",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/saml/certificate.go",
+  "line": 51,
+  "api": "crypto/rsa.GenerateKey",
+  "what": "RSA key generation 2048/3072/4096 bits",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/saml/certificate.go",
+  "line": 141,
+  "api": "crypto/x509.CreateCertificate",
+  "what": "self-signed X.509 certificate with RSA key",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/saml/certificate.go",
+  "line": 146,
+  "api": "encoding/pem.EncodeToMemory",
+  "what": "PEM certificate serialization",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/saml/provider.go",
+  "line": 59,
+  "api": "gosaml2.SAMLServiceProvider.SignAuthnRequests",
+  "what": "SAML AuthnRequest signing (configurable)",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/saml/provider.go",
+  "line": 64,
+  "api": "gosaml2.SAMLServiceProvider.SkipSignatureValidation",
+  "what": "SAML response signature validation toggle",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/saml/provider.go",
+  "line": 146,
+  "api": "crypto/tls.X509KeyPair",
+  "what": "X.509 cert and RSA private key pair (SAML SP)",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/saml/provider.go",
+  "line": 151,
+  "api": "crypto/x509.ParseCertificate",
+  "what": "X.509 certificate parsing",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/saml/provider.go",
+  "line": 166,
+  "api": "encoding/pem.Decode",
+  "what": "PEM IdP certificate decoding",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/saml/provider.go",
+  "line": 171,
+  "api": "crypto/x509.ParseCertificate",
+  "what": "IdP X.509 certificate parsing (trust store)",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/saml/service_metadata.go",
+  "line": 158,
+  "api": "crypto/x509.ParseCertificate",
+  "what": "X.509 certificate parsing from IdP metadata",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "frontend/frontend-sdk/src/lib/Pkce.ts",
+  "line": 20,
+  "api": "window.crypto.getRandomValues",
+  "what": "secure random PKCE code verifier",
+  "source": "both"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/crypto/jwk/aws_kms/adapter.go",
+  "line": 115,
+  "api": "kms.Client.Sign",
+  "what": "AWS KMS digest signing RSA PKCS1v15",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/crypto/aes_gcm/aes_gcm.go",
+  "line": 61,
+  "api": "cipher.AEAD.Seal",
+  "what": "AES-256-GCM encryption",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/crypto/aes_gcm/aes_gcm.go",
+  "line": 96,
+  "api": "cipher.AEAD.Open",
+  "what": "AES-256-GCM decryption",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/flow_api/flow/mfa_creation/hook_otp_secret_generate.go",
+  "line": 46,
+  "api": "pquerna/otp/totp.Generate",
+  "what": "TOTP secret generation (default SHA-1, 6 digits, 30s)",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/thirdparty/state.go",
+  "line": 85,
+  "api": "aes_gcm.Encrypt",
+  "what": "AES-256-GCM encryption of OAuth state",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/thirdparty/state.go",
+  "line": 142,
+  "api": "aes_gcm.Decrypt",
+  "what": "AES-256-GCM decryption of OAuth state",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/saml/state.go",
+  "line": 70,
+  "api": "aes_gcm.Encrypt",
+  "what": "AES-256-GCM encryption of SAML state",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/saml/state.go",
+  "line": 132,
+  "api": "aes_gcm.Decrypt",
+  "what": "AES-256-GCM decryption of SAML state",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/saml/certificate.go",
+  "line": 136,
+  "api": "crypto/x509.Certificate template",
+  "what": "X.509 self-signed cert template (KeyUsage, ExtKeyUsage server/client auth)",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/flow_api/flow/shared/action_thirdparty_oauth.go",
+  "line": 95,
+  "api": "oauth2.S256ChallengeOption",
+  "what": "PKCE S256 (SHA-256) code challenge",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "hanko",
+  "file": "backend/flow_api/flow/profile/action_connect_thirdparty_oauth_provider.go",
+  "line": 134,
+  "api": "oauth2.S256ChallengeOption",
+  "what": "PKCE S256 (SHA-256) code challenge",
+  "source": "adjudicated"
+ }
+]

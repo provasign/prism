@@ -1,0 +1,66 @@
+[
+ {
+  "repo": "wreq-python",
+  "file": "src/tls.rs",
+  "line": 16,
+  "api": "TlsVersion enum (into_ffi)",
+  "what": "TLS versions 1.0/1.1/1.2/1.3 mapped to wreq::tls::TlsVersion",
+  "id": "wreq-python-1"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "src/tls.rs",
+  "line": 54,
+  "api": "KeyShare enum (into_ffi)",
+  "what": "TLS 1.3 key exchange groups P-256, P-384, P-521, X25519, X25519MLKEM768, Kyber768 drafts, MLKEM1024, FFDHE2048/3072",
+  "id": "wreq-python-2"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "src/tls.rs",
+  "line": 389,
+  "api": "TlsOptionsBuilder.random_aes_hw_override",
+  "what": "random AES hardware override for cipher preference",
+  "id": "wreq-python-3"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "src/tls.rs",
+  "line": 395,
+  "api": "TlsOptionsBuilder.grease_sigalgs_enabled",
+  "what": "GREASE value in signature_algorithms extension",
+  "id": "wreq-python-4"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "src/tls.rs",
+  "line": 248,
+  "api": "wreq::tls::TlsOptions::builder",
+  "what": "TLS options builder",
+  "id": "wreq-python-5"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "src/tls.rs",
+  "line": 271,
+  "api": "TlsOptionsBuilder.session_ticket",
+  "what": "TLS session tickets (RFC 5077) resumption",
+  "id": "wreq-python-6"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "src/tls.rs",
+  "line": 398,
+  "api": "TlsOptionsBuilder.trust_anchors",
+  "what": "TLS 1.3 trust anchor IDs",
+  "id": "wreq-python-7"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "src/tls/store.rs",
+  "line": 23,
+  "api": "CertStore::builder",
+  "what": "X.509 trust store builder",
+  "id": "wreq-python-8"
+ }
+]

@@ -1,0 +1,768 @@
+[
+ {
+  "repo": "uaa",
+  "file": "server/src/test/java/org/cloudfoundry/identity/uaa/authentication/ClientDetailsAuthenticationProviderTests.java",
+  "line": 498,
+  "claim": {
+   "name": "X.509 certificate",
+   "assetType": "certificate",
+   "certificateProperties": {
+    "certificateFormat": "X.509"
+   }
+  },
+  "id": "t219"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/test/java/org/cloudfoundry/identity/uaa/authentication/EmptyAwareDelegatingPasswordEncoderTest.java",
+  "line": 12,
+  "claim": {
+   "name": "bcrypt",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "kdf",
+    "cryptoFunctions": [
+     "keyderive"
+    ]
+   }
+  },
+  "id": "t107"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/test/java/org/cloudfoundry/identity/uaa/client/ClientAdminBootstrapTests.java",
+  "line": 74,
+  "claim": {
+   "name": "RSA-PKCS1-1.5-SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "padding": "pkcs1v15"
+   }
+  },
+  "id": "t063"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/test/java/org/cloudfoundry/identity/uaa/client/ClientAdminEndpointsValidatorTests.java",
+  "line": 67,
+  "claim": {
+   "name": "O=Internet Widgits Pty Ltd,ST=Some-State,C=AU",
+   "assetType": "certificate",
+   "certificateProperties": {
+    "subjectName": "O=Internet Widgits Pty Ltd,ST=Some-State,C=AU",
+    "issuerName": "O=Internet Widgits Pty Ltd,ST=Some-State,C=AU",
+    "notValidBefore": "2017-07-14T17:14:18Z",
+    "notValidAfter": "2017-08-13T17:14:18Z",
+    "signatureAlgorithmRef": "crypto/algorithm/RSA-PKCS1-1.5-SHA-256",
+    "certificateFormat": "X.509",
+    "certificateExtension": "java"
+   }
+  },
+  "id": "t068"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/test/java/org/cloudfoundry/identity/uaa/login/SamlKeyManagerFactoryCertificateTests.java",
+  "line": 108,
+  "claim": {
+   "name": "identity.cf-app.com",
+   "assetType": "certificate",
+   "certificateProperties": {
+    "subjectName": "CN=identity.cf-app.com,OU=Cloud Foundry Identity Team,O=Pivotal Software Inc,L=San Francisco,ST=California,C=US,1.2.840.113549.1.9.1=#0c106d61726973736140746573742e6f7267",
+    "issuerName": "CN=identity.cf-app.com,OU=Cloud Foundry Identity Team,O=Pivotal Software Inc,L=San Francisco,ST=California,C=US,1.2.840.113549.1.9.1=#0c106d61726973736140746573742e6f7267",
+    "notValidBefore": "2015-05-14T17:19:10Z",
+    "notValidAfter": "2025-05-11T17:19:10Z",
+    "signatureAlgorithmRef": "crypto/algorithm/RSA-PKCS1-1.5-SHA-1",
+    "certificateFormat": "X.509",
+    "certificateExtension": "java"
+   }
+  },
+  "id": "t141"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/test/java/org/cloudfoundry/identity/uaa/login/SamlKeyManagerFactoryCertificateTests.java",
+  "line": 162,
+  "claim": {
+   "name": "RSA",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke"
+   }
+  },
+  "id": "t207"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/test/java/org/cloudfoundry/identity/uaa/login/SamlKeyManagerFactoryCertificateTests.java",
+  "line": 238,
+  "claim": {
+   "name": "RSA",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke"
+   }
+  },
+  "id": "t169"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/test/java/org/cloudfoundry/identity/uaa/oauth/KeyInfoTest.java",
+  "line": 11,
+  "claim": {
+   "name": "RSA-1024",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke",
+    "parameterSetIdentifier": "1024"
+   }
+  },
+  "id": "t097"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/test/java/org/cloudfoundry/identity/uaa/oauth/tls/TlsClientAuthenticationTest.java",
+  "line": 71,
+  "claim": {
+   "name": "X.509 certificate",
+   "assetType": "certificate",
+   "certificateProperties": {
+    "certificateFormat": "X.509"
+   }
+  },
+  "id": "t088"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/test/java/org/cloudfoundry/identity/uaa/provider/ldap/LdapIdentityProviderConfigValidatorTest.java",
+  "line": 82,
+  "claim": {
+   "name": "RSA-PKCS1-1.5-SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "padding": "pkcs1v15"
+   }
+  },
+  "id": "t115"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/test/java/org/cloudfoundry/identity/uaa/provider/oauth/ExternalOAuthAuthenticationManagerIT.java",
+  "line": 146,
+  "claim": {
+   "name": "RSA private key",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "private-key",
+    "algorithmRef": "crypto/algorithm/RSA",
+    "size": 511,
+    "format": "PEM"
+   }
+  },
+  "id": "t061"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/test/java/org/cloudfoundry/identity/uaa/provider/oauth/ExternalOAuthAuthenticationManagerTest.java",
+  "line": 143,
+  "claim": {
+   "name": "RSA-1024",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke",
+    "parameterSetIdentifier": "1024"
+   }
+  },
+  "id": "t089"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/test/java/org/cloudfoundry/identity/uaa/test/network/NetworkTestUtils.java",
+  "line": 107,
+  "claim": {
+   "name": "RSA",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke"
+   }
+  },
+  "id": "t195"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/test/java/org/cloudfoundry/identity/uaa/util/CachingPasswordEncoderTest.java",
+  "line": 84,
+  "claim": {
+   "name": "bcrypt",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "kdf",
+    "cryptoFunctions": [
+     "keyderive"
+    ]
+   }
+  },
+  "id": "t051"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/test/java/org/cloudfoundry/identity/uaa/util/PemCertificateParserTest.java",
+  "line": 27,
+  "claim": {
+   "name": "RSA-PKCS1-1.5-SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "padding": "pkcs1v15"
+   }
+  },
+  "id": "t194"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/test/java/org/cloudfoundry/identity/uaa/util/UaaHttpRequestUtilsTest.java",
+  "line": 272,
+  "claim": {
+   "name": "TLS",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "tls"
+   }
+  },
+  "id": "t034"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/test/java/org/cloudfoundry/identity/uaa/web/tomcat/MtlsClientAuthTomcatCustomizerIntegrationTest.java",
+  "line": 267,
+  "claim": {
+   "name": "TLS",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "tls"
+   }
+  },
+  "id": "t130"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/test/java/org/cloudfoundry/identity/uaa/web/tomcat/MtlsClientAuthTomcatCustomizerIntegrationTest.java",
+  "line": 322,
+  "claim": {
+   "name": "TLS",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "tls"
+   }
+  },
+  "id": "t033"
+ },
+ {
+  "repo": "uaa",
+  "file": "uaa/src/test/java/org/cloudfoundry/identity/uaa/login/TokenEndpointDocs.java",
+  "line": 703,
+  "claim": {
+   "name": "RSA-2048",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke",
+    "parameterSetIdentifier": "2048"
+   }
+  },
+  "id": "t015"
+ },
+ {
+  "repo": "uaa",
+  "file": "uaa/src/test/java/org/cloudfoundry/identity/uaa/mock/token/MtlsDisabledTokenEndpointMockMvcTests.java",
+  "line": 444,
+  "claim": {
+   "name": "RSA-2048",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke",
+    "parameterSetIdentifier": "2048"
+   }
+  },
+  "id": "t184"
+ },
+ {
+  "repo": "uaa",
+  "file": "uaa/src/test/java/org/cloudfoundry/identity/uaa/mock/zones/IdentityZoneEndpointsMockMvcTests.java",
+  "line": 1134,
+  "claim": {
+   "name": "RSA-1024 private key",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "private-key",
+    "algorithmRef": "crypto/algorithm/RSA-1024",
+    "size": 1024,
+    "format": "PEM"
+   }
+  },
+  "id": "t189"
+ },
+ {
+  "repo": "uaa",
+  "file": "uaa/src/test/java/org/cloudfoundry/identity/uaa/mock/zones/IdentityZoneEndpointsMockMvcTests.java",
+  "line": 1780,
+  "claim": {
+   "name": "RSA",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke"
+   }
+  },
+  "id": "t133"
+ },
+ {
+  "repo": "uaa",
+  "file": "uaa/src/test/resources/certs/generate_these_certs.sh",
+  "line": 12,
+  "claim": {
+   "name": "RSA-2048",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "pke",
+    "parameterSetIdentifier": "2048"
+   }
+  },
+  "id": "t117"
+ },
+ {
+  "repo": "uaa",
+  "file": "uaa/src/test/resources/certs/generate_these_certs.sh",
+  "line": 15,
+  "claim": {
+   "name": "SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash"
+   }
+  },
+  "id": "t094"
+ },
+ {
+  "repo": "uaa",
+  "file": "uaa/src/test/resources/certs/generate_these_certs.sh",
+  "line": 29,
+  "claim": {
+   "name": "SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash"
+   }
+  },
+  "id": "t162"
+ },
+ {
+  "repo": "uaa",
+  "file": "uaa/src/test/resources/mockmvc_unittest_properties.yml",
+  "line": 72,
+  "claim": {
+   "name": "RSA-1024 private key",
+   "assetType": "related-crypto-material",
+   "relatedCryptoMaterialProperties": {
+    "type": "private-key",
+    "algorithmRef": "crypto/algorithm/RSA-1024",
+    "size": 1024,
+    "format": "PEM"
+   }
+  },
+  "id": "t053"
+ },
+ {
+  "repo": "upspin",
+  "file": "cloud/https/https.go",
+  "line": 296,
+  "claim": {
+   "name": "TLS key exchange pinned to classical groups (Go)",
+   "description": "## Description"
+  },
+  "id": "t126"
+ },
+ {
+  "repo": "upspin",
+  "file": "cloud/https/https.go",
+  "line": 298,
+  "claim": {
+   "name": "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "tls",
+    "cipherSuites": [
+     {
+      "name": "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+      "algorithms": [
+       "crypto/algorithm/ECDH",
+       "crypto/algorithm/ECDSA",
+       "crypto/algorithm/AES-256-GCM",
+       "crypto/algorithm/SHA-384"
+      ],
+      "identifiers": [
+       "0xC0,0x2C"
+      ]
+     }
+    ]
+   }
+  },
+  "id": "t204"
+ },
+ {
+  "repo": "upspin",
+  "file": "cmd/upspinfs/internal/ose/ose.go",
+  "line": 254,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "t083"
+ },
+ {
+  "repo": "upspin",
+  "file": "factotum/factotum.go",
+  "line": 233,
+  "claim": {
+   "name": "Quantum-vulnerable digital signature (Go)",
+   "description": "## Description"
+  },
+  "id": "t203"
+ },
+ {
+  "repo": "upspin",
+  "file": "factotum/factotum.go",
+  "line": 265,
+  "claim": {
+   "name": "Quantum-vulnerable digital signature (Go)",
+   "description": "## Description"
+  },
+  "id": "t047"
+ },
+ {
+  "repo": "upspin",
+  "file": "factotum/factotum.go",
+  "line": 279,
+  "claim": {
+   "name": "Quantum-vulnerable digital signature (Go)",
+   "description": "## Description"
+  },
+  "id": "t129"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/ee.go",
+  "line": 115,
+  "claim": {
+   "name": "system CSPRNG",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "drbg",
+    "cryptoFunctions": [
+     "generate"
+    ]
+   }
+  },
+  "id": "t045"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/ee.go",
+  "line": 313,
+  "claim": {
+   "name": "Quantum-vulnerable digital signature (Go)",
+   "description": "## Description"
+  },
+  "id": "t147"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/ee.go",
+  "line": 314,
+  "claim": {
+   "name": "Quantum-vulnerable digital signature (Go)",
+   "description": "## Description"
+  },
+  "id": "t069"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/ee.go",
+  "line": 314,
+  "claim": {
+   "name": "ECDSA",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "cryptoFunctions": [
+     "verify"
+    ]
+   }
+  },
+  "id": "t105"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/ee.go",
+  "line": 561,
+  "claim": {
+   "name": "Quantum-vulnerable digital signature (Go)",
+   "description": "## Description"
+  },
+  "id": "t125"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/ee.go",
+  "line": 562,
+  "claim": {
+   "name": "Quantum-vulnerable digital signature (Go)",
+   "description": "## Description"
+  },
+  "id": "t185"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/ee.go",
+  "line": 631,
+  "claim": {
+   "name": "Quantum-vulnerable digital signature (Go)",
+   "description": "## Description"
+  },
+  "id": "t006"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/ee.go",
+  "line": 679,
+  "claim": {
+   "name": "Quantum-vulnerable key pair generation (Go)",
+   "description": "## Description"
+  },
+  "id": "t156"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/ee.go",
+  "line": 679,
+  "claim": {
+   "name": "ECDSA",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "cryptoFunctions": [
+     "keygen"
+    ]
+   }
+  },
+  "id": "t220"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/eeintegrity/eeintegrity.go",
+  "line": 195,
+  "claim": {
+   "name": "Quantum-vulnerable digital signature (Go)",
+   "description": "## Description"
+  },
+  "id": "t217"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/eeintegrity/eeintegrity.go",
+  "line": 196,
+  "claim": {
+   "name": "Quantum-vulnerable digital signature (Go)",
+   "description": "## Description"
+  },
+  "id": "t191"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/eeintegrity/eeintegrity.go",
+  "line": 294,
+  "claim": {
+   "name": "Quantum-vulnerable digital signature (Go)",
+   "description": "## Description"
+  },
+  "id": "t030"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/eeintegrity/eeintegrity.go",
+  "line": 295,
+  "claim": {
+   "name": "ECDSA",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "signature",
+    "cryptoFunctions": [
+     "verify"
+    ]
+   }
+  },
+  "id": "t008"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/eeintegrity/eeintegrity.go",
+  "line": 295,
+  "claim": {
+   "name": "Quantum-vulnerable digital signature (Go)",
+   "description": "## Description"
+  },
+  "id": "t144"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/eeintegrity/eeintegrity.go",
+  "line": 342,
+  "claim": {
+   "name": "Quantum-vulnerable digital signature (Go)",
+   "description": "## Description"
+  },
+  "id": "t027"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/plain/plain.go",
+  "line": 164,
+  "claim": {
+   "name": "Quantum-vulnerable digital signature (Go)",
+   "description": "## Description"
+  },
+  "id": "t077"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/plain/plain.go",
+  "line": 165,
+  "claim": {
+   "name": "Quantum-vulnerable digital signature (Go)",
+   "description": "## Description"
+  },
+  "id": "t132"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/plain/plain.go",
+  "line": 257,
+  "claim": {
+   "name": "Quantum-vulnerable digital signature (Go)",
+   "description": "## Description"
+  },
+  "id": "t168"
+ },
+ {
+  "repo": "upspin",
+  "file": "rpc/server.go",
+  "line": 456,
+  "claim": {
+   "name": "SHA-256",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "hash",
+    "cryptoFunctions": [
+     "digest"
+    ]
+   }
+  },
+  "id": "t187"
+ },
+ {
+  "repo": "upspin",
+  "file": "upbox/generate_cert.go",
+  "line": 54,
+  "claim": {
+   "name": "Quantum-vulnerable key pair generation (Go)",
+   "description": "## Description"
+  },
+  "id": "t028"
+ },
+ {
+  "repo": "upspin",
+  "file": "upbox/generate_cert.go",
+  "line": 83,
+  "claim": {
+   "name": "Quantum-vulnerable certificate signing (Go)",
+   "description": "## Description"
+  },
+  "id": "t176"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "examples/emulation.py",
+  "line": 85,
+  "claim": {
+   "name": "AES-128-GCM",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "ae",
+    "parameterSetIdentifier": "128",
+    "mode": "gcm"
+   }
+  },
+  "id": "t150"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "examples/emulation.py",
+  "line": 86,
+  "claim": {
+   "name": "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+   "assetType": "protocol",
+   "protocolProperties": {
+    "type": "tls",
+    "cipherSuites": [
+     {
+      "name": "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+      "algorithms": [
+       "crypto/algorithm/ECDH",
+       "crypto/algorithm/RSA",
+       "crypto/algorithm/AES-256-GCM",
+       "crypto/algorithm/SHA-384"
+      ],
+      "identifiers": [
+       "0xC0,0x30"
+      ]
+     }
+    ]
+   }
+  },
+  "id": "t142"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "examples/emulation.py",
+  "line": 86,
+  "claim": {
+   "name": "AES-256-GCM",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "ae",
+    "parameterSetIdentifier": "256",
+    "mode": "gcm"
+   }
+  },
+  "id": "t221"
+ },
+ {
+  "repo": "wreq-python",
+  "file": "examples/emulation.py",
+  "line": 87,
+  "claim": {
+   "name": "ECDH",
+   "assetType": "algorithm",
+   "algorithmProperties": {
+    "primitive": "key-agree"
+   }
+  },
+  "id": "t023"
+ }
+]

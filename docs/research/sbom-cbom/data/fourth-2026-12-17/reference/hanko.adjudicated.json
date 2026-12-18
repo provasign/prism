@@ -1,0 +1,68 @@
+[
+ {
+  "id": "hanko-1",
+  "verdict": "keep",
+  "line": 115,
+  "reason": "KMS Sign with fixed RSA PKCS1v15 SHA-2 algorithm mapping"
+ },
+ {
+  "id": "hanko-2",
+  "verdict": "keep",
+  "line": 61,
+  "reason": "AES-GCM Seal"
+ },
+ {
+  "id": "hanko-3",
+  "verdict": "keep",
+  "line": 96,
+  "reason": "AES-GCM Open"
+ },
+ {
+  "id": "hanko-4",
+  "verdict": "keep",
+  "line": 46,
+  "reason": "TOTP secret generation (HMAC-SHA1 default)"
+ },
+ {
+  "id": "hanko-5",
+  "verdict": "keep",
+  "line": 85,
+  "reason": "calls AES-GCM encrypt wrapper"
+ },
+ {
+  "id": "hanko-6",
+  "verdict": "keep",
+  "line": 142,
+  "reason": "calls AES-GCM decrypt wrapper"
+ },
+ {
+  "id": "hanko-7",
+  "verdict": "keep",
+  "line": 70,
+  "reason": "calls AES-GCM encrypt wrapper"
+ },
+ {
+  "id": "hanko-8",
+  "verdict": "keep",
+  "line": 132,
+  "reason": "calls AES-GCM decrypt wrapper"
+ },
+ {
+  "id": "hanko-9",
+  "verdict": "keep",
+  "line": 136,
+  "reason": "x509 template KeyUsage/ExtKeyUsage for self-signed cert"
+ },
+ {
+  "id": "hanko-10",
+  "verdict": "keep",
+  "line": 95,
+  "reason": "PKCE S256 SHA-256 challenge"
+ },
+ {
+  "id": "hanko-11",
+  "verdict": "keep",
+  "line": 134,
+  "reason": "PKCE S256 SHA-256 challenge"
+ }
+]

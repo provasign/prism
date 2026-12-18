@@ -1,0 +1,522 @@
+[
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 307,
+  "api": "shim.random",
+  "what": "random overwrite of passphrase buffer",
+  "id": "gun-1"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 736,
+  "api": "ECDH key params",
+  "what": "ECDH P-256 JWK import parameters (keysToEcdhJwk)",
+  "id": "gun-2"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 1471,
+  "api": "SEA.work options",
+  "what": "SHA-256 hash algorithm for content-addressed data",
+  "id": "gun-3"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/work.js",
+  "line": 30,
+  "api": "shim.random",
+  "what": "random overwrite of passphrase buffer",
+  "id": "gun-4"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/secret.js",
+  "line": 53,
+  "api": "ECDH key params",
+  "what": "ECDH P-256 JWK import parameters (keysToEcdhJwk)",
+  "id": "gun-5"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/index.js",
+  "line": 98,
+  "api": "SEA.work options",
+  "what": "SHA-256 hash algorithm for content-addressed data",
+  "id": "gun-6"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/pair.js",
+  "line": 83,
+  "api": "KeyObject.export",
+  "what": "ML-KEM-768 key DER export (SPKI / PKCS8)",
+  "id": "gun-7"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/settings.js",
+  "line": 18,
+  "api": "JWK construction",
+  "what": "EC P-256 public/private key as JWK",
+  "id": "gun-8"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/settings.js",
+  "line": 27,
+  "api": "JWK construction",
+  "what": "AES-256-GCM symmetric key as JWK (A256GCM)",
+  "id": "gun-9"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/sea.js",
+  "line": 15,
+  "api": "shim.random",
+  "what": "SEA.random CSPRNG bytes",
+  "id": "gun-10"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/create.js",
+  "line": 42,
+  "api": "SEA.work",
+  "what": "PBKDF2 SHA-256 password stretching with salt",
+  "id": "gun-11"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/create.js",
+  "line": 46,
+  "api": "SEA.pair",
+  "what": "ECDSA P-256 + ECDH P-256 (+ML-KEM) key pair generation",
+  "id": "gun-12"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/create.js",
+  "line": 69,
+  "api": "SEA.encrypt",
+  "what": "AES-GCM encryption of private keys with PBKDF2 proof",
+  "id": "gun-13"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/auth.js",
+  "line": 51,
+  "api": "SEA.work",
+  "what": "PBKDF2 SHA-256 password stretching with salt",
+  "id": "gun-14"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/auth.js",
+  "line": 54,
+  "api": "SEA.decrypt",
+  "what": "AES-GCM decryption of private keys",
+  "id": "gun-15"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/auth.js",
+  "line": 118,
+  "api": "SEA.work",
+  "what": "PBKDF2 SHA-256 password stretching for password change",
+  "id": "gun-16"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/auth.js",
+  "line": 123,
+  "api": "SEA.encrypt",
+  "what": "AES-GCM encryption of private keys",
+  "id": "gun-17"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/certify.js",
+  "line": 59,
+  "api": "SEA.sign",
+  "what": "ECDSA P-256 SHA-256 signed certificate",
+  "id": "gun-18"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/index.js",
+  "line": 117,
+  "api": "SEA.verify",
+  "what": "ECDSA P-256 SHA-256 certificate verification",
+  "id": "gun-19"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/index.js",
+  "line": 215,
+  "api": "SEA.sign",
+  "what": "ECDSA P-256 SHA-256 signing of graph writes",
+  "id": "gun-20"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/index.js",
+  "line": 259,
+  "api": "SEA.verify",
+  "what": "ECDSA P-256 SHA-256 verification of graph writes",
+  "id": "gun-21"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 403,
+  "api": "KeyObject.export",
+  "what": "ML-KEM-768 key DER export (SPKI / PKCS8)",
+  "id": "gun-22"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 231,
+  "api": "JWK construction",
+  "what": "EC P-256 public/private key as JWK",
+  "id": "gun-23"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 240,
+  "api": "JWK construction",
+  "what": "AES-256-GCM symmetric key as JWK (A256GCM)",
+  "id": "gun-24"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 829,
+  "api": "shim.random",
+  "what": "SEA.random CSPRNG bytes",
+  "id": "gun-25"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 968,
+  "api": "SEA.work",
+  "what": "PBKDF2 SHA-256 password stretching with salt",
+  "id": "gun-26"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 1086,
+  "api": "SEA.work",
+  "what": "PBKDF2 SHA-256 password stretching with salt",
+  "id": "gun-27"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 972,
+  "api": "SEA.pair",
+  "what": "ECDSA P-256 + ECDH P-256 (+ML-KEM) key pair generation",
+  "id": "gun-28"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 995,
+  "api": "SEA.encrypt",
+  "what": "AES-GCM encryption of private keys with PBKDF2 proof",
+  "id": "gun-29"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 1158,
+  "api": "SEA.encrypt",
+  "what": "AES-GCM encryption of private keys with PBKDF2 proof",
+  "id": "gun-30"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 1089,
+  "api": "SEA.decrypt",
+  "what": "AES-GCM decryption of private keys",
+  "id": "gun-31"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 1153,
+  "api": "SEA.work",
+  "what": "PBKDF2 SHA-256 password stretching for password change",
+  "id": "gun-32"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 800,
+  "api": "SEA.sign",
+  "what": "ECDSA P-256 SHA-256 signed certificate",
+  "id": "gun-33"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 1490,
+  "api": "SEA.verify",
+  "what": "ECDSA P-256 SHA-256 certificate verification",
+  "id": "gun-34"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 1588,
+  "api": "SEA.sign",
+  "what": "ECDSA P-256 SHA-256 signing of graph writes",
+  "id": "gun-35"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 1632,
+  "api": "SEA.verify",
+  "what": "ECDSA P-256 SHA-256 verification of graph writes",
+  "id": "gun-36"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 57,
+  "api": "crypto.randomBytes",
+  "what": "CSPRNG random bytes",
+  "id": "gun-37"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 61,
+  "api": "crypto.getRandomValues",
+  "what": "CSPRNG random bytes",
+  "id": "gun-38"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 71,
+  "api": "crypto.generateKeyPairSync",
+  "what": "ML-KEM-768 key pair generation",
+  "id": "gun-39"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 73,
+  "api": "KeyObject.export",
+  "what": "ML-KEM-768 key DER export (SPKI / PKCS8)",
+  "id": "gun-40"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 74,
+  "api": "KeyObject.export",
+  "what": "ML-KEM-768 key DER export (SPKI / PKCS8)",
+  "id": "gun-41"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 78,
+  "api": "crypto.createPublicKey",
+  "what": "ML-KEM-768 public key DER (SPKI) parse",
+  "id": "gun-42"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 79,
+  "api": "crypto.encapsulate",
+  "what": "ML-KEM-768 encapsulation",
+  "id": "gun-43"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 83,
+  "api": "crypto.createPrivateKey",
+  "what": "ML-KEM-768 private key DER (PKCS8) parse",
+  "id": "gun-44"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 84,
+  "api": "crypto.decapsulate",
+  "what": "ML-KEM-768 decapsulation",
+  "id": "gun-45"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 93,
+  "api": "SubtleCrypto.generateKey",
+  "what": "ML-KEM-768 key pair generation",
+  "id": "gun-46"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 95,
+  "api": "SubtleCrypto.exportKey",
+  "what": "ML-KEM-768 key export (SPKI / PKCS8)",
+  "id": "gun-47"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 96,
+  "api": "SubtleCrypto.exportKey",
+  "what": "ML-KEM-768 key export (SPKI / PKCS8)",
+  "id": "gun-48"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 100,
+  "api": "SubtleCrypto.importKey",
+  "what": "ML-KEM-768 key import (SPKI / PKCS8)",
+  "id": "gun-49"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 105,
+  "api": "SubtleCrypto.importKey",
+  "what": "ML-KEM-768 key import (SPKI / PKCS8)",
+  "id": "gun-50"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 101,
+  "api": "SubtleCrypto.encapsulateBits",
+  "what": "ML-KEM-768 encapsulation",
+  "id": "gun-51"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 106,
+  "api": "SubtleCrypto.decapsulateBits",
+  "what": "ML-KEM-768 decapsulation",
+  "id": "gun-52"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 120,
+  "api": "SubtleCrypto.digest",
+  "what": "SHA-256 KDF over ECDH secret and ML-KEM shared secret",
+  "id": "gun-53"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 121,
+  "api": "SubtleCrypto.importKey",
+  "what": "AES-256-GCM key from derived bytes",
+  "id": "gun-54"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 153,
+  "api": "SEA.secret",
+  "what": "ECDH P-256 shared secret (hybrid with ML-KEM-768)",
+  "id": "gun-55"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 174,
+  "api": "SEA.secret",
+  "what": "ECDH P-256 shared secret (hybrid with ML-KEM-768)",
+  "id": "gun-56"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 191,
+  "api": "randBytes (crypto.randomBytes)",
+  "what": "random 9-byte salt and 12-byte IV for AES-GCM",
+  "id": "gun-57"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 194,
+  "api": "SubtleCrypto.encrypt",
+  "what": "AES-256-GCM encryption with AAD, 128-bit tag",
+  "id": "gun-58"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 233,
+  "api": "SubtleCrypto.decrypt",
+  "what": "AES-256-GCM decryption with AAD, 128-bit tag",
+  "id": "gun-59"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/radisk.js",
+  "line": 1076,
+  "api": "pure-JS SHA-256 (K256 constants)",
+  "what": "SHA-256 software implementation",
+  "id": "gun-60"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/radisk.js",
+  "line": 1079,
+  "api": "crypto.createHash",
+  "what": "SHA-256 (hex digest) for radix key hashing",
+  "id": "gun-61"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/env.js",
+  "line": 127,
+  "api": "crypto.timingSafeEqual / crypto.createHash",
+  "what": "SHA-256 hash comparison of admin password, constant time",
+  "id": "gun-62"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/env.js",
+  "line": 103,
+  "api": "TLS key file lookup",
+  "what": "TLS private key path (key.pem)",
+  "id": "gun-63"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/env.js",
+  "line": 104,
+  "api": "TLS cert file lookup",
+  "what": "TLS certificate path (cert.pem)",
+  "id": "gun-64"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/cdn/js.js",
+  "line": 37,
+  "api": "crypto.createHash",
+  "what": "SHA-1 content ETag",
+  "id": "gun-65"
+ }
+]

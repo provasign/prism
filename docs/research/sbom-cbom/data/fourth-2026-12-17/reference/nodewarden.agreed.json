@@ -1,0 +1,1218 @@
+[
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/crypto.ts",
+  "line": 58,
+  "api": "crypto.subtle.digest",
+  "what": "SHA-256",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/crypto.ts",
+  "line": 85,
+  "api": "crypto.subtle.importKey",
+  "what": "HMAC-SHA-256 key",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/crypto.ts",
+  "line": 93,
+  "api": "crypto.subtle.importKey",
+  "what": "AES-CBC encrypt key",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/crypto.ts",
+  "line": 101,
+  "api": "crypto.subtle.importKey",
+  "what": "AES-CBC decrypt key",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/crypto.ts",
+  "line": 123,
+  "api": "crypto.subtle.importKey",
+  "what": "PBKDF2 key material",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/crypto.ts",
+  "line": 124,
+  "api": "crypto.subtle.deriveBits",
+  "what": "PBKDF2-HMAC-SHA-256",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/crypto.ts",
+  "line": 135,
+  "api": "crypto.subtle.importKey",
+  "what": "HMAC-SHA-256 key (HKDF-expand)",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/crypto.ts",
+  "line": 146,
+  "api": "crypto.subtle.sign",
+  "what": "HMAC-SHA-256 (HKDF-Expand)",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/crypto.ts",
+  "line": 171,
+  "api": "crypto.subtle.importKey",
+  "what": "HKDF key material",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/crypto.ts",
+  "line": 172,
+  "api": "crypto.subtle.deriveBits",
+  "what": "HKDF-SHA-256",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/crypto.ts",
+  "line": 178,
+  "api": "crypto.subtle.sign",
+  "what": "HMAC-SHA-256",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/crypto.ts",
+  "line": 183,
+  "api": "crypto.subtle.encrypt",
+  "what": "AES-256-CBC",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/crypto.ts",
+  "line": 188,
+  "api": "crypto.subtle.decrypt",
+  "what": "AES-256-CBC",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/crypto.ts",
+  "line": 192,
+  "api": "crypto.getRandomValues",
+  "what": "16-byte AES-CBC IV",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/crypto.ts",
+  "line": 216,
+  "api": "crypto.getRandomValues",
+  "what": "16-byte AES-CBC IV",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/crypto.ts",
+  "line": 594,
+  "api": "crypto.subtle.importKey",
+  "what": "HMAC key for TOTP with SHA-1/SHA-256/SHA-512",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/crypto.ts",
+  "line": 595,
+  "api": "crypto.subtle.sign",
+  "what": "HMAC-SHA-1/256/512 (TOTP)",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/ssh.ts",
+  "line": 60,
+  "api": "crypto.subtle.digest",
+  "what": "SHA-256 SSH key fingerprint",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/ssh.ts",
+  "line": 97,
+  "api": "crypto.getRandomValues",
+  "what": "OpenSSH private key check bytes",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/ssh.ts",
+  "line": 125,
+  "api": "crypto.subtle.generateKey",
+  "what": "Ed25519 key generation",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/ssh.ts",
+  "line": 126,
+  "api": "crypto.subtle.exportKey",
+  "what": "Ed25519 private key PKCS#8",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/ssh.ts",
+  "line": 127,
+  "api": "crypto.subtle.exportKey",
+  "what": "Ed25519 public key SPKI",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/ssh-key-generator.ts",
+  "line": 58,
+  "api": "crypto.getRandomValues",
+  "what": "OpenSSH private key check int",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/ssh-key-generator.ts",
+  "line": 76,
+  "api": "crypto.subtle.digest",
+  "what": "SHA-256 SSH key fingerprint",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/ssh-key-generator.ts",
+  "line": 87,
+  "api": "crypto.subtle.generateKey",
+  "what": "Ed25519 key generation",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/ssh-key-generator.ts",
+  "line": 89,
+  "api": "crypto.subtle.exportKey",
+  "what": "Ed25519 private key JWK",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/ssh-key-generator.ts",
+  "line": 90,
+  "api": "crypto.subtle.exportKey",
+  "what": "Ed25519 public key JWK",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/ssh-key-generator.ts",
+  "line": 110,
+  "api": "crypto.subtle.generateKey",
+  "what": "RSASSA-PKCS1-v1_5 SHA-256, modulus length 2048/3072/4096, e=65537",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/ssh-key-generator.ts",
+  "line": 116,
+  "api": "crypto.subtle.exportKey",
+  "what": "RSA private key JWK",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/auth.ts",
+  "line": 444,
+  "api": "crypto.getRandomValues",
+  "what": "64-byte symmetric vault key",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/auth.ts",
+  "line": 447,
+  "api": "crypto.subtle.generateKey",
+  "what": "RSA-OAEP 2048 SHA-1 key pair",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/auth.ts",
+  "line": 457,
+  "api": "crypto.subtle.exportKey",
+  "what": "RSA public key SPKI",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/auth.ts",
+  "line": 458,
+  "api": "crypto.subtle.exportKey",
+  "what": "RSA private key PKCS#8",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/account-passkeys.ts",
+  "line": 82,
+  "api": "crypto.subtle.digest",
+  "what": "SHA-256 of WebAuthn PRF salt",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/account-passkeys.ts",
+  "line": 319,
+  "api": "crypto.subtle.generateKey",
+  "what": "RSA-OAEP SHA-1 key pair",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/account-passkeys.ts",
+  "line": 329,
+  "api": "crypto.subtle.exportKey",
+  "what": "RSA public key SPKI",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/account-passkeys.ts",
+  "line": 330,
+  "api": "crypto.subtle.exportKey",
+  "what": "RSA private key PKCS#8",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/account-passkeys.ts",
+  "line": 331,
+  "api": "crypto.subtle.encrypt",
+  "what": "RSA-OAEP wrap of user key",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/account-passkeys.ts",
+  "line": 354,
+  "api": "crypto.subtle.importKey",
+  "what": "RSA-OAEP SHA-1 private key PKCS#8",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/account-passkeys.ts",
+  "line": 361,
+  "api": "crypto.subtle.decrypt",
+  "what": "RSA-OAEP unwrap of user key",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/auth-requests.ts",
+  "line": 85,
+  "api": "crypto.subtle.importKey",
+  "what": "RSA-OAEP SHA-1 public key SPKI",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/auth-requests.ts",
+  "line": 92,
+  "api": "crypto.subtle.encrypt",
+  "what": "RSA-OAEP encrypt user key",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/auth-requests.ts",
+  "line": 101,
+  "api": "crypto.subtle.digest",
+  "what": "SHA-256 public key fingerprint",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/admin-backup-portable.ts",
+  "line": 10,
+  "api": "crypto.subtle.importKey",
+  "what": "RSA-OAEP SHA-1 private key PKCS#8",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/admin-backup-portable.ts",
+  "line": 20,
+  "api": "crypto.subtle.importKey",
+  "what": "AES-GCM key",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/admin-backup-portable.ts",
+  "line": 50,
+  "api": "crypto.subtle.decrypt",
+  "what": "RSA-OAEP unwrap of backup DEK",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/admin-backup-portable.ts",
+  "line": 58,
+  "api": "crypto.subtle.decrypt",
+  "what": "AES-GCM decrypt",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/password-security.ts",
+  "line": 56,
+  "api": "crypto.subtle.digest",
+  "what": "SHA-1 (HIBP k-anonymity password hash)",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/backup.ts",
+  "line": 390,
+  "api": "crypto.subtle.digest",
+  "what": "SHA-256 backup file hash",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/send.ts",
+  "line": 46,
+  "api": "hkdf",
+  "what": "HKDF-SHA-256 send key derivation (64 bytes)",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/send.ts",
+  "line": 51,
+  "api": "pbkdf2",
+  "what": "PBKDF2-SHA-256 send password hash",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/send.ts",
+  "line": 90,
+  "api": "crypto.getRandomValues",
+  "what": "send key seed",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/app-support.ts",
+  "line": 358,
+  "api": "hkdf",
+  "what": "HKDF-SHA-256 send key derivation (64 bytes)",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/vault.ts",
+  "line": 247,
+  "api": "crypto.getRandomValues",
+  "what": "64-byte attachment key",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/components/ImportPage.tsx",
+  "line": 126,
+  "api": "pbkdf2",
+  "what": "PBKDF2-SHA-256 password-protected import",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/components/ImportPage.tsx",
+  "line": 135,
+  "api": "argon2idAsync",
+  "what": "Argon2id password-protected import",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/export-formats.ts",
+  "line": 612,
+  "api": "argon2idAsync",
+  "what": "Argon2id password-protected export",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/export-formats.ts",
+  "line": 621,
+  "api": "pbkdf2",
+  "what": "PBKDF2-SHA-256 password-protected export",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/export-formats.ts",
+  "line": 633,
+  "api": "crypto.getRandomValues",
+  "what": "16-byte KDF salt",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/password-generator.ts",
+  "line": 157,
+  "api": "crypto.getRandomValues",
+  "what": "random password index",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/components/SettingsPage.tsx",
+  "line": 85,
+  "api": "crypto.getRandomValues",
+  "what": "TOTP base32 secret",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/components/JwtWarningPage.tsx",
+  "line": 113,
+  "api": "crypto.getRandomValues",
+  "what": "generated JWT_SECRET",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/vite.config.ts",
+  "line": 194,
+  "api": "createHash",
+  "what": "SHA-256 cache version hash (build-time)",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/utils/jwt.ts",
+  "line": 30,
+  "api": "crypto.subtle.importKey",
+  "what": "HMAC-SHA-256 key (JWT HS256)",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/utils/jwt.ts",
+  "line": 64,
+  "api": "crypto.subtle.sign",
+  "what": "HMAC-SHA-256 (HS256 token signature)",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/utils/jwt.ts",
+  "line": 145,
+  "api": "crypto.subtle.sign",
+  "what": "HMAC-SHA-256 (HS256 token signature)",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/utils/jwt.ts",
+  "line": 205,
+  "api": "crypto.subtle.sign",
+  "what": "HMAC-SHA-256 (HS256 token signature)",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/utils/jwt.ts",
+  "line": 273,
+  "api": "crypto.subtle.sign",
+  "what": "HMAC-SHA-256 (HS256 token signature)",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/utils/jwt.ts",
+  "line": 337,
+  "api": "crypto.subtle.sign",
+  "what": "HMAC-SHA-256 (HS256 token signature)",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/utils/jwt.ts",
+  "line": 393,
+  "api": "crypto.subtle.sign",
+  "what": "HMAC-SHA-256 (HS256 token signature)",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/utils/jwt.ts",
+  "line": 84,
+  "api": "crypto.subtle.verify",
+  "what": "HMAC-SHA-256 (HS256 token verification)",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/utils/jwt.ts",
+  "line": 168,
+  "api": "crypto.subtle.verify",
+  "what": "HMAC-SHA-256 (HS256 token verification)",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/utils/jwt.ts",
+  "line": 225,
+  "api": "crypto.subtle.verify",
+  "what": "HMAC-SHA-256 (HS256 token verification)",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/utils/jwt.ts",
+  "line": 293,
+  "api": "crypto.subtle.verify",
+  "what": "HMAC-SHA-256 (HS256 token verification)",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/utils/jwt.ts",
+  "line": 357,
+  "api": "crypto.subtle.verify",
+  "what": "HMAC-SHA-256 (HS256 token verification)",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/utils/jwt.ts",
+  "line": 410,
+  "api": "crypto.subtle.verify",
+  "what": "HMAC-SHA-256 (HS256 token verification)",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/utils/jwt.ts",
+  "line": 102,
+  "api": "crypto.getRandomValues",
+  "what": "refresh token random bytes",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/utils/websocket-connection-token.ts",
+  "line": 27,
+  "api": "crypto.subtle.importKey",
+  "what": "HMAC-SHA-256 key",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/utils/websocket-connection-token.ts",
+  "line": 48,
+  "api": "crypto.subtle.sign",
+  "what": "HMAC-SHA-256",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/utils/websocket-connection-token.ts",
+  "line": 65,
+  "api": "crypto.subtle.verify",
+  "what": "HMAC-SHA-256",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/utils/user-verification-token.ts",
+  "line": 23,
+  "api": "crypto.subtle.importKey",
+  "what": "HMAC-SHA-256 key",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/utils/user-verification-token.ts",
+  "line": 28,
+  "api": "crypto.subtle.sign",
+  "what": "HMAC-SHA-256",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/utils/account-passkeys.ts",
+  "line": 75,
+  "api": "crypto.subtle.importKey",
+  "what": "HMAC-SHA-256 key",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/utils/account-passkeys.ts",
+  "line": 80,
+  "api": "crypto.subtle.sign",
+  "what": "HMAC-SHA-256",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/utils/account-passkeys.ts",
+  "line": 96,
+  "api": "crypto.subtle.digest",
+  "what": "SHA-256",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/utils/passkey.ts",
+  "line": 17,
+  "api": "crypto.getRandomValues",
+  "what": "WebAuthn challenge",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/utils/totp.ts",
+  "line": 49,
+  "api": "crypto.subtle.importKey",
+  "what": "HMAC-SHA-1 key (TOTP)",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/utils/totp.ts",
+  "line": 57,
+  "api": "crypto.subtle.sign",
+  "what": "HMAC-SHA-1 (TOTP)",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/utils/yubico-otp.ts",
+  "line": 52,
+  "api": "crypto.getRandomValues",
+  "what": "Yubico OTP request nonce",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/utils/yubico-otp.ts",
+  "line": 80,
+  "api": "crypto.subtle.importKey",
+  "what": "HMAC-SHA-1 key (Yubico API)",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/utils/yubico-otp.ts",
+  "line": 87,
+  "api": "crypto.subtle.sign",
+  "what": "HMAC-SHA-1 (Yubico API signature)",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/utils/api-key.ts",
+  "line": 26,
+  "api": "crypto.subtle.digest",
+  "what": "SHA-256 API key hash",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/utils/recovery-code.ts",
+  "line": 16,
+  "api": "crypto.getRandomValues",
+  "what": "recovery code",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/utils/uuid.ts",
+  "line": 3,
+  "api": "crypto.randomUUID",
+  "what": "random UUID v4",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/handlers/sends-shared.ts",
+  "line": 233,
+  "api": "crypto.subtle.importKey",
+  "what": "PBKDF2 key material",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/handlers/sends-shared.ts",
+  "line": 234,
+  "api": "crypto.subtle.deriveBits",
+  "what": "PBKDF2-HMAC-SHA-256 send password",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/handlers/sends-shared.ts",
+  "line": 283,
+  "api": "crypto.getRandomValues",
+  "what": "64-byte send password salt",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/handlers/accounts.ts",
+  "line": 86,
+  "api": "crypto.getRandomValues",
+  "what": "TOTP base32 secret",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/handlers/accounts.ts",
+  "line": 109,
+  "api": "crypto.subtle.importKey",
+  "what": "HMAC-SHA-256 key",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/handlers/accounts.ts",
+  "line": 116,
+  "api": "crypto.subtle.sign",
+  "what": "HMAC-SHA-256",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/handlers/accounts.ts",
+  "line": 1656,
+  "api": "crypto.getRandomValues",
+  "what": "API key / client secret",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/handlers/admin.ts",
+  "line": 41,
+  "api": "crypto.getRandomValues",
+  "what": "random hex token (invite code)",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/handlers/identity.ts",
+  "line": 156,
+  "api": "crypto.subtle.digest",
+  "what": "SHA-256 (refresh token / subject hash)",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/router-public.ts",
+  "line": 148,
+  "api": "crypto.subtle.digest",
+  "what": "SHA-256 icon hash",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/services/backup-archive.ts",
+  "line": 131,
+  "api": "crypto.subtle.digest",
+  "what": "SHA-256 backup hash",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/services/backup-uploader.ts",
+  "line": 148,
+  "api": "crypto.subtle.digest",
+  "what": "SHA-256 (S3 SigV4 payload hash)",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/services/backup-uploader.ts",
+  "line": 153,
+  "api": "crypto.subtle.importKey",
+  "what": "HMAC-SHA-256 key (AWS SigV4)",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/services/backup-uploader.ts",
+  "line": 154,
+  "api": "crypto.subtle.sign",
+  "what": "HMAC-SHA-256 (AWS SigV4)",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/services/storage.ts",
+  "line": 229,
+  "api": "crypto.subtle.digest",
+  "what": "SHA-256 refresh/2FA token hash",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/services/password-verifier.ts",
+  "line": 32,
+  "api": "crypto.subtle.importKey",
+  "what": "PBKDF2 key material",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/services/password-verifier.ts",
+  "line": 35,
+  "api": "crypto.subtle.deriveBits",
+  "what": "PBKDF2-HMAC-SHA-256 password verifier",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/services/password-verifier.ts",
+  "line": 42,
+  "api": "crypto.getRandomValues",
+  "what": "verifier salt",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/services/backup-settings-crypto.ts",
+  "line": 69,
+  "api": "crypto.subtle.importKey",
+  "what": "HKDF key material (JWT_SECRET)",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/services/backup-settings-crypto.ts",
+  "line": 76,
+  "api": "crypto.subtle.deriveBits",
+  "what": "HKDF-SHA-256, 256 bits",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/services/backup-settings-crypto.ts",
+  "line": 86,
+  "api": "crypto.subtle.importKey",
+  "what": "AES-GCM-256 key",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/services/backup-settings-crypto.ts",
+  "line": 90,
+  "api": "crypto.getRandomValues",
+  "what": "12-byte AES-GCM IV",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/services/backup-settings-crypto.ts",
+  "line": 92,
+  "api": "crypto.subtle.encrypt",
+  "what": "AES-GCM",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/services/backup-settings-crypto.ts",
+  "line": 103,
+  "api": "crypto.subtle.decrypt",
+  "what": "AES-GCM",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/services/backup-settings-crypto.ts",
+  "line": 112,
+  "api": "crypto.subtle.importKey",
+  "what": "RSA-OAEP SHA-1 public key SPKI",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/services/backup-settings-crypto.ts",
+  "line": 195,
+  "api": "crypto.getRandomValues",
+  "what": "portable backup DEK",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/services/backup-settings-crypto.ts",
+  "line": 196,
+  "api": "crypto.subtle.importKey",
+  "what": "AES-GCM key",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/services/backup-settings-crypto.ts",
+  "line": 210,
+  "api": "crypto.subtle.encrypt",
+  "what": "RSA-OAEP wrap of DEK",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/durable/backup-transfer-runner.ts",
+  "line": 98,
+  "api": "crypto.randomUUID",
+  "what": "backup job token",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/services/yubico-config.ts",
+  "line": 51,
+  "api": "crypto.randomUUID",
+  "what": "bootstrap claim token",
+  "source": "both"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/crypto.ts",
+  "line": 327,
+  "api": "TotpHashAlgorithm table",
+  "what": "TOTP SHA-256 name mapping",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/crypto.ts",
+  "line": 328,
+  "api": "TotpHashAlgorithm table",
+  "what": "TOTP SHA-512 name mapping",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/crypto.ts",
+  "line": 399,
+  "api": "TotpHashAlgorithm table",
+  "what": "TOTP algorithm code 2 -> SHA-256",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/crypto.ts",
+  "line": 400,
+  "api": "TotpHashAlgorithm table",
+  "what": "TOTP algorithm code 3 -> SHA-512",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/ssh.ts",
+  "line": 134,
+  "api": "ssh-ed25519 key type",
+  "what": "OpenSSH ssh-ed25519 public key blob",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/ssh-key-generator.ts",
+  "line": 123,
+  "api": "ssh-rsa key type",
+  "what": "OpenSSH ssh-rsa public key blob",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "src/services/push-relay.ts",
+  "line": 35,
+  "api": "crypto.getRandomValues",
+  "what": "random bytes (installation email id)",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/components/ImportPage.tsx",
+  "line": 147,
+  "api": "hkdfExpand (crypto.ts wrapper)",
+  "what": "HKDF-Expand HMAC-SHA-256 enc key",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/components/ImportPage.tsx",
+  "line": 148,
+  "api": "hkdfExpand (crypto.ts wrapper)",
+  "what": "HKDF-Expand HMAC-SHA-256 mac key",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/account-passkeys.ts",
+  "line": 151,
+  "api": "hkdfExpand (crypto.ts wrapper)",
+  "what": "HKDF-Expand HMAC-SHA-256 (PRF enc key)",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/account-passkeys.ts",
+  "line": 152,
+  "api": "hkdfExpand (crypto.ts wrapper)",
+  "what": "HKDF-Expand HMAC-SHA-256 (PRF mac key)",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/export-formats.ts",
+  "line": 624,
+  "api": "hkdfExpand (crypto.ts wrapper)",
+  "what": "HKDF-Expand HMAC-SHA-256 enc key",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/export-formats.ts",
+  "line": 625,
+  "api": "hkdfExpand (crypto.ts wrapper)",
+  "what": "HKDF-Expand HMAC-SHA-256 mac key",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/auth.ts",
+  "line": 66,
+  "api": "crypto.getRandomValues",
+  "what": "random hex (device identifier)",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/auth.ts",
+  "line": 226,
+  "api": "pbkdf2 (crypto.ts wrapper)",
+  "what": "PBKDF2-HMAC-SHA-256 master key",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/auth.ts",
+  "line": 227,
+  "api": "pbkdf2 (crypto.ts wrapper)",
+  "what": "PBKDF2-HMAC-SHA-256, 1 iteration, master password hash",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/auth.ts",
+  "line": 238,
+  "api": "pbkdf2 (crypto.ts wrapper)",
+  "what": "PBKDF2-HMAC-SHA-256 master key",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/auth.ts",
+  "line": 239,
+  "api": "pbkdf2 (crypto.ts wrapper)",
+  "what": "PBKDF2-HMAC-SHA-256, 1 iteration, master password hash",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/auth.ts",
+  "line": 440,
+  "api": "pbkdf2 (crypto.ts wrapper)",
+  "what": "PBKDF2-HMAC-SHA-256 master key",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/auth.ts",
+  "line": 441,
+  "api": "pbkdf2 (crypto.ts wrapper)",
+  "what": "PBKDF2-HMAC-SHA-256, 1 iteration, master password hash",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/auth.ts",
+  "line": 607,
+  "api": "hkdfExpand (crypto.ts wrapper)",
+  "what": "HKDF-Expand HMAC-SHA-256 enc key",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/auth.ts",
+  "line": 608,
+  "api": "hkdfExpand (crypto.ts wrapper)",
+  "what": "HKDF-Expand HMAC-SHA-256 mac key",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/auth.ts",
+  "line": 628,
+  "api": "hkdfExpand (crypto.ts wrapper)",
+  "what": "HKDF-Expand HMAC-SHA-256 enc key",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/auth.ts",
+  "line": 629,
+  "api": "hkdfExpand (crypto.ts wrapper)",
+  "what": "HKDF-Expand HMAC-SHA-256 mac key",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/auth.ts",
+  "line": 634,
+  "api": "pbkdf2 (crypto.ts wrapper)",
+  "what": "PBKDF2-HMAC-SHA-256 master key",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/auth.ts",
+  "line": 635,
+  "api": "pbkdf2 (crypto.ts wrapper)",
+  "what": "PBKDF2-HMAC-SHA-256, 1 iteration, master password hash",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/auth.ts",
+  "line": 636,
+  "api": "hkdfExpand (crypto.ts wrapper)",
+  "what": "HKDF-Expand HMAC-SHA-256 enc key",
+  "source": "adjudicated"
+ },
+ {
+  "repo": "nodewarden",
+  "file": "webapp/src/lib/api/auth.ts",
+  "line": 637,
+  "api": "hkdfExpand (crypto.ts wrapper)",
+  "what": "HKDF-Expand HMAC-SHA-256 mac key",
+  "source": "adjudicated"
+ }
+]

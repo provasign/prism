@@ -1,0 +1,190 @@
+[
+ {
+  "id": "nodewarden-1",
+  "verdict": "keep",
+  "line": 327,
+  "reason": "Maps name to HMAC hash used in importKey"
+ },
+ {
+  "id": "nodewarden-2",
+  "verdict": "keep",
+  "line": 328,
+  "reason": "Maps name to HMAC hash used in importKey"
+ },
+ {
+  "id": "nodewarden-3",
+  "verdict": "keep",
+  "line": 399,
+  "reason": "Maps name to HMAC hash used in importKey"
+ },
+ {
+  "id": "nodewarden-4",
+  "verdict": "keep",
+  "line": 400,
+  "reason": "Maps name to HMAC hash used in importKey"
+ },
+ {
+  "id": "nodewarden-5",
+  "verdict": "keep",
+  "line": 134,
+  "reason": "Builds OpenSSH public key blob for key type"
+ },
+ {
+  "id": "nodewarden-6",
+  "verdict": "keep",
+  "line": 123,
+  "reason": "Builds OpenSSH public key blob for key type"
+ },
+ {
+  "id": "nodewarden-7",
+  "verdict": "drop",
+  "reason": "Only compares numbers to minimums; no crypto call"
+ },
+ {
+  "id": "nodewarden-8",
+  "verdict": "drop",
+  "reason": "Only compares numbers to minimums; no crypto call"
+ },
+ {
+  "id": "nodewarden-9",
+  "verdict": "drop",
+  "reason": "Constant; algorithm is used at its call site"
+ },
+ {
+  "id": "nodewarden-10",
+  "verdict": "drop",
+  "reason": "Constant; algorithm is used at its call site"
+ },
+ {
+  "id": "nodewarden-11",
+  "verdict": "keep",
+  "line": 35,
+  "reason": "getRandomValues CSPRNG call"
+ },
+ {
+  "id": "nodewarden-12",
+  "verdict": "keep",
+  "line": 147,
+  "reason": "Calls crypto API or algorithm mapping the code acts on"
+ },
+ {
+  "id": "nodewarden-13",
+  "verdict": "keep",
+  "line": 148,
+  "reason": "Calls crypto API or algorithm mapping the code acts on"
+ },
+ {
+  "id": "nodewarden-14",
+  "verdict": "keep",
+  "line": 151,
+  "reason": "Calls crypto API or algorithm mapping the code acts on"
+ },
+ {
+  "id": "nodewarden-15",
+  "verdict": "keep",
+  "line": 152,
+  "reason": "Calls crypto API or algorithm mapping the code acts on"
+ },
+ {
+  "id": "nodewarden-16",
+  "verdict": "keep",
+  "line": 624,
+  "reason": "Calls crypto API or algorithm mapping the code acts on"
+ },
+ {
+  "id": "nodewarden-17",
+  "verdict": "keep",
+  "line": 625,
+  "reason": "Calls crypto API or algorithm mapping the code acts on"
+ },
+ {
+  "id": "nodewarden-18",
+  "verdict": "keep",
+  "line": 66,
+  "reason": "getRandomValues CSPRNG call"
+ },
+ {
+  "id": "nodewarden-19",
+  "verdict": "keep",
+  "line": 226,
+  "reason": "Calls crypto API or algorithm mapping the code acts on"
+ },
+ {
+  "id": "nodewarden-20",
+  "verdict": "keep",
+  "line": 227,
+  "reason": "Calls crypto API or algorithm mapping the code acts on"
+ },
+ {
+  "id": "nodewarden-21",
+  "verdict": "keep",
+  "line": 238,
+  "reason": "Calls crypto API or algorithm mapping the code acts on"
+ },
+ {
+  "id": "nodewarden-22",
+  "verdict": "keep",
+  "line": 239,
+  "reason": "Calls crypto API or algorithm mapping the code acts on"
+ },
+ {
+  "id": "nodewarden-23",
+  "verdict": "keep",
+  "line": 440,
+  "reason": "Calls crypto API or algorithm mapping the code acts on"
+ },
+ {
+  "id": "nodewarden-24",
+  "verdict": "keep",
+  "line": 441,
+  "reason": "Calls crypto API or algorithm mapping the code acts on"
+ },
+ {
+  "id": "nodewarden-25",
+  "verdict": "keep",
+  "line": 607,
+  "reason": "Calls crypto API or algorithm mapping the code acts on"
+ },
+ {
+  "id": "nodewarden-26",
+  "verdict": "keep",
+  "line": 608,
+  "reason": "Calls crypto API or algorithm mapping the code acts on"
+ },
+ {
+  "id": "nodewarden-27",
+  "verdict": "keep",
+  "line": 628,
+  "reason": "Calls crypto API or algorithm mapping the code acts on"
+ },
+ {
+  "id": "nodewarden-28",
+  "verdict": "keep",
+  "line": 629,
+  "reason": "Calls crypto API or algorithm mapping the code acts on"
+ },
+ {
+  "id": "nodewarden-29",
+  "verdict": "keep",
+  "line": 634,
+  "reason": "Calls crypto API or algorithm mapping the code acts on"
+ },
+ {
+  "id": "nodewarden-30",
+  "verdict": "keep",
+  "line": 635,
+  "reason": "Calls crypto API or algorithm mapping the code acts on"
+ },
+ {
+  "id": "nodewarden-31",
+  "verdict": "keep",
+  "line": 636,
+  "reason": "Calls crypto API or algorithm mapping the code acts on"
+ },
+ {
+  "id": "nodewarden-32",
+  "verdict": "keep",
+  "line": 637,
+  "reason": "Calls crypto API or algorithm mapping the code acts on"
+ }
+]

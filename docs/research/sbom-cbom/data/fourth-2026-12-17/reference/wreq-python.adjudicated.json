@@ -1,0 +1,10 @@
+[
+{"id":"wreq-python-1","verdict":"keep","line":16,"reason":"TLS protocol version enum mapped to wreq TLS versions"},
+{"id":"wreq-python-2","verdict":"keep","line":54,"reason":"Key exchange group enum configures TLS curves"},
+{"id":"wreq-python-3","verdict":"keep","line":389,"reason":"Configures AES hardware cipher preference override"},
+{"id":"wreq-python-4","verdict":"keep","line":395,"reason":"Configures signature_algorithms GREASE in TLS options"},
+{"id":"wreq-python-5","verdict":"drop","reason":"Generic builder creation; specific options are separate sites"},
+{"id":"wreq-python-6","verdict":"drop","reason":"Session ticket resumption toggle, not an algorithm or key choice"},
+{"id":"wreq-python-7","verdict":"keep","line":398,"reason":"Configures TLS trust anchors"},
+{"id":"wreq-python-8","verdict":"keep","line":23,"reason":"X.509 trust store built from DER/PEM certificates"}
+]

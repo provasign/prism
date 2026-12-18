@@ -1,0 +1,50 @@
+[
+ {
+  "repo": "script-server",
+  "file": "web-src/src/common/utils/common.js",
+  "line": 631,
+  "api": "crypto.getRandomValues",
+  "what": "random bytes for UUIDv4 generation",
+  "id": "script-server-1"
+ },
+ {
+  "repo": "script-server",
+  "file": "src/communications/destination_email.py",
+  "line": 102,
+  "api": "smtplib.SMTP.starttls",
+  "what": "SMTP STARTTLS (TLS, default context)",
+  "id": "script-server-2"
+ },
+ {
+  "repo": "script-server",
+  "file": "src/auth/auth_htpasswd.py",
+  "line": 118,
+  "api": "encryption_utils.md5_apr1",
+  "what": "APR1 MD5 password hash verification",
+  "id": "script-server-3"
+ },
+ {
+  "repo": "script-server",
+  "file": "src/auth/auth_htpasswd.py",
+  "line": 123,
+  "api": "encryption_utils.sha1",
+  "what": "SHA-1 base64 password hash verification ({SHA})",
+  "id": "script-server-4"
+ },
+ {
+  "repo": "script-server",
+  "file": "src/web/server.py",
+  "line": 925,
+  "api": "tornado HTTPServer ssl_options",
+  "what": "TLS enabled with SSLContext",
+  "id": "script-server-5"
+ },
+ {
+  "repo": "script-server",
+  "file": "src/utils/apr1.py",
+  "line": 68,
+  "api": "hashlib.md5",
+  "what": "MD5 import (APR1)",
+  "id": "script-server-6"
+ }
+]

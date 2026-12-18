@@ -1,0 +1,362 @@
+[
+ {
+  "id": "gun-1",
+  "verdict": "drop",
+  "reason": "Random overwrite of buffer, not key/nonce generation"
+ },
+ {
+  "id": "gun-2",
+  "verdict": "keep",
+  "line": 736,
+  "reason": "ECDH P-256 import params"
+ },
+ {
+  "id": "gun-3",
+  "verdict": "keep",
+  "line": 1471,
+  "reason": "SHA-256 hash option passed"
+ },
+ {
+  "id": "gun-4",
+  "verdict": "drop",
+  "reason": "Random overwrite of buffer, not key/nonce generation"
+ },
+ {
+  "id": "gun-5",
+  "verdict": "keep",
+  "line": 53,
+  "reason": "ECDH P-256 import params"
+ },
+ {
+  "id": "gun-6",
+  "verdict": "keep",
+  "line": 98,
+  "reason": "SHA-256 hash option passed"
+ },
+ {
+  "id": "gun-7",
+  "verdict": "keep",
+  "line": 83,
+  "reason": "PKCS8 key DER export"
+ },
+ {
+  "id": "gun-8",
+  "verdict": "keep",
+  "line": 18,
+  "reason": "EC P-256 JWK construction"
+ },
+ {
+  "id": "gun-9",
+  "verdict": "keep",
+  "line": 27,
+  "reason": "A256GCM JWK key"
+ },
+ {
+  "id": "gun-10",
+  "verdict": "drop",
+  "reason": "Alias assignment, no call"
+ },
+ {
+  "id": "gun-11",
+  "verdict": "drop",
+  "reason": "In-repo wrapper call, no crypto or algorithm on line"
+ },
+ {
+  "id": "gun-12",
+  "verdict": "drop",
+  "reason": "In-repo wrapper call, no crypto or algorithm on line"
+ },
+ {
+  "id": "gun-13",
+  "verdict": "drop",
+  "reason": "In-repo wrapper call, no crypto or algorithm on line"
+ },
+ {
+  "id": "gun-14",
+  "verdict": "drop",
+  "reason": "In-repo wrapper call, no crypto or algorithm on line"
+ },
+ {
+  "id": "gun-15",
+  "verdict": "drop",
+  "reason": "In-repo wrapper call, no crypto or algorithm on line"
+ },
+ {
+  "id": "gun-16",
+  "verdict": "drop",
+  "reason": "In-repo wrapper call, no crypto or algorithm on line"
+ },
+ {
+  "id": "gun-17",
+  "verdict": "drop",
+  "reason": "In-repo wrapper call, no crypto or algorithm on line"
+ },
+ {
+  "id": "gun-18",
+  "verdict": "drop",
+  "reason": "In-repo wrapper call, no crypto or algorithm on line"
+ },
+ {
+  "id": "gun-19",
+  "verdict": "drop",
+  "reason": "In-repo wrapper call, no crypto or algorithm on line"
+ },
+ {
+  "id": "gun-20",
+  "verdict": "drop",
+  "reason": "In-repo wrapper call, no crypto or algorithm on line"
+ },
+ {
+  "id": "gun-21",
+  "verdict": "drop",
+  "reason": "In-repo wrapper call, no crypto or algorithm on line"
+ },
+ {
+  "id": "gun-22",
+  "verdict": "keep",
+  "line": 403,
+  "reason": "PKCS8 key DER export"
+ },
+ {
+  "id": "gun-23",
+  "verdict": "keep",
+  "line": 231,
+  "reason": "EC P-256 JWK construction"
+ },
+ {
+  "id": "gun-24",
+  "verdict": "keep",
+  "line": 240,
+  "reason": "A256GCM JWK key"
+ },
+ {
+  "id": "gun-25",
+  "verdict": "drop",
+  "reason": "Alias assignment, no call"
+ },
+ {
+  "id": "gun-26",
+  "verdict": "drop",
+  "reason": "In-repo wrapper call, no crypto or algorithm on line"
+ },
+ {
+  "id": "gun-27",
+  "verdict": "drop",
+  "reason": "In-repo wrapper call, no crypto or algorithm on line"
+ },
+ {
+  "id": "gun-28",
+  "verdict": "drop",
+  "reason": "In-repo wrapper call, no crypto or algorithm on line"
+ },
+ {
+  "id": "gun-29",
+  "verdict": "drop",
+  "reason": "In-repo wrapper call, no crypto or algorithm on line"
+ },
+ {
+  "id": "gun-30",
+  "verdict": "drop",
+  "reason": "In-repo wrapper call, no crypto or algorithm on line"
+ },
+ {
+  "id": "gun-31",
+  "verdict": "drop",
+  "reason": "In-repo wrapper call, no crypto or algorithm on line"
+ },
+ {
+  "id": "gun-32",
+  "verdict": "drop",
+  "reason": "In-repo wrapper call, no crypto or algorithm on line"
+ },
+ {
+  "id": "gun-33",
+  "verdict": "drop",
+  "reason": "In-repo wrapper call, no crypto or algorithm on line"
+ },
+ {
+  "id": "gun-34",
+  "verdict": "drop",
+  "reason": "In-repo wrapper call, no crypto or algorithm on line"
+ },
+ {
+  "id": "gun-35",
+  "verdict": "drop",
+  "reason": "In-repo wrapper call, no crypto or algorithm on line"
+ },
+ {
+  "id": "gun-36",
+  "verdict": "drop",
+  "reason": "In-repo wrapper call, no crypto or algorithm on line"
+ },
+ {
+  "id": "gun-37",
+  "verdict": "keep",
+  "line": 57,
+  "reason": "Direct crypto API call"
+ },
+ {
+  "id": "gun-38",
+  "verdict": "keep",
+  "line": 61,
+  "reason": "Direct crypto API call"
+ },
+ {
+  "id": "gun-39",
+  "verdict": "keep",
+  "line": 71,
+  "reason": "Direct crypto API call"
+ },
+ {
+  "id": "gun-40",
+  "verdict": "keep",
+  "line": 73,
+  "reason": "Direct crypto API call"
+ },
+ {
+  "id": "gun-41",
+  "verdict": "keep",
+  "line": 74,
+  "reason": "Direct crypto API call"
+ },
+ {
+  "id": "gun-42",
+  "verdict": "keep",
+  "line": 78,
+  "reason": "Direct crypto API call"
+ },
+ {
+  "id": "gun-43",
+  "verdict": "keep",
+  "line": 79,
+  "reason": "Direct crypto API call"
+ },
+ {
+  "id": "gun-44",
+  "verdict": "keep",
+  "line": 83,
+  "reason": "Direct crypto API call"
+ },
+ {
+  "id": "gun-45",
+  "verdict": "keep",
+  "line": 84,
+  "reason": "Direct crypto API call"
+ },
+ {
+  "id": "gun-46",
+  "verdict": "keep",
+  "line": 93,
+  "reason": "Direct crypto API call"
+ },
+ {
+  "id": "gun-47",
+  "verdict": "keep",
+  "line": 95,
+  "reason": "Direct crypto API call"
+ },
+ {
+  "id": "gun-48",
+  "verdict": "keep",
+  "line": 96,
+  "reason": "Direct crypto API call"
+ },
+ {
+  "id": "gun-49",
+  "verdict": "keep",
+  "line": 100,
+  "reason": "Direct crypto API call"
+ },
+ {
+  "id": "gun-50",
+  "verdict": "keep",
+  "line": 105,
+  "reason": "Direct crypto API call"
+ },
+ {
+  "id": "gun-51",
+  "verdict": "keep",
+  "line": 101,
+  "reason": "Direct crypto API call"
+ },
+ {
+  "id": "gun-52",
+  "verdict": "keep",
+  "line": 106,
+  "reason": "Direct crypto API call"
+ },
+ {
+  "id": "gun-53",
+  "verdict": "keep",
+  "line": 120,
+  "reason": "Direct crypto API call"
+ },
+ {
+  "id": "gun-54",
+  "verdict": "keep",
+  "line": 121,
+  "reason": "Direct crypto API call"
+ },
+ {
+  "id": "gun-55",
+  "verdict": "drop",
+  "reason": "In-repo wrapper call, no crypto or algorithm on line"
+ },
+ {
+  "id": "gun-56",
+  "verdict": "drop",
+  "reason": "In-repo wrapper call, no crypto or algorithm on line"
+ },
+ {
+  "id": "gun-57",
+  "verdict": "keep",
+  "line": 191,
+  "reason": "Direct crypto API call"
+ },
+ {
+  "id": "gun-58",
+  "verdict": "keep",
+  "line": 194,
+  "reason": "Direct crypto API call"
+ },
+ {
+  "id": "gun-59",
+  "verdict": "keep",
+  "line": 233,
+  "reason": "Direct crypto API call"
+ },
+ {
+  "id": "gun-60",
+  "verdict": "keep",
+  "line": 1076,
+  "reason": "Software SHA-256 implementation"
+ },
+ {
+  "id": "gun-61",
+  "verdict": "keep",
+  "line": 1079,
+  "reason": "createHash sha256"
+ },
+ {
+  "id": "gun-62",
+  "verdict": "keep",
+  "line": 127,
+  "reason": "sha256 hash and timingSafeEqual"
+ },
+ {
+  "id": "gun-63",
+  "verdict": "drop",
+  "reason": "Key file path lookup only"
+ },
+ {
+  "id": "gun-64",
+  "verdict": "drop",
+  "reason": "Cert file path lookup only"
+ },
+ {
+  "id": "gun-65",
+  "verdict": "keep",
+  "line": 37,
+  "reason": "createHash sha1"
+ }
+]

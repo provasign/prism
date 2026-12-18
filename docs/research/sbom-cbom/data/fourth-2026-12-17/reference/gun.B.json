@@ -1,0 +1,1115 @@
+[
+ {
+  "repo": "gun",
+  "file": "sea/shim.js",
+  "line": 24,
+  "api": "crypto.getRandomValues",
+  "what": "CSPRNG random bytes (browser WebCrypto)"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/shim.js",
+  "line": 33,
+  "api": "crypto.randomBytes",
+  "what": "CSPRNG random bytes (Node)"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/shim.js",
+  "line": 35,
+  "api": "@peculiar/webcrypto Crypto.subtle",
+  "what": "WebCrypto SubtleCrypto provider (ECDSA/ECDH/AES-GCM backend)"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/shim.js",
+  "line": 41,
+  "api": "crypto.webcrypto.getRandomValues",
+  "what": "CSPRNG random bytes (WebCrypto)"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/sha256.js",
+  "line": 6,
+  "api": "SubtleCrypto.digest",
+  "what": "SHA-256 (default; name overridable via argument)"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/sha1.js",
+  "line": 7,
+  "api": "SubtleCrypto.digest",
+  "what": "SHA-1 (key ID)"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/pair.js",
+  "line": 25,
+  "api": "SubtleCrypto.generateKey",
+  "what": "ECDSA P-256 key pair generation"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/pair.js",
+  "line": 30,
+  "api": "SubtleCrypto.exportKey",
+  "what": "JWK export of EC P-256 key"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/pair.js",
+  "line": 31,
+  "api": "SubtleCrypto.exportKey",
+  "what": "JWK export of EC P-256 key"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/pair.js",
+  "line": 49,
+  "api": "SubtleCrypto.exportKey",
+  "what": "JWK export of EC P-256 key"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/pair.js",
+  "line": 50,
+  "api": "SubtleCrypto.exportKey",
+  "what": "JWK export of EC P-256 key"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/pair.js",
+  "line": 45,
+  "api": "SubtleCrypto.generateKey",
+  "what": "ECDH P-256 key pair generation"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/pair.js",
+  "line": 80,
+  "api": "crypto.generateKeyPairSync",
+  "what": "ML-KEM-768 key pair generation"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/pair.js",
+  "line": 82,
+  "api": "KeyObject.export",
+  "what": "ML-KEM-768 key DER export (SPKI / PKCS8)"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/pair.js",
+  "line": 83,
+  "api": "KeyObject.export",
+  "what": "ML-KEM-768 key DER export (SPKI / PKCS8)"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/pair.js",
+  "line": 86,
+  "api": "SubtleCrypto.generateKey",
+  "what": "ML-KEM-768 key pair generation"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/pair.js",
+  "line": 93,
+  "api": "SubtleCrypto.exportKey",
+  "what": "ML-KEM-768 key export (SPKI / PKCS8)"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/pair.js",
+  "line": 94,
+  "api": "SubtleCrypto.exportKey",
+  "what": "ML-KEM-768 key export (SPKI / PKCS8)"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/work.js",
+  "line": 18,
+  "api": "SubtleCrypto.digest (via sha256.js)",
+  "what": "SHA-family hash chosen by opt.name (e.g. SHA-256)"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/work.js",
+  "line": 22,
+  "api": "shim.random (crypto.randomBytes/getRandomValues)",
+  "what": "random 9-byte PBKDF2 salt"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/work.js",
+  "line": 23,
+  "api": "SubtleCrypto.importKey",
+  "what": "raw password as PBKDF2 key material"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/work.js",
+  "line": 24,
+  "api": "SubtleCrypto.deriveBits",
+  "what": "PBKDF2 SHA-256, 100000 iterations, 512 bits (defaults)"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/encrypt.js",
+  "line": 22,
+  "api": "shim.random (crypto.randomBytes/getRandomValues)",
+  "what": "random 9-byte salt and 15-byte IV for AES-GCM"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/encrypt.js",
+  "line": 23,
+  "api": "SubtleCrypto.encrypt",
+  "what": "AES-GCM encryption"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/decrypt.js",
+  "line": 26,
+  "api": "SubtleCrypto.decrypt",
+  "what": "AES-GCM decryption (128-bit tag)"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/aeskey.js",
+  "line": 10,
+  "api": "shim.random (crypto.randomBytes/getRandomValues)",
+  "what": "random 8-byte salt for AES key derivation"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/aeskey.js",
+  "line": 11,
+  "api": "SubtleCrypto.digest (via sha256.js)",
+  "what": "SHA-256 of key+salt as KDF producing AES-256 key"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/aeskey.js",
+  "line": 14,
+  "api": "SubtleCrypto.importKey",
+  "what": "AES-GCM 256-bit key (JWK oct)"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/settings.js",
+  "line": 6,
+  "api": "PBKDF2 settings",
+  "what": "PBKDF2 hash SHA-256, 100000 iterations, 64-byte key size"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/settings.js",
+  "line": 8,
+  "api": "ECDSA settings",
+  "what": "ECDSA P-256 key pair parameters"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/settings.js",
+  "line": 9,
+  "api": "ECDSA settings",
+  "what": "ECDSA with SHA-256 signature parameters"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/settings.js",
+  "line": 11,
+  "api": "ECDH settings",
+  "what": "ECDH P-256 parameters"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/settings.js",
+  "line": 18,
+  "api": "JWK construction",
+  "what": "EC P-256 public/private key as JWK"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/settings.js",
+  "line": 27,
+  "api": "JWK construction",
+  "what": "AES-256-GCM symmetric key as JWK (A256GCM)"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/secret.js",
+  "line": 21,
+  "api": "SubtleCrypto.importKey",
+  "what": "ECDH P-256 public key import (JWK)"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/secret.js",
+  "line": 23,
+  "api": "SubtleCrypto.importKey",
+  "what": "ECDH P-256 private key import (JWK)"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/secret.js",
+  "line": 25,
+  "api": "SubtleCrypto.deriveBits",
+  "what": "ECDH P-256 shared secret, 256 bits"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/secret.js",
+  "line": 27,
+  "api": "SubtleCrypto.importKey",
+  "what": "AES-GCM 256-bit key from ECDH shared bits"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/secret.js",
+  "line": 28,
+  "api": "SubtleCrypto.exportKey",
+  "what": "AES-GCM key export as JWK"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/sign.js",
+  "line": 30,
+  "api": "SubtleCrypto.digest (via sha256.js)",
+  "what": "SHA-256 of message before signing"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/sign.js",
+  "line": 31,
+  "api": "SubtleCrypto.importKey",
+  "what": "ECDSA P-256 private key import (JWK)"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/sign.js",
+  "line": 32,
+  "api": "SubtleCrypto.sign",
+  "what": "ECDSA P-256 with SHA-256 signature"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/verify.js",
+  "line": 32,
+  "api": "SubtleCrypto.importKey",
+  "what": "ECDSA P-256 public key import (JWK)"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/verify.js",
+  "line": 35,
+  "api": "SubtleCrypto.digest (via sha256.js)",
+  "what": "SHA-256 of message before verification"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/verify.js",
+  "line": 38,
+  "api": "SubtleCrypto.verify",
+  "what": "ECDSA P-256 with SHA-256 verification"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/verify.js",
+  "line": 87,
+  "api": "SubtleCrypto.verify",
+  "what": "ECDSA P-256 with SHA-256 verification"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/verify.js",
+  "line": 92,
+  "api": "SubtleCrypto.verify",
+  "what": "ECDSA P-256 with SHA-256 verification"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/verify.js",
+  "line": 68,
+  "api": "SubtleCrypto.importKey",
+  "what": "ECDSA P-256 public key import (JWK)"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/verify.js",
+  "line": 83,
+  "api": "SubtleCrypto.digest",
+  "what": "SHA-256 legacy fallback hash"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/sea.js",
+  "line": 15,
+  "api": "shim.random",
+  "what": "SEA.random CSPRNG bytes"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/sea.js",
+  "line": 38,
+  "api": "SubtleCrypto.digest (via sha1.js)",
+  "what": "SHA-1 of public key for PGPv4-style key ID"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/share.js",
+  "line": 69,
+  "api": "SEA.random",
+  "what": "16 random bytes used as shared secret"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/share.js",
+  "line": 90,
+  "api": "SEA.random",
+  "what": "16 random bytes used as shared secret"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/create.js",
+  "line": 42,
+  "api": "SEA.work",
+  "what": "PBKDF2 SHA-256 password stretching with salt"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/create.js",
+  "line": 46,
+  "api": "SEA.pair",
+  "what": "ECDSA P-256 + ECDH P-256 (+ML-KEM) key pair generation"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/create.js",
+  "line": 69,
+  "api": "SEA.encrypt",
+  "what": "AES-GCM encryption of private keys with PBKDF2 proof"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/auth.js",
+  "line": 51,
+  "api": "SEA.work",
+  "what": "PBKDF2 SHA-256 password stretching with salt"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/auth.js",
+  "line": 54,
+  "api": "SEA.decrypt",
+  "what": "AES-GCM decryption of private keys"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/auth.js",
+  "line": 118,
+  "api": "SEA.work",
+  "what": "PBKDF2 SHA-256 password stretching for password change"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/auth.js",
+  "line": 123,
+  "api": "SEA.encrypt",
+  "what": "AES-GCM encryption of private keys"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/certify.js",
+  "line": 59,
+  "api": "SEA.sign",
+  "what": "ECDSA P-256 SHA-256 signed certificate"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/index.js",
+  "line": 86,
+  "api": "SEA.work",
+  "what": "SHA-256 content hash check (name SHA-256)"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/index.js",
+  "line": 117,
+  "api": "SEA.verify",
+  "what": "ECDSA P-256 SHA-256 certificate verification"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/index.js",
+  "line": 215,
+  "api": "SEA.sign",
+  "what": "ECDSA P-256 SHA-256 signing of graph writes"
+ },
+ {
+  "repo": "gun",
+  "file": "sea/index.js",
+  "line": 259,
+  "api": "SEA.verify",
+  "what": "ECDSA P-256 SHA-256 verification of graph writes"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 188,
+  "api": "crypto.getRandomValues",
+  "what": "CSPRNG random bytes (browser WebCrypto)"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 197,
+  "api": "crypto.randomBytes",
+  "what": "CSPRNG random bytes (Node)"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 199,
+  "api": "@peculiar/webcrypto Crypto.subtle",
+  "what": "WebCrypto SubtleCrypto provider (ECDSA/ECDH/AES-GCM backend)"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 205,
+  "api": "crypto.webcrypto.getRandomValues",
+  "what": "CSPRNG random bytes (WebCrypto)"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 265,
+  "api": "SubtleCrypto.digest",
+  "what": "SHA-256 (default; name overridable via argument)"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 551,
+  "api": "SubtleCrypto.digest",
+  "what": "SHA-256 legacy fallback hash"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 275,
+  "api": "SubtleCrypto.digest",
+  "what": "SHA-1 (key ID)"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 345,
+  "api": "SubtleCrypto.generateKey",
+  "what": "ECDSA P-256 key pair generation"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 350,
+  "api": "SubtleCrypto.exportKey",
+  "what": "JWK export of EC P-256 key"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 351,
+  "api": "SubtleCrypto.exportKey",
+  "what": "JWK export of EC P-256 key"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 369,
+  "api": "SubtleCrypto.exportKey",
+  "what": "JWK export of EC P-256 key"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 370,
+  "api": "SubtleCrypto.exportKey",
+  "what": "JWK export of EC P-256 key"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 365,
+  "api": "SubtleCrypto.generateKey",
+  "what": "ECDH P-256 key pair generation"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 400,
+  "api": "crypto.generateKeyPairSync",
+  "what": "ML-KEM-768 key pair generation"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 402,
+  "api": "KeyObject.export",
+  "what": "ML-KEM-768 key DER export (SPKI / PKCS8)"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 403,
+  "api": "KeyObject.export",
+  "what": "ML-KEM-768 key DER export (SPKI / PKCS8)"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 406,
+  "api": "SubtleCrypto.generateKey",
+  "what": "ML-KEM-768 key pair generation"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 413,
+  "api": "SubtleCrypto.exportKey",
+  "what": "ML-KEM-768 key export (SPKI / PKCS8)"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 414,
+  "api": "SubtleCrypto.exportKey",
+  "what": "ML-KEM-768 key export (SPKI / PKCS8)"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 295,
+  "api": "SubtleCrypto.digest (via sha256.js)",
+  "what": "SHA-family hash chosen by opt.name (e.g. SHA-256)"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 299,
+  "api": "shim.random (crypto.randomBytes/getRandomValues)",
+  "what": "random 9-byte PBKDF2 salt"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 300,
+  "api": "SubtleCrypto.importKey",
+  "what": "raw password as PBKDF2 key material"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 710,
+  "api": "SubtleCrypto.importKey",
+  "what": "AES-GCM 256-bit key from ECDH shared bits"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 301,
+  "api": "SubtleCrypto.deriveBits",
+  "what": "PBKDF2 SHA-256, 100000 iterations, 512 bits (defaults)"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 611,
+  "api": "shim.random (crypto.randomBytes/getRandomValues)",
+  "what": "random 9-byte salt and 15-byte IV for AES-GCM"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 612,
+  "api": "SubtleCrypto.encrypt",
+  "what": "AES-GCM encryption"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 659,
+  "api": "SubtleCrypto.decrypt",
+  "what": "AES-GCM decryption (128-bit tag)"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 582,
+  "api": "shim.random (crypto.randomBytes/getRandomValues)",
+  "what": "random 8-byte salt for AES key derivation"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 583,
+  "api": "SubtleCrypto.digest (via sha256.js)",
+  "what": "SHA-256 of key+salt as KDF producing AES-256 key"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 452,
+  "api": "SubtleCrypto.importKey",
+  "what": "AES-GCM 256-bit key (JWK oct)"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 500,
+  "api": "SubtleCrypto.importKey",
+  "what": "AES-GCM 256-bit key (JWK oct)"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 586,
+  "api": "SubtleCrypto.importKey",
+  "what": "AES-GCM 256-bit key (JWK oct)"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 219,
+  "api": "PBKDF2 settings",
+  "what": "PBKDF2 hash SHA-256, 100000 iterations, 64-byte key size"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 221,
+  "api": "ECDSA settings",
+  "what": "ECDSA P-256 key pair parameters"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 222,
+  "api": "ECDSA settings",
+  "what": "ECDSA with SHA-256 signature parameters"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 224,
+  "api": "ECDH settings",
+  "what": "ECDH P-256 parameters"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 231,
+  "api": "JWK construction",
+  "what": "EC P-256 public/private key as JWK"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 240,
+  "api": "JWK construction",
+  "what": "AES-256-GCM symmetric key as JWK (A256GCM)"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 704,
+  "api": "SubtleCrypto.importKey",
+  "what": "ECDH P-256 public key import (JWK)"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 706,
+  "api": "SubtleCrypto.importKey",
+  "what": "ECDH P-256 private key import (JWK)"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 708,
+  "api": "SubtleCrypto.deriveBits",
+  "what": "ECDH P-256 shared secret, 256 bits"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 711,
+  "api": "SubtleCrypto.exportKey",
+  "what": "AES-GCM key export as JWK"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 451,
+  "api": "SubtleCrypto.digest (via sha256.js)",
+  "what": "SHA-256 of message before signing"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 453,
+  "api": "SubtleCrypto.sign",
+  "what": "ECDSA P-256 with SHA-256 signature"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 503,
+  "api": "SubtleCrypto.digest (via sha256.js)",
+  "what": "SHA-256 of message before verification"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 506,
+  "api": "SubtleCrypto.verify",
+  "what": "ECDSA P-256 with SHA-256 verification"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 555,
+  "api": "SubtleCrypto.verify",
+  "what": "ECDSA P-256 with SHA-256 verification"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 560,
+  "api": "SubtleCrypto.verify",
+  "what": "ECDSA P-256 with SHA-256 verification"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 536,
+  "api": "SubtleCrypto.importKey",
+  "what": "ECDSA P-256 public key import (JWK)"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 829,
+  "api": "shim.random",
+  "what": "SEA.random CSPRNG bytes"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 852,
+  "api": "SubtleCrypto.digest (via sha1.js)",
+  "what": "SHA-1 of public key for PGPv4-style key ID"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 1304,
+  "api": "SEA.random",
+  "what": "16 random bytes used as shared secret"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 1325,
+  "api": "SEA.random",
+  "what": "16 random bytes used as shared secret"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 968,
+  "api": "SEA.work",
+  "what": "PBKDF2 SHA-256 password stretching with salt"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 1086,
+  "api": "SEA.work",
+  "what": "PBKDF2 SHA-256 password stretching with salt"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 972,
+  "api": "SEA.pair",
+  "what": "ECDSA P-256 + ECDH P-256 (+ML-KEM) key pair generation"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 995,
+  "api": "SEA.encrypt",
+  "what": "AES-GCM encryption of private keys with PBKDF2 proof"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 1158,
+  "api": "SEA.encrypt",
+  "what": "AES-GCM encryption of private keys with PBKDF2 proof"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 1089,
+  "api": "SEA.decrypt",
+  "what": "AES-GCM decryption of private keys"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 1153,
+  "api": "SEA.work",
+  "what": "PBKDF2 SHA-256 password stretching for password change"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 800,
+  "api": "SEA.sign",
+  "what": "ECDSA P-256 SHA-256 signed certificate"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 1459,
+  "api": "SEA.work",
+  "what": "SHA-256 content hash check (name SHA-256)"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 1490,
+  "api": "SEA.verify",
+  "what": "ECDSA P-256 SHA-256 certificate verification"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 1588,
+  "api": "SEA.sign",
+  "what": "ECDSA P-256 SHA-256 signing of graph writes"
+ },
+ {
+  "repo": "gun",
+  "file": "sea.js",
+  "line": 1632,
+  "api": "SEA.verify",
+  "what": "ECDSA P-256 SHA-256 verification of graph writes"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 57,
+  "api": "crypto.randomBytes",
+  "what": "CSPRNG random bytes"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 61,
+  "api": "crypto.getRandomValues",
+  "what": "CSPRNG random bytes"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 71,
+  "api": "crypto.generateKeyPairSync",
+  "what": "ML-KEM-768 key pair generation"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 73,
+  "api": "KeyObject.export",
+  "what": "ML-KEM-768 key DER export (SPKI / PKCS8)"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 74,
+  "api": "KeyObject.export",
+  "what": "ML-KEM-768 key DER export (SPKI / PKCS8)"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 78,
+  "api": "crypto.createPublicKey",
+  "what": "ML-KEM-768 public key DER (SPKI) parse"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 79,
+  "api": "crypto.encapsulate",
+  "what": "ML-KEM-768 encapsulation"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 83,
+  "api": "crypto.createPrivateKey",
+  "what": "ML-KEM-768 private key DER (PKCS8) parse"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 84,
+  "api": "crypto.decapsulate",
+  "what": "ML-KEM-768 decapsulation"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 93,
+  "api": "SubtleCrypto.generateKey",
+  "what": "ML-KEM-768 key pair generation"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 95,
+  "api": "SubtleCrypto.exportKey",
+  "what": "ML-KEM-768 key export (SPKI / PKCS8)"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 96,
+  "api": "SubtleCrypto.exportKey",
+  "what": "ML-KEM-768 key export (SPKI / PKCS8)"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 100,
+  "api": "SubtleCrypto.importKey",
+  "what": "ML-KEM-768 key import (SPKI / PKCS8)"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 105,
+  "api": "SubtleCrypto.importKey",
+  "what": "ML-KEM-768 key import (SPKI / PKCS8)"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 101,
+  "api": "SubtleCrypto.encapsulateBits",
+  "what": "ML-KEM-768 encapsulation"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 106,
+  "api": "SubtleCrypto.decapsulateBits",
+  "what": "ML-KEM-768 decapsulation"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 120,
+  "api": "SubtleCrypto.digest",
+  "what": "SHA-256 KDF over ECDH secret and ML-KEM shared secret"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 121,
+  "api": "SubtleCrypto.importKey",
+  "what": "AES-256-GCM key from derived bytes"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 153,
+  "api": "SEA.secret",
+  "what": "ECDH P-256 shared secret (hybrid with ML-KEM-768)"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 174,
+  "api": "SEA.secret",
+  "what": "ECDH P-256 shared secret (hybrid with ML-KEM-768)"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 191,
+  "api": "randBytes (crypto.randomBytes)",
+  "what": "random 9-byte salt and 12-byte IV for AES-GCM"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 194,
+  "api": "SubtleCrypto.encrypt",
+  "what": "AES-256-GCM encryption with AAD, 128-bit tag"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/pq.js",
+  "line": 233,
+  "api": "SubtleCrypto.decrypt",
+  "what": "AES-256-GCM decryption with AAD, 128-bit tag"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/radisk.js",
+  "line": 1076,
+  "api": "pure-JS SHA-256 (K256 constants)",
+  "what": "SHA-256 software implementation"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/radisk.js",
+  "line": 1079,
+  "api": "crypto.createHash",
+  "what": "SHA-256 (hex digest) for radix key hashing"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/env.js",
+  "line": 127,
+  "api": "crypto.timingSafeEqual / crypto.createHash",
+  "what": "SHA-256 hash comparison of admin password, constant time"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/env.js",
+  "line": 103,
+  "api": "TLS key file lookup",
+  "what": "TLS private key path (key.pem)"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/env.js",
+  "line": 104,
+  "api": "TLS cert file lookup",
+  "what": "TLS certificate path (cert.pem)"
+ },
+ {
+  "repo": "gun",
+  "file": "lib/cdn/js.js",
+  "line": 37,
+  "api": "crypto.createHash",
+  "what": "SHA-1 content ETag"
+ }
+]

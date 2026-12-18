@@ -270,6 +270,8 @@ func X(k *ecdsa.PrivateKey) ([]byte, error) {
 		"k.go:27 forwarded",
 		"k.go:30 AES",
 		"k.go:34 AES-CTR via k.go:27",
+		// The JOSE name the switch checks ("HS256"), read from the string.
+		"k.go:39 HMAC-SHA-256 (tag)",
 		// A hash a helper of the same file returns, one of two.
 		"k.go:40 SHA-256 (digest)",
 		"k.go:42 SHA-512 (digest)",

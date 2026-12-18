@@ -1,0 +1,297 @@
+[
+ {
+  "id": "t080",
+  "verdict": "PARTIAL",
+  "reason": "generates ES256 (EC P-256) key; no signing at this line"
+ },
+ {
+  "id": "t114",
+  "verdict": "CORRECT",
+  "reason": "Nimbus AESDecrypter performs AES key-unwrap decrypt"
+ },
+ {
+  "id": "t002",
+  "verdict": "CORRECT",
+  "reason": "ECDSASigner is ECDSA signing, quantum-vulnerable"
+ },
+ {
+  "id": "t075",
+  "verdict": "CORRECT",
+  "reason": "RSASSAVerifier verifies RSA signature"
+ },
+ {
+  "id": "t158",
+  "verdict": "CORRECT",
+  "reason": "sets A192CBC_HS384 content encryption, then encrypts"
+ },
+ {
+  "id": "t099",
+  "verdict": "WRONG",
+  "reason": "only asserts default algorithm constant; no HMAC performed"
+ },
+ {
+  "id": "t079",
+  "verdict": "CORRECT",
+  "reason": "MessageDigest MD5 digest"
+ },
+ {
+  "id": "t031",
+  "verdict": "CORRECT",
+  "reason": "configures RS256 for ID token validation"
+ },
+ {
+  "id": "t131",
+  "verdict": "CORRECT",
+  "reason": "ES256 JWS header and ECDSA signing"
+ },
+ {
+  "id": "t205",
+  "verdict": "CORRECT",
+  "reason": "ECDSASigner is ECDSA signing, quantum-vulnerable"
+ },
+ {
+  "id": "t165",
+  "verdict": "PARTIAL",
+  "reason": "RSA key generation, but 2048-bit size fixed by code and not stated"
+ },
+ {
+  "id": "t090",
+  "verdict": "WRONG",
+  "reason": "RS256 only names header for key selection; no signing"
+ },
+ {
+  "id": "t214",
+  "verdict": "CORRECT",
+  "reason": "SHA-256 MessageDigest digest"
+ },
+ {
+  "id": "t200",
+  "verdict": "CORRECT",
+  "reason": "EC P-256 key generation for ECDH-ES"
+ },
+ {
+  "id": "t113",
+  "verdict": "CORRECT",
+  "reason": "ES256 allowed signature algorithm for verification"
+ },
+ {
+  "id": "t000",
+  "verdict": "CORRECT",
+  "reason": "ES256 allowed signature algorithm for verification"
+ },
+ {
+  "id": "t173",
+  "verdict": "CORRECT",
+  "reason": "A128GCM content encryption with ECDH-ES in JWE"
+ },
+ {
+  "id": "t157",
+  "verdict": "CORRECT",
+  "reason": "A128GCM content encryption with ECDH-ES in JWE"
+ },
+ {
+  "id": "t066",
+  "verdict": "CORRECT",
+  "reason": "ECDSAVerifier verifies ECDSA signature"
+ },
+ {
+  "id": "t010",
+  "verdict": "CORRECT",
+  "reason": "KeyStore.getInstance(PKCS12)"
+ },
+ {
+  "id": "t177",
+  "verdict": "CORRECT",
+  "reason": "sets SSL socket factory on HTTPS connection (TLS)"
+ },
+ {
+  "id": "t201",
+  "verdict": "CORRECT",
+  "reason": "SSLContext.getInstance(SSL) protocol use"
+ },
+ {
+  "id": "t012",
+  "verdict": "WRONG",
+  "reason": "string literals in OIDC discovery metadata; no crypto use"
+ },
+ {
+  "id": "t046",
+  "verdict": "CORRECT",
+  "reason": "openssl genrsa 4096"
+ },
+ {
+  "id": "t153",
+  "verdict": "CORRECT",
+  "reason": "openssl req -sha256 digest for certificate signature"
+ },
+ {
+  "id": "t086",
+  "verdict": "WRONG",
+  "reason": "metadata catalog of JWS names/descriptions; no crypto performed"
+ },
+ {
+  "id": "t181",
+  "verdict": "WRONG",
+  "reason": "metadata catalog of JWS names/descriptions; no crypto performed"
+ },
+ {
+  "id": "t137",
+  "verdict": "WRONG",
+  "reason": "metadata catalog of JWS names/descriptions; no crypto performed"
+ },
+ {
+  "id": "t143",
+  "verdict": "WRONG",
+  "reason": "metadata catalog of JWS names/descriptions; no crypto performed"
+ },
+ {
+  "id": "t215",
+  "verdict": "WRONG",
+  "reason": "metadata catalog of JWS names/descriptions; no crypto performed"
+ },
+ {
+  "id": "t223",
+  "verdict": "WRONG",
+  "reason": "metadata catalog of JWS names/descriptions; no crypto performed"
+ },
+ {
+  "id": "t182",
+  "verdict": "CORRECT",
+  "reason": "ECDSASigner is ECDSA signing, quantum-vulnerable"
+ },
+ {
+  "id": "t225",
+  "verdict": "CORRECT",
+  "reason": "SHA-256 certificate thumbprint digest"
+ },
+ {
+  "id": "t166",
+  "verdict": "CORRECT",
+  "reason": "maps HS384/HS512 to Java HMAC algorithm used for signing"
+ },
+ {
+  "id": "t082",
+  "verdict": "CORRECT",
+  "reason": "maps HS384/HS512 to Java HMAC algorithm used for signing"
+ },
+ {
+  "id": "t178",
+  "verdict": "CORRECT",
+  "reason": "JWS-to-Java signature mapping entry for RSA/EC/PSS; quantum-vulnerable"
+ },
+ {
+  "id": "t159",
+  "verdict": "CORRECT",
+  "reason": "maps RS384 to SHA384withRSA (PKCS1)"
+ },
+ {
+  "id": "t227",
+  "verdict": "CORRECT",
+  "reason": "JWS-to-Java signature mapping entry for RSA/EC/PSS; quantum-vulnerable"
+ },
+ {
+  "id": "t001",
+  "verdict": "CORRECT",
+  "reason": "maps RS512 to SHA512withRSA (PKCS1)"
+ },
+ {
+  "id": "t091",
+  "verdict": "CORRECT",
+  "reason": "JWS-to-Java signature mapping entry for RSA/EC/PSS; quantum-vulnerable"
+ },
+ {
+  "id": "t025",
+  "verdict": "CORRECT",
+  "reason": "JWS-to-Java signature mapping entry for RSA/EC/PSS; quantum-vulnerable"
+ },
+ {
+  "id": "t226",
+  "verdict": "CORRECT",
+  "reason": "JWS-to-Java signature mapping entry for RSA/EC/PSS; quantum-vulnerable"
+ },
+ {
+  "id": "t036",
+  "verdict": "CORRECT",
+  "reason": "JWS-to-Java signature mapping entry for RSA/EC/PSS; quantum-vulnerable"
+ },
+ {
+  "id": "t160",
+  "verdict": "CORRECT",
+  "reason": "maps ES256 to SHA256withECDSA"
+ },
+ {
+  "id": "t198",
+  "verdict": "CORRECT",
+  "reason": "JWS-to-Java signature mapping entry for RSA/EC/PSS; quantum-vulnerable"
+ },
+ {
+  "id": "t087",
+  "verdict": "CORRECT",
+  "reason": "JWS-to-Java signature mapping entry for RSA/EC/PSS; quantum-vulnerable"
+ },
+ {
+  "id": "t058",
+  "verdict": "CORRECT",
+  "reason": "maps ES384 to SHA384withECDSA"
+ },
+ {
+  "id": "t212",
+  "verdict": "CORRECT",
+  "reason": "JWS-to-Java signature mapping entry for RSA/EC/PSS; quantum-vulnerable"
+ },
+ {
+  "id": "t112",
+  "verdict": "CORRECT",
+  "reason": "JWS-to-Java signature mapping entry for RSA/EC/PSS; quantum-vulnerable"
+ },
+ {
+  "id": "t055",
+  "verdict": "CORRECT",
+  "reason": "maps RSA1_5 to RSA/ECB/PKCS1Padding"
+ },
+ {
+  "id": "t190",
+  "verdict": "CORRECT",
+  "reason": "JWS-to-Java signature mapping entry for RSA/EC/PSS; quantum-vulnerable"
+ },
+ {
+  "id": "t060",
+  "verdict": "WRONG",
+  "reason": "verifier class; line only sets default algorithm name, not signing"
+ },
+ {
+  "id": "t111",
+  "verdict": "WRONG",
+  "reason": "verifier class; line only sets default algorithm name, not signing"
+ },
+ {
+  "id": "t040",
+  "verdict": "CORRECT",
+  "reason": "SHA-256 digest of encoded X.509 certificate"
+ },
+ {
+  "id": "t106",
+  "verdict": "CORRECT",
+  "reason": "handles X509Certificate subject"
+ },
+ {
+  "id": "t134",
+  "verdict": "PARTIAL",
+  "reason": "LdapShaPasswordEncoder is SHA-1; keyderive function questionable"
+ },
+ {
+  "id": "t148",
+  "verdict": "CORRECT",
+  "reason": "HS256 MAC signing via UaaMacSigner"
+ },
+ {
+  "id": "t171",
+  "verdict": "CORRECT",
+  "reason": "Spring secureRandom key generator uses SecureRandom"
+ },
+ {
+  "id": "t127",
+  "verdict": "WRONG",
+  "reason": "constructor parameter type mention only; no bcrypt use on this line"
+ }
+]

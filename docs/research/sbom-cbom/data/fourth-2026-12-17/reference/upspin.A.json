@@ -1,0 +1,772 @@
+[
+ {
+  "repo": "upspin",
+  "file": "cmd/upspin/setupdomain.go",
+  "line": 174,
+  "api": "crypto/sha256.Sum256",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "upspin",
+  "file": "cmd/upspin/setupdomain.go",
+  "line": 291,
+  "api": "crypto/sha256.Sum256",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "upspin",
+  "file": "cmd/upspin/share.go",
+  "line": 246,
+  "api": "crypto/sha256.Size",
+  "what": "SHA-256 digest size"
+ },
+ {
+  "repo": "upspin",
+  "file": "cmd/upspin/share.go",
+  "line": 516,
+  "api": "crypto/sha256.Sum256",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "upspin",
+  "file": "cmd/upspinfs/cache.go",
+  "line": 108,
+  "api": "crypto/sha256.Sum256",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "upspin",
+  "file": "cmd/upspinfs/internal/ose/ose.go",
+  "line": 254,
+  "api": "crypto/rand.Read",
+  "what": "secure random AES-256 key"
+ },
+ {
+  "repo": "upspin",
+  "file": "cmd/upspinfs/internal/ose/ose.go",
+  "line": 259,
+  "api": "crypto/aes.NewCipher",
+  "what": "AES-256"
+ },
+ {
+  "repo": "upspin",
+  "file": "cmd/upspinfs/internal/ose/ose.go",
+  "line": 272,
+  "api": "cipher.Block.Encrypt",
+  "what": "AES block encrypt (counter-mask stream)"
+ },
+ {
+  "repo": "upspin",
+  "file": "cmd/upspinfs/internal/ose/ose.go",
+  "line": 278,
+  "api": "cipher.Block.Encrypt",
+  "what": "AES block encrypt (counter-mask stream)"
+ },
+ {
+  "repo": "upspin",
+  "file": "upbox/generate_cert.go",
+  "line": 28,
+  "api": "crypto/rsa.PrivateKey",
+  "what": "RSA public key extraction"
+ },
+ {
+  "repo": "upspin",
+  "file": "upbox/generate_cert.go",
+  "line": 30,
+  "api": "crypto/ecdsa.PrivateKey",
+  "what": "ECDSA public key extraction"
+ },
+ {
+  "repo": "upspin",
+  "file": "upbox/generate_cert.go",
+  "line": 40,
+  "api": "x509.MarshalPKCS1PrivateKey",
+  "what": "RSA private key PKCS#1 serialization"
+ },
+ {
+  "repo": "upspin",
+  "file": "upbox/generate_cert.go",
+  "line": 42,
+  "api": "x509.MarshalECPrivateKey",
+  "what": "EC private key SEC1 serialization"
+ },
+ {
+  "repo": "upspin",
+  "file": "upbox/generate_cert.go",
+  "line": 54,
+  "api": "crypto/ecdsa.GenerateKey",
+  "what": "ECDSA P-521 key generation"
+ },
+ {
+  "repo": "upspin",
+  "file": "upbox/generate_cert.go",
+  "line": 63,
+  "api": "crypto/rand.Int",
+  "what": "random 128-bit certificate serial number"
+ },
+ {
+  "repo": "upspin",
+  "file": "upbox/generate_cert.go",
+  "line": 68,
+  "api": "x509.Certificate",
+  "what": "X.509 self-signed server certificate template (KeyEncipherment|DigitalSignature, ServerAuth)"
+ },
+ {
+  "repo": "upspin",
+  "file": "upbox/generate_cert.go",
+  "line": 83,
+  "api": "x509.CreateCertificate",
+  "what": "self-signed X.509 certificate, ECDSA P-521"
+ },
+ {
+  "repo": "upspin",
+  "file": "upbox/generate_cert.go",
+  "line": 92,
+  "api": "encoding/pem.Encode",
+  "what": "PEM CERTIFICATE"
+ },
+ {
+  "repo": "upspin",
+  "file": "upbox/generate_cert.go",
+  "line": 103,
+  "api": "encoding/pem.Encode",
+  "what": "PEM EC private key"
+ },
+ {
+  "repo": "upspin",
+  "file": "upbox/schema.go",
+  "line": 803,
+  "api": "crypto/tls.Config",
+  "what": "TLS client InsecureSkipVerify=true"
+ },
+ {
+  "repo": "upspin",
+  "file": "serverutil/signup/signup.go",
+  "line": 356,
+  "api": "crypto/sha256.Sum256",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "upspin",
+  "file": "serverutil/signup/signup.go",
+  "line": 388,
+  "api": "crypto/tls.Config",
+  "what": "TLS client with custom RootCAs"
+ },
+ {
+  "repo": "upspin",
+  "file": "serverutil/signup/signup.go",
+  "line": 433,
+  "api": "crypto/sha256.New",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/plain/plain.go",
+  "line": 120,
+  "api": "crypto/sha256.Size",
+  "what": "SHA-256 digest size for entry signature"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/plain/plain.go",
+  "line": 164,
+  "api": "crypto/ecdsa.Verify",
+  "what": "ECDSA verify (curve from key)"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/plain/plain.go",
+  "line": 165,
+  "api": "crypto/ecdsa.Verify",
+  "what": "ECDSA verify with rotated key signature"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/plain/plain.go",
+  "line": 257,
+  "api": "crypto/ecdsa.Verify",
+  "what": "ECDSA verify with old public key"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/packdata.go",
+  "line": 136,
+  "api": "crypto/elliptic.P521",
+  "what": "ECDSA/ECDH curve P-521 selected by key size"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/packdata.go",
+  "line": 138,
+  "api": "crypto/elliptic.P384",
+  "what": "curve P-384 selected by key size"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/packdata.go",
+  "line": 140,
+  "api": "crypto/elliptic.P256",
+  "what": "curve P-256 selected by key size"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/create.go",
+  "line": 43,
+  "api": "cipher.Block.Encrypt",
+  "what": "AES block used as counter-mode deterministic RNG"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/create.go",
+  "line": 59,
+  "api": "crypto/elliptic.P256",
+  "what": "curve P-256 for key creation"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/create.go",
+  "line": 61,
+  "api": "crypto/elliptic.P384",
+  "what": "curve P-384 for key creation"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/create.go",
+  "line": 63,
+  "api": "crypto/elliptic.P521",
+  "what": "curve P-521 for key creation"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/create.go",
+  "line": 78,
+  "api": "crypto/rand.Read",
+  "what": "secure random entropy for key seed"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/create.go",
+  "line": 93,
+  "api": "crypto/aes.NewCipher",
+  "what": "AES (key = entropy seed) for deterministic RNG"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/create.go",
+  "line": 146,
+  "api": "elliptic.Curve.ScalarBaseMult",
+  "what": "EC public key derivation (legacy ECDSA key generation, FIPS 186-4 B.5.1)"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/ee.go",
+  "line": 115,
+  "api": "crypto/rand.Read",
+  "what": "secure random AES-256 file key"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/ee.go",
+  "line": 125,
+  "api": "crypto/aes.NewCipher",
+  "what": "AES-256"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/ee.go",
+  "line": 163,
+  "api": "crypto/sha256.Sum256",
+  "what": "SHA-256 block checksum"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/ee.go",
+  "line": 313,
+  "api": "crypto/ecdsa.Verify",
+  "what": "ECDSA verify"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/ee.go",
+  "line": 314,
+  "api": "crypto/ecdsa.Verify",
+  "what": "ECDSA verify with rotated key signature"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/ee.go",
+  "line": 319,
+  "api": "crypto/aes.NewCipher",
+  "what": "AES-256"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/ee.go",
+  "line": 346,
+  "api": "crypto/sha256.Sum256",
+  "what": "SHA-256 block checksum"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/ee.go",
+  "line": 561,
+  "api": "crypto/ecdsa.Verify",
+  "what": "ECDSA verify"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/ee.go",
+  "line": 562,
+  "api": "crypto/ecdsa.Verify",
+  "what": "ECDSA verify with rotated key signature"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/ee.go",
+  "line": 631,
+  "api": "crypto/ecdsa.Verify",
+  "what": "ECDSA verify with old public key"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/ee.go",
+  "line": 675,
+  "api": "elliptic.Curve.IsOnCurve",
+  "what": "EC point validation"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/ee.go",
+  "line": 679,
+  "api": "crypto/ecdsa.GenerateKey",
+  "what": "ephemeral ECDSA/ECDH key on reader's curve (P-256/384/521)"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/ee.go",
+  "line": 683,
+  "api": "elliptic.Curve.ScalarMult",
+  "what": "ECDH shared point"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/ee.go",
+  "line": 684,
+  "api": "crypto/elliptic.Marshal",
+  "what": "EC point serialization of shared secret"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/ee.go",
+  "line": 689,
+  "api": "crypto/rand.Read",
+  "what": "secure random GCM nonce"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/ee.go",
+  "line": 695,
+  "api": "crypto/sha256.New",
+  "what": "SHA-256 for HKDF"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/ee.go",
+  "line": 696,
+  "api": "golang.org/x/crypto/hkdf.New",
+  "what": "HKDF-SHA-256"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/ee.go",
+  "line": 704,
+  "api": "crypto/aes.NewCipher",
+  "what": "AES-256"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/ee.go",
+  "line": 708,
+  "api": "crypto/cipher.NewGCM",
+  "what": "AES-256-GCM"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/ee.go",
+  "line": 713,
+  "api": "cipher.AEAD.Seal",
+  "what": "AES-256-GCM key wrap"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/ee.go",
+  "line": 735,
+  "api": "crypto/elliptic.Marshal",
+  "what": "EC point serialization of shared secret"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/ee.go",
+  "line": 739,
+  "api": "crypto/sha256.New",
+  "what": "SHA-256 for HKDF"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/ee.go",
+  "line": 740,
+  "api": "golang.org/x/crypto/hkdf.New",
+  "what": "HKDF-SHA-256"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/ee.go",
+  "line": 748,
+  "api": "crypto/aes.NewCipher",
+  "what": "AES-256"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/ee.go",
+  "line": 752,
+  "api": "crypto/cipher.NewGCM",
+  "what": "AES-256-GCM"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/ee.go",
+  "line": 757,
+  "api": "cipher.AEAD.Open",
+  "what": "AES-256-GCM key unwrap"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/ee/ee.go",
+  "line": 793,
+  "api": "crypto/cipher.NewCTR",
+  "what": "AES-CTR"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/internal/blocksum.go",
+  "line": 15,
+  "api": "crypto/sha256.New",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/eeintegrity/eeintegrity.go",
+  "line": 114,
+  "api": "crypto/sha256.Sum256",
+  "what": "SHA-256 block checksum"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/eeintegrity/eeintegrity.go",
+  "line": 195,
+  "api": "crypto/ecdsa.Verify",
+  "what": "ECDSA verify"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/eeintegrity/eeintegrity.go",
+  "line": 196,
+  "api": "crypto/ecdsa.Verify",
+  "what": "ECDSA verify with rotated key signature"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/eeintegrity/eeintegrity.go",
+  "line": 220,
+  "api": "crypto/sha256.Sum256",
+  "what": "SHA-256 block checksum"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/eeintegrity/eeintegrity.go",
+  "line": 294,
+  "api": "crypto/ecdsa.Verify",
+  "what": "ECDSA verify"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/eeintegrity/eeintegrity.go",
+  "line": 295,
+  "api": "crypto/ecdsa.Verify",
+  "what": "ECDSA verify with rotated key signature"
+ },
+ {
+  "repo": "upspin",
+  "file": "pack/eeintegrity/eeintegrity.go",
+  "line": 342,
+  "api": "crypto/ecdsa.Verify",
+  "what": "ECDSA verify with old public key"
+ },
+ {
+  "repo": "upspin",
+  "file": "key/sha256key/sha256.go",
+  "line": 80,
+  "api": "crypto/sha256.Sum256",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "upspin",
+  "file": "key/server/log.go",
+  "line": 72,
+  "api": "crypto/sha256.New",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "upspin",
+  "file": "key/server/server.go",
+  "line": 328,
+  "api": "crypto/sha256.Sum256",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "upspin",
+  "file": "factotum/factotum.go",
+  "line": 49,
+  "api": "crypto/sha256.Sum256",
+  "what": "SHA-256 key hash"
+ },
+ {
+  "repo": "upspin",
+  "file": "factotum/factotum.go",
+  "line": 226,
+  "api": "crypto/sha256.Sum256",
+  "what": "SHA-256 directory entry hash"
+ },
+ {
+  "repo": "upspin",
+  "file": "factotum/factotum.go",
+  "line": 233,
+  "api": "crypto/ecdsa.Sign",
+  "what": "ECDSA sign (curve P-256/384/521 per key)"
+ },
+ {
+  "repo": "upspin",
+  "file": "factotum/factotum.go",
+  "line": 249,
+  "api": "elliptic.Curve.IsOnCurve",
+  "what": "EC point validation"
+ },
+ {
+  "repo": "upspin",
+  "file": "factotum/factotum.go",
+  "line": 253,
+  "api": "elliptic.Curve.ScalarMult",
+  "what": "ECDH scalar multiplication with private key"
+ },
+ {
+  "repo": "upspin",
+  "file": "factotum/factotum.go",
+  "line": 265,
+  "api": "crypto/ecdsa.Sign",
+  "what": "ECDSA sign (curve P-256/384/521 per key)"
+ },
+ {
+  "repo": "upspin",
+  "file": "factotum/factotum.go",
+  "line": 279,
+  "api": "crypto/ecdsa.Verify",
+  "what": "ECDSA verify"
+ },
+ {
+  "repo": "upspin",
+  "file": "factotum/factotum.go",
+  "line": 291,
+  "api": "crypto/sha256.New",
+  "what": "SHA-256 for HKDF"
+ },
+ {
+  "repo": "upspin",
+  "file": "factotum/factotum.go",
+  "line": 293,
+  "api": "golang.org/x/crypto/hkdf.New",
+  "what": "HKDF-SHA-256"
+ },
+ {
+  "repo": "upspin",
+  "file": "factotum/factotum.go",
+  "line": 342,
+  "api": "elliptic.Curve.ScalarBaseMult",
+  "what": "EC private/public key consistency check"
+ },
+ {
+  "repo": "upspin",
+  "file": "factotum/factotum.go",
+  "line": 346,
+  "api": "crypto/ecdsa.PrivateKey",
+  "what": "ECDSA private key construction from big int"
+ },
+ {
+  "repo": "upspin",
+  "file": "factotum/factotum.go",
+  "line": 371,
+  "api": "crypto/elliptic.P256",
+  "what": "curve P-256 public key parsing"
+ },
+ {
+  "repo": "upspin",
+  "file": "factotum/factotum.go",
+  "line": 373,
+  "api": "crypto/elliptic.P521",
+  "what": "curve P-521 public key parsing"
+ },
+ {
+  "repo": "upspin",
+  "file": "factotum/factotum.go",
+  "line": 375,
+  "api": "crypto/elliptic.P384",
+  "what": "curve P-384 public key parsing"
+ },
+ {
+  "repo": "upspin",
+  "file": "factotum/factotum.go",
+  "line": 379,
+  "api": "crypto/ecdsa.PublicKey",
+  "what": "ECDSA public key construction"
+ },
+ {
+  "repo": "upspin",
+  "file": "cloud/https/https.go",
+  "line": 168,
+  "api": "autocert.Manager",
+  "what": "Let's Encrypt ACME automatic certificates"
+ },
+ {
+  "repo": "upspin",
+  "file": "cloud/https/https.go",
+  "line": 196,
+  "api": "crypto/tls.Config",
+  "what": "TLS server with autocert GetCertificate"
+ },
+ {
+  "repo": "upspin",
+  "file": "cloud/https/https.go",
+  "line": 200,
+  "api": "crypto/tls.Config",
+  "what": "TLS server with autocert GetCertificate"
+ },
+ {
+  "repo": "upspin",
+  "file": "cloud/https/https.go",
+  "line": 249,
+  "api": "crypto/tls.NewListener",
+  "what": "TLS listener"
+ },
+ {
+  "repo": "upspin",
+  "file": "cloud/https/https.go",
+  "line": 291,
+  "api": "crypto/tls.LoadX509KeyPair",
+  "what": "X.509 certificate and key from files"
+ },
+ {
+  "repo": "upspin",
+  "file": "cloud/https/https.go",
+  "line": 296,
+  "api": "crypto/tls.Config",
+  "what": "TLS server config: AEAD ECDHE cipher suites"
+ },
+ {
+  "repo": "upspin",
+  "file": "cloud/https/https.go",
+  "line": 298,
+  "api": "crypto/tls.TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+  "what": "TLS cipher suite"
+ },
+ {
+  "repo": "upspin",
+  "file": "cloud/https/https.go",
+  "line": 299,
+  "api": "crypto/tls.TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+  "what": "TLS cipher suite"
+ },
+ {
+  "repo": "upspin",
+  "file": "cloud/https/https.go",
+  "line": 300,
+  "api": "crypto/tls.TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305",
+  "what": "TLS cipher suite"
+ },
+ {
+  "repo": "upspin",
+  "file": "cloud/https/https.go",
+  "line": 301,
+  "api": "crypto/tls.TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+  "what": "TLS cipher suite"
+ },
+ {
+  "repo": "upspin",
+  "file": "cloud/https/https.go",
+  "line": 302,
+  "api": "crypto/tls.TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+  "what": "TLS cipher suite"
+ },
+ {
+  "repo": "upspin",
+  "file": "cloud/https/https.go",
+  "line": 303,
+  "api": "crypto/tls.TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305",
+  "what": "TLS cipher suite"
+ },
+ {
+  "repo": "upspin",
+  "file": "cloud/https/https.go",
+  "line": 305,
+  "api": "crypto/tls.VersionTLS12",
+  "what": "TLS min version 1.2"
+ },
+ {
+  "repo": "upspin",
+  "file": "cloud/https/https.go",
+  "line": 307,
+  "api": "crypto/tls.CurvePreferences",
+  "what": "TLS curves P-521, P-384, P-256, X25519"
+ },
+ {
+  "repo": "upspin",
+  "file": "cloud/https/https.go",
+  "line": 308,
+  "api": "crypto/tls.Certificate",
+  "what": "TLS server certificate"
+ },
+ {
+  "repo": "upspin",
+  "file": "rpc/server.go",
+  "line": 130,
+  "api": "crypto/rand.Read",
+  "what": "secure random auth token"
+ },
+ {
+  "repo": "upspin",
+  "file": "rpc/server.go",
+  "line": 456,
+  "api": "crypto/sha256.New",
+  "what": "SHA-256"
+ },
+ {
+  "repo": "upspin",
+  "file": "rpc/client.go",
+  "line": 113,
+  "api": "crypto/tls.Config",
+  "what": "TLS client with RootCAs from cert pool"
+ },
+ {
+  "repo": "upspin",
+  "file": "rpc/certpool.go",
+  "line": 61,
+  "api": "crypto/x509.NewCertPool",
+  "what": "X.509 root certificate pool"
+ },
+ {
+  "repo": "upspin",
+  "file": "rpc/certpool.go",
+  "line": 63,
+  "api": "crypto/x509.CertPool.AppendCertsFromPEM",
+  "what": "parse PEM X.509 certificates"
+ }
+]

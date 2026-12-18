@@ -1,0 +1,1633 @@
+[
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/credentials/password/JBCryptPasswordEncoder.java",
+  "line": 19,
+  "api": "BCrypt.gensalt",
+  "what": "bcrypt salt generation"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/credentials/password/JBCryptPasswordEncoder.java",
+  "line": 20,
+  "api": "BCrypt.hashpw",
+  "what": "bcrypt password hashing"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/credentials/password/JBCryptPasswordEncoder.java",
+  "line": 26,
+  "api": "BCrypt.checkpw",
+  "what": "bcrypt password verification"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/util/CommonHelper.java",
+  "line": 165,
+  "api": "UUID.randomUUID",
+  "what": "random token (state, nonce, CSRF token, SAML ID, code verifier) from random UUIDs"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/matching/matcher/csrf/DefaultCsrfTokenGenerator.java",
+  "line": 50,
+  "api": "CommonHelper.randomString",
+  "what": "CSRF token, 32 random characters"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/util/generator/RandomValueGenerator.java",
+  "line": 35,
+  "api": "CommonHelper.randomString",
+  "what": "random state/nonce/verifier value"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/keystore/generation/BaseKeystoreGenerator.java",
+  "line": 96,
+  "api": "KeyStore.getInstance",
+  "what": "keystore of configured type (default JKS via KeyStore.getDefaultType)"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/keystore/generation/BaseKeystoreGenerator.java",
+  "line": 100,
+  "api": "KeyPairGenerator.getInstance",
+  "what": "RSA key pair generation"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/keystore/generation/BaseKeystoreGenerator.java",
+  "line": 101,
+  "api": "KeyPairGenerator.initialize",
+  "what": "RSA key size from KeystoreProperties (default 2048)"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/keystore/generation/BaseKeystoreGenerator.java",
+  "line": 105,
+  "api": "DefaultSignatureAlgorithmIdentifierFinder.find",
+  "what": "certificate signature algorithm identifier (default SHA256WithRSA)"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/keystore/generation/BaseKeystoreGenerator.java",
+  "line": 149,
+  "api": "V3TBSCertificateGenerator",
+  "what": "X.509 v3 self-signed certificate creation"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/keystore/generation/BaseKeystoreGenerator.java",
+  "line": 164,
+  "api": "Signature.getInstance",
+  "what": "certificate signature with configured algorithm (default SHA256WithRSA)"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/keystore/generation/BaseKeystoreGenerator.java",
+  "line": 178,
+  "api": "CertificateFactory.getInstance",
+  "what": "X.509 certificate parsing"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/keystore/generation/BaseKeystoreGenerator.java",
+  "line": 182,
+  "api": "X509Certificate.verify",
+  "what": "self-signed certificate signature check"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/config/properties/KeystoreProperties.java",
+  "line": 38,
+  "api": "KeystoreProperties.certificateSignatureAlg",
+  "what": "default SHA256WithRSA"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/config/properties/KeystoreProperties.java",
+  "line": 40,
+  "api": "KeystoreProperties.privateKeySize",
+  "what": "default RSA 2048"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/keystore/generation/FileSystemKeystoreGenerator.java",
+  "line": 55,
+  "api": "PemWriter/PemObject",
+  "what": "PEM serialization of CERTIFICATE"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/keystore/generation/FileSystemKeystoreGenerator.java",
+  "line": 65,
+  "api": "PemWriter/PemObject",
+  "what": "PEM serialization of PRIVATE KEY (PKCS#8)"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/keystore/generation/FileSystemKeystoreGenerator.java",
+  "line": 122,
+  "api": "KeyStore.store",
+  "what": "keystore serialization protected by keystore password"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/keystore/loading/KeyStoreUtils.java",
+  "line": 22,
+  "api": "DEFAULT_KEYSTORE_TYPE",
+  "what": "default keystore type JKS"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/keystore/loading/KeyStoreUtils.java",
+  "line": 48,
+  "api": "KeyStore.getInstance",
+  "what": "keystore load, configured type (default JKS)"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/metadata/keystore/SAML2HttpUrlKeystoreGenerator.java",
+  "line": 92,
+  "api": "KeyStore.store",
+  "what": "keystore serialization protected by keystore password"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/resource/SpringResourceHelper.java",
+  "line": 61,
+  "api": "HttpsURLConnection.setSSLSocketFactory",
+  "what": "TLS socket factory supplied by configuration"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/resource/SpringResourceHelper.java",
+  "line": 64,
+  "api": "HttpsURLConnection.setHostnameVerifier",
+  "what": "TLS hostname verifier supplied by configuration"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/util/JwkHelper.java",
+  "line": 174,
+  "api": "RSAKeyGenerator",
+  "what": "RSA 2048 signing key generation (no algorithm)"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/util/JwkHelper.java",
+  "line": 181,
+  "api": "ECKeyGenerator",
+  "what": "EC key generation, curve from ES256/ES384/ES512 (P-256/P-384/P-521)"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/util/JwkHelper.java",
+  "line": 186,
+  "api": "RSAKeyGenerator",
+  "what": "RSA 2048 key for RS256/384/512, PS256/384/512"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/util/JwkHelper.java",
+  "line": 234,
+  "api": "JWK.load",
+  "what": "JWK loaded from keystore entry with private key password"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/util/JwkHelper.java",
+  "line": 260,
+  "api": "ECKey.Builder.x509CertChain",
+  "what": "X.509 certificate chain attached to EC JWK"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/util/JwkHelper.java",
+  "line": 263,
+  "api": "RSAKey.Builder.x509CertChain",
+  "what": "X.509 certificate chain attached to RSA JWK"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/util/JwkHelper.java",
+  "line": 124,
+  "api": "JWKSet.load",
+  "what": "JWKS parsing"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/util/JwkHelper.java",
+  "line": 281,
+  "api": "JWSAlgorithm.EdDSA",
+  "what": "OKP key maps to EdDSA"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/util/JwkHelper.java",
+  "line": 288,
+  "api": "Curve.P_256/SECP256K1",
+  "what": "EC curve P-256 or secp256k1 maps to ES256"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/util/JwkHelper.java",
+  "line": 290,
+  "api": "Curve.P_384",
+  "what": "EC curve P-384 maps to ES384"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/util/JwkHelper.java",
+  "line": 292,
+  "api": "Curve.P_521",
+  "what": "EC curve P-521 maps to ES512"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/util/JwkHelper.java",
+  "line": 299,
+  "api": "RSAKey modulus bit length",
+  "what": "RSA >=4096 bits RS512, >=3072 RS384, else RS256"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/util/JwkHelper.java",
+  "line": 322,
+  "api": "OctetSequenceKey length",
+  "what": "HMAC key >=512 bits HS512, >=384 HS384, >=256 HS256"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/util/JwkHelper.java",
+  "line": 354,
+  "api": "MACSigner",
+  "what": "HMAC JWS signer (HS256/384/512)"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/util/JwkHelper.java",
+  "line": 363,
+  "api": "Ed25519Signer",
+  "what": "Ed25519 JWS signer"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/util/JwkHelper.java",
+  "line": 367,
+  "api": "ECDSASigner",
+  "what": "ECDSA JWS signer"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/util/JwkHelper.java",
+  "line": 369,
+  "api": "RSASSASigner",
+  "what": "RSA JWS signer (RS/PS)"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/util/JwkHelper.java",
+  "line": 394,
+  "api": "MACVerifier",
+  "what": "HMAC JWS verifier (HS256/384/512)"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/util/JwkHelper.java",
+  "line": 403,
+  "api": "Ed25519Verifier",
+  "what": "Ed25519 JWS verifier"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/util/JwkHelper.java",
+  "line": 407,
+  "api": "ECDSAVerifier",
+  "what": "ECDSA JWS verifier"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/util/JwkHelper.java",
+  "line": 409,
+  "api": "RSASSAVerifier",
+  "what": "RSA JWS verifier (RS/PS)"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/util/JwkHelper.java",
+  "line": 467,
+  "api": "SignedJWT.sign",
+  "what": "JWS signing with key-derived signer"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/util/JwkHelper.java",
+  "line": 508,
+  "api": "RSAKey.toKeyPair",
+  "what": "RSA key pair from JWK"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/util/JwkHelper.java",
+  "line": 525,
+  "api": "ECKey.toKeyPair",
+  "what": "EC key pair from JWK"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-core/src/main/java/org/pac4j/core/util/JwkHelper.java",
+  "line": 491,
+  "api": "OctetSequenceKey.parse",
+  "what": "symmetric secret from octet JWK"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-jwt/src/main/java/org/pac4j/jwt/config/signature/AbstractSignatureConfiguration.java",
+  "line": 20,
+  "api": "JWSAlgorithm.HS256",
+  "what": "default JWS algorithm HS256"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-jwt/src/main/java/org/pac4j/jwt/config/signature/SecretSignatureConfiguration.java",
+  "line": 91,
+  "api": "MACVerifier.SUPPORTED_ALGORITHMS",
+  "what": "HMAC JWS algorithms HS256/384/512 accepted"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-jwt/src/main/java/org/pac4j/jwt/config/signature/SecretSignatureConfiguration.java",
+  "line": 100,
+  "api": "MACSigner",
+  "what": "HMAC JWS signer with shared secret"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-jwt/src/main/java/org/pac4j/jwt/config/signature/SecretSignatureConfiguration.java",
+  "line": 114,
+  "api": "MACVerifier",
+  "what": "HMAC JWS verification with shared secret"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-jwt/src/main/java/org/pac4j/jwt/config/signature/RSASignatureConfiguration.java",
+  "line": 43,
+  "api": "JWSAlgorithm.RS256",
+  "what": "default RSA JWS algorithm RS256"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-jwt/src/main/java/org/pac4j/jwt/config/signature/RSASignatureConfiguration.java",
+  "line": 80,
+  "api": "RSASSAVerifier.SUPPORTED_ALGORITHMS",
+  "what": "RSA JWS algorithms RS/PS accepted"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-jwt/src/main/java/org/pac4j/jwt/config/signature/RSASignatureConfiguration.java",
+  "line": 90,
+  "api": "RSASSASigner",
+  "what": "RSA JWS signer"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-jwt/src/main/java/org/pac4j/jwt/config/signature/RSASignatureConfiguration.java",
+  "line": 105,
+  "api": "RSASSAVerifier",
+  "what": "RSA JWS verification"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-jwt/src/main/java/org/pac4j/jwt/config/signature/ECSignatureConfiguration.java",
+  "line": 43,
+  "api": "JWSAlgorithm.ES256",
+  "what": "default EC JWS algorithm ES256"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-jwt/src/main/java/org/pac4j/jwt/config/signature/ECSignatureConfiguration.java",
+  "line": 81,
+  "api": "ECDSAVerifier.SUPPORTED_ALGORITHMS",
+  "what": "ECDSA JWS algorithms ES256/384/512 accepted"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-jwt/src/main/java/org/pac4j/jwt/config/signature/ECSignatureConfiguration.java",
+  "line": 91,
+  "api": "ECDSASigner",
+  "what": "ECDSA JWS signer"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-jwt/src/main/java/org/pac4j/jwt/config/signature/ECSignatureConfiguration.java",
+  "line": 106,
+  "api": "ECDSAVerifier",
+  "what": "ECDSA JWS verification"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-jwt/src/main/java/org/pac4j/jwt/config/encryption/SecretEncryptionConfiguration.java",
+  "line": 31,
+  "api": "JWEAlgorithm.DIR",
+  "what": "default JWE direct encryption"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-jwt/src/main/java/org/pac4j/jwt/config/encryption/SecretEncryptionConfiguration.java",
+  "line": 32,
+  "api": "EncryptionMethod.A256GCM",
+  "what": "default JWE content encryption AES-256-GCM"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-jwt/src/main/java/org/pac4j/jwt/config/encryption/SecretEncryptionConfiguration.java",
+  "line": 109,
+  "api": "DirectEncrypter",
+  "what": "JWE direct encryption with shared secret"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-jwt/src/main/java/org/pac4j/jwt/config/encryption/SecretEncryptionConfiguration.java",
+  "line": 111,
+  "api": "AESEncrypter",
+  "what": "JWE AES key wrap encryption"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-jwt/src/main/java/org/pac4j/jwt/config/encryption/SecretEncryptionConfiguration.java",
+  "line": 123,
+  "api": "DirectDecrypter",
+  "what": "JWE direct decryption"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-jwt/src/main/java/org/pac4j/jwt/config/encryption/SecretEncryptionConfiguration.java",
+  "line": 125,
+  "api": "AESDecrypter",
+  "what": "JWE AES key unwrap decryption"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-jwt/src/main/java/org/pac4j/jwt/config/encryption/RSAEncryptionConfiguration.java",
+  "line": 88,
+  "api": "RSAEncrypter",
+  "what": "JWE RSA key encryption with public key"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-jwt/src/main/java/org/pac4j/jwt/config/encryption/RSAEncryptionConfiguration.java",
+  "line": 96,
+  "api": "RSADecrypter",
+  "what": "JWE RSA key decryption with private key"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-jwt/src/main/java/org/pac4j/jwt/config/encryption/ECEncryptionConfiguration.java",
+  "line": 86,
+  "api": "ECDHEncrypter",
+  "what": "JWE ECDH key agreement encryption"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-jwt/src/main/java/org/pac4j/jwt/config/encryption/ECEncryptionConfiguration.java",
+  "line": 98,
+  "api": "ECDHDecrypter",
+  "what": "JWE ECDH key agreement decryption"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-jwt/src/main/java/org/pac4j/jwt/config/encryption/AbstractEncryptionConfiguration.java",
+  "line": 41,
+  "api": "JWEHeader.Builder",
+  "what": "JWE header with configured algorithm and encryption method"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-jwt/src/main/java/org/pac4j/jwt/config/encryption/AbstractEncryptionConfiguration.java",
+  "line": 46,
+  "api": "JWEObject.encrypt",
+  "what": "JWE encryption of signed JWT"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-jwt/src/main/java/org/pac4j/jwt/config/encryption/AbstractEncryptionConfiguration.java",
+  "line": 62,
+  "api": "EncryptedJWT.encrypt",
+  "what": "JWE encryption of claims"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-jwt/src/main/java/org/pac4j/jwt/config/encryption/AbstractEncryptionConfiguration.java",
+  "line": 85,
+  "api": "EncryptedJWT.decrypt",
+  "what": "JWE decryption"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-jwt/src/main/java/org/pac4j/jwt/profile/JwtGenerator.java",
+  "line": 114,
+  "api": "SignatureConfiguration.sign",
+  "what": "JWT signing with configured JWS algorithm"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-jwt/src/main/java/org/pac4j/jwt/credentials/authenticator/JwtAuthenticator.java",
+  "line": 288,
+  "api": "SignatureConfiguration.verify",
+  "what": "JWT signature verification"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-dpop/src/main/java/org/pac4j/dpop/proof/DPoPNonceManager.java",
+  "line": 89,
+  "api": "Mac.getInstance",
+  "what": "HMAC-SHA-256 nonce signature"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-dpop/src/main/java/org/pac4j/dpop/proof/DPoPNonceManager.java",
+  "line": 90,
+  "api": "SecretKeySpec",
+  "what": "HmacSHA256 key from nonce secret"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-dpop/src/main/java/org/pac4j/dpop/proof/DPoPProofReplayChecker.java",
+  "line": 46,
+  "api": "MessageDigest.getInstance",
+  "what": "SHA-256 of jti"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-dpop/src/main/java/org/pac4j/dpop/http/DPoPHttpInterceptor.java",
+  "line": 56,
+  "api": "JWSAlgorithm.ES256",
+  "what": "default DPoP proof algorithm ES256"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-dpop/src/main/java/org/pac4j/dpop/http/DPoPHttpInterceptor.java",
+  "line": 209,
+  "api": "DefaultDPoPProofFactory.createDPoPJWT",
+  "what": "DPoP proof JWT signed with session key, ath hash of access token"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-dpop/src/main/java/org/pac4j/dpop/http/DPoPHttpInterceptor.java",
+  "line": 237,
+  "api": "JwkHelper.generateKey",
+  "what": "DPoP key pair (EC P-256/384/521 or RSA 2048) for configured JWS algorithm"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-dpop/src/main/java/org/pac4j/dpop/credentials/extractor/DPoPAuthExtractor.java",
+  "line": 71,
+  "api": "JWSAlgorithm",
+  "what": "accepted DPoP proof algorithms ES256/384/512, PS256/384/512, RS256/384/512"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-dpop/src/main/java/org/pac4j/dpop/credentials/extractor/DPoPAuthExtractor.java",
+  "line": 132,
+  "api": "DPoPProtectedResourceRequestVerifier",
+  "what": "DPoP proof signature verification against allowed algorithms"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-dpop/src/main/java/org/pac4j/dpop/credentials/extractor/DPoPAuthExtractor.java",
+  "line": 183,
+  "api": "DPoPProtectedResourceRequestVerifier.verify",
+  "what": "DPoP proof signature, ath and jkt thumbprint check"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-http/src/main/java/org/pac4j/http/credentials/CredentialUtil.java",
+  "line": 29,
+  "api": "MessageDigest.getInstance",
+  "what": "MD5 (HTTP digest authentication, RFC 2617)"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-http/src/main/java/org/pac4j/http/credentials/extractor/X509CredentialsExtractor.java",
+  "line": 46,
+  "api": "X509Certificate[] request attribute",
+  "what": "client X.509 certificate from request (client auth)"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-http/src/main/java/org/pac4j/http/credentials/authenticator/X509Authenticator.java",
+  "line": 62,
+  "api": "X509Certificate.getSubjectX500Principal",
+  "what": "X.509 subject DN extraction"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-http/src/main/java/org/pac4j/http/credentials/authenticator/X509Authenticator.java",
+  "line": 145,
+  "api": "X509Certificate.getSubjectAlternativeNames",
+  "what": "X.509 SAN extraction"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oauth/src/main/java/org/pac4j/oauth/profile/ok/OkProfileDefinition.java",
+  "line": 109,
+  "api": "MessageDigest.getInstance",
+  "what": "MD5 request signature"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oauth/src/main/java/org/pac4j/oauth/profile/facebook/FacebookProfileDefinition.java",
+  "line": 182,
+  "api": "Mac.getInstance",
+  "what": "HMAC-SHA-256 appsecret_proof"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oauth/src/main/java/org/pac4j/oauth/profile/facebook/FacebookProfileDefinition.java",
+  "line": 183,
+  "api": "SecretKeySpec",
+  "what": "HmacSHA256 key from app secret"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oauth/src/main/java/org/pac4j/oauth/config/OAuth20Configuration.java",
+  "line": 46,
+  "api": "RandomValueGenerator",
+  "what": "random OAuth state value"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-cas/src/main/java/org/pac4j/cas/config/CasConfiguration.java",
+  "line": 152,
+  "api": "privateKeyAlgorithm",
+  "what": "private key algorithm default RSA"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-cas/src/main/java/org/pac4j/cas/config/CasConfiguration.java",
+  "line": 153,
+  "api": "PrivateKeyUtils.createKey",
+  "what": "private key parsing from path for CAS proxy callback"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-cas/src/main/java/org/pac4j/cas/config/CasConfiguration.java",
+  "line": 387,
+  "api": "HttpsURLConnection.setSSLSocketFactory",
+  "what": "TLS socket factory supplied by configuration"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-cas/src/main/java/org/pac4j/cas/config/CasConfiguration.java",
+  "line": 390,
+  "api": "HttpsURLConnection.setHostnameVerifier",
+  "what": "TLS hostname verifier supplied by configuration"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-kerberos/src/main/java/org/pac4j/kerberos/credentials/authenticator/SunJaasKerberosTicketValidator.java",
+  "line": 214,
+  "api": "Krb5LoginModule options",
+  "what": "Kerberos keytab login (useKeyTab, storeKey, isInitiator=false)"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-kerberos/src/main/java/org/pac4j/kerberos/credentials/authenticator/SunJaasKerberosTicketValidator.java",
+  "line": 224,
+  "api": "AppConfigurationEntry com.sun.security.auth.module.Krb5LoginModule",
+  "what": "Kerberos service login module"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-kerberos/src/main/java/org/pac4j/kerberos/credentials/authenticator/SunJaasKerberosTicketValidator.java",
+  "line": 167,
+  "api": "GSSManager.createContext",
+  "what": "Kerberos GSS acceptor context"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-kerberos/src/main/java/org/pac4j/kerberos/credentials/authenticator/SunJaasKerberosTicketValidator.java",
+  "line": 174,
+  "api": "GSSContext.acceptSecContext",
+  "what": "Kerberos/SPNEGO ticket validation"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oidc/src/main/java/org/pac4j/oidc/config/OidcConfiguration.java",
+  "line": 141,
+  "api": "RandomValueGenerator",
+  "what": "random OIDC state"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oidc/src/main/java/org/pac4j/oidc/config/OidcConfiguration.java",
+  "line": 143,
+  "api": "RandomValueGenerator(50)",
+  "what": "PKCE code verifier, 50 random characters"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oidc/src/main/java/org/pac4j/oidc/config/OidcConfiguration.java",
+  "line": 331,
+  "api": "CodeChallengeMethod.S256",
+  "what": "PKCE S256 (SHA-256) preferred"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oidc/src/main/java/org/pac4j/oidc/config/OidcConfiguration.java",
+  "line": 351,
+  "api": "HTTPRequest.setSSLSocketFactory",
+  "what": "TLS socket factory supplied by configuration"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oidc/src/main/java/org/pac4j/oidc/config/OidcConfiguration.java",
+  "line": 352,
+  "api": "HTTPRequest.setHostnameVerifier",
+  "what": "TLS hostname verifier supplied by configuration"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oidc/src/main/java/org/pac4j/oidc/config/OidcConfiguration.java",
+  "line": 458,
+  "api": "HttpsURLConnection.setSSLSocketFactory",
+  "what": "TLS socket factory supplied by configuration"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oidc/src/main/java/org/pac4j/oidc/config/OidcConfiguration.java",
+  "line": 461,
+  "api": "HttpsURLConnection.setHostnameVerifier",
+  "what": "TLS hostname verifier supplied by configuration"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oidc/src/main/java/org/pac4j/oidc/metadata/OidcOpMetadataResolver.java",
+  "line": 147,
+  "api": "HttpsURLConnection.setHostnameVerifier",
+  "what": "TLS hostname verifier supplied by configuration"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oidc/src/main/java/org/pac4j/oidc/metadata/OidcOpMetadataResolver.java",
+  "line": 150,
+  "api": "HttpsURLConnection.setSSLSocketFactory",
+  "what": "TLS socket factory supplied by configuration"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oidc/src/main/java/org/pac4j/oidc/config/AppleOidcConfiguration.java",
+  "line": 113,
+  "api": "setIDTokenJWSAlgs",
+  "what": "Apple ID token algorithm RS256"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oidc/src/main/java/org/pac4j/oidc/config/AppleOidcConfiguration.java",
+  "line": 140,
+  "api": "JWSHeader.Builder(JWSAlgorithm.ES256)",
+  "what": "Apple client secret JWT, ES256"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oidc/src/main/java/org/pac4j/oidc/config/AppleOidcConfiguration.java",
+  "line": 144,
+  "api": "ECDSASigner",
+  "what": "ECDSA P-256 signer for Apple client secret"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oidc/src/main/java/org/pac4j/oidc/config/AppleOidcConfiguration.java",
+  "line": 145,
+  "api": "SignedJWT.sign",
+  "what": "Apple client secret JWT signing"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oidc/src/main/java/org/pac4j/oidc/config/method/ClientSecretJwtClientAuthnMethodConfig.java",
+  "line": 26,
+  "api": "JWSAlgorithm.HS256",
+  "what": "default client_secret_jwt algorithm HS256"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oidc/src/main/java/org/pac4j/oidc/credentials/clientauth/DefaultClientAuthenticationBuilder.java",
+  "line": 154,
+  "api": "ClientSecretJWT",
+  "what": "client_secret_jwt HMAC signed assertion with configured JWS algorithm"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oidc/src/main/java/org/pac4j/oidc/credentials/clientauth/DefaultClientAuthenticationBuilder.java",
+  "line": 252,
+  "api": "PrivateKeyJWT",
+  "what": "private_key_jwt assertion signed with RSA/EC private key and JWS algorithm from key"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oidc/src/main/java/org/pac4j/oidc/config/method/PrivateKeyJwtClientAuthnMethodConfig.java",
+  "line": 63,
+  "api": "JwkHelper.determineAlgorithm",
+  "what": "JWS algorithm derived from client JWK"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oidc/src/main/java/org/pac4j/oidc/config/method/PrivateKeyJwtClientAuthnMethodConfig.java",
+  "line": 70,
+  "api": "AsymmetricJWK.toKeyPair",
+  "what": "private key from client JWK"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oidc/src/main/java/org/pac4j/oidc/profile/creator/TokenValidator.java",
+  "line": 86,
+  "api": "JWSAlgorithm.HS256/HS384/HS512",
+  "what": "HMAC ID token algorithms with client secret"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oidc/src/main/java/org/pac4j/oidc/profile/creator/TokenValidator.java",
+  "line": 91,
+  "api": "LogoutTokenValidator",
+  "what": "HMAC logout token validation"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oidc/src/main/java/org/pac4j/oidc/profile/creator/TokenValidator.java",
+  "line": 117,
+  "api": "IDTokenValidator",
+  "what": "ID token signature validation with JWKS and JWS algorithm"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oidc/src/main/java/org/pac4j/oidc/profile/creator/TokenValidator.java",
+  "line": 120,
+  "api": "IDTokenValidator",
+  "what": "ID token signature validation with remote JWKS"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oidc/src/main/java/org/pac4j/oidc/profile/creator/TokenValidator.java",
+  "line": 136,
+  "api": "LogoutTokenValidator",
+  "what": "logout token signature validation with JWKS"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oidc/src/main/java/org/pac4j/oidc/profile/creator/TokenValidator.java",
+  "line": 155,
+  "api": "IDTokenValidator",
+  "what": "ID token HMAC validation with client secret"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oidc/src/main/java/org/pac4j/oidc/redirect/OidcRedirectionActionBuilder.java",
+  "line": 90,
+  "api": "JwkHelper.loadJwkFromOrCreateJwks",
+  "what": "request object signing key, EC if algorithm is EC else RSA"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oidc/src/main/java/org/pac4j/oidc/redirect/OidcRedirectionActionBuilder.java",
+  "line": 147,
+  "api": "JwkHelper.buildSignedJwt",
+  "what": "signed request object (JAR)"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oidc/src/main/java/org/pac4j/oidc/redirect/OidcRedirectionActionBuilder.java",
+  "line": 194,
+  "api": "State",
+  "what": "random OIDC state"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oidc/src/main/java/org/pac4j/oidc/redirect/OidcRedirectionActionBuilder.java",
+  "line": 203,
+  "api": "Nonce",
+  "what": "random OIDC nonce"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oidc/src/main/java/org/pac4j/oidc/redirect/OidcRedirectionActionBuilder.java",
+  "line": 212,
+  "api": "CodeChallenge.compute",
+  "what": "PKCE code challenge from verifier, method S256 or plain"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oidc/src/main/java/org/pac4j/oidc/federation/entity/DefaultEntityConfigurationGenerator.java",
+  "line": 170,
+  "api": "JwkHelper.buildSignedJwt",
+  "what": "signed entity statement"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oidc/src/main/java/org/pac4j/oidc/metadata/registration/ExplicitRegistrationResponse.java",
+  "line": 51,
+  "api": "JWTUtils.sign",
+  "what": "federation registration response JWS signing"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oidc/src/main/java/org/pac4j/oidc/metadata/registration/ExplicitRegistrationResponse.java",
+  "line": 83,
+  "api": "JWTUtils.verifySignature",
+  "what": "federation statement signature verification with JWK set"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oidc/src/main/java/org/pac4j/oidc/metadata/registration/FederationClientRegister.java",
+  "line": 109,
+  "api": "EntityStatement.verifySignature",
+  "what": "federation entity statement signature verification"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oidc/src/main/java/org/pac4j/oidc/metadata/chain/FederationChainResolver.java",
+  "line": 43,
+  "api": "TrustChainResolver",
+  "what": "federation trust chain signature validation against trust anchor JWKS"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oidc/src/main/java/org/pac4j/oidc/metadata/chain/FederationChainResolver.java",
+  "line": 146,
+  "api": "JWKSet.load",
+  "what": "trust anchor JWKS parsing"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-oidc/src/main/java/org/pac4j/oidc/util/OidcHelper.java",
+  "line": 79,
+  "api": "JWKSet.load",
+  "what": "JWKS parsing"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/config/OpenId4VpConfiguration.java",
+  "line": 80,
+  "api": "JWSAlgorithm.ES256",
+  "what": "default request object signing algorithm ES256"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/config/OpenId4VpConfiguration.java",
+  "line": 183,
+  "api": "RandomValueGenerator(32)",
+  "what": "random nonce"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/config/OpenId4VpConfiguration.java",
+  "line": 185,
+  "api": "RandomValueGenerator(32)",
+  "what": "random transaction id"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/config/OpenId4VpConfiguration.java",
+  "line": 196,
+  "api": "RandomValueGenerator(64)",
+  "what": "random state"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/config/OpenId4VpConfiguration.java",
+  "line": 252,
+  "api": "JwkHelper.resolveSigningKey",
+  "what": "request object signing key from JWKS or keystore, default ES256"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/config/OpenId4VpConfiguration.java",
+  "line": 335,
+  "api": "X509CertUtils.parse",
+  "what": "leaf certificate parsing from x5c"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/config/OpenId4VpConfiguration.java",
+  "line": 336,
+  "api": "X509Certificate.getSubjectAlternativeNames",
+  "what": "SAN dNSName check"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/config/OpenId4VpConfiguration.java",
+  "line": 369,
+  "api": "X509CertUtils.parse",
+  "what": "trust anchor certificate parsing from x5c"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/config/OpenId4VpConfiguration.java",
+  "line": 374,
+  "api": "X509Certificate.verify",
+  "what": "self-signed root certificate signature check"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/config/OpenId4VpConfiguration.java",
+  "line": 403,
+  "api": "MessageDigest.getInstance",
+  "what": "SHA-256 of DER leaf certificate (x509_hash client id)"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/config/OpenId4VpConfiguration.java",
+  "line": 425,
+  "api": "JwkHelper.determineAlgorithm",
+  "what": "request object JWS algorithm from key"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/request/OpenId4VpRequestObjectBuilder.java",
+  "line": 54,
+  "api": "ACCEPTED_ENC_VALUES",
+  "what": "response encryption A128GCM and A256GCM"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/request/OpenId4VpRequestObjectBuilder.java",
+  "line": 82,
+  "api": "JwkHelper.buildSignedJwt",
+  "what": "signed request object with x5c chain"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/request/OpenId4VpRequestObjectBuilder.java",
+  "line": 255,
+  "api": "JWEAlgorithm.ECDH_ES",
+  "what": "response encryption key algorithm ECDH-ES"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/redirect/OpenId4VpRedirectionActionBuilder.java",
+  "line": 135,
+  "api": "ECKeyGenerator",
+  "what": "ephemeral EC P-256 response encryption key"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/redirect/OpenId4VpRedirectionActionBuilder.java",
+  "line": 138,
+  "api": "JWEAlgorithm.ECDH_ES",
+  "what": "JWE ECDH-ES for response encryption key"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/credentials/extractor/OpenId4VpCredentialsExtractor.java",
+  "line": 198,
+  "api": "RandomValueGenerator(64)",
+  "what": "random response code"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/credentials/authenticator/OpenId4VpAuthenticator.java",
+  "line": 267,
+  "api": "JWEAlgorithm.ECDH_ES / Curve.P_256",
+  "what": "response JWE must be ECDH-ES with P-256 key and A128GCM/A256GCM"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/credentials/authenticator/OpenId4VpAuthenticator.java",
+  "line": 279,
+  "api": "JWEObject.decrypt(ECDHDecrypter)",
+  "what": "JWE ECDH-ES response decryption"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/verifier/SdJwtVcVerifier.java",
+  "line": 85,
+  "api": "JWSAlgorithm.ES256",
+  "what": "accepted SD-JWT VC issuer algorithm ES256"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/verifier/SdJwtVcVerifier.java",
+  "line": 87,
+  "api": "JWSAlgorithm.ES256",
+  "what": "accepted SD-JWT VC holder (key binding) algorithm ES256"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/verifier/SdJwtVcVerifier.java",
+  "line": 146,
+  "api": "DefaultJWTProcessor",
+  "what": "SD-JWT VC issuer JWS verification"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/verifier/SdJwtVcVerifier.java",
+  "line": 150,
+  "api": "JWSKeySelector",
+  "what": "issuer key selection by algorithm, key type, curve"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/verifier/SdJwtVcVerifier.java",
+  "line": 251,
+  "api": "X509CertUtils.parse",
+  "what": "x5c certificate parsing from SD-JWT VC header"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/verifier/SdJwtVcVerifier.java",
+  "line": 306,
+  "api": "JWSAlgorithm.Family.SIGNATURE",
+  "what": "only asymmetric signature algorithms allowed"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/verifier/WaltMdocAdapter.java",
+  "line": 120,
+  "api": "CertificateFactory.getInstance",
+  "what": "X.509 parsing of mdoc x5chain"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/verifier/WaltMdocAdapter.java",
+  "line": 169,
+  "api": "JWK.computeThumbprint",
+  "what": "JWK thumbprint (SHA-256) in mdoc handover"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/verifier/WaltMdocAdapter.java",
+  "line": 197,
+  "api": "MessageDigest.getInstance",
+  "what": "SHA-256 of OpenID4VP handover CBOR"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/verifier/WaltMdocAdapter.java",
+  "line": 203,
+  "api": "Curve.P_256",
+  "what": "mdoc signature keys must be P-256"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/verifier/WaltMdocAdapter.java",
+  "line": 206,
+  "api": "SimpleCOSECryptoProvider AlgorithmID.ECDSA_256",
+  "what": "mdoc COSE ES256 signature verification"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/verifier/WaltMdocAdapter.java",
+  "line": 101,
+  "api": "MDoc.verifySignature (issuer)",
+  "what": "mdoc issuer signature verification with trusted keys"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/verifier/WaltMdocAdapter.java",
+  "line": 188,
+  "api": "MDoc.verifyDeviceSignature",
+  "what": "mdoc device signature verification"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/verifier/WaltMdocAdapter.java",
+  "line": 214,
+  "api": "COSESign1.getAlgorithm == -7",
+  "what": "only COSE ES256 accepted"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/verifier/trust/CertificateTrustedIssuer.java",
+  "line": 190,
+  "api": "X509Certificate.checkValidity",
+  "what": "issuer certificate validity check"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/verifier/trust/CertificateTrustedIssuer.java",
+  "line": 192,
+  "api": "X509Certificate.getKeyUsage",
+  "what": "digitalSignature key usage check"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/verifier/trust/CertificateTrustedIssuer.java",
+  "line": 197,
+  "api": "PKIXParameters",
+  "what": "PKIX trust anchors and revocation setting"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/verifier/trust/CertificateTrustedIssuer.java",
+  "line": 202,
+  "api": "CertStore.getInstance",
+  "what": "CRL collection store"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/verifier/trust/CertificateTrustedIssuer.java",
+  "line": 204,
+  "api": "CertPathValidator.getInstance",
+  "what": "PKIX certificate path validation"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/verifier/trust/CertificateTrustedIssuer.java",
+  "line": 210,
+  "api": "JcaX509CertificateHolder / AuthorityKeyIdentifier",
+  "what": "X.509 authority key identifier extension parsing"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/verifier/trust/CertificateTrustedIssuer.java",
+  "line": 229,
+  "api": "CertificateFactory.generateCRL",
+  "what": "X.509 CRL parsing"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/verifier/trust/CertificateTrustedIssuer.java",
+  "line": 253,
+  "api": "KeyStoreUtils.loadKeyStore",
+  "what": "trust store load (default JKS)"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-openid4vp/src/main/java/org/pac4j/openid4vp/verifier/trust/CertificateTrustedIssuer.java",
+  "line": 258,
+  "api": "TrustAnchor",
+  "what": "trusted issuer certificate anchor"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/config/SAML2Configuration.java",
+  "line": 349,
+  "api": "DefaultSecurityConfigurationBootstrap.buildDefaultSignatureSigningConfiguration",
+  "what": "OpenSAML default signature algorithms, excluded algorithms, digest methods, canonicalization"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/config/SAML2Configuration.java",
+  "line": 364,
+  "api": "SignatureConstants.ALGO_ID_DIGEST_SHA512",
+  "what": "SHA-512 reference digest removed from defaults"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/config/SAML2Configuration.java",
+  "line": 442,
+  "api": "setSignatureAlgorithms",
+  "what": "signature algorithms passed to metadata generator"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/config/SAML2Configuration.java",
+  "line": 443,
+  "api": "setSignatureReferenceDigestMethods",
+  "what": "signature digest methods passed to metadata generator"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/config/SAML2Configuration.java",
+  "line": 77,
+  "api": "HostnameVerifier",
+  "what": "TLS hostname verifier setting"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/config/SAML2Configuration.java",
+  "line": 79,
+  "api": "SSLSocketFactory",
+  "what": "TLS socket factory setting"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/crypto/KeyStoreCredentialProvider.java",
+  "line": 46,
+  "api": "KeyStoreCredentialResolver",
+  "what": "SP credential (private key and certificate) from keystore"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/crypto/KeyStoreCredentialProvider.java",
+  "line": 65,
+  "api": "DefaultSecurityConfigurationBootstrap.buildBasicInlineKeyInfoCredentialResolver",
+  "what": "KeyInfo credential resolver"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/crypto/KeyStoreCredentialProvider.java",
+  "line": 74,
+  "api": "DefaultSecurityConfigurationBootstrap.buildBasicKeyInfoGeneratorManager",
+  "what": "KeyInfo (X.509) generation for credential"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/crypto/DefaultSignatureSigningParametersProvider.java",
+  "line": 44,
+  "api": "SAMLMetadataSignatureSigningParametersResolver.resolveSingle",
+  "what": "signature algorithm, digest and canonicalization resolved from config and peer metadata"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/crypto/DefaultSignatureSigningParametersProvider.java",
+  "line": 70,
+  "api": "DefaultSecurityConfigurationBootstrap.buildDefaultSignatureSigningConfiguration",
+  "what": "OpenSAML default signature signing configuration"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/crypto/DefaultSignatureSigningParametersProvider.java",
+  "line": 73,
+  "api": "setExcludedAlgorithms",
+  "what": "blacklisted signature algorithms"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/crypto/DefaultSignatureSigningParametersProvider.java",
+  "line": 76,
+  "api": "setSignatureAlgorithms",
+  "what": "configured signature algorithms"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/crypto/DefaultSignatureSigningParametersProvider.java",
+  "line": 79,
+  "api": "setSignatureCanonicalizationAlgorithm",
+  "what": "configured canonicalization"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/crypto/DefaultSignatureSigningParametersProvider.java",
+  "line": 82,
+  "api": "setSignatureReferenceDigestMethods",
+  "what": "configured reference digest methods"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/crypto/DefaultSignatureSigningParametersProvider.java",
+  "line": 87,
+  "api": "setSigningCredentials",
+  "what": "SP signing credential"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/crypto/KeyStoreDecryptionProvider.java",
+  "line": 49,
+  "api": "Decrypter",
+  "what": "XML encryption decrypter with SP credential"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/crypto/KeyStoreDecryptionProvider.java",
+  "line": 29,
+  "api": "InlineEncryptedKeyResolver/EncryptedElementTypeEncryptedKeyResolver/SimpleRetrievalMethodEncryptedKeyResolver",
+  "what": "encrypted key resolvers"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/crypto/ExplicitSignatureTrustEngineProvider.java",
+  "line": 42,
+  "api": "MetadataCredentialResolver",
+  "what": "IdP/SP metadata credentials for signature trust"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/crypto/ExplicitSignatureTrustEngineProvider.java",
+  "line": 59,
+  "api": "ExplicitKeySignatureTrustEngine",
+  "what": "signature validation against metadata keys"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/crypto/LogOnlySignatureTrustEngineProvider.java",
+  "line": 58,
+  "api": "SignatureTrustEngine.validate",
+  "what": "signature validation result ignored (log only)"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/metadata/DefaultSAML2MetadataSigner.java",
+  "line": 44,
+  "api": "signatureAlgorithm",
+  "what": "default metadata signature RSA-SHA256"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/metadata/DefaultSAML2MetadataSigner.java",
+  "line": 45,
+  "api": "signatureReferenceDigestMethod",
+  "what": "default metadata digest SHA-256"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/metadata/DefaultSAML2MetadataSigner.java",
+  "line": 107,
+  "api": "SignatureSigningParameters",
+  "what": "metadata signing parameters"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/metadata/DefaultSAML2MetadataSigner.java",
+  "line": 129,
+  "api": "SignatureConstants.ALGO_ID_C14N_EXCL_OMIT_COMMENTS",
+  "what": "exclusive C14N without comments"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/metadata/DefaultSAML2MetadataSigner.java",
+  "line": 132,
+  "api": "SignatureSupport.signObject",
+  "what": "XML signature on metadata"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/metadata/BaseSAML2MetadataGenerator.java",
+  "line": 120,
+  "api": "DefaultSecurityConfigurationBootstrap.buildDefaultSignatureSigningConfiguration",
+  "what": "OpenSAML default signature algorithms"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/metadata/BaseSAML2MetadataGenerator.java",
+  "line": 291,
+  "api": "getSignatureAlgorithms().get(0)",
+  "what": "first configured signature algorithm for metadata signing"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/metadata/BaseSAML2MetadataGenerator.java",
+  "line": 292,
+  "api": "getSignatureReferenceDigestMethods().get(0)",
+  "what": "first configured digest method for metadata signing"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/metadata/BaseSAML2MetadataGenerator.java",
+  "line": 316,
+  "api": "SigningMethod.setAlgorithm",
+  "what": "signing methods published in metadata"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/metadata/BaseSAML2MetadataGenerator.java",
+  "line": 373,
+  "api": "getKeyDescriptor(UsageType.SIGNING)",
+  "what": "SP signing certificate KeyInfo in metadata"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/metadata/BaseSAML2MetadataGenerator.java",
+  "line": 374,
+  "api": "getKeyDescriptor(UsageType.ENCRYPTION)",
+  "what": "SP encryption certificate KeyInfo in metadata"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/metadata/SAML2IdentityProviderMetadataResolver.java",
+  "line": 125,
+  "api": "HttpsURLConnection.setHostnameVerifier",
+  "what": "TLS hostname verifier supplied by configuration"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/metadata/SAML2IdentityProviderMetadataResolver.java",
+  "line": 128,
+  "api": "HttpsURLConnection.setSSLSocketFactory",
+  "what": "TLS socket factory supplied by configuration"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/util/SAML2UrlResource.java",
+  "line": 35,
+  "api": "HttpsURLConnection.setSSLSocketFactory",
+  "what": "TLS socket factory supplied by configuration"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/util/SAML2UrlResource.java",
+  "line": 38,
+  "api": "HttpsURLConnection.setHostnameVerifier",
+  "what": "TLS hostname verifier supplied by configuration"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/util/SAML2Utils.java",
+  "line": 46,
+  "api": "CommonHelper.randomString",
+  "what": "SAML message ID from random UUIDs"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/transport/Pac4jHTTPArtifactDecoder.java",
+  "line": 244,
+  "api": "SecureRandomIdentifierGenerationStrategy",
+  "what": "secure random identifiers for artifact resolve"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/transport/Pac4jHTTPRedirectDeflateEncoder.java",
+  "line": 203,
+  "api": "getSignatureAlgorithmURI",
+  "what": "HTTP-Redirect SigAlg from signing parameters"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/transport/Pac4jHTTPRedirectDeflateEncoder.java",
+  "line": 255,
+  "api": "XMLSigningUtil.signWithURI",
+  "what": "HTTP-Redirect binding query string signature with configured algorithm URI"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/transport/Pac4jHTTPPostSimpleSignEncoder.java",
+  "line": 23,
+  "api": "HTTPPostSimpleSignEncoder",
+  "what": "HTTP-POST SimpleSign signature binding"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/profile/impl/AbstractSAML2MessageSender.java",
+  "line": 63,
+  "api": "setSignatureSigningParameters",
+  "what": "outbound message signing parameters"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/profile/impl/AbstractSAML2MessageSender.java",
+  "line": 136,
+  "api": "SAMLOutboundProtocolMessageSigningHandler",
+  "what": "XML signature of outbound SAML message"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/profile/impl/AbstractSAML2ResponseValidator.java",
+  "line": 153,
+  "api": "SAMLSignatureProfileValidator",
+  "what": "SAML XML signature profile validation"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/profile/impl/AbstractSAML2ResponseValidator.java",
+  "line": 164,
+  "api": "TrustEngine.validate",
+  "what": "XML signature validation by trust engine"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/profile/impl/AbstractSAML2ResponseValidator.java",
+  "line": 258,
+  "api": "SignatureTrustEngine.validate",
+  "what": "HTTP-Redirect signature validation with SigAlg URI against blacklisted algorithms"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/profile/impl/AbstractSAML2ResponseValidator.java",
+  "line": 425,
+  "api": "Decrypter.decrypt",
+  "what": "XML decryption of EncryptedID"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/sso/impl/SAML2AuthnResponseValidator.java",
+  "line": 151,
+  "api": "Decrypter.decrypt",
+  "what": "XML decryption of encrypted attribute"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/sso/impl/SAML2AuthnResponseValidator.java",
+  "line": 382,
+  "api": "Decrypter.decrypt",
+  "what": "XML decryption of encrypted assertion"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/sso/artifact/DefaultSOAPPipelineFactory.java",
+  "line": 273,
+  "api": "PopulateSignatureSigningParametersHandler",
+  "what": "SOAP artifact resolve signing parameters"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/sso/artifact/DefaultSOAPPipelineFactory.java",
+  "line": 291,
+  "api": "BasicSignatureValidationParametersResolver",
+  "what": "SOAP signature validation trust engine"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/sso/artifact/DefaultSOAPPipelineFactory.java",
+  "line": 310,
+  "api": "SAMLProtocolMessageXMLSignatureSecurityHandler",
+  "what": "SOAP message XML signature validation"
+ },
+ {
+  "repo": "pac4j",
+  "file": "pac4j-saml/src/main/java/org/pac4j/saml/sso/artifact/DefaultSOAPPipelineFactory.java",
+  "line": 324,
+  "api": "CheckAndRecordServerTLSEntityAuthenticationtHandler",
+  "what": "server TLS entity authentication check"
+ }
+]

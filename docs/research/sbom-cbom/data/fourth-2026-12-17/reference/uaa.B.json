@@ -1,0 +1,1171 @@
+[
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/KeyInfo.java",
+  "line": 66,
+  "api": "JWK.parseFromPEMEncodedObjects",
+  "what": "PEM signing key parse (RSA or EC)"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/KeyInfo.java",
+  "line": 69,
+  "api": "JWSAlgorithm.RS256",
+  "what": "default JWS alg RS256 (RSA PKCS1 v1.5 SHA-256)"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/KeyInfo.java",
+  "line": 71,
+  "api": "RSASSASigner",
+  "what": "RSA signing, RS* JWS"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/KeyInfo.java",
+  "line": 75,
+  "api": "JWSAlgorithm.ES256",
+  "what": "default JWS alg ES256 (ECDSA P-256 SHA-256)"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/KeyInfo.java",
+  "line": 77,
+  "api": "ECDSASigner",
+  "what": "ECDSA signing, ES* JWS"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/KeyInfo.java",
+  "line": 88,
+  "api": "JCAContext.setProvider(BouncyCastleFIPSProviderSingleton)",
+  "what": "BC FIPS provider for JWS signing"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/KeyInfo.java",
+  "line": 90,
+  "api": "OctetSequenceKey.Builder",
+  "what": "HMAC oct secret key"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/KeyInfo.java",
+  "line": 91,
+  "api": "JWSAlgorithm.HS256",
+  "what": "default JWS alg HS256 (HMAC-SHA-256)"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/KeyInfo.java",
+  "line": 92,
+  "api": "SecretKeySpec",
+  "what": "HMAC secret key (HS256/384/512)"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/KeyInfo.java",
+  "line": 93,
+  "api": "UaaMacSigner",
+  "what": "HMAC JWS signer"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/KeyInfo.java",
+  "line": 154,
+  "api": "JwtHelper.getX509CertThumbprint",
+  "what": "x5t SHA-1 certificate thumbprint"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/KeyInfo.java",
+  "line": 155,
+  "api": "JwtHelper.getX509CertThumbprint",
+  "what": "x5t#S256 SHA-256 certificate thumbprint"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/KeyInfo.java",
+  "line": 195,
+  "api": "X509CertUtils.parse",
+  "what": "X.509 certificate PEM parse"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/KeyInfo.java",
+  "line": 196,
+  "api": "X509Certificate.checkValidity",
+  "what": "X.509 validity check"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/SignatureVerifier.java",
+  "line": 42,
+  "api": "JWSAlgorithm.RS256",
+  "what": "default RS256 verify algorithm for RSA key"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/SignatureVerifier.java",
+  "line": 47,
+  "api": "JWSAlgorithm.ES256",
+  "what": "default ES256 verify algorithm for EC key"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/SignatureVerifier.java",
+  "line": 55,
+  "api": "JWSAlgorithm.HS256",
+  "what": "default HS256 verify algorithm for oct key"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/SignatureVerifier.java",
+  "line": 72,
+  "api": "ECKey.SUPPORTED_CURVES",
+  "what": "EC curve whitelist check (P-256/P-384/P-521/secp256k1)"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/UaaMacSigner.java",
+  "line": 47,
+  "api": "SecretKeySpec",
+  "what": "HMAC secret key HS256"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/UaaMacSigner.java",
+  "line": 65,
+  "api": "HMAC.compute",
+  "what": "HMAC-SHA-256/384/512 JWS signature"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/UaaMacSigner.java",
+  "line": 91,
+  "api": "MessageDigest.isEqual",
+  "what": "constant-time HMAC signature compare"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtAlgorithms.java",
+  "line": 24,
+  "api": "JwtAlgorithms.DEFAULT_HMAC",
+  "what": "HMACSHA256"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtAlgorithms.java",
+  "line": 26,
+  "api": "JwtAlgorithms.DEFAULT_RSA",
+  "what": "SHA256withRSA (used by KeyWithCert key-match test)"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtAlgorithms.java",
+  "line": 33,
+  "api": "JwtAlgorithms.sigAlgs.put",
+  "what": "HS256 -> HMACSHA256 (sigAlgJava used by UaaMacSigner.sign)"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtAlgorithms.java",
+  "line": 34,
+  "api": "JwtAlgorithms.sigAlgs.put",
+  "what": "HS384 -> HMACSHA384"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtAlgorithms.java",
+  "line": 35,
+  "api": "JwtAlgorithms.sigAlgs.put",
+  "what": "HS512 -> HMACSHA512"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtHelper.java",
+  "line": 67,
+  "api": "JwtHelper.getX509CertThumbprint",
+  "what": "x5t SHA-1 thumbprint in JWT header"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtHelper.java",
+  "line": 92,
+  "api": "MessageDigest.getInstance",
+  "what": "certificate thumbprint digest (SHA-1 / SHA-256, algorithm passed in)"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtHelper.java",
+  "line": 260,
+  "api": "JCAContext.setProvider(BouncyCastleFIPSProviderSingleton)",
+  "what": "BC FIPS provider for JWS verification"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtHelper.java",
+  "line": 262,
+  "api": "DefaultJWTProcessor.process",
+  "what": "JWS signature verification by alg in header"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtClientAuthentication.java",
+  "line": 83,
+  "api": "Set.of(Algorithm.NONE, HS256, HS384, HS512)",
+  "what": "rejects none and HMAC algorithms for private_key_jwt client assertions"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtClientAuthentication.java",
+  "line": 309,
+  "api": "JWSVerificationKeySelector",
+  "what": "JWS verification of client_assertion by header alg"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwt/JwtClientAuthentication.java",
+  "line": 337,
+  "api": "JWSAlgorithm.RS256",
+  "what": "default RS256 for client assertion signing"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/pkce/verifiers/S256PkceVerifier.java",
+  "line": 37,
+  "api": "MessageDigest.getInstance",
+  "what": "SHA-256 PKCE S256 code challenge"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/oauth/ExternalOAuthProviderConfigurator.java",
+  "line": 111,
+  "api": "S256PkceVerifier.compute",
+  "what": "SHA-256 PKCE code challenge"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/oauth/ExternalOAuthProviderConfigurator.java",
+  "line": 139,
+  "api": "UaaRandomStringUtil.getSecureRandom",
+  "what": "secure random state parameter (22 chars)"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/oauth/ExternalOAuthProviderConfigurator.java",
+  "line": 143,
+  "api": "UaaRandomStringUtil.getSecureRandom",
+  "what": "secure random PKCE code verifier (128 chars)"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/oauth/ExternalOAuthAuthenticationManager.java",
+  "line": 716,
+  "api": "HMAC-SHA256 algorithm check",
+  "what": "signed_request HMAC-SHA256 algorithm"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/oauth/ExternalOAuthAuthenticationManager.java",
+  "line": 724,
+  "api": "MessageDigest.isEqual",
+  "what": "constant-time HMAC compare for signed_request"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/oauth/ExternalOAuthAuthenticationManager.java",
+  "line": 793,
+  "api": "UaaMacSigner.sign",
+  "what": "HMAC-SHA-256 (HS256) signing of signed_request data"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/OpenIdSessionStateCalculator.java",
+  "line": 20,
+  "api": "new SecureRandom",
+  "what": "SecureRandom for session state salt"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/OpenIdSessionStateCalculator.java",
+  "line": 25,
+  "api": "SecureRandom.nextBytes",
+  "what": "32-byte random salt"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/OpenIdSessionStateCalculator.java",
+  "line": 31,
+  "api": "MessageDigest.getInstance",
+  "what": "SHA-256 OIDC session_state hash"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/tls/MtlsClaimsEnhancer.java",
+  "line": 323,
+  "api": "MessageDigest.getInstance",
+  "what": "SHA-256 cnf x5t#S256 certificate thumbprint (RFC 8705)"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/provider/token/DefaultTokenServices.java",
+  "line": 45,
+  "api": "KeyGenerators.secureRandom",
+  "what": "20-byte secure random token value"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/util/UaaRandomStringUtilImpl.java",
+  "line": 18,
+  "api": "SecureRandom.getInstance",
+  "what": "SHA1PRNG SUN secure random"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/util/UaaRandomStringUtilImpl.java",
+  "line": 19,
+  "api": "SecureRandom.generateSeed",
+  "what": "1024-byte seed for SHA1PRNG"
+ },
+ {
+  "repo": "uaa",
+  "file": "model/src/main/java/org/cloudfoundry/identity/uaa/oauth/common/util/RandomValueStringGenerator.java",
+  "line": 20,
+  "api": "new SecureRandom",
+  "what": "secure random generator for codes/secrets"
+ },
+ {
+  "repo": "uaa",
+  "file": "model/src/main/java/org/cloudfoundry/identity/uaa/oauth/common/util/RandomValueStringGenerator.java",
+  "line": 52,
+  "api": "Random.nextBytes",
+  "what": "random bytes for token/code strings"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/zone/ZoneContextPathSessionRequestWrapper.java",
+  "line": 97,
+  "api": "MessageDigest.getInstance",
+  "what": "SHA-256 hash of context path key"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/authentication/event/UserNotFoundEvent.java",
+  "line": 45,
+  "api": "MessageDigest.getInstance",
+  "what": "SHA-1 hash of username in audit event"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/login/LoginConsentHashUtil.java",
+  "line": 45,
+  "api": "MessageDigest.getInstance",
+  "what": "SHA-256 hash of consent text"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/util/CachingPasswordEncoder.java",
+  "line": 48,
+  "api": "MessageDigest.getInstance",
+  "what": "SHA-256 cache key digest"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/util/CachingPasswordEncoder.java",
+  "line": 50,
+  "api": "KeyGenerators.secureRandom",
+  "what": "random salt for password cache digest"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/util/CachingPasswordEncoder.java",
+  "line": 118,
+  "api": "MessageDigest.digest",
+  "what": "25-iteration salted SHA-256 cache key"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/util/beans/SecureStringComparison.java",
+  "line": 34,
+  "api": "MessageDigest.isEqual",
+  "what": "constant-time comparison"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/util/beans/PasswordEncoderConfig.java",
+  "line": 29,
+  "api": "BCryptPasswordEncoder",
+  "what": "bcrypt password and client secret hashing"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/util/beans/EmptyAwareDelegatingPasswordEncoder.java",
+  "line": 79,
+  "api": "BCrypt.checkpw",
+  "what": "bcrypt verification of empty password"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/beans/OauthEndpointBeanConfiguration.java",
+  "line": 182,
+  "api": "CachingPasswordEncoder",
+  "what": "SHA-256 cache wrapper over bcrypt encoder"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/authentication/manager/AuthzAuthenticationManager.java",
+  "line": 83,
+  "api": "PasswordEncoder.matches",
+  "what": "bcrypt dummy hash compare (timing)"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/authentication/manager/AuthzAuthenticationManager.java",
+  "line": 96,
+  "api": "PasswordEncoder.matches",
+  "what": "bcrypt user password verification"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/scim/jdbc/JdbcScimUserProvisioning.java",
+  "line": 379,
+  "api": "PasswordEncoder.encode",
+  "what": "bcrypt hash of new user password"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/scim/jdbc/JdbcScimUserProvisioning.java",
+  "line": 451,
+  "api": "PasswordEncoder.encode",
+  "what": "bcrypt hash of changed password"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/scim/jdbc/JdbcScimUserProvisioning.java",
+  "line": 483,
+  "api": "PasswordEncoder.matches",
+  "what": "bcrypt password check"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/scim/jdbc/JdbcScimUserProvisioning.java",
+  "line": 558,
+  "api": "PasswordEncoder.encode",
+  "what": "bcrypt hash of password"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/zone/MultitenantJdbcClientDetailsService.java",
+  "line": 212,
+  "api": "PasswordEncoder.encode",
+  "what": "bcrypt hash of client secret"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/zone/MultitenantJdbcClientDetailsService.java",
+  "line": 253,
+  "api": "PasswordEncoder.encode",
+  "what": "bcrypt hash of client secret"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/zone/MultitenantJdbcClientDetailsService.java",
+  "line": 395,
+  "api": "PasswordEncoder.encode",
+  "what": "bcrypt hash of new client secret"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/client/ClientAdminBootstrap.java",
+  "line": 338,
+  "api": "PasswordEncoder.matches",
+  "what": "bcrypt client secret check"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/ldap/PasswordComparisonAuthenticator.java",
+  "line": 55,
+  "api": "LdapShaPasswordEncoder",
+  "what": "LDAP SHA password encoder (SHA-1)"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/ldap/PasswordComparisonAuthenticator.java",
+  "line": 120,
+  "api": "MessageDigest.isEqual",
+  "what": "constant-time LDAP password hash compare"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/ldap/DynamicPasswordComparator.java",
+  "line": 26,
+  "api": "PasswordUtil.compareCredentials",
+  "what": "LDAP password hash compare (algorithm from stored hash prefix, e.g. SHA/SSHA/MD5)"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/util/KeyWithCert.java",
+  "line": 72,
+  "api": "Signature.getInstance",
+  "what": "sign test with private key (SHA256withRSA / ECDSA)"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/util/KeyWithCert.java",
+  "line": 78,
+  "api": "Signature.getInstance",
+  "what": "verify test with public key (SHA256withRSA / ECDSA)"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/util/KeyWithCert.java",
+  "line": 90,
+  "api": "getJavaAlgorithm",
+  "what": "EC key -> ECDSA"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/util/KeyWithCert.java",
+  "line": 92,
+  "api": "JwtAlgorithms.DEFAULT_RSA",
+  "what": "RSA key -> SHA256withRSA"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/util/KeyWithCert.java",
+  "line": 99,
+  "api": "PEMParser",
+  "what": "PEM private key parse"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/util/KeyWithCert.java",
+  "line": 100,
+  "api": "JcaPEMKeyConverter.setProvider",
+  "what": "PEM key conversion with BC FIPS"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/util/KeyWithCert.java",
+  "line": 106,
+  "api": "JcePEMDecryptorProviderBuilder",
+  "what": "passphrase-encrypted PEM private key decryption"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/util/KeyWithCert.java",
+  "line": 133,
+  "api": "PEMParser",
+  "what": "PEM certificate parse"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/util/KeyWithCert.java",
+  "line": 136,
+  "api": "JcaX509CertificateConverter.setProvider",
+  "what": "X.509 certificate conversion with BC FIPS"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/util/PemCertificateParser.java",
+  "line": 33,
+  "api": "PEMParser",
+  "what": "PEM X.509 certificate chain parse"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/util/PemCertificateParser.java",
+  "line": 40,
+  "api": "JcaX509CertificateConverter.setProvider",
+  "what": "X.509 certificate conversion with BC FIPS"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/util/SocketUtils.java",
+  "line": 50,
+  "api": "Security.addProvider",
+  "what": "BouncyCastleFipsProvider registration"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/util/SocketUtils.java",
+  "line": 60,
+  "api": "JcaX509v3CertificateBuilder",
+  "what": "self-signed X.509 v3 certificate creation"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/util/SocketUtils.java",
+  "line": 62,
+  "api": "JcaContentSignerBuilder",
+  "what": "certificate signature with caller-chosen algorithm"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/util/SocketUtils.java",
+  "line": 64,
+  "api": "JcaX509CertificateConverter.setProvider",
+  "what": "X.509 certificate build with BC FIPS"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/util/SocketUtils.java",
+  "line": 67,
+  "api": "X509Certificate.verify",
+  "what": "self-signed certificate signature verification"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwk/JsonWebKeyHelper.java",
+  "line": 170,
+  "api": "JWK.parseFromPEMEncodedObjects",
+  "what": "PEM key parse"
+ },
+ {
+  "repo": "uaa",
+  "file": "model/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwk/JsonWebKey.java",
+  "line": 190,
+  "api": "JsonWebKey.pemEncodePublicKey",
+  "what": "PEM SubjectPublicKeyInfo serialization of public key"
+ },
+ {
+  "repo": "uaa",
+  "file": "model/src/main/java/org/cloudfoundry/identity/uaa/oauth/jwk/JsonWebKey.java",
+  "line": 208,
+  "api": "KeyFactory.getInstance",
+  "what": "RSA public key from modulus/exponent"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/client/ClientJwtConfiguration.java",
+  "line": 218,
+  "api": "JWK.parse",
+  "what": "public JWK parse for private_key_jwt client"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/cbom/CbomGenerator.java",
+  "line": 99,
+  "api": "BouncyCastleFIPSProviderSingleton.getInstance / CryptoServicesRegistrar.isInApprovedOnlyMode",
+  "what": "BC FIPS provider and approved-only mode reporting"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/cbom/CbomGenerator.java",
+  "line": 491,
+  "api": "PasswordEncoder.encode",
+  "what": "bcrypt hash probe to read cost factor"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/cbom/CbomGenerator.java",
+  "line": 549,
+  "api": "CertificateFactory.getInstance",
+  "what": "X.509 certificate parse"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/cbom/KeyFacts.java",
+  "line": 47,
+  "api": "JWK.parseFromPEMEncodedObjects",
+  "what": "PEM signing key parse for key size and curve"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/tls/TlsClientAuthentication.java",
+  "line": 405,
+  "api": "EKU_CLIENT_AUTH",
+  "what": "extended key usage id-kp-clientAuth 1.3.6.1.5.5.7.3.2"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/tls/TlsClientAuthentication.java",
+  "line": 423,
+  "api": "X509Certificate.getBasicConstraints",
+  "what": "leaf must not be a CA"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/tls/TlsClientAuthentication.java",
+  "line": 428,
+  "api": "X509Certificate.getKeyUsage",
+  "what": "digitalSignature key usage check"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/tls/TlsClientAuthentication.java",
+  "line": 436,
+  "api": "X509Certificate.getExtendedKeyUsage",
+  "what": "clientAuth extended key usage check"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/tls/TlsClientAuthentication.java",
+  "line": 469,
+  "api": "TrustAnchor",
+  "what": "mTLS trust anchors from configured CA PEM"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/tls/TlsClientAuthentication.java",
+  "line": 471,
+  "api": "PKIXParameters",
+  "what": "PKIX path validation parameters"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/tls/TlsClientAuthentication.java",
+  "line": 472,
+  "api": "PKIXParameters.setRevocationEnabled",
+  "what": "revocation checking disabled"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/tls/TlsClientAuthentication.java",
+  "line": 484,
+  "api": "CertificateFactory.getInstance",
+  "what": "X.509 cert path generation"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/oauth/tls/TlsClientAuthentication.java",
+  "line": 487,
+  "api": "CertPathValidator.getInstance",
+  "what": "PKIX certificate path validation for mTLS client certs"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/security/IdpOutboundTrustCache.java",
+  "line": 115,
+  "api": "KeyStore.getInstance",
+  "what": "default-type trust store for IdP CA certificates"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/security/IdpOutboundTrustCache.java",
+  "line": 118,
+  "api": "TrustManagerFactory.getInstance",
+  "what": "default JDK trust manager"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/security/IdpOutboundTrustCache.java",
+  "line": 119,
+  "api": "TrustManagerFactory.init",
+  "what": "JDK default cacerts trust"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/security/IdpOutboundTrustCache.java",
+  "line": 134,
+  "api": "TrustManagerFactory.getInstance",
+  "what": "trust manager for merged CA store"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/security/IdpOutboundTrustCache.java",
+  "line": 135,
+  "api": "TrustManagerFactory.init",
+  "what": "custom CA trust store"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/security/IdpOutboundTrustCache.java",
+  "line": 155,
+  "api": "SSLContext.getInstance",
+  "what": "TLS context"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/security/IdpOutboundTrustCache.java",
+  "line": 156,
+  "api": "SSLContext.init",
+  "what": "TLS context with merged trust manager"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/security/X509ExpiryCheckingTrustManager.java",
+  "line": 33,
+  "api": "TrustManagerFactory.getInstance",
+  "what": "default trust manager"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/security/X509ExpiryCheckingTrustManager.java",
+  "line": 34,
+  "api": "TrustManagerFactory.init",
+  "what": "JDK default trust store"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/security/X509ExpiryCheckingTrustManager.java",
+  "line": 69,
+  "api": "X509Certificate.checkValidity",
+  "what": "certificate expiry check"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/security/LdapSocketFactory.java",
+  "line": 27,
+  "api": "SSLContext.getInstance",
+  "what": "TLS context for LDAP"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/security/LdapSocketFactory.java",
+  "line": 28,
+  "api": "SSLContext.init",
+  "what": "TLS with expiry-checking trust manager and SecureRandom"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/security/SkipSslLdapSocketFactory.java",
+  "line": 38,
+  "api": "X509TrustManager",
+  "what": "trust-all trust manager (no certificate validation)"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/security/SkipSslLdapSocketFactory.java",
+  "line": 53,
+  "api": "SSLContext.getInstance",
+  "what": "TLS context for LDAP, validation skipped"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/security/SkipSslLdapSocketFactory.java",
+  "line": 54,
+  "api": "SSLContext.init",
+  "what": "TLS with trust-all manager"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/ldap/ProcessLdapProperties.java",
+  "line": 132,
+  "api": "NoopHostnameVerifier",
+  "what": "hostname verification disabled when skipSslVerification"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/ldap/ProcessLdapProperties.java",
+  "line": 134,
+  "api": "HttpsURLConnection.getDefaultHostnameVerifier",
+  "what": "default TLS hostname verification"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/util/UaaHttpRequestUtils.java",
+  "line": 159,
+  "api": "NoopHostnameVerifier",
+  "what": "hostname verification disabled for skipSslValidation"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/util/UaaHttpRequestUtils.java",
+  "line": 160,
+  "api": "SSLConnectionSocketFactory",
+  "what": "TLS protocols and cipher suites from https.protocols / https.cipherSuites, no hostname check"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/util/UaaHttpRequestUtils.java",
+  "line": 181,
+  "api": "SSLConnectionSocketFactory",
+  "what": "TLS protocols and cipher suites from https.protocols / https.cipherSuites, default hostname verifier"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/util/UaaHttpRequestUtils.java",
+  "line": 248,
+  "api": "SSLContextBuilder.loadTrustMaterial(TrustAllStrategy)",
+  "what": "trust-all TLS context"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/message/LocalUaaRestTemplate.java",
+  "line": 113,
+  "api": "SSLContextBuilder.loadTrustMaterial(TrustAllStrategy)",
+  "what": "trust-all TLS context when skipSslValidation"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/message/LocalUaaRestTemplate.java",
+  "line": 115,
+  "api": "NoopHostnameVerifier",
+  "what": "hostname verification disabled"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/web/tomcat/BCJSSESSLContext.java",
+  "line": 44,
+  "api": "Security.getProvider(BouncyCastleJsseProvider)",
+  "what": "BCJSSE provider lookup"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/web/tomcat/BCJSSESSLContext.java",
+  "line": 51,
+  "api": "SSLContext.getInstance(protocol, provider)",
+  "what": "TLS context from BCJSSE (protocol from Tomcat sslProtocol, TLS 1.3 capable)"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/web/tomcat/BCJSSESSLContext.java",
+  "line": 58,
+  "api": "SSLContext.init",
+  "what": "server TLS context key/trust managers"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/web/tomcat/BCJSSEUtil.java",
+  "line": 42,
+  "api": "BCJSSESSLContext",
+  "what": "Tomcat SSL context via BCJSSE"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/web/tomcat/BCJSSEUtil.java",
+  "line": 57,
+  "api": "SSLParameters.getCipherSuites",
+  "what": "BCJSSE supported TLS cipher suites"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/web/tomcat/BCJSSEUtil.java",
+  "line": 52,
+  "api": "SSLParameters.getProtocols",
+  "what": "BCJSSE supported TLS protocols"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/web/tomcat/MtlsClientAuthTomcatCustomizer.java",
+  "line": 90,
+  "api": "SSLHostConfig.setCertificateVerification",
+  "what": "TLS client auth optionalNoCA"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/web/tomcat/MtlsClientAuthTomcatCustomizer.java",
+  "line": 91,
+  "api": "SSLHostConfig.setTrustManagerClassName",
+  "what": "NoAcceptedIssuersTrustManager (no CA validation at TLS layer)"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/web/tomcat/MtlsClientAuthTomcatCustomizer.java",
+  "line": 120,
+  "api": "Security.addProvider",
+  "what": "BouncyCastleFipsProvider registration"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/web/tomcat/MtlsClientAuthTomcatCustomizer.java",
+  "line": 131,
+  "api": "Security.addProvider(new BouncyCastleJsseProvider(true, BCFIPS))",
+  "what": "BCJSSE in FIPS mode"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/web/tomcat/NoAcceptedIssuersTrustManager.java",
+  "line": 34,
+  "api": "X509TrustManager.checkClientTrusted",
+  "what": "trust manager that performs no CA validation"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/web/tomcat/NoAcceptedIssuersTrustManager.java",
+  "line": 42,
+  "api": "X509TrustManager.checkServerTrusted",
+  "what": "trust manager that performs no CA validation"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/impl/config/SmtpProperties.java",
+  "line": 14,
+  "api": "mail.smtp.ssl.protocols default",
+  "what": "TLS min version TLSv1.2 for SMTP"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/login/MessagingConfig.java",
+  "line": 87,
+  "api": "mail.smtp.ssl.protocols",
+  "what": "SMTP TLS protocols"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/login/MessagingConfig.java",
+  "line": 86,
+  "api": "mail.smtp.starttls.enable",
+  "what": "SMTP STARTTLS"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/saml/SignatureAlgorithm.java",
+  "line": 16,
+  "api": "SignatureConstants.ALGO_ID_*",
+  "what": "SAML RSA-SHA1 signature with SHA-1 digest"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/saml/SignatureAlgorithm.java",
+  "line": 17,
+  "api": "SignatureConstants.ALGO_ID_*",
+  "what": "SAML RSA-SHA256 signature with SHA-256 digest"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/saml/SignatureAlgorithm.java",
+  "line": 18,
+  "api": "SignatureConstants.ALGO_ID_*",
+  "what": "SAML RSA-SHA512 signature with SHA-512 digest"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/saml/SamlConfiguration.java",
+  "line": 80,
+  "api": "CONFIG_PROPERTY_ECDH_DEFAULT_KDF",
+  "what": "OpenSAML ECDH default KDF PBKDF2"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/saml/SamlConfiguration.java",
+  "line": 135,
+  "api": "SignatureAlgorithm.valueOf",
+  "what": "SAML signature algorithm selection from config (SHA1/SHA256/SHA512)"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/saml/SamlConfigProps.java",
+  "line": 98,
+  "api": "signatureAlgorithm",
+  "what": "default SAML signature algorithm SHA256"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/saml/IdentityZoneConfig.java",
+  "line": 26,
+  "api": "Security.setProperty(securerandom.strongAlgorithms)",
+  "what": "NativePRNGNonBlocking strong SecureRandom"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/saml/IdentityZoneConfig.java",
+  "line": 29,
+  "api": "new BouncyCastleFipsProvider",
+  "what": "BC FIPS provider"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/saml/IdentityZoneConfig.java",
+  "line": 30,
+  "api": "Security.addProvider",
+  "what": "BC FIPS provider registration"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/saml/SamlMetadataEntityDescriptorCustomizer.java",
+  "line": 151,
+  "api": "SignatureSupport.signObject",
+  "what": "SAML metadata XML signature"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/saml/SamlMetadataEntityDescriptorCustomizer.java",
+  "line": 185,
+  "api": "BasicSignatureSigningConfiguration.setSignatureAlgorithms",
+  "what": "XML signature algorithm (RSA-SHA1/256/512 per config)"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/saml/SamlMetadataEntityDescriptorCustomizer.java",
+  "line": 186,
+  "api": "BasicSignatureSigningConfiguration.setSignatureReferenceDigestMethods",
+  "what": "XML signature digest (SHA-1/256/512 per config)"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/saml/SamlMetadataEntityDescriptorCustomizer.java",
+  "line": 187,
+  "api": "setSignatureCanonicalizationAlgorithm",
+  "what": "exclusive C14N without comments"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/saml/OpenSamlVerificationUtils.java",
+  "line": 76,
+  "api": "ExplicitKeySignatureTrustEngine",
+  "what": "SAML XML signature verification against IdP certificates"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/saml/OpenSamlDecryptionUtils.java",
+  "line": 107,
+  "api": "Decrypter",
+  "what": "SAML encrypted assertion/attribute/NameID decryption (algorithm from XML)"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/saml/RelyingPartyRegistrationBuilder.java",
+  "line": 73,
+  "api": "Saml2X509Credential.signing",
+  "what": "SAML signing key and certificate"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/saml/RelyingPartyRegistrationBuilder.java",
+  "line": 76,
+  "api": "Saml2X509Credential.decryption",
+  "what": "SAML decryption key and certificate"
+ },
+ {
+  "repo": "uaa",
+  "file": "server/src/main/java/org/cloudfoundry/identity/uaa/provider/saml/RelyingPartyRegistrationBuilder.java",
+  "line": 93,
+  "api": "signingAlgorithms",
+  "what": "SAML accepted signature algorithm URIs"
+ },
+ {
+  "repo": "uaa",
+  "file": "uaa/src/main/webapp/resources/javascripts/session/session.js",
+  "line": 5,
+  "api": "sjcl.hash.sha256.hash",
+  "what": "SHA-256 OIDC session_state hash (browser)"
+ },
+ {
+  "repo": "uaa",
+  "file": "scripts/certificates/generate.sh",
+  "line": 26,
+  "api": "openssl genrsa",
+  "what": "RSA 4096 CA key, 3DES-encrypted"
+ },
+ {
+  "repo": "uaa",
+  "file": "scripts/certificates/generate.sh",
+  "line": 34,
+  "api": "openssl req -x509",
+  "what": "self-signed CA certificate, SHA-256"
+ },
+ {
+  "repo": "uaa",
+  "file": "scripts/certificates/generate.sh",
+  "line": 39,
+  "api": "openssl req -newkey rsa:4096",
+  "what": "RSA 4096 server key and CSR, SHA-256"
+ },
+ {
+  "repo": "uaa",
+  "file": "scripts/certificates/generate.sh",
+  "line": 89,
+  "api": "openssl ca",
+  "what": "server certificate signed by CA"
+ },
+ {
+  "repo": "uaa",
+  "file": "scripts/certificates/generate.sh",
+  "line": 100,
+  "api": "openssl pkcs12 -export",
+  "what": "PKCS12 keystore export"
+ }
+]

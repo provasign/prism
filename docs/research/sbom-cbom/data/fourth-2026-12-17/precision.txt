@@ -1,0 +1,57 @@
+claims 234 judged 234 missing []
+Candidate, random 100                                 100  fully correct  70 ( 70.0%, CI 60-78)  correct or under-specified  91 ( 91.0%, CI 84-95)  wrong 9
+Candidate, sites v2.12.0 does not report               69  fully correct  47 ( 68.1%, CI 56-78)  correct or under-specified  57 ( 82.6%, CI 72-90)  wrong 12
+Candidate, random 100, non-test files                  48  fully correct  34 ( 70.8%, CI 57-82)  correct or under-specified  44 ( 91.7%, CI 80-97)  wrong 4
+Bearer 2.1.3 + pqc-rules (all findings)                74  fully correct  73 ( 98.6%, CI 93-100)  correct or under-specified  74 (100.0%, CI 95-100)  wrong 0
+
+wrong or under-specified candidate claims:
+  PARTIAL new nodewarden/webapp/src/lib/ssh-key-generator.ts:123  [RSA]  Serializes RSA key blob; key is a signature key, not pke, line is serialization.
+  WRONG   new uaa/oundry/identity/uaa/account/OpenIdConfiguration.java:29  [RSA-PKCS1-1.5-SHA-256]  string literals in OIDC discovery metadata; no crypto use
+  PARTIAL     crypto-attacks/test/test_gcm.py:25  [AES]  AES.new with MODE_GCM; claim omits mode
+  WRONG   new opscloud4/ain/java/com/baiyi/opscloud/common/util/SSHUtil.java:63  [RSA]  Compares JSch key-type constant to label a string; no RSA operation.
+  WRONG       uaa/t/MtlsClientAuthTomcatCustomizerIntegrationTest.java:322  [TLS]  KeyManager delegate getPrivateKey wrapper; no TLS use on line
+  PARTIAL     hanko/backend/crypto/jwk/aws_kms/adapter.go:101  [SHA-256]  SHA256 case label selecting KMS RSA spec; no digest computed
+  PARTIAL new nodewarden/webapp/src/lib/api/auth.ts:449  [RSA-OAEP]  RSA-OAEP keygen; SHA-1 hash and 2048 bits fixed in code, not stated.
+  PARTIAL new nodewarden/webapp/src/lib/ssh.ts:94  [Ed25519]  Only the ssh-ed25519 type string in key serialization.
+  PARTIAL     nodewarden/src/utils/jwt.ts:293  [HMAC]  HMAC verify; key imported with SHA-256, so hash not stated.
+  PARTIAL     electerm/src/app/lib/enc.js:43  [unspecified algorithm]  createCipheriv defaults to aes-256-gcm; claim unspecified
+  PARTIAL new nodewarden/webapp/src/lib/ssh-key-generator.ts:96  [Ed25519]  Only the ssh-ed25519 type string in key serialization; key generated at 87.
+  WRONG       uaa/oundry/identity/uaa/oauth/jwt/SignatureVerifier.java:42  [RSA-PKCS1-1.5-SHA-256]  verifier class; line only sets default algorithm name, not signing
+  PARTIAL     uaa/y/identity/uaa/client/ClientAdminBootstrapTests.java:74  [RSA-PKCS1-1.5-SHA-256]  PEM cert literal is sha256WithRSA signed; no signature operation on line
+  PARTIAL new hanko/backend/crypto/jwk/local_db/manager_test.go:61  [RSA-PKCS1-1.5-SHA-256]  RS256 verification, not sign; algorithm right, function stated is wrong.
+  PARTIAL new hanko/backend/flow_api/services/totp.go:100  [unspecified MAC]  hotp.ValidateCustom is HMAC; hash is configurable, default SHA-1.
+  WRONG   new hanko/backend/flow_api/services/totp_test.go:18  [unspecified MAC]  totp.Generate only creates a secret; no MAC computed.
+  PARTIAL     nodewarden/src/utils/user-verification-token.ts:28  [HMAC]  HMAC sign; key imported with SHA-256, so hash not stated.
+  PARTIAL new nodewarden/webapp/src/lib/ssh-key-generator.ts:125  [RSA]  Serializes RSA key blob; key is a signature key, not pke.
+  PARTIAL     pac4j/va/org/pac4j/dpop/http/DPoPHttpInterceptorTests.java:139  [ECDSA-P-256-SHA-256]  generates ES256 (EC P-256) key; no signing at this line
+  WRONG   new uaa/cloudfoundry/identity/uaa/cbom/CryptoAlgorithms.java:29  [RSA-PKCS1-1.5-SHA-256]  metadata catalog of JWS names/descriptions; no crypto performed
+  WRONG       pac4j//pac4j/oidc/profile/creator/TokenValidatorTests.java:122  [RSA-PKCS1-1.5-SHA-256]  RS256 only names header for key selection; no signing
+  PARTIAL     hanko/backend/thirdparty/provider_facebook.go:91  [SHA-256]  sha256 is used inside HMAC-SHA-256, not as a plain digest.
+  WRONG       pac4j/fig/signature/SecretSignatureConfigurationTests.java:92  [HMAC-SHA-256]  only asserts default algorithm constant; no HMAC performed
+  WRONG   new opscloud4/ain/java/com/baiyi/opscloud/common/util/SSHUtil.java:61  [DSA]  Compares JSch key-type constant to label a string; no DSA operation.
+  WRONG       uaa/oundry/identity/uaa/oauth/jwt/SignatureVerifier.java:47  [ECDSA-P-256-SHA-256]  verifier class; line only sets default algorithm name, not signing
+  PARTIAL     uaa/er/ldap/LdapIdentityProviderConfigValidatorTest.java:82  [RSA-PKCS1-1.5-SHA-256]  Cert literal signed sha256WithRSA; no signing operation on line
+  PARTIAL new hanko/backend/persistence/otp_secret_persister_test.go:63  [unspecified MAC]  GenerateCodeCustom with SHA1: HMAC-SHA-1, claim says unspecified MAC.
+  PARTIAL     gopass/pkg/passkey/helpers_test.go:47  [Ed25519]  Ed25519 key derived from seed, not generated
+  WRONG   new uaa/ns/BackwardsCompatibleDelegatingPasswordEncoder.java:14  [bcrypt]  constructor parameter type mention only; no bcrypt use on this line
+  PARTIAL new uaa/a/provider/ldap/PasswordComparisonAuthenticator.java:55  [SHA-1]  LdapShaPasswordEncoder is SHA-1; keyderive function questionable
+  WRONG   new uaa/cloudfoundry/identity/uaa/cbom/CryptoAlgorithms.java:39  [HMAC-SHA-256]  metadata catalog of JWS names/descriptions; no crypto performed
+  WRONG   new uaa/cloudfoundry/identity/uaa/cbom/CryptoAlgorithms.java:40  [HMAC-SHA-384]  metadata catalog of JWS names/descriptions; no crypto performed
+  PARTIAL     gopass/internal/secretservice/crypto/dh.go:152  [AES]  AES-CBC IV sized by aes.BlockSize; mode not stated
+  PARTIAL     gun/examples/react-native/src/extensions/sea.js:334  [unspecified algorithm]  WebCrypto ECDH P-256 key generation; claim unspecified
+  PARTIAL     pac4j/ore/src/main/java/org/pac4j/core/util/JwkHelper.java:178  [ECDSA-P-384-SHA-384]  Line covers ES256/384/512 key generation; P-384 and sign not fixed here.
+  PARTIAL     pac4j/entity/DefaultEntityConfigurationGeneratorTests.java:475  [RSA]  RSA key generation, but 2048-bit size fixed by code and not stated
+  PARTIAL     crypto-attacks/test/test_cbc.py:22  [AES]  AES.new with MODE_CBC; claim omits mode
+  PARTIAL new nodewarden/webapp/src/lib/api/auth-requests.ts:88  [RSA-OAEP]  RSA-OAEP import; code fixes SHA-1 hash, not stated.
+  PARTIAL     hanko/backend/crypto/aes_gcm/aes_gcm.go:82  [AES]  aes.NewCipher then GCM, 32-byte key; claim omits mode/size
+  WRONG   new uaa/cloudfoundry/identity/uaa/cbom/CryptoAlgorithms.java:33  [RSA-PSS-SHA-384]  metadata catalog of JWS names/descriptions; no crypto performed
+  WRONG       gopass/internal/backend/crypto/age/recipients_test.go:30  [SSH]  MarshalAuthorizedKey formats a key; no SSH protocol
+  WRONG       gopass/internal/backend/crypto/age/recipients_test.go:27  [SSH]  ssh.NewPublicKey marshals a key format; no SSH protocol used
+  PARTIAL     uaa/ndry/identity/uaa/util/PemCertificateParserTest.java:27  [RSA-PKCS1-1.5-SHA-256]  Cert literal signed sha256WithRSA; no signing operation on line
+  PARTIAL     pac4j/rc/test/java/org/pac4j/core/util/JwkHelperTests.java:171  [unspecified MAC]  Generates a 256-bit octet secret key used for MACSigner; MAC itself not here.
+  PARTIAL     gopass/pkg/pwgen/pwgen_test.go:42  [system CSPRNG]  crand.Reader saved/replaced in test; no generation here
+  WRONG   new gopass/pkg/passkey/cose.go:74  [RSA-PKCS1-1.5-SHA-256]  returns the string "RS256" in a name method
+  PARTIAL     gopass/internal/secretservice/crypto/dh.go:143  [AES]  AES block size in CBC padding; mode not stated
+  WRONG   new uaa/cloudfoundry/identity/uaa/cbom/CryptoAlgorithms.java:69  [ECDSA-P-256-SHA-256]  metadata catalog of JWS names/descriptions; no crypto performed
+  PARTIAL     upspin/pack/ee/ee.go:679  [ECDSA]  ecdsa.GenerateKey API but key used for ephemeral ECDH shared point, not signing
+  WRONG   new uaa/cloudfoundry/identity/uaa/cbom/CryptoAlgorithms.java:71  [ECDSA-P-384-SHA-384]  metadata catalog of JWS names/descriptions; no crypto performed
