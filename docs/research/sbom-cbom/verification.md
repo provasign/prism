@@ -78,8 +78,8 @@ base=docs/research/sbom-cbom
 checks=$base/data/checks-2026-12-18
 python3 -B "$base/harness/test_measure.py"
 python3 -B "$base/harness/measure.py" 1 --saved "$checks/set1.json"
-python3 -B "$base/harness/measure.py" 2
-python3 -B "$base/harness/measure.py" 3
+python3 -B "$base/harness/measure.py" 2 --saved "$checks/set2.json"
+python3 -B "$base/harness/measure.py" 3 --saved "$checks/set3.json"
 python3 -B "$base/harness/measure.py" 4 --saved "$checks/v2.12.0.json"
 python3 -B "$base/harness/measure.py" 4 --saved "$checks/set4.json"
 python3 -B "$base/harness/measure.py" 4 --saved "$checks/fixed.json"
@@ -87,7 +87,7 @@ python3 -B "$base/harness/score_bearer.py"
 python3 -B "$base/data/fourth-2026-12-17/prec-score.py"
 ```
 
-The second and third sets include gzip reports. The other files retain a bit for each
+The raw tool reports stay off the repository. Each saved file retains a bit for each
 metric on each reference row in original order, plus input and reference SHA-256 digests.
 They permit recounting and per-project analysis. Reclassifying assets requires the original
 reports. Missing and malformed inputs are errors. The historical fourth-set `score.py`

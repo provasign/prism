@@ -63,11 +63,10 @@ class Scores(unittest.TestCase):
     def test_recount(self):
         for i, expected in enumerate([(319, 73, 55), (211, 76, 46), (317, 103, 69), (283, 186, 126), (283, 185, 125)], 1):
             root = measure.DATA / measure.SETS[min(i, 4) - 1]
-            if i in (2, 3):
-                saved = measure.measure(root, root / "tool-output", ".cand.sites")
-            else:
-                filename = "fixed.json" if i == 5 else f"set{i}.json"
-                saved = json.loads((measure.DATA / "checks-2026-12-18" / filename).read_text())
+            # Raw reports stay out of the repository (.gitignore): recount
+            # from the compact per-row records saved beside the others.
+            filename = "fixed.json" if i == 5 else f"set{i}.json"
+            saved = json.loads((measure.DATA / "checks-2026-12-18" / filename).read_text())
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
                 measure.report(root, saved)

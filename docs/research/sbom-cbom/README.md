@@ -356,9 +356,9 @@ One set's figure does not carry to another codebase.
 
 The [first](data/fresh-2026-12-14), [second](data/validation-2026-12-14),
 [third](data/third-2026-12-15) and [fourth](data/fourth-2026-12-17) directories retain the
-selection records, references, judgments and historical scores. The second and third include
-compressed reports. [Verification instructions](verification.md) explain how to recount the
-other candidates from compact evidence and how to score new reports.
+selection records, references, judgments and historical scores. The raw tool reports are not
+in the repository. [Verification instructions](verification.md) explain how to recount every
+candidate from compact evidence and how to score new reports.
 
 ## By ecosystem (recall, project lockfiles)
 
