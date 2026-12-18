@@ -31,6 +31,9 @@ func CryptoWeakness(a CryptoAsset) string {
 	case has("MD5"):
 		return "MD5 is broken: collisions are practical"
 	case has("SHA1") || hasSeq(toks, "SHA", "1"):
+		if has("HMAC") || a.Primitive == "mac" {
+			return "legacy SHA-1 MAC, review protocol requirements before migration"
+		}
 		return "SHA-1 is deprecated: collisions are practical"
 	case has("RC4") || has("ARCFOUR"):
 		return "RC4 is broken"

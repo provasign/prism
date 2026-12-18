@@ -21,7 +21,11 @@
     "properties": [
       {
         "name": "prism:cbom:scope",
-        "value": "the repository's own references to Go's crypto packages and golang.org/x/crypto; the JDK's java.security, javax.crypto and javax.net.ssl; Node's crypto and tls modules and WebCrypto; Python's hashlib, hmac, secrets and ssl and the cryptography, PyCryptodome, PyNaCl and bcrypt packages; the key, certificate and keystore files the repository holds, and the TLS and SSH settings of its configuration files"
+        "value": "the repository's own references to Go's crypto packages and golang.org/x/crypto; the JDK's java.security, javax.crypto and javax.net.ssl; Node's crypto and tls modules and WebCrypto; Python's hashlib, hmac, secrets and ssl and the cryptography, PyCryptodome, PyNaCl and bcrypt packages; selected third-party APIs, JOSE and SSH literals, crypto commands, keys, certificates, keystores and configuration settings"
+      },
+      {
+        "name": "prism:cbom:quantum-not-read",
+        "value": "cryptography inside dependencies, and key exchanges a TLS library or runtime chooses by default"
       },
       {
         "name": "prism:cbom:operation-sites",
@@ -55,7 +59,7 @@
             "line": 14,
             "offset": 24,
             "symbol": "node:crypto.SubtleCrypto.encrypt",
-            "additionalContext": "seal arguments: [\"AES-GCM\",\"\",\"\"]"
+            "additionalContext": "seal arguments: [\"AES-GCM\",\"\",\"\"] function: encrypt"
           }
         ]
       }
@@ -80,7 +84,7 @@
             "line": 6,
             "offset": 10,
             "symbol": "node:crypto.createHash",
-            "additionalContext": "digest arguments: [\"sha256\"]"
+            "additionalContext": "digest arguments: [\"sha256\"] function: digest"
           }
         ]
       }
@@ -105,7 +109,7 @@
             "line": 18,
             "offset": 24,
             "symbol": "node:crypto.SubtleCrypto.digest",
-            "additionalContext": "sha arguments: [\"SHA-384\",\"\"]"
+            "additionalContext": "sha arguments: [\"SHA-384\",\"\"] function: digest"
           }
         ]
       }
@@ -130,10 +134,29 @@
             "line": 10,
             "offset": 10,
             "symbol": "node:crypto.randomBytes",
-            "additionalContext": "nonce arguments: [\"12\"]"
+            "additionalContext": "nonce arguments: [\"12\"] function: generate"
           }
         ]
       }
+    },
+    {
+      "type": "platform",
+      "bom-ref": "runtime:node",
+      "name": "Node.js",
+      "properties": [
+        {
+          "name": "prism:cbom:sites",
+          "value": "4"
+        },
+        {
+          "name": "prism:cbom:quantum-vulnerable-sites",
+          "value": "0"
+        },
+        {
+          "name": "prism:cbom:post-quantum",
+          "value": "ML-KEM and ML-DSA in node:crypto and Web Crypto, with OpenSSL 3.5 or later from 24.7.0: no usable version is stated (Node.js 24.7.0 release notes)"
+        }
+      ]
     }
   ],
   "dependencies": [
@@ -143,7 +166,8 @@
         "crypto/algorithm/AES-GCM",
         "crypto/algorithm/SHA-256",
         "crypto/algorithm/SHA-384",
-        "crypto/algorithm/system CSPRNG"
+        "crypto/algorithm/system CSPRNG",
+        "runtime:node"
       ]
     },
     {
@@ -157,6 +181,15 @@
     },
     {
       "ref": "crypto/algorithm/system CSPRNG"
+    },
+    {
+      "ref": "runtime:node",
+      "provides": [
+        "crypto/algorithm/AES-GCM",
+        "crypto/algorithm/SHA-256",
+        "crypto/algorithm/SHA-384",
+        "crypto/algorithm/system CSPRNG"
+      ]
     }
   ],
   "compositions": [

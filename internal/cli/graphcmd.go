@@ -12,6 +12,7 @@ import (
 	"os/exec"
 	"os/signal"
 	"runtime"
+	"sync/atomic"
 	"syscall"
 	"time"
 
@@ -72,8 +73,10 @@ func cmdGraph(args []string) int {
 	snapshot := func(ctx context.Context) ([]grove.SymbolRecord, []grove.Edge, error) {
 		return client.SnapshotGraph(ctx)
 	}
+	var refreshed atomic.Bool
 	reindex := func(ctx context.Context) error {
 		_, err := client.Index(ctx, root)
+		refreshed.Store(err == nil)
 		return err
 	}
 	// Change impact is the same answer `prism change-impact` gives: the
@@ -113,6 +116,12 @@ func cmdGraph(args []string) int {
 	srv.SetOpenRepo(repos.Open)
 	srv.SetPackages(packagesOf(root))
 	srv.SetBOMs(sbomOf(root), cbomOf(root, client), librarySitesOf(root))
+	srv.SetBOMStamp(func() string {
+		if !refreshed.Load() {
+			return ""
+		}
+		return core.BOMStamp(root)
+	})
 	srv.SetAdvisory(advisoryOf(root, linked))
 
 	ln, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", port))
@@ -130,13 +139,13 @@ func cmdGraph(args []string) int {
 	}
 	srv.SetToken(token)
 	page := graphURL(ln.Addr().(*net.TCPAddr).Port, sub, tests, token)
-	return serveGraph(ctx, ln, srv, client, root, page, open)
+	return serveGraph(ctx, ln, srv, reindex, root, page, open)
 }
 
 // serveGraph serves the page, opens it, and brings the index up to date
 // behind it. It returns when interrupted (0), when there is no graph to
 // show (1) or when the server stops.
-func serveGraph(ctx context.Context, ln net.Listener, srv *graphui.Server, client *grove.Client, root, page string, open bool) int {
+func serveGraph(ctx context.Context, ln net.Listener, srv *graphui.Server, reindex func(context.Context) error, root, page string, open bool) int {
 	server := &http.Server{Handler: srv.Handler(), ReadHeaderTimeout: 10 * time.Second}
 	stop := make(chan os.Signal, 1)
 	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)
@@ -150,7 +159,7 @@ func serveGraph(ctx context.Context, ln net.Listener, srv *graphui.Server, clien
 		}
 	}
 	ready := make(chan error, 1)
-	go func() { ready <- prepareGraph(ctx, srv, client, root) }()
+	go func() { ready <- prepareGraph(ctx, srv, reindex, root) }()
 	shutdown := func() {
 		shut, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 		defer cancel()
@@ -192,9 +201,9 @@ func serveGraph(ctx context.Context, ln net.Listener, srv *graphui.Server, clien
 // run; a first run indexes everything) and loads the graph into srv. A
 // failed refresh is not fatal: the stored graph is still worth looking
 // at. An error is also recorded on srv, for the page.
-func prepareGraph(ctx context.Context, srv *graphui.Server, client *grove.Client, root string) error {
+func prepareGraph(ctx context.Context, srv *graphui.Server, reindex func(context.Context) error, root string) error {
 	fmt.Fprintln(os.Stderr, "prism graph: checking the index…")
-	if _, err := client.Index(ctx, root); err != nil {
+	if err := reindex(ctx); err != nil {
 		fmt.Fprintln(os.Stderr, "graph: warning: index refresh failed, showing the stored graph:", err)
 	}
 	err := srv.Load(ctx)

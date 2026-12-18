@@ -57,7 +57,7 @@ func TestVersionAtLeast(t *testing.T) {
 	}{
 		{"1.24", "1.24", true}, {"1.24.3", "1.24", true}, {"1.23.9", "1.24", false}, {"go1.27", "1.27", true},
 		{"v5.2.1", "5.3", false}, {"21", "24", false}, {"24", "24", true}, {"48.0.0", "48.0.0", true},
-		{"47.0.2", "48.0.0", false}, {"1.79-rc1", "1.79", true}, {"24.6.0", "24.7.0", false},
+		{"47.0.2", "48.0.0", false}, {"1.79-rc1", "1.79", false}, {"24.6.0", "24.7.0", false},
 	} {
 		if got := versionAtLeast(c.v, c.min); got != c.want {
 			t.Errorf("versionAtLeast(%q, %q) = %v", c.v, c.min, got)
@@ -93,8 +93,8 @@ func TestRuntimeVersions(t *testing.T) {
 		runtime, file, version string
 		oldest                 bool
 	}{
-		{"go", "main.go", "1.22", false},
-		{"go", "sub/x/y.go", "1.24.2", false},
+		{"go", "main.go", "1.22", true},
+		{"go", "sub/x/y.go", "1.24.2", true},
 		{"jdk", "svc/src/main/java/A.java", "17", true},
 		{"jdk", "old/src/B.java", "8", true},
 		{"jdk", "app/src/C.java", "24", true},
@@ -107,6 +107,37 @@ func TestRuntimeVersions(t *testing.T) {
 		v := rv.of(c.runtime, c.file)
 		if v.version != c.version || v.oldest != c.oldest {
 			t.Errorf("%s %s: got %q (oldest %v) from %q, want %q (oldest %v)", c.runtime, c.file, v.version, v.oldest, v.from, c.version, c.oldest)
+		}
+	}
+}
+
+func TestCBOMProviderMinimum(t *testing.T) {
+	root := t.TempDir()
+	writeCacheFile(t, filepath.Join(root, "go.mod"), []byte("module app\n\ngo 1.26\n"))
+	writeCacheFile(t, filepath.Join(root, "old/go.mod"), []byte("module old\n\ngo 1.23\n"))
+	sbom := func() []SBOMComponent {
+		return []SBOMComponent{{Ecosystem: "go", Name: "golang.org/x/crypto", Version: "v0.61.0", Ref: "pkg:golang/golang.org/x/crypto@v0.61.0"}}
+	}
+	site := func(file string) CBOMSite {
+		return CBOMSite{File: file, Decision: "asset", Key: "go:golang.org/x/crypto/ssh#ParsePrivateKey"}
+	}
+	newer, older := site("file.go"), site("old/file.go")
+	for _, tc := range []struct {
+		sites []CBOMSite
+		want  string
+	}{
+		{[]CBOMSite{newer}, pqOffered}, {[]CBOMSite{older}, pqUnknown},
+		{[]CBOMSite{newer, older}, pqUnknown}, {[]CBOMSite{older, newer}, pqUnknown},
+	} {
+		rep := CBOMReport{Sites: tc.sites}
+		cbomProviders(&rep, root, sbom)
+		if len(rep.Providers) != 1 || len(rep.Providers[0].PostQuantum) != 1 {
+			t.Fatalf("unexpected providers %+v", rep.Providers)
+		}
+		p := rep.Providers[0]
+		if p.PostQuantum[0].Status != tc.want || !strings.Contains(p.PostQuantum[0].Offers, "Go 1.24") ||
+			(tc.want == pqUnknown && !strings.Contains(p.Note, "old/go.mod")) {
+			t.Errorf("%+v", p)
 		}
 	}
 }
@@ -183,7 +214,7 @@ func TestCBOMProviders(t *testing.T) {
 		t.Errorf("the Go runtime provides RSA and AES: %+v", bom.Dependencies)
 	}
 	text := FormatCBOMText(rep, "m")
-	for _, want := range []string{"Go 1.23: 2 site(s), 1 quantum-vulnerable", "ML-KEM (crypto/mlkem) from 1.24: not in 1.23"} {
+	for _, want := range []string{"Go 1.23 or later: 2 site(s), 1 quantum-vulnerable", "ML-KEM (crypto/mlkem) from 1.24: not in 1.23"} {
 		if !strings.Contains(text, want) {
 			t.Errorf("text lacks %q:\n%s", want, text)
 		}

@@ -13,6 +13,7 @@ import (
 	"encoding/base64"
 	"encoding/binary"
 	"encoding/pem"
+	"io"
 	"io/fs"
 	"math/big"
 	"os"
@@ -155,7 +156,7 @@ func cbomRepoFiles(root string) []string {
 			}
 			return nil
 		}
-		if rel, err := filepath.Rel(root, p); err == nil && d.Type().IsRegular() {
+		if rel, err := filepath.Rel(root, p); err == nil && (d.Type().IsRegular() || d.Type()&fs.ModeSymlink != 0) {
 			files = append(files, filepath.ToSlash(rel))
 		}
 		return nil
@@ -165,7 +166,7 @@ func cbomRepoFiles(root string) []string {
 }
 
 // cbomScanFile reads one file for key material and settings.
-func cbomScanFile(root, rel string, noTests bool) ([]CBOMMaterial, []CBOMSetting, []cbomNamed) {
+func cbomScanFile(root *os.Root, rel string, noTests bool, skipped *string) ([]CBOMMaterial, []CBOMSetting, []cbomNamed) {
 	test := cbomTestPath(rel)
 	if test && noTests {
 		return nil, nil, nil
@@ -175,20 +176,32 @@ func cbomScanFile(root, rel string, noTests bool) ([]CBOMMaterial, []CBOMSetting
 	if cbomOpaqueExts[ext] || strings.HasSuffix(base, ".min.js") {
 		return nil, nil, nil
 	}
-	full := filepath.Join(root, filepath.FromSlash(rel))
-	info, err := os.Stat(full)
+	full := filepath.FromSlash(rel)
+	info, err := root.Lstat(full)
 	if err != nil || !info.Mode().IsRegular() {
+		*skipped = "unavailable or non-regular"
 		return nil, nil, nil
 	}
 	limit := int64(cbomTextFileCap)
 	if cbomStoreExts[ext] {
 		limit = cbomStoreFileCap
 	}
-	if info.Size() == 0 || info.Size() > limit {
+	if info.Size() == 0 {
 		return nil, nil, nil
 	}
-	data, err := os.ReadFile(full)
+	if info.Size() > limit {
+		*skipped = "over size limit"
+		return nil, nil, nil
+	}
+	f, err := root.Open(full)
 	if err != nil {
+		*skipped = "unreadable"
+		return nil, nil, nil
+	}
+	defer f.Close()
+	data, err := io.ReadAll(io.LimitReader(f, limit+1))
+	if err != nil || int64(len(data)) > limit {
+		*skipped = "unreadable or over size limit"
 		return nil, nil, nil
 	}
 	var found []CBOMMaterial
@@ -226,14 +239,19 @@ func cbomScanFile(root, rel string, noTests bool) ([]CBOMMaterial, []CBOMSetting
 	return found, sets, named
 }
 
-// cbomScanFiles reads the repository's files for key material and
-// cryptography settings.
-func cbomScanFiles(root string, noTests bool) ([]CBOMMaterial, []CBOMSetting, []cbomNamed) {
-	files := cbomRepoFiles(root)
+// scanScopedFiles reads only the paths selected by the caller.
+func scanScopedFiles(root string, noTests bool, files []string, skips map[string]int) ([]CBOMMaterial, []CBOMSetting, []cbomNamed) {
+	dir, err := os.OpenRoot(root)
+	if err != nil {
+		skips["root unavailable"]++
+		return nil, nil, nil
+	}
+	defer dir.Close()
 	type found struct {
-		mats  []CBOMMaterial
-		sets  []CBOMSetting
-		named []cbomNamed
+		skipped string
+		mats    []CBOMMaterial
+		sets    []CBOMSetting
+		named   []cbomNamed
 	}
 	// Each file is read on its own; the results keep the files' order.
 	results := make([]found, len(files))
@@ -244,7 +262,7 @@ func cbomScanFiles(root string, noTests bool) ([]CBOMMaterial, []CBOMSetting, []
 		go func() {
 			defer wg.Done()
 			for i := range next {
-				results[i].mats, results[i].sets, results[i].named = cbomScanFile(root, files[i], noTests)
+				results[i].mats, results[i].sets, results[i].named = cbomScanFile(dir, files[i], noTests, &results[i].skipped)
 			}
 		}()
 	}
@@ -256,7 +274,13 @@ func cbomScanFiles(root string, noTests bool) ([]CBOMMaterial, []CBOMSetting, []
 	var mats []CBOMMaterial
 	var sets []CBOMSetting
 	var named []cbomNamed
-	for _, r := range results {
+	for i, r := range results {
+		if r.skipped != "" {
+			if cbomTestPath(files[i]) {
+				r.skipped += " in test or example paths"
+			}
+			skips[r.skipped]++
+		}
 		mats = append(mats, r.mats...)
 		sets = append(sets, r.sets...)
 		named = append(named, r.named...)

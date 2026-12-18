@@ -21,7 +21,7 @@
     "properties": [
       {
         "name": "prism:cbom:scope",
-        "value": "the repository's own references to Go's crypto packages and golang.org/x/crypto; the JDK's java.security, javax.crypto and javax.net.ssl; Node's crypto and tls modules and WebCrypto; Python's hashlib, hmac, secrets and ssl and the cryptography, PyCryptodome, PyNaCl and bcrypt packages; the key, certificate and keystore files the repository holds, and the TLS and SSH settings of its configuration files"
+        "value": "the repository's own references to Go's crypto packages and golang.org/x/crypto; the JDK's java.security, javax.crypto and javax.net.ssl; Node's crypto and tls modules and WebCrypto; Python's hashlib, hmac, secrets and ssl and the cryptography, PyCryptodome, PyNaCl and bcrypt packages; selected third-party APIs, JOSE and SSH literals, crypto commands, keys, certificates, keystores and configuration settings"
       },
       {
         "name": "prism:cbom:quantum-not-read",
@@ -186,7 +186,7 @@
       "properties": [
         {
           "name": "prism:cbom:weak",
-          "value": "SHA-1 is deprecated: collisions are practical"
+          "value": "legacy SHA-1 MAC, review protocol requirements before migration"
         },
         {
           "name": "prism:cbom:test-only",
@@ -349,19 +349,19 @@
         },
         {
           "name": "prism:cbom:post-quantum",
-          "value": "ML-KEM (crypto/mlkem) from 1.24: offered by 1.26 (Go 1.24 release notes)"
+          "value": "ML-KEM (crypto/mlkem) from 1.24: offered by 1.26, the oldest version the build allows (Go 1.24 release notes)"
         },
         {
           "name": "prism:cbom:post-quantum",
-          "value": "X25519MLKEM768 key exchange, on by default in crypto/tls from 1.24: offered by 1.26 (Go 1.24 release notes)"
+          "value": "X25519MLKEM768 key exchange, on by default in crypto/tls from 1.24: offered by 1.26, the oldest version the build allows (Go 1.24 release notes)"
         },
         {
           "name": "prism:cbom:post-quantum",
-          "value": "SecP256r1MLKEM768 and SecP384r1MLKEM1024 key exchanges, on by default from 1.26: offered by 1.26 (Go 1.26 release notes)"
+          "value": "SecP256r1MLKEM768 and SecP384r1MLKEM1024 key exchanges, on by default from 1.26: offered by 1.26, the oldest version the build allows (Go 1.26 release notes)"
         },
         {
           "name": "prism:cbom:post-quantum",
-          "value": "ML-DSA (crypto/mldsa) from 1.27: not in 1.26 (Go 1.27 release notes)"
+          "value": "ML-DSA (crypto/mldsa) from 1.27: not in 1.26, the oldest version the build allows; a newer one it runs on may offer it (Go 1.27 release notes)"
         }
       ]
     }

@@ -372,8 +372,9 @@ var commandTable = []*command{
                                   weak assets with the reason. Asymmetric algorithms are
                                   labelled quantum-vulnerable, post-quantum or hybrid, with
                                   the NIST document and their role.
-                                  Builds the index when the repository has none.
-                                  [--no-tests] leave test files out
+                                  Builds or refreshes the index. Indexing can run project
+                                  tools. Set PRISM_UNTRUSTED=1 on unfamiliar repositories.
+                                  [--no-tests] exclude test and example paths
                                   [--callers] mark sites in functions the call graph finds
                                   no caller for (reads the whole graph: seconds on a large
                                   repository)
@@ -382,7 +383,7 @@ var commandTable = []*command{
                                   [--format cyclonedx|text|json] (json: each site's
                                   classification; [--json] = --format json)
 `},
-	{name: "sbom", flags: "--fetch-licenses --resolve --vulnerabilities --fixtures --crypto --format= --json --output= -o= --dir=", run: cmdSBOM, help: `  prism sbom [dir]                A CycloneDX 1.6 software bill of materials: the packages
+	{name: "sbom", flags: "--fetch-licenses --resolve --vulnerabilities --fixtures --crypto --no-tests --format= --json --output= -o= --dir=", run: cmdSBOM, help: `  prism sbom [dir]                A CycloneDX 1.6 software bill of materials: the packages
                                   the build units resolve (Go modules, npm locks, the Java
                                   classpath; Cargo, Composer, NuGet, Python, Swift,
                                   CocoaPods, Carthage and Conan locks, vcpkg.json), with
@@ -391,26 +392,25 @@ var commandTable = []*command{
                                   depends on which (the graph prism deps --tree prints; a
                                   dependencies composition says whether it is complete).
                                   Versions are the build files' own; a go.work above the
-                                  repository is not applied. A repository with Java or
-                                  Kotlin is indexed first when it has no index (the
-                                  classpath comes from the index); any other is read
-                                  from its build files, with no index built. The package
-                                  list needs no index; which code uses a package does.
+                                  repository is not applied. Refreshes an existing index.
+                                  Without one, Java, Kotlin and --crypto require indexing.
+                                  Other projects are read directly from build files.
+                                  Indexing can run project tools. Set PRISM_UNTRUSTED=1 on
+                                  unfamiliar repositories.
                                   [-o|--output file] write there, not to stdout
                                   [--dir dir] the repository (as [dir])
                                   [--format cyclonedx|text|json] ([--json] = --format json)
                                   [--fetch-licenses] for a package whose license is not on
-                                  this machine, ask deps.dev (sends the package's
-                                  ecosystem, name and version; never a package built from
-                                  a directory or taken from a private npm registry)
+                                  this machine, send its ecosystem, name and version to
+                                  deps.dev. See external lookup exclusions below.
                                   [--resolve] for a build file with no lockfile and nothing
                                   installed, ask its package manager which versions it
                                   would install now (npm, pnpm, cargo, composer, uv, dotnet,
-                                  swift, go). It runs in a temporary copy of the build
-                                  files, with install scripts off: the repository is not
-                                  written to and nothing is installed. The package
-                                  manager contacts the project's registries. Those
-                                  packages are marked resolved, with the date, not locked.
+                                  swift, go). This may run project code and contact
+                                  configured registries. Uses temporary build files and
+                                  disables install scripts where supported. Gradle beside
+                                  a Maven POM runs in place. Results are marked resolved
+                                  with the date.
                                   [--fixtures] also read the build files below test-fixture
                                   directories (fixtures, __fixtures__). They are left out
                                   otherwise and named in the output: a fixture's lockfile
@@ -418,15 +418,15 @@ var commandTable = []*command{
                                   [--crypto] mark each package the repository's own code
                                   calls for cryptography, from the CBOM: its crypto sites,
                                   how many are quantum-vulnerable, the algorithms, and what
-                                  its version offers for post-quantum cryptography. Reads
-                                  the index (built when there is none). Offline.
-                                  [--vulnerabilities] look up each listed package version
-                                  at OSV (osv.dev) and add the known vulnerabilities, with
-                                  severity and fixed versions (sends each package's
-                                  ecosystem, name and version; never a package built from
-                                  a directory, taken from a private npm registry, or a Go
-                                  module GOPRIVATE covers). Without it the SBOM says
-                                  nothing about vulnerabilities.
+                                  its version offers for post-quantum cryptography.
+                                  [--no-tests] with --crypto, exclude test and example
+                                  sites from the crypto analysis. Keeps all packages.
+                                  [--vulnerabilities] send eligible package URLs to OSV,
+                                  adding advisories and applicable fixes when known.
+                                  Both external lookups skip local and versionless
+                                  packages, Go modules covered by GOPRIVATE, GONOPROXY
+                                  or GONOSUMDB, and npm packages without confirmed public
+                                  origins. Other private names can still be sent.
                                   The SBOM names the affected packages. Whether your code
                                   calls one is not in it: prism deps <package> --sites and
                                   the Vulnerability view of prism graph answer that from

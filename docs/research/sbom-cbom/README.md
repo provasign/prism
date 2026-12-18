@@ -1,13 +1,16 @@
-# prism sbom and prism cbom: how they compare (2026-12-09 to 2026-12-15)
+# Prism SBOM and CBOM measurements, 9–18 December 2026
 
-This is the current report. It replaces the dated write-ups of 2026-12-09 to 2026-12-12. The package (SBOM)
-figures are from released Prism v2.5.0 (Grove v0.71.0); no later release changed how packages are read. The
-cryptography (CBOM) figures name the release they were measured on, v2.6.0 to v2.9.0.
+The SBOM comparisons below used v2.5.0 unless stated otherwise. CBOM comparisons used
+multiple releases and frozen candidates. See [verification and limitations](verification.md)
+for the latest replay, updated scoring and a separate small holdout.
 
 ## Result
 
-**Packages.** 43 public repositories, 16,701 packages that the projects' own lockfiles pin (fixture and test-data
-lockfiles left out). Every tool ran with its defaults:
+**Packages.** The historical comparison used 43 public projects with 16,701 scorable
+coordinates from lockfiles and resolvers after fixture exclusions. Prism used its default
+inventory after indexing. The [generator](harness/gen.sh) enabled network and Maven
+resolution for Syft, development packages and license scanning for Trivy, and recursive
+scanning for cdxgen. Precision measures agreement after package and version filtering.
 
 | tool | recall | precision | found | extras |
 |---|---|---|---|---|
@@ -19,33 +22,34 @@ lockfiles left out). Every tool ran with its defaults:
 | GitHub dependency graph | 88.5% | 92.1% | 14,780 | 1,268 |
 | Microsoft sbom-tool 4.1.13 | 59.5% | 98.6% | 9,938 | 138 |
 
-Prism is second on recall (0.2 points behind cdxgen) and second on precision (0.1 points behind Trivy). It is the
-only tool in the top two on both. cdxgen's lead is one repository: on jellyfin it runs `dotnet restore` itself
-and reads the result (100 packages). Prism finds 71 packages that cdxgen misses, spread over 11 repositories.
+The 29-match difference between cdxgen and Prism applies to the scored subset. npm supplies
+12,046 of 16,701 coordinates. The historical comparison omitted vite and poetry when cdxgen
+produced no output, and counted later tools' failures as zero. Interpret comparisons accordingly.
 
-**With the package manager allowed.** `prism sbom --resolve` asks each package manager, in a temporary copy of
-the build files, which versions it would install where no lockfile says:
+**With the package manager allowed.** `prism sbom --resolve` estimates what would install
+where the project leaves versions unpinned. Results depend on the toolchain and date.
 
 | | recall | precision |
 |---|---|---|
 | Prism `--resolve` | **99.8%** (16,662) | 96.3% |
-| Prism `--resolve`, packages labelled `resolved` left out | 99.8% | **99.7%** |
 | cdxgen (runs `dotnet restore` by default) | 98.1% (16,381) | 98.9% |
 
-The 39 Prism still misses are RxJava (35, its build needs a JDK 26 toolchain this machine lacked), vcpkg (2),
-jellyfin (1) and eShop (1). On 2026-12-11, with JDK 26 present, `--resolve --fixtures` listed 16,698 of 16,701
-(100.0%), and RxJava 35 of 35. 585 of the 635 extras are packages Prism labels `resolved`: versions a package
-manager would choose today, which no lockfile reference can hold.
+The 39 misses included 35 in RxJava. A separate JDK 26 run with `--resolve --fixtures`
+matched 16,698 of 16,701 (99.982%) and reported 561 extras. An older 99.7% precision calculation
+removed 585 resolved-only extras and kept resolved hits. That calculation cannot estimate
+filtered precision. The revised scorer removes resolved-only predictions before matching.
+The original package-level inputs are unavailable for a corrected rerun.
 
-**Held out.** 13 repositories used in no earlier work (v2.4.0, 2026-12-11): Prism 3,482 of 3,482 locked
-packages, 8 extras (2 real Carthage pins, 6 made-up pins in webpack's test cases). Syft 3,415, Trivy 3,450,
-cdxgen 3,482. Every document valid under the CycloneDX CLI 0.33.1 and the 1.6 schema. Trivy reading Prism's
-SBOM finds the vulnerabilities Trivy finds scanning the repository.
+**Held out.** The [13-project results](data/heldout-2026-12-11/heldout-sbom-totals.json) record
+3,482 matches and 86 extras for Prism v2.4.0, or 97.59% precision. Four projects have empty
+references. Excluding 78 extras from those projects leaves eight and raises conditional
+precision to 99.77%. Empty references cannot establish whether those packages were correct.
+Syft matched 3,415, Trivy 3,450 and cdxgen 3,482.
 
-**Licenses.** Offline, Prism names a license for 53.7% of packages, from metadata already on the machine (the
-other tools: 22–25%). With `--fetch-licenses` (deps.dev) it is 98.2%. Of 91 licensed packages drawn at random,
-87 were exact SPDX ids, 4 the right license under a non-SPDX name, none wrong. On 154 packages where tools
-disagreed, Prism was never wrong (Syft right 61.5%, Trivy 89.5%, cdxgen 77.6%).
+**Licenses.** In the [154-package disagreement sample](adjudication/licenses.md), Prism
+listed 148 packages and supplied 134 license answers. Reviewers judged 126 exact and eight
+equivalent. The earlier 53.7% offline and 98.2% fetched coverage claims lack reproducible
+denominators and cache records. The separate 91-package sample also lacks its raw judgments.
 
 **Cryptography (CBOM).** Five tools: Prism, CBOMkit, cdxgen `--include-crypto`, qelens `cbom` 0.1.2 and CodeQL
 2.27.6 (its experimental crypto inventory queries: Java `quantum/InventorySlices`, Python
@@ -255,16 +259,29 @@ python-jose, golang-jwt, jjwt and auth0 java-jwt.
 The build with the gap work and the library models (`cbom-gaps` ff924d6, binary checksum recorded) was frozen,
 then a fourth set of 12 repositories was picked by the same rule and reviewed, and only then were the tools run.
 
+For the quantum comparison, count an asset Prism labels quantum-vulnerable or a Bearer
+PQC rule finding within one line of a reference. A keyword rule selected the 283 reference
+rows. The broader historical strict rule also credits other cryptography, forwarded calls
+and linked operations. One finding can match multiple rows. Wilson intervals treat rows as
+independent despite repository clustering.
+
 | reference sites | Prism v2.12.0 | frozen build | Bearer + pqc-rules |
 |---|---|---|---|
-| quantum-vulnerable, 283 | 57.2% (162), CI 51–63 | **65.7% (186), 95% CI 60–71** | **25.8% (73), CI 21–31** |
+| quantum-related, nearby vulnerable label or PQC finding, 283 | **37.5% (106)** | **44.5% (126)** | **25.8% (73)** |
+| quantum-related, historical strict match, 283 | 57.2% (162), CI 51–63 | 65.7% (186), 95% CI 60–71 | 25.8% (73), CI 21–31 |
 | standard crypto API, 483 | 81.6% (394) | **81.6% (394), CI 78–85** | 7.7% (37) |
 | all, 1,208 | 48.7% (588) | 53.1% (641) | 6.3% (76) |
 
-These count only sites Prism lists as an asset or an operation on one (`recall-strict.txt`). Counting also the
-lines it labels as naming no algorithm: 71.4%, 84.5% and 62.7% for the frozen build (`recall-any-line.txt`). The
-v2.9.0 code gives the same figures as v2.12.0 on this set. Prism finds more quantum-vulnerable sites than Bearer in
-9 of the 10 repositories that have any (v2.12.0: in 7, fewer in uaa); in wreq-python neither finds one.
+On the exact line the vulnerable label or PQC finding counts are 103, 122 and 64.
+Bearer matched one row through its classical TLS groups rule. Restricting Bearer to
+titles beginning with “Quantum-vulnerable” yields 72 nearby matches. The
+[verification record](verification.md) includes the data and commands for both counts.
+
+The broadest rule also credits lines naming no algorithm. It gives 71.4%, 84.5% and 62.7%
+for the frozen build (`recall-any-line.txt`). The v2.9.0 code gives the same figures as
+v2.12.0 on this set. Under the strict rule the frozen build matched more quantum-related
+reference rows than Bearer in 9 of 10 repositories containing such rows. Both missed all
+those rows in wreq-python.
 
 Precision, judged blind (234 claims in four batches, reviewers not told the tool):
 
@@ -274,10 +291,10 @@ Precision, judged blind (234 claims in four batches, reviewers not told the tool
 | frozen build, sites v2.12.0 does not report | 69 | 68% (56–78%) | 83% (72–90%) | 12 |
 | **Bearer + pqc-rules, every finding** | 74 | **99% (93–100%)** | **100%** | 0 |
 
-Prism reports about eight times as many of the reference sites as Bearer and is less exact: 9 of 100 claims were
-wrong and 21 named the right algorithm with less detail than the code fixes (a mode, a hash, a key size) or with
-the wrong function. Bearer's 74 findings were all right. Fully-correct precision is lower than on the third set
-(82%).
+The frozen build matched 641 of 1,208 reference rows under the strict rule. Bearer matched
+76. Of 100 sampled Prism claims, reviewers judged nine wrong and 21 partial. Partial claims
+could omit a mode, hash or key size, or identify the wrong function. Reviewers judged
+none of Bearer's 74 claims wrong. These AI judgments apply to the sampled builds.
 
 What was wrong in the frozen build's claims, from the verdicts:
 
@@ -307,16 +324,13 @@ cause in the code were then fixed:
 - `golang.org/x/crypto/ssh` functions that read, write or wrap a key are labelled as naming no algorithm, not as
   the SSH protocol; its fingerprint functions are SHA-256 and MD5.
 
-Over all 48 repositories this removes 82 asset sites and adds 7 (8,349 remain); every removed site was read and
-is one of the cases above. Of the 19 claims the judges called wrong, 10 are no longer made. Of the 110 they
-called fully correct, one is lost: a row of uaa's `JwtAlgorithms` table whose value is a constant
-(`put("ES256", DEFAULT_EC)`); four such rows are no longer listed. Still made: algorithm constants in test
-assertions and defaults (`JWSAlgorithm.RS256`), uaa's list of supported algorithms in its OIDC discovery
-document, the two `case "ES256"` labels in its catalog, a `KeyManager` wrapper. On the fourth set the fixed build
-lists 185 of the 283 quantum-vulnerable sites (measured build 186) and 634 of all 1,208 (641): the seven fewer
-are SSH key parsing lines in gopass, now labelled as naming no algorithm. That is a check that the fixes cost no
-recall, not a measurement: the fixes were written from this set's verdicts, and the fixed build's precision has
-not been judged blind.
+Across 48 repositories the historical changes removed 82 asset sites and added seven, leaving
+8,349. Matching claims on repository, path, line and asset name against the subsequent
+v2.13.0 implementation removed 11 of 19 judged wrong and two of 110 judged correct. Both correct
+claims were in UAA's `JwtAlgorithms.java` at lines 42 and 44. This comparison checks retention of
+names and cannot judge replacements. The nearby strict count fell from 186 to 185 of 283
+quantum-related rows and from 641 to 634 of 1,208 total rows. Tuning used these judgments,
+so the subsequent run supplies no independent precision estimate.
 
 What both tools miss: 51 reference sites are in files neither reads (41 Rust lines in wreq-python, which is a
 Python wrapper over a Rust library; YAML and shell in opscloud4 and uaa). crypto-attacks has six sites, all one XOR
@@ -336,15 +350,15 @@ How this set differs from the third, all decided before any tool was run on it:
   its root as no project); that run was discarded before scoring was read into any result.
 
 Limits: one set of 12, one run per tool; the reviewers, adjudicators and precision judges are AI agents (Claude
-Sonnet), as on the earlier sets; quantum-vulnerable recall differs widely between sets (third set 32.5% for
-v2.9.0, this set 57.2% for the same code), so one set's figure does not carry to another codebase.
+Sonnet), as on the earlier sets. Historical strict matches on quantum-related rows differ
+widely between sets (third set 32.5% for v2.9.0, this set 57.2% for the same code).
+One set's figure does not carry to another codebase.
 
-Data: [first](data/fresh-2026-12-14), [second](data/validation-2026-12-14), [third](data/third-2026-12-15),
-[fourth](data/fourth-2026-12-17): the
-selection, pinned commits, both reviewers' lists, adjudications, references, the recall results
-(`recall.txt`), precision claims, verdicts and keys, and the scorers. Each tool's raw output is kept by us and
-not published; the scorers expect it, unzipped, in an `out/` folder beside them. The run, merge and claim
-scripts name the working directories of the run at their top; set them before rerunning.
+The [first](data/fresh-2026-12-14), [second](data/validation-2026-12-14),
+[third](data/third-2026-12-15) and [fourth](data/fourth-2026-12-17) directories retain the
+selection records, references, judgments and historical scores. The second and third include
+compressed reports. [Verification instructions](verification.md) explain how to recount the
+other candidates from compact evidence and how to score new reports.
 
 ## By ecosystem (recall, project lockfiles)
 
@@ -393,18 +407,16 @@ not what the project ships. It names them in the SBOM (`prism:sbom:not-read`). C
 (other tools 69–98%); the difference is react's 3,911 fixture packages. `--fixtures` reads them (99.5% on
 2026-12-11, with JDK 26).
 
-## Without a lockfile
+## Small projects and timing
 
-On 41 small projects, one per ecosystem and state (lockfile, installed tree only, build file only), compared with
-each package manager's own answer (v2.4.0): Prism lists every package in 27 and calls none complete with packages missing.
-In 13 of the others it lists what the build file names and says the rest is not known. With `--resolve` it lists
-every package in 35. A lockfile that is stale, cut short or unparsable, and a package manager Prism does not read
-(`Gemfile.lock`, `MODULE.bazel`, `pubspec.yaml` and others), make the SBOM incomplete and are named.
+The v2.4.0 notes describe 41 small projects, with every package listed in 27 default runs and 35
+resolved runs. The per-case inputs and outcomes are unavailable, so those counts and the earlier
+claim of zero false-complete results remain unverified.
 
-## Speed
-
-A repository without Java or Kotlin gets its SBOM from the build files, with no index. webpack (111,000 files,
-2,071 packages), first run on a fresh clone: Prism 6 s, Syft 12 s, Trivy 56 s, cdxgen 14 min 12 s.
+The webpack times of 6, 12, 56 and 852 seconds were single observations for Prism, Syft, Trivy
+and cdxgen. The generator times indexing separately. Cache state, network settings and repeated
+measurements are missing. The raw inventory had 2,071 entries. The scored comparison matched
+1,977 and recorded six extras after filtering. These times cannot support a speed ranking.
 
 ## Known gaps (SBOM v2.5.0, CBOM v2.9.0)
 
@@ -431,7 +443,7 @@ A repository without Java or Kotlin gets its SBOM from the build files, with no 
   ([harness/truth.py](harness/truth.py)), never mutating the checkout. Totals cover the 43 where Prism, Syft,
   Trivy and cdxgen all wrote an SBOM; a later tool's missing output counts as nothing found.
 - **Scoring.** Packages compared by ecosystem, name and version ([harness/compare.py](harness/compare.py)).
-  PyPI versions compare by PEP 440. Fixture-only packages are left out of both sides for the project figures.
+  The seven-tool comparison trimmed trailing numeric zeros in PyPI versions. More complex PEP 440 forms may differ. Project figures exclude fixture-only packages on both sides.
 - **Adjudication.** On 2026-12-09 every difference between tools was traced to a lockfile line, a resolver's
   output or a source line and judged ([adjudication/](adjudication/)). Prism's 77 extras: 57 are exact pins in
   nest's sample `package.json` files; 20 are packages the truth missed, 4 of them vcpkg feature packages.

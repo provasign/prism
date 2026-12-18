@@ -1,15 +1,15 @@
 """Per-language totals for every tool against the ground truth.
 
-For each corpus where all four tools wrote an SBOM, every package key is split by ecosystem
+For each corpus, every package key is split by ecosystem
 (the key prefix). Scope "project" leaves out packages found only in fixture/example/test-data
 lockfiles (classify.FIX), for the truth and for each tool alike; "all" counts everything.
 Edges and direct dependencies are counted by the ecosystem of their source/target package.
 Writes cmp/langtotals.json and prints tables.
 """
-import json, sys, collections
-S = "/private/tmp/claude-501/s/313679434905/scratchpad"
-sys.path.insert(0, S + "/h")
-from compare import load_tool, is_local  # noqa: E402
+import json, collections
+from pathlib import Path
+from compare import S, load_tool, is_local
+from truth import read_truth
 from classify import FIX  # noqa: E402
 
 TOOLS = ["prism", "syft", "trivy", "cdxgen"]
@@ -27,16 +27,18 @@ ed = collections.defaultdict(lambda: collections.defaultdict(z))     # lang tool
 di = collections.defaultdict(lambda: collections.defaultdict(z))     # lang tool: direct tp fn fp (project)
 lic = collections.defaultdict(lambda: collections.defaultdict(lambda: [0, 0]))  # lang tool: licensed, found
 repos = collections.defaultdict(set)
-skipped = []
-for l in open(S + "/h/corpora.txt"):
+missing = {}
+for l in Path(__file__).with_name("corpora.txt").read_text().splitlines():
     n = l.split()[0]
-    tr = json.load(open(f"{S}/truth/{n}.json"))
+    tr = read_truth(n)
     tp_all = {k: v for k, v in tr["packages"].items() if not is_local(k)}
     tnames = {k.rsplit("@", 1)[0] for k in tp_all}
     data = {t: load_tool(n, t, set(tr["ecosystems"]), set(tr["self"]), tnames) for t in TOOLS}
     if any(d is None or "pk" not in d for d in data.values()):
-        skipped.append(n)
-        continue
+        missing[n] = [t for t in TOOLS if data[t] is None]
+        for t in TOOLS:
+            if data[t] is None:
+                data[t] = {"pk": {}, "edges": set(), "direct": set()}
     fixture_only = {k for k, v in tp_all.items() if all(FIX.search(s) for s in v)}
     for k in tp_all:
         repos[LANG.get(eco(k), eco(k))].add(n)
@@ -66,8 +68,8 @@ for l in open(S + "/h/corpora.txt"):
     tep = {e for e in te if e[0] in proj and e[1] in proj}
     tdp = td & proj
     for t, d in data.items():
-        # Only tools that report edges/direct for this corpus are scored on them.
-        if d["edges"]:
+        # A valid report with no edges misses every reference edge.
+        if d["edges"] or tep:
             me = {e for e in d["edges"] if e[0] not in fixture_only and e[1] not in fixture_only}
             for e in me | tep:
                 a = ed[LANG.get(eco(e[0]), eco(e[0]))][t]
@@ -77,7 +79,7 @@ for l in open(S + "/h/corpora.txt"):
                     a[1] += 1
                 else:
                     a[2] += 1
-        if d["direct"]:
+        if d["direct"] or tdp:
             md = d["direct"] - fixture_only
             for k in md | tdp:
                 if k not in proj and k not in d["pk"]:
@@ -95,7 +97,7 @@ def pct(a, b):
     return None if not b else round(100 * a / b, 1)
 
 
-out = {"skipped": skipped, "repos": {k: sorted(v) for k, v in repos.items()}, "packages": {}, "edges": {}, "direct": {}, "licensed": {}}
+out = {"missing": missing, "repos": {k: sorted(v) for k, v in repos.items()}, "packages": {}, "edges": {}, "direct": {}, "licensed": {}}
 for scope in ("project", "all"):
     out["packages"][scope] = {}
     print(f"\n== packages, scope {scope} (recall / precision; TP FN FP)")
@@ -121,5 +123,6 @@ print("\n== licensed share of correctly found packages (project scope)")
 for L in sorted(lic):
     out["licensed"][L] = {t: pct(*lic[L][t]) for t in TOOLS}
     print(f"{L:22} " + " | ".join(f"{t} {pct(*lic[L][t])}" for t in TOOLS))
-print("\nskipped (a tool wrote no SBOM):", skipped)
-json.dump(out, open(S + "/cmp/langtotals.json", "w"), indent=1)
+print("\nmissing output counted as zero predictions:", missing)
+Path(S, "cmp").mkdir(exist_ok=True)
+Path(S, "cmp/langtotals.json").write_text(json.dumps(out, indent=1) + "\n")

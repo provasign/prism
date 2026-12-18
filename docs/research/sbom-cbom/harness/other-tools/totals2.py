@@ -1,27 +1,21 @@
-import json, re, sys, collections
-S = "/private/tmp/claude-501/s/313679434905/scratchpad"
-N = "/private/tmp/claude-501/s/105085785202/scratchpad"
-sys.path.insert(0, N + "/h")
-from compare import load_tool, is_local
-from truth import canon
+import json, sys, collections
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from compare import S, load_tool, is_local, pct
+from truth import corpora, read_truth
 from classify import FIX
 TOOLS = ["prism", "syft", "trivy", "cdxgen", "osv", "sbomtool", "github", "prismr", "prismrf"]
-ECO = {}
+missing = {}
 out = collections.defaultdict(lambda: collections.defaultdict(lambda: [0, 0, 0]))
 per = []
-for l in open(S + "/h/corpora.txt"):
-    n = l.split()[0]
-    tr = json.load(open(f"{S}/truth/{n}.json"))
-    tr["packages"] = {canon(k): v for k, v in tr["packages"].items()}
-    tr["edges"] = [[canon(a), canon(b)] for a, b in tr["edges"]]
-    tr["direct"] = [canon(k) for k in tr["direct"]]
+for n in corpora():
+    tr = read_truth(n)
     tp_all = {k: v for k, v in tr["packages"].items() if not is_local(k)}
     tnames = {k.rsplit("@", 1)[0] for k in tp_all}
     data = {t: load_tool(n, t, set(tr["ecosystems"]), set(tr["self"]), tnames) for t in TOOLS}
-    if any(data[t] is None for t in ("prism", "syft", "trivy", "cdxgen")):
-        continue
+    missing[n] = [t for t in TOOLS if data[t] is None]
     for t in TOOLS:
-        if data[t] is None:  # the tool ran and found no package source
+        if data[t] is None:  # same failure policy for every scanner
             data[t] = {"pk": {}, "other": {}, "edges": set(), "direct": set()}
     fixture_only = {k for k, v in tp_all.items() if all(FIX.search(s) for s in v)}
     for scope in ("all", "project"):
@@ -38,5 +32,7 @@ for l in open(S + "/h/corpora.txt"):
 for scope, d in out.items():
     print(scope)
     for t, (tp, fn, fp) in d.items():
-        print(f"  {t:7} TP {tp:6} FN {fn:5} FP {fp:5}  recall {100*tp/(tp+fn):5.1f}  precision {100*tp/(tp+fp):5.1f}")
-json.dump({"totals": {s: {t: v for t, v in d.items()} for s, d in out.items()}, "per": per}, open(N + "/cmp/totals.json", "w"), indent=1)
+        print(f"  {t:7} TP {tp:6} FN {fn:5} FP {fp:5}  recall {pct(tp, tp+fn)}  precision {pct(tp, tp+fp)}")
+print("Missing reports counted as zero predictions:", missing)
+Path(S, "cmp").mkdir(exist_ok=True)
+Path(S, "cmp/totals.json").write_text(json.dumps({"totals": out, "per": per, "missing": missing}, indent=1) + "\n")

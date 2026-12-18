@@ -189,7 +189,7 @@ func TestFetchLicenses(t *testing.T) {
 	}
 	want := []string{
 		"a MIT | another note ; license: from deps.dev, not from this machine",
-		"b  | license: the lockfile takes the package from a registry that is not the public one; not looked up",
+		"b  | license: private or unknown npm origin; not looked up",
 		"c Apache-2.0 | license: from deps.dev, not from this machine",
 		"d  | license: deps.dev states none for this version",
 		"e  | license: deps.dev does not know this version",
@@ -210,7 +210,7 @@ func TestFetchLicenses(t *testing.T) {
 	// A service that does not answer is reported, once, and nothing is
 	// invented.
 	srv.Close()
-	down := []*SBOMComponent{{Ref: "a", Ecosystem: "npm", Name: "x", Version: "1.0.0"}}
+	down := []*SBOMComponent{{Ref: "a", Ecosystem: "npm", Group: "@scope", Name: "pub", Version: "1.0.0", Sources: []string{"yarn.lock"}}}
 	if failed := fetchLicenses(context.Background(), lr, srv.URL, down); !strings.Contains(failed, "license lookup failed") || len(down[0].Licenses) != 0 {
 		t.Errorf("a dead service: %q, licenses %v", failed, down[0].Licenses)
 	}

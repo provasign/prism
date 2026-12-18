@@ -507,6 +507,10 @@ func cbomAlgorithmNames(rel, ext string, data []byte) []cbomNamed {
 			strings.HasPrefix(t, "#") && ext != ".c" && ext != ".h" && ext != ".cpp" && ext != ".cc" {
 			continue
 		}
+		// Discovery metadata lists supported algorithms without selecting one.
+		if strings.Contains(l, "_alg_values_supported") || (i > 0 && strings.Contains(lines[i-1], "_alg_values_supported") && strings.HasPrefix(strings.TrimSpace(lines[i-1]), "@")) {
+			continue
+		}
 		var ssh, jose []CryptoAsset
 		seen := map[CryptoAsset]bool{}
 		isCase := strings.HasPrefix(t, "case ")

@@ -7,9 +7,8 @@ import json, os, re, sys
 from collections import defaultdict
 from urllib.parse import unquote
 
-S = "/private/tmp/claude-501/s/313679434905/scratchpad"
-sys.path.insert(0, S + "/h")
-from truth import norm, corpora  # noqa: E402
+S = os.environ.get("BOM_WORK", "/private/tmp/claude-501/s/313679434905/scratchpad")
+from truth import norm, corpora, read_truth  # noqa: E402
 
 TYPE = {"golang": "go", "maven": "maven", "npm": "npm", "cargo": "cargo", "composer": "composer", "pypi": "pypi",
         "nuget": "nuget", "swift": "swift", "conan": "conan", "vcpkg": "vcpkg"}
@@ -74,10 +73,21 @@ def where(c):
 
 def load_tool(n, tool, ecos, selfn, truth_names):
     f = f"{S}/out/{n}.{tool}.json"
+    # A failed rerun can leave the previous output in place.
+    timing = f"{S}/out/{n}.{tool}.time"
+    if os.path.isfile(timing):
+        with open(timing) as stream:
+            rc = re.search(r"\brc=(\d+)", stream.read())
+        if rc and int(rc[1]) != 0:
+            return None
     try:
-        doc = json.load(open(f))
-    except Exception:
+        with open(f) as stream:
+            doc = json.load(stream)
+    except FileNotFoundError:
         return None
+    converted = tool in {"github", "sbomtool"} and "components" in doc and "dependencies" in doc
+    if doc.get("bomFormat") != "CycloneDX" and not converted:
+        raise ValueError(f"{f} is not a supported package report")
     pk, other, ref2key = {}, defaultdict(int), {}
     for c in walk(doc.get("components")):
         k = purl_key(c.get("purl"))
@@ -121,7 +131,7 @@ def pct(a, b):
 
 
 def compare(n):
-    tr = json.load(open(f"{S}/truth/{n}.json"))
+    tr = read_truth(n)
     tp = {k: v for k, v in tr["packages"].items() if not is_local(k)}
     ecos = set(tr["ecosystems"])
     tnames = {k.rsplit("@", 1)[0] for k in tp}
@@ -141,8 +151,8 @@ def compare(n):
             "found": len(mine), "tp": len(mine & set(tp)), "fn": len(set(tp) - mine), "fp": len(mine - set(tp)),
             "recall": pct(len(mine & set(tp)), len(tp)), "precision": pct(len(mine & set(tp)), len(mine)),
             "name_wrong_version": len(wrongver),
-            "direct_recall": pct(len(d["direct"] & td), len(td)) if d["direct"] else None,
-            "edges": len(d["edges"]), "edge_recall": pct(len(d["edges"] & te), len(te)) if d["edges"] else None,
+            "direct_recall": pct(len(d["direct"] & td), len(td)),
+            "edges": len(d["edges"]), "edge_recall": pct(len(d["edges"] & te), len(te)),
             "edge_precision": pct(len(d["edges"] & te), len(d["edges"])) if d["edges"] else None,
             "licensed": pct(sum(1 for v in d["pk"].values() if v["lic"]), len(mine)),
             "other": d["other"],

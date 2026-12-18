@@ -80,7 +80,7 @@ func (b *cbomBuild) pyReexported(refs []grove.ExternalRef) []grove.ExternalRef {
 	}
 	var out []grove.ExternalRef
 	for _, file := range files {
-		if b.noTests && isTestFilePath(file) {
+		if b.noTests && cbomTestPath(file) {
 			continue
 		}
 		lines := b.flow.source(file)
@@ -166,7 +166,7 @@ func (b *cbomBuild) pythonFiles() []string {
 	if b.pyFiles == nil {
 		b.pyFiles = []string{}
 		for _, f := range cbomRepoFiles(b.root) {
-			if strings.HasSuffix(f, ".py") {
+			if strings.HasSuffix(f, ".py") && (!b.noTests || !cbomTestPath(f)) && (b.scope == nil || b.scope.leftOut(f) == "") {
 				b.pyFiles = append(b.pyFiles, f)
 			}
 		}

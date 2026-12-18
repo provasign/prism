@@ -21,7 +21,7 @@
     "properties": [
       {
         "name": "prism:cbom:scope",
-        "value": "the repository's own references to Go's crypto packages and golang.org/x/crypto; the JDK's java.security, javax.crypto and javax.net.ssl; Node's crypto and tls modules and WebCrypto; Python's hashlib, hmac, secrets and ssl and the cryptography, PyCryptodome, PyNaCl and bcrypt packages; the key, certificate and keystore files the repository holds, and the TLS and SSH settings of its configuration files"
+        "value": "the repository's own references to Go's crypto packages and golang.org/x/crypto; the JDK's java.security, javax.crypto and javax.net.ssl; Node's crypto and tls modules and WebCrypto; Python's hashlib, hmac, secrets and ssl and the cryptography, PyCryptodome, PyNaCl and bcrypt packages; selected third-party APIs, JOSE and SSH literals, crypto commands, keys, certificates, keystores and configuration settings"
       },
       {
         "name": "prism:cbom:quantum-not-read",
@@ -339,15 +339,15 @@
         },
         {
           "name": "prism:cbom:post-quantum",
-          "value": "ML-KEM (KEM and KeyPairGenerator) from 24: the version is not stated (JEP 496)"
+          "value": "ML-KEM (KEM and KeyPairGenerator) from 24: no usable version is stated (JEP 496)"
         },
         {
           "name": "prism:cbom:post-quantum",
-          "value": "ML-DSA (Signature and KeyPairGenerator) from 24: the version is not stated (JEP 497)"
+          "value": "ML-DSA (Signature and KeyPairGenerator) from 24: no usable version is stated (JEP 497)"
         },
         {
           "name": "prism:cbom:post-quantum",
-          "value": "X25519MLKEM768 key exchange in TLS 1.3, preferred by default from 27: the version is not stated (JEP 527)"
+          "value": "X25519MLKEM768 key exchange in TLS 1.3, preferred by default from 27: no usable version is stated (JEP 527)"
         }
       ]
     }

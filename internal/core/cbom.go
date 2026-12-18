@@ -79,7 +79,10 @@ type CBOMAsset struct {
 
 // CBOMReport is the classified inventory a CBOM is written from.
 type CBOMReport struct {
-	Assets []CBOMAsset `json:"assets"`
+	Source   *BOMSource     `json:"source,omitempty"`
+	NoTests  bool           `json:"noTests,omitempty"`
+	FileGaps map[string]int `json:"fileGaps,omitempty"`
+	Assets   []CBOMAsset    `json:"assets"`
 	// Sites: every reference in the cryptography scope, each with its
 	// decision, in file order.
 	Sites        []CBOMSite `json:"sites"`
@@ -97,9 +100,8 @@ type CBOMReport struct {
 	// ("path:line HIGH").
 	CipherRules []string       `json:"cipherRules,omitempty"`
 	Coverage    []DepsCoverage `json:"coverage"`
-	// Complete: every source language present is one whose cryptography
-	// references are recorded in full (Go, Java, JavaScript/TypeScript),
-	// and its compiler pass completed.
+	// Complete concerns compiler coverage, classified keys and file gaps.
+	// It cannot establish that all cryptography has been discovered.
 	Complete   bool   `json:"complete"`
 	Incomplete string `json:"incomplete,omitempty"`
 	// NotCounted: the files left out of the report (bomScope), by reason.
@@ -171,24 +173,26 @@ func cbomFileAssets(rep *CBOMReport, assets map[CryptoAsset]*cbomAssetEntry, roo
 			rep.CipherRules = append(rep.CipherRules, file+":"+strconv.Itoa(line)+" "+r)
 		}
 	}
-	materials, settings, named := cbomScanFiles(root, noTests)
-	rep.Materials, rep.Settings, rep.CipherRules = nil, nil, nil
-	var left []string
-	for _, m := range materials {
-		if scope.leftOut(m.File) == "" {
-			rep.Materials = append(rep.Materials, m)
-		} else {
-			left = append(left, m.File)
+	var left, files []string
+	for _, file := range cbomRepoFiles(root) {
+		if scope.leftOut(file) != "" {
+			left = append(left, file)
+			continue
 		}
+		files = append(files, file)
 	}
-	for _, st := range settings {
-		if scope.leftOut(st.File) == "" {
-			rep.Settings = append(rep.Settings, st)
-		} else {
-			left = append(left, st.File)
-		}
-	}
+	rep.FileGaps = map[string]int{}
+	var named []cbomNamed
+	rep.Materials, rep.Settings, named = scanScopedFiles(root, noTests, files, rep.FileGaps)
+	rep.CipherRules = nil
 	for _, m := range rep.Materials {
+		if m.Unread != "" {
+			reason := "unread material"
+			if m.Test {
+				reason += " in test or example paths"
+			}
+			rep.FileGaps[reason]++
+		}
 		fileSite(m.key, "file:"+m.Kind+"#key", m.File, m.Line, m.Test)
 		fileSite(m.sig, "file:"+m.Kind+"#signature", m.File, m.Line, m.Test)
 	}
@@ -216,10 +220,6 @@ func cbomFileAssets(rep *CBOMReport, assets map[CryptoAsset]*cbomAssetEntry, roo
 		return false
 	}
 	for _, n := range named {
-		if scope.leftOut(n.File) != "" {
-			left = append(left, n.File)
-			continue
-		}
 		for _, a := range n.assets {
 			if (n.Key == "file:source#jose-algorithm" || n.Key == "file:source#ssh-algorithm") && dup(n, a) {
 				continue
@@ -232,7 +232,7 @@ func cbomFileAssets(rep *CBOMReport, assets map[CryptoAsset]*cbomAssetEntry, roo
 }
 
 func CBOM(ctx context.Context, root string, opts CBOMOptions) (CBOMReport, error) {
-	rep := CBOMReport{Assets: []CBOMAsset{}, Sites: []CBOMSite{}}
+	rep := CBOMReport{Assets: []CBOMAsset{}, Sites: []CBOMSite{}, NoTests: opts.NoTests}
 	// The sites are the index's records: an index another resolver version
 	// wrote may lack records this one makes (an older engine recorded
 	// fewer cryptography sites), and a CBOM from it would miss them
@@ -267,14 +267,14 @@ func CBOM(ctx context.Context, root string, opts CBOMOptions) (CBOMReport, error
 		if !cryptoScope(r.Key) {
 			continue
 		}
-		if (isTestFilePath(r.File) && opts.NoTests) || scope.leftOut(r.File) != "" {
+		if (cbomTestPath(r.File) && opts.NoTests) || scope.leftOut(r.File) != "" {
 			continue
 		}
 		scoped = append(scoped, r)
 	}
 	scoped = b.pyUnread(scoped)
 	for _, r := range scoped {
-		b.add(r, isTestFilePath(r.File))
+		b.add(r, cbomTestPath(r.File))
 	}
 	b.link()
 	listed := map[string]bool{}
@@ -282,6 +282,9 @@ func CBOM(ctx context.Context, root string, opts CBOMOptions) (CBOMReport, error
 		s := w.site
 		s.Args = cbomShownArgs(w.args, -1, "")
 		switch {
+		case b.signatureOption(s):
+			s.Decision, s.Why = "not-asset", "padding included in the enclosing signature"
+			rep.NotAssets++
 		case !w.known:
 			s.Decision = "unclassified"
 			unclassified[s.Key] = true
@@ -313,9 +316,16 @@ func CBOM(ctx context.Context, root string, opts CBOMOptions) (CBOMReport, error
 					shown = w.rule.Arg
 				}
 				x.Args = cbomShownArgs(w.args, shown, o.value.text)
+				if o.asset.Unresolved && strings.HasPrefix(x.Key, "py:hashlib#") {
+					// A rejected selector is arbitrary user data.
+					x.Args = nil
+				}
 				if at := o.value.at; at != nil {
 					x.File, x.Line, x.Col, x.From = at.file, at.line, at.col, o.value.from
-					x.Test = isTestFilePath(at.file)
+					x.Test = cbomTestPath(at.file)
+					if (opts.NoTests && x.Test) || scope.leftOut(at.file) != "" {
+						continue
+					}
 					x.Via = s.File + ":" + strconv.Itoa(s.Line)
 				}
 				id, _ := json.Marshal(o.asset)
@@ -348,6 +358,12 @@ func CBOM(ctx context.Context, root string, opts CBOMOptions) (CBOMReport, error
 	if left := cbomFileAssets(&rep, assets, root, opts.NoTests, scope); len(left) > 0 {
 		rep.NotCounted = scope.noteWith(left)
 	}
+	finalizeCBOMAssets(&rep, assets, unclassified)
+	cbomQuantumAndProviders(ctx, &rep, root, opts.SBOM)
+	return rep, nil
+}
+
+func finalizeCBOMAssets(rep *CBOMReport, assets map[CryptoAsset]*cbomAssetEntry, unclassified map[string]bool) {
 	for _, e := range assets {
 		for fn := range e.fns {
 			e.asset.Functions = append(e.asset.Functions, fn)
@@ -378,8 +394,30 @@ func CBOM(ctx context.Context, root string, opts CBOMOptions) (CBOMReport, error
 	for k := range unclassified {
 		rep.Unclassified = append(rep.Unclassified, k)
 	}
-	cbomQuantumAndProviders(ctx, &rep, root, opts.SBOM)
-	return rep, nil
+	sort.Strings(rep.Unclassified)
+	var gaps []string
+	for why, n := range rep.FileGaps {
+		gaps = append(gaps, fmt.Sprintf("%d %s", n, why))
+	}
+	if len(rep.Unclassified) > 0 {
+		production := make(map[string]bool)
+		for _, site := range rep.Sites {
+			if site.Decision == "unclassified" && !site.Test {
+				production[site.Key] = true
+			}
+		}
+		if n := len(production); n > 0 {
+			gaps = append(gaps, fmt.Sprintf("%d unclassified API keys", n))
+		}
+		if n := len(rep.Unclassified) - len(production); n > 0 {
+			gaps = append(gaps, fmt.Sprintf("%d unclassified API keys only in test or example paths", n))
+		}
+	}
+	if len(gaps) > 0 {
+		sort.Strings(gaps)
+		rep.Complete = false
+		rep.Incomplete = strings.TrimPrefix(rep.Incomplete+", "+strings.Join(gaps, ", "), ", ")
+	}
 }
 
 // cbomQuantumAndProviders labels the assets for quantum computers and ties
@@ -448,8 +486,17 @@ func cbomGoLeftOut(cov []DepsCoverage, root string, refs []grove.ExternalRef, no
 	}
 	var out []string
 	var read []grove.ExternalRef
+	scope := newBOMScope(root)
+	dir, err := os.OpenRoot(root)
+	if err != nil {
+		return nil
+	}
+	defer dir.Close()
 	for _, f := range cbomRepoFiles(root) {
-		if !strings.HasSuffix(f, ".go") || (noTests && isTestFilePath(f)) {
+		if !strings.HasSuffix(f, ".go") || (noTests && cbomTestPath(f)) || scope.leftOut(f) != "" {
+			continue
+		}
+		if info, err := dir.Lstat(filepath.FromSlash(f)); err != nil || !info.Mode().IsRegular() {
 			continue
 		}
 		imps, expr, ok := cbomGoCryptoImports(filepath.Join(root, f))
@@ -749,10 +796,13 @@ func CycloneDXCBOM(rep CBOMReport, name, toolVersion string) CDXBOM {
 		{Name: "prism:cbom:scope", Value: "the repository's own references to Go's crypto packages and golang.org/x/crypto; " +
 			"the JDK's java.security, javax.crypto and javax.net.ssl; Node's crypto and tls modules and WebCrypto; " +
 			"Python's hashlib, hmac, secrets and ssl and the cryptography, PyCryptodome, PyNaCl and bcrypt packages; " +
-			"the key, certificate and keystore files the repository holds, and the TLS and SSH settings of its configuration files"},
+			"selected third-party APIs, JOSE and SSH literals, crypto commands, keys, certificates, keystores and configuration settings"},
 		{Name: "prism:cbom:quantum-not-read", Value: cryptoQuantumNotRead},
 		{Name: "prism:cbom:operation-sites", Value: fmt.Sprint(rep.Operations)},
 		{Name: "prism:cbom:not-asset-sites", Value: fmt.Sprint(rep.NotAssets)},
+	}
+	if rep.NoTests {
+		props = append(props, CDXProperty{Name: "prism:cbom:no-tests", Value: "true"})
 	}
 	if rep.Forwarded > 0 {
 		props = append(props, CDXProperty{Name: "prism:cbom:forwarded-sites", Value: fmt.Sprint(rep.Forwarded)})
@@ -776,7 +826,7 @@ func CycloneDXCBOM(rep CBOMReport, name, toolVersion string) CDXBOM {
 	for _, r := range rep.CipherRules {
 		props = append(props, CDXProperty{Name: "prism:cbom:cipher-rule-not-expanded", Value: r})
 	}
-	bom.Metadata.Properties = props
+	bom.Metadata.Properties = append(props, rep.Source.properties()...)
 	return bom
 }
 
@@ -846,8 +896,14 @@ func cdxCryptoProperties(a CBOMAsset, refOf map[CryptoAsset]string) *CDXCryptoPr
 		if prim == "" {
 			prim = "unknown"
 		}
+		mode := x.Mode
+		switch mode {
+		case "", "cbc", "ecb", "ccm", "gcm", "cfb", "ofb", "ctr", "other", "unknown":
+		default:
+			mode = "other" // e.g. AES-KW keeps its name, 1.6 has no kw mode
+		}
 		p.AlgorithmProperties = &CDXAlgorithmProperties{Primitive: prim, ParameterSetIdentifier: x.Params,
-			Curve: x.Curve, Mode: x.Mode, Padding: cdxPadding(x.Padding), CryptoFunctions: a.Functions}
+			Curve: x.Curve, Mode: mode, Padding: cdxPadding(x.Padding), CryptoFunctions: a.Functions}
 	case "certificate":
 		p.CertificateProperties = &CDXCertificateProps{CertificateFormat: "X.509"}
 	case "related-crypto-material":
@@ -870,6 +926,7 @@ func cdxCryptoProperties(a CBOMAsset, refOf map[CryptoAsset]string) *CDXCryptoPr
 // FormatCBOMText summarizes a CBOM report for a reader.
 func FormatCBOMText(rep CBOMReport, name string) string {
 	var b strings.Builder
+	b.WriteString(rep.Source.text())
 	n := 0
 	for _, a := range rep.Assets {
 		n += len(a.Sites)
@@ -883,6 +940,9 @@ func FormatCBOMText(rep CBOMReport, name string) string {
 		fmt.Fprintf(&b, ", %d key(s) unclassified", len(rep.Unclassified))
 	}
 	b.WriteString("\n")
+	if rep.NoTests {
+		b.WriteString("test and example sites excluded\n")
+	}
 	if rep.Incomplete != "" {
 		fmt.Fprintf(&b, "not covered: %s\n", rep.Incomplete)
 	}

@@ -82,6 +82,61 @@ func TestBOMDownloads(t *testing.T) {
 	}
 }
 
+func TestBOMRetryAfterFailedStartupRefresh(t *testing.T) {
+	stamp := ""
+	s := NewPendingServer(t.TempDir(), "test", func(context.Context) ([]grove.SymbolRecord, []grove.Edge, error) {
+		return []grove.SymbolRecord{sym("app.go", "A", "function", 1)}, nil, nil
+	}, func(context.Context) error {
+		stamp = "refreshed"
+		return nil
+	}, nil)
+	s.SetBOMStamp(func() string { return stamp })
+	s.SetBOMs(func(context.Context, SBOMAsk) (*SBOMData, error) { return &SBOMData{}, nil },
+		func(context.Context) (*CryptoData, error) { return &CryptoData{}, nil }, nil)
+	if err := s.Load(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.sbomData(t.Context()); err == nil || !strings.Contains(err.Error(), "Re-index") {
+		t.Fatal("expected recovery advice for a stale index", err)
+	}
+	if _, err := s.cbomData(t.Context()); err == nil {
+		t.Fatal("unverified CBOM served")
+	}
+	req := httptest.NewRequest(http.MethodPost, "/api/reload", nil)
+	req.Header.Set("X-Prism-Graph", "1")
+	rec := httptest.NewRecorder()
+	s.reload(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatal(rec.Body.String())
+	}
+	if _, err := s.sbomData(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.cbomData(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestBOMStampChecksCachedResults(t *testing.T) {
+	stamp := "one"
+	s := &Server{}
+	s.SetBOMStamp(func() string { return stamp })
+	calls := 0
+	s.SetBOMs(nil, func(context.Context) (*CryptoData, error) { calls++; return &CryptoData{}, nil }, nil)
+	s.serve(&Model{})
+	if _, err := s.cbomData(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	stamp = "two"
+	if _, err := s.cbomData(context.Background()); err == nil {
+		t.Fatal("served a stale download")
+	}
+	s.serve(&Model{})
+	if _, err := s.cbomData(context.Background()); err != nil || calls != 2 {
+		t.Fatal("reload did not invalidate the cache", calls, err)
+	}
+}
+
 func TestSBOMInLibrariesView(t *testing.T) {
 	calls := 0
 	ts := bomTestServer(t, &calls)

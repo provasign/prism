@@ -673,7 +673,7 @@ func (b *cbomBuild) pyConstructorCalls(cls string) []grove.ResolvedCall {
 	re := regexp.MustCompile(`(^|[^A-Za-z0-9_])` + regexp.QuoteMeta(cls) + `\s*\(`)
 	var out []grove.ResolvedCall
 	for _, file := range b.pyFiles {
-		if b.noTests && isTestFilePath(file) {
+		if b.noTests && cbomTestPath(file) {
 			continue
 		}
 		src := b.flow.source(file)

@@ -54,7 +54,7 @@ type SBOMComponent struct {
 	Licenses []string `json:"licenses,omitempty"`
 	Notes    []string `json:"notes,omitempty"`
 	// Qualifiers: purl qualifiers the lockfile fixes (rrev,
-	// repository_revision); in PURL, not in Ref.
+	// repository_revision). They distinguish otherwise identical revisions.
 	Qualifiers map[string]string `json:"qualifiers,omitempty"`
 	// Crypto: with --crypto, what the CBOM says the repository's own code
 	// does through this package (sbomcrypto.go); nil when not asked or
@@ -64,6 +64,7 @@ type SBOMComponent struct {
 
 // SBOMReport is what an SBOM is written from.
 type SBOMReport struct {
+	Source     *BOMSource      `json:"source,omitempty"`
 	Components []SBOMComponent `json:"components"`
 	Coverage   []DepsCoverage  `json:"coverage"`
 	// Complete: every package's version is pinned (a lockfile, go.mod, the
@@ -80,7 +81,8 @@ type SBOMReport struct {
 	GraphIncomplete string `json:"graphIncomplete,omitempty"`
 	// LicenseLookup: with SBOMOptions.FetchLicenses, what the lookup could
 	// not do; empty when it answered for every package asked.
-	LicenseLookup string `json:"licenseLookup,omitempty"`
+	LicenseLookup          string `json:"licenseLookup,omitempty"`
+	LicenseLookupRequested bool   `json:"licenseLookupRequested,omitempty"`
 	// NotCounted: the source files left out of the report (bomScope), by
 	// reason; they do not make it incomplete.
 	NotCounted string `json:"notCounted,omitempty"`
@@ -201,6 +203,15 @@ func sbomGraph(rep *SBOMReport, g DepGraph, in sbomGraphInput) {
 	// runtime-only dependency, not on javac's classpath) is a component too.
 	units := map[string]*SBOMUnit{}
 	seenEdge := map[string]int{}
+	// Grove graph endpoints can lack revision qualifiers. Only bind those
+	// endpoints when there is a unique component for the coordinate.
+	qualified := map[string][]string{}
+	for ref, c := range byRef {
+		if len(c.Qualifiers) > 0 {
+			base, _, _ := strings.Cut(ref, "?")
+			qualified[base] = append(qualified[base], ref)
+		}
+	}
 	var notListed missing
 	for _, e := range g.Edges {
 		ends := [2]string{}
@@ -222,6 +233,14 @@ func sbomGraph(rep *SBOMReport, g DepGraph, in sbomGraphInput) {
 				continue
 			}
 			c := graphComponent(n)
+			if refs := qualified[c.Ref]; len(refs) > 0 {
+				if len(refs) > 1 || byRef[c.Ref] != nil {
+					notListed.add(c.Ref + " (ambiguous revision)")
+					ok = false
+					continue
+				}
+				c.Ref = refs[0]
+			}
 			if byRef[c.Ref] == nil {
 				if f := g.Files[c.Ref]; f != "" && n.Ecosystem == "maven" {
 					c.Evidence = grove.EvidenceLocked
@@ -247,8 +266,8 @@ func sbomGraph(rep *SBOMReport, g DepGraph, in sbomGraphInput) {
 		}
 		k := ends[0] + "\x00" + ends[1]
 		if i, dup := seenEdge[k]; dup {
-			if e.Kind == "" {
-				rep.Edges[i].Kind = ""
+			if e.Kind == "" || rep.Edges[i].Kind == "dev" && e.Kind != "dev" {
+				rep.Edges[i].Kind = e.Kind
 			}
 			continue
 		}
@@ -272,6 +291,48 @@ func sbomGraph(rep *SBOMReport, g DepGraph, in sbomGraphInput) {
 		}
 	}
 	rep.GraphIncomplete = strings.Join(graphGaps, ", ")
+	markJavaScope(rep, byRef)
+}
+
+// A classpath by itself does not establish production use. Walk the recorded
+// unit graph both with and without development edges. An unreachable jar
+// has unknown scope. A production path wins across units.
+func markJavaScope(rep *SBOMReport, components map[string]*SBOMComponent) {
+	out := map[string][]SBOMEdge{}
+	for _, e := range rep.Edges {
+		out[e.From] = append(out[e.From], e)
+	}
+	reach := func(dev bool) map[string]bool {
+		seen := map[string]bool{}
+		var q []string
+		for _, u := range rep.Units {
+			q = append(q, u.Ref)
+		}
+		for len(q) > 0 {
+			r := q[0]
+			q = q[1:]
+			if seen[r] {
+				continue
+			}
+			seen[r] = true
+			for _, e := range out[r] {
+				if dev || e.Kind != "dev" {
+					q = append(q, e.To)
+				}
+			}
+		}
+		return seen
+	}
+	all, prod := reach(true), reach(false)
+	for r, c := range components {
+		if c.Ecosystem != "maven" || c.Local || !all[r] {
+			continue
+		}
+		c.Dev = !prod[r]
+		if c.Dev && rep.GraphIncomplete != "" {
+			c.Notes = appendUnique(c.Notes, "only development paths recorded in a partial graph")
+		}
+	}
 }
 
 // SBOMOptions widens what an SBOM reads.
@@ -352,6 +413,7 @@ func SBOM(ctx context.Context, root string, opts SBOMOptions) (SBOMReport, error
 		}
 		if c.PURL != "" && len(c.Qualifiers) > 0 {
 			c.PURL += purlQualifiers(c.Qualifiers)
+			c.Ref = c.PURL
 		}
 		if c.Ref == "" {
 			c.Ref = c.Ecosystem + ":" + c.Name
@@ -378,11 +440,22 @@ func SBOM(ctx context.Context, root string, opts SBOMOptions) (SBOMReport, error
 	unitComponent := map[string]string{} // unit dir -> the local component it is
 	deps, g, unlocked := grove.RepositoryDependencies(root), DependencyGraph(root), grove.UnlockedManifests(root)
 	if opts.Resolve {
-		res := resolveUnpinned(ctx, root, deps, unlocked, opts.time())
+		res := resolveUnpinned(ctx, root, deps, unlocked, opts.time(), opts.Fixtures)
 		deps, unlocked = res.deps, res.unlocked
 		res.graph(&g)
 		rep.Resolved, rep.ResolveFailed = res.done, res.failed
 		lr.resolved = res.licenses
+		lr.npmPublic = res.npmPublic
+	}
+	if opts.FetchLicenses || opts.Vulnerabilities {
+		if lr.npmPublic == nil {
+			lr.npmPublic = make(map[string]bool)
+		}
+		for _, d := range deps {
+			if d.Ecosystem == "npm" && d.Evidence != EvidenceResolved {
+				lr.recordNPM(d)
+			}
+		}
 	}
 	javaNamed, javaLocked := sbomPackages(deps, lr, add, unitComponent)
 	javaNote, javaRecorded := sbomJava(root, g, lr, add, unitComponent, javaNamed, javaLocked)
@@ -413,6 +486,7 @@ func SBOM(ctx context.Context, root string, opts SBOMOptions) (SBOMReport, error
 			comps = append(comps, c)
 		}
 		if opts.FetchLicenses {
+			rep.LicenseLookupRequested = true
 			rep.LicenseLookup = fetchLicenses(ctx, lr, opts.licenseAPI, comps)
 		}
 		if opts.Vulnerabilities {
@@ -805,7 +879,7 @@ func spdxExpression(s string) bool {
 		i++
 		if i < len(toks) && toks[i] == "WITH" {
 			i++
-			if i >= len(toks) || !spdxLicenseIDs[toks[i]] {
+			if i >= len(toks) || !spdxExceptionIDs[toks[i]] {
 				return false
 			}
 			i++
@@ -898,12 +972,28 @@ func CycloneDXSBOM(rep SBOMReport, name, toolVersion string) CDXBOM {
 		agg = "incomplete"
 	}
 	bom.Compositions = []CDXComposition{{Aggregate: agg, Assemblies: []string{cdxRootRef}}}
-	bom.Metadata.Properties = append(bom.Metadata.Properties, sbomScopeProps(rep)...)
-	if rep.Crypto != nil {
-		for _, n := range rep.Crypto.NotInSBOM {
-			bom.Metadata.Properties = append(bom.Metadata.Properties, CDXProperty{Name: "prism:crypto:not-in-sbom", Value: n})
-		}
+	addSBOMMetadata(&bom, rep)
+	return addSBOMDependencies(bom, rep, direct)
+}
+
+func addSBOMMetadata(bom *CDXBOM, rep SBOMReport) {
+	if rep.LicenseLookupRequested {
+		bom.Metadata.Properties = append(bom.Metadata.Properties, CDXProperty{Name: "prism:licenses:requested", Value: "true"})
 	}
+	bom.Metadata.Properties = append(bom.Metadata.Properties, sbomScopeProps(rep)...)
+	bom.Metadata.Properties = append(bom.Metadata.Properties, rep.Source.properties()...)
+	if rep.Crypto != nil {
+		bom.Metadata.Properties = append(bom.Metadata.Properties, rep.Crypto.properties()...)
+	}
+	if rep.LicenseLookup != "" {
+		bom.Metadata.Properties = append(bom.Metadata.Properties, CDXProperty{Name: "prism:licenses:lookup", Value: rep.LicenseLookup})
+	}
+	if rep.GraphIncomplete != "" {
+		bom.Metadata.Properties = append(bom.Metadata.Properties, CDXProperty{Name: "prism:dependencies:incomplete", Value: rep.GraphIncomplete})
+	}
+}
+
+func addSBOMDependencies(bom CDXBOM, rep SBOMReport, direct []string) CDXBOM {
 	if len(rep.Edges) == 0 {
 		// No graph: which package needs which is known only for the
 		// repository's direct dependencies.
@@ -975,6 +1065,12 @@ func CycloneDXSBOM(rep SBOMReport, name, toolVersion string) CDXBOM {
 			walk(u.Ref)
 		}
 	}
+	for _, ref := range direct {
+		if !reached[ref] {
+			top = append(top, ref)
+			walk(ref)
+		}
+	}
 	bom.Dependencies = []CDXDependency{{Ref: cdxRootRef, DependsOn: top}}
 	// An entry with no dependsOn states the component has none: written
 	// for every component only when every edge is known.
@@ -996,18 +1092,15 @@ func CycloneDXSBOM(rep SBOMReport, name, toolVersion string) CDXBOM {
 	gagg := "complete"
 	if !complete {
 		gagg = "incomplete"
-		bom.Metadata.Properties = append(bom.Metadata.Properties, CDXProperty{Name: "prism:dependencies:incomplete", Value: rep.GraphIncomplete})
 	}
 	bom.Compositions = append(bom.Compositions, CDXComposition{Aggregate: gagg, Dependencies: []string{cdxRootRef}})
-	if rep.LicenseLookup != "" {
-		bom.Metadata.Properties = append(bom.Metadata.Properties, CDXProperty{Name: "prism:licenses:lookup", Value: rep.LicenseLookup})
-	}
 	return bom
 }
 
 // FormatSBOMText summarizes an SBOM report for a reader.
 func FormatSBOMText(rep SBOMReport, name string) string {
 	var b strings.Builder
+	b.WriteString(rep.Source.text())
 	eco := map[string]int{}
 	for _, c := range rep.Components {
 		eco[c.Ecosystem]++
@@ -1039,10 +1132,16 @@ func FormatSBOMText(rep SBOMReport, name string) string {
 	}
 	if third > 0 {
 		fmt.Fprintf(&b, "licenses: known for %d of %d third-party package(s)", licensed, third)
+		if rep.LicenseLookupRequested {
+			b.WriteString(", deps.dev lookup requested")
+		}
 		if rep.LicenseLookup != "" {
 			fmt.Fprintf(&b, "; %s", rep.LicenseLookup)
 		}
 		b.WriteString("\n")
+	}
+	if third == 0 && rep.LicenseLookup != "" {
+		fmt.Fprintln(&b, rep.LicenseLookup)
 	}
 	if len(rep.Resolved) > 0 {
 		fmt.Fprintf(&b, "asked of the package manager: %s\n", strings.Join(rep.Resolved, ", "))

@@ -1,0 +1,228 @@
+{
+  "python": "3.15.0",
+  "files": {
+    "antigravity.py": "8a5ee63e1b79ba2733e7ff4290b6eefea60e7f3a1ccb6bb519535aaf92b44967",
+    "asyncio/sslproto.py": "b33d2f13fc373b7220402c4358dc96c770cea14489f5570b49774b37f9ac052f",
+    "hmac.py": "3d1894df9a9bec42a7e9b0a0930113cbcd32baf21193d55b33892de11bb7a2d2",
+    "multiprocessing/connection.py": "e058a59fe790ef0408c886eb57ffda029ddc13f5e8a55f44fdd488d812938271",
+    "multiprocessing/shared_memory.py": "f6c69c219fc7ab36abbcd386573a41880ae869a2861e546b72afbd3387cc163e",
+    "poplib.py": "a6ffff188814b56d95b043c31d9e0dfee51ac6d6e92afe74ab070cb6136b076f",
+    "smtplib.py": "fc846e9b3154d39593a25de7c5815de50c7ab22f5dd04a8ad65d5da99a7f25ef",
+    "urllib/request.py": "f6d78eb641e716a8e9ca0093d0969547089d36e67e2bae9022c55b4f99788c02",
+    "uuid.py": "d8c8dbfaed0297e0a1aace22e19d298a8c86740725a1d598f128d333e91b84a4"
+  },
+  "calls": [
+    [
+      "antigravity.py",
+      15,
+      "hashlib",
+      "md5"
+    ],
+    [
+      "asyncio/sslproto.py",
+      55,
+      "ssl",
+      "create_default_context"
+    ],
+    [
+      "hmac.py",
+      45,
+      "hashlib",
+      "new"
+    ],
+    [
+      "multiprocessing/connection.py",
+      933,
+      "hmac",
+      "new"
+    ],
+    [
+      "multiprocessing/connection.py",
+      940,
+      "hmac",
+      "new"
+    ],
+    [
+      "multiprocessing/connection.py",
+      958,
+      "hmac",
+      "new"
+    ],
+    [
+      "multiprocessing/shared_memory.py",
+      45,
+      "secrets",
+      "token_hex"
+    ],
+    [
+      "poplib.py",
+      348,
+      "hashlib",
+      "md5"
+    ],
+    [
+      "smtplib.py",
+      182,
+      "hmac",
+      "digest"
+    ],
+    [
+      "urllib/request.py",
+      1128,
+      "hashlib",
+      "sha1"
+    ],
+    [
+      "urllib/request.py",
+      1197,
+      "hashlib",
+      "md5"
+    ],
+    [
+      "urllib/request.py",
+      1199,
+      "hashlib",
+      "sha1"
+    ],
+    [
+      "urllib/request.py",
+      1201,
+      "hashlib",
+      "sha256"
+    ],
+    [
+      "uuid.py",
+      769,
+      "hashlib",
+      "md5"
+    ],
+    [
+      "uuid.py",
+      787,
+      "hashlib",
+      "sha1"
+    ]
+  ],
+  "modules": {
+    "tools@v0.46.0": {
+      "sha256": "8396977c4bc74808909d584ac2abc759cdebafc818d52f4c975eb671dd93142f",
+      "requirements": [
+        [
+          "github.com/google/go-cmp",
+          "v0.6.0",
+          true
+        ],
+        [
+          "github.com/yuin/goldmark",
+          "v1.4.13",
+          true
+        ],
+        [
+          "golang.org/x/mod",
+          "v0.37.0",
+          true
+        ],
+        [
+          "golang.org/x/net",
+          "v0.56.0",
+          true
+        ],
+        [
+          "golang.org/x/sync",
+          "v0.21.0",
+          true
+        ],
+        [
+          "golang.org/x/sys",
+          "v0.46.0",
+          false
+        ],
+        [
+          "golang.org/x/telemetry",
+          "v0.0.0-20260610154732-fb80ec83bdd9",
+          true
+        ]
+      ]
+    },
+    "crypto@v0.45.0": {
+      "sha256": "6eee774fe69c286329ac0ae96c550a53f62dc1ad320b34d2b72e89e7f72c28a9",
+      "requirements": [
+        [
+          "golang.org/x/net",
+          "v0.47.0",
+          true
+        ],
+        [
+          "golang.org/x/sys",
+          "v0.38.0",
+          true
+        ],
+        [
+          "golang.org/x/term",
+          "v0.37.0",
+          true
+        ],
+        [
+          "golang.org/x/text",
+          "v0.31.0",
+          false
+        ]
+      ]
+    },
+    "net@v0.47.0": {
+      "sha256": "da7ab98f71cb7ee5dd3766ed0f29d7088c9d62bc137b8fd286ebdb3d236c67c4",
+      "requirements": [
+        [
+          "golang.org/x/crypto",
+          "v0.44.0",
+          true
+        ],
+        [
+          "golang.org/x/sys",
+          "v0.38.0",
+          true
+        ],
+        [
+          "golang.org/x/term",
+          "v0.37.0",
+          true
+        ],
+        [
+          "golang.org/x/text",
+          "v0.31.0",
+          true
+        ]
+      ]
+    },
+    "text@v0.37.0": {
+      "sha256": "90d5ab4e4289e0f9d735ca4561eee22d9f9ebcd7fa04f23583c7d2140940968e",
+      "requirements": [
+        [
+          "golang.org/x/mod",
+          "v0.35.0",
+          false
+        ],
+        [
+          "golang.org/x/sync",
+          "v0.20.0",
+          false
+        ],
+        [
+          "golang.org/x/tools",
+          "v0.44.0",
+          true
+        ]
+      ]
+    },
+    "mod@v0.38.0": {
+      "sha256": "c584b29967a2cf46a7b8eacd85cb34d5bb0ab2d61a7a46ebc0a1ee362516e410",
+      "requirements": [
+        [
+          "golang.org/x/tools",
+          "v0.47.0",
+          true
+        ]
+      ]
+    }
+  }
+}

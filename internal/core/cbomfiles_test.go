@@ -165,6 +165,10 @@ func cbomTestFiles(t *testing.T) map[string][]byte {
 // a certificate is parsed, a key is named from its public part, a JKS
 // store's certificates are listed, and a store or key under a password is
 // listed without its contents.
+func cbomScanFiles(root string, noTests bool) ([]CBOMMaterial, []CBOMSetting, []cbomNamed) {
+	return scanScopedFiles(root, noTests, cbomRepoFiles(root), map[string]int{})
+}
+
 func TestCBOMScanFiles(t *testing.T) {
 	dir := t.TempDir()
 	writeCBOMFiles(t, dir, cbomTestFiles(t))

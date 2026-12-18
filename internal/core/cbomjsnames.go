@@ -84,7 +84,7 @@ func cbomJSNameRefs(root string, have []grove.ExternalRef) ([]grove.ExternalRef,
 			return nil
 		}
 		n := d.Name()
-		if strings.HasSuffix(n, ".d.ts") || strings.HasSuffix(n, ".min.js") {
+		if !d.Type().IsRegular() || strings.HasSuffix(n, ".d.ts") || strings.HasSuffix(n, ".min.js") {
 			return nil
 		}
 		switch filepath.Ext(n) {
@@ -94,6 +94,7 @@ func cbomJSNameRefs(root string, have []grove.ExternalRef) ([]grove.ExternalRef,
 		return nil
 	})
 	sort.Strings(files)
+	scope := newBOMScope(root)
 	var out []grove.ExternalRef
 	for _, p := range files {
 		rel, err := filepath.Rel(root, p)
@@ -101,6 +102,9 @@ func cbomJSNameRefs(root string, have []grove.ExternalRef) ([]grove.ExternalRef,
 			continue
 		}
 		rel = filepath.ToSlash(rel)
+		if scope.leftOut(rel) != "" {
+			continue
+		}
 		for _, r := range cbomJSFileRefs(p, rel) {
 			k := jsRefPlace(r)
 			if seen[k] {

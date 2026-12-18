@@ -63,6 +63,8 @@ type Server struct {
 	sbom      SBOMFunc
 	cbom      CBOMFunc
 	libSites  LibrarySitesFunc
+	bomStamp  func() string
+	bomLoaded atomic.Pointer[string]
 	sbomCache bomCache[SBOMData]
 	// ask: what the person viewing has allowed the SBOM to do.
 	askMu     sync.Mutex
@@ -113,6 +115,12 @@ func (s *Server) load(ctx context.Context) error {
 
 // serve makes m the model the server answers from.
 func (s *Server) serve(m *Model) {
+	if s.bomStamp != nil {
+		stamp := s.bomStamp()
+		s.sbomCache.reset()
+		s.cbomCache.reset()
+		s.bomLoaded.Store(&stamp)
+	}
 	s.model.Store(m)
 	s.impactMu.Lock()
 	s.impactCache = lru.New[string, map[string]any](impactCacheLimit)

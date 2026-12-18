@@ -29,10 +29,19 @@ type SBOMCrypto struct {
 // SBOMCryptoSummary says the SBOM was matched against the CBOM, and which
 // packages the code calls for cryptography are not in the SBOM.
 type SBOMCryptoSummary struct {
-	Packages  int      `json:"packages"`
-	Sites     int      `json:"sites"`
-	Quantum   int      `json:"quantumVulnerable"`
-	NotInSBOM []string `json:"notInSBOM,omitempty"`
+	Complete        bool     `json:"complete"`
+	Incomplete      string   `json:"incomplete,omitempty"`
+	NotCounted      string   `json:"notCounted,omitempty"`
+	Unclassified    []string `json:"unclassified,omitempty"`
+	QuantumNotRead  string   `json:"quantumNotRead,omitempty"`
+	NoTests         bool     `json:"noTests,omitempty"`
+	Locations       int      `json:"locations"` // distinct file, line, column triples
+	UnmatchedSites  int      `json:"unmatchedSites"`
+	UnresolvedSites int      `json:"unresolvedSites"`
+	Packages        int      `json:"packages"`
+	Sites           int      `json:"sites"`
+	Quantum         int      `json:"quantumVulnerable"`
+	NotInSBOM       []string `json:"notInSBOM,omitempty"`
 	// RuntimeSites: the crypto sites that go through a runtime (Go, the
 	// JDK, Node.js, Python's OpenSSL), which is not an SBOM package.
 	RuntimeSites int `json:"runtimeSites"`
@@ -43,14 +52,31 @@ type SBOMCryptoSummary struct {
 // takes from the SBOM; runtimes are not SBOM components and are skipped.
 func MarkSBOMCrypto(rep *SBOMReport, cb CBOMReport) {
 	names := map[string]string{}
+	unresolved := map[string]bool{}
 	for _, a := range cb.Assets {
 		names[a.Ref] = a.Asset.Name
+		unresolved[a.Ref] = a.Asset.Unresolved
 	}
 	idx := map[string]int{}
 	for i, c := range rep.Components {
 		idx[c.Ref] = i
+		rep.Components[i].Crypto = nil
 	}
-	sum := &SBOMCryptoSummary{}
+	sum := &SBOMCryptoSummary{Complete: cb.Complete, Incomplete: cb.Incomplete, NotCounted: cb.NotCounted, Unclassified: cb.Unclassified, QuantumNotRead: cb.QuantumNotRead, NoTests: cb.NoTests}
+	places := map[cbomPos]bool{}
+	for _, site := range cb.Sites {
+		if site.Decision != "asset" {
+			continue
+		}
+		places[cbomPos{site.File, site.Line, site.Col}] = true
+		if site.Provider == "" {
+			sum.UnmatchedSites++
+		}
+		if unresolved[site.Asset] {
+			sum.UnresolvedSites++
+		}
+	}
+	sum.Locations = len(places)
 	for _, p := range cb.Providers {
 		if p.Kind != "package" {
 			sum.RuntimeSites += p.Sites
@@ -58,6 +84,7 @@ func MarkSBOMCrypto(rep *SBOMReport, cb CBOMReport) {
 		}
 		i, ok := idx[p.Ref]
 		if !ok {
+			sum.UnmatchedSites += p.Sites
 			name := p.Name
 			if p.Group != "" && p.Name != "Bouncy Castle" {
 				name = p.Group + ":" + p.Name
@@ -101,7 +128,7 @@ func sbomCryptoText(rep SBOMReport) string {
 	}
 	var line string
 	if s.Packages == 0 {
-		line = "cryptography: no crypto site in the code goes through a package listed here"
+		line = "cryptography: no matching package identified in the analyzed sites"
 	} else {
 		line = fmt.Sprintf("cryptography: %d crypto site(s) in the code go through %d package(s) listed here (marked crypto), %d quantum-vulnerable", s.Sites, s.Packages, s.Quantum)
 	}
@@ -111,7 +138,48 @@ func sbomCryptoText(rep SBOMReport) string {
 	if len(s.NotInSBOM) > 0 {
 		line += "; not in this SBOM: " + strings.Join(s.NotInSBOM, ", ")
 	}
-	return line + " (prism cbom)\n"
+	line += " (prism cbom)\n"
+	line += fmt.Sprintf("  %d distinct locations, %d unmatched asset occurrences, %d unresolved. Site totals count asset occurrences.\n", s.Locations, s.UnmatchedSites, s.UnresolvedSites)
+	if !s.Complete {
+		line += "  partial crypto coverage " + s.Incomplete + "\n"
+	}
+	if s.NoTests {
+		line += "  test and example sites excluded\n"
+	}
+	if s.NotCounted != "" {
+		line += "  " + s.NotCounted + "\n"
+	}
+	if len(s.Unclassified) > 0 {
+		line += "  unclassified " + strings.Join(s.Unclassified, ", ") + "\n"
+	}
+	if s.QuantumNotRead != "" {
+		line += "  " + s.QuantumNotRead + "\n"
+	}
+	return line
+}
+
+func (s *SBOMCryptoSummary) properties() []CDXProperty {
+	var props []CDXProperty
+	add := func(key string, v any) {
+		if text := fmt.Sprint(v); text != "" {
+			props = append(props, CDXProperty{Name: "prism:crypto:" + key, Value: text})
+		}
+	}
+	add("complete", s.Complete)
+	add("incomplete", s.Incomplete)
+	add("not-counted", s.NotCounted)
+	add("no-tests", s.NoTests)
+	add("unclassified", strings.Join(s.Unclassified, " "))
+	add("quantum-not-read", s.QuantumNotRead)
+	add("locations", s.Locations)
+	add("package-sites", s.Sites)
+	add("runtime-sites", s.RuntimeSites)
+	add("unmatched-sites", s.UnmatchedSites)
+	add("unresolved-sites", s.UnresolvedSites)
+	for _, name := range s.NotInSBOM {
+		add("not-in-sbom", name)
+	}
+	return props
 }
 
 // sbomCryptoFlag is a package line's crypto mark in the SBOM text.

@@ -44,9 +44,6 @@ func parseBOMArgs(cmd string, args []string) (bomArgs, int) {
 	for it.next() {
 		switch it.Flag {
 		case "--no-tests":
-			if cmd != "cbom" {
-				return b, it.unknown()
-			}
 			b.noTests = true
 		case "--callers":
 			if cmd != "cbom" {
@@ -109,6 +106,9 @@ func parseBOMArgs(cmd string, args []string) (bomArgs, int) {
 	if len(it.Pos) == 1 {
 		dir = it.Pos[0]
 	}
+	if cmd == "sbom" && b.noTests && !b.crypto {
+		return b, usageError(errors.New("sbom: --no-tests requires --crypto"))
+	}
 	b.root, _ = cliRoot(dir)
 	return b, 0
 }
@@ -120,28 +120,83 @@ func writeBOM(cmd, output string, v any) int {
 		fmt.Fprintln(os.Stderr, cmd+":", err)
 		return exitInternal
 	}
-	data = append(data, '\n')
+	return writeBOMBytes(cmd, output, append(data, '\n'))
+}
+
+func writeBOMText(cmd, output, text string) int {
+	return writeBOMBytes(cmd, output, []byte(text))
+}
+
+func writeBOMBytes(cmd, output string, data []byte) int {
+	var err error
 	if output == "" {
-		_, _ = os.Stdout.Write(data)
-		return 0
+		_, err = os.Stdout.Write(data)
+	} else {
+		err = replaceBOM(output, data)
 	}
-	if err := os.WriteFile(output, data, 0o644); err != nil {
+	if err != nil {
 		fmt.Fprintln(os.Stderr, cmd+":", err)
 		return exitInternal
 	}
 	return 0
 }
 
-func writeBOMText(cmd, output, text string) int {
-	if output == "" {
-		fmt.Print(text)
-		return 0
+func replaceBOM(output string, data []byte) error {
+	// Standard streams can be symlinks or redirected to regular files.
+	// Preserve their open file descriptions, including the current offset.
+	switch output {
+	case "/dev/stdout", "/dev/fd/1":
+		_, err := os.Stdout.Write(data)
+		return err
+	case "/dev/stderr", "/dev/fd/2":
+		_, err := os.Stderr.Write(data)
+		return err
 	}
-	if err := os.WriteFile(output, []byte(text), 0o644); err != nil {
-		fmt.Fprintln(os.Stderr, cmd+":", err)
-		return exitInternal
+	info, err := os.Lstat(output)
+	if err == nil && info.Mode()&os.ModeSymlink != 0 {
+		// A shell's process substitution passes /dev/fd/N, a link to a
+		// pipe on Linux. Follow a link only to a pipe or a device: a link
+		// to a regular file is still refused.
+		if target, terr := os.Stat(output); terr == nil && target.Mode()&(os.ModeNamedPipe|os.ModeDevice) != 0 {
+			info = target
+		}
 	}
-	return 0
+	if err == nil && !info.Mode().IsRegular() {
+		if info.Mode()&(os.ModeNamedPipe|os.ModeDevice) == 0 {
+			return fmt.Errorf("%s is not a regular file, device or pipe", output)
+		}
+		// Do not truncate, create or rename a stream destination.
+		f, err := os.OpenFile(output, os.O_WRONLY, 0)
+		if err != nil {
+			return err
+		}
+		if _, err := f.Write(data); err != nil {
+			_ = f.Close()
+			return err
+		}
+		return f.Close()
+	}
+	if err != nil && !os.IsNotExist(err) {
+		return err
+	}
+	f, err := os.CreateTemp(filepath.Dir(output), ".prism-bom-*")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(f.Name())
+	if info != nil {
+		err = f.Chmod(info.Mode().Perm())
+	}
+	if err == nil {
+		_, err = f.Write(data)
+	}
+	if closeErr := f.Close(); err == nil {
+		err = closeErr
+	}
+	if err != nil {
+		return err
+	}
+	return os.Rename(f.Name(), output)
 }
 
 // cmdCBOM writes a CycloneDX cryptography bill of materials.
@@ -164,6 +219,7 @@ func cmdCBOM(args []string) int {
 		fmt.Fprintln(os.Stderr, "cbom:", err)
 		return exitInternal
 	}
+	rep.Source = core.ReadBOMSource(ctx, b.root, true)
 	if b.callers {
 		if _, client, err := newClient(b.root); err == nil {
 			cbomCallers(ctx, client, &rep)
@@ -191,9 +247,7 @@ func indexAbsent(root string) bool {
 	return err != nil
 }
 
-// bomIndexReady makes sure the repository has an index this build can
-// read, as every query command does: a repository never indexed is indexed
-// now, and an index an older engine wrote is rebuilt.
+// Refresh changed files before combining references with today's build files.
 func bomIndexReady(ctx context.Context, cmd, root string) int {
 	_, client, err := newClient(root)
 	if err != nil {
@@ -203,7 +257,7 @@ func bomIndexReady(ctx context.Context, cmd, root string) int {
 		}
 		return exitInternal
 	}
-	err = client.AutoIndexIfEmpty(ctx)
+	_, err = client.Index(ctx, root)
 	client.Shutdown()
 	if err != nil {
 		fmt.Fprintln(os.Stderr, cmd+":", err)
@@ -214,8 +268,8 @@ func bomIndexReady(ctx context.Context, cmd, root string) int {
 
 // sbomCrypto marks the SBOM's packages the code's cryptography goes
 // through: the CBOM, computed on the same components.
-func sbomCrypto(ctx context.Context, root string, rep *core.SBOMReport) int {
-	cb, err := core.CBOM(ctx, root, core.CBOMOptions{SBOM: rep.Components})
+func sbomCrypto(ctx context.Context, root string, rep *core.SBOMReport, noTests bool) int {
+	cb, err := core.CBOM(ctx, root, core.CBOMOptions{SBOM: rep.Components, NoTests: noTests})
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "sbom --crypto:", err)
 		var stale *core.StaleIndexError
@@ -251,8 +305,9 @@ func cmdSBOM(args []string) int {
 		fmt.Fprintln(os.Stderr, "sbom:", err)
 		return exitInternal
 	}
+	rep.Source = core.ReadBOMSource(ctx, b.root, sources == nil)
 	if b.crypto {
-		if rc := sbomCrypto(ctx, b.root, &rep); rc != 0 {
+		if rc := sbomCrypto(ctx, b.root, &rep, b.noTests); rc != 0 {
 			return rc
 		}
 	}

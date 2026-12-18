@@ -238,6 +238,7 @@ prism sbom --vulnerabilities --format text   # the same, with known vulnerabilit
 prism sbom --resolve                         # ask the package manager where no lockfile pins versions
 prism sbom --fixtures                        # also read the lockfiles below test-fixture directories
 prism sbom --crypto --format text            # mark the packages the code's cryptography goes through
+prism sbom --crypto --no-tests               # exclude test and example sites from crypto analysis
 prism cbom -o cbom.cdx.json                  # CycloneDX 1.6 cryptography bill of materials
 prism deps                                   # each build unit's dependencies, versions and use sites
 prism deps github.com/spf13/cobra --sites    # the symbols used from one dependency, every site
@@ -260,14 +261,14 @@ fetches (`FetchContent_Declare`, `ExternalProject_Add`, `CPMAddPackage`). Every 
 dependency, build output and test-fixture trees. Each component has a package URL, its version,
 and how the version is known (`locked`, `declared`, `observed`, `resolved`, `unknown`).
 
-`prism sbom` needs no index for a repository without Java or Kotlin: the packages come from the
-build files, so a first run takes seconds and builds nothing. With Java or Kotlin code, or a
-Maven or Gradle build, the classpath comes from the index, and the index is built first when
-the repository has none. For a Gradle build that is every source set's classpath: main and
-test, and others such as `jmh` or `integrationTest` as development dependencies. `prism cbom`
-reads the code and always uses the index.
+`prism sbom` can read build files directly on a first run without JVM inputs. Indexed
+reports, including `prism cbom` and `prism sbom --crypto`, refresh the index first. This can
+invoke the checkout's build tools. Use `PRISM_UNTRUSTED=1` on unfamiliar repositories.
+Exports include the Git revision and working tree status when available, plus the index
+revision, time and resolver for indexed runs. For JVM dependencies Prism marks development
+scope when every recorded path from a build unit requires a development edge.
 
-The package list needs no index. Which of your code uses a package does: `prism deps <package>
+To trace a package to code, `prism deps <package>
 --sites`, the Vulnerability view of `prism graph`, callers and change impact all read the code
 index. They build it on first use and show their progress. After an SBOM made without an index,
 and after one that lists vulnerabilities, `prism sbom` says so on stderr.
@@ -335,17 +336,18 @@ Two options do more, and only when you pass them:
   repository), and adds the packages only Gradle resolves.
 - `--vulnerabilities` looks up each listed package version at [OSV](https://osv.dev) and adds
   the known vulnerabilities as CycloneDX `vulnerabilities`: id, aliases (the CVE), severity, CVSS
-  vector, the versions that fix it, and the components affected. It sends each package's
-  ecosystem, name and version (npm, Go, Maven, PyPI, Cargo, NuGet, Composer, Swift). Never sent:
-  a package built from a directory, an npm package from a registry other than the public one, a
-  Go module `GOPRIVATE` covers, a package with no version. `prism:vulnerabilities:lookup` records
+  vector and the components affected. Prism suggests a fix only for a matching package and
+  semantic-version interval. Check the advisory for other version schemes. Both public lookups
+  skip local and versionless packages, npm packages without a confirmed public registry URL
+  for every installation, and Go modules covered by `GOPRIVATE`, `GONOPROXY` or `GONOSUMDB`.
+  `prism:vulnerabilities:lookup` records
   when OSV was asked and about how many packages, and `prism:vulnerabilities:not-asked` what was
   left out. Without the flag the SBOM has no `vulnerabilities` entry, which means not looked up.
   A private package under an ordinary name in another ecosystem is asked about by name: leave the
   flag off where package names are confidential.
 
 In `prism graph` the same two are buttons under "With your permission" in the Libraries view.
-Nothing runs and nothing is sent until one is pressed.
+The explorer refreshes the index at startup. The buttons control additional resolution and OSV queries.
 
 A language present in the repository but not resolved makes a report incomplete. Two kinds of
 file do not count toward that, and neither report lists what they reference:
@@ -370,12 +372,10 @@ checkouts, the `Pods` directory). A cached copy is used only when its name and v
 dependency's. A license file is identified with
 [licensecheck](https://github.com/google/licensecheck). Each license is an SPDX id, an SPDX
 expression, or the name the package gives. When none can be read, a `prism:note` says why (not
-cached, a parent POM missing, a file not recognized). Nothing runs a package manager, and nothing
-uses the network unless you pass `--fetch-licenses`: then a package whose license is not on this
+cached, a parent POM missing, a file not recognized). Only with `--fetch-licenses`, a package whose license is not on this
 machine is looked up at [deps.dev](https://deps.dev) by name and version (npm, Go, Maven, PyPI,
-Cargo, NuGet), and marked as coming from there. A package built from a directory of the
-repository, or an npm package the lockfile takes from a registry other than the public one, is
-never looked up.
+Cargo, NuGet), and marked as coming from there. The public lookup exclusions above apply.
+Other confidential coordinates can still be sent. Keep both lookup flags off for sensitive projects.
 
 The SBOM also records which package depends on which, as CycloneDX `dependencies`: each build
 unit's direct packages and each package's own. The edges come from the lockfiles (npm, pnpm,
@@ -427,36 +427,24 @@ come through library interfaces such as `http.Handler`, which Prism includes. Pr
 dependencies' own code, so a vulnerable function reached only inside a library, from a public
 function the code calls, shows as the call to that public function.
 
-Checked edge for edge against each ecosystem's own tree: `npm ls`, `cargo metadata`, `composer
-show --tree`, `go mod graph`, `uv tree`, `gradle dependencies` and `mvn dependency:tree`, with no
-differences.
+**What the measurements support.** In the [historical comparison](docs/research/sbom-cbom/README.md)
+of 43 projects, Prism v2.5.0 matched 16,352 of 16,701 scored lockfile or resolver coordinates.
+It reported 77 extras, for 97.9% recall and 99.5% precision under those filters. With `--resolve`,
+recall rose to 99.8% and precision fell to 96.3%. npm supplied 72.1% of the reference. Those
+figures measure package agreement. They say little about dependency edges, license accuracy
+or the code that uses a particular version.
 
-Checked against independent tools on 22 repositories: package lists match Syft's for Go, npm,
-pnpm, yarn, Cargo, Composer, NuGet and Python locks; licenses match Maven's effective POM or
-Syft's parent-POM resolver for every Maven package, `cargo metadata` for every crate Cargo reads,
-and Syft for Go modules, npm, Composer and Python packages, where both have one.
+On the fourth CBOM set of 12 projects, Prism v2.12.0 labelled a nearby asset
+quantum-vulnerable for **106 of 283** quantum-related reference rows (**37.5%**).
+The frozen candidate matched **126 (44.5%)** and Bearer with Cycode's PQC rules
+reported nearby findings for **73 (25.8%)**. Nearby means the same file within one line.
+The broader Prism scores of 57.2% and 65.7% also credit other cryptography at those
+locations. AI reviewers judged 70 of 100 sampled candidate claims fully correct,
+21 partial and 9 wrong. See the [comparison, replay and holdout](docs/research/sbom-cbom/verification.md).
 
-How Prism v2.5.0 compares with cdxgen, OSV-Scanner, Trivy, Syft, GitHub's dependency graph,
-Microsoft sbom-tool and CBOMkit, on 43 repositories and 13 held-out ones, with and without
-`--resolve`, and what it still misses, is in [docs/research/sbom-cbom](docs/research/sbom-cbom/README.md).
-With defaults, Prism finds 97.9% of the packages the projects' lockfiles pin at 99.5% precision
-(cdxgen 98.1% and 98.9%); with `--resolve`, 99.8%.
-
-The CBOM is compared there with CodeQL's crypto inventory, CBOMkit, qelens, cdxgen and Bearer with Cycode's
-pqc-rules. On 12 repositories picked by a fixed rule after v2.9.0's code was frozen, Prism v2.9.0 lists as an
-asset or an operation on one 61.8% of the standard crypto API calls reviewers listed (Bearer 5.5%) and 32.5% of
-the quantum-vulnerable sites (Bearer 19.6%), with 82% of a random sample of its claims judged fully correct
-(Bearer 80%). Counting also the lines it reads and labels as naming no algorithm, 65.0% and 37.5%.
-
-A fourth set of 12, picked by the same rule and reviewed before any tool was run on it (2026-12-17), measures
-the code after v2.12.0 (the library and name reading described above), frozen first: 81.6% of the standard
-crypto API calls (Bearer 7.7%) and 65.7% of the quantum-vulnerable sites (Prism v2.12.0 57.2%, Bearer 25.8%).
-Of 100 of its claims drawn at random, 70 were judged fully correct, 21 right but less specific than the code,
-and 9 wrong. Bearer finds far fewer sites and is more exact: 73 of its 74 findings were fully correct. Recall on
-quantum-vulnerable sites differs widely from set to set, so read these as measurements of these repositories.
-The causes of the wrong claims that lay in the code (map keys, compared constants, a class named as a type, SSH
-key parsing listed as the SSH protocol) were fixed after the measurement; the fixed code has not been measured
-on an untouched set.
+Use the inventory to plan changes. Start with the package or algorithm, inspect its source
+locations, then follow callers and tests. A missing finding cannot establish that a deployment
+is free of the dependency or ready for a cryptographic migration.
 
 `prism cbom` lists the cryptographic assets the repository's own Go, Java,
 JavaScript/TypeScript and Python code names: algorithms (with primitive, mode, padding, curve and
@@ -508,15 +496,17 @@ matters depends on what it protects and for how long. Not read for these labels:
 dependencies, and key exchanges a TLS library or runtime chooses by default (Go 1.24 offers
 X25519MLKEM768 without the code naming it).
 
-**What the cryptography goes through.** Each asset site is tied to the runtime or package that does
-its cryptography, at the version the build states: Go's `crypto` packages to the `go` line of the
-nearest `go.mod`; the JDK's to the Java release the nearest `pom.xml` or Gradle build targets;
-Node's `crypto` and WebCrypto to `.nvmrc`, `.node-version` or `engines.node`; Python's `hashlib`,
-`hmac` and `ssl` to the OpenSSL the interpreter links (no file states it); and a library's API
-(Bouncy Castle, golang.org/x/crypto, a JWT library, pyca `cryptography`, JSch, libsodium, a scoped
-npm package such as `@noble/curves`) to its version in the SBOM, read offline. A method called on a
-value of an asset (`cipher.doFinal`, `h.update`) is named with the provider of what made the value,
-and is not counted among the provider's sites. For each, a table says from which version it offers post-quantum algorithms:
+**Which runtime or package provides the cryptography?** Prism links an asset to a provider
+when the source and build files support the link. Ambiguous versions stay unresolved.
+For Go it reads the `go` directive in the nearest `go.mod`. For Java it reads the target release
+in the nearest Maven or Gradle build. For Node's `crypto` and WebCrypto it checks `.nvmrc`,
+`.node-version` or `engines.node`. Python's `hashlib`, `hmac` and `ssl` can depend on the
+interpreter's OpenSSL version, which the checkout alone cannot establish.
+
+Prism matches library APIs such as Bouncy Castle, pyca `cryptography` and `@noble/curves`
+to versions in the SBOM. Operations such as `cipher.doFinal` and `h.update` inherit the
+provider of the original value without adding to its site count. The table lists versions
+that introduce post-quantum capabilities and their prerequisites.
 
 | provider | from | offers |
 |---|---|---|
@@ -542,11 +532,12 @@ and is not counted among the provider's sites. For each, a table says from which
 | paramiko | 5.1.0 | `mlkem768x25519-sha256` key exchange, where `cryptography` offers ML-KEM |
 | PyCryptodome | 4.1.0 | ML-DSA; ML-KEM from 4.2.0, SLH-DSA from 4.6.0 |
 
-Each provider is listed with its sites, how many are quantum-vulnerable, and for each line of the
-table whether the stated version offers it. A Java compile target and an `engines` range state the
-oldest version the build allows, and are written so ("JDK 21 or later"): the runtime the code runs on
-may be newer. A package the table has no line for is named as such, not called unready. `prism cbom
---format text` ends with the list, the explorer's **Post-quantum** section shows it, and the
+Treat this table as upgrade guidance. **Offered** means the release supports the capability
+under the conditions listed. The backend or companion library may still need to be installed.
+Prism checks the nearest Go directive for x/crypto and go-jose and the Java target for
+JSch's JDK implementation. A lower build minimum leaves availability unknown because
+the deployed runtime can be newer. Complex ranges and prereleases can also yield unknown.
+`prism cbom --format text` ends with the list, the explorer's **Post-quantum** section shows it, and the
 CycloneDX CBOM writes each provider as a component (a `platform` for a runtime, a `library` with its
 package URL for a package) whose dependency entry `provides` the assets its sites name. A version
 that offers ML-KEM does not mean the code uses it; what changes is what an upgrade makes available.
@@ -557,6 +548,15 @@ through it and the post-quantum lines (`prism:crypto:*` properties in CycloneDX,
 JSON), and says how many sites go through a runtime instead, which is not an SBOM package. It reads
 the index, offline. In the explorer, the **Libraries** summary has a **Cryptography** section listing
 those packages, and a library's panel shows what goes through it.
+
+The package list, dependency graph and crypto analysis have separate coverage indicators.
+Without `--crypto`, no crypto summary is generated. With it, check `crypto.complete`,
+`crypto.incomplete`, exclusions and unclassified keys before interpreting a zero.
+Site counts are asset occurrences. Multiple algorithms can share one location, counted
+once in `crypto.locations` by file, line and column. `--no-tests` filters the crypto
+analysis using path conventions and keeps the package inventory intact. Oversized files,
+symlinks and unread material can limit file coverage. By default test and example paths
+are included, and gaps confined to those paths are identified in the report.
 
 Go, Java and TypeScript sites come from each language's compiler, so the name at a site is the
 declaration the compiler resolved. JavaScript and TypeScript call sites need the TypeScript

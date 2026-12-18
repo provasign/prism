@@ -10,10 +10,15 @@ import (
 	"net/url"
 	"os"
 	"path"
+	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 	"sync"
 	"time"
+
+	versions "deps.dev/util/semver"
+	"golang.org/x/mod/semver"
 )
 
 // Asking for vulnerabilities. By default nothing leaves the machine and an
@@ -38,8 +43,8 @@ const (
 )
 
 // osvEcosystems: the ecosystems whose package URLs OSV answers for.
-var osvEcosystems = map[string]bool{"npm": true, "go": true, "maven": true, "pypi": true, "cargo": true, "nuget": true,
-	"composer": true, "swift": true}
+var osvEcosystems = map[string]string{"npm": "npm", "go": "Go", "maven": "Maven", "pypi": "PyPI", "cargo": "crates.io", "nuget": "NuGet",
+	"composer": "Packagist", "swift": "SwiftURL"}
 
 // SBOMVulnerability is one known vulnerability of listed package versions.
 type SBOMVulnerability struct {
@@ -90,8 +95,27 @@ func (l *SBOMVulnLookup) notAskedText() string {
 // goPrivate reports whether GOPRIVATE, GONOPROXY or GONOSUMDB names the
 // module: its path is the organisation's own, not to be sent anywhere.
 func goPrivate(module string) bool {
+	// Respect go env -w without starting a tool in the checkout. Take the
+	// union with the process environment to avoid dropping an exclusion.
+	persisted := map[string]string{}
+	file := os.Getenv("GOENV")
+	if file == "" {
+		if dir, err := os.UserConfigDir(); err == nil {
+			file = filepath.Join(dir, "go", "env")
+		}
+	}
+	if file != "" && file != "off" {
+		data, err := os.ReadFile(file)
+		if err != nil && !os.IsNotExist(err) {
+			return true
+		}
+		for line := range strings.SplitSeq(string(data), "\n") {
+			k, v, _ := strings.Cut(line, "=")
+			persisted[k] = v
+		}
+	}
 	for _, env := range []string{"GOPRIVATE", "GONOPROXY", "GONOSUMDB"} {
-		for _, glob := range strings.Split(os.Getenv(env), ",") {
+		for _, glob := range strings.Split(os.Getenv(env)+","+persisted[env], ",") {
 			glob = strings.TrimSpace(glob)
 			if glob == "" {
 				continue
@@ -187,12 +211,12 @@ func osvAskable(lr *licenseReader, comps []*SBOMComponent, look *SBOMVulnLookup)
 			not["without a version"]++
 		case c.POMOnly:
 			not["with no artifact (a Maven platform or BOM)"]++
-		case !osvEcosystems[c.Ecosystem]:
+		case osvEcosystems[c.Ecosystem] == "":
 			not["in an ecosystem OSV does not index ("+c.Ecosystem+")"]++
 		case c.Ecosystem == "npm" && lr.privateNPM(c):
-			not["from a registry that is not the public one"]++
+			not["with private or unknown npm origin"]++
 		case c.Ecosystem == "go" && goPrivate(c.Name):
-			not["Go modules GOPRIVATE covers"]++
+			not["private Go modules"]++
 		default:
 			ask = append(ask, c)
 		}
@@ -421,13 +445,18 @@ type osvVuln struct {
 			Ecosystem string `json:"ecosystem"`
 			PURL      string `json:"purl"`
 		} `json:"package"`
-		Ranges []struct {
-			Type   string `json:"type"`
-			Events []struct {
-				Fixed string `json:"fixed"`
-			} `json:"events"`
-		} `json:"ranges"`
+		Ranges []osvRange `json:"ranges"`
 	} `json:"affected"`
+}
+
+type osvRange struct {
+	Type   string `json:"type"`
+	Events []struct {
+		Introduced   string `json:"introduced"`
+		LastAffected string `json:"last_affected"`
+		Limit        string `json:"limit"`
+		Fixed        string `json:"fixed"`
+	} `json:"events"`
 }
 
 func osvDetail(ctx context.Context, client *http.Client, api, id string) (*osvVuln, error) {
@@ -481,22 +510,139 @@ func (v *osvVuln) rating() (severity, vector string) {
 	return severity, vector
 }
 
-// fixedFor lists the versions that fix the vulnerability for c's package.
+// An OSV ECOSYSTEM range uses the package manager's version ordering.
+// SEMVER ranges use the same strict acceptance rules across ecosystems.
+var osvVersionSystem = map[string]versions.System{
+	"Maven": versions.Maven, "NuGet": versions.NuGet,
+	"PyPI": versions.PyPI, "Packagist": versions.Composer,
+}
+
+// Composer's stability names are case insensitive. Passing RC1 straight to
+// a lexical prerelease comparison would place it before beta1. Normalize
+// known prereleases to ordered numeric identifiers. Skip branch aliases and
+// patch suffixes that the generic parser would order before the release.
+var composerRelease = regexp.MustCompile(`^v?([0-9]+(?:\.[0-9]+){0,3})(?:[-._]?(dev|alpha|a|beta|b|rc|stable)[.-]?([0-9]*))?(?:\+[a-z0-9.-]+)?$`)
+
+func composerComparable(s string) string {
+	m := composerRelease.FindStringSubmatch(strings.ToLower(s))
+	if m == nil {
+		return ""
+	}
+	if m[2] == "" || m[2] == "stable" {
+		return m[1]
+	}
+	rank := map[string]string{"dev": "0", "a": "1", "alpha": "1", "b": "2", "beta": "2", "rc": "3"}
+	n := strings.TrimLeft(m[3], "0")
+	if n == "" {
+		n = "0"
+	}
+	return m[1] + "-" + rank[m[2]] + "." + n
+}
+
+func (r osvRange) fix(eco, installed string) string {
+	var system versions.System
+	switch r.Type {
+	case "SEMVER":
+		system = versions.DefaultSystem
+	case "ECOSYSTEM":
+		var ok bool
+		if system, ok = osvVersionSystem[eco]; !ok {
+			return ""
+		}
+	default:
+		return ""
+	}
+	parse := func(s string) *versions.Version {
+		if r.Type == "SEMVER" {
+			s = strings.TrimPrefix(semver.Canonical("v"+strings.TrimPrefix(s, "v")), "v")
+		} else if system == versions.Composer {
+			s = composerComparable(s)
+		}
+		if s == "" || strings.ContainsAny(s, "*<>=, \t\n") {
+			return nil
+		}
+		v, err := system.Parse(s)
+		if err != nil || v.IsWildcard() {
+			return nil
+		}
+		return v
+	}
+	current := parse(installed)
+	if current == nil {
+		return ""
+	}
+	// OSV events need not arrive in version order. Never sort the shared
+	// advisory in place. "0" is a sentinel for the beginning of history.
+	type boundary struct {
+		version *versions.Version
+		fixed   string
+	}
+	var events []boundary
+	active := len(r.Events) == 1 && r.Events[0].Fixed != ""
+	for _, e := range r.Events {
+		// A last affected version or a limit is not a fix. Withhold
+		// advice on ambiguous or malformed ranges.
+		if e.LastAffected != "" || e.Limit != "" || (e.Fixed == "") == (e.Introduced == "") {
+			return ""
+		}
+		if e.Introduced == "0" {
+			active = true
+			continue
+		}
+		version := e.Introduced
+		if e.Fixed != "" {
+			version = e.Fixed
+		}
+		v := parse(version)
+		if v == nil {
+			return ""
+		}
+		events = append(events, boundary{v, e.Fixed})
+	}
+	sort.Slice(events, func(i, j int) bool { return events[i].version.Compare(events[j].version) < 0 })
+	for i, e := range events {
+		if i+1 < len(events) && e.version.Compare(events[i+1].version) == 0 {
+			return ""
+		}
+		if e.version.Compare(current) > 0 {
+			if active {
+				return e.fixed
+			}
+			return ""
+		}
+		active = e.fixed == ""
+	}
+	return ""
+}
+
+func osvIdentity(eco, name string) string {
+	switch eco {
+	case "PyPI":
+		return pyNameSeparator.ReplaceAllString(strings.ToLower(name), "-")
+	case "NuGet", "Packagist":
+		return strings.ToLower(name)
+	}
+	return name
+}
+
+// fixedFor only recommends fixes for the affected interval containing c.
 func (v *osvVuln) fixedFor(c *SBOMComponent) []string {
+	eco := osvEcosystems[c.Ecosystem]
+	if eco == "" || c.Version == "" {
+		return nil
+	}
 	base, _, _ := strings.Cut(c.Ref, "@")
 	var out []string
 	for _, a := range v.Affected {
-		if !strings.EqualFold(a.Package.PURL, base) && !strings.EqualFold(a.Package.Name, depsDevName(c)) {
+		if a.Package.Ecosystem != eco || osvIdentity(eco, a.Package.Name) != osvIdentity(eco, depsDevName(c)) {
+			continue
+		}
+		if a.Package.PURL != "" && osvIdentity(eco, a.Package.PURL) != osvIdentity(eco, base) {
 			continue
 		}
 		for _, r := range a.Ranges {
-			if r.Type == "GIT" {
-				continue // a commit, not a version
-			}
-			for _, e := range r.Events {
-				if e.Fixed != "" {
-					out = appendUnique(out, e.Fixed)
-				}
+			if fix := r.fix(eco, c.Version); fix != "" {
+				out = appendUnique(out, fix)
 			}
 		}
 	}
