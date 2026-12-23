@@ -274,3 +274,19 @@ func TestReadinessClippedLocalImport(t *testing.T) {
 		t.Fatalf("clipped local import: %+v", got)
 	}
 }
+
+// A TypeScript pass that died at Node's heap limit is reported as that, with
+// the setting that raises the limit: the generic advice (`npx tsc --noEmit`)
+// passes on such a project and fixes nothing.
+func TestReadinessTypeScriptOutOfMemory(t *testing.T) {
+	got := Readiness(t.TempDir(), []string{"js-ts: typescript analysis ran out of memory at a 4096 MB heap limit in project packages/web/tsconfig.json (4310 files); set GROVE_TS_HEAP_MB to raise it (for example GROVE_TS_HEAP_MB=8192)"})
+	if len(got) != 1 || got[0].Language != "typescript" {
+		t.Fatalf("issues = %+v", got)
+	}
+	if !strings.Contains(got[0].Problem, "ran out of memory") || !strings.Contains(got[0].Problem, "packages/web/tsconfig.json") {
+		t.Errorf("problem = %q", got[0].Problem)
+	}
+	if !strings.Contains(got[0].Fix, "GROVE_TS_HEAP_MB") || strings.Contains(got[0].Fix, "tsc --noEmit") {
+		t.Errorf("fix = %q", got[0].Fix)
+	}
+}
