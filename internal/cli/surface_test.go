@@ -65,6 +65,19 @@ func TestCLISteeringInstructionsForOS(t *testing.T) {
 	}
 }
 
+// Agents start with the first command the block names, so the change-impact
+// rule has to come before the search commands.
+func TestCLISteeringPutsChangeImpactFirst(t *testing.T) {
+	got := cliSteeringInstructionsForOS("linux")
+	impact, search := strings.Index(got, "prism change-impact"), strings.Index(got, "prism search")
+	if impact < 0 || search < 0 || impact > search {
+		t.Errorf("change-impact at %d, search at %d: want change-impact first", impact, search)
+	}
+	if !strings.Contains(got, "Run it from the\nrepository root") {
+		t.Error("the block should say where to run prism")
+	}
+}
+
 // CLI and MCP steering carry the same verify obligation: optional, never a
 // required closing step (stack audit 2026-10-20, policy drift).
 func TestCLISteeringVerificationOptional(t *testing.T) {

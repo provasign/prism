@@ -194,10 +194,23 @@ func unregisterMCPTools(projectDir string, harnesses []string) {
 // The --path note: agents piped search output to `grep <file>` and kept only
 // the file's header line (14 times in dubbo pr16325 and zod pr6144, 108
 // sessions, 2026-10-20), then searched again.
+// The change-impact rule comes before the command list: agents asked what a
+// change would affect started with the first command listed, a search, and on a
+// name many types share they never got to change-impact (grafana CheckHealth,
+// 0 of 3 sessions; 3 of 3 with the rule first, task cost 0.82x over the two
+// grafana questions, 2026-12-24).
 const cliSteeringInstructions = `
 ## Prism — context delivery
 
-Prism is installed as the ` + "`prism`" + ` command; ` + core.CLISteeringMarker + `.
+Prism is installed as the ` + "`prism`" + ` command; ` + core.CLISteeringMarker + `. Run it from the
+repository root.
+
+Before ` + core.ImpactRequiredFor + `, you MUST run
+prism change-impact Type.method --format text first. When asked what a proposed
+change would affect, use change-impact even if no edit has been decided. Its sites
+are the inventory your plan must cover. If you don't know where the symbol is, find
+it first, then run change-impact.
+
 You MUST use prism, not grep/rg/find, whenever you search for source code in this
 repository, for the whole session, not only at the start:
   search for a name or string     -> prism search term [term2 ...] --scope text --format text
@@ -207,17 +220,11 @@ repository, for the whole session, not only at the start:
   callers, implementations, tests -> prism query --terms Name,Other --format text
 Once you know the file and lines you need, read just those lines;
 no further search is needed for that.
-Before ` + core.ImpactRequiredFor + `, you MUST run
-prism change-impact Type.method --format text first.
 Known symbol: run change-impact or lookup on it directly, not a search for its name.
 grep, head and tail stay fine for build, test and log output, never for source code.
 
 Always add ` + "`--format text`" + `. Single-quote names that contain $. Put the terms you
 already know into one command (up to 10).
-
-Change-impact sites are the inventory your plan must cover. If you don't know
-where the symbol is, find it first, then run change-impact. When asked what a
-proposed change would affect, use change-impact even if no edit has been decided.
 
 Obligations:
   - Relay change-impact sites as-is; ` + core.ImpactOptionalFor + ` can proceed from
