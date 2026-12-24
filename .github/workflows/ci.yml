@@ -34,6 +34,23 @@ jobs:
           sudo apt-get update && sudo apt-get install -y ripgrep
           npm install --prefix "$RUNNER_TEMP/prism-ts" --ignore-scripts --no-audit --no-fund typescript@5.9.2
           echo "GROVE_TEST_TYPESCRIPT=$RUNNER_TEMP/prism-ts/node_modules/typescript" >> "$GITHUB_ENV"
+      # The final address of a redirect is read differently in Windows
+      # PowerShell 5.1 and PowerShell 7; the installer has to work in both.
+      # Read as `irm | iex` delivers it: UTF-8 text, not a script file.
+      - name: Installer dry run (Windows PowerShell 5.1)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $out = & ([scriptblock]::Create((Get-Content install.ps1 -Raw -Encoding UTF8))) -DryRun 6>&1 | Out-String
+          $out
+          if ($out -notmatch 'would install prism v\d+\.\d+\.\d+ ') { exit 1 }
+      - name: Installer dry run (PowerShell 7)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $out = & ([scriptblock]::Create((Get-Content install.ps1 -Raw -Encoding UTF8))) -DryRun 6>&1 | Out-String
+          $out
+          if ($out -notmatch 'would install prism v\d+\.\d+\.\d+ ') { exit 1 }
       - name: Test (linux, race detector)
         if: runner.os == 'Linux'
         env:
