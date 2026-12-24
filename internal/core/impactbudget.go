@@ -11,8 +11,8 @@ import (
 // 6-method jackson batch (58.8k characters) and hono Hono.request (77k) both
 // went that way on 2026-10-11 and the agents grepped instead. Past the budget
 // the answer is shortened in steps that keep every site: evidence lines go
-// first, then sites are grouped per file, and only then do sites become
-// per-file counts.
+// first, then sites are grouped per file and then per folder, and only then do
+// sites lose their names, and last their line numbers.
 const impactTextBudget = 36000
 
 // Site lines in the two change_impact layouts (graphtext.go): flat
@@ -88,6 +88,14 @@ func CompactImpactTextTo(text string, budget int) string {
 	if len(grouped)+len(note2) <= budget {
 		return note2 + grouped
 	}
+	// Step 2b: the same rows with each folder written once. A deep package path
+	// repeated over many files can cost more than the names it pushes out
+	// (jackson JsonSerializer.serialize: 110 files under one 45-character prefix).
+	folders := groupImpactFolders(grouped)
+	note2b := "// evidence omitted and sites grouped per folder, then file (folder/ then file: Name:line ...) to fit one answer\n"
+	if len(folders)+len(note2b) <= budget {
+		return note2b + folders
+	}
 	// Step 3: per file, line numbers only (path (n): line line ...).
 	lines := groupImpactSites(kept, siteLines)
 	note3 := "// evidence and caller names omitted to fit one answer: per file, the site count and line numbers\n"
@@ -97,6 +105,44 @@ func CompactImpactTextTo(text string, budget int) string {
 	// Step 4: per-file counts.
 	return "// too many sites for one answer: per-file site counts only; change_impact on one name, or search with paths, lists a file's sites\n" +
 		groupImpactSites(kept, siteCounts)
+}
+
+// impactFileRow is one file's row in the grouped forms, in editSites
+// ("  dir/F.java (2): 4:9 9:9") or a caller list ("  dir/F.java: A.one:3").
+var impactFileRow = regexp.MustCompile(`^  ([^\s:]+/)([^\s/:]+(?: \(\d+\))?: .*)$`)
+
+// groupImpactFolders writes a folder shared by several file rows of one list
+// once, with its files indented under it, the layout search answers use. A
+// folder with a single row keeps its full path. Every row is kept.
+func groupImpactFolders(text string) string {
+	var out, order []string
+	rows := map[string][]string{}
+	flush := func() {
+		for _, dir := range order {
+			if len(rows[dir]) == 1 {
+				out = append(out, "  "+dir+rows[dir][0])
+				continue
+			}
+			out = append(out, "  "+dir)
+			for _, r := range rows[dir] {
+				out = append(out, "    "+r)
+			}
+		}
+		order, rows = nil, map[string][]string{}
+	}
+	for _, l := range strings.Split(text, "\n") {
+		if m := impactFileRow.FindStringSubmatch(l); m != nil {
+			if _, seen := rows[m[1]]; !seen {
+				order = append(order, m[1])
+			}
+			rows[m[1]] = append(rows[m[1]], m[2])
+			continue
+		}
+		flush()
+		out = append(out, l)
+	}
+	flush()
+	return strings.Join(out, "\n")
 }
 
 type siteForm int

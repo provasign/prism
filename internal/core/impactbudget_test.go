@@ -182,3 +182,45 @@ func TestShortenedImpactKeepsTrustNotes(t *testing.T) {
 		t.Errorf("evidence should go first:\n%s", got)
 	}
 }
+
+// Before names go, a folder shared by many files is written once. Every file
+// row must come back unchanged when its folder is put in front again
+// (jackson JsonSerializer.serialize: 110 files under one long package path).
+func TestShortenedImpactGroupsFoldersBeforeDroppingNames(t *testing.T) {
+	const dir = "src/main/java/com/example/very/long/package/path/"
+	var b strings.Builder
+	b.WriteString("editSites (81 in 41 files; every occurrence this change touches, by file as path (count): line:col ...):\n")
+	for f := 0; f < 40; f++ {
+		fmt.Fprintf(&b, "  %s%s/F%d.java (2): %d:9 %d:9\n", dir, []string{"a", "b"}[f/20], f, f+10, f+90)
+	}
+	b.WriteString("  other/One.java (1): 7:3\ncallers (81):\n")
+	for f := 0; f < 40; f++ {
+		fmt.Fprintf(&b, "  C%d.run  %s%s/F%d.java:%d\n  C%d.stop  %s%s/F%d.java:%d  [test]\n",
+			f, dir, []string{"a", "b"}[f/20], f, f+10, f, dir, []string{"a", "b"}[f/20], f, f+90)
+	}
+	b.WriteString("  One.go  other/One.java:7\nfamilyCompleteness: closed\n")
+	perFile := groupImpactSites(strings.Split(b.String(), "\n"), siteNames)
+
+	got := CompactImpactTextTo(b.String(), len(perFile)-500)
+	if !strings.Contains(got, "grouped per folder") || len(got) > len(perFile)-500 {
+		t.Fatalf("folder form expected within budget, got %d characters:\n%.400s", len(got), got)
+	}
+	var back []string
+	folder := ""
+	for _, l := range strings.Split(got, "\n")[1:] {
+		switch {
+		case strings.HasPrefix(l, "    "):
+			back = append(back, "  "+folder+strings.TrimSpace(l))
+		case strings.HasPrefix(l, "  ") && strings.HasSuffix(l, "/"):
+			folder = strings.TrimSpace(l)
+		default:
+			back = append(back, l)
+		}
+	}
+	if r := strings.Join(back, "\n"); r != perFile {
+		t.Errorf("rows changed by folder grouping:\n%s\n--- want\n%s", r, perFile)
+	}
+	if !strings.Contains(got, "  other/One.java (1): 7:3") {
+		t.Error("a folder with one file should keep its full path")
+	}
+}
