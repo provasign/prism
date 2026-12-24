@@ -175,6 +175,10 @@ Kotlin, Objective-C, COBOL, and JCL, through the embedded Grove engine.
   [docs/MULTI_REPO.md](MULTI_REPO.md#what-is-recorded-per-language).
 - `prism doctor` reports each language's indexing and resolution tier and its limitations
   (Grove's own capability manifest) under its `languages` key, alongside index and engine status.
+- TypeScript and JavaScript are analyzed in a Node process. Its heap limit is half the machine's
+  memory (on Linux, half the container's limit when that is lower), between 2 GB and 16 GB. If a
+  monorepo's largest project needs more, `prism index` says the analysis ran out of memory and names
+  the project; set `GROVE_TS_HEAP_MB` (in MB) to raise the limit, then index again.
 
 ## Interfaces
 

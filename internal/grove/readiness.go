@@ -80,6 +80,12 @@ func Readiness(root string, native []string) []ReadinessIssue {
 			case strings.Contains(reason, "node executable not found"):
 				add("typescript", "Node.js is not on PATH, so the TypeScript compiler cannot run",
 					"install Node.js and the project's dependencies (`"+jsInstallCommand(root)+"`), then `prism index`")
+			case strings.Contains(reason, "ran out of memory"):
+				// The Node process hit its heap limit. `tsc --noEmit` passes on
+				// such a project (it checks one config at a time), so the advice
+				// below this case sent people the wrong way.
+				add("typescript", "TypeScript compiler analysis ran out of memory: "+reason,
+					"set GROVE_TS_HEAP_MB to a larger heap limit in MB (the message names a value), then `prism index`")
 			case strings.Contains(reason, "timed out"), strings.Contains(reason, "bootstrap failed"),
 				strings.Contains(reason, "no edges produced"), strings.Contains(reason, "decode failed"):
 				add("typescript", "TypeScript compiler analysis did not complete: "+reason,
