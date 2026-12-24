@@ -2,6 +2,7 @@ package core
 
 import (
 	"fmt"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -112,5 +113,72 @@ func TestCompactImpactShrinksPartitionFirst(t *testing.T) {
 	}
 	if strings.Contains(got, "docs/f.md:1:") || strings.Contains(got, "evidence lines omitted") {
 		t.Errorf("partition list kept or evidence dropped:\n%s", got[:400])
+	}
+}
+
+// Shortening an answer must not lose a site's name while a named form fits.
+// The callers' lines come from the real renderer: the "[at line:col]" note
+// added to them in v0.87.32 did not match the site pattern, so every caller of
+// a large family was dropped as evidence and only its file header was left
+// (guava ForwardingObject.delegate: 289 callers, agents rebuilt the names with
+// scripts, 2026-12-23).
+func TestShortenedImpactKeepsEveryCallerName(t *testing.T) {
+	files := map[string]string{
+		"go.mod": "module ex\n\ngo 1.22\n",
+		// A long path makes the renderer pick the layout with a header per file.
+		"internal/services/accounts/w.go": "package ex\n\ntype W struct{}\n\nfunc (W) Value(n int) int { return n }\n",
+	}
+	var names []string
+	for f := 0; f < 6; f++ {
+		var b strings.Builder
+		b.WriteString("package ex\n")
+		for c := 0; c < 10; c++ {
+			name := fmt.Sprintf("caller%dx%d", f, c)
+			names = append(names, name)
+			fmt.Fprintf(&b, "\nfunc %s(w W) int {\n\treturn w.Value(%d)\n}\n", name, c)
+		}
+		files[fmt.Sprintf("internal/services/accounts/use%d.go", f)] = b.String()
+	}
+	full := callCompact(t, compactFixture(t, files), "change_impact", map[string]any{"name": "W.Value"})
+	if strings.Count(full, "  [at ") != len(names) {
+		t.Fatalf("fixture: want %d callers with a position note:\n%s", len(names), full)
+	}
+	if !strings.Contains(full, "\n    caller0x0  line ") {
+		t.Fatalf("fixture: want the layout with a header per file:\n%s", full)
+	}
+	grouped := false
+	for budget := len(full) - 1; ; budget -= 50 {
+		got := CompactImpactTextTo(full, budget)
+		if strings.Contains(got, "caller names omitted") || strings.Contains(got, "per-file site counts only") {
+			break
+		}
+		if len(got) > budget {
+			t.Fatalf("budget %d: got %d characters", budget, len(got))
+		}
+		for _, n := range names {
+			if !regexp.MustCompile(`\b` + n + `(?:  line \d+|  \S+:\d+|:\d+)`).MatchString(got) {
+				t.Fatalf("budget %d of %d lost %s:\n%s", budget, len(full), n, got)
+			}
+		}
+		grouped = grouped || strings.Contains(got, "sites grouped per file")
+	}
+	if !grouped {
+		t.Error("the per-file form was never reached")
+	}
+}
+
+// Notes that say how far to trust a site stay with it; only positions that
+// editSites repeats go.
+func TestShortenedImpactKeepsTrustNotes(t *testing.T) {
+	text := "editSites (3 in 1 files; every occurrence this change touches, by file as path (count): line:col ...):\n  a.py (3): 4:9 9:9 12:3\n" +
+		"callers (3):\n  a.py:\n    A.one  line 3  [at 4:9]\n    A.two  line 8  [by name at 9:9]\n    A.three  line 11  [test]  [itself calls the change set at 12:3]\n      evidence(" + strings.Repeat("x", 400) + ")\n"
+	got := CompactImpactTextTo(text, len(text)-300)
+	for _, want := range []string{"A.one  line 3", "A.two  line 8  [by name at 9:9]", "A.three  line 11  [test]  [itself calls the change set at 12:3]"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("lost %q:\n%s", want, got)
+		}
+	}
+	if strings.Contains(got, "evidence(x") {
+		t.Errorf("evidence should go first:\n%s", got)
 	}
 }
