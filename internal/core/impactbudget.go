@@ -17,12 +17,19 @@ const impactTextBudget = 36000
 
 // Site lines in the two change_impact layouts (graphtext.go): flat
 // "  Name  path:line" and, under a "  path:" header, grouped "    Name  line N".
-// Either may end in "  (via X)" and/or "  [test]". Evidence and signature
-// lines are indented 4 (flat) or 6 (grouped) and never match these.
+// Either may end in "  (via X)" and any number of "  [...]" notes: "[test]",
+// "[at 4:9]", "[by name at 4:9]", "[itself calls the change set at 4:9]".
+// Evidence and signature lines are indented 4 (flat) or 6 (grouped) and never
+// match these. A new note must stay bracketed at the end of the line, or the
+// steps below take the site for evidence and drop it.
 var (
-	impactSiteLine    = regexp.MustCompile(`^  (\S+)  (\S+):(\d+)((?:  \(via [^)]*\))?(?:  \[test\])?)$`)
-	impactGroupedSite = regexp.MustCompile(`^    (\S+)  line (\d+)((?:  \(via [^)]*\))?(?:  \[test\])?)$`)
+	impactSiteLine    = regexp.MustCompile(`^  (\S+)  (\S+):(\d+)((?:  \(via [^)]*\))?(?:  \[[^\]]*\])*)$`)
+	impactGroupedSite = regexp.MustCompile(`^    (\S+)  line (\d+)((?:  \(via [^)]*\))?(?:  \[[^\]]*\])*)$`)
 	impactGroupHeader = regexp.MustCompile(`^  (\S+):$`)
+	// impactResolvedAt is the note giving compiler-resolved call positions.
+	// editSites lists the same positions; name-matched ones ("[by name at")
+	// say how far to trust the site, so they stay.
+	impactResolvedAt = regexp.MustCompile(`  \[at [0-9:, ]+\]`)
 )
 
 // dropImpactEvidence removes evidence/signature lines and keeps every site.
@@ -58,9 +65,22 @@ func CompactImpactTextTo(text string, budget int) string {
 	// Step 1: drop evidence/signature lines, keep every site line.
 	kept := dropImpactEvidence(text)
 	step1 := strings.Join(kept, "\n")
-	note1 := "// evidence lines omitted to fit one answer; change_impact on a single name shows them\n"
+	note1 := "// evidence lines omitted to fit one answer; every site is listed\n"
 	if len(step1)+len(note1) <= budget {
 		return note1 + step1
+	}
+	// Step 1b: the resolved call positions beside each caller repeat editSites.
+	if strings.Contains(text, "editSites (") {
+		for i, l := range kept {
+			if impactSiteLine.MatchString(l) || impactGroupedSite.MatchString(l) {
+				kept[i] = impactResolvedAt.ReplaceAllString(l, "")
+			}
+		}
+		step1 = strings.Join(kept, "\n")
+		note1 = "// evidence lines and the call positions beside callers omitted to fit one answer; every site is listed, every position is in editSites\n"
+		if len(step1)+len(note1) <= budget {
+			return note1 + step1
+		}
 	}
 	// Step 2: group sites per file (path: Name:line ...).
 	grouped := groupImpactSites(kept, siteNames)
