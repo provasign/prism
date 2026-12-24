@@ -106,8 +106,10 @@ info "Platform: ${OS}-${ARCH}"
 VERSION="${VERSION:-}"
 if [ -z "$VERSION" ]; then
   info "Resolving latest release…"
-  VERSION="$(curl -fsSL "https://api.github.com/repos/${REPO}/releases/latest" \
-    | grep '"tag_name"' | sed 's/.*"tag_name": *"\([^"]*\)".*/\1/')"
+  # The release page redirects to the tag. The GitHub API answers 403 once a
+  # shared address (a CI runner, an office network) has used its hourly quota.
+  LATEST_URL="$(curl -fsSLI -o /dev/null -w '%{url_effective}' "https://github.com/${REPO}/releases/latest" || true)"
+  case "$LATEST_URL" in */releases/tag/*) VERSION="${LATEST_URL##*/}" ;; esac
   [ -n "$VERSION" ] || die "could not determine latest version — set VERSION=vX.Y.Z"
 fi
 info "Version: ${VERSION}"

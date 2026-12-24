@@ -9,6 +9,8 @@
 #   $env:PRISM_STOP_SERVERS=1        stop running `prism mcp` servers first
 #                                    (default: the old binary is moved aside;
 #                                    each server switches on its next request)
+#   -DryRun                          resolve the release and stop; nothing is
+#                                    downloaded or changed
 #   $env:PRISM_REQUIRE_PROVENANCE=1  fail unless `gh attestation verify` passes
 #
 # Supported platforms: windows-amd64, windows-arm64 (falls back to the amd64
@@ -20,7 +22,8 @@
 param(
   [string]$Version    = $env:VERSION,
   [string]$InstallDir = $env:INSTALL_DIR,
-  [switch]$StopServers = ($env:PRISM_STOP_SERVERS -eq "1")
+  [switch]$StopServers = ($env:PRISM_STOP_SERVERS -eq "1"),
+  [switch]$DryRun
 )
 $ErrorActionPreference = "Stop"
 
@@ -56,11 +59,16 @@ function Stop-RunningPrismMcps {
 # ── Version resolution ───────────────────────────────────────────────────────
 if (-not $Version) {
   info "Resolving latest release…"
-  $rel = Invoke-RestMethod "https://api.github.com/repos/$REPO/releases/latest"
-  $Version = $rel.tag_name
+  # The release page redirects to the tag. The GitHub API answers 403 once a
+  # shared address (a CI runner, an office network) has used its hourly quota.
+  $page = Invoke-WebRequest "https://github.com/$REPO/releases/latest" -Method Head -UseBasicParsing
+  # PowerShell 7 and Windows PowerShell 5.1 keep the final address in different places.
+  $final = if ($page.BaseResponse.RequestMessage) { $page.BaseResponse.RequestMessage.RequestUri.AbsoluteUri } else { $page.BaseResponse.ResponseUri.AbsoluteUri }
+  if ($final -match '/releases/tag/([^/]+)$') { $Version = $Matches[1] }
   if (-not $Version) { die "Could not determine latest version — set VERSION=vX.Y.Z" }
 }
 info "Version: $Version"
+if ($DryRun) { info "Dry run: would install $PRODUCT $Version (windows-$ARCH) to $InstallDir"; return }
 
 $BASE = "https://github.com/$REPO/releases/download/$Version"
 # REL-04: a fresh private directory, not a predictable name in %TEMP%.
