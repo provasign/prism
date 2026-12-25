@@ -593,6 +593,8 @@ func workspaceTrace(args []string) int {
 			server = v
 		case "--depth":
 			opts.Depth, err = it.positiveInt()
+		case "--tables":
+			opts.Tables = true
 		case "--up":
 			opts.Up = true
 		case "--down":
@@ -737,6 +739,9 @@ func workspaceExport(push bool, args []string) int {
 		fmt.Fprintf(os.Stderr, "workspace push: the server accepts bundle format %d, so %d served and %d called HTTP route(s) and gRPC method(s) were not uploaded; upgrade the link server to record them\n",
 			sent, serves, calls)
 	}
+	if n := before.Tables + before.Programs; n > 0 && sent < linkserver.GatewayFormat {
+		fmt.Fprintf(os.Stderr, "workspace push: the server accepts bundle format %d, so %d use(s) of tables and mainframe programs were not uploaded; upgrade the link server\n", sent, n)
+	}
 	if before.Messages > 0 && sent < linkserver.GatewayFormat {
 		fmt.Fprintf(os.Stderr, "workspace push: the server accepts bundle format %d, so %d place(s) that take or send a message were not uploaded; upgrade the link server\n", sent, before.Messages)
 	}
@@ -757,6 +762,9 @@ func workspaceExport(push bool, args []string) int {
 	}
 	if s := b.Boundaries; s != nil && s.Messages+s.Forwards > 0 {
 		routes += fmt.Sprintf(", %d place(s) that take or send a message, %d gateway rule(s)", s.Messages, s.Forwards)
+	}
+	if s := b.Boundaries; s != nil && s.Tables+s.Programs > 0 {
+		routes += fmt.Sprintf(", %d use(s) of a table, %d of a mainframe program", s.Tables, s.Programs)
 	}
 	fmt.Printf("pushed %s@%s (%s) to %s: %d reference(s), %d declaration(s)%s\n", b.Repo, shortSHA(b.SHA), branch, server, len(b.Refs), len(b.Defs), routes)
 	return 0

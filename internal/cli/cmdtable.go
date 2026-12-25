@@ -260,7 +260,7 @@ var commandTable = []*command{
                                   --format text|json  Output format (default: text)
                                   Construct runner commands; judge broader validation from gaps
 `},
-	{name: "workspace", flags: "--id= --no-index --trusted -o= --output= --server= --repo= --ref= --link --depth= --up --down --format= --json", run: cmdWorkspace, help: `  prism workspace                Linked repositories: path, branch, commit, index, how linked
+	{name: "workspace", flags: "--id= --no-index --trusted -o= --output= --server= --repo= --ref= --link --depth= --up --down --tables --format= --json", run: cmdWorkspace, help: `  prism workspace                Linked repositories: path, branch, commit, index, how linked
                                   add <path>... [--id <name>] [--no-index]
                                                             Link local checkouts: written to prism.yaml, made
                                                             visible from both, and indexed if never indexed
@@ -272,11 +272,15 @@ var commandTable = []*command{
                                   export [-o|--output <file>]  Write this repository's link bundle (no source bodies)
                                   push [--server <url>]     Upload it to the link server (workspace_server)
                                     export and push: [--repo <id>] [--ref <commit>] name the bundle
-                                  trace <route> [--depth <n>] [--up|--down]
+                                  trace <route> [--depth <n>] [--up|--down] [--tables]
                                                             Follow a route ("POST /api/orders") or an rpc
                                                             ("CartService/AddItem") across the uploaded
                                                             repositories: what its handler calls in other
-                                                            services, and which of their routes lead to it
+                                                            services, and which of their routes lead to it.
+                                                            Or a "topic <name>", "message <type>",
+                                                            "table <name>", "program <name>" or
+                                                            "transaction <id>". --tables adds the
+                                                            tables a route uses
                                                             [--server <url>] [--format text|json] (--json is the same)
                                   remove <id>               Unlink; the checkout is not touched
                                   discover [--link]         Related checkouts found in manifests

@@ -35,6 +35,7 @@ const (
 type TraceOptions struct {
 	Depth    int  // services away from the asked route; 0 means 3
 	Up, Down bool // neither set means both
+	Tables   bool // follow the tables a route uses, down
 }
 
 // TraceCall is a call from one repository to a route of another.
@@ -81,6 +82,7 @@ type TraceResult struct {
 }
 
 type tracer struct {
+	tables   bool
 	ctx      context.Context
 	server   string
 	defs     map[string]linkserver.DefineAnswer
@@ -122,17 +124,13 @@ func TraceRoute(ctx context.Context, server, name string, opts TraceOptions) (*T
 	}
 	ctx, cancel := context.WithTimeout(ctx, 60*time.Second)
 	defer cancel()
-	t := &tracer{ctx: ctx, server: server, defs: map[string]linkserver.DefineAnswer{}, older: map[string]bool{}}
+	t := &tracer{ctx: ctx, server: server, tables: opts.Tables, defs: map[string]linkserver.DefineAnswer{}, older: map[string]bool{}}
 	res := &TraceResult{Asked: name, Depth: depth, Down: down, Up: up, Roots: []*TraceNode{}}
 	for _, key := range keys {
 		roots := t.serving(key, "")
 		if len(roots) == 0 && len(keys) == 1 && up {
 			// Nobody uploaded serves it: it may still be called.
-			note := "no uploaded repository serves it"
-			if boundary.IsMessageKey(key) {
-				note = "no uploaded repository takes it"
-			}
-			roots = []*TraceNode{{Route: name, Key: key, Note: note}}
+			roots = []*TraceNode{{Route: name, Key: key, Note: notServed(key)}}
 		}
 		for _, n := range roots {
 			if down && n.Repo != "" {
@@ -211,7 +209,7 @@ func (t *tracer) serving(key, repo string) []*TraceNode {
 			sha = sha[:8]
 		}
 		for _, d := range r.Defs {
-			if d.Kind != "http-route" && d.Kind != "grpc-method" && d.Kind != "message-consumer" {
+			if d.Kind != "http-route" && d.Kind != "grpc-method" && d.Kind != "message-consumer" && d.Kind != "program" && d.Kind != "table" {
 				continue
 			}
 			// A handler written in place has no name of its own.
@@ -239,7 +237,15 @@ func grpcContract(name string) string {
 // servers are the uploaded repositories that serve what a call names.
 func (t *tracer) servers(from string, c linkserver.Reach) (nodes []*TraceNode, how string) {
 	exact := t.serving(c.Key, "")
-	if boundary.IsMessageKey(c.Key) {
+	if boundary.IsNamedKey(c.Key) {
+		if boundary.IsTableKey(c.Key) {
+			for _, n := range exact {
+				if boundary.SameDatabase(n.def.Service, c.Target) {
+					nodes = append(nodes, n)
+				}
+			}
+			return nodes, matchedBy(c.Key)
+		}
 		return exact, matchedBy(c.Key)
 	}
 	if strings.HasPrefix(c.Key, "grpc:") {
@@ -334,6 +340,9 @@ func (t *tracer) down(n *TraceNode, depth int, seen map[string]bool) {
 		return
 	}
 	for _, c := range n.def.Reaches {
+		if boundary.IsTableKey(c.Key) && !t.tables {
+			continue
+		}
 		if t.nodes >= traceMaxNodes || t.ctx.Err() != nil {
 			return
 		}
@@ -370,7 +379,7 @@ func (t *tracer) up(n *TraceNode, depth int, seen map[string]bool) {
 		req.Keys = append(req.Keys, k)
 	}
 	public := map[string][]passage{}
-	if !route.GRPC && !boundary.IsMessageKey(n.Key) {
+	if !route.GRPC && !boundary.IsNamedKey(n.Key) {
 		public[n.Key] = publicRoutes(t.define, route.Service, n.Key)
 		for _, p := range public[n.Key] {
 			req.Keys = append(req.Keys, p.key)
@@ -398,11 +407,14 @@ func (t *tracer) up(n *TraceNode, depth int, seen map[string]bool) {
 			if other := boundary.ServiceName(st.Target); !route.GRPC && !c.named && c.via == nil && other != "" && route.Service != "" && other != strings.ToLower(route.Service) && !boundary.NamedByDirectory(n.def.Via) {
 				continue
 			}
+			if boundary.IsTableKey(n.Key) && !boundary.SameDatabase(n.def.Service, st.Target) {
+				continue
+			}
 			call := &TraceCall{Repo: name, File: linkserver.CleanName(st.File, 1024), Line: st.Line, Key: n.Key,
 				Target: linkserver.CleanName(st.Target, 256), Text: linkserver.CleanLine(st.Text, "")}
 			how := "method and path"
 			switch {
-			case boundary.IsMessageKey(n.Key):
+			case boundary.IsNamedKey(n.Key):
 				how = matchedBy(n.Key)
 			case c.via != nil:
 				_, asked, _ := strings.Cut(c.via.key, " ")
@@ -465,7 +477,7 @@ func routeOfKey(key string) string {
 			return rest
 		}
 	}
-	if kind, name, ok := strings.Cut(key, ":"); ok && boundary.IsMessageKey(key) {
+	if kind, name, ok := strings.Cut(key, ":"); ok && boundary.IsNamedKey(key) {
 		return strings.Replace(kind, "event", "message", 1) + " " + name
 	}
 	return key
@@ -505,34 +517,35 @@ func (r *TraceResult) Text() string {
 	return b.String()
 }
 
-// served and called are the words for a node: a route is served and called,
-// a message is taken and sent.
-func (n *TraceNode) served() string {
-	if boundary.IsMessageKey(n.Key) {
-		return "taken"
+// words are how a kind of node is spoken of: a route is served and called,
+// a message taken and sent.
+type words struct{ served, called, missing string }
+
+func nodeWords(key string) words {
+	switch {
+	case boundary.IsMessageKey(key):
+		return words{"taken", "sent", "no uploaded repository takes it"}
+	case boundary.IsTableKey(key):
+		return words{"created", "used", "no uploaded repository creates it"}
+	case boundary.IsProgramKey(key):
+		return words{"defined", "called", "no uploaded repository has it"}
 	}
-	return "served"
+	return words{"served", "called", "no uploaded repository serves it"}
 }
 
-func (n *TraceNode) called() string {
-	if boundary.IsMessageKey(n.Key) {
-		return "sent"
-	}
-	return "called"
-}
-
-func notServed(key string) string {
-	if boundary.IsMessageKey(key) {
-		return "no uploaded repository takes it"
-	}
-	return "no uploaded repository serves it"
-}
+func (n *TraceNode) served() string { return nodeWords(n.Key).served }
+func (n *TraceNode) called() string { return nodeWords(n.Key).called }
+func notServed(key string) string   { return nodeWords(key).missing }
 
 // matchedBy says what two sides of a message have in common.
 func matchedBy(key string) string {
 	switch {
 	case strings.HasPrefix(key, "event:"):
 		return "message type"
+	case boundary.IsTableKey(key):
+		return "table name"
+	case boundary.IsProgramKey(key):
+		return "program name"
 	case strings.HasPrefix(key, "topic:${"):
 		return "the setting that names the queue"
 	}

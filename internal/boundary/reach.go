@@ -111,6 +111,10 @@ func Reach(res *Result, syms []Symbol, read func(file string) []string, callersO
 		}
 		sort.Slice(e.Reaches, func(i, j int) bool {
 			a, b := e.Reaches[i], e.Reaches[j]
+			// Tables last: they are many, and the list is cut.
+			if x, y := IsTableKey(a.Key), IsTableKey(b.Key); x != y {
+				return y
+			}
 			if a.File != b.File {
 				return a.File < b.File
 			}
