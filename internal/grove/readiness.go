@@ -93,22 +93,25 @@ func Readiness(root string, native []string) []ReadinessIssue {
 			}
 		case strings.HasPrefix(d, "java: "):
 			reason := strings.TrimPrefix(d, "java: ")
+			// A pass that ran without the library classpath counts as a
+			// completed pass, so an index with no file change does not run it
+			// again: the classpath fixes below say --force.
 			switch {
 			case strings.Contains(reason, "no JDK"):
 				add("java", "no JDK 11+ found (JAVA_HOME, PATH, macOS java_home, Homebrew openjdk), so javac cannot resolve calls",
 					"install the JDK the project builds with (see its pom.xml/build.gradle) or set JAVA_HOME to it, then `prism index`")
 			case strings.Contains(reason, "Maven classpath not resolvable"):
 				add("java", "the project's Maven dependencies are not in the local repository, so types from libraries are unresolved",
-					"build the project once (`mvn -q -DskipTests compile` in "+root+"), then `prism index`")
+					"build the project once (`mvn -q -DskipTests compile` in "+root+"), then `prism index --force`")
 			case strings.Contains(reason, "Gradle classpath not resolvable"):
 				add("java", "the project's Gradle dependencies could not be resolved, so types from libraries are unresolved",
-					"build the project once (`./gradlew classes` in "+root+"), then `prism index`")
+					"build the project once (`./gradlew classes` in "+root+"), then `prism index --force`")
 			case strings.Contains(reason, "mvn not found"):
 				add("java", "Maven is not on PATH, so the project's library classpath is unavailable",
-					"install Maven, build the project once (`mvn -q -DskipTests compile`), then `prism index`")
+					"install Maven, build the project once (`mvn -q -DskipTests compile`), then `prism index --force`")
 			case strings.Contains(reason, "no Gradle wrapper or gradle executable"):
 				add("java", "neither a Gradle wrapper nor gradle is available, so the project's library classpath is unavailable",
-					"install Gradle, build the project once, then `prism index`")
+					"install Gradle, build the project once, then `prism index --force`")
 			case strings.Contains(reason, "javac resolver failed"), strings.Contains(reason, "javac resolver JSON decode failed"):
 				add("java", "javac resolution did not complete: "+reason,
 					"check that the project compiles (`mvn -q -o compile` or `gradle compileJava`), then `prism index`")
