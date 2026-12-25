@@ -1653,7 +1653,7 @@ func TestWorkspaceChangeImpactCSharpUnsupported(t *testing.T) {
 	}
 	t.Chdir(lib)
 	out := captureStdout(func() { cmdChangeImpact([]string{"Codec.Parse", "--format", "text"}) })
-	if !strings.Contains(out, "C# references across repositories are not supported") {
+	if !strings.Contains(out, "C# references are recorded in uploads to a link server, not in a linked checkout's index") {
 		t.Fatalf("the C# reason is not given:\n%s", out)
 	}
 	for _, l := range strings.Split(out, "\n") {

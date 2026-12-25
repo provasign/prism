@@ -378,6 +378,42 @@ declaration and what sends one as a reference, under one key: the name of the qu
 - Not read: IBM MQ's own classes, bindings declared apart from the listener, a mediator that hands
   events on inside one process, and names computed at run time, which are counted as gaps.
 
+**Tables (format 6, v2.19).** Two repositories can share a database and no code. An upload records
+where a table is created (`CREATE TABLE`, Liquibase, Prisma, EF migrations), mapped (JPA, MyBatis-Plus,
+Hibernate, Entity Framework, SQLAlchemy, Django, GORM, TypeORM) and read or written (SQL in string
+literals, MyBatis mappers), under `table:<name>`.
+
+- A table's name is weak evidence: unrelated systems both have an `orders`. The database is
+  recorded where the code says it (`spring.datasource.url`, a schema in the SQL). Two that are known
+  to differ are never matched, and an answer says when it is not known.
+- `change-impact` on a mapped class, or a field of one, lists the other users of its table, one
+  line for each file. Traces show tables only with `--tables`, or when asked about one.
+- Not read: Flyway placeholders, query builders other than knex, stored procedures, a MyBatis
+  model class that no annotation maps.
+
+**Mainframe (format 6, v2.19).** COBOL, copybooks, JCL, CICS definitions and MQ scripts are read as
+text; none of it needs an index.
+
+| Recorded | From |
+|---|---|
+| `program:<name>` | `PROGRAM-ID`; called by `CALL`, `EXEC CICS LINK` and `XCTL`, a JCL step (`PGM=`, `RUN PROGRAM`, an IMS region's `PARM`), and Java's `ECIRequest` and JCICS `Program` |
+| `transaction:<id>` | CICS `DEFINE TRANSACTION`; started by `EXEC CICS START` |
+| `table:<name>` | `EXEC SQL` in COBOL, with its schema |
+| `topic:<queue>` | `MQOPEN` and `MQPUT1` in COBOL, the direction from its options; MQ triggers; IBM MQ's classes for Java, JMS and .NET |
+
+- A name in a data item is followed through `VALUE` and `MOVE`, in the program and its copybooks. A
+  menu that picks from a table of programs is recorded as calling each. A name that comes from a file
+  or the terminal is a gap.
+- Not read: PL/I, assembler, IMS segments, VSAM files, Db2 stored procedures, a queue served by the
+  CICS or IMS bridge (the program's name is in the message), z/OS Connect definitions.
+
+**C# libraries (format 6, v2.19).** What a repository uses of another's C# library is read from
+source, because a private package's assembly may not be there. Each use is recorded by name
+(`csuse:Money.Add`), and each file with the namespaces it sees (`csns:Acme.Shared`): C# does not
+compile a name that two of them declare, so the pair says which type is meant. `change-impact` on a
+type, a constructor, a member or an extension method lists the uses. A call on a value whose type is
+not written near it (`var x = Load(); x.Do()`) is not recorded. In tests, the first use in each file is.
+
 **What the server adds (v2.16).** Beside each bundle the server stores a keyed object: the same
 content arranged so that everything about one key is one byte range, with a table of where each
 range is. That is what lets a query read a few hundred bytes per repository instead of the whole
@@ -403,7 +439,7 @@ Keys by language:
 | Rust | `rs:<crate>#<path>` | `Cargo.toml` dependency; sites are labelled `[import-scoped]` |
 | PHP | `php:<Namespace>#<Class>.<member>` | `composer.json` dependency; sites are labelled `[import-scoped]` |
 
-C# references are not uploaded: Prism does not support them across repositories.
+C# references are uploaded from v2.19, read from source: see "C# libraries" below.
 
 ## Credentials and access
 

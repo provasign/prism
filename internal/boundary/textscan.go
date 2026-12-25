@@ -98,7 +98,10 @@ func newTextFile(name string, lines []string) *textFile {
 		mark = "#"
 	}
 	var b strings.Builder
-	for _, l := range lines {
+	for i, l := range lines {
+		if i == 0 {
+			l = strings.TrimPrefix(l, "\xef\xbb\xbf")
+		}
 		f.starts = append(f.starts, b.Len())
 		if t := strings.TrimSpace(l); !strings.HasPrefix(t, mark) && len(l) < 4000 {
 			b.WriteString(strings.TrimSuffix(l, "\r"))

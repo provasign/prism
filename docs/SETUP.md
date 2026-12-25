@@ -205,7 +205,7 @@ Text search and `read` withhold the contents of `.env`, key and credential files
 **In 2.1**
 
 - **`prism workspace push` uploads bundle format 2**, which carries each build unit's resolved dependency versions and per-language coverage. A link server older than 2.1.0 refuses it ("bundle format 2 is newer than this server accepts"), so upgrade the server before consumers' CI. A 2.1 server still reads formats 0 and 1.
-- **C# references into other repositories are not supported.** change-impact falls back to a labelled name search for them, and `workspace push` does not upload them.
+- **C# references into other repositories need a link server.** `workspace push` uploads them (v2.19) and `change-impact` lists them, matched by namespace and name. For a linked checkout without a server, `change-impact` falls back to a labelled name search.
 
 **In 2.0**
 

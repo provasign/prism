@@ -164,8 +164,9 @@ Kotlin was measured against compiled bytecode on a 69k-line repository not used 
 pass: 90% of its library references found, 95% of the sites it records correct. A lambda over a
 standard-library generic call (`list.sumOf { it.x() }`) is not followed. C# references need
 restored NuGet packages and a resolver Prism does not have; the fixture found one site in three,
-so they are not reported: change-impact searches for the name, and `prism deps` lists C# as
-`unsupported`.
+so for a linked checkout they are not reported: change-impact searches for the name, and `prism deps`
+lists C# as `unsupported`. Through a link server they are, from v2.19: an upload records uses by
+name and what each file imports (see LINK_SERVER.md, "C# libraries").
 
 Overloads share a key. TypeScript needs the dependency resolvable (`node_modules`); a package
 whose types come from DefinitelyTyped is keyed by the shape of those types, which may differ from
