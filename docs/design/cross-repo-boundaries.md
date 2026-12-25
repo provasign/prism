@@ -435,6 +435,37 @@ Not built yet, for contracts: a handler written in place, inherited fields, a ty
 only inside another one when asking from the service's side, gRPC messages from the service's side
 (a `.proto` is not indexed), query and path parameters, and a diff of two versions of a contract.
 
+### A/B (2026-12-25)
+
+Topo approved a $40 cap; $6.99 was spent. Eight questions on five public systems, each split into
+one repository per service (49 repositories on one link server). The reference arm is Claude Code
+with every repository of the system checked out side by side. The Prism arm has the one repository
+the question is asked from and the link server. Sonnet 5.5, two runs, caching off.
+
+| | Native, all checked out | Prism, one checkout |
+|---|---:|---:|
+| Six questions in built scope: complete answers | 12 of 12 | 12 of 12 |
+| Their task cost | $0.405 | $0.181 (0.45x) |
+| Two questions outside it: complete answers | 4 of 4 | 0 of 4 |
+| Wrong sites in any answer | 0 | 0 |
+
+- The two questions outside built scope were written down before the run. One caller goes
+  through an application's own HTTP wrapper with a base URL from settings. Two go through a
+  gateway's route table: the agent asked for the gateway's path and nothing was recorded for it.
+  Gateway routes are the next link to build.
+- Prism's answers never claimed to be complete, also where they were. The text gives an agent no
+  ground to: callers are "matched, not resolved by a compiler".
+- Before this run an agent could not have known that `lookup` answers for a route. `prism init`
+  now adds one sentence when a link server is configured. In 5 of the 12 serving-side cells the
+  agent also ran that lookup on its own route.
+- An upload from a Java project whose dependencies do not resolve carries no `RestTemplate` or
+  `WebClient` call. The split PetClinic gateway uploaded none until its parent POM was in the local
+  Maven repository. `workspace push` now says so on such an upload; it still uploads the rest.
+- Limits: eight questions and two runs are indicative. Four of the five systems were used while
+  this was built, so the figure is about what an agent does with the answers and what that costs.
+  It is not link precision on unseen code. Results: research `harness/results/xrepo-m4-2026-12-25`
+  (local).
+
 ## Not in scope
 
 - Hosting source code or full indexes on the server, and server-side full-graph queries.
