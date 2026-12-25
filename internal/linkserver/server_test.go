@@ -109,15 +109,23 @@ func TestTokenScopes(t *testing.T) {
 
 func TestRevokedAndExpiredTokensAreRefused(t *testing.T) {
 	_, _, hs, tf := tokenServer(t, ServerOptions{})
-	secret, tok, err := CreateToken(tf, TokenSpec{Name: "short", Read: []string{"*"}, Expires: 2 * time.Second})
+	// The token lives long enough for a slow machine to use it once. A
+	// Windows runner was refused here (2026-12-25): a two-second token
+	// leaves under a second after the wait for the server's next look.
+	made := time.Now()
+	secret, tok, err := CreateToken(tf, TokenSpec{Name: "short", Read: []string{"*"}, Expires: 6 * time.Second})
 	if err != nil {
 		t.Fatal(err)
 	}
-	time.Sleep(1100 * time.Millisecond)
-	if code, _ := postJSON(t, hs.URL+"/link/consumers", secret, `{"keys":[]}`); code != 200 {
-		t.Fatalf("fresh token: %d", code)
+	expires, err := time.Parse(time.RFC3339, tok.Expires)
+	if err != nil {
+		t.Fatal(err)
 	}
-	time.Sleep(2 * time.Second)
+	time.Sleep(1100 * time.Millisecond) // the server looks at the file once a second
+	if code, _ := postJSON(t, hs.URL+"/link/consumers", secret, `{"keys":[]}`); code != 200 {
+		t.Fatalf("fresh token: %d, %v after it was made, %v before it expires", code, time.Since(made).Round(time.Millisecond), time.Until(expires).Round(time.Millisecond))
+	}
+	time.Sleep(time.Until(expires) + 200*time.Millisecond)
 	if code, _ := postJSON(t, hs.URL+"/link/consumers", secret, `{"keys":[]}`); code != http.StatusUnauthorized {
 		t.Fatalf("expired token: %d", code)
 	}

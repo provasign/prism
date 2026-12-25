@@ -255,7 +255,10 @@ func hashSecret(secret string) string {
 
 func readTokenFile(p string) (tokenFile, error) {
 	var f tokenFile
-	data, err := os.ReadFile(p)
+	// `prism link-server token` replaces the file by rename while a
+	// running server reads it: on Windows that read is refused for as
+	// long as the rename takes.
+	data, err := readFileShared(p)
 	if err != nil {
 		return f, err
 	}
