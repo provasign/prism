@@ -433,21 +433,33 @@ func steeringFor(root, iface string) string {
 	return steering
 }
 
-// workspaceSteeringLine is the one line the CLI steering block carries when
-// repositories are linked. Steering is paid for at every session start, so
-// it is a single sentence, absent without a workspace.
+// workspaceSteeringLine is what the CLI steering block carries when
+// repositories are linked or a link server is configured. Steering is paid
+// for at every session start, so it is one sentence for each, absent without
+// a workspace.
 func workspaceSteeringLine(root string) string {
 	cfg, err := config.LoadFromDir(root)
 	if err != nil {
 		return ""
 	}
-	ws := workspace.Load(root, cfg)
-	if ws == nil || len(ws.Linked()) == 0 {
-		return ""
+	var lines []string
+	if ws := workspace.Load(root, cfg); ws != nil && len(ws.Linked()) > 0 {
+		lines = append(lines, "Linked repositories: "+ws.Describe()+". change-impact, verify and test-plan also list their "+
+			"consumers; lookup and read reach their source. search, lookup, read, query and change-impact take --repo <id>; query and change-impact use that repository's graph.")
 	}
-	return "Linked repositories: " + ws.Describe() + ". change-impact, verify and test-plan also list their " +
-		"consumers; lookup and read reach their source. search, lookup, read, query and change-impact take --repo <id>; query and change-impact use that repository's graph."
+	if cfg.WorkspaceServer != "" {
+		lines = append(lines, linkServerSteeringLine)
+	}
+	return strings.Join(lines, "\n\n")
 }
+
+// linkServerSteeringLine tells an agent what a link server answers. Nothing
+// else does: the routes and rpcs of a repository that is not checked out are
+// in no local file, so an agent that is not told searches and finds nothing.
+const linkServerSteeringLine = "Link server: repositories that are not checked out here are answered from it. " +
+	"change-impact also lists their uses of this repository's symbols and their calls to its HTTP routes and gRPC methods. " +
+	"For a route or rpc another repository serves, `prism lookup \"POST /api/orders\" --format text` (method and path) or " +
+	"`prism lookup Service/Method --format text` says which repository serves it, where, and what it takes and gives."
 
 // refreshSteering rewrites the steering block of a repository Prism was set
 // up in, after its links changed: an agent told about yesterday's links

@@ -1680,3 +1680,38 @@ func TestWorkspaceChangeImpactCSharpUnsupported(t *testing.T) {
 		}
 	}
 }
+
+// A link server is the only source for routes and rpcs of repositories that
+// are not checked out, so the CLI steering says what it answers, once, and
+// only when prism.yaml names a server.
+func TestInitWritesLinkServerSteeringLine(t *testing.T) {
+	parent, _ := filepath.EvalSymlinks(t.TempDir())
+	app := filepath.Join(parent, "app")
+	writeCLIFile(t, parent, "app/go.mod", "module example.com/app\n")
+	writeCLIFile(t, parent, "app/main.go", "package main\n\nfunc main() {}\n")
+	steering := func() string {
+		if rc := cmdInit([]string{app, "--harness", "claude", "--interface", "cli"}); rc != 0 {
+			t.Fatalf("init rc=%d", rc)
+		}
+		b, _ := os.ReadFile(filepath.Join(app, "CLAUDE.md"))
+		return string(b)
+	}
+	if got := steering(); strings.Contains(got, "Link server") {
+		t.Fatalf("steering names a link server that is not configured:\n%s", got)
+	}
+	yaml := filepath.Join(app, "prism.yaml")
+	b, _ := os.ReadFile(yaml)
+	if err := os.WriteFile(yaml, append(b, []byte("\nworkspace_server: http://127.0.0.1:1\n")...), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < 2; i++ {
+		got := steering()
+		if strings.Count(got, "Link server: ") != 1 || !strings.Contains(got, `prism lookup "POST /api/orders" --format text`) ||
+			strings.Count(got, "<!-- prism:end -->") != 1 {
+			t.Fatalf("run %d: link server line missing, repeated, or the block is malformed:\n%s", i+1, got)
+		}
+	}
+	if b, _ := os.ReadFile(yaml); !strings.Contains(string(b), "workspace_server: http://127.0.0.1:1") {
+		t.Fatalf("init dropped workspace_server from prism.yaml:\n%s", b)
+	}
+}
