@@ -54,7 +54,6 @@ var (
 	cobValue     = regexp.MustCompile(`(?i)(?:^|\s)\d\d\s+([A-Z0-9][A-Z0-9\-]*)\b[^.]*?\bVALUES?\s+(?:IS\s+|ARE\s+)?['"]([^'"]*)['"]`)
 	cobMoveLit   = regexp.MustCompile(`(?i)\bMOVE\s+['"]([^'"]*)['"]\s+TO\s+([A-Z0-9][A-Z0-9\-]*(?:\s+(?:OF|IN)\s+[A-Z0-9\-]+)?(?:\s*,?\s+[A-Z0-9][A-Z0-9\-]*)*)`)
 	cobMove      = regexp.MustCompile(`(?i)\bMOVE\s+([A-Z][A-Z0-9\-]*)(?:\s*\([^)]*\))?(?:\s+(?:OF|IN)\s+[A-Z0-9\-]+)?\s+TO\s+([A-Z0-9][A-Z0-9\-]*)`)
-	cobStringTo  = regexp.MustCompile(`(?i)\bMOVE\b`)
 	cobCopy      = regexp.MustCompile(`(?i)\bCOPY\s+['"]?([A-Z0-9$#@\-]+)|\bEXEC\s+SQL\s+INCLUDE\s+([A-Z0-9$#@\-]+)`)
 	cobCall      = regexp.MustCompile(`(?i)(?:^|\s)CALL\s+(['"][^'"]+['"]|[A-Z0-9][A-Z0-9\-]*)`)
 	cobCICS      = regexp.MustCompile(`(?is)\bEXEC\s+CICS\s+(LINK|XCTL|LOAD|START|RUN\s+TRANSID)\b(.*?)\bEND-EXEC`)
@@ -394,11 +393,10 @@ func paragraph(text string, at int) string {
 }
 
 var (
-	mqOpen      = regexp.MustCompile(`(?i)\bCALL\s+(?:['"](MQOPEN|MQPUT1)['"]|(W?S?-?MQOPEN|W?S?-?MQPUT1))`)
-	mqObject    = regexp.MustCompile(`(?i)\bMOVE\s+(['"][^'"]*['"]|[A-Z0-9][A-Z0-9\-]*)(?:\s+(?:OF|IN)\s+[A-Z0-9\-]+)?\s+TO\s+[A-Z0-9\-]*(?:MQOD-OBJECTNAME|OBJECTNAME)\b`)
-	mqOption    = regexp.MustCompile(`(?i)\bMQOO-(INPUT|OUTPUT|BROWSE)`)
-	mqTrigger   = regexp.MustCompile(`(?i)\bMQTM-QNAME\b`)
-	mqParagraph = regexp.MustCompile(`(?i)\bPERFORM\s+([A-Z0-9][A-Z0-9\-]*)`)
+	mqOpen    = regexp.MustCompile(`(?i)\bCALL\s+(?:['"](MQOPEN|MQPUT1)['"]|(W?S?-?MQOPEN|W?S?-?MQPUT1))`)
+	mqObject  = regexp.MustCompile(`(?i)\bMOVE\s+(['"][^'"]*['"]|[A-Z0-9][A-Z0-9\-]*)(?:\s+(?:OF|IN)\s+[A-Z0-9\-]+)?\s+TO\s+[A-Z0-9\-]*(?:MQOD-OBJECTNAME|OBJECTNAME)\b`)
+	mqOption  = regexp.MustCompile(`(?i)\bMQOO-(INPUT|OUTPUT|BROWSE)`)
+	mqTrigger = regexp.MustCompile(`(?i)\bMQTM-QNAME\b`)
 )
 
 // queues reads MQOPEN and MQPUT1: the queue is what was last moved to the
