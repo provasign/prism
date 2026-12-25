@@ -199,7 +199,11 @@ func placeServices(res *Result, read func(string) []string) {
 		if e.Role != Serves {
 			continue
 		}
-		dir, ok := moduleOf(e.File)
+		home := e.home
+		if home == "" {
+			home = e.File
+		}
+		dir, ok := moduleOf(home)
 		if !ok {
 			continue
 		}

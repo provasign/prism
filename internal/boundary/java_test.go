@@ -48,7 +48,7 @@ func (f *fixture) add(file, src string) {
 		}
 		if m := fxType.FindStringSubmatch(line); m != nil {
 			typ, method = m[2], ""
-			f.syms = append(f.syms, Symbol{Kind: m[1], Name: typ, Qualified: typ, File: file, Line: start, End: n, Annotations: pending, Key: "jvm:com.acme#" + typ})
+			f.syms = append(f.syms, Symbol{Kind: m[1], Name: typ, Qualified: typ, File: file, Line: start, End: len(lines), Annotations: pending, Key: "jvm:com.acme#" + typ})
 			pending = nil
 			continue
 		}

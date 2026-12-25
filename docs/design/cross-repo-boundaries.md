@@ -284,7 +284,18 @@ for enterprise code; the pilot set is still needed for that.
 Gates at this point: full suite green, replay against v2.15.3 37 of 37 identical, engine
 invariants held, binary +215 KB (0.38%) over main.
 
+Fourth slice, OpenAPI. An API-first service has no mapping annotation in its source: the
+annotated interface is generated at build time. Its tracked OpenAPI or Swagger documents are now
+read (YAML and JSON), and an operation is recorded as served when exactly one method of a
+controller, or of a class implementing a generated `Api` or `ApiDelegate` interface, has the
+operation's name. A document whose operations have no handler is taken as an API the repository
+calls and reported as one gap. Checked on unit fixtures and end to end through a link server;
+neither public project has such a document, so this is not checked on real code. The same
+gates hold: suite green, replay 37 of 37, invariants held, binary +248 KB (0.44%) over main.
+
 Not built yet, in M3:
+- **Generated clients.** A call made through a client generated from an OpenAPI document is not
+  recorded: the generated class is not in the source.
 - **Gateway routes.** A call that names a gateway and a path the gateway rewrites
   (`/api/customer/owners` to `customers-service` `/owners`) is not linked. Spring Cloud Gateway
   route configuration says how; it is not read yet.

@@ -195,6 +195,7 @@ side:
 | Found | From |
 |---|---|
 | Served routes | Spring MVC and WebFlux annotations (`@RequestMapping`, `@GetMapping`, …, class prefix joined, constants of the same file resolved); JAX-RS (`@Path` with `@GET`, …) |
+| Served routes of a generated API | The repository's tracked OpenAPI or Swagger documents (YAML or JSON). An operation is recorded when exactly one method of a controller, or of a class implementing a generated `…Api` or `…ApiDelegate` interface, has the operation's name; the path goes under the document's first server path. Operations with no such handler are counted in one gap per document: a repository also keeps the documents of APIs it calls |
 | Calls | Feign clients; Spring HTTP interfaces (`@HttpExchange`, `@GetExchange`, …); `RestTemplate` and `WebClient`/`RestClient` calls. The last two need the Java compiler pass, so the build must resolve Spring's jars |
 
 Not found: routes registered in code (functional routing), paths from configuration, calls through
@@ -848,8 +849,9 @@ A call is matched in one of two ways, and its tag says which:
   `completenessScope` line says so. Not found: a call whose URL is built at run time, a call from
   a language other than Java, and a call through a gateway that names the gateway, not the service,
   and rewrites the path.
-- A mapping declared on an interface the method implements counts. A change to a whole class does
-  not list its routes; ask about the method.
+- A mapping declared on an interface the method implements counts. So does a route the
+  repository's OpenAPI document gives a handler that has no annotation (a generated API). A change
+  to a whole class does not list its routes; ask about the method.
 - With no link server configured, nothing is asked and the answer is unchanged. Linked checkouts
   are not searched for HTTP calls; a repository's upload is the record of them.
 

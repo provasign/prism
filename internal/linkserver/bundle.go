@@ -308,7 +308,7 @@ func BuildAttributed(ctx context.Context, root, repo, ref string, attr Attributo
 			b.Defs = append(b.Defs, Def{Key: key, Kind: string(s.Kind), Name: s.QualifiedName,
 				Signature: CleanLine(s.Signature, ""), File: s.FilePath, Line: s.Span.Start})
 		}
-		if len(s.Annotations) > 0 || s.Kind == "method" {
+		if len(s.Annotations) > 0 || s.Kind == "method" || s.Kind == "class" {
 			bsyms = append(bsyms, boundary.Symbol{Kind: string(s.Kind), Name: s.Name, Qualified: s.QualifiedName, Parent: s.ParentSymbol,
 				File: s.FilePath, Line: s.Span.Start, End: s.Span.End, Annotations: s.Annotations, Key: key})
 		}
@@ -327,7 +327,9 @@ func BuildAttributed(ctx context.Context, root, repo, ref string, attr Attributo
 		}
 		return src
 	}
-	addBoundaries(&b, boundary.Java(bsyms, brefs, read), read)
+	found := boundary.Java(bsyms, brefs, read)
+	found.Merge(boundary.OpenAPI(func() []string { return boundary.SpecFiles(root) }, bsyms, read))
+	addBoundaries(&b, found, read)
 	sort.SliceStable(b.Defs, func(i, j int) bool { return b.Defs[i].Key < b.Defs[j].Key })
 	return b, nil
 }
