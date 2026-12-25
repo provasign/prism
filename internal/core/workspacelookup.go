@@ -4,10 +4,12 @@ import (
 	"context"
 	"fmt"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 	"time"
 
+	"github.com/provasign/prism/v2/internal/boundary"
 	"github.com/provasign/prism/v2/internal/grove"
 	"github.com/provasign/prism/v2/internal/linkserver"
 )
@@ -233,6 +235,128 @@ func (h *Handler) serverDeclarations(ctx context.Context, q lookupQuery) string 
 		return strings.TrimSpace(hidden)
 	}
 	return "Declared in repositories the link server knows, not checked out here (signature only; the body needs a checkout or a cache clone): " + strings.Join(parts, "; ") + "." + hidden
+}
+
+var (
+	routeAsked = regexp.MustCompile(`^(?i:(GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS)\s+)?(/\S*)$`)
+	rpcAsked   = regexp.MustCompile(`^(?:[\w.]+\.)?([A-Za-z_]\w*)/([A-Za-z_]\w*)$`)
+)
+
+// serverRoute answers a lookup of an HTTP route ("POST /api/orders") or a
+// gRPC method ("CartService/AddItem") from the link server: which uploaded
+// repositories serve it, where, and what it takes and gives. A caller has
+// no checkout of the service it calls, so this is what it can read of it.
+//
+// Only a method and a path is surely a route. A path alone may be a file,
+// and "encoding/json" has the form of a service and a method: for those
+// there is an answer only when a repository serves it.
+func (h *Handler) serverRoute(ctx context.Context, name string) string {
+	if h.Cfg == nil || h.Cfg.WorkspaceServer == "" {
+		return ""
+	}
+	name = strings.TrimSpace(name)
+	var keys []string
+	sure := false
+	if m := routeAsked.FindStringSubmatch(name); m != nil {
+		verbs := []string{strings.ToUpper(m[1])}
+		sure = m[1] != ""
+		if m[1] == "" {
+			verbs = []string{"GET", "POST", "PUT", "PATCH", "DELETE"}
+		}
+		for _, v := range verbs {
+			keys = append(keys, boundary.Key(v, m[2]))
+		}
+	} else if m := rpcAsked.FindStringSubmatch(name); m != nil {
+		keys = append(keys, boundary.GRPCKey(m[1], m[2]))
+	} else {
+		return ""
+	}
+	rctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	defer cancel()
+	self := linkserver.LocalRepoName(h.Root)
+	var lines []string
+	hidden := 0
+	for _, key := range keys {
+		ans, err := linkserver.AskDefine(rctx, h.Cfg.WorkspaceServer, key)
+		if err != nil {
+			if !sure {
+				return ""
+			}
+			return fmt.Sprintf("Link server %s not reached (%v): who serves %s was not searched.", h.Cfg.WorkspaceServer, err, name)
+		}
+		hidden = max(hidden, ans.Unreadable)
+		for _, r := range ans.Repos {
+			sha := r.SHA
+			if len(sha) > 8 {
+				sha = sha[:8]
+			}
+			for _, d := range r.Defs {
+				if len(lines) >= 40 {
+					break
+				}
+				where := "not checked out here"
+				if r.Repo == self {
+					where = "this repository, as uploaded"
+				}
+				line := fmt.Sprintf("%s is served by %s@%s (%s) at %s:%d", linkserver.CleanName(d.Name, 512), linkserver.CleanName(r.Repo, 256),
+					linkserver.CleanName(sha, 128), where, linkserver.CleanName(d.File, 1024), d.Line)
+				if sym := linkserver.CleanName(d.Symbol, 1024); sym != "" {
+					line += ", handler " + linkserver.KeyLeafPath(sym)
+				}
+				if via := linkserver.CleanName(d.Via, 64); via != "" {
+					line += " [" + via + "]"
+				}
+				if sig := linkserver.CleanLine(d.Signature, ""); sig != "" {
+					line += ": `" + sig + "`"
+				}
+				lines = append(lines, line)
+				lines = append(lines, contractLines(d)...)
+			}
+		}
+	}
+	tail := ""
+	if hidden > 0 {
+		tail = fmt.Sprintf(" %d uploaded repositories are not readable with this token and were not searched.", hidden)
+	}
+	if len(lines) == 0 && !sure {
+		return ""
+	}
+	if len(lines) == 0 {
+		return strings.TrimSpace(fmt.Sprintf("No uploaded repository serves %s, as the link server records it (a route is recorded when its path is written in the code, in a supported framework).%s", name, tail))
+	}
+	return strings.Join(lines, "\n") + strings.TrimRight("\n"+strings.TrimSpace(tail), "\n")
+}
+
+// contractLines prints what a served boundary takes and gives, with the
+// fields of each type the server holds.
+func contractLines(d linkserver.Def) []string {
+	req, resp := linkserver.CleanName(d.Request, 256), linkserver.CleanName(d.Response, 256)
+	if req == "" && resp == "" {
+		return nil
+	}
+	var parts []string
+	if req != "" {
+		parts = append(parts, "takes "+req)
+	}
+	if resp != "" {
+		parts = append(parts, "gives "+resp)
+	}
+	out := []string{"  " + strings.Join(parts, ", ")}
+	for i, t := range d.Types {
+		if i == linkserver.MaxDefTypes {
+			break
+		}
+		fields := t.Fields
+		if len(fields) > linkserver.MaxTypeFields {
+			fields = fields[:linkserver.MaxTypeFields]
+		}
+		clean := make([]string, 0, len(fields))
+		for _, f := range fields {
+			clean = append(clean, linkserver.CleanName(f, 160))
+		}
+		out = append(out, fmt.Sprintf("  %s { %s }", linkserver.CleanName(t.Name, 256), strings.Join(clean, "; ")))
+	}
+	return out
 }
 
 // shortReason trims a refusal to its first clause for a one-line list.

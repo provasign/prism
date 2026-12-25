@@ -277,6 +277,7 @@ type grpcScan struct {
 	names    string // the services' names, as a regular expression alternation
 	clients  map[string]*regexp.Regexp
 	goImpl   map[string]map[string]string // directory -> Go type -> the service it embeds the base of
+	messages map[string][]string          // the fields of each message of the .proto files, by simple name
 }
 
 // clientRE is a pattern with %s standing for any of the services' names,
@@ -340,9 +341,16 @@ func GRPC(protos func() []string, files []string, syms []Symbol, refs []Ref, rea
 			}
 		}
 	}
+	g.messages = map[string][]string{}
 	for _, file := range contracts {
 		if strings.HasSuffix(file, ".proto") {
-			declare(readProto(file, read(file)))
+			lines := read(file)
+			declare(readProto(file, lines))
+			for name, fields := range protoMessages(lines) {
+				if len(g.messages[name]) == 0 {
+					g.messages[name] = fields
+				}
+			}
 		}
 	}
 	// Generated code says the same with less (no message types), so the
@@ -448,6 +456,9 @@ func (g *grpcScan) contract(service string) string {
 func (g *grpcScan) serve(service, method, framework, file string, line int, h *Symbol) {
 	e := Endpoint{Role: Serves, Method: upperFirst(method), Path: service + "/" + upperFirst(method), Key: GRPCKey(service, method),
 		Framework: framework, File: file, Line: line, Contract: g.contract(service)}
+	if svc := g.services[service]; svc != nil {
+		e.Shape = protoShape(svc.rpc(method), g.messages)
+	}
 	if h != nil {
 		e.File, e.Line, e.From, e.Symbol = h.File, h.Line, h.Qualified, h.Key
 	} else if in := g.enclosing(file, line); in != nil {

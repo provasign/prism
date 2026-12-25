@@ -127,6 +127,9 @@ func (b *Bundle) Downgrade(format int) bool {
 		if format < 3 {
 			d.Symbol, d.Via = "", ""
 		}
+		if format < 4 {
+			d.Request, d.Response, d.Types = "", "", nil
+		}
 		defs = append(defs, d)
 	}
 	removed := len(refs) != len(b.Refs) || len(defs) != len(b.Defs)
@@ -271,7 +274,24 @@ type Def struct {
 	// serves it (the handler method), Via the framework.
 	Symbol string `json:"symbol,omitempty"`
 	Via    string `json:"via,omitempty"`
+	// Format 4, on a served boundary: what it takes and gives, as the code
+	// or the contract names the types, and the fields of those types.
+	Request  string    `json:"request,omitempty"`
+	Response string    `json:"response,omitempty"`
+	Types    []DefType `json:"types,omitempty"` // at most MaxDefTypes
 }
+
+// DefType is a data type of a served boundary's contract: its name and
+// its fields as written ("String customerId"). Never a body.
+type DefType struct {
+	Name   string   `json:"name"`
+	Fields []string `json:"fields,omitempty"` // at most MaxTypeFields
+}
+
+const (
+	MaxDefTypes   = 6
+	MaxTypeFields = 40
+)
 
 // Build reads the existing index and manifests under root into a bundle.
 // repo and ref override what git reports; both may be empty. It fails when
@@ -387,6 +407,7 @@ func BuildAttributed(ctx context.Context, root, repo, ref string, attr Attributo
 		}
 	}
 	found.Merge(boundary.Node(nodeFiles, func() []string { return boundary.PackageFiles(root) }, bsyms, read))
+	boundary.Shapes(&found, bsyms, read)
 	addBoundaries(&b, found, read)
 	sort.SliceStable(b.Defs, func(i, j int) bool { return b.Defs[i].Key < b.Defs[j].Key })
 	return b, nil
@@ -415,6 +436,12 @@ func addBoundaries(b *Bundle, res boundary.Result, read func(file string) []stri
 				d.Kind, d.Name = "grpc-method", e.Path
 				if e.Contract != "" {
 					d.Name = e.Contract + "/" + e.Method
+				}
+			}
+			if s := e.Shape; s != nil {
+				d.Request, d.Response = s.Request, s.Response
+				for _, t := range s.Types {
+					d.Types = append(d.Types, DefType{Name: t.Name, Fields: t.Fields})
 				}
 			}
 			b.Defs = append(b.Defs, d)

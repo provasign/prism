@@ -258,6 +258,36 @@ found), a Go server whose type neither embeds the generated base nor has the con
 repository, and gRPC-Web or a REST gateway in front of the service. A server older than v2.17 that
 accepts format 3 is sent the bundle without the gRPC entries, and `push` says how many.
 
+**Contracts (format 4, v2.17).** A caller has no checkout of the service it calls. What it needs
+of a route is what the route takes and gives, so a served route or rpc also records that: the type
+of the body in each direction, and the fields of those types.
+
+```json
+"defs": [{ "key": "http:POST /api/orders", "kind": "http-route", "name": "POST /api/orders",
+           "file": "src/Ordering.API/Apis/OrdersApi.cs", "line": 15, "via": "aspnet-minimal",
+           "request": "CreateOrderRequest",
+           "types": [{ "name": "CreateOrderRequest", "fields": ["string UserId", "string City", "List<BasketItem> Items"] },
+                     { "name": "BasketItem", "fields": ["int ProductId", "string ProductName", "decimal UnitPrice"] }] }]
+```
+
+| Read from | Takes | Gives | Fields |
+|---|---|---|---|
+| Java handler (Spring, JAX-RS) | The `@RequestBody` parameter; in JAX-RS the one parameter with no annotation | The return type, without `ResponseEntity`, `Mono`, `Flux`, `Optional` and the like | The fields of the class, or the components of the record |
+| C# handler (controllers, minimal APIs with a named handler) | The `[FromBody]` parameter; else, on POST, PUT and PATCH, the first parameter with no attribute whose type is declared in the repository and is not named as a service is (`…Context`, `…Service`, `…Repository`, an `I…` interface) | The return type, without `Task`, `ActionResult`, `Results<Ok<T>, …>` | Public properties and fields, or the record's parameters |
+| TypeScript handler (NestJS) | The `@Body()` parameter | The declared return type, without `Promise` or `Observable` | The fields of the class or interface |
+| `.proto` | The rpc's request message | Its response message | The message's fields, those of a `oneof` included |
+| OpenAPI document | The operation's request schema | Its first 2xx response schema | The schema's properties |
+
+- A type is written as the code writes it (`List<Order>`). Fields are listed for the request and
+  response types and for the types their fields name, one level down: at most 6 types and 40
+  fields each per route. A type declared outside the repository keeps its name and has no fields.
+  When two projects of a repository declare a type of one name, the one nearest the handler's
+  file is read.
+- Field names and types only. No values, no validation rules, no method of the class.
+- Not read: a handler written in place (a lambda), Express and Fastify handlers (they declare no
+  types), a response built from `Response`, `IResult` or `IActionResult` alone, and inherited
+  fields.
+
 **What the server adds (v2.16).** Beside each bundle the server stores a keyed object: the same
 content arranged so that everything about one key is one byte range, with a table of where each
 range is. That is what lets a query read a few hundred bytes per repository instead of the whole
@@ -266,7 +296,8 @@ is deleted with it. A store written by an older server gets its keyed objects th
 v2.16 server starts on it.
 
 **Not uploaded:** function bodies, whole files, history, or any path from the uploading machine.
-The only source text is the one line per reference and each declaration's signature. That is
+The only source text is the one line per reference, each declaration's signature and, from v2.17,
+the field declarations of the data types a served route takes and gives. That is
 still source code: treat the store with the same care as the repositories it describes, and give
 read tokens only to people who may read those repositories.
 
@@ -904,14 +935,15 @@ A call is matched in one of two ways, and its tag says which:
   deeper: it would otherwise end every path.
 - These calls are not counted as resolved sites and are not part of `safeToClaimComplete`; the
   `completenessScope` line says so. Not found: a call whose URL is built at run time, a call from
-  a language other than Java, C#, JavaScript or TypeScript, and a call through a gateway that names the gateway, not the service,
-  and rewrites the path.
+  a language other than Java, C#, JavaScript or TypeScript, and a call through a gateway that
+  names the gateway, not the service, and rewrites the path.
 - A JavaScript handler written in place (`app.get("/x", (req, res) => …)`) has no name to ask
   about; ask about the function that declares the route. A named handler is found from its own
   file, with the route in another and the mount prefix in a third.
 - A mapping declared on an interface the method implements counts. So does a route the
   repository's OpenAPI document gives a handler that has no annotation (a generated API). A change
-  to a whole class does not list its routes; ask about the method.
+  to a whole controller class does not list its routes; ask about the method. A change to a data
+  type lists the routes that take or give it: see "Callers of a changed data type".
 - With no link server configured, nothing is asked and the answer is unchanged. Linked checkouts
   are not searched for HTTP calls; a repository's upload is the record of them.
 
@@ -937,8 +969,49 @@ consumers in other repositories:
 - A caller whose contract names another package's service of the same simple name is not listed.
 - As with HTTP, these calls are not counted as resolved sites and are not part of
   `safeToClaimComplete`. With no link server configured nothing is asked.
-- The question is asked from the handler. Asking about a client method does not yet list who
-  serves it; `POST /link/define` with the key does.
+- The question is asked from the handler. From the caller's side, `prism lookup` on the rpc's name
+  says who serves it: see the next section.
+
+### What a route takes and gives
+
+In a repository that calls a service it has no checkout of, `lookup` on the route or the rpc
+answers from the server:
+
+```text
+$ prism lookup "POST /api/orders" --format text
+// POST /api/orders is served by gitlab.example.com/shop/orders@eaa41cac (not checked out here) at src/main/java/com/acme/orders/OrderController.java:6, handler OrderController.create [spring-mvc]: `@PostMapping`
+  takes OrderRequest, gives Order
+  OrderRequest { String customerId; List<OrderLine> lines }
+  Order { long id; String status }
+  OrderLine { String sku; int quantity }
+```
+
+- Write an HTTP route as its method and path. A path variable may have any name or form:
+  `GET /api/orders/{id}`, `GET /api/orders/:orderId`. Write an rpc as `Service/Method` or
+  `package.Service/Method`.
+- Every uploaded repository that serves the route is listed. A path alone does not say which
+  service is meant.
+- `No uploaded repository serves …` means no readable upload records the route. A route is
+  recorded when its path is written in the code, in one of the frameworks listed above.
+- The answer needs a link server. Without one, `lookup` treats the name as it always did.
+
+### Callers of a changed data type
+
+A request or response type is part of a route's contract: change one of its fields and every
+caller of the route is affected. `change-impact` on a class, record or interface, or on a field of
+a Java class, also lists the HTTP callers of each route that takes or gives it:
+
+```text
+// HTTP callers of POST /api/orders (served by OrderController.create, which takes OrderRequest), matched by service name or by method and path, not resolved by a compiler:
+// repo gitlab.example.com/shop/web@3aa8f6de (main)  from the server, not checked out  uploaded 2026-12-25
+  gitlab.example.com/shop/web:src/orders.js:4: return axios.post('http://orders:8080/api/orders', order);  [in place]  [HTTP call, axios, to orders, this service]
+```
+
+- The routes are found in this repository's Java, C# and TypeScript files that name the type and
+  declare routes. A type that travels only inside another one (`OrderLine` inside `OrderRequest`)
+  is not followed: ask about the outer type.
+- gRPC messages are not covered: a `.proto` is not indexed, so there is no message to ask about.
+  Ask about the handler.
 
 ## Which commit is answered
 
@@ -996,7 +1069,8 @@ any endpoint answers `503` with `Retry-After` when the access check got no usabl
 A key is a symbol key (`go:…#Name`, `jvm:…#Type.member`) or, from v2.16, an HTTP boundary key
 (`http:GET /api/accounts/{}`, `httpsvc:accounts`) or, from v2.17, a gRPC key
 (`grpc:CartService/AddItem`): `consumers` then lists callers of the route, the service or the
-method, `define` who serves it. A `consumers` answer to a boundary key carries
+method, `define` who serves it, each with its `request`, `response` and `types` when the upload is
+format 4. A `consumers` answer to a boundary key carries
 `"boundaries":{"without":N}`: the searched repositories uploaded in a format from before that kind
 of boundary was recorded (below 3 for HTTP, below 4 for gRPC), which cannot answer.
 

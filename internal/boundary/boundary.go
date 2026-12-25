@@ -55,6 +55,7 @@ type Endpoint struct {
 	Symbol    string // the enclosing symbol's cross-repository key, when it has one
 	Service   string // serves only: the name its module registers under, "" when not configured
 	Contract  string // gRPC: the service as its .proto names it ("shop.CartService"), "" when the .proto is not in the repository
+	Shape     *Shape // serves only: what it takes and gives, nil when not read
 	home      string // the file whose module serves it, when that is not File (a route read from a document)
 }
 

@@ -395,6 +395,46 @@ Not built yet, for Node: file-based routes (Next.js, Nuxt), routes built in a lo
 table, GraphQL and tRPC, clients generated from an OpenAPI document, and a handler written in
 place, which has no name to ask about.
 
+Fourth slice, contracts (`internal/boundary/contract.go`). A served route or rpc records what it
+takes and gives: the type of the body in each direction, and the fields of those types and of the
+types their fields name, one level down. It is read from the handler's signature and the classes
+it names (Java, C#, NestJS), from the messages of a `.proto`, or from the schemas of an OpenAPI
+document. Field names and types only.
+
+Two questions use it:
+
+- **From the caller's side**, `prism lookup "POST /api/orders"` (or `CartService/AddItem`) answers
+  from the server: who serves it, where, and the contract field by field. This is the
+  client-to-server direction M3 left open. A caller has no checkout of the service, so the server
+  is the only place this can come from.
+- **From the service's side**, `change-impact` on a data type lists the HTTP callers of every
+  route that takes or gives it. Before, only the handler method led to them.
+
+Checked on four public projects, each one repository:
+
+| Project | Served routes and rpcs | With a contract | With fields |
+|---|---|---|---|
+| eShop (f75cb1d): ASP.NET, gRPC | 47 | 26 | 25 |
+| microservices-demo (097f332): gRPC, five languages | 16 rpcs | 16 | 16 |
+| PiggyMetrics: Spring | 11 | 10 | 9 |
+| Spring PetClinic microservices | 16 | 16 | 13 |
+
+The 21 eShop routes with no contract: 10 are identity-page actions that return a view and take
+no data type, 9 are handlers written in place, 2 return a bare result. The one PiggyMetrics
+route returns `Object`. Read by hand: the eShop `CreateOrderRequest` (10 fields), `BasketItem`
+(7 fields) and `CatalogItem` (14 properties) match the source. eShop declares `CreateOrderRequest`
+and `CatalogItem` twice each, in two projects; the one beside the handler is the one recorded.
+Contracts add 3.2% to the eShop bundle and 0.6% to the microservices-demo one.
+
+A first version got `CatalogItem` wrong on 13 routes. It took a class with methods for a service,
+skipped the entity, and recorded the fields of the other project's record of that name. It also
+followed a field called `Buyer` to the class `Buyer`. Both were found by reading the answers on
+eShop, not by the unit tests, and both now have a test.
+
+Not built yet, for contracts: a handler written in place, inherited fields, a type that travels
+only inside another one when asking from the service's side, gRPC messages from the service's side
+(a `.proto` is not indexed), query and path parameters, and a diff of two versions of a contract.
+
 ## Not in scope
 
 - Hosting source code or full indexes on the server, and server-side full-graph queries.
