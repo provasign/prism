@@ -104,10 +104,12 @@ func TraceRoute(ctx context.Context, server, name string, opts TraceOptions) (*T
 		for _, v := range verbs {
 			keys = append(keys, boundary.Key(v, m[2]))
 		}
+	} else if m := messageAsked.FindStringSubmatch(name); m != nil {
+		keys = messageKeys(m[1], m[2])
 	} else if m := rpcAsked.FindStringSubmatch(name); m != nil {
 		keys = append(keys, boundary.GRPCKey(m[1], m[2]))
 	} else {
-		return nil, fmt.Errorf("%q is not a route or an rpc: give a method and a path (\"POST /api/orders\") or a service and a method (\"CartService/AddItem\")", name)
+		return nil, fmt.Errorf("%q is not a route, an rpc or a queue: give a method and a path (\"POST /api/orders\"), a service and a method (\"CartService/AddItem\"), or \"topic <name>\" or \"message <type>\"", name)
 	}
 	depth := opts.Depth
 	if depth <= 0 {
@@ -126,7 +128,11 @@ func TraceRoute(ctx context.Context, server, name string, opts TraceOptions) (*T
 		roots := t.serving(key, "")
 		if len(roots) == 0 && len(keys) == 1 && up {
 			// Nobody uploaded serves it: it may still be called.
-			roots = []*TraceNode{{Route: name, Key: key, Note: "no uploaded repository serves it"}}
+			note := "no uploaded repository serves it"
+			if boundary.IsMessageKey(key) {
+				note = "no uploaded repository takes it"
+			}
+			roots = []*TraceNode{{Route: name, Key: key, Note: note}}
 		}
 		for _, n := range roots {
 			if down && n.Repo != "" {
@@ -151,7 +157,7 @@ func (t *tracer) scope(depth int) string {
 		away = "1 service"
 	}
 	s := fmt.Sprintf("uploaded repositories only, %s away at most; between repositories a call is matched by the service it names or by method and path; "+
-		"inside one, a route leads to a call when its handler reaches it in the call graph (may reach); work handed to a queue or a scheduler is not followed", away)
+		"inside one, a route leads to a call when its handler reaches it in the call graph (may reach); a message is matched by the name of its queue, topic or type; work handed to a scheduler is not followed", away)
 	if t.searched > 0 {
 		s += fmt.Sprintf("; %d uploaded repositories searched for callers", t.searched)
 	}
@@ -205,7 +211,7 @@ func (t *tracer) serving(key, repo string) []*TraceNode {
 			sha = sha[:8]
 		}
 		for _, d := range r.Defs {
-			if d.Kind != "http-route" && d.Kind != "grpc-method" {
+			if d.Kind != "http-route" && d.Kind != "grpc-method" && d.Kind != "message-consumer" {
 				continue
 			}
 			// A handler written in place has no name of its own.
@@ -233,6 +239,9 @@ func grpcContract(name string) string {
 // servers are the uploaded repositories that serve what a call names.
 func (t *tracer) servers(from string, c linkserver.Reach) (nodes []*TraceNode, how string) {
 	exact := t.serving(c.Key, "")
+	if boundary.IsMessageKey(c.Key) {
+		return exact, matchedBy(c.Key)
+	}
 	if strings.HasPrefix(c.Key, "grpc:") {
 		theirs := linkserver.CleanName(c.Target, 256)
 		how = "service and method name"
@@ -331,7 +340,7 @@ func (t *tracer) down(n *TraceNode, depth int, seen map[string]bool) {
 		call := &TraceCall{Repo: n.Repo, File: linkserver.CleanName(c.File, 1024), Line: c.Line, Key: linkserver.CleanName(c.Key, 1024), Target: linkserver.CleanName(c.Target, 256)}
 		servers, how := t.servers(n.Repo, c)
 		if len(servers) == 0 {
-			n.Calls = append(n.Calls, &TraceNode{Route: routeOfKey(call.Key), Key: call.Key, Call: call, Note: "no uploaded repository serves it"})
+			n.Calls = append(n.Calls, &TraceNode{Route: routeOfKey(call.Key), Key: call.Key, Call: call, Note: notServed(call.Key)})
 			continue
 		}
 		for _, s := range servers {
@@ -361,7 +370,7 @@ func (t *tracer) up(n *TraceNode, depth int, seen map[string]bool) {
 		req.Keys = append(req.Keys, k)
 	}
 	public := map[string][]passage{}
-	if !route.GRPC {
+	if !route.GRPC && !boundary.IsMessageKey(n.Key) {
 		public[n.Key] = publicRoutes(t.define, route.Service, n.Key)
 		for _, p := range public[n.Key] {
 			req.Keys = append(req.Keys, p.key)
@@ -393,6 +402,8 @@ func (t *tracer) up(n *TraceNode, depth int, seen map[string]bool) {
 				Target: linkserver.CleanName(st.Target, 256), Text: linkserver.CleanLine(st.Text, "")}
 			how := "method and path"
 			switch {
+			case boundary.IsMessageKey(n.Key):
+				how = matchedBy(n.Key)
 			case c.via != nil:
 				_, asked, _ := strings.Cut(c.via.key, " ")
 				how = "as " + asked + " through the gateway rule at " + c.via.rule.at()
@@ -454,6 +465,9 @@ func routeOfKey(key string) string {
 			return rest
 		}
 	}
+	if kind, name, ok := strings.Cut(key, ":"); ok && boundary.IsMessageKey(key) {
+		return strings.Replace(kind, "event", "message", 1) + " " + name
+	}
 	return key
 }
 
@@ -469,7 +483,7 @@ func (r *TraceResult) Text() string {
 		if n.Repo == "" {
 			fmt.Fprintf(&b, "%s: %s\n", n.Route, n.Note)
 		} else {
-			fmt.Fprintf(&b, "%s  served by %s\n", n.Route, n.where())
+			fmt.Fprintf(&b, "%s  %s by %s\n", n.Route, n.served(), n.where())
 		}
 		switch {
 		case !r.Down || n.Repo == "":
@@ -482,13 +496,47 @@ func (r *TraceResult) Text() string {
 		switch {
 		case !r.Up:
 		case len(n.CalledBy) == 0:
-			b.WriteString("  called by: none recorded\n")
+			fmt.Fprintf(&b, "  %s by: none recorded\n", n.called())
 		default:
-			b.WriteString("  called by:\n")
+			fmt.Fprintf(&b, "  %s by:\n", n.called())
 			printUp(&b, n.CalledBy, "    ")
 		}
 	}
 	return b.String()
+}
+
+// served and called are the words for a node: a route is served and called,
+// a message is taken and sent.
+func (n *TraceNode) served() string {
+	if boundary.IsMessageKey(n.Key) {
+		return "taken"
+	}
+	return "served"
+}
+
+func (n *TraceNode) called() string {
+	if boundary.IsMessageKey(n.Key) {
+		return "sent"
+	}
+	return "called"
+}
+
+func notServed(key string) string {
+	if boundary.IsMessageKey(key) {
+		return "no uploaded repository takes it"
+	}
+	return "no uploaded repository serves it"
+}
+
+// matchedBy says what two sides of a message have in common.
+func matchedBy(key string) string {
+	switch {
+	case strings.HasPrefix(key, "event:"):
+		return "message type"
+	case strings.HasPrefix(key, "topic:${"):
+		return "the setting that names the queue"
+	}
+	return "queue or topic name"
 }
 
 func (n *TraceNode) where() string {
@@ -503,15 +551,15 @@ func printDown(b *strings.Builder, nodes []*TraceNode, indent string) {
 	for _, n := range nodes {
 		at := fmt.Sprintf("%s:%s:%d", n.Call.Repo, n.Call.File, n.Call.Line)
 		if n.Repo == "" {
-			fmt.Fprintf(b, "%s-> %s  called at %s: %s\n", indent, n.Route, at, n.Note)
+			fmt.Fprintf(b, "%s-> %s  %s at %s: %s\n", indent, n.Route, n.called(), at, n.Note)
 			continue
 		}
-		fmt.Fprintf(b, "%s-> %s  called at %s  [%s]\n", indent, n.Route, at, n.Match)
+		fmt.Fprintf(b, "%s-> %s  %s at %s  [%s]\n", indent, n.Route, n.called(), at, n.Match)
 		tail := ""
 		if n.Note != "" {
 			tail = "  (" + n.Note + ")"
 		}
-		fmt.Fprintf(b, "%s   served by %s%s\n", indent, n.where(), tail)
+		fmt.Fprintf(b, "%s   %s by %s%s\n", indent, n.served(), n.where(), tail)
 		printDown(b, n.Calls, indent+"   ")
 	}
 }
@@ -533,7 +581,7 @@ func printUp(b *strings.Builder, nodes []*TraceNode, indent string) {
 		if n.Note != "" {
 			tail = "  (" + n.Note + ")"
 		}
-		fmt.Fprintf(b, "%s   inside %s  served by %s%s\n", indent, n.Route, n.where(), tail)
+		fmt.Fprintf(b, "%s   inside %s  %s by %s%s\n", indent, n.Route, n.served(), n.where(), tail)
 		printUp(b, n.CalledBy, indent+"   ")
 	}
 }
