@@ -466,9 +466,9 @@ the question is asked from and the link server. Sonnet 5.5, two runs, caching of
   It is not link precision on unseen code. Results: research `harness/results/xrepo-m4-2026-12-25`
   (local).
 
-## M5 status (2026-12-25, branch `multi-hop`): multi-hop for design
+## M5 status (2026-12-25, v2.18.0): multi-hop for design
 
-Built, tested, not released. It needs Grove's `Reader.CallersInto` (branch `callers-into`).
+Released as v2.18.0. It needs Grove v0.73.0 (`Reader.CallersInto`).
 
 **What it does.** `prism workspace trace <route or rpc>` follows a request across services, down
 (what it calls) and up (who calls it), from what the server holds. It needs no checkout.
