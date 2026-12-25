@@ -269,7 +269,9 @@ func callArgs(s string, i, max int, str stringReader) (args []string, end int) {
 			}
 		}
 	}
-	return args, len(s)
+	// No end within reach: what was read is the last argument.
+	stop := min(len(s), i+4000)
+	return append(args, strings.TrimSpace(s[start:stop])), stop
 }
 
 // csTerms splits an expression at its top-level "+".

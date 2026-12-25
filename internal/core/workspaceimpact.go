@@ -167,7 +167,7 @@ func (h *Handler) addWorkspaceConsumers(ctx context.Context, out map[string]any,
 		syms = append(syms, group...)
 	}
 	ans := h.linkedAnswer(ctx, h.targetsOf(syms))
-	routes := h.addRouteCallers(ctx, &ans, syms)
+	routes := h.addRouteCallers(ctx, &ans, syms, r.Callers)
 	ans.attach(out)
 	if ans.sites > 0 {
 		out["linkedSites"] = ans.sites

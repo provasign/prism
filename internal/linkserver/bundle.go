@@ -377,6 +377,16 @@ func BuildAttributed(ctx context.Context, root, repo, ref string, attr Attributo
 	found.Merge(boundary.OpenAPI(func() []string { return boundary.SpecFiles(root) }, bsyms, read))
 	found.Merge(boundary.GRPC(func() []string { return boundary.ProtoFiles(root) }, sourceFiles, bsyms, brefs, read, false))
 	found.Merge(boundary.DotNet(sourceFiles, func() []string { return boundary.ProjectFiles(root) }, bsyms, read))
+	// JavaScript: every tracked source file, not only the indexed ones. A
+	// .vue file has calls and no symbols.
+	nodeFiles := sourceFiles
+	for _, f := range sourceFiles {
+		if boundary.ReadsNode(f) {
+			nodeFiles = boundary.NodeFiles(root)
+			break
+		}
+	}
+	found.Merge(boundary.Node(nodeFiles, func() []string { return boundary.PackageFiles(root) }, bsyms, read))
 	addBoundaries(&b, found, read)
 	sort.SliceStable(b.Defs, func(i, j int) bool { return b.Defs[i].Key < b.Defs[j].Key })
 	return b, nil

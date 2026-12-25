@@ -161,8 +161,8 @@ before uploading anything.
 | `dependencies` | Format 2: each dependency instance a build unit resolves, with its version and how the version is known (`declared`, `locked`, `observed`, `unknown`); no machine-local path. Each entry of `refs` names its instance in `dep` (1-based), or `own` for the repository's own code |
 
 **HTTP boundaries (format 3, v2.16).** Two services often share no code: one serves a route, the
-other calls it. For Java, and from v2.17 for C#, a bundle also records both, under a key that is
-the same on each side:
+other calls it. For Java, and from v2.17 for C#, JavaScript and TypeScript, a bundle also records
+both, under a key that is the same on each side:
 
 ```json
 "defs": [{ "key": "http:GET /api/accounts/{}", "kind": "http-route", "name": "GET /api/accounts/{accountId}",
@@ -194,8 +194,9 @@ the same on each side:
   `application` or `bootstrap` file sets it.
 - ASP.NET has no service name in the code. A project that serves routes is named after its
   `.csproj`, lower case with each run of other characters a dash: `Catalog.API` is `catalog-api`,
-  the name its callers most often address it by. A caller that uses another name is still matched,
-  by method and path.
+  the name its callers most often address it by. A Node package that serves routes is named after
+  its `package.json` (`@acme/orders-service` is `orders-service`). A caller that uses another name
+  is still matched, by method and path.
 - `boundaries.gaps` lists routes and calls that were seen and not understood, with file, line and
   the reason (a path that is not a literal or a constant of the same file, a URL built at run time).
 
@@ -207,9 +208,14 @@ the same on each side:
 | Served routes, ASP.NET (v2.17) | Controllers: `[Route]` on the class joined with `[HttpGet("…")]` and the other verb attributes on the method, `[controller]` and `[action]` filled in; a controller with no route attribute is `/Controller/Action`. Minimal APIs: `MapGet`, `MapPost`, `MapPut`, `MapDelete`, `MapPatch`, under the `MapGroup("…")` they are declared on, with the handler method they name |
 | Calls, C# (v2.17) | `HttpClient`: `GetAsync`, `GetFromJsonAsync`, `PostAsJsonAsync` and the like, and `new HttpRequestMessage(HttpMethod.X, url)`. Refit interfaces (`[Get("/x")]`). The path is a literal, an interpolated string, or a variable or field of the same file that holds one. The target is the `BaseAddress` registered for the calling class (`AddHttpClient<CatalogService>(o => o.BaseAddress = new("http://catalog-api"))`) |
 
+| Served routes, Node (v2.17) | Express, Fastify, Koa router and Hono: `app.get("/x", handler)`, `router.route("/x").get(…)`, `fastify.route({ method, url, handler })`, under the prefix the router is mounted at (`app.use("/api", router)`, `register(plugin, { prefix })`, the directory under `routes/` for a Fastify plugin). NestJS: `@Controller("cats")` with `@Get(":id")` and the other verb decorators, under `setGlobalPrefix` |
+| Calls, JavaScript and TypeScript (v2.17) | `fetch`, axios (and instances from `axios.create({ baseURL })`), got, ky, superagent, request, needle, and Angular's `HttpClient`. The URL is a literal, a template literal, a concatenation, a variable of the file, a property of a configuration module the file imports, or the `url` of an options object. `process.env.ORDERS_URL \|\| "http://orders:8080"` is the target `orders`; `process.env.ORDERS_URL` alone is the target `${ORDERS_URL}`. `.vue` files are read |
+
 Not found: Spring routes registered in code (functional routing), paths from configuration, calls
 through a wrapper of your own (a method that takes the URL as a parameter), ASP.NET conventional
-routes of actions with no attribute, and languages other than Java and C#. A call that names a host or a property matches a
+routes of actions with no attribute, file-based routes (Next.js, Nuxt), a browser call that reaches
+its service through a proxy that rewrites the path, and languages other than Java, C#, JavaScript
+and TypeScript. A call that names a host or a property matches a
 route only when both sides write the same path. The extraction runs in
 `prism workspace push` and `export`, never in `prism index`. A server older than v2.16 refuses
 format 3; `push` then sends the same bundle in format 2, without boundaries, and says so.
@@ -857,7 +863,7 @@ when your server needs them.
 | Command | What the server adds |
 |---|---|
 | `change-impact` | Every readable uploaded site that uses the symbol, under "consumers in other repositories" |
-| `change-impact` on a Java method that serves an HTTP route (v2.16), or a C# one (v2.17) | The uploaded calls to that route, under their own heading: see [HTTP callers](#http-callers-of-a-route) |
+| `change-impact` on a Java method that serves an HTTP route (v2.16), or a C#, JavaScript or TypeScript one (v2.17) | The uploaded calls to that route, under their own heading: see [HTTP callers](#http-callers-of-a-route) |
 | `change-impact` on a method that serves a gRPC method, in Go, Java, C#, Python or Node (v2.17) | The uploaded calls to that method, from any of those languages: see [gRPC callers](#grpc-callers-of-a-method) |
 | `verify` (after a signature change or removal) | The uploaded sites the change reaches. The verdict says they were **not checked** |
 | `test-plan` | A gap line: sites in other repositories whose tests are not traced from here |
@@ -872,9 +878,10 @@ server.
 ### HTTP callers of a route
 
 A service that calls another over HTTP shares no symbol with it, so no compiler connects the two.
-When `change-impact` is asked about a Java or C# method that serves a route, Prism reads the route
-from the method's annotations, or from the ASP.NET attribute or `Map…` call that names it, and asks
-the server who calls it:
+When `change-impact` is asked about a Java or C# method, or a JavaScript or TypeScript function,
+that serves a route, Prism reads the route from the method's annotations, from the ASP.NET
+attribute or `Map…` call that names it, or from the Express, Fastify or NestJS route that names
+it, and asks the server who calls it:
 
 ```text
 consumers in other repositories:
@@ -897,8 +904,11 @@ A call is matched in one of two ways, and its tag says which:
   deeper: it would otherwise end every path.
 - These calls are not counted as resolved sites and are not part of `safeToClaimComplete`; the
   `completenessScope` line says so. Not found: a call whose URL is built at run time, a call from
-  a language other than Java or C#, and a call through a gateway that names the gateway, not the service,
+  a language other than Java, C#, JavaScript or TypeScript, and a call through a gateway that names the gateway, not the service,
   and rewrites the path.
+- A JavaScript handler written in place (`app.get("/x", (req, res) => …)`) has no name to ask
+  about; ask about the function that declares the route. A named handler is found from its own
+  file, with the route in another and the mount prefix in a third.
 - A mapping declared on an interface the method implements counts. So does a route the
   repository's OpenAPI document gives a handler that has no annotation (a generated API). A change
   to a whole class does not list its routes; ask about the method.
