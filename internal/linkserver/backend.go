@@ -16,6 +16,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 )
 
@@ -87,7 +88,7 @@ func (b *FSBlob) Get(_ context.Context, key, ifNoneMatch string) ([]byte, string
 	if err != nil {
 		return nil, "", err
 	}
-	data, err := os.ReadFile(p)
+	data, err := readFileShared(p)
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil, "", ErrNotFound
 	}
@@ -106,7 +107,8 @@ func (b *FSBlob) GetRange(_ context.Context, key string, off, n int64) ([]byte, 
 	if err != nil {
 		return nil, err
 	}
-	f, err := os.Open(p)
+	var f *os.File
+	err = retryWhileLocked(func() (err error) { f, err = os.Open(p); return err })
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil, ErrNotFound
 	}
@@ -167,7 +169,7 @@ func (b *FSBlob) PutIf(ctx context.Context, key string, data []byte, ifMatch str
 		return "", err
 	}
 	defer unlock()
-	cur, err := os.ReadFile(p)
+	cur, err := readFileShared(p)
 	switch {
 	case errors.Is(err, fs.ErrNotExist):
 		if ifMatch != "" {
@@ -271,17 +273,41 @@ func writeFileAtomic(path string, data []byte) error {
 	return nil
 }
 
-// retryWhileLocked runs op, retrying briefly on Windows while it fails with
-// "Access is denied": a rename over, or a removal of, a file another process
-// (or another store on the same directory) has open fails until it is closed.
+// retryWhileLocked runs op, retrying briefly on Windows while the file is
+// held by another process, or by another store on the same directory. A
+// rename over, or a removal of, a file that is open fails with "Access is
+// denied" until it is closed. Opening a file while a rename is replacing
+// it fails with a sharing violation for as long as the rename takes: a
+// replica reading refs.json while another writes it (the Windows test job
+// of 2026-12-25).
 func retryWhileLocked(op func() error) error {
 	for attempt := 0; ; attempt++ {
 		err := op()
-		if err == nil || runtime.GOOS != "windows" || !errors.Is(err, fs.ErrPermission) || attempt >= 50 {
+		if err == nil || !heldOnWindows(runtime.GOOS, err) || attempt >= 50 {
 			return err
 		}
 		time.Sleep(10 * time.Millisecond)
 	}
+}
+
+// heldOnWindows reports whether err is Windows refusing a file because
+// another handle holds it: access denied, a sharing violation (32) or a
+// lock violation (33).
+func heldOnWindows(goos string, err error) bool {
+	if goos != "windows" {
+		return false
+	}
+	if errors.Is(err, fs.ErrPermission) {
+		return true
+	}
+	var errno syscall.Errno
+	return errors.As(err, &errno) && (errno == 32 || errno == 33)
+}
+
+// readFileShared reads a file another store may be replacing.
+func readFileShared(path string) (data []byte, err error) {
+	err = retryWhileLocked(func() (err error) { data, err = os.ReadFile(path); return err })
+	return data, err
 }
 
 // lockFile takes an exclusive lock by creating path; a lock older than 30 s

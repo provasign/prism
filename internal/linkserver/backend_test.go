@@ -4,7 +4,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io/fs"
 	"sync"
+	"syscall"
 	"testing"
 )
 
@@ -224,5 +226,20 @@ func TestOneReplicaIsSafeWithoutConditionalWrites(t *testing.T) {
 	_ = s.Refresh(context.Background())
 	if n := len(s.refsOf("example.org/app").Refs); n != 30 {
 		t.Fatalf("stored refs: %d of 30 branches", n)
+	}
+}
+
+// A reader that opens a file while a rename is replacing it gets a sharing
+// violation on Windows, not "access is denied". Both mean the file is held
+// for a moment, and only on Windows.
+func TestHeldOnWindows(t *testing.T) {
+	sharing := &fs.PathError{Op: "open", Path: "refs.json", Err: syscall.Errno(32)}
+	denied := &fs.PathError{Op: "rename", Path: "refs.json", Err: fs.ErrPermission}
+	missing := &fs.PathError{Op: "open", Path: "refs.json", Err: fs.ErrNotExist}
+	if !heldOnWindows("windows", sharing) || !heldOnWindows("windows", denied) || heldOnWindows("windows", missing) {
+		t.Fatal("on Windows a sharing violation and a denied access are retried, a missing file is not")
+	}
+	if heldOnWindows("linux", sharing) || heldOnWindows("linux", denied) {
+		t.Fatal("nothing is retried off Windows")
 	}
 }
