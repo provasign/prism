@@ -28,6 +28,10 @@ func IsMessageKey(key string) bool {
 	return strings.HasPrefix(key, "topic:") || strings.HasPrefix(key, "event:")
 }
 
+// IsNamedKey reports whether a key is for something two sides share by its
+// name alone: a queue, a message, a table, a program.
+func IsNamedKey(key string) bool { return IsMessageKey(key) || IsTableKey(key) || IsProgramKey(key) }
+
 // msgForm is one way a library names a queue or topic: the text up to the
 // parenthesis or brace that opens what holds the name.
 type msgForm struct {
@@ -134,9 +138,9 @@ func msgLang(file string) string {
 // ReadsMessages reports whether the message extractor reads a file.
 func ReadsMessages(file string) bool { return msgLang(file) != "" }
 
-// Messages finds the queues, topics and message types a repository's code
-// takes from and sends to.
-func Messages(files []string, syms []Symbol, read func(file string) []string) Result {
+// newMsgScan reads the files of the languages the message and table
+// extractors share.
+func newMsgScan(files []string, syms []Symbol, read func(file string) []string) *msgScan {
 	t := &textScan{files: map[string]*textFile{}, byFile: map[string][]*Symbol{}, byName: map[string][]*Symbol{}, seen: map[string]bool{},
 		assigns: map[string]*regexp.Regexp{}, held: map[string]heldValue{}, paramsOf: map[*Symbol]map[string]int{}}
 	for _, file := range files {
@@ -153,9 +157,7 @@ func Messages(files []string, syms []Symbol, read func(file string) []string) Re
 		t.files[file] = f
 		t.order = append(t.order, file)
 	}
-	if len(t.order) == 0 {
-		return t.res
-	}
+	byClass := map[string][]*Symbol{}
 	for i := range syms {
 		s := &syms[i]
 		if t.files[s.File] == nil {
@@ -164,11 +166,21 @@ func Messages(files []string, syms []Symbol, read func(file string) []string) Re
 		t.byFile[s.File] = append(t.byFile[s.File], s)
 		if s.Kind == "function" || s.Kind == "method" {
 			t.byName[s.Name] = append(t.byName[s.Name], s)
+		} else if s.Kind != "constructor" {
+			byClass[s.Name] = append(byClass[s.Name], s)
 		}
 	}
-	m := &msgScan{textScan: t, read: read, conf: map[string]map[string]configValue{}}
+	return &msgScan{textScan: t, read: read, conf: map[string]map[string]configValue{}, byClass: byClass}
+}
+
+// Messages finds the queues, topics and message types a repository's code
+// takes from and sends to.
+func Messages(files []string, syms []Symbol, read func(file string) []string) Result {
+	m := newMsgScan(files, syms, read)
+	t := m.textScan
 	for _, name := range t.order {
 		f := t.files[name]
+		m.host(f)
 		if !namesQueues(f.text) {
 			continue
 		}
@@ -187,6 +199,8 @@ type msgScan struct {
 	*textScan
 	read func(string) []string
 	conf map[string]map[string]configValue // module -> its Spring configuration
+	// byClass is the symbols that are no functions, by name.
+	byClass map[string][]*Symbol
 }
 
 func (m *msgScan) form(f *textFile, x msgForm) {
@@ -511,6 +525,93 @@ func (m *msgScan) events() {
 			if typ := f.text[x[2]:x[3]]; types[typ] && (strings.HasSuffix(typ, "IntegrationEvent") || strings.HasSuffix(typ, "Message")) {
 				send(x[0], typ)
 			}
+		}
+	}
+}
+
+// --- IBM MQ's own classes, and CICS called from Java --------------------
+
+var (
+	mqClass     = regexp.MustCompile(`(?:\b(\w+)\s*=\s*)?(?:new\s+MQ(?:Queue|Topic)|\b[\w.()]*\.\s*(?:createQueue|createTopic|CreateQueue|CreateTopic|accessQueue|AccessQueue|accessTopic|AccessTopic))\s*\(`)
+	mqLiteral   = regexp.MustCompile(`^"(?:queue|topic)://[^/]*/([^"?]+)[^"]*"$`)
+	jcicsName   = regexp.MustCompile(`\b(\w+)\s*\.\s*setName\s*\(`)
+	ctgRequest  = regexp.MustCompile(`\bnew\s+ECIRequest\s*\(`)
+	hostProgram = regexp.MustCompile(`^[A-Z$#@][A-Z0-9$#@]{1,7}$`)
+)
+
+// host reads what Java and C# do with IBM MQ's classes, where a queue is
+// opened by name and the use of it says which way, and the CICS programs
+// Java calls.
+func (m *msgScan) host(f *textFile) {
+	if (f.lang == "java" || f.lang == "csharp") && (strings.Contains(f.text, "MQ") || strings.Contains(f.text, "jms") || strings.Contains(f.text, "NMS")) {
+		for _, loc := range f.find(mqClass) {
+			args, end := f.args(loc[1], 6)
+			line := f.line(loc[1] - 1)
+			var names []string
+			for _, a := range args[:min(2, len(args))] {
+				if x := mqLiteral.FindStringSubmatch(strings.TrimSpace(a)); x != nil {
+					names = []string{x[1]}
+				} else if names = m.names(f, a, loc[0]+1); len(names) > 0 {
+					break
+				}
+			}
+			if len(names) == 0 {
+				if len(args) > 0 && args[0] != "" {
+					m.gap(f, line, "a queue or topic whose name is not written out")
+				}
+				continue
+			}
+			sends, takes := false, false
+			options := strings.ToUpper(strings.Join(args, " "))
+			if strings.Contains(options, "OUTPUT") {
+				sends = true
+			}
+			if strings.Contains(options, "INPUT") || strings.Contains(options, "BROWSE") {
+				takes = true
+			}
+			if loc[2] >= 0 && !sends && !takes {
+				v := regexp.QuoteMeta(f.text[loc[2]:loc[3]])
+				rest := f.text[min(end, len(f.text)):]
+				sends = regexp.MustCompile(`(?i)\b(?:send|createProducer|createSender|createPublisher)\s*\(\s*(?:this\.)?` + v + `\b|\b` + v + `\s*\.\s*put\s*\(`).MatchString(rest)
+				takes = regexp.MustCompile(`(?i)\b(?:createConsumer|createReceiver|createSubscriber|createDurableSubscriber)\s*\(\s*(?:this\.)?` + v + `\b|\b` + v + `\s*\.\s*get\s*\(`).MatchString(rest)
+			}
+			for _, n := range names {
+				if sends {
+					m.record(f, Calls, TopicKey(n), "topic "+n, "ibm-mq", line)
+				}
+				if takes {
+					m.record(f, Serves, TopicKey(n), "topic "+n, "ibm-mq", line)
+				}
+			}
+			if !sends && !takes {
+				m.gap(f, line, "a queue that is opened, and not seen used")
+			}
+		}
+	}
+	if f.lang != "java" {
+		return
+	}
+	program := func(expr string, at int, via string) {
+		for _, n := range m.valuesUp(f, expr, at, 0) {
+			if n = strings.TrimSpace(n); hostProgram.MatchString(n) {
+				m.record(f, Calls, ProgramKey(n), "program "+n, via, f.line(at))
+			}
+		}
+	}
+	if strings.Contains(f.text, "com.ibm.cics.server") {
+		for _, loc := range f.find(jcicsName) {
+			if !regexp.MustCompile(`\bProgram\s+` + regexp.QuoteMeta(f.text[loc[2]:loc[3]]) + `\b|\b` + regexp.QuoteMeta(f.text[loc[2]:loc[3]]) + `\s*=\s*new\s+Program\b`).MatchString(f.text) {
+				continue
+			}
+			if args, _ := f.args(loc[1], 1); len(args) > 0 {
+				program(args[0], loc[0]+1, "jcics")
+			}
+		}
+	}
+	for _, loc := range f.find(ctgRequest) {
+		args, _ := f.args(loc[1], 12)
+		if len(args) > 4 { // (type, server, user, password, program, …)
+			program(args[4], loc[0]+1, "cics-gateway")
 		}
 	}
 }

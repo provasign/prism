@@ -47,6 +47,10 @@ type servedRoute struct {
 	// sends when Sends is set, or is when it is the type itself.
 	Message bool
 	Sends   bool
+	// Table: a table the changed class Handler is mapped to, in Database
+	// when the code says which.
+	Table    bool
+	Database string
 	// Carries is set when the route is listed for a changed data type and
 	// not for its handler: "takes OrderRequest", "gives Order".
 	Carries string
@@ -474,7 +478,7 @@ func (h *Handler) addRouteCallers(ctx context.Context, ans *linkedAnswer, syms, 
 	if h.Cfg == nil || h.Cfg.WorkspaceServer == "" {
 		return false
 	}
-	routes := append(h.routesServed(ctx, syms, callers), messageTypes(syms)...)
+	routes := append(append(h.routesServed(ctx, syms, callers), messageTypes(syms)...), h.mappedTables(ctx, syms)...)
 	if len(routes) == 0 {
 		return false
 	}
@@ -485,7 +489,7 @@ func (h *Handler) addRouteCallers(ctx context.Context, ans *linkedAnswer, syms, 
 	for _, grpc := range []bool{false, true} {
 		var kind []servedRoute
 		for _, r := range routes {
-			if r.GRPC == grpc && !r.Message {
+			if r.GRPC == grpc && !r.Message && !r.Table {
 				kind = append(kind, r)
 			}
 		}
@@ -496,6 +500,11 @@ func (h *Handler) addRouteCallers(ctx context.Context, ans *linkedAnswer, syms, 
 		lines, repos, scopes = append(lines, l...), append(repos, rs...), append(scopes, scope)
 	}
 	l, rs, scope := h.messageEnds(ctx, h.Cfg.WorkspaceServer, routes)
+	lines, repos = append(lines, l...), append(repos, rs...)
+	if scope != "" {
+		scopes = append(scopes, scope)
+	}
+	l, rs, scope = h.tableUses(ctx, h.Cfg.WorkspaceServer, routes)
 	lines, repos = append(lines, l...), append(repos, rs...)
 	if scope != "" {
 		scopes = append(scopes, scope)
@@ -714,7 +723,7 @@ func matchRouteCalls(sites []linkserver.Site, routes []servedRoute) map[string][
 			}
 			at[id(key, st)] = len(out[key])
 			out[key] = append(out[key], routeCall{site: st})
-		case boundary.IsMessageKey(st.Key):
+		case boundary.IsNamedKey(st.Key):
 			out[st.Key] = append(out[st.Key], routeCall{site: st})
 		case strings.HasPrefix(st.Key, "grpc:"):
 			// The key is the service's simple name. A caller that knows

@@ -240,7 +240,7 @@ func (h *Handler) serverDeclarations(ctx context.Context, q lookupQuery) string 
 var (
 	routeAsked = regexp.MustCompile(`^(?i:(GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS)\s+)?(/\S*)$`)
 	// "topic shipping-task", "message OrderPaidIntegrationEvent".
-	messageAsked = regexp.MustCompile(`^(?i:(topic|queue|event|message))\s+(\S+)$`)
+	messageAsked = regexp.MustCompile(`^(?i:(topic|queue|event|message|table|program|transaction))\s+(\S+)$`)
 	rpcAsked     = regexp.MustCompile(`^(?:[\w.]+\.)?([A-Za-z_]\w*)/([A-Za-z_]\w*)$`)
 )
 
@@ -249,6 +249,12 @@ func messageKeys(kind, name string) []string {
 	switch strings.ToLower(kind) {
 	case "topic", "queue":
 		return []string{boundary.TopicKey(name)}
+	case "table":
+		return []string{boundary.TableKey(name[strings.LastIndexByte(name, '.')+1:])}
+	case "program":
+		return []string{boundary.ProgramKey(name)}
+	case "transaction":
+		return []string{boundary.TransactionKey(name)}
 	}
 	return []string{boundary.EventKey(name)}
 }
@@ -316,8 +322,8 @@ func (h *Handler) serverRoute(ctx context.Context, name string) string {
 					where = "this repository, as uploaded"
 				}
 				verb := "served"
-				if boundary.IsMessageKey(d.Key) {
-					verb = "taken"
+				if boundary.IsNamedKey(d.Key) {
+					verb = nodeWords(d.Key).served
 				}
 				line := fmt.Sprintf("%s is %s by %s@%s (%s) at %s:%d", linkserver.CleanName(d.Name, 512), verb, linkserver.CleanName(r.Repo, 256),
 					linkserver.CleanName(sha, 128), where, linkserver.CleanName(d.File, 1024), d.Line)
@@ -371,7 +377,7 @@ func (h *Handler) serverRoute(ctx context.Context, name string) string {
 	}
 	if len(lines) == 0 {
 		if messageAsked.MatchString(name) {
-			return strings.TrimSpace(fmt.Sprintf("No uploaded repository takes %s, as the link server records it.%s", name, tail))
+			return strings.TrimSpace(fmt.Sprintf("No uploaded repository has %s, as the link server records it.%s", name, tail))
 		}
 		return strings.TrimSpace(fmt.Sprintf("No uploaded repository serves %s, as the link server records it (a route is recorded when its path is written in the code, in a supported framework).%s", name, tail))
 	}

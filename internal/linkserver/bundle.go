@@ -56,7 +56,7 @@ const GatewayFormat = 6
 // boundaries, 4 for gRPC, 6 for gateway rules and messages, 0 for a symbol key.
 func keyFormat(key string) int {
 	switch {
-	case strings.HasPrefix(key, "httpgw:"), strings.HasPrefix(key, "httpgwto:"), boundary.IsMessageKey(key):
+	case strings.HasPrefix(key, "httpgw:"), strings.HasPrefix(key, "httpgwto:"), boundary.IsNamedKey(key):
 		return GatewayFormat
 	case strings.HasPrefix(key, "grpc:"):
 		return 4
@@ -95,6 +95,10 @@ type BoundarySummary struct {
 	Forwards int `json:"forwards,omitempty"`
 	// Messages counts the places that take or send a message (format 6).
 	Messages int `json:"messages,omitempty"`
+	// Tables counts the places that create or use a table, Programs the
+	// mainframe programs and transactions, and the calls to them (format 6).
+	Tables   int `json:"tables,omitempty"`
+	Programs int `json:"programs,omitempty"`
 	// Services are the names the repository's services register under.
 	Services []string      `json:"services,omitempty"`
 	Gaps     []BoundaryGap `json:"gaps,omitempty"` // at most maxBoundaryGaps
@@ -115,7 +119,7 @@ const (
 )
 
 // boundaryKeyPrefixes are the key schemes format 3 adds.
-var boundaryKeyPrefixes = []string{"http:", "httpsvc:", "grpc:", "httpgw:", "httpgwto:", "topic:", "event:"}
+var boundaryKeyPrefixes = []string{"http:", "httpsvc:", "grpc:", "httpgw:", "httpgwto:", "topic:", "event:", "table:", "program:", "transaction:"}
 
 // IsBoundaryKey reports whether key names a boundary and not a symbol.
 func IsBoundaryKey(key string) bool {
@@ -186,7 +190,7 @@ func (b *Bundle) Downgrade(format int) bool {
 			left := *sum
 			left.Serves, left.Calls = 0, 0
 			if format < GatewayFormat {
-				left.Forwards, left.Messages = 0, 0
+				left.Forwards, left.Messages, left.Tables, left.Programs = 0, 0, 0, 0
 			}
 			for _, d := range defs {
 				if d.Kind == "http-route" || d.Kind == "grpc-method" {
@@ -487,6 +491,8 @@ func BuildAttributed(ctx context.Context, root, repo, ref string, attr Attributo
 	found.Merge(boundary.Node(nodeFiles, func() []string { return boundary.PackageFiles(root) }, bsyms, read))
 	found.Merge(boundary.Scripts(sourceFiles, func() []string { return boundary.ModuleFiles(root) }, bsyms, read))
 	found.Merge(boundary.Messages(msgFiles, bsyms, read))
+	found.Merge(boundary.Tables(msgFiles, boundary.TableFiles(root), bsyms, read))
+	found.Merge(boundary.Mainframe(boundary.MainframeFiles(root), read))
 	found.Merge(boundary.Gateways(boundary.GatewayFiles(root), sourceFiles, read))
 	boundary.Shapes(&found, bsyms, read)
 	boundary.Reach(&found, bsyms, read, func(ids []string) []boundary.CallEdge {
@@ -518,8 +524,13 @@ func addBoundaries(b *Bundle, res boundary.Result, read func(file string) []stri
 			text = CleanLine(strings.TrimSpace(strings.TrimRight(src[e.Line-1], "\r")), "")
 		}
 		grpc := strings.HasPrefix(e.Key, "grpc:")
-		message := boundary.IsMessageKey(e.Key)
-		if message {
+		message := boundary.IsNamedKey(e.Key)
+		switch {
+		case boundary.IsTableKey(e.Key):
+			sum.Tables++
+		case boundary.IsProgramKey(e.Key):
+			sum.Programs++
+		case message:
 			sum.Messages++
 		}
 		if e.Role == boundary.Serves {
@@ -539,6 +550,11 @@ func addBoundaries(b *Bundle, res boundary.Result, read func(file string) []stri
 			}
 			if message {
 				d.Kind, d.Name = "message-consumer", e.Path
+				if boundary.IsTableKey(e.Key) {
+					d.Kind, d.Service = "table", e.Target // which database, when known
+				} else if boundary.IsProgramKey(e.Key) {
+					d.Kind = "program"
+				}
 			}
 			if grpc {
 				// The name is the method as the contract names it, with
