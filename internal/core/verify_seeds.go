@@ -58,12 +58,59 @@ type verifyState struct {
 	notes     []string
 	seen      map[string]bool
 	staleSeen map[string]bool
+
+	// files are the diff's changed and added files; declared caches what
+	// each one declares now (movedWithinPackage).
+	files    []string
+	declared map[string][]grove.SymbolRecord
+}
+
+// movedWithinPackage reports whether sym, gone from file f, is declared
+// with the same name, kind and signature in another file of the diff in
+// the same directory. In Go and Java a directory is the package, so that
+// is a move: every caller still compiles, and nothing was removed. Without
+// this, moving two methods to a new file of the same package failed the
+// gate with a "removed" finding for each of their callers (2026-12-24).
+//
+// A move to another directory, or in a language where the file is the
+// module (a Python or TypeScript importer names the file), stays a removal.
+func (s *verifyState) movedWithinPackage(ctx context.Context, f string, sym grove.SymbolRecord) bool {
+	if lang := languageOfFile(f); lang != "go" && lang != "java" {
+		return false
+	}
+	if sym.QualifiedName == "" || sym.Signature == "" {
+		return false
+	}
+	dir := filepath.ToSlash(filepath.Dir(f))
+	for _, other := range s.files {
+		if other == f || filepath.ToSlash(filepath.Dir(other)) != dir || languageOfFile(other) != languageOfFile(f) {
+			continue
+		}
+		if isTestFilePath(other) && !isTestFilePath(f) {
+			continue // a test file is not part of the package other code builds against
+		}
+		now, ok := s.declared[other]
+		if !ok {
+			now, _ = s.h.Grove.FileSymbols(ctx, other)
+			if s.declared == nil {
+				s.declared = map[string][]grove.SymbolRecord{}
+			}
+			s.declared[other] = now
+		}
+		for _, c := range now {
+			if c.QualifiedName == sym.QualifiedName && c.Kind == sym.Kind && c.Signature == sym.Signature {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // verifyCollectSeeds is the seed stage: which changed symbols altered their
 // contract? Diff each changed file's base version (parsed in memory) against
 // the current index, then treat every symbol of a deleted file as removed.
 func (s *verifyState) verifyCollectSeeds(ctx context.Context, changedFiles, deletedFiles []string) {
+	s.files = changedFiles
 	for _, f := range changedFiles {
 		s.verifySeedChangedFile(ctx, f)
 	}
@@ -73,7 +120,7 @@ func (s *verifyState) verifyCollectSeeds(ctx context.Context, changedFiles, dele
 	// without this a deletion — the most destructive contract change there
 	// is — was invisible to the gate. Also covers the old path of a move.
 	for _, f := range deletedFiles {
-		s.verifySeedDeletedFile(f)
+		s.verifySeedDeletedFile(ctx, f)
 	}
 }
 
@@ -158,6 +205,9 @@ func (s *verifyState) verifySeedChangedFile(ctx context.Context, f string) {
 	// change.
 	for _, rem := range fd.Removed {
 		removed := rem
+		if s.movedWithinPackage(ctx, f, removed) {
+			continue
+		}
 		s.verifyAddSeed(removed, &removed, displayQN(removed)+" removed")
 	}
 }
@@ -320,7 +370,7 @@ func (s *verifyState) verifyTestCoverageFor(ctx context.Context, f string, chang
 }
 
 // verifySeedDeletedFile seeds every symbol a deleted file declared.
-func (s *verifyState) verifySeedDeletedFile(f string) {
+func (s *verifyState) verifySeedDeletedFile(ctx context.Context, f string) {
 	baseContent := gitShow(s.h.Root, s.base, f)
 	if baseContent == nil {
 		return
@@ -335,6 +385,9 @@ func (s *verifyState) verifySeedDeletedFile(f string) {
 	}
 	for _, sym := range gone {
 		sym := sym
+		if s.movedWithinPackage(ctx, f, sym) {
+			continue
+		}
 		s.verifyAddSeed(sym, &sym, displayQN(sym)+" removed with file "+f)
 	}
 }
