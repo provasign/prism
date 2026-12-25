@@ -1,0 +1,170 @@
+// Package boundary finds the points where a repository meets other
+// repositories without sharing code: the HTTP routes it serves and the HTTP
+// calls it makes. It works from what the index already holds (symbols with
+// their annotations, compiler-resolved references) and the source lines; it
+// is not part of indexing. It runs when a repository uploads to a link
+// server, so a laptop with no link server never runs it.
+//
+// A boundary is named by a key, "http:GET /orders/{}", that is the same in
+// the repository that serves a route and in every repository that calls it.
+package boundary
+
+import (
+	"regexp"
+	"sort"
+	"strings"
+)
+
+// Roles.
+const (
+	Serves = "serves"
+	Calls  = "calls"
+)
+
+// Symbol is what the extractors need of an indexed symbol.
+type Symbol struct {
+	Kind        string // "class", "interface", "method", ...
+	Name        string
+	Qualified   string // "OrderController.get"
+	Parent      string // qualified name of the enclosing symbol in the same file, "" at top level
+	File        string
+	Line, End   int
+	Annotations []string // as written, without "@": `GetMapping("/x")`
+	Key         string   // the symbol's cross-repository key, "" when it has none
+}
+
+// Ref is a compiler-resolved reference to something outside the repository.
+type Ref struct {
+	Key  string // "jvm:org.springframework.web.client#RestTemplate.getForObject"
+	File string
+	From string // qualified name of the enclosing symbol
+	Line int
+}
+
+// Endpoint is one served route or one outgoing call.
+type Endpoint struct {
+	Role      string
+	Method    string // "GET", ...; "*" when any method is served
+	Path      string // as written and joined: "/api/orders/{id}"
+	Key       string // "http:GET /api/orders/{}"
+	Target    string // calls only: what names the other side: a service name, a host, "${property}"; "" when unknown
+	Framework string // "spring-mvc", "jax-rs", "feign", "resttemplate", "webclient"
+	File      string
+	Line      int
+	From      string // qualified name of the enclosing symbol
+	Symbol    string // the enclosing symbol's cross-repository key, when it has one
+}
+
+// Gap is a route or call the extractor saw and could not turn into a key.
+type Gap struct {
+	File string
+	Line int
+	Why  string
+}
+
+// Result is what one repository's extraction found.
+type Result struct {
+	Endpoints []Endpoint
+	Gaps      []Gap
+}
+
+func (r *Result) sort() {
+	sort.SliceStable(r.Endpoints, func(i, j int) bool {
+		a, b := r.Endpoints[i], r.Endpoints[j]
+		if a.File != b.File {
+			return a.File < b.File
+		}
+		if a.Line != b.Line {
+			return a.Line < b.Line
+		}
+		return a.Key < b.Key
+	})
+	sort.SliceStable(r.Gaps, func(i, j int) bool {
+		a, b := r.Gaps[i], r.Gaps[j]
+		if a.File != b.File {
+			return a.File < b.File
+		}
+		return a.Line < b.Line
+	})
+}
+
+var (
+	pathVar    = regexp.MustCompile(`\{[^{}/]*\}|\$\{[^{}/]*\}|:[A-Za-z_][A-Za-z0-9_]*|\*+`)
+	manySlash  = regexp.MustCompile(`/{2,}`)
+	httpMethod = map[string]bool{"GET": true, "POST": true, "PUT": true, "DELETE": true, "PATCH": true, "HEAD": true, "OPTIONS": true, "*": true}
+)
+
+// Key names an HTTP boundary. Path variables, whatever they are called and
+// however the framework writes them, become "{}", so "/orders/{id}" served
+// and "/orders/{orderId}" called are one key. Query strings are dropped.
+// Case is kept: paths are case-sensitive.
+func Key(method, path string) string {
+	method = strings.ToUpper(strings.TrimSpace(method))
+	if !httpMethod[method] {
+		method = "*"
+	}
+	return "http:" + method + " " + NormalPath(path)
+}
+
+// NormalPath is the path part of a key.
+func NormalPath(path string) string {
+	if i := strings.IndexAny(path, "?#"); i >= 0 {
+		path = path[:i]
+	}
+	path = pathVar.ReplaceAllString(strings.TrimSpace(path), "{}")
+	path = manySlash.ReplaceAllString("/"+path, "/")
+	if len(path) > 1 {
+		path = strings.TrimRight(path, "/")
+	}
+	return path
+}
+
+// joinPath joins a prefix and a path as frameworks do: exactly one slash
+// between them.
+func joinPath(prefix, path string) string {
+	switch {
+	case prefix == "":
+		return path
+	case path == "":
+		return prefix
+	}
+	return strings.TrimRight(prefix, "/") + "/" + strings.TrimLeft(path, "/")
+}
+
+// SplitURL separates what names the other side from the path of a URL as
+// written in code: "http://accounts/api/x" gives "accounts" and "/api/x";
+// "${accounts.url}/x" gives "${accounts.url}" and "/x"; "/x" gives "" and
+// "/x".
+func SplitURL(u string) (target, path string) {
+	u = strings.TrimSpace(u)
+	if i := strings.Index(u, "://"); i >= 0 && i < 8 {
+		rest := u[i+3:]
+		if j := strings.IndexByte(rest, '/'); j >= 0 {
+			return hostOf(rest[:j]), rest[j:]
+		}
+		return hostOf(rest), "/"
+	}
+	if strings.HasPrefix(u, "${") {
+		if j := strings.IndexByte(u, '}'); j >= 0 {
+			return u[:j+1], u[j+1:]
+		}
+	}
+	return "", u
+}
+
+// hostOf drops user info and a port: what is left names the service.
+func hostOf(authority string) string {
+	if i := strings.LastIndexByte(authority, '@'); i >= 0 {
+		authority = authority[i+1:]
+	}
+	if strings.HasPrefix(authority, "${") {
+		if i := strings.IndexByte(authority, '}'); i >= 0 {
+			return authority[:i+1]
+		}
+		return authority
+	}
+	if i := strings.LastIndexByte(authority, ':'); i >= 0 && !strings.Contains(authority[i:], "]") {
+		authority = authority[:i]
+	}
+	return authority
+}

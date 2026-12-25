@@ -57,8 +57,21 @@ func post(ctx context.Context, server, path string, in, out any) error {
 
 // Push uploads a bundle.
 func Push(ctx context.Context, server string, b Bundle) error {
+	_, err := PushAny(ctx, server, b)
+	return err
+}
+
+// PushAny uploads a bundle in the newest format the server accepts, and
+// returns that format. A server from before format 3 refuses it; the
+// bundle is then sent again in format 2, without boundaries.
+func PushAny(ctx context.Context, server string, b Bundle) (format int, err error) {
 	var ack map[string]any
-	return post(ctx, server, "/link/bundle", b, &ack)
+	err = post(ctx, server, "/link/bundle", b, &ack)
+	if err != nil && b.Format > 2 && strings.Contains(err.Error(), "is newer than this server accepts") {
+		b.Downgrade(2)
+		err = post(ctx, server, "/link/bundle", b, &ack)
+	}
+	return b.Format, err
 }
 
 // AskConsumers asks a server who references keys.

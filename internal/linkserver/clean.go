@@ -128,6 +128,7 @@ func (b *Bundle) validate() error {
 		}
 		r.Text = CleanLine(r.Text, keyLeaf(r.Key))
 		r.From = CleanName(r.From, 512)
+		r.Target, r.Via = CleanName(r.Target, 256), CleanName(r.Via, 64)
 	}
 	for i := range b.Defs {
 		d := &b.Defs[i]
@@ -137,6 +138,15 @@ func (b *Bundle) validate() error {
 		d.Name = CleanName(d.Name, 512)
 		d.Kind = CleanName(d.Kind, 64)
 		d.Signature = CleanLine(d.Signature, "")
+		d.Symbol, d.Via = CleanName(d.Symbol, 1024), CleanName(d.Via, 64)
+	}
+	if s := b.Boundaries; s != nil {
+		if len(s.Gaps) > maxBoundaryGaps {
+			s.Gaps = s.Gaps[:maxBoundaryGaps]
+		}
+		for i := range s.Gaps {
+			s.Gaps[i].File, s.Gaps[i].Why = CleanName(s.Gaps[i].File, 1024), CleanName(s.Gaps[i].Why, 512)
+		}
 	}
 	// Format 2: a site's instance must exist; free text is bounded.
 	for i := range b.Refs {

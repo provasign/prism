@@ -636,15 +636,26 @@ func workspaceExport(push bool, args []string) int {
 		// main/master; an upload with no branch counts only as the latest.
 		fmt.Fprintln(os.Stderr, "workspace push: HEAD is detached, so no branch is recorded and answers keep using the repository's main branch; pass --ref <branch> (for example --ref main in CI)")
 	}
-	if err := linkserver.Push(context.Background(), server, b); err != nil {
+	sent, err := linkserver.PushAny(context.Background(), server, b)
+	if err != nil {
 		fmt.Fprintln(os.Stderr, "workspace push:", err)
 		return 1
 	}
+	if sent < b.Format && b.Boundaries != nil {
+		fmt.Fprintf(os.Stderr, "workspace push: the server accepts bundle format %d, so %d served route(s) and %d outgoing call(s) were not uploaded; upgrade the link server to record them\n",
+			sent, b.Boundaries.Serves, b.Boundaries.Calls)
+	}
+	b.Downgrade(sent) // count what was uploaded
 	branch := b.Ref
 	if branch == "" {
 		branch = "no branch"
 	}
-	fmt.Printf("pushed %s@%s (%s) to %s: %d reference(s), %d declaration(s)\n", b.Repo, shortSHA(b.SHA), branch, server, len(b.Refs), len(b.Defs))
+	routes := ""
+	if s := b.Boundaries; s != nil && s.Serves+s.Calls > 0 {
+		// The routes are among the declarations, the calls among the references.
+		routes = fmt.Sprintf(", including %d served route(s) and %d outgoing HTTP call(s)", s.Serves, s.Calls)
+	}
+	fmt.Printf("pushed %s@%s (%s) to %s: %d reference(s), %d declaration(s)%s\n", b.Repo, shortSHA(b.SHA), branch, server, len(b.Refs), len(b.Defs), routes)
 	return 0
 }
 
