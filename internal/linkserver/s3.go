@@ -74,7 +74,7 @@ func OpenS3(ctx context.Context, c S3Config) (*S3Blob, error) {
 		return nil, err
 	}
 	b := &S3Blob{bucket: u.Host, prefix: prefix, region: region, base: base, pathStyle: c.PathStyle, creds: creds,
-		client: &http.Client{Timeout: 2 * time.Minute}}
+		client: storeClient()}
 	if _, err := b.List(ctx, probePrefix); err != nil {
 		return nil, fmt.Errorf("S3 bucket %s: %w", u.Host, err)
 	}
@@ -159,6 +159,24 @@ func (b *S3Blob) Get(ctx context.Context, key, ifNoneMatch string) ([]byte, stri
 		return nil, "", ErrNotFound
 	}
 	return nil, "", s3Error(resp, data)
+}
+
+func (b *S3Blob) GetRange(ctx context.Context, key string, off, n int64) ([]byte, error) {
+	resp, data, err := b.do(ctx, http.MethodGet, b.objectURL(key, nil), nil, map[string]string{"Range": rangeHeader(off, n)})
+	if err != nil {
+		return nil, err
+	}
+	switch resp.StatusCode {
+	case http.StatusPartialContent:
+		return data, nil
+	case http.StatusOK:
+		return rangeOf(data, off, n), nil
+	case http.StatusNotFound:
+		return nil, ErrNotFound
+	case http.StatusRequestedRangeNotSatisfiable:
+		return nil, nil
+	}
+	return nil, s3Error(resp, data)
 }
 
 func (b *S3Blob) Put(ctx context.Context, key string, data []byte) error {

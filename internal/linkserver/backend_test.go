@@ -48,6 +48,25 @@ func blobContract(t *testing.T, b Blob) {
 	if _, _, err := b.Get(ctx, "r/a.json", tag); !errors.Is(err, ErrNotModified) {
 		t.Fatalf("conditional get with the current etag: %v", err)
 	}
+	// Ranged reads: the middle, past the end, and a missing object.
+	if err := b.Put(ctx, "r/range.bin", []byte("0123456789")); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := b.GetRange(ctx, "r/range.bin", 3, 4); err != nil || string(got) != "3456" {
+		t.Fatalf("range 3+4: %q %v", got, err)
+	}
+	if got, err := b.GetRange(ctx, "r/range.bin", 8, 10); err != nil || string(got) != "89" {
+		t.Fatalf("range past the end: %q %v", got, err)
+	}
+	if got, err := b.GetRange(ctx, "r/range.bin", 0, 1); err != nil || string(got) != "0" {
+		t.Fatalf("range 0+1: %q %v", got, err)
+	}
+	if _, err := b.GetRange(ctx, "r/none.bin", 0, 4); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("range of a missing object: %v", err)
+	}
+	if err := b.Delete(ctx, "r/range.bin"); err != nil {
+		t.Fatal(err)
+	}
 	// Create-only, then compare-and-swap.
 	if _, err := b.PutIf(ctx, "r/refs.json", []byte(`1`), ""); err != nil {
 		t.Fatalf("create: %v", err)
@@ -142,12 +161,16 @@ func TestWarmLoadsEveryDefaultBundle(t *testing.T) {
 		}
 	}
 	s2, _ := OpenStore(context.Background(), b, Options{})
-	if got := s2.Stats().CachedBundles; got != 0 {
-		t.Fatalf("cached before warm: %d", got)
+	if got := s2.Stats().Indexed; got != 0 {
+		t.Fatalf("indexed before warm: %d", got)
 	}
 	s2.Warm(context.Background())
-	if got := s2.Stats().CachedBundles; got != 20 {
-		t.Fatalf("cached after warm: %d, want 20", got)
+	if got := s2.Stats().Indexed; got != 20 {
+		t.Fatalf("indexed after warm: %d, want 20", got)
+	}
+	// Warm reads each bundle's keyed object, not the bundle.
+	if got := s2.Stats().CachedBundles; got != 0 {
+		t.Fatalf("warm held %d bundles in memory", got)
 	}
 }
 

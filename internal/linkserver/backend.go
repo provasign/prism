@@ -6,7 +6,9 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
+	"net/http"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -25,6 +27,10 @@ type Blob interface {
 	// Get returns the object and its ETag. With ifNoneMatch equal to the
 	// current ETag it returns ErrNotModified; a missing object is ErrNotFound.
 	Get(ctx context.Context, key, ifNoneMatch string) ([]byte, string, error)
+	// GetRange returns n bytes of the object starting at off; a missing
+	// object is ErrNotFound. Fewer bytes are returned when the object ends
+	// before off+n.
+	GetRange(ctx context.Context, key string, off, n int64) ([]byte, error)
 	// Put writes an object unconditionally.
 	Put(ctx context.Context, key string, data []byte) error
 	// PutIf writes only if the object's ETag is still ifMatch; an empty
@@ -95,6 +101,52 @@ func (b *FSBlob) Get(_ context.Context, key, ifNoneMatch string) ([]byte, string
 	return data, tag, nil
 }
 
+func (b *FSBlob) GetRange(_ context.Context, key string, off, n int64) ([]byte, error) {
+	p, err := b.path(key)
+	if err != nil {
+		return nil, err
+	}
+	f, err := os.Open(p)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, ErrNotFound
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	buf := make([]byte, n)
+	got, err := f.ReadAt(buf, off)
+	if err != nil && !errors.Is(err, io.EOF) {
+		return nil, err
+	}
+	return buf[:got], nil
+}
+
+// rangeOf cuts [off, off+n) out of a whole object, for a server that
+// answered a ranged read with the whole object.
+func rangeOf(data []byte, off, n int64) []byte {
+	if off >= int64(len(data)) {
+		return nil
+	}
+	end := off + n
+	if end > int64(len(data)) {
+		end = int64(len(data))
+	}
+	return data[off:end]
+}
+
+// storeClient is the HTTP client of an object-store backend. A server has
+// many reads to one host in flight; connections are kept for the next read
+// instead of being opened again.
+func storeClient() *http.Client {
+	tr := http.DefaultTransport.(*http.Transport).Clone()
+	tr.MaxIdleConns = 2 * maxStoreReads
+	tr.MaxIdleConnsPerHost = maxStoreReads + 64
+	return &http.Client{Timeout: 2 * time.Minute, Transport: tr}
+}
+
+func rangeHeader(off, n int64) string { return fmt.Sprintf("bytes=%d-%d", off, off+n-1) }
+
 func (b *FSBlob) Put(_ context.Context, key string, data []byte) error {
 	p, err := b.path(key)
 	if err != nil {
@@ -136,7 +188,21 @@ func (b *FSBlob) PutIf(ctx context.Context, key string, data []byte, ifMatch str
 
 func (b *FSBlob) List(_ context.Context, prefix string) ([]string, error) {
 	var out []string
-	err := filepath.WalkDir(b.dir, func(p string, d fs.DirEntry, err error) error {
+	// A prefix that names a directory is listed from that directory. The
+	// walk used to start at the store's root for every prefix, so each
+	// upload's retention read all of a 20,000-repository store.
+	start := b.dir
+	if i := strings.LastIndexByte(prefix, '/'); i > 0 {
+		sub, err := b.path(prefix[:i] + "/x")
+		if err != nil {
+			return nil, err
+		}
+		start = filepath.Dir(sub)
+		if _, err := os.Stat(start); errors.Is(err, fs.ErrNotExist) {
+			return nil, nil
+		}
+	}
+	err := filepath.WalkDir(start, func(p string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() {
 			return nil
 		}

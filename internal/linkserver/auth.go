@@ -30,14 +30,45 @@ type Principal struct {
 
 func matchAny(globs []string, repo string) bool {
 	for _, g := range globs {
-		if g == "*" || g == repo {
-			return true
-		}
-		if ok, err := path.Match(g, repo); err == nil && ok {
+		if g == "*" || g == repo || matchRepo(g, repo) {
 			return true
 		}
 	}
 	return false
+}
+
+// matchRepo matches a repository name against a pattern. "*" stays inside
+// one path segment, as in a shell: "gitlab.com/acme/*" does not reach
+// "gitlab.com/acme/payments/api". A whole segment "**" matches one or more
+// segments, so "gitlab.com/acme/**" covers every repository under the
+// group, in subgroups too.
+func matchRepo(pattern, repo string) bool {
+	if !strings.Contains(pattern, "**") {
+		ok, err := path.Match(pattern, repo)
+		return err == nil && ok
+	}
+	return matchSegments(strings.Split(pattern, "/"), strings.Split(repo, "/"))
+}
+
+func matchSegments(pattern, name []string) bool {
+	if len(pattern) == 0 {
+		return len(name) == 0
+	}
+	if pattern[0] == "**" {
+		for i := 1; i <= len(name); i++ {
+			if matchSegments(pattern[1:], name[i:]) {
+				return true
+			}
+		}
+		return false
+	}
+	if len(name) == 0 {
+		return false
+	}
+	if ok, err := path.Match(pattern[0], name[0]); err != nil || !ok {
+		return false
+	}
+	return matchSegments(pattern[1:], name[1:])
 }
 
 // CanUpload reports whether p may store bundles under repo.

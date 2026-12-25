@@ -85,7 +85,7 @@ func OpenAzure(ctx context.Context, c AzureConfig) (*AzureBlob, error) {
 		return nil, err
 	}
 	b := &AzureBlob{account: account, container: segs[0], prefix: prefix, base: base, auth: auth,
-		client: &http.Client{Timeout: 2 * time.Minute}}
+		client: storeClient()}
 	if _, err := b.List(ctx, probePrefix); err != nil {
 		return nil, fmt.Errorf("Azure container %s: %w", segs[0], err)
 	}
@@ -173,6 +173,24 @@ func (b *AzureBlob) Get(ctx context.Context, key, ifNoneMatch string) ([]byte, s
 		return nil, "", ErrNotFound
 	}
 	return nil, "", azureError(resp, data)
+}
+
+func (b *AzureBlob) GetRange(ctx context.Context, key string, off, n int64) ([]byte, error) {
+	resp, data, err := b.do(ctx, http.MethodGet, b.blobURL(key, nil), nil, map[string]string{"Range": rangeHeader(off, n)})
+	if err != nil {
+		return nil, err
+	}
+	switch resp.StatusCode {
+	case http.StatusPartialContent:
+		return data, nil
+	case http.StatusOK:
+		return rangeOf(data, off, n), nil
+	case http.StatusNotFound:
+		return nil, ErrNotFound
+	case http.StatusRequestedRangeNotSatisfiable:
+		return nil, nil
+	}
+	return nil, azureError(resp, data)
 }
 
 func (b *AzureBlob) put(ctx context.Context, key string, data []byte, cond map[string]string) (*http.Response, []byte, error) {

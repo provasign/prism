@@ -154,6 +154,10 @@ Deployment so every render goes through it.
 - {{ .Values.server.maxConns | quote }}
 - --max-bundle-mb
 - {{ .Values.server.maxBundleMB | quote }}
+{{- if ne (toString .Values.server.cacheMB) "" }}
+- --cache-mb
+- {{ .Values.server.cacheMB | quote }}
+{{- end }}
 - --audit-log
 - {{ .Values.server.auditLog | quote }}
 {{- if .Values.server.trustProxy }}

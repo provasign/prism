@@ -8,6 +8,16 @@
 // symbols (between -min-refs and -max-refs references) and declares -defs
 // symbols of its own. Queries ask consumers of one random library symbol,
 // or define one random name, in a 4:1 mix.
+//
+// By default every repository declares the same names, so a define query
+// matches all of them. -name-share N gives each run of N repositories its
+// own names, which is closer to an organisation's code. -metrics prints the
+// server's memory and index gauges after the run.
+//
+// -store-dir DIR runs the server inside this command on a folder store, and
+// -store-delay 20ms makes each of its storage requests wait that long: a
+// model of a server on an object store. It prints the storage requests a
+// start and a query cost.
 package main
 
 import (
@@ -63,7 +73,11 @@ func main() {
 	conc := flag.Int("concurrency", 32, "concurrent clients")
 	skipUpload := flag.Bool("skip-upload", false, "query an already loaded server")
 	seed := flag.Int64("seed", 1, "random seed")
+	nameShare := flag.Int("name-share", 0, "repositories that declare the same names (0: all of them)")
+	metrics := flag.String("metrics", "", "the server's ops URL, such as http://127.0.0.1:9890; prints its gauges after the run")
 	flag.Parse()
+	loc := startLocal(server)
+	group := func(repo int) string { return groupName(*nameShare, repo) }
 	rng := rand.New(rand.NewSource(*seed))
 	client := &http.Client{Timeout: 2 * time.Minute, Transport: &http.Transport{MaxIdleConnsPerHost: *conc * 2}}
 	post := func(path string, body []byte) (int, int, error) {
@@ -113,7 +127,7 @@ func main() {
 			}
 			for d := 0; d < *defs; d++ {
 				b.Defs = append(b.Defs, def{Key: fmt.Sprintf("go:git.example.com/org%02d/repo%04d#T%d.M%d", i%50, i, d/10, d), Kind: "method",
-					Name: fmt.Sprintf("T%d.M%d", d/10, d), Signature: fmt.Sprintf("func (t *T%d) M%d(ctx context.Context) error", d/10, d),
+					Name: fmt.Sprintf("T%d%s.M%d", d/10, group(i), d), Signature: fmt.Sprintf("func (t *T%d) M%d(ctx context.Context) error", d/10, d),
 					File: fmt.Sprintf("t%d.go", d/10), Line: 10 + d})
 			}
 			data, _ := json.Marshal(b)
@@ -126,6 +140,7 @@ func main() {
 		d := time.Since(start)
 		fmt.Printf("upload: %d repositories, %d references, %.1f MB in %s (%.1f repos/s), %d failed\n",
 			*repos, refsUp, float64(bytesUp)/1e6, d.Round(time.Millisecond), float64(*repos)/d.Seconds(), failed.Load())
+		loc.restart()
 	}
 
 	type result struct {
@@ -154,7 +169,7 @@ func main() {
 				if i%5 == 4 {
 					kind = "define"
 					d := r.Intn(*defs)
-					body, _ = json.Marshal(map[string]string{"name": fmt.Sprintf("T%d.M%d", d/10, d)})
+					body, _ = json.Marshal(map[string]string{"name": fmt.Sprintf("T%d%s.M%d", d/10, group(r.Intn(*repos)), d)})
 					path = "/link/define"
 				} else {
 					k := r.Intn(*pool)
@@ -189,4 +204,37 @@ func main() {
 			ds[len(ds)-1].Round(time.Millisecond), bad, float64(bytes)/float64(len(ds))/1e3)
 	}
 	fmt.Printf("queries: %d in %s (%.0f/s) with %d clients\n", *queries, total.Round(time.Millisecond), float64(*queries)/total.Seconds(), *conc)
+	loc.report(*queries)
+	if *metrics != "" {
+		printGauges(client, *metrics)
+	}
+}
+
+// groupName names the set of repositories that share declaration names:
+// runs of share repositories, or all of them for share 0.
+func groupName(share, repo int) string {
+	if share <= 0 {
+		return ""
+	}
+	return fmt.Sprintf("G%d", repo/share)
+}
+
+// printGauges prints the server's store and memory gauges from its ops
+// listener.
+func printGauges(client *http.Client, ops string) {
+	resp, err := client.Get(strings.TrimRight(ops, "/") + "/metrics")
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "metrics:", err)
+		return
+	}
+	data, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	for _, line := range strings.Split(string(data), "\n") {
+		for _, g := range []string{"prism_link_repositories", "prism_link_cached_bundles", "prism_link_cached_bytes",
+			"prism_link_indexed_repositories", "prism_link_index_keys", "prism_link_heap_inuse_bytes"} {
+			if strings.HasPrefix(line, g+" ") {
+				fmt.Println("server:", line)
+			}
+		}
+	}
 }
