@@ -26,6 +26,18 @@ jobs:
         with:
           go-version: ${{ env.GO_VERSION }}
           cache: true
+      # The Java tests index small Maven projects, and the index asks Maven
+      # for each one's classpath: offline first, then online. With nothing
+      # in ~/.m2 every run downloads Maven's dependency plugin. On
+      # 2026-12-25 that download stalled for 13 minutes on one runner and
+      # two packages ran into the 15-minute limit. With the plugin cached
+      # the offline run answers and no test needs the network. Bump the
+      # key when a new Maven on the runners wants other plugin versions.
+      - name: Maven repository for the Java tests
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.m2/repository
+          key: m2-${{ runner.os }}-${{ runner.arch }}-v1
       # REL-07: on linux every host tool the tests use is installed, and
       # PRISM_CI=1 turns a missing one into a failure instead of a skip.
       - name: Install test tools (linux)

@@ -27,6 +27,12 @@ jobs:
         with:
           go-version: ${{ env.GO_VERSION }}
           cache: true
+      # As in ci.yml: the Java tests must not wait on Maven Central.
+      - name: Maven repository for the Java tests
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.m2/repository
+          key: m2-${{ runner.os }}-${{ runner.arch }}-v1
       - name: Test (race detector, pinned Grove)
         run: go test ./... -count=1 -race -timeout 900s
       - name: Build candidate
