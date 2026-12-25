@@ -535,7 +535,7 @@ stops one service away.
 
 ## M6 status (2026-12-25, branch `m6-gateways`): gateways, Go, Python, Rust, messages
 
-Built, tested, not released. Bundle format 6. The server gains no endpoint and no new query.
+Released in v2.19.0. Bundle format 6. The server gains no endpoint and no new query.
 
 **Order.** Gateway tables first, because the M4 A/B named them; then HTTP for Go, Python and Rust;
 then queues.
@@ -593,9 +593,9 @@ it); proxies written in JavaScript; Envoy, Kong and API Management; IBM MQ's own
 inside a process; routes registered in a loop. Message links were checked on three systems, not
 against an answer key.
 
-## M7 status (2026-12-25, branch `m6-gateways`): tables and the mainframe
+## M7 status (2026-12-25): tables and the mainframe
 
-Built, tested, not released. In bundle format 6. **The paid A/B is not run**: it needs approval.
+Released in v2.19.0. In bundle format 6.
 
 **Decisions.**
 
@@ -621,7 +621,16 @@ the three request queues of CardDemo are.
 **Not done.** PL/I, assembler, IMS databases, VSAM, stored procedures, the program behind a CICS or
 IMS bridge queue, z/OS Connect. A MyBatis model without an annotation is not tied to its table.
 
-## M8 status (2026-12-25, branch `m6-gateways`): C# libraries and a shared index
+**With an agent (2026-12-25).** Twelve questions on gateways, queues, tables, COBOL and a .NET
+library, two runs, Sonnet 5.5. Prism had one checkout and a link server with 70 repositories, the
+other arm every checkout. Both answered 24 of 24 completely with no wrong site, Prism at 0.52 times
+the task cost, 0.84 times with start-up. The two questions M4 missed (0 of 4) are answered. Asked
+directly before the run, Prism had failed four of the eight new questions: `lookup` did not say who
+uses a table or a program, `change-impact` did not ask about COBOL, and a base path in a
+configuration repository and jQuery were not read. Those were fixed first, so for these four the
+result shows the fix and not how Prism does on new code.
+
+## M8 status (2026-12-25): C# libraries and a shared index
 
 The plan was to decide these from pilot numbers. Topo asked for them before a release, so they were
 measured on public code. The pilot's numbers can still change what comes next.

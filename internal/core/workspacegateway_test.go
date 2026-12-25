@@ -96,6 +96,9 @@ func TestLookupAndCallersThroughAGateway(t *testing.T) {
 		!strings.Contains(out, "is served by example.org/pets/customers@") || strings.Contains(out, "is served by example.org/pets/archive@") {
 		t.Fatalf("lookup of a gateway's path:\n%s", out)
 	}
+	if short := h.serverRoute(context.Background(), "GET api/customer/owners/{ownerId}"); short != out {
+		t.Fatalf("without the first slash:\n%s", short)
+	}
 	if out := h.serverRoute(context.Background(), "/api/customer/nothing"); out != "" {
 		t.Fatalf("a path alone that leads nowhere got an answer:\n%s", out)
 	}
@@ -256,8 +259,8 @@ func TestBasePathFromAConfigurationRepository(t *testing.T) {
 			t.Errorf("%s:\n%s", path, out)
 		}
 	}
-	res, err := TraceRoute(ctx, server, "PUT /current", TraceOptions{Up: true})
-	if err != nil || !strings.Contains(res.Text(), "main.js:870") {
+	res, err := TraceRoute(ctx, server, "PUT accounts/current", TraceOptions{Up: true})
+	if err != nil || !strings.Contains(res.Text(), "main.js:870") || !strings.Contains(res.Text(), "asked for as PUT /accounts/current, under the base path set at example.org/config:shared/account-service.yml:18") {
 		t.Errorf("%v\n%s", err, res.Text())
 	}
 }

@@ -239,6 +239,9 @@ func (h *Handler) serverDeclarations(ctx context.Context, q lookupQuery) string 
 
 var (
 	routeAsked = regexp.MustCompile(`^(?i:(GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS)\s+)?(/\S*)$`)
+	// "GET pets/visits": a mapping may leave the first slash out, and an
+	// answer prints it as written.
+	routeNoSlash = regexp.MustCompile(`^(?i:(GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS)\s+)([^/\s]\S*/\S*)$`)
 	// "topic shipping-task", "message OrderPaidIntegrationEvent".
 	messageAsked = regexp.MustCompile(`^(?i:(topic|queue|event|message|table|program|transaction))\s+(\S+)$`)
 	rpcAsked     = regexp.MustCompile(`^(?:[\w.]+\.)?([A-Za-z_]\w*)/([A-Za-z_]\w*)$`)
@@ -271,7 +274,7 @@ func (h *Handler) serverRoute(ctx context.Context, name string) string {
 	if h.Cfg == nil || h.Cfg.WorkspaceServer == "" {
 		return ""
 	}
-	name = strings.TrimSpace(name)
+	name = routeNoSlash.ReplaceAllString(strings.TrimSpace(name), "$1 /$2")
 	var keys []string
 	sure := false
 	if m := routeAsked.FindStringSubmatch(name); m != nil {
