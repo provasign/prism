@@ -53,6 +53,9 @@ type routeCall struct {
 	site   linkserver.Site
 	named  bool   // the call names this service
 	prefix string // what the called path has before the served one
+	// via is set for a call that goes through a gateway: the called path is
+	// the gateway's, and this rule leads to the service.
+	via *passage
 }
 
 // routeMarker is what a file that declares typed HTTP routes has in it:
@@ -466,13 +469,31 @@ func (h *Handler) routeCallers(ctx context.Context, server string, routes []serv
 			}
 		}
 	}
+	rctx, cancel := context.WithTimeout(ctx, 15*time.Second)
+	defer cancel()
+	// The same routes as a gateway's callers ask for them.
+	var defErr error
+	define := cachedDefine(rctx, server, &defErr)
+	public := map[string][]passage{} // served key -> its public ones
+	rules := map[string]bool{}
+	for _, r := range routes {
+		if _, done := public[r.Key]; done || r.GRPC {
+			continue
+		}
+		public[r.Key] = publicRoutes(define, r.Service, r.Key)
+		for _, p := range public[r.Key] {
+			rules[p.rule.at()] = true
+			if !seen[p.key] {
+				seen[p.key] = true
+				req.Keys = append(req.Keys, p.key)
+			}
+		}
+	}
 	// Only this repository is left out: a linked checkout's index holds no
 	// HTTP calls, so its upload is the record of them.
 	for _, pkg := range grove.ManifestPackages(h.Root) {
 		req.ExcludePackages = append(req.ExcludePackages, pkg.Ecosystem+":"+pkg.Name)
 	}
-	rctx, cancel := context.WithTimeout(ctx, 15*time.Second)
-	defer cancel()
 	resp, err := linkserver.AskConsumers(rctx, server, req)
 	if err != nil {
 		return nil, nil, fmt.Sprintf("%s%s: server NOT REACHED (%v), not searched", what, names, err)
@@ -486,7 +507,9 @@ func (h *Handler) routeCallers(ctx context.Context, server string, routes []serv
 	matched := make([]map[string][]routeCall, len(resp.Repos))
 	for i, repo := range resp.Repos {
 		if repo.Repo != self {
-			if matched[i] = matchRouteCalls(repo.Sites, routes); len(matched[i]) > 0 {
+			matched[i] = matchRouteCalls(repo.Sites, routes)
+			addGatewayCalls(define, matched[i], repo.Sites, routes, public)
+			if len(matched[i]) > 0 {
 				with++
 			}
 		}
@@ -508,7 +531,7 @@ func (h *Handler) routeCallers(ctx context.Context, server string, routes []serv
 			repos = append(repos, lr)
 			calls += len(found)
 			for _, c := range found {
-				pathOnly = pathOnly || !c.named
+				pathOnly = pathOnly || (!c.named && c.via == nil)
 			}
 		}
 		if len(body) == 0 {
@@ -531,6 +554,9 @@ func (h *Handler) routeCallers(ctx context.Context, server string, routes []serv
 		lines = append(lines, body...)
 	}
 	scope = fmt.Sprintf("%s%s: %d call(s) in %d of %d uploaded repositories, %s; %s", what, names, calls, with, resp.Searched, how, limit)
+	if len(rules) > 0 {
+		scope += fmt.Sprintf("; also asked for by the path of %d gateway rule(s) that lead here", len(rules))
+	}
 	if resp.Boundaries.Without > 0 {
 		scope += fmt.Sprintf("; %d of them uploaded without %s calls (an older prism), not searched", resp.Boundaries.Without, proto)
 	}
@@ -604,6 +630,53 @@ func matchRouteCalls(sites []linkserver.Site, routes []servedRoute) map[string][
 	return out
 }
 
+// addGatewayCalls adds to one repository's matched calls those that ask for
+// a route by a gateway's path. A call that names a service which serves
+// that very path is to that service, not through the gateway.
+func addGatewayCalls(define definer, matched map[string][]routeCall, sites []linkserver.Site, routes []servedRoute, public map[string][]passage) {
+	// What matched by a gateway's path alone is not a call to that path here.
+	asked := map[string]bool{}
+	for _, r := range routes {
+		asked[r.Key] = true
+	}
+	for k := range matched {
+		if !asked[k] {
+			delete(matched, k)
+		}
+	}
+	done := map[string]bool{}
+	for _, r := range routes {
+		for i := range public[r.Key] {
+			p := public[r.Key][i]
+			for _, st := range sites {
+				id := r.Key + "\x00" + st.File + "\x00" + fmt.Sprint(st.Line)
+				if st.Key != p.key || done[id] || servedAs(define, p.key, st.Target) {
+					continue
+				}
+				done[id] = true
+				matched[r.Key] = append(matched[r.Key], routeCall{site: st, via: &p})
+			}
+		}
+	}
+}
+
+// servedAs reports whether an uploaded repository serves key under the
+// service name a call names.
+func servedAs(define definer, key, target string) bool {
+	name := boundary.ServiceName(target)
+	if name == "" {
+		return false
+	}
+	for _, r := range define(key).Repos {
+		for _, d := range r.Defs {
+			if strings.EqualFold(d.Service, name) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 // routeRepoLines prints one uploaded repository's calls to a route.
 func routeRepoLines(repo linkserver.RepoSites, r servedRoute, found []routeCall) (lines []string, lr LinkedRepo) {
 	repo.Repo, repo.SHA, repo.Ref = linkserver.CleanName(repo.Repo, 256), linkserver.CleanName(repo.SHA, 128), linkserver.CleanName(repo.Ref, 256)
@@ -651,6 +724,11 @@ func routeRepoLines(repo linkserver.RepoSites, r servedRoute, found []routeCall)
 		if c.prefix != "" {
 			tag += ", under " + c.prefix
 			detail += " under " + c.prefix
+		}
+		if c.via != nil {
+			_, asked, _ := strings.Cut(c.via.key, " ")
+			tag += ", as " + asked + " through the gateway rule at " + c.via.rule.at()
+			detail += " as " + asked + " through a gateway"
 		}
 		tag += "]"
 		if st.Test {

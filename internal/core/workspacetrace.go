@@ -227,7 +227,7 @@ func grpcContract(name string) string {
 }
 
 // servers are the uploaded repositories that serve what a call names.
-func (t *tracer) servers(c linkserver.Reach) (nodes []*TraceNode, how string) {
+func (t *tracer) servers(from string, c linkserver.Reach) (nodes []*TraceNode, how string) {
 	exact := t.serving(c.Key, "")
 	if strings.HasPrefix(c.Key, "grpc:") {
 		theirs := linkserver.CleanName(c.Target, 256)
@@ -246,6 +246,14 @@ func (t *tracer) servers(c linkserver.Reach) (nodes []*TraceNode, how string) {
 	}
 	name := boundary.ServiceName(c.Target)
 	if name == "" {
+		for _, n := range exact {
+			if n.Repo == from {
+				return exact, "method and path"
+			}
+		}
+		if nodes, how = t.behindGateway(c.Key); len(nodes) > 0 {
+			return nodes, how
+		}
 		return exact, "method and path"
 	}
 	of := func(list []*TraceNode) (named, unnamed []*TraceNode) {
@@ -277,7 +285,30 @@ func (t *tracer) servers(c linkserver.Reach) (nodes []*TraceNode, how string) {
 			}
 		}
 	}
+	// The service named may be a gateway, which serves nothing itself.
+	if nodes, how = t.behindGateway(c.Key); len(nodes) > 0 {
+		return nodes, how
+	}
 	return unnamed, "method and path"
+}
+
+// behindGateway are the routes a gateway's rule sends a request for key to.
+func (t *tracer) behindGateway(key string) (nodes []*TraceNode, how string) {
+	seen := map[string]bool{}
+	for _, p := range throughGateways(t.define, key) {
+		to := boundary.ServiceName(p.rule.Target)
+		if to == "" {
+			continue // an address outside: nothing uploaded answers to it
+		}
+		for _, n := range t.serving(p.key, "") {
+			if id := n.Repo + "\x00" + n.Key; strings.EqualFold(n.def.Service, to) && !seen[id] {
+				seen[id] = true
+				nodes = append(nodes, n)
+				how = "through the gateway rule at " + p.rule.at() + ", to service " + to
+			}
+		}
+	}
+	return nodes, how
 }
 
 // down follows what n's handler calls.
@@ -294,7 +325,7 @@ func (t *tracer) down(n *TraceNode, depth int, seen map[string]bool) {
 			return
 		}
 		call := &TraceCall{Repo: n.Repo, File: linkserver.CleanName(c.File, 1024), Line: c.Line, Key: linkserver.CleanName(c.Key, 1024), Target: linkserver.CleanName(c.Target, 256)}
-		servers, how := t.servers(c)
+		servers, how := t.servers(n.Repo, c)
 		if len(servers) == 0 {
 			n.Calls = append(n.Calls, &TraceNode{Route: routeOfKey(call.Key), Key: call.Key, Call: call, Note: "no uploaded repository serves it"})
 			continue
@@ -325,6 +356,13 @@ func (t *tracer) up(n *TraceNode, depth int, seen map[string]bool) {
 	if k := serviceKeyOf(route); k != "" {
 		req.Keys = append(req.Keys, k)
 	}
+	public := map[string][]passage{}
+	if !route.GRPC {
+		public[n.Key] = publicRoutes(t.define, route.Service, n.Key)
+		for _, p := range public[n.Key] {
+			req.Keys = append(req.Keys, p.key)
+		}
+	}
 	resp, err := linkserver.AskConsumers(t.ctx, t.server, req)
 	if err != nil {
 		if t.err == nil {
@@ -335,20 +373,25 @@ func (t *tracer) up(n *TraceNode, depth int, seen map[string]bool) {
 	t.searched, t.hidden = max(t.searched, resp.Searched), max(t.hidden, resp.Unreadable)
 	for _, repo := range resp.Repos {
 		name := linkserver.CleanName(repo.Repo, 256)
-		for _, c := range matchRouteCalls(repo.Sites, []servedRoute{route})[n.Key] {
+		matched := matchRouteCalls(repo.Sites, []servedRoute{route})
+		addGatewayCalls(t.define, matched, repo.Sites, []servedRoute{route}, public)
+		for _, c := range matched[n.Key] {
 			if t.nodes >= traceMaxNodes || t.ctx.Err() != nil {
 				return
 			}
 			st := c.site
 			// A call that names another service is not a call to this
 			// one, though both serve the same method and path.
-			if other := boundary.ServiceName(st.Target); !route.GRPC && !c.named && other != "" && route.Service != "" && other != strings.ToLower(route.Service) {
+			if other := boundary.ServiceName(st.Target); !route.GRPC && !c.named && c.via == nil && other != "" && route.Service != "" && other != strings.ToLower(route.Service) {
 				continue
 			}
 			call := &TraceCall{Repo: name, File: linkserver.CleanName(st.File, 1024), Line: st.Line, Key: n.Key,
 				Target: linkserver.CleanName(st.Target, 256), Text: linkserver.CleanLine(st.Text, "")}
 			how := "method and path"
 			switch {
+			case c.via != nil:
+				_, asked, _ := strings.Cut(c.via.key, " ")
+				how = "as " + asked + " through the gateway rule at " + c.via.rule.at()
 			case route.GRPC && c.named:
 				how = "contract"
 			case route.GRPC:

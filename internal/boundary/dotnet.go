@@ -90,6 +90,8 @@ type dotnetScan struct {
 	// to learn the group a mapping method of the given files is called on.
 	others func() []string
 	read   func(string) []string
+	// helpers are the methods that pass a parameter on as a URL.
+	helpers []csHelper
 }
 
 // CSharpFiles lists a checkout's C# source files.
@@ -147,6 +149,7 @@ func dotNet(files []string, others, projects func() []string, syms []Symbol, rea
 		d.calls(f)
 		d.refit(f)
 	}
+	d.helperCalls(sources)
 	d.nameProjects(projects)
 	d.res.sort()
 	return d.res
@@ -326,11 +329,22 @@ func (f *csFile) value(expr string, at, depth int) (out string, literal bool) {
 					if hv, lit := f.variable(strings.TrimSpace(name), at, depth+1); lit {
 						sub = hv
 					}
+				} else if loc := csCombine.FindStringIndex(h); loc != nil && depth < 4 {
+					if hv, lit := f.combined(h, loc[1], at, depth+1); lit {
+						sub = hv
+					}
 				}
 				v = strings.Replace(v, "\x00", sub, 1)
 			}
 			b.WriteString(v)
 			continue
+		}
+		if loc := csCombine.FindStringIndex(term); loc != nil && depth < 4 {
+			if v, lit := f.combined(term, loc[1], at, depth+1); lit {
+				b.WriteString(v)
+				literal = true
+				continue
+			}
 		}
 		if csIdent.MatchString(term) && depth < 4 {
 			if v, lit := f.variable(term, at, depth+1); lit {
@@ -342,6 +356,26 @@ func (f *csFile) value(expr string, at, depth int) (out string, literal bool) {
 		b.WriteString("{}")
 	}
 	return b.String(), literal
+}
+
+// combined reads a call that joins the parts of a URL, by its name:
+// UriHelper.CombineUri(baseUrl, "api/orders").
+func (f *csFile) combined(call string, args, at, depth int) (string, bool) {
+	if l := strings.ToLower(call); strings.HasPrefix(l, "string.") || strings.HasPrefix(l, "path.") {
+		return "", false // joins text, or a file's path
+	}
+	parts, _ := csArgs(call, args, 8)
+	out, literal := "", false
+	for i, p := range parts {
+		v, lit := f.value(p, at, depth)
+		literal = literal || lit
+		if i == 0 {
+			out = v
+		} else {
+			out = strings.TrimRight(out, "/") + "/" + strings.TrimLeft(v, "/")
+		}
+	}
+	return out, literal && len(parts) > 1
 }
 
 // variable is the string a name holds where it is used: the nearest
@@ -766,6 +800,10 @@ func (d *dotnetScan) call(f *csFile, method, url string, literal bool, framework
 	if i := strings.IndexAny(url, "?&"); i >= 0 {
 		url = url[:i]
 	}
+	// An address that is not known, then a path: `{_settings.Url}/api/orders`.
+	if rest, ok := strings.CutPrefix(url, "{}/"); ok && fixedSegment(NormalPath(rest)) {
+		url = "/" + rest
+	}
 	target, path := SplitURL(url)
 	class := owner
 	if class == nil {
@@ -818,8 +856,14 @@ func (d *dotnetScan) calls(f *csFile) {
 		if len(args) == 0 || args[0] == "" {
 			continue
 		}
-		url, literal := f.value(args[0], loc[0], 0)
-		d.call(f, strings.ToUpper(verb), url, literal, "httpclient", f.line(loc[0]), nil)
+		expr, at := args[0], loc[0]
+		asIs := func() {
+			url, literal := f.value(expr, at, 0)
+			d.call(f, strings.ToUpper(verb), url, literal, "httpclient", f.line(at), nil)
+		}
+		if !d.helper(f, expr, strings.ToUpper(verb), at, asIs) {
+			asIs()
+		}
 	}
 	for _, loc := range csRequest.FindAllStringSubmatchIndex(f.text, -1) {
 		args, _ := csArgs(f.text, loc[1], 1)

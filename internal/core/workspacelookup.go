@@ -276,14 +276,10 @@ func (h *Handler) serverRoute(ctx context.Context, name string) string {
 	self := linkserver.LocalRepoName(h.Root)
 	var lines []string
 	hidden := 0
-	for _, key := range keys {
-		ans, err := linkserver.AskDefine(rctx, h.Cfg.WorkspaceServer, key)
-		if err != nil {
-			if !sure {
-				return ""
-			}
-			return fmt.Sprintf("Link server %s not reached (%v): who serves %s was not searched.", h.Cfg.WorkspaceServer, err, name)
-		}
+	var defErr error
+	define := cachedDefine(rctx, h.Cfg.WorkspaceServer, &defErr)
+	served := func(key, service string) (found bool) {
+		ans := define(key)
 		hidden = max(hidden, ans.Unreadable)
 		for _, r := range ans.Repos {
 			sha := r.SHA
@@ -294,6 +290,10 @@ func (h *Handler) serverRoute(ctx context.Context, name string) string {
 				if len(lines) >= 40 {
 					break
 				}
+				if service != "" && !strings.EqualFold(d.Service, service) {
+					continue
+				}
+				found = true
 				where := "not checked out here"
 				if r.Repo == self {
 					where = "this repository, as uploaded"
@@ -311,6 +311,33 @@ func (h *Handler) serverRoute(ctx context.Context, name string) string {
 				}
 				lines = append(lines, line)
 				lines = append(lines, contractLines(d)...)
+			}
+		}
+		return found
+	}
+	for _, key := range keys {
+		found := served(key, "")
+		if defErr != nil {
+			if !sure {
+				return ""
+			}
+			return fmt.Sprintf("Link server %s not reached (%v): who serves %s was not searched.", h.Cfg.WorkspaceServer, defErr, name)
+		}
+		if found {
+			continue
+		}
+		// A public path of a gateway: what it leads to.
+		for _, p := range throughGateways(define, key) {
+			to := boundary.ServiceName(p.rule.Target)
+			line := fmt.Sprintf("%s goes through a gateway to %s as %s (rule at %s [%s])", routeOfKey(key), p.rule.Target, routeOfKey(p.key), p.rule.at(), p.rule.Via)
+			at := len(lines)
+			lines = append(lines, line)
+			if to == "" || !served(p.key, to) {
+				if !sure {
+					lines = lines[:at] // a path alone: only the methods that lead somewhere
+					continue
+				}
+				lines[at] += "; no uploaded repository serves that route under that service name"
 			}
 		}
 	}

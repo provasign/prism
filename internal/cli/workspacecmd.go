@@ -737,6 +737,9 @@ func workspaceExport(push bool, args []string) int {
 		fmt.Fprintf(os.Stderr, "workspace push: the server accepts bundle format %d, so %d served and %d called HTTP route(s) and gRPC method(s) were not uploaded; upgrade the link server to record them\n",
 			sent, serves, calls)
 	}
+	if before.Forwards > 0 && sent < linkserver.GatewayFormat {
+		fmt.Fprintf(os.Stderr, "workspace push: the server accepts bundle format %d, so %d gateway rule(s) were not uploaded and calls through the gateway are not linked; upgrade the link server\n", sent, before.Forwards)
+	}
 	if reach && sent < linkserver.ReachFormat {
 		fmt.Fprintf(os.Stderr, "workspace push: the server accepts bundle format %d, so which routes lead to which calls was not uploaded and `prism workspace trace` stops at this repository; upgrade the link server\n", sent)
 	}

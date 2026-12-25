@@ -81,6 +81,7 @@ type Result struct {
 	Endpoints []Endpoint
 	Gaps      []Gap
 	Services  []Service // the named services that serve a route
+	Forwards  []Forward // the rules of a gateway this repository configures
 }
 
 func (r *Result) sort() {

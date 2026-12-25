@@ -397,6 +397,7 @@ func (r *Result) Merge(other Result) {
 		}
 	}
 	r.Gaps = append(r.Gaps, other.Gaps...)
+	r.Forwards = append(r.Forwards, other.Forwards...)
 	names := map[string]bool{}
 	for _, s := range r.Services {
 		names[s.Name+"\x00"+s.Dir] = true
