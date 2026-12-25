@@ -419,7 +419,7 @@ const (
 // repository replaced by an upload meanwhile is no longer in the index, so
 // it is answered from its own summary.
 func (s *Store) candidates(ctx context.Context, want map[string]string, allow Allow, exclude map[string]bool,
-	hashes []uint64) (out, direct []pick, searched, hidden, plain int) {
+	hashes []uint64) (out, direct []pick, searched, hidden int, formats [FormatVersion + 1]int) {
 	list, ids := s.entries()
 	state := make([]uint8, ids)
 	for _, e := range list {
@@ -446,8 +446,8 @@ func (s *Store) candidates(ctx context.Context, want map[string]string, allow Al
 			continue
 		}
 		searched++
-		if sm.format < boundaryFormat {
-			plain++
+		if sm.format >= 0 && sm.format <= FormatVersion {
+			formats[sm.format]++ // how many searched uploads are in each format
 		}
 		state[e.id] = stAsk
 	}
@@ -474,7 +474,7 @@ func (s *Store) candidates(ctx context.Context, want map[string]string, allow Al
 			out = append(out, pick{repo: e.refs.Repo, key: e.cur, sm: sm})
 		}
 	}
-	return out, direct, searched, hidden, plain
+	return out, direct, searched, hidden, formats
 }
 
 // mark sets the state of every considered repository the index lists under

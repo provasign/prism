@@ -768,8 +768,9 @@ type ConsumersResponse struct {
 // BoundaryCoverage says how far an answer about a boundary key reaches. A
 // server from before format 3 does not send it, and holds no boundaries.
 type BoundaryCoverage struct {
-	// Without counts the searched repositories whose upload has no
-	// boundary data (bundle format below 3): they cannot answer.
+	// Without counts the searched repositories whose upload is in a
+	// format from before the asked kind of boundary was recorded (below 3
+	// for HTTP, below 4 for gRPC): they cannot answer.
 	Without int `json:"without"`
 }
 
@@ -789,17 +790,25 @@ func (s *Store) ConsumersFor(ctx context.Context, req ConsumersRequest, allow Al
 	for i, k := range req.Keys {
 		hashes[i] = keyHash(kindRef, k)
 	}
-	picks, direct, searched, hidden, plain := s.candidates(ctx, req.Refs, allow, exclude, hashes)
+	picks, direct, searched, hidden, formats := s.candidates(ctx, req.Refs, allow, exclude, hashes)
 	resp.Searched, resp.Unreadable = searched, hidden
+	// The newest format a requested key needs: an upload in an older one
+	// was made before that kind of boundary was recorded.
+	need := 0
 	for _, k := range req.Keys {
-		if IsBoundaryKey(k) {
-			resp.Boundaries = &BoundaryCoverage{Without: plain}
-			break
+		if f := keyFormat(k); f > need {
+			need = f
+		}
+	}
+	if need > 0 {
+		resp.Boundaries = &BoundaryCoverage{}
+		for f := 0; f < need && f < len(formats); f++ {
+			resp.Boundaries.Without += formats[f]
 		}
 	}
 	count := func(format int) {
 		resp.Searched++
-		if format < boundaryFormat && resp.Boundaries != nil {
+		if format < need && resp.Boundaries != nil {
 			resp.Boundaries.Without++
 		}
 	}

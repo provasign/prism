@@ -303,8 +303,40 @@ Not built yet, in M3:
 - **Linked checkouts** are not searched for HTTP calls; only uploads are.
 - **Targets that are not names.** A host or a `${property}` is recorded, not resolved; such a
   call matches by method and path only.
-- **OpenAPI** contracts as a source of routes.
 - **Precision and recall.** Nothing is measured on real services. That needs the pilot set.
+
+## M4 status (2026-12-24, branch `grpc-links`): gRPC
+
+Bundle format 4 adds gRPC methods, under `grpc:<Service>/<Method>`. The extractor is
+`internal/boundary/grpc.go`. It reads the contract (`.proto`, or generated code that is checked
+in), then handlers and client calls in Go, Java, C#, Python and Node. `change-impact` on a handler
+in any of those languages lists the uploaded callers, in any of them. A repository with no
+contract is still read where its code names the service (a stub, a base class, an embedded
+`Unimplemented…Server`, a compiler reference to a generated Go client).
+
+Format handling is now per kind: a server that accepts format 3 is sent HTTP boundaries without
+the gRPC ones, and a `consumers` answer counts as "without" only the uploads older than the format
+the asked key needs.
+
+Checked on two public projects, each uploaded as one repository and compared with its source:
+
+| Project | rpcs with a handler found | Client calls found | Wrong |
+|---|---|---|---|
+| microservices-demo (097f332): Go, C#, Java, Node, Python | 15 of 15 (in 9 services) | all 19 Go call sites; each of the three calling services calls exactly the services its source does | none seen |
+| eShop (f75cb1d): C# | 3 of 3 | 6 of 6 (two clients, three forms: alias, constructor parameter, a method that returns the client) | none: 20 calls to same-named wrapper methods are not recorded |
+
+These are single repositories, so they check extraction, not linking across repositories.
+Linking is checked end to end through a link server on fixtures: a Go handler, with callers in
+Java (contract in the repository), Python and Go (no contract), and a Python caller of another
+package's service of the same name, which is not listed.
+
+Not built yet, for gRPC:
+- **The other direction.** A client call does not show who serves it.
+- **Go servers with no contract and no embedded base.** Older grpc-go code whose generated
+  package is a library.
+- **Node clients with no contract in the repository**, dynamic stubs, reflection clients,
+  gRPC-Web and REST gateways.
+- **A changed `.proto`.** Asking about an rpc in the contract itself, not its handler.
 
 ## Not in scope
 

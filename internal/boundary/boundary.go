@@ -1,6 +1,6 @@
 // Package boundary finds the points where a repository meets other
-// repositories without sharing code: the HTTP routes it serves and the HTTP
-// calls it makes. It works from what the index already holds (symbols with
+// repositories without sharing code: the HTTP routes and gRPC methods it
+// serves, and the calls it makes to those of others. It works from what the index already holds (symbols with
 // their annotations, compiler-resolved references) and the source lines; it
 // is not part of indexing. It runs when a repository uploads to a link
 // server, so a laptop with no link server never runs it.
@@ -54,6 +54,7 @@ type Endpoint struct {
 	From      string // qualified name of the enclosing symbol
 	Symbol    string // the enclosing symbol's cross-repository key, when it has one
 	Service   string // serves only: the name its module registers under, "" when not configured
+	Contract  string // gRPC: the service as its .proto names it ("shop.CartService"), "" when the .proto is not in the repository
 	home      string // the file whose module serves it, when that is not File (a route read from a document)
 }
 
