@@ -153,14 +153,13 @@ func CSharpRefs(files []string, projects func() []string, syms []Symbol, read fu
 			}
 		}
 	}
-	type using struct{ ns, alias string }
-	global := map[string][]using{} // project directory -> its global usings
+	global := map[string][]csImport{} // project directory -> its global usings
 	var projectDirs []string
 	for _, p := range projects() {
 		d := path.Dir(p)
 		projectDirs = append(projectDirs, d)
 		for _, m := range csprojUsing.FindAllStringSubmatch(strings.Join(read(p), "\n"), -1) {
-			global[d] = append(global[d], using{ns: m[1]})
+			global[d] = append(global[d], csImport{ns: m[1]})
 		}
 	}
 	sort.Slice(projectDirs, func(i, j int) bool { return len(projectDirs[i]) > len(projectDirs[j]) })
@@ -172,7 +171,7 @@ func CSharpRefs(files []string, projects func() []string, syms []Symbol, read fu
 		}
 		return ""
 	}
-	local := map[string][]using{}
+	local := map[string][]csImport{}
 	for _, file := range files {
 		if !ReadsDotNet(file) {
 			continue
@@ -191,10 +190,10 @@ func CSharpRefs(files []string, projects func() []string, syms []Symbol, read fu
 			s.namespaces = append(s.namespaces, m[1])
 		}
 		for _, m := range csUsing.FindAllStringSubmatch(s.code, -1) {
-			u := using{ns: m[4], alias: m[3]}
+			u := csImport{ns: m[4], alias: m[3]}
 			if m[2] != "" { // using static Acme.Shared.Money
 				if i := strings.LastIndexByte(m[4], '.'); i > 0 {
-					u = using{ns: m[4][:i]}
+					u = csImport{ns: m[4][:i]}
 				}
 			}
 			if m[1] != "" {
@@ -244,37 +243,7 @@ func CSharpRefs(files []string, projects func() []string, syms []Symbol, read fu
 	library := func(ns string) bool { return len(own[ns]) < 3 }
 	var out []CSRef
 	for _, s := range sources {
-		have := map[string]bool{}
-		visible := []string{}
-		add := func(ns string) {
-			if ns == "" || have[ns] {
-				return
-			}
-			have[ns] = true
-			visible = append(visible, ns)
-			if !csPlatform(ns) && len(s.seen) < 60 {
-				s.seen = append(s.seen, ns)
-			}
-		}
-		for _, u := range append(append([]using{}, local[s.name]...), global[projectOf(s.name)]...) {
-			if u.alias != "" {
-				if strings.Contains(u.ns, ".") && !csPlatform(u.ns) {
-					s.alias[u.alias] = u.ns
-				}
-				continue
-			}
-			add(u.ns)
-		}
-		for _, ns := range s.namespaces { // Acme.Orders sees Acme's types too
-			for ns != "" {
-				add(ns)
-				i := strings.LastIndexByte(ns, '.')
-				if i < 0 {
-					break
-				}
-				ns = ns[:i]
-			}
-		}
+		visible, have := s.sees(append(append([]csImport{}, local[s.name]...), global[projectOf(s.name)]...))
 		outside := len(s.alias) > 0
 		for _, ns := range s.seen {
 			outside = outside || library(ns)
@@ -292,13 +261,57 @@ func CSharpRefs(files []string, projects func() []string, syms []Symbol, read fu
 				out = append(out, CSRef{Key: CSharpNamespaceKey(ns), File: s.name, Line: 1})
 			}
 		}
+		aliased := map[string]bool{}
 		for _, full := range s.alias {
 			if ns := full[:strings.LastIndexByte(full, '.')]; !have[ns] {
-				out = append(out, CSRef{Key: CSharpNamespaceKey(ns), File: s.name, Line: 1})
+				aliased[ns] = true
 			}
+		}
+		for _, ns := range sortedNames(aliased) {
+			out = append(out, CSRef{Key: CSharpNamespaceKey(ns), File: s.name, Line: 1})
 		}
 	}
 	return out
+}
+
+// csImport is one using directive.
+type csImport struct{ ns, alias string }
+
+// sees works out which namespaces a file's simple names may be of: what it
+// imports, and its own with those around it. The ones that may be a
+// library's are kept in s.seen.
+func (s *csSource) sees(imports []csImport) (visible []string, have map[string]bool) {
+	have = map[string]bool{}
+	add := func(ns string) {
+		if ns == "" || have[ns] {
+			return
+		}
+		have[ns] = true
+		visible = append(visible, ns)
+		if !csPlatform(ns) && len(s.seen) < 60 {
+			s.seen = append(s.seen, ns)
+		}
+	}
+	for _, u := range imports {
+		if u.alias != "" {
+			if strings.Contains(u.ns, ".") && !csPlatform(u.ns) {
+				s.alias[u.alias] = u.ns
+			}
+			continue
+		}
+		add(u.ns)
+	}
+	for _, ns := range s.namespaces { // Acme.Orders sees Acme's types too
+		for ns != "" {
+			add(ns)
+			i := strings.LastIndexByte(ns, '.')
+			if i < 0 {
+				break
+			}
+			ns = ns[:i]
+		}
+	}
+	return visible, have
 }
 
 // csCode blanks the comments and strings of C# text, keeping offsets.
@@ -361,90 +374,120 @@ func csCode(text string) string {
 type csOwnNames struct{ methods, props, segments map[string]bool }
 
 func (s *csSource) refs(own map[string]map[string]bool, named csOwnNames, visible []string, syms []*Symbol) []CSRef {
-	names := named.methods
-	declared := func(name string) bool {
-		if own[""][name] && len(s.namespaces) == 0 {
+	r := &csReader{csSource: s, own: own, named: named, visible: visible, syms: syms, enclosing: map[int]string{}, seen: map[string]bool{},
+		test: csTestFile.MatchString("/" + s.name), vars: map[string][]csHeld{}, known: map[int]bool{}}
+	r.types()
+	r.members()
+	r.made()
+	r.extensions()
+	return r.out
+}
+
+// csReader reads the uses in one file.
+type csReader struct {
+	*csSource
+	own       map[string]map[string]bool
+	named     csOwnNames
+	visible   []string
+	syms      []*Symbol
+	enclosing map[int]string // line -> the symbol around it
+	seen      map[string]bool
+	// test: of a test, that it uses a thing is enough, so the first line of
+	// each is kept.
+	test  bool
+	vars  map[string][]csHeld
+	known map[int]bool // the member names whose type was found, by offset
+	out   []CSRef
+}
+
+// csHeld is what a name is declared as, from an offset on.
+type csHeld struct {
+	at  int
+	typ string
+}
+
+func (r *csReader) declared(name string) bool {
+	if r.own[""][name] && len(r.namespaces) == 0 {
+		return true
+	}
+	for _, ns := range r.visible {
+		if r.own[ns][name] {
 			return true
 		}
-		for _, ns := range visible {
-			if own[ns][name] {
-				return true
-			}
-		}
-		return false
 	}
-	enclosing := map[int]string{}
-	from := func(line int) string {
-		if v, ok := enclosing[line]; ok {
-			return v
-		}
-		best := (*Symbol)(nil)
-		for _, x := range syms {
-			if x.Line <= line && line <= x.End && x.Kind != "namespace" && (best == nil || x.Line >= best.Line) {
-				best = x
-			}
-		}
-		enclosing[line] = ""
-		if best != nil {
-			enclosing[line] = best.Qualified
-		}
-		return enclosing[line]
+	return false
+}
+
+func (r *csReader) from(line int) string {
+	if v, ok := r.enclosing[line]; ok {
+		return v
 	}
-	var out []CSRef
-	seen := map[string]bool{}
-	// Of a test, that it uses a thing is enough: the first line of each.
-	test := csTestFile.MatchString("/" + s.name)
-	emit := func(at int, typ, member string) {
-		line := s.line(at)
-		put := func(key string) {
-			id := key + "\x00" + itoa(line)
-			if test {
-				id = key
-			}
-			if !seen[id] {
-				seen[id] = true
-				out = append(out, CSRef{Key: key, File: s.name, Line: line, From: from(line)})
-			}
+	var best *Symbol
+	for _, x := range r.syms {
+		if x.Line <= line && line <= x.End && x.Kind != "namespace" && (best == nil || x.Line >= best.Line) {
+			best = x
 		}
-		name := typ
-		if member != "" {
-			name += "." + member
-		}
-		if full := s.alias[typ]; full != "" {
-			name = full[strings.LastIndexByte(full, '.')+1:] + strings.TrimPrefix(name, typ)
-		}
-		put(CSharpUseKey(name))
 	}
-	foreign := func(typ string) bool {
-		if len(typ) > 1 && typ[0] == 'T' && typ[1] >= 'A' && typ[1] <= 'Z' && !strings.ContainsAny(typ[2:], "ABCDEFGHIJKLMNOPQRSTUVWXYZ") {
-			return false // TResult: a type parameter
-		}
-		return len(typ) > 1 && typ[0] >= 'A' && typ[0] <= 'Z' && !csCommonTypes[typ] && (s.alias[typ] != "" || !declared(typ))
+	r.enclosing[line] = ""
+	if best != nil {
+		r.enclosing[line] = best.Qualified
 	}
-	// A using or a namespace line names no type.
-	imports := func(at int) bool {
-		l := strings.TrimSpace(strings.TrimPrefix(s.lines[s.line(at)-1], "\xef\xbb\xbf"))
-		return strings.HasPrefix(l, "global using ") || strings.HasPrefix(l, "namespace ") ||
-			strings.HasPrefix(l, "using ") && strings.HasSuffix(l, ";") && !strings.ContainsAny(l, "(") && !strings.HasPrefix(l, "using var ")
+	return r.enclosing[line]
+}
+
+func (r *csReader) emit(at int, typ, member string) {
+	line, name := r.line(at), typ
+	if member != "" {
+		name += "." + member
 	}
-	// Types, wherever one is named.
-	for _, x := range csTypeWord.FindAllStringIndex(s.code, -1) {
-		word := s.code[x[0]:x[1]]
-		if !foreign(word) || imports(x[0]) {
+	if full := r.alias[typ]; full != "" {
+		name = full[strings.LastIndexByte(full, '.')+1:] + strings.TrimPrefix(name, typ)
+	}
+	id := name
+	if !r.test {
+		id += "\x00" + itoa(line)
+	}
+	if !r.seen[id] {
+		r.seen[id] = true
+		r.out = append(r.out, CSRef{Key: CSharpUseKey(name), File: r.name, Line: line, From: r.from(line)})
+	}
+}
+
+// foreign reports whether a name may be a type of a library.
+func (r *csReader) foreign(typ string) bool {
+	if len(typ) > 1 && typ[0] == 'T' && typ[1] >= 'A' && typ[1] <= 'Z' && !strings.ContainsAny(typ[2:], "ABCDEFGHIJKLMNOPQRSTUVWXYZ") {
+		return false // TResult: a type parameter
+	}
+	return len(typ) > 1 && typ[0] >= 'A' && typ[0] <= 'Z' && !csCommonTypes[typ] && (r.alias[typ] != "" || !r.declared(typ))
+}
+
+// imports reports whether a line is a using or a namespace: it names no type.
+func (r *csReader) imports(at int) bool {
+	l := strings.TrimSpace(strings.TrimPrefix(r.lines[r.line(at)-1], "\xef\xbb\xbf"))
+	return strings.HasPrefix(l, "global using ") || strings.HasPrefix(l, "namespace ") ||
+		strings.HasPrefix(l, "using ") && strings.HasSuffix(l, ";") && !strings.ContainsAny(l, "(") && !strings.HasPrefix(l, "using var ")
+}
+
+// types reads every place a type is named.
+func (r *csReader) types() {
+	// Types, wherever one is r.named.
+	for _, x := range csTypeWord.FindAllStringIndex(r.code, -1) {
+		word := r.code[x[0]:x[1]]
+		if !r.foreign(word) || r.imports(x[0]) {
 			continue
 		}
-		before := strings.TrimRight(s.code[max(0, x[0]-40):x[0]], " \t\n")
+		before := strings.TrimRight(r.code[max(0, x[0]-40):x[0]], " \t\n")
 		if strings.HasSuffix(before, ".") || strings.HasSuffix(before, "namespace") || strings.HasSuffix(before, "using") {
 			continue // a member, or part of a namespace
 		}
-		after := strings.TrimLeft(s.code[x[1]:min(len(s.code), x[1]+40)], " \t")
+		after := strings.TrimLeft(r.code[x[1]:min(len(r.code), x[1]+40)], " \t")
 		if strings.HasPrefix(after, "(") && !strings.HasSuffix(before, "new") && !strings.HasSuffix(before, "[") && !strings.HasSuffix(before, ":") {
 			continue // a method: a type is not called
 		}
-		if named.segments[word] && strings.HasPrefix(after, ".") {
+		if r.named.segments[word] && strings.HasPrefix(after, ".") {
 			continue // the start of a qualified name of the repository's own
 		}
-		if named.props[word] && !(after != "" && (after[0] == '<' || after[0] == '>' || after[0] == '[' || after[0] == '?' || after[0] == '.' || after[0] == '_' || after[0] >= 'A' && after[0] <= 'Z' || after[0] >= 'a' && after[0] <= 'z')) {
+		if r.named.props[word] && !(after != "" && (after[0] == '<' || after[0] == '>' || after[0] == '[' || after[0] == '?' || after[0] == '.' || after[0] == '_' || after[0] >= 'A' && after[0] <= 'Z' || after[0] >= 'a' && after[0] <= 'z')) {
 			continue // a property, by where it stands
 		}
 		if strings.HasPrefix(after, "=") && !strings.HasPrefix(after, "==") && !strings.HasPrefix(after, "=>") {
@@ -453,73 +496,76 @@ func (s *csSource) refs(own map[string]map[string]bool, named csOwnNames, visibl
 		if strings.HasSuffix(before, "new") && (strings.HasPrefix(after, "(") || strings.HasPrefix(after, "{") || strings.HasPrefix(after, "<")) {
 			continue // recorded below, as the constructor
 		}
-		emit(x[0], word, "")
+		r.emit(x[0], word, "")
 	}
+}
+
+// members reads what is called or read on a value, by the type the value
+// is declared with.
+func (r *csReader) members() {
 	// What each name is declared as.
-	type held struct {
-		at  int
-		typ string
-	}
-	vars := map[string][]held{}
-	for _, x := range csDeclared.FindAllStringSubmatchIndex(s.code, -1) {
-		typ, name := s.code[x[2]:x[3]], strings.TrimPrefix(s.code[x[4]:x[5]], "@")
+	for _, x := range csDeclared.FindAllStringSubmatchIndex(r.code, -1) {
+		typ, name := r.code[x[2]:x[3]], strings.TrimPrefix(r.code[x[4]:x[5]], "@")
 		if name == "in" || name == "is" || name == "as" || name == "when" || name == "and" || name == "or" {
 			continue
 		}
-		vars[name] = append(vars[name], held{x[0], typ})
+		r.vars[name] = append(r.vars[name], csHeld{x[0], typ})
 	}
-	for _, x := range csVarNew.FindAllStringSubmatchIndex(s.code, -1) {
-		vars[s.code[x[2]:x[3]]] = append(vars[s.code[x[2]:x[3]]], held{x[0], s.code[x[4]:x[5]]})
+	for _, x := range csVarNew.FindAllStringSubmatchIndex(r.code, -1) {
+		r.vars[r.code[x[2]:x[3]]] = append(r.vars[r.code[x[2]:x[3]]], csHeld{x[0], r.code[x[4]:x[5]]})
 	}
 	typeOf := func(name string, at int) string {
 		best := ""
 		pos := -1
-		for _, v := range vars[strings.TrimPrefix(name, "@")] {
+		for _, v := range r.vars[strings.TrimPrefix(name, "@")] {
 			if (v.at <= at && v.at > pos) || pos < 0 {
 				best, pos = v.typ, v.at
 			}
 		}
 		return best
 	}
-	known := map[int]bool{} // member names whose type was found, by offset
-	for _, x := range csMember.FindAllStringSubmatchIndex(s.code, -1) {
-		recv, member := s.code[x[2]:x[3]], s.code[x[4]:x[5]]
-		if imports(x[2]) {
+	for _, x := range csMember.FindAllStringSubmatchIndex(r.code, -1) {
+		recv, member := r.code[x[2]:x[3]], r.code[x[4]:x[5]]
+		if r.imports(x[2]) {
 			continue
 		}
-		if x[2] > 0 && strings.HasSuffix(strings.TrimRight(s.code[max(0, x[2]-6):x[2]], " \n\t"), ".") {
+		if x[2] > 0 && strings.HasSuffix(strings.TrimRight(r.code[max(0, x[2]-6):x[2]], " \n\t"), ".") {
 			continue // a.b.C: b is a member of something
 		}
 		typ := typeOf(recv, x[2])
-		if typ == "" && recv[0] >= 'A' && recv[0] <= 'Z' && !named.segments[recv] {
+		if typ == "" && recv[0] >= 'A' && recv[0] <= 'Z' && !r.named.segments[recv] {
 			typ = recv // Money.Zero
 		}
 		if typ == "" {
 			continue
 		}
-		known[x[4]] = true
-		if foreign(typ) {
-			emit(x[4], typ, member)
+		r.known[x[4]] = true
+		if r.foreign(typ) {
+			r.emit(x[4], typ, member)
 		}
 	}
-	for _, x := range csNewType.FindAllStringSubmatchIndex(s.code, -1) {
-		typ := s.code[x[2]:x[3]]
-		if !foreign(typ) {
+}
+
+// made reads new: the constructor, and the members set in its braces.
+func (r *csReader) made() {
+	for _, x := range csNewType.FindAllStringSubmatchIndex(r.code, -1) {
+		typ := r.code[x[2]:x[3]]
+		if !r.foreign(typ) {
 			continue
 		}
-		emit(x[2], typ, typ)
+		r.emit(x[2], typ, typ)
 		open := x[4]
-		if s.code[open] == '(' {
-			end := blockEnd(s.code, open+1, noString)
-			rest := s.code[min(end+1, len(s.code)):]
+		if r.code[open] == '(' {
+			end := blockEnd(r.code, open+1, noString)
+			rest := r.code[min(end+1, len(r.code)):]
 			trimmed := strings.TrimLeft(rest, " \t\n")
 			if !strings.HasPrefix(trimmed, "{") {
 				continue
 			}
-			open = len(s.code) - len(trimmed)
+			open = len(r.code) - len(trimmed)
 		}
 		// new Money { Amount = 1, Currency = "USD" }
-		body := s.code[open:min(len(s.code), blockEnd(s.code, open+1, noString))]
+		body := r.code[open:min(len(r.code), blockEnd(r.code, open+1, noString))]
 		depth := 0
 		flat := []byte(body)
 		for i := range flat {
@@ -538,27 +584,40 @@ func (s *csSource) refs(own map[string]map[string]bool, named csOwnNames, visibl
 			}
 		}
 		for _, m := range csInitMember.FindAllSubmatchIndex(flat, -1) {
-			emit(open+m[2], typ, body[m[2]:m[3]])
+			r.emit(open+m[2], typ, body[m[2]:m[3]])
 		}
 	}
+}
+
+// extensions reads the calls that may be to an extension method of a
+// library: those on something else, and those on a value of .NET's.
+func (r *csReader) extensions() {
+	if r.test {
+		return // assertions, most of them
+	}
 	// A call on something else may be an extension method of a library.
-	for _, x := range csDotCall.FindAllStringSubmatchIndex(s.code, -1) {
-		if test {
-			break // assertions, most of them
-		}
-		name := s.code[x[2]:x[3]]
-		if !known[x[2]] && !names[name] && !csCommonMembers[name] {
-			emit(x[2], "~"+name, "")
-		} else if known[x[2]] && !names[name] && !csCommonMembers[name] {
+	for _, x := range csDotCall.FindAllStringSubmatchIndex(r.code, -1) {
+		name := r.code[x[2]:x[3]]
+		if !r.known[x[2]] && !r.named.methods[name] && !csCommonMembers[name] {
+			r.emit(x[2], "~"+name, "")
+		} else if r.known[x[2]] && !r.named.methods[name] && !csCommonMembers[name] {
 			// services.AddShared(): services has a type of .NET's.
-			if m := csMember.FindStringSubmatchIndex(s.code[max(0, x[0]-60):x[3]]); m != nil {
-				emit(x[2], "~"+name, "")
+			if m := csMember.FindStringSubmatchIndex(r.code[max(0, x[0]-60):x[3]]); m != nil {
+				r.emit(x[2], "~"+name, "")
 			}
 		}
 	}
-	return out
 }
 
 var csTestFile = regexp.MustCompile(`(?i)/[\w.\-]*tests?[\w.\-]*/|Tests?\.cs$|/testing/`)
+
+func sortedNames(m map[string]bool) []string {
+	out := make([]string, 0, len(m))
+	for k := range m {
+		out = append(out, k)
+	}
+	sort.Strings(out)
+	return out
+}
 
 func noString(string, int) (string, []string, int, bool) { return "", nil, 0, false }
