@@ -13,6 +13,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 	"time"
@@ -353,7 +354,7 @@ func BuildAttributed(ctx context.Context, root, repo, ref string, attr Attributo
 			sourceFiles = append(sourceFiles, s.FilePath)
 		}
 		switch {
-		case len(s.Annotations) > 0, s.Kind == "method", s.Kind == "class", s.Kind == "function", s.Kind == "constructor":
+		case len(s.Annotations) > 0, s.Kind == "method", s.Kind == "class", s.Kind == "function", s.Kind == "constructor", s.Kind == "interface":
 			bsyms = append(bsyms, boundary.Symbol{Kind: string(s.Kind), Name: s.Name, Qualified: s.QualifiedName, Parent: s.ParentSymbol,
 				File: s.FilePath, Line: s.Span.Start, End: s.Span.End, Annotations: s.Annotations, Key: key})
 		}
@@ -375,6 +376,7 @@ func BuildAttributed(ctx context.Context, root, repo, ref string, attr Attributo
 	found := boundary.Java(bsyms, brefs, read)
 	found.Merge(boundary.OpenAPI(func() []string { return boundary.SpecFiles(root) }, bsyms, read))
 	found.Merge(boundary.GRPC(func() []string { return boundary.ProtoFiles(root) }, sourceFiles, bsyms, brefs, read, false))
+	found.Merge(boundary.DotNet(sourceFiles, func() []string { return boundary.ProjectFiles(root) }, bsyms, read))
 	addBoundaries(&b, found, read)
 	sort.SliceStable(b.Defs, func(i, j int) bool { return b.Defs[i].Key < b.Defs[j].Key })
 	return b, nil
@@ -460,10 +462,28 @@ func RepoName(remote, root string) string {
 	return strings.Trim(s, "/")
 }
 
+// testSegment is a directory named for tests: test, tests, __tests__,
+// integration-tests, Catalog.FunctionalTests. Not "latest" or "contest".
+var testSegment = regexp.MustCompile(`^_*(?:.*[._-])?[Tt]ests?_*$|[a-z]Tests?$`)
+
+// testFile is a source file named for tests the way C#, Java and Kotlin
+// name them: OrderingApiTests.cs, AccountsTest.java.
+var testFile = regexp.MustCompile(`[a-z0-9]Tests?\.(?:cs|java|kt)$`)
+
 func isTestPath(p string) bool {
-	base := strings.ToLower(filepath.Base(p))
+	p = filepath.ToSlash(p)
+	name := p
+	if i := strings.LastIndexByte(p, '/'); i >= 0 {
+		name = p[i+1:]
+		for _, dir := range strings.Split(p[:i], "/") {
+			if testSegment.MatchString(dir) {
+				return true
+			}
+		}
+	}
+	base := strings.ToLower(name)
 	return strings.HasSuffix(base, "_test.go") || strings.Contains(base, ".test.") || strings.Contains(base, ".spec.") ||
-		strings.HasPrefix(base, "test_") || strings.Contains(filepath.ToSlash(p), "/test/") || strings.Contains(filepath.ToSlash(p), "/tests/")
+		strings.HasPrefix(base, "test_") || strings.HasSuffix(base, "_test.py") || testFile.MatchString(name)
 }
 
 func gitOut(dir string, args ...string) string {

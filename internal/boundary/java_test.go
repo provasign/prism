@@ -261,7 +261,11 @@ func TestKeysAgreeAcrossSpellings(t *testing.T) {
 			}
 		}
 	}
-	for a, b := range map[string]string{"/orders/{id}": "/orders", "/Orders": "/orders", "/orders/{id}/items": "/orders/{id}"} {
+	// Case does not separate keys: ASP.NET serves /api/orders to a caller of /api/Orders.
+	if Key("GET", "/api/Orders/{Id}") != Key("GET", "/api/orders/{id}") {
+		t.Error("paths that differ only in case must be one key")
+	}
+	for a, b := range map[string]string{"/orders/{id}": "/orders", "/orders/{id}/items": "/orders/{id}"} {
 		if Key("GET", a) == Key("GET", b) {
 			t.Errorf("%q and %q must differ", a, b)
 		}

@@ -483,3 +483,17 @@ func TestFormat4DowngradesAndCoverageArePerKind(t *testing.T) {
 		t.Fatalf("symbol key: %d repos, coverage %+v", len(r.Repos), r.Boundaries)
 	}
 }
+
+func TestTestPaths(t *testing.T) {
+	for p, want := range map[string]bool{
+		"pkg/a_test.go": true, "src/test/java/a/B.java": true, "tests/Ordering.FunctionalTests/Api.cs": true,
+		"test/unit/a.py": true, "src/Catalog.UnitTests/Fixture.cs": true, "web/__tests__/a.js": true,
+		"src/app/a.spec.ts": true, "src/Shop/OrderingApiTests.cs": true, "integration-tests/run.go": true,
+		"src/latest/a.go": false, "src/contest/Entry.java": false, "src/Shop/Contests.cs": false,
+		"src/attestation/a.go": false, "src/main/java/a/Protest.java": false, "src/Shop/Orders.cs": false,
+	} {
+		if got := isTestPath(p); got != want {
+			t.Errorf("isTestPath(%q) = %v, want %v", p, got, want)
+		}
+	}
+}

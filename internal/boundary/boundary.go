@@ -101,21 +101,24 @@ var (
 // Key names an HTTP boundary. Path variables, whatever they are called and
 // however the framework writes them, become "{}", so "/orders/{id}" served
 // and "/orders/{orderId}" called are one key. Query strings are dropped.
-// Case is kept: paths are case-sensitive.
+// The path is lower case: ASP.NET matches routes without regard to case,
+// and a caller cannot know which framework serves the other side. Two
+// routes that differ only in case are one key.
 func Key(method, path string) string {
 	method = strings.ToUpper(strings.TrimSpace(method))
 	if !httpMethod[method] {
 		method = "*"
 	}
-	return "http:" + method + " " + NormalPath(path)
+	return "http:" + method + " " + strings.ToLower(NormalPath(path))
 }
 
 // NormalPath is the path part of a key.
 func NormalPath(path string) string {
+	// Variables first: the "?" of an optional one ("{id?}") starts no query.
+	path = pathVar.ReplaceAllString(strings.TrimSpace(path), "{}")
 	if i := strings.IndexAny(path, "?#"); i >= 0 {
 		path = path[:i]
 	}
-	path = pathVar.ReplaceAllString(strings.TrimSpace(path), "{}")
 	path = manySlash.ReplaceAllString("/"+path, "/")
 	if len(path) > 1 {
 		path = strings.TrimRight(path, "/")
@@ -141,7 +144,7 @@ func joinPath(prefix, path string) string {
 // "/x".
 func SplitURL(u string) (target, path string) {
 	u = strings.TrimSpace(u)
-	if i := strings.Index(u, "://"); i >= 0 && i < 8 {
+	if i := strings.Index(u, "://"); i >= 0 && i < 12 { // "https+http://", the .NET service discovery scheme
 		rest := u[i+3:]
 		if j := strings.IndexByte(rest, '/'); j >= 0 {
 			return hostOf(rest[:j]), rest[j:]

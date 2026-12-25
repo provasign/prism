@@ -161,8 +161,8 @@ before uploading anything.
 | `dependencies` | Format 2: each dependency instance a build unit resolves, with its version and how the version is known (`declared`, `locked`, `observed`, `unknown`); no machine-local path. Each entry of `refs` names its instance in `dep` (1-based), or `own` for the repository's own code |
 
 **HTTP boundaries (format 3, v2.16).** Two services often share no code: one serves a route, the
-other calls it. For Java, a bundle now also records both, under a key that is the same on each
-side:
+other calls it. For Java, and from v2.17 for C#, a bundle also records both, under a key that is
+the same on each side:
 
 ```json
 "defs": [{ "key": "http:GET /api/accounts/{}", "kind": "http-route", "name": "GET /api/accounts/{accountId}",
@@ -176,7 +176,10 @@ side:
 
 - The key is the method and the path with every path variable written `{}`, so
   `/accounts/{accountId}` served and `/accounts/{id}` called are one key. A route that accepts any
-  method has `*`. Query strings are dropped.
+  method has `*`. Query strings are dropped. From v2.17 the path in the key is lower case, because
+  ASP.NET matches routes without regard to case and a caller cannot know what serves the other
+  side; `name` keeps the path as written. A v2.16 upload whose path has a capital letter matches
+  again once that repository is uploaded by v2.17.
 - `POST /link/consumers` with that key lists the repositories that call the route;
   `POST /link/define` with it names the repository that serves it and the handler (`symbol`).
 - `target` is what names the other side in the calling code: a Feign client's name, a host, or a
@@ -189,6 +192,10 @@ side:
   is every recorded call into the service; `define` of it is the repository that runs it.
 - A served route is written under `server.servlet.context-path` when the module's own
   `application` or `bootstrap` file sets it.
+- ASP.NET has no service name in the code. A project that serves routes is named after its
+  `.csproj`, lower case with each run of other characters a dash: `Catalog.API` is `catalog-api`,
+  the name its callers most often address it by. A caller that uses another name is still matched,
+  by method and path.
 - `boundaries.gaps` lists routes and calls that were seen and not understood, with file, line and
   the reason (a path that is not a literal or a constant of the same file, a URL built at run time).
 
@@ -197,9 +204,12 @@ side:
 | Served routes | Spring MVC and WebFlux annotations (`@RequestMapping`, `@GetMapping`, …, class prefix joined, constants of the same file resolved); JAX-RS (`@Path` with `@GET`, …) |
 | Served routes of a generated API | The repository's tracked OpenAPI or Swagger documents (YAML or JSON). An operation is recorded when exactly one method of a controller, or of a class implementing a generated `…Api` or `…ApiDelegate` interface, has the operation's name; the path goes under the document's first server path. Operations with no such handler are counted in one gap per document: a repository also keeps the documents of APIs it calls |
 | Calls | Feign clients; Spring HTTP interfaces (`@HttpExchange`, `@GetExchange`, …); `RestTemplate` and `WebClient`/`RestClient` calls. The last two need the Java compiler pass, so the build must resolve Spring's jars |
+| Served routes, ASP.NET (v2.17) | Controllers: `[Route]` on the class joined with `[HttpGet("…")]` and the other verb attributes on the method, `[controller]` and `[action]` filled in; a controller with no route attribute is `/Controller/Action`. Minimal APIs: `MapGet`, `MapPost`, `MapPut`, `MapDelete`, `MapPatch`, under the `MapGroup("…")` they are declared on, with the handler method they name |
+| Calls, C# (v2.17) | `HttpClient`: `GetAsync`, `GetFromJsonAsync`, `PostAsJsonAsync` and the like, and `new HttpRequestMessage(HttpMethod.X, url)`. Refit interfaces (`[Get("/x")]`). The path is a literal, an interpolated string, or a variable or field of the same file that holds one. The target is the `BaseAddress` registered for the calling class (`AddHttpClient<CatalogService>(o => o.BaseAddress = new("http://catalog-api"))`) |
 
-Not found: routes registered in code (functional routing), paths from configuration, calls through
-a wrapper of your own, and anything outside Java. A call that names a host or a property matches a
+Not found: Spring routes registered in code (functional routing), paths from configuration, calls
+through a wrapper of your own (a method that takes the URL as a parameter), ASP.NET conventional
+routes of actions with no attribute, and languages other than Java and C#. A call that names a host or a property matches a
 route only when both sides write the same path. The extraction runs in
 `prism workspace push` and `export`, never in `prism index`. A server older than v2.16 refuses
 format 3; `push` then sends the same bundle in format 2, without boundaries, and says so.
@@ -847,7 +857,7 @@ when your server needs them.
 | Command | What the server adds |
 |---|---|
 | `change-impact` | Every readable uploaded site that uses the symbol, under "consumers in other repositories" |
-| `change-impact` on a Java method that serves an HTTP route (v2.16) | The uploaded calls to that route, under their own heading: see [HTTP callers](#http-callers-of-a-route) |
+| `change-impact` on a Java method that serves an HTTP route (v2.16), or a C# one (v2.17) | The uploaded calls to that route, under their own heading: see [HTTP callers](#http-callers-of-a-route) |
 | `change-impact` on a method that serves a gRPC method, in Go, Java, C#, Python or Node (v2.17) | The uploaded calls to that method, from any of those languages: see [gRPC callers](#grpc-callers-of-a-method) |
 | `verify` (after a signature change or removal) | The uploaded sites the change reaches. The verdict says they were **not checked** |
 | `test-plan` | A gap line: sites in other repositories whose tests are not traced from here |
@@ -862,8 +872,9 @@ server.
 ### HTTP callers of a route
 
 A service that calls another over HTTP shares no symbol with it, so no compiler connects the two.
-When `change-impact` is asked about a Java method that serves a route, Prism reads the route from
-the method's annotations and asks the server who calls it:
+When `change-impact` is asked about a Java or C# method that serves a route, Prism reads the route
+from the method's annotations, or from the ASP.NET attribute or `Map…` call that names it, and asks
+the server who calls it:
 
 ```text
 consumers in other repositories:
@@ -886,7 +897,7 @@ A call is matched in one of two ways, and its tag says which:
   deeper: it would otherwise end every path.
 - These calls are not counted as resolved sites and are not part of `safeToClaimComplete`; the
   `completenessScope` line says so. Not found: a call whose URL is built at run time, a call from
-  a language other than Java, and a call through a gateway that names the gateway, not the service,
+  a language other than Java or C#, and a call through a gateway that names the gateway, not the service,
   and rewrites the path.
 - A mapping declared on an interface the method implements counts. So does a route the
   repository's OpenAPI document gives a handler that has no annotation (a generated API). A change
