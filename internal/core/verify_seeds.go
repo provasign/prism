@@ -3,6 +3,7 @@ package core
 import (
 	"context"
 	"fmt"
+	"os"
 	"path/filepath"
 	"strings"
 
@@ -18,6 +19,11 @@ type verifySeed struct {
 	// to a Go function, so direct calls compile unchanged. Interface
 	// declarations, other implementations and value uses still count.
 	callsStayValid bool
+	// changedResults: the edit only changed the type of these results of a
+	// Go function, out of results in all. A call that assigns them to the
+	// blank identifier compiles unchanged.
+	changedResults []int
+	results        int
 }
 
 // verifyAddedMember is a member added to an interface's body. Every type
@@ -63,6 +69,25 @@ type verifyState struct {
 	// each one declares now (movedWithinPackage).
 	files    []string
 	declared map[string][]grove.SymbolRecord
+	// lines caches the working-tree text of files a call line is read from.
+	lines map[string][]string
+}
+
+// sourceLine is one line of a file as it is on disk now, "" when unread.
+func (s *verifyState) sourceLine(file string, line int) string {
+	if s.lines == nil {
+		s.lines = map[string][]string{}
+	}
+	text, ok := s.lines[file]
+	if !ok {
+		data, _ := os.ReadFile(filepath.Join(s.h.Root, filepath.FromSlash(file)))
+		text = strings.Split(string(data), "\n")
+		s.lines[file] = text
+	}
+	if line < 1 || line > len(text) {
+		return ""
+	}
+	return text[line-1]
 }
 
 // movedWithinPackage reports whether sym, gone from file f, is declared
@@ -280,7 +305,13 @@ func (s *verifyState) verifySeedSignatureChange(f string, c grove.SymbolChange) 
 	case "const", "variable", "field":
 		word = "declaration"
 	}
+	n := len(s.seeds)
 	s.verifyAddSeed(*c.After, c.Before, word+" of "+displayQN(*c.After)+" changed")
+	if len(s.seeds) > n && c.Before != nil && strings.HasSuffix(f, ".go") {
+		if changed, total, ok := goChangedResults(c.Before.Signature, c.After.Signature); ok {
+			s.seeds[n].changedResults, s.seeds[n].results = changed, total
+		}
+	}
 }
 
 // verifySeedDeclarationBlock seeds a declaration block (interface, type,

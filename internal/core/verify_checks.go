@@ -223,6 +223,9 @@ func (s *verifyState) verifyCheckRequiredSite(sd verifySeed, impact *grove.Chang
 		}
 		for _, ln := range callLines {
 			if !lineTouched(s.changed, site.FilePath, ln) {
+				if len(sd.changedResults) > 0 && goCallDiscards(s.sourceLine(site.FilePath, ln), sd.sym.Name, sd.changedResults, sd.results) {
+					continue // the changed results are discarded here
+				}
 				key := fmt.Sprintf("%s:%d:%s", site.FilePath, ln, sd.sym.Name)
 				if s.seen[key] {
 					continue
