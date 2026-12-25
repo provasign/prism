@@ -345,7 +345,9 @@ func readSignature(lines []string, line int, name string) (signature, bool) {
 			sig.ret = strings.TrimSpace(rest)
 		} else {
 			words = words[:len(words)-1]
-			for len(words) > 0 && sigModifiers[words[0]] {
+			// An annotation may stand between the modifiers and the type
+			// (`public @ResponseBody Order create(`): it is not the type.
+			for len(words) > 0 && (sigModifiers[words[0]] || strings.HasPrefix(words[0], "@")) {
 				words = words[1:]
 			}
 			ret := strings.Join(words, " ")
