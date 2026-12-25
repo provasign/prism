@@ -38,7 +38,6 @@ var (
 	csRequest     = regexp.MustCompile(`\bnew\s+HttpRequestMessage\s*\(\s*HttpMethod\.(\w+)\s*,`)
 	csTypedClient = regexp.MustCompile(`\bAdd(?:Http|Refit)Client\s*<\s*([\w.]+)\s*(?:,\s*([\w.]+)\s*)?>\s*\(`)
 	csBaseAddress = regexp.MustCompile(`BaseAddress\s*=\s*new\s*(?:Uri\s*)?\(`)
-	csStringDecl  = regexp.MustCompile(`\bstring\s+(\w+)\s*=\s*`)
 	csIdent       = regexp.MustCompile(`^(?:this\.)?[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*$`)
 	csCalledExt   = regexp.MustCompile(`\.\s*(Map\w+)\s*\(\s*\)`)
 	notNameChar   = regexp.MustCompile(`[^a-z0-9]+`)
