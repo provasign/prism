@@ -96,7 +96,7 @@ type tracer struct {
 // TraceRoute follows name ("POST /api/orders", "/api/orders",
 // "CartService/AddItem") on the link server.
 func TraceRoute(ctx context.Context, server, name string, opts TraceOptions) (*TraceResult, error) {
-	name = strings.TrimSpace(name)
+	name = routeNoSlash.ReplaceAllString(strings.TrimSpace(name), "$1 /$2")
 	var keys []string
 	if m := routeAsked.FindStringSubmatch(name); m != nil {
 		verbs := []string{strings.ToUpper(m[1])}
@@ -128,6 +128,14 @@ func TraceRoute(ctx context.Context, server, name string, opts TraceOptions) (*T
 	res := &TraceResult{Asked: name, Depth: depth, Down: down, Up: up, Roots: []*TraceNode{}}
 	for _, key := range keys {
 		roots := t.serving(key, "")
+		if len(roots) == 0 {
+			// A gateway's public path: start from the route it leads to.
+			var how string
+			roots, how = t.behindGateway(key)
+			for _, n := range roots {
+				n.Note = "asked for as " + routeOfKey(key) + ", " + how
+			}
+		}
 		if len(roots) == 0 && len(keys) == 1 && up {
 			// Nobody uploaded serves it: it may still be called.
 			roots = []*TraceNode{{Route: name, Key: key, Note: notServed(key)}}
@@ -503,6 +511,9 @@ func (r *TraceResult) Text() string {
 			fmt.Fprintf(&b, "%s: %s\n", n.Route, n.Note)
 		} else {
 			fmt.Fprintf(&b, "%s  %s by %s\n", n.Route, n.served(), n.where())
+			if n.Note != "" {
+				fmt.Fprintf(&b, "  %s\n", n.Note)
+			}
 		}
 		switch {
 		case !r.Down || n.Repo == "":
