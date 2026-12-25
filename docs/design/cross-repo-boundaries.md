@@ -525,13 +525,73 @@ stops one service away.
 
 **Not done, and why.**
 
-- Queues, schedulers and event buses are not followed (M6 for messaging).
+- Schedulers are not followed. Queues and event buses are, from M6.
 - A call made through a gateway route is matched only when the path survives the gateway: the
   gateway's own route table is not read. The M4 A/B named this as the next link worth building.
 - `router.route('/x').get(handler)` chains and routes registered in a loop are not handlers
   written in place.
 - Not measured with an agent. It is a design query, and the bed's chains are short: the longest is
   three services.
+
+## M6 status (2026-12-25, branch `m6-gateways`): gateways, Go, Python, Rust, messages
+
+Built, tested, not released. Bundle format 6. The server gains no endpoint and no new query.
+
+**Order.** Gateway tables first, because the M4 A/B named them; then HTTP for Go, Python and Rust;
+then queues.
+
+**What was added.**
+
+- **Gateway rules** (`boundary.Gateways`): Spring Cloud Gateway, Zuul, YARP, Ocelot, Kubernetes
+  Ingress, Gateway API, Istio, nginx. A rule is stored under its public prefix and under the service
+  it leads to, so the two existing queries answer it from either side.
+- **HTTP helpers.** Both questions the A/B put outside scope needed this too: PetClinic's pages and
+  eShop's mobile app call through a function of their own. A function that passes its parameter on
+  as a URL is followed to its callers: one step in JavaScript and C#, three in Go, Python and Rust.
+- **Go, Python, Rust** (`boundary.Scripts`): routes with their prefixes across files, and calls.
+- **Messages** (`boundary.Messages`): queue and topic names, and message types on .NET buses.
+
+**Decisions.**
+
+- **A prefix that is not understood is a gap, never a shorter path.** Early versions read `/search`
+  where the route was `/api/v1/repos/search`. A wrong path links to the wrong service.
+- **A service name taken from a directory is a guess.** It can link a call and never excludes one.
+- **A queue name from the environment is matched by the variable's name**, and the answer says so.
+- **Messages use the served/called model.** Trace, reach and `change-impact` needed little change.
+
+**The two A/B questions.** `change-impact` now lists 3 of 3 sites for PetClinic's `findOwner` and 2 of
+2 for eShop's `CreateOrderRequest`, none wrong. It was 0 of 4 answers complete. Not rerun with an
+agent.
+
+**Routes against published API specs.** Recall is the share of the spec's operations that were read
+with the right method and full path.
+
+| Project | Framework | First run, unseen | Now |
+|---|---|---:|---:|
+| Focalboard | gorilla/mux | 62 of 72 | 62 of 72 |
+| Shiori | net/http | 29 of 29 | 29 of 29 |
+| Langflow | FastAPI | 215 of 250 | 243 of 250 |
+| Polar | FastAPI | 161 of 178 | 178 of 178 |
+| Qdrant | actix-web | 71 of 71 | 71 of 71 |
+| **These five** | | **538 of 600 (90%)** | 583 of 600 (97%) |
+| Gitea | chi, own router | used in development | 588 of 592 |
+| Vikunja | echo | 148 of 172 | 148 of 172 |
+| Apache Answer | gin | 7 of 205 | 200 of 205 |
+| Gotify | gin | 37 of 43 | 43 of 43 |
+
+Use the first-run column for a project nobody has looked at. Answer's first run lost every prefix to
+a base path set at run time, and shows what an unseen style can still do. A spec leaves routes out,
+so it cannot give precision; the routes read beyond Gitea's spec were checked, and all nine exist.
+
+**Regression.** On the 49-repository bed no route, call or symbol of v2.18.0 was lost, 75 were
+added, and bundles grew 1.5%. An upload of a large Python repository takes longer (Langflow 9 to
+15 s), because there is now something to compute reach for.
+
+**Not done.** Django REST framework routers; Beego, fasthttp and other routers not named above; a
+prefix added or taken off by hand-written code (Kratos, Portainer: their routes are read without
+it); proxies written in JavaScript; Envoy, Kong and API Management; IBM MQ's own classes; mediators
+inside a process; routes registered in a loop. Message links were checked on three systems, not
+against an answer key.
 
 ## Not in scope
 

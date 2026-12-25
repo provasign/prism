@@ -51,13 +51,19 @@ func argNamed(args []string, name string, at int) string {
 
 type pyScan struct {
 	*textScan
-	own     map[string]string // "file\x00router" -> the prefix it is made with
-	under   map[string]string // "file\x00router" -> the prefix it is included under
+	own map[string]string // "file\x00router" -> the prefix it is made with
+	// at lists where each router ends up. One can be included twice, under
+	// a new path and an old one. A router that is made to be included and
+	// is not in it is not placed.
+	at      map[string][]string
+	part    map[string]bool // "file\x00router" of a router that needs a parent
+	root    map[string]bool // one that others are included in: it may be the application's own
+	placed  bool            // some file includes routers
 	imports map[string]map[string]string
 }
 
 func (t *textScan) python() {
-	p := &pyScan{textScan: t, own: map[string]string{}, under: map[string]string{}, imports: map[string]map[string]string{}}
+	p := &pyScan{textScan: t, own: map[string]string{}, at: map[string][]string{}, part: map[string]bool{}, root: map[string]bool{}, imports: map[string]map[string]string{}}
 	var files []*textFile
 	for _, name := range t.order {
 		if f := t.files[name]; f.lang == "python" {
@@ -67,6 +73,8 @@ func (t *textScan) python() {
 	for _, f := range files {
 		for _, loc := range pyRouter.FindAllStringSubmatchIndex(f.text, -1) {
 			args, _ := f.args(loc[1], 20)
+			kind := f.text[loc[4]:loc[5]]
+			p.part[f.name+"\x00"+f.text[loc[2]:loc[3]]] = strings.HasSuffix(kind, "Router") || strings.HasSuffix(kind, "Blueprint")
 			for _, a := range args {
 				if n, v := keyword(a); n == "prefix" || n == "url_prefix" {
 					if s, lit := p.value(f, v, loc[0], 0); lit {
@@ -78,10 +86,12 @@ func (t *textScan) python() {
 			}
 		}
 	}
-	for pass := 0; pass < 3; pass++ {
+	for pass := 0; pass < 5; pass++ {
+		next := map[string][]string{}
 		for _, f := range files {
-			p.includes(f)
+			p.includes(f, next)
 		}
+		p.at = next
 	}
 	for _, f := range files {
 		p.decorated(f)
@@ -182,37 +192,105 @@ func (p *pyScan) routerKey(f *textFile, name string) string {
 	return f.name + "\x00" + name
 }
 
-// prefix is where a router's routes are; it holds \x00 when not known.
-func (p *pyScan) prefix(key string) string { return joinPath(p.under[key], p.own[key]) }
+// prefix lists where a router's routes are. One holds \x00 when it is not
+// known: a router that other files would include, and none does.
+func (p *pyScan) prefix(key string) []string {
+	if at := p.at[key]; len(at) > 0 {
+		return at
+	}
+	if p.part[key] && p.placed && !p.root[key] {
+		return []string{"\x00"}
+	}
+	return []string{p.own[key]}
+}
 
-func (p *pyScan) includes(f *textFile) {
-	for _, loc := range pyInclude.FindAllStringSubmatchIndex(f.text, -1) {
-		args, _ := f.args(loc[1], 20)
-		child := argNamed(args, "router", 0)
-		if f.text[loc[4]:loc[5]] == "register_blueprint" {
-			child = argNamed(args, "blueprint", 0)
-		}
+var (
+	pyMount = regexp.MustCompile(`\b(\w+(?:\.\w+)?)\s*\.\s*mount\s*\(`)
+	pyApp   = regexp.MustCompile(`(?i)(?:^|_|\.)(?:app|application|api|server)$`)
+)
+
+func (p *pyScan) includes(f *textFile, next map[string][]string) {
+	place := func(at int, parent, child, prefix string, replaces bool) {
 		if !txtIdent.MatchString(child) {
-			continue
+			return
 		}
 		key := p.routerKey(f, child)
-		at := p.prefix(p.routerKey(f, f.text[loc[2]:loc[3]]))
+		p.placed = true
+		if !replaces {
+			prefix = joinPath(prefix, p.own[key])
+		}
+		addPrefix(next, key, under(p.parents(f, parent, at, 0), prefix))
+	}
+	text := func(expr string, at int) string {
+		s, lit := p.value(f, expr, at, 0)
+		if e := strings.TrimSpace(expr); e == `""` || e == "''" {
+			return ""
+		} else if !lit {
+			return "\x00"
+		}
+		return s
+	}
+	for _, loc := range f.find(pyInclude) {
+		args, _ := f.args(loc[1], 20)
+		flask := f.text[loc[4]:loc[5]] == "register_blueprint"
+		child := argNamed(args, "router", 0)
+		if flask {
+			child = argNamed(args, "blueprint", 0)
+		}
+		prefix, replaces := "", false
 		for _, a := range args {
 			if n, v := keyword(a); n == "prefix" || n == "url_prefix" {
-				s, lit := p.value(f, v, loc[0], 0)
-				if !lit && v != `""` && v != "''" {
-					s = "\x00"
-				}
-				if n == "url_prefix" {
-					p.own[key] = "" // given at registration, it replaces the blueprint's
-				}
-				at = joinPath(at, s)
+				// Given where a blueprint is registered, it replaces its own.
+				prefix, replaces = text(v, loc[0]), flask
 			}
 		}
-		if at != "" {
-			p.under[key] = at
+		place(loc[0], f.text[loc[2]:loc[3]], child, prefix, replaces)
+	}
+	for _, loc := range f.find(pyMount) { // app.mount("/admin", admin_app)
+		args, _ := f.args(loc[1], 3)
+		if len(args) > 1 && strings.HasPrefix(strings.TrimLeft(args[0], "fr"), `"/`) {
+			place(loc[0], f.text[loc[2]:loc[3]], argNamed(args, "app", 1), text(args[0], loc[0]), false)
 		}
 	}
+}
+
+// parents is where the router another is included in is. When it is a
+// parameter, it is what the function is called with.
+func (p *pyScan) parents(f *textFile, name string, at, depth int) []string {
+	fn := p.enclosing(f.name, f.line(at))
+	arg, param := p.params(fn)[name]
+	if fn == nil || !param {
+		key := p.routerKey(f, name)
+		p.root[key] = true
+		return p.prefix(key)
+	}
+	if depth > 2 {
+		return []string{"\x00"}
+	}
+	re := regexp.MustCompile(`(?:^|[^\w.])` + regexp.QuoteMeta(fn.Name) + `\s*\(`)
+	var out []string
+	for _, other := range p.order {
+		g := p.files[other]
+		if g.lang != "python" || !strings.Contains(g.text, fn.Name) {
+			continue
+		}
+		for _, loc := range g.find(re) {
+			if strings.HasSuffix(strings.TrimRight(g.text[max(0, loc[0]-5):loc[0]+1], " "), "def") {
+				continue
+			}
+			args, _ := g.args(loc[1], 20)
+			if v := argNamed(args, name, arg); txtIdent.MatchString(v) {
+				out = append(out, p.parents(g, v, loc[0]+1, depth+1)...)
+			}
+		}
+	}
+	if len(out) == 0 {
+		if pyApp.MatchString(name) {
+			return []string{""} // def setup(app): the application itself
+		}
+		return []string{"\x00"}
+	}
+	return out
 }
 
 // decoratedFunc is the function a decorator on a line belongs to.
@@ -265,10 +343,13 @@ func (p *pyScan) decorated(f *textFile) {
 		if v != "" && !strings.HasPrefix(v, "/") {
 			continue // @cache.get("key")
 		}
-		prefix := p.prefix(p.routerKey(f, recv))
-		if strings.Contains(prefix, "\x00") {
-			p.gap(f, line, "a route under a group whose prefix is not written in this file")
-			continue
+		var at []string
+		for _, prefix := range p.prefix(p.routerKey(f, recv)) {
+			if strings.Contains(prefix, "\x00") {
+				p.gap(f, line, "a route under a group whose prefix is not written in this file")
+				continue
+			}
+			at = append(at, joinPath(prefix, v))
 		}
 		verbs := []string{strings.ToUpper(form)}
 		if form == "route" || form == "api_route" {
@@ -282,7 +363,9 @@ func (p *pyScan) decorated(f *textFile) {
 		}
 		h := p.decoratedFunc(f.name, line)
 		for _, m := range verbs {
-			p.serve(f, m, joinPath(prefix, v), "python-http", line, h)
+			for _, full := range at {
+				p.serve(f, m, full, "python-http", line, h)
+			}
 		}
 	}
 }

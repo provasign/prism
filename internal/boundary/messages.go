@@ -104,7 +104,17 @@ var msgForms = []msgForm{
 }
 
 // msgWords are what a file that names a queue or a message has in it.
-var msgWords = regexp.MustCompile(`[kK]afka|[rR]abbit|[aA]mqp|[jJ]ms|[sS]qs|ServiceBus|service-bus|servicebus|Listener|@Incoming|@Outgoing|StreamBridge|QueueTrigger|EventHub|IntegrationEvent|IConsumer<|IHandleMessages<|sarama|nats|MessagePattern|EventPattern|microservices|Publish`)
+var msgWords = []string{"afka", "abbit", "mqp", "jms", "Jms", "JMS", "sqs", "Sqs", "ServiceBus", "service-bus", "servicebus", "Listener", "@Incoming", "@Outgoing",
+	"StreamBridge", "treamBridge", "QueueTrigger", "EventHub", "sarama", "nats", "MessagePattern", "EventPattern", "microservices", "basic_", "sendToQueue", "_sender", "_receiver"}
+
+func namesQueues(text string) bool {
+	for _, w := range msgWords {
+		if strings.Contains(text, w) {
+			return true
+		}
+	}
+	return false
+}
 
 func msgLang(file string) string {
 	switch {
@@ -128,7 +138,7 @@ func ReadsMessages(file string) bool { return msgLang(file) != "" }
 // takes from and sends to.
 func Messages(files []string, syms []Symbol, read func(file string) []string) Result {
 	t := &textScan{files: map[string]*textFile{}, byFile: map[string][]*Symbol{}, byName: map[string][]*Symbol{}, seen: map[string]bool{},
-		assigns: map[string]*regexp.Regexp{}, paramsOf: map[*Symbol]map[string]int{}}
+		assigns: map[string]*regexp.Regexp{}, held: map[string]heldValue{}, paramsOf: map[*Symbol]map[string]int{}}
 	for _, file := range files {
 		lang := msgLang(file)
 		if lang == "" || t.files[file] != nil || isTestFile(file) || testDir.MatchString("/"+file) {
@@ -159,7 +169,7 @@ func Messages(files []string, syms []Symbol, read func(file string) []string) Re
 	m := &msgScan{textScan: t, read: read, conf: map[string]map[string]configValue{}}
 	for _, name := range t.order {
 		f := t.files[name]
-		if !msgWords.MatchString(f.text) {
+		if !namesQueues(f.text) {
 			continue
 		}
 		for _, x := range msgForms {
@@ -362,7 +372,7 @@ func (m *msgScan) setting(file, key, def string) string {
 			if lines == nil {
 				continue
 			}
-			keys := map[string]configValue{}
+			var keys map[string]configValue
 			if strings.HasSuffix(name, ".properties") {
 				keys = propertiesKeys(lines)
 			} else {
@@ -452,7 +462,7 @@ func (m *msgScan) events() {
 	var files []*textFile
 	for _, name := range m.order {
 		f := m.files[name]
-		if f.lang != "csharp" {
+		if f.lang != "csharp" || !strings.Contains(f.text, "Event") && !strings.Contains(f.text, "Message") && !strings.Contains(f.text, "ICommand") && !strings.Contains(f.text, "IConsumer") {
 			continue
 		}
 		files = append(files, f)
