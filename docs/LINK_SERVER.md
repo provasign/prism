@@ -236,6 +236,70 @@ started open with a warning.)
 Clients send their token as `Authorization: Bearer`. Prism reads it only from `PRISM_LINK_TOKEN` in
 the environment, never from a repository file.
 
+### Access decided by your platform (`--authz-url`, v2.16)
+
+With thousands of people, a token per team stops matching who may see what: the source of truth
+is your Git host or your internal platform. `--authz-url` makes the server ask it.
+
+```sh
+PRISM_AUTHZ_TOKEN=<the server's own credential to the endpoint> \
+prism link-server --azure https://acct.blob.core.windows.net/prism-links \
+    --tokens /etc/prism/tokens.json --authz-url https://platform.acme.internal/prism/access
+```
+
+A developer or an agent then sets `PRISM_LINK_TOKEN` to the credential your platform already gave
+them (a personal access token, a session token, a signed job token). For each such caller the
+server sends one request:
+
+```
+POST <authz-url>
+Authorization: Bearer <PRISM_AUTHZ_TOKEN>        (only when it is set)
+Content-Type: application/json
+
+{"credential": "<what the caller sent as its bearer credential>"}
+```
+
+Your endpoint answers `200` with who that is and what they may do:
+
+```json
+{"subject": "alice", "name": "Alice A.",
+ "read": ["gitlab.com/acme/payments/**", "gitlab.com/acme/shared/money-lib"],
+ "upload": [], "admin": false, "ttl": 300}
+```
+
+| Field | Meaning |
+|---|---|
+| `subject` | Required. Who the caller is. It appears in the audit log as `authz:<subject>` and keys the rate limit |
+| `name` | Optional display name for the audit log |
+| `read`, `upload` | Repository patterns, as for tokens: exact names, `*` within a segment, `**` across segments. A list of several thousand exact names is fine |
+| `admin` | May delete and prune |
+| `ttl` | Optional, seconds. Shortens how long this answer is used; it cannot lengthen `--authz-ttl` |
+
+Answer `401` or `403` for a credential you do not accept; the caller gets `401`.
+
+- **Failure means no access.** No answer within 5 seconds, any other status, a body that is not
+  this JSON, or a missing `subject`: the request is refused with `503` and nothing is read. An
+  answer older than its TTL is never reused, so access removed on your platform is gone from the
+  link server within `--authz-ttl` (default 60s), and an outage of your endpoint stops reads after
+  at most that long. The Prism client then reports the server as `NOT REACHED` with the reason and
+  does not claim the answer is complete.
+- **One request per caller per TTL.** Concurrent requests with the same credential wait for one
+  check. A refused credential is remembered for 10 seconds.
+- **Tokens still work.** A `plk_…` token from `--tokens` is checked against the token file and is
+  never sent to your endpoint, valid or not. Nor is the shared `PRISM_LINK_TOKEN` when it matches.
+  A common layout: token-file tokens for CI uploads, `--authz-url` for people and agents.
+- **The credential is sent to your endpoint in the request body.** Use HTTPS, or keep the endpoint
+  on the loopback or inside the cluster network; the server warns at start when the URL is plain
+  HTTP to another host. The server keeps a SHA-256 of the credential in memory, never the
+  credential, and logs neither.
+- `--authz-url` cannot be combined with `--no-auth`.
+
+For GitLab, the endpoint can call `GET /api/v4/user` and
+`GET /api/v4/projects?membership=true&simple=true` with the caller's token and answer with
+`gitlab.com/<path_with_namespace>` for each project, or with `gitlab.com/<group full path>/**` for
+each group from `GET /api/v4/groups?min_access_level=20`. Prism does not ship that endpoint: what
+"may read" means is your platform's decision.
+
 ## Running the server
 
 ```sh
@@ -251,6 +315,8 @@ Storage is one of `--dir`, `--s3`, `--azure` or `--gcs`; see [Storage and replic
 | `--azure https://<account>.blob.core.windows.net/<container>[/prefix]` | | Azure Blob Storage; several replicas can share it |
 | `--gcs gs://bucket[/prefix]` | | Google Cloud Storage; several replicas can share it |
 | `--tokens <file>` | | Per-token credentials. Else `PRISM_LINK_TOKEN`; else `--no-auth` |
+| `--authz-url <url>` | | Ask your platform who a caller is and what it may read (see [above](#access-decided-by-your-platform---authz-url-v216)). `PRISM_AUTHZ_TOKEN` is the server's credential to it |
+| `--authz-ttl D` | 60s | How long an answer from `--authz-url` is used |
 | `--no-auth` | off | Serve without credentials |
 | `--addr <host>` | every interface | Listen address, such as `127.0.0.1` behind a proxy |
 | `--port N` | 8890 | Listen port |
@@ -495,6 +561,7 @@ it to a private address.
 | `prism_link_uploads_total{result}` | counter | Uploads: `ok`, `rejected` (4xx), `error` (5xx) |
 | `prism_link_auth_failures_total` | counter | Missing, unknown, revoked or expired tokens |
 | `prism_link_rate_limited_total` | counter | Requests refused with 429 |
+| `prism_link_access_checks_total{result}` | counter | With `--authz-url`: requests `allowed` or `denied` by your endpoint, `failed` (no usable answer; refused with 503), `cached` (an earlier answer reused) |
 | `prism_link_repositories` | gauge | Repositories in the catalog |
 | `prism_link_cached_bundles`, `prism_link_cached_bytes` | gauge | Whole bundles held in memory, and the bytes held of bundles and of parts read by range (capped by `--cache-mb`) |
 | `prism_link_indexed_repositories`, `prism_link_index_keys` | gauge | Repositories in the key index, and the distinct keys and names it holds |
@@ -507,6 +574,8 @@ port (no token needed) and the ops port. `formats` lists the bundle formats the 
 Suggested alerts:
 - `rate(prism_link_uploads_total{result="error"}[15m]) > 0`: storage failing.
 - A rise in `prism_link_auth_failures_total`: a leaked or expired CI token, or guessing.
+- Any `prism_link_access_checks_total{result="failed"}`: your access endpoint is down, slow or
+  answering something else. Readers are refused while it lasts.
 - `prism_link_heap_inuse_bytes` near the memory limit.
 
 ## Limits and timeouts
@@ -613,6 +682,10 @@ helm install links deploy/helm/prism-link-server --set replicaCount=3 \
 
 Token changes reach running pods without a restart. The Secret is mounted as a directory, so the
 kubelet's update replaces the file and the server re-reads it within a second.
+
+To let your platform decide who reads what, add `--set auth.authz.url=https://…` (and
+`auth.authz.existingSecret` for the server's credential to it); `ci/authz-values.yaml` is a worked
+example. `auth.authz.*` and `server.cacheMB` need a v2.16 image.
 
 Without Kubernetes, a systemd unit works the same way:
 
@@ -734,7 +807,8 @@ classpath.
 ## HTTP API
 
 Every endpoint except `/health` needs `Authorization: Bearer <token>`. Errors are
-`{"error": "..."}` with the HTTP status. Every response carries `X-Request-Id`.
+`{"error": "..."}` with the HTTP status. Every response carries `X-Request-Id`. With `--authz-url`,
+any endpoint answers `503` with `Retry-After` when the access check got no usable answer.
 
 | Method and path | Right | Request | Response |
 |---|---|---|---|
@@ -827,7 +901,10 @@ tests and the two-replica test pass on S3, Azure Blob and GCS emulators.
 - **Dirty trees are refused** on both client and server, so a stored commit always describes
   what it holds.
 - **Clients never take credentials from a repository,** only from their environment.
-- **Not yet:** single sign-on (OIDC/SAML) for people. Tokens are created by operators with the CLI.
+- **Access can follow your platform** (`--authz-url`): the server asks it who a caller is and what
+  they may read. No usable answer means no access; an answer is never used past its TTL.
+- **Not yet:** single sign-on (OIDC/SAML) built in. Tokens are created by operators with the CLI,
+  or callers present a credential your platform checks through `--authz-url`.
 
 ## Limits
 
@@ -880,6 +957,7 @@ but get no `unreadable` count and no pins for Java and Python.
 | `workspace push: 400 …: bundle format 2 is newer than this server accepts` | A v2.1+ client against an older server: upgrade the server |
 | `workspace push: the tree has uncommitted changes …` | Commit, or push from a clean CI checkout |
 | `workspace push: HEAD is detached, so no branch is recorded …` | Add `--ref main` in CI |
+| `server … NOT REACHED (503 Service Unavailable: the access check did not answer; nothing was read)` | The server could not get an answer from its `--authz-url` endpoint. Check that endpoint and `prism_link_access_checks_total{result="failed"}` |
 | `… NOT READABLE with this token, not searched` in an answer | Your read token doesn't cover those repositories; ask for a wider one if you need them |
 | `server … NOT REACHED (… x509: certificate signed by unknown authority)` | Set `PRISM_LINK_CA` to your CA's PEM |
 | `server … NOT REACHED (… tls: certificate required)` | The server requires mTLS: set `PRISM_LINK_CLIENT_CERT` and `PRISM_LINK_CLIENT_KEY` |

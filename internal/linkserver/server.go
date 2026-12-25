@@ -31,6 +31,9 @@ type ServerOptions struct {
 	MaxBundleBytes int64
 	// TrustProxy takes the client address from X-Forwarded-For.
 	TrustProxy bool
+	// AccessChecks, when an access webhook is in use, reports its counts
+	// for /metrics (WebhookAuth.AccessChecks).
+	AccessChecks func() (allowed, denied, failed, cached int64)
 }
 
 // Server is the link server's HTTP layer.
@@ -54,6 +57,7 @@ func NewServer(s *Store, o ServerOptions) *Server {
 		o.Log = slog.New(slog.NewTextHandler(io.Discard, nil))
 	}
 	srv := &Server{store: s, opt: o, Metrics: newMetrics(s)}
+	srv.Metrics.access = o.AccessChecks
 	if o.Rate > 0 {
 		srv.limiter = newLimiter(o.Rate, math.Max(1, 2*o.Rate))
 	}
@@ -165,6 +169,14 @@ func (srv *Server) api(endpoint string, h apiFunc) http.Handler {
 			srv.finish(endpoint, id, addr, r, rec, c, time.Since(start))
 		}()
 		p, err := srv.opt.Auth.Authenticate(r)
+		if errors.Is(err, ErrAccessCheck) {
+			// The platform that decides access did not answer: refuse,
+			// and say it is not the caller's credential that failed.
+			c.note = "access check failed"
+			rec.Header().Set("Retry-After", "5")
+			reply(rec, http.StatusServiceUnavailable, map[string]string{"error": err.Error()})
+			return
+		}
 		if err != nil {
 			srv.Metrics.authFailure()
 			// Unauthenticated callers share one bucket per address, so

@@ -48,6 +48,11 @@ app.kubernetes.io/component: link-server
 {{- end }}
 {{- end }}
 
+{{/* Non-empty when a token file is configured. */}}
+{{- define "prism-link-server.hasTokens" -}}
+{{- if or .Values.auth.tokens.existingSecret .Values.auth.tokens.file }}yes{{- end }}
+{{- end }}
+
 {{- define "prism-link-server.pvcName" -}}
 {{- if .Values.storage.dir.existingClaim }}
 {{- .Values.storage.dir.existingClaim }}
@@ -77,8 +82,14 @@ Deployment so every render goes through it.
 {{- if and (eq $mode "gcs") (not .Values.storage.gcs.bucket) }}
 {{- fail "storage.mode=gcs needs storage.gcs.bucket" }}
 {{- end }}
-{{- if and (not .Values.auth.noAuth) (not .Values.auth.tokens.existingSecret) (not .Values.auth.tokens.file) }}
-{{- fail "no credentials: set auth.tokens.existingSecret (a Secret holding tokens.json) or auth.tokens.file, or auth.noAuth=true for a closed network" }}
+{{- if and (not .Values.auth.noAuth) (not .Values.auth.tokens.existingSecret) (not .Values.auth.tokens.file) (not .Values.auth.authz.url) }}
+{{- fail "no credentials: set auth.tokens.existingSecret (a Secret holding tokens.json) or auth.tokens.file, or auth.authz.url, or auth.noAuth=true for a closed network" }}
+{{- end }}
+{{- if and .Values.auth.noAuth .Values.auth.authz.url }}
+{{- fail "auth.authz.url and auth.noAuth cannot be combined" }}
+{{- end }}
+{{- if and .Values.auth.authz.ttl (not .Values.auth.authz.url) }}
+{{- fail "auth.authz.ttl needs auth.authz.url" }}
 {{- end }}
 {{- if and .Values.auth.tokens.existingSecret .Values.auth.tokens.file }}
 {{- fail "set auth.tokens.existingSecret or auth.tokens.file, not both" }}
@@ -126,9 +137,17 @@ Deployment so every render goes through it.
 {{- end }}
 {{- if .Values.auth.noAuth }}
 - --no-auth
-{{- else }}
+{{- else if include "prism-link-server.hasTokens" . }}
 - --tokens
 - {{ printf "/etc/prism/tokens/%s" .Values.auth.tokens.key | quote }}
+{{- end }}
+{{- with .Values.auth.authz.url }}
+- --authz-url
+- {{ . | quote }}
+{{- end }}
+{{- with .Values.auth.authz.ttl }}
+- --authz-ttl
+- {{ . | quote }}
 {{- end }}
 - --port
 - {{ .Values.server.port | quote }}

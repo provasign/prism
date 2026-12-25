@@ -90,6 +90,17 @@ auth:
     # auth.tokens.file=tokens.json); the chart then creates the Secret. It
     # holds only hashes, but prefer existingSecret for GitOps.
     file: ""
+  # Ask your platform who a caller is and which repositories it may read
+  # (docs/LINK_SERVER.md, "Access decided by your platform"). Tokens above
+  # still work and are not sent to it; with authz.url set, the token file is
+  # optional. Needs a v2.16 image or later.
+  authz:
+    url: ""
+    # How long an answer is used (the server's default is 60s).
+    ttl: ""
+    # A Secret holding the server's own credential to that URL (optional).
+    existingSecret: ""
+    key: token
   # Serve with no credentials at all. Only for a closed network.
   noAuth: false
 
