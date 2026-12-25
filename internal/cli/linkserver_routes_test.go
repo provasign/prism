@@ -75,6 +75,14 @@ public interface StatisticsClient {
     void save(@PathVariable("accountName") String name, Object stats);
 }
 `,
+		"src/main/java/com/acme/orders/CatalogClient.java": `package com.acme.orders;
+
+@FeignClient(name = "catalog")
+public interface CatalogClient {
+    @GetMapping("/v1/items/{id}")
+    Object item(@PathVariable("id") String id);
+}
+`,
 		"src/test/java/com/acme/orders/AccountsIT.java": `package com.acme.orders;
 
 class AccountsIT {
@@ -108,6 +116,36 @@ public class StatisticsController {
 
     @GetMapping("/current")
     public Object current() { return null; }
+}
+`})
+	// An API-first service: the annotated interface is generated at build
+	// time, so the source has no mapping. The OpenAPI document names the
+	// route and the operation; the operation names the handler.
+	catalog := service("catalog", "version: 2\nworkspace_server: "+server+"\n", map[string]string{
+		"src/main/resources/application.yml": "spring:\n  application:\n    name: catalog\n",
+		"api/openapi.yaml": `openapi: 3.0.3
+info:
+  title: Catalog
+servers:
+  - url: https://catalog.example.com/v1
+paths:
+  /items/{itemId}:
+    get:
+      operationId: getItem
+    delete:
+      operationId: removeItem
+`,
+		"src/main/java/com/acme/catalog/CatalogApiController.java": `package com.acme.catalog;
+
+@RestController
+public class CatalogApiController implements CatalogApi {
+    @Override
+    public Object getItem(String itemId) { return find(itemId); }
+
+    @Override
+    public void removeItem(String itemId) {}
+
+    Object find(String id) { return null; }
 }
 `})
 	b := pushConsumer(t, orders, server, "example.org/pay/orders")
@@ -168,6 +206,31 @@ public class StatisticsController {
 	// Another route of the same service, which that client does not call.
 	out = libraryImpact(t, stats, "StatisticsController.current")
 	requireLines(t, out, "HTTP callers of GET /current: 0 call(s) in 0 of 4 uploaded repositories")
+
+	// The handler of a generated API: its route comes from the document.
+	out = libraryImpact(t, catalog, "CatalogApiController.getItem")
+	requireLines(t, out,
+		"// HTTP callers of GET /v1/items/{itemId} (served by CatalogApiController.getItem), matched by service name or by method and path, not resolved by a compiler:",
+		`example.org/pay/orders:src/main/java/com/acme/orders/CatalogClient.java:5: @GetMapping("/v1/items/{id}")  [in CatalogClient.item]  [HTTP call, feign, to catalog, this service]`,
+	)
+	out = libraryImpact(t, catalog, "CatalogApiController.removeItem")
+	requireLines(t, out, "HTTP callers of DELETE /v1/items/{itemId}: 0 call(s) in 0 of 4 uploaded repositories")
+	out = libraryImpact(t, catalog, "CatalogApiController.find")
+	if strings.Contains(out, "HTTP") {
+		t.Fatalf("a method the document does not name got an HTTP answer:\n%s", out)
+	}
+	// Its upload carries the routes, each with its handler.
+	cb := pushConsumer(t, catalog, server, "example.org/pay/catalog")
+	var route *linkserver.Def
+	for i, d := range cb.Defs {
+		if d.Key == "http:GET /v1/items/{}" {
+			route = &cb.Defs[i]
+		}
+	}
+	if route == nil || route.Via != "openapi" || route.File != "api/openapi.yaml" || route.Line != 8 ||
+		route.Symbol != "jvm:com.acme.catalog#CatalogApiController.getItem" || cb.Boundaries.Serves != 2 {
+		t.Fatalf("catalog route: %+v (boundaries %+v)", route, cb.Boundaries)
+	}
 
 	// A link server from before HTTP routes answers the key with nothing.
 	// That is not "nobody calls it".

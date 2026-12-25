@@ -54,6 +54,7 @@ type Endpoint struct {
 	From      string // qualified name of the enclosing symbol
 	Symbol    string // the enclosing symbol's cross-repository key, when it has one
 	Service   string // serves only: the name its module registers under, "" when not configured
+	home      string // the file whose module serves it, when that is not File (a route read from a document)
 }
 
 // Gap is a route or call the extractor saw and could not turn into a key.

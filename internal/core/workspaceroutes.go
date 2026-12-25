@@ -73,6 +73,7 @@ func (h *Handler) routesServed(ctx context.Context, syms []grove.SymbolRecord) [
 		return strings.Split(string(data), "\n")
 	}
 	var out []servedRoute
+	var specs []string // the repository's OpenAPI documents, listed once
 	seen := map[string]bool{}
 	for _, file := range files {
 		recs, err := h.Grove.FileSymbols(ctx, file)
@@ -84,7 +85,23 @@ func (h *Handler) routesServed(ctx context.Context, syms []grove.SymbolRecord) [
 			bsyms = append(bsyms, boundary.Symbol{Kind: s.Kind, Name: s.Name, Qualified: s.QualifiedName, Parent: s.ParentSymbol,
 				File: s.FilePath, Line: s.Span.Start, End: s.Span.End, Annotations: s.Annotations})
 		}
-		for _, e := range boundary.Java(bsyms, nil, read).Endpoints {
+		found := boundary.Java(bsyms, nil, read)
+		// A handler of a generated API has no annotation: its route is in
+		// the repository's OpenAPI document. Only the changed methods are
+		// offered, so the documents are read only when one may be a handler.
+		var offered []boundary.Symbol
+		for _, s := range bsyms {
+			if s.Kind == "class" || (s.Kind == "method" && changed[file][s.Qualified]) {
+				offered = append(offered, s)
+			}
+		}
+		found.Merge(boundary.OpenAPI(func() []string {
+			if specs == nil {
+				specs = append([]string{}, boundary.SpecFiles(h.Root)...)
+			}
+			return specs
+		}, offered, read))
+		for _, e := range found.Endpoints {
 			if e.Role != boundary.Serves || !changed[file][e.From] || seen[e.Key+"\x00"+e.From] {
 				continue
 			}
