@@ -192,7 +192,11 @@ func (t *tracer) define(key string) linkserver.DefineAnswer {
 // repo when it is set.
 func (t *tracer) serving(key, repo string) []*TraceNode {
 	var out []*TraceNode
-	for _, r := range t.define(key).Repos {
+	var repos []linkserver.RepoDefs
+	for _, k := range keysServing(key) {
+		repos = append(repos, t.define(k).Repos...)
+	}
+	for _, r := range repos {
 		if repo != "" && r.Repo != repo {
 			continue
 		}
@@ -258,10 +262,10 @@ func (t *tracer) servers(from string, c linkserver.Reach) (nodes []*TraceNode, h
 	}
 	of := func(list []*TraceNode) (named, unnamed []*TraceNode) {
 		for _, n := range list {
-			switch strings.ToLower(n.def.Service) {
-			case name:
+			switch service := strings.ToLower(n.def.Service); {
+			case service == name:
 				named = append(named, n)
-			case "":
+			case service == "" || boundary.NamedByDirectory(n.def.Via):
 				unnamed = append(unnamed, n)
 			}
 		}
@@ -352,7 +356,7 @@ func (t *tracer) up(n *TraceNode, depth int, seen map[string]bool) {
 		return
 	}
 	route := servedRoute{Key: n.Key, Name: n.Route, Service: n.def.Service, GRPC: strings.HasPrefix(n.Key, "grpc:"), Contract: grpcContract(n.def.Name)}
-	req := linkserver.ConsumersRequest{Keys: []string{n.Key}}
+	req := linkserver.ConsumersRequest{Keys: keysCalled(n.Key)}
 	if k := serviceKeyOf(route); k != "" {
 		req.Keys = append(req.Keys, k)
 	}
@@ -382,7 +386,7 @@ func (t *tracer) up(n *TraceNode, depth int, seen map[string]bool) {
 			st := c.site
 			// A call that names another service is not a call to this
 			// one, though both serve the same method and path.
-			if other := boundary.ServiceName(st.Target); !route.GRPC && !c.named && c.via == nil && other != "" && route.Service != "" && other != strings.ToLower(route.Service) {
+			if other := boundary.ServiceName(st.Target); !route.GRPC && !c.named && c.via == nil && other != "" && route.Service != "" && other != strings.ToLower(route.Service) && !boundary.NamedByDirectory(n.def.Via) {
 				continue
 			}
 			call := &TraceCall{Repo: name, File: linkserver.CleanName(st.File, 1024), Line: st.Line, Key: n.Key,

@@ -480,6 +480,7 @@ func BuildAttributed(ctx context.Context, root, repo, ref string, attr Attributo
 		}
 	}
 	found.Merge(boundary.Node(nodeFiles, func() []string { return boundary.PackageFiles(root) }, bsyms, read))
+	found.Merge(boundary.Scripts(sourceFiles, func() []string { return boundary.ModuleFiles(root) }, bsyms, read))
 	found.Merge(boundary.Gateways(boundary.GatewayFiles(root), sourceFiles, read))
 	boundary.Shapes(&found, bsyms, read)
 	boundary.Reach(&found, bsyms, read, func(ids []string) []boundary.CallEdge {
@@ -512,6 +513,9 @@ func addBoundaries(b *Bundle, res boundary.Result, read func(file string) []stri
 		}
 		grpc := strings.HasPrefix(e.Key, "grpc:")
 		if e.Role == boundary.Serves {
+			if e.Service == "" && boundary.NamedByDirectory(e.Framework) {
+				e.Service = boundary.ServiceName(b.Repo[strings.LastIndexByte(b.Repo, '/')+1:])
+			}
 			sum.Serves++
 			d := Def{Key: e.Key, Kind: "http-route", Name: e.Method + " " + e.Path, Signature: text,
 				File: e.File, Line: e.Line, Symbol: e.Symbol, Via: e.Framework, Service: e.Service}
