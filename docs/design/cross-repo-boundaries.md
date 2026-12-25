@@ -593,6 +593,62 @@ it); proxies written in JavaScript; Envoy, Kong and API Management; IBM MQ's own
 inside a process; routes registered in a loop. Message links were checked on three systems, not
 against an answer key.
 
+## M7 status (2026-12-25, branch `m6-gateways`): tables and the mainframe
+
+Built, tested, not released. In bundle format 6. **The paid A/B is not run**: it needs approval.
+
+**Decisions.**
+
+- **A table name is weak evidence.** Unrelated systems share names, so the database is recorded
+  where the code says it, two that are known to differ never match, `change-impact` lists tables only
+  for a class that is mapped to one, and traces only when asked.
+- **COBOL is read as text at push.** Grove does not index it. Names are followed through `VALUE`,
+  `MOVE` and copybooks. A program is one unit: everything in it is reached from it.
+- **IBM MQ is read on both sides**: `MQOPEN` in COBOL, IBM's classes in Java and .NET.
+
+**Against keys made without Prism**, on public systems:
+
+| Key | Result |
+|---|---|
+| CardDemo's README: transaction to program | 24 of 24 |
+| CardDemo's README: batch job to program | 7 of 7 |
+| Program-to-table pairs in CardDemo, GenApp and Bank of Z, by a separate reading of `EXEC SQL` | 66 of 66, nothing extra |
+
+These systems were used while writing the reader. They are samples made to teach, and tidier than
+production code. Queue names in COBOL often come from a trigger message or a file, and are then gaps:
+the three request queues of CardDemo are.
+
+**Not done.** PL/I, assembler, IMS databases, VSAM, stored procedures, the program behind a CICS or
+IMS bridge queue, z/OS Connect. A MyBatis model without an annotation is not tied to its table.
+
+## M8 status (2026-12-25, branch `m6-gateways`): C# libraries and a shared index
+
+The plan was to decide these from pilot numbers. Topo asked for them before a release, so they were
+measured on public code. The pilot's numbers can still change what comes next.
+
+**C# libraries.** An upload records each use of a type the repository does not declare, by name, and
+the namespaces each file sees. C# does not compile a simple name that two visible namespaces
+declare, so the two together say which type is meant. No NuGet package has to be there.
+
+| Applications against libraries | Uses in an independent key | Found | Wrong |
+|---|---:|---:|---:|
+| eShop's services: its platform library, MediatR, FluentValidation (development) | 148 | 148 | 0 |
+| eShopOnWeb, CleanArchitecture: six libraries, first run | 118 | 89 | 0 |
+| the same, after two fixes | 118 | 118 | 0 |
+| Bitwarden server, nopCommerce: AutoMapper, FluentValidation, first run | 480 | 478 | 0 |
+
+The key counts uses of types. Members were checked by hand on a few. A call on a value whose type is
+not written near it is not recorded. Bundles of .NET repositories grow: Bitwarden's server from 22 to
+39 MB, nopCommerce from 8 to 19 MB.
+
+**A shared index.** `prism index --save` and `--load`, and `PRISM_INDEX_CACHE`. The link server does not
+hold it: an index has every signature of a repository, and the server's promise is boundaries. The
+address comes from the environment, never from the repository, which could otherwise collect tokens.
+An index loaded into a later commit was compared with one built from nothing on Prism (Go),
+jackson-core (Java) and TypeORM (TypeScript): 189,444 edges and 47,401 symbols, no difference. Time
+for a first index: Gitea 24 s to 0.8 s. For small repositories, or a far older index, it saves little:
+jackson-core took 11.0 s loaded and 10.4 s from nothing.
+
 ## Not in scope
 
 - Hosting source code or full indexes on the server, and server-side full-graph queries.
