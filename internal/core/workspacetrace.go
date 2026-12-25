@@ -1,0 +1,492 @@
+package core
+
+import (
+	"context"
+	"fmt"
+	"sort"
+	"strings"
+	"time"
+
+	"github.com/provasign/prism/v2/internal/boundary"
+	"github.com/provasign/prism/v2/internal/linkserver"
+)
+
+// A trace follows one route or rpc across the repositories uploaded to a
+// link server: down, to what its handler calls in other services and what
+// those call in turn; and up, to the routes of other services that lead to
+// it. It is a question for design work ("what does this request touch",
+// "who is behind this API"), asked on its own command. No coding answer
+// (lookup, change-impact) runs it.
+//
+// Every link is one of two kinds, and neither is resolved by a compiler.
+// Between repositories a call is matched to a route by the service it
+// names or by method and path, as change-impact matches route callers.
+// Inside a repository a route leads to a call when its handler reaches the
+// call in that repository's own call graph, as recorded when it uploaded
+// (boundary.Reach): it may reach it.
+
+const (
+	traceDefaultDepth = 3
+	traceMaxDepth     = 6
+	traceMaxNodes     = 400
+)
+
+// TraceOptions says how far and which way to follow.
+type TraceOptions struct {
+	Depth    int  // services away from the asked route; 0 means 3
+	Up, Down bool // neither set means both
+}
+
+// TraceCall is a call from one repository to a route of another.
+type TraceCall struct {
+	Repo   string `json:"repo"`
+	File   string `json:"file"`
+	Line   int    `json:"line"`
+	Key    string `json:"key"`
+	Target string `json:"target,omitempty"`
+	Text   string `json:"text,omitempty"`
+}
+
+// TraceNode is a route as one uploaded repository serves it, or, with no
+// Repo, something a call names that no uploaded repository serves.
+type TraceNode struct {
+	Route   string `json:"route"`
+	Key     string `json:"key,omitempty"`
+	Repo    string `json:"repo,omitempty"`
+	SHA     string `json:"sha,omitempty"`
+	Handler string `json:"handler,omitempty"`
+	File    string `json:"file,omitempty"`
+	Line    int    `json:"line,omitempty"`
+	// Call is the call that links this node to the one above it, and
+	// Match how the two were matched.
+	Call  *TraceCall `json:"call,omitempty"`
+	Match string     `json:"match,omitempty"`
+	// Note says why the node is not followed further.
+	Note     string       `json:"note,omitempty"`
+	Calls    []*TraceNode `json:"calls,omitempty"`
+	CalledBy []*TraceNode `json:"calledBy,omitempty"`
+
+	def    linkserver.Def
+	format int
+}
+
+// TraceResult is the answer to one trace.
+type TraceResult struct {
+	Asked string       `json:"asked"`
+	Depth int          `json:"depth"`
+	Down  bool         `json:"down"` // what the route calls was followed
+	Up    bool         `json:"up"`   // who calls the route was followed
+	Roots []*TraceNode `json:"roots"`
+	Scope string       `json:"scope"`
+}
+
+type tracer struct {
+	ctx      context.Context
+	server   string
+	defs     map[string]linkserver.DefineAnswer
+	nodes    int
+	searched int
+	hidden   int
+	older    map[string]bool // repositories uploaded before reach was recorded
+	err      error
+}
+
+// TraceRoute follows name ("POST /api/orders", "/api/orders",
+// "CartService/AddItem") on the link server.
+func TraceRoute(ctx context.Context, server, name string, opts TraceOptions) (*TraceResult, error) {
+	name = strings.TrimSpace(name)
+	var keys []string
+	if m := routeAsked.FindStringSubmatch(name); m != nil {
+		verbs := []string{strings.ToUpper(m[1])}
+		if m[1] == "" {
+			verbs = []string{"GET", "POST", "PUT", "PATCH", "DELETE"}
+		}
+		for _, v := range verbs {
+			keys = append(keys, boundary.Key(v, m[2]))
+		}
+	} else if m := rpcAsked.FindStringSubmatch(name); m != nil {
+		keys = append(keys, boundary.GRPCKey(m[1], m[2]))
+	} else {
+		return nil, fmt.Errorf("%q is not a route or an rpc: give a method and a path (\"POST /api/orders\") or a service and a method (\"CartService/AddItem\")", name)
+	}
+	depth := opts.Depth
+	if depth <= 0 {
+		depth = traceDefaultDepth
+	}
+	depth = min(depth, traceMaxDepth)
+	up, down := opts.Up, opts.Down
+	if !up && !down {
+		up, down = true, true
+	}
+	ctx, cancel := context.WithTimeout(ctx, 60*time.Second)
+	defer cancel()
+	t := &tracer{ctx: ctx, server: server, defs: map[string]linkserver.DefineAnswer{}, older: map[string]bool{}}
+	res := &TraceResult{Asked: name, Depth: depth, Down: down, Up: up, Roots: []*TraceNode{}}
+	for _, key := range keys {
+		roots := t.serving(key, "")
+		if len(roots) == 0 && len(keys) == 1 && up {
+			// Nobody uploaded serves it: it may still be called.
+			roots = []*TraceNode{{Route: name, Key: key, Note: "no uploaded repository serves it"}}
+		}
+		for _, n := range roots {
+			if down && n.Repo != "" {
+				t.down(n, depth, map[string]bool{n.Repo + "\x00" + n.Key: true})
+			}
+			if up {
+				t.up(n, depth, map[string]bool{n.Repo + "\x00" + n.Key: true})
+			}
+			res.Roots = append(res.Roots, n)
+		}
+	}
+	if t.err != nil && len(res.Roots) == 0 {
+		return nil, t.err
+	}
+	res.Scope = t.scope(depth)
+	return res, nil
+}
+
+func (t *tracer) scope(depth int) string {
+	away := fmt.Sprintf("%d services", depth)
+	if depth == 1 {
+		away = "1 service"
+	}
+	s := fmt.Sprintf("uploaded repositories only, %s away at most; between repositories a call is matched by the service it names or by method and path; "+
+		"inside one, a route leads to a call when its handler reaches it in the call graph (may reach); work handed to a queue or a scheduler is not followed", away)
+	if t.searched > 0 {
+		s += fmt.Sprintf("; %d uploaded repositories searched for callers", t.searched)
+	}
+	if len(t.older) > 0 {
+		names := make([]string, 0, len(t.older))
+		for r := range t.older {
+			names = append(names, r)
+		}
+		sort.Strings(names)
+		s += "; uploaded before this was recorded, so not followed through: " + strings.Join(names, ", ") + " (push them again with this prism)"
+	}
+	if t.hidden > 0 {
+		s += fmt.Sprintf("; %d uploaded repositories NOT READABLE with this token, not searched", t.hidden)
+	}
+	if t.nodes >= traceMaxNodes {
+		s += fmt.Sprintf("; stopped after %d routes: ask again from a route further along", traceMaxNodes)
+	}
+	if t.err != nil {
+		s += fmt.Sprintf("; the link server stopped answering (%v): the trace is not whole", t.err)
+	}
+	return s
+}
+
+func (t *tracer) define(key string) linkserver.DefineAnswer {
+	if ans, ok := t.defs[key]; ok {
+		return ans
+	}
+	ans, err := linkserver.AskDefine(t.ctx, t.server, key)
+	if err != nil && t.err == nil {
+		t.err = err
+	}
+	t.hidden = max(t.hidden, ans.Unreadable)
+	t.defs[key] = ans
+	return ans
+}
+
+// serving lists the repositories that serve key, each as a node; only
+// repo when it is set.
+func (t *tracer) serving(key, repo string) []*TraceNode {
+	var out []*TraceNode
+	for _, r := range t.define(key).Repos {
+		if repo != "" && r.Repo != repo {
+			continue
+		}
+		sha := linkserver.CleanName(r.SHA, 128)
+		if len(sha) > 8 {
+			sha = sha[:8]
+		}
+		for _, d := range r.Defs {
+			if d.Kind != "http-route" && d.Kind != "grpc-method" {
+				continue
+			}
+			// A handler written in place has no name of its own.
+			handler := linkserver.KeyLeafPath(linkserver.CleanName(d.Symbol, 1024))
+			if strings.HasPrefix(handler, "<") {
+				handler = ""
+			}
+			out = append(out, &TraceNode{Route: routeShown(linkserver.CleanName(d.Name, 512)), Key: d.Key, Repo: linkserver.CleanName(r.Repo, 256), SHA: sha,
+				Handler: handler, File: linkserver.CleanName(d.File, 1024), Line: d.Line, def: d, format: r.Format})
+		}
+	}
+	return out
+}
+
+// grpcContract is the service of a gRPC name with its package:
+// "shop.v1.CartService" of "shop.v1.CartService/AddItem", "" without one.
+func grpcContract(name string) string {
+	svc, _, _ := strings.Cut(name, "/")
+	if !strings.Contains(svc, ".") {
+		return ""
+	}
+	return svc
+}
+
+// servers are the uploaded repositories that serve what a call names.
+func (t *tracer) servers(c linkserver.Reach) (nodes []*TraceNode, how string) {
+	exact := t.serving(c.Key, "")
+	if strings.HasPrefix(c.Key, "grpc:") {
+		theirs := linkserver.CleanName(c.Target, 256)
+		how = "service and method name"
+		for _, n := range exact {
+			mine := grpcContract(n.def.Name)
+			if mine != "" && theirs != "" && mine != theirs {
+				continue // another package's service of that name
+			}
+			if mine != "" && mine == theirs {
+				how = "contract"
+			}
+			nodes = append(nodes, n)
+		}
+		return nodes, how
+	}
+	name := boundary.ServiceName(c.Target)
+	if name == "" {
+		return exact, "method and path"
+	}
+	of := func(list []*TraceNode) (named, unnamed []*TraceNode) {
+		for _, n := range list {
+			switch strings.ToLower(n.def.Service) {
+			case name:
+				named = append(named, n)
+			case "":
+				unnamed = append(unnamed, n)
+			}
+		}
+		return
+	}
+	named, unnamed := of(exact)
+	if len(named) > 0 {
+		return named, "service " + name
+	}
+	// The calling code may put a prefix before the path the service
+	// declares: a context path, a gateway.
+	if method, path, ok := strings.Cut(strings.TrimPrefix(c.Key, "http:"), " "); ok {
+		segs := strings.Split(strings.Trim(path, "/"), "/")
+		for i := 1; i <= 3 && i < len(segs); i++ {
+			if strings.Contains(strings.Join(segs[:i], "/"), "{}") {
+				break
+			}
+			under, _ := of(t.serving("http:"+method+" /"+strings.Join(segs[i:], "/"), ""))
+			if len(under) > 0 {
+				return under, "service " + name + ", under /" + strings.Join(segs[:i], "/")
+			}
+		}
+	}
+	return unnamed, "method and path"
+}
+
+// down follows what n's handler calls.
+func (t *tracer) down(n *TraceNode, depth int, seen map[string]bool) {
+	if n.format < linkserver.ReachFormat {
+		t.older[n.Repo] = true
+		return
+	}
+	if depth == 0 {
+		return
+	}
+	for _, c := range n.def.Reaches {
+		if t.nodes >= traceMaxNodes || t.ctx.Err() != nil {
+			return
+		}
+		call := &TraceCall{Repo: n.Repo, File: linkserver.CleanName(c.File, 1024), Line: c.Line, Key: linkserver.CleanName(c.Key, 1024), Target: linkserver.CleanName(c.Target, 256)}
+		servers, how := t.servers(c)
+		if len(servers) == 0 {
+			n.Calls = append(n.Calls, &TraceNode{Route: routeOfKey(call.Key), Key: call.Key, Call: call, Note: "no uploaded repository serves it"})
+			continue
+		}
+		for _, s := range servers {
+			t.nodes++
+			child := *s
+			child.Call, child.Match = call, how
+			n.Calls = append(n.Calls, &child)
+			id := child.Repo + "\x00" + child.Key
+			if seen[id] {
+				child.Note = "shown above"
+				continue
+			}
+			seen[id] = true
+			t.down(&child, depth-1, seen)
+		}
+	}
+}
+
+// up follows who calls n.
+func (t *tracer) up(n *TraceNode, depth int, seen map[string]bool) {
+	if depth == 0 {
+		return
+	}
+	route := servedRoute{Key: n.Key, Name: n.Route, Service: n.def.Service, GRPC: strings.HasPrefix(n.Key, "grpc:"), Contract: grpcContract(n.def.Name)}
+	req := linkserver.ConsumersRequest{Keys: []string{n.Key}}
+	if k := serviceKeyOf(route); k != "" {
+		req.Keys = append(req.Keys, k)
+	}
+	resp, err := linkserver.AskConsumers(t.ctx, t.server, req)
+	if err != nil {
+		if t.err == nil {
+			t.err = err
+		}
+		return
+	}
+	t.searched, t.hidden = max(t.searched, resp.Searched), max(t.hidden, resp.Unreadable)
+	for _, repo := range resp.Repos {
+		name := linkserver.CleanName(repo.Repo, 256)
+		for _, c := range matchRouteCalls(repo.Sites, []servedRoute{route})[n.Key] {
+			if t.nodes >= traceMaxNodes || t.ctx.Err() != nil {
+				return
+			}
+			st := c.site
+			// A call that names another service is not a call to this
+			// one, though both serve the same method and path.
+			if other := boundary.ServiceName(st.Target); !route.GRPC && !c.named && other != "" && route.Service != "" && other != strings.ToLower(route.Service) {
+				continue
+			}
+			call := &TraceCall{Repo: name, File: linkserver.CleanName(st.File, 1024), Line: st.Line, Key: n.Key,
+				Target: linkserver.CleanName(st.Target, 256), Text: linkserver.CleanLine(st.Text, "")}
+			how := "method and path"
+			switch {
+			case route.GRPC && c.named:
+				how = "contract"
+			case route.GRPC:
+				how = "service and method name"
+			case c.named && c.prefix != "":
+				how = "service " + route.Service + ", under " + c.prefix
+			case c.named:
+				how = "service " + route.Service
+			}
+			if repo.Format < linkserver.ReachFormat {
+				t.older[name] = true
+			}
+			var from []*TraceNode
+			for _, key := range st.Reached {
+				from = append(from, t.serving(linkserver.CleanName(key, 1024), repo.Repo)...)
+			}
+			if len(from) == 0 {
+				note := "no route recorded for " + name + " leads to it"
+				if repo.Format < linkserver.ReachFormat {
+					note = ""
+				}
+				n.CalledBy = append(n.CalledBy, &TraceNode{Call: call, Match: how, Note: note})
+				continue
+			}
+			for _, s := range from {
+				t.nodes++
+				parent := *s
+				parent.Call, parent.Match = call, how
+				n.CalledBy = append(n.CalledBy, &parent)
+				id := parent.Repo + "\x00" + parent.Key
+				if seen[id] {
+					parent.Note = "shown above"
+					continue
+				}
+				seen[id] = true
+				t.up(&parent, depth-1, seen)
+			}
+		}
+	}
+}
+
+// routeShown is a route's name as the code writes it, with the slash a
+// mapping may leave out ("GET pets/visits").
+func routeShown(name string) string {
+	verb, path, ok := strings.Cut(name, " ")
+	if !ok || path == "" || strings.HasPrefix(path, "/") || verb != strings.ToUpper(verb) || strings.Contains(verb, "/") {
+		return name
+	}
+	return verb + " /" + path
+}
+
+// routeOfKey is a key as a person writes the route: "GET /carts/{}".
+func routeOfKey(key string) string {
+	for _, p := range []string{"http:", "grpc:"} {
+		if rest, ok := strings.CutPrefix(key, p); ok {
+			return rest
+		}
+	}
+	return key
+}
+
+// Text prints the trace.
+func (r *TraceResult) Text() string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "// trace %s: %s\n", r.Asked, r.Scope)
+	if len(r.Roots) == 0 {
+		fmt.Fprintf(&b, "No uploaded repository serves %s, as the link server records it (a route is recorded when its path is written in the code, in a supported framework).\n", r.Asked)
+		return b.String()
+	}
+	for _, n := range r.Roots {
+		if n.Repo == "" {
+			fmt.Fprintf(&b, "%s: %s\n", n.Route, n.Note)
+		} else {
+			fmt.Fprintf(&b, "%s  served by %s\n", n.Route, n.where())
+		}
+		switch {
+		case !r.Down || n.Repo == "":
+		case len(n.Calls) == 0:
+			b.WriteString("  calls: none recorded\n")
+		default:
+			b.WriteString("  calls:\n")
+			printDown(&b, n.Calls, "    ")
+		}
+		switch {
+		case !r.Up:
+		case len(n.CalledBy) == 0:
+			b.WriteString("  called by: none recorded\n")
+		default:
+			b.WriteString("  called by:\n")
+			printUp(&b, n.CalledBy, "    ")
+		}
+	}
+	return b.String()
+}
+
+func (n *TraceNode) where() string {
+	s := n.Repo + "@" + n.SHA
+	if n.Handler != "" {
+		s += "  " + n.Handler
+	}
+	return fmt.Sprintf("%s  %s:%d", s, n.File, n.Line)
+}
+
+func printDown(b *strings.Builder, nodes []*TraceNode, indent string) {
+	for _, n := range nodes {
+		at := fmt.Sprintf("%s:%s:%d", n.Call.Repo, n.Call.File, n.Call.Line)
+		if n.Repo == "" {
+			fmt.Fprintf(b, "%s-> %s  called at %s: %s\n", indent, n.Route, at, n.Note)
+			continue
+		}
+		fmt.Fprintf(b, "%s-> %s  called at %s  [%s]\n", indent, n.Route, at, n.Match)
+		tail := ""
+		if n.Note != "" {
+			tail = "  (" + n.Note + ")"
+		}
+		fmt.Fprintf(b, "%s   served by %s%s\n", indent, n.where(), tail)
+		printDown(b, n.Calls, indent+"   ")
+	}
+}
+
+func printUp(b *strings.Builder, nodes []*TraceNode, indent string) {
+	for _, n := range nodes {
+		text := ""
+		if n.Call.Text != "" {
+			text = "  `" + n.Call.Text + "`"
+		}
+		fmt.Fprintf(b, "%s<- %s:%s:%d%s  [%s]\n", indent, n.Call.Repo, n.Call.File, n.Call.Line, text, n.Match)
+		if n.Repo == "" {
+			if n.Note != "" {
+				fmt.Fprintf(b, "%s   %s\n", indent, n.Note)
+			}
+			continue
+		}
+		tail := ""
+		if n.Note != "" {
+			tail = "  (" + n.Note + ")"
+		}
+		fmt.Fprintf(b, "%s   inside %s  served by %s%s\n", indent, n.Route, n.where(), tail)
+		printUp(b, n.CalledBy, indent+"   ")
+	}
+}

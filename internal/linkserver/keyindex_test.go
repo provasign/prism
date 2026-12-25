@@ -51,7 +51,7 @@ func scanConsumers(t *testing.T, s *Store, req ConsumersRequest, allow Allow) Co
 			}
 			return sites[i].Line < sites[j].Line
 		})
-		rs := RepoSites{Repo: b.Repo, SHA: b.SHA, Ref: b.Ref, Created: b.Created, Requires: pinFor(b, req.Keys, req.Packages), Sites: sites}
+		rs := RepoSites{Repo: b.Repo, SHA: b.SHA, Ref: b.Ref, Created: b.Created, Requires: pinFor(b, req.Keys, req.Packages), Sites: sites, Format: b.Format}
 		if b.Format >= 2 {
 			rs.Index, rs.Coverage = b.Index, b.Coverage
 			rs.Dependencies, rs.Sites = answerDependencies(b.Dependencies, sites)
@@ -76,7 +76,7 @@ func scanDefine(t *testing.T, s *Store, key, name string, allow Allow) ([]RepoDe
 			}
 		}
 		if len(defs) > 0 {
-			out = append(out, RepoDefs{Repo: b.Repo, SHA: b.SHA, Ref: b.Ref, Defs: defs})
+			out = append(out, RepoDefs{Repo: b.Repo, SHA: b.SHA, Ref: b.Ref, Defs: defs, Format: b.Format})
 		}
 	}
 	return out, hidden

@@ -305,7 +305,7 @@ Not built yet, in M3:
   call matches by method and path only.
 - **Precision and recall.** Nothing is measured on real services. That needs the pilot set.
 
-## M4 status (2026-12-24, branch `grpc-links`): gRPC
+## M4 status (2026-12-24, released as v2.17.0 on 2026-12-25): gRPC
 
 Bundle format 4 adds gRPC methods, under `grpc:<Service>/<Method>`. The extractor is
 `internal/boundary/grpc.go`. It reads the contract (`.proto`, or generated code that is checked
@@ -465,6 +465,73 @@ the question is asked from and the link server. Sonnet 5.5, two runs, caching of
   this was built, so the figure is about what an agent does with the answers and what that costs.
   It is not link precision on unseen code. Results: research `harness/results/xrepo-m4-2026-12-25`
   (local).
+
+## M5 status (2026-12-25, branch `multi-hop`): multi-hop for design
+
+Built, tested, not released. It needs Grove's `Reader.CallersInto` (branch `callers-into`).
+
+**What it does.** `prism workspace trace <route or rpc>` follows a request across services, down
+(what it calls) and up (who calls it), from what the server holds. It needs no checkout.
+
+**Decisions.**
+
+- **The server stays as it is.** A push records, per repository, which routes lead to which
+  outgoing calls (bundle format 5). The walk across repositories runs in the client over the two
+  existing queries, `consumers` and `define`. There is no new endpoint and no graph on the server.
+- **Reach is computed at push, not at index.** `boundary.Reach` runs after the extractors in
+  `BuildAttributed`. `prism index` and every laptop command are unchanged: the replay is
+  byte-identical to v2.15.3.
+- **Format 5 adds three fields.** `Site.Reached` (the routes that lead to a call, at most 32),
+  `Def.Reaches` (the calls a route leads to, at most 64) and `Def.Service` (the name the
+  repository runs under, so that the client can tell a call to another service apart). A format 4
+  server gets the bundle without them, and push says so.
+- **"May reach", from the index's call graph.** The walk goes backwards from each outgoing call
+  over every `calls` edge, whatever its source: compiler-resolved, syntax-tree, dispatch. Java
+  records a call through an interface on the interface's method only, so Grove's `CallersInto`
+  also returns the calls written on what a method overrides or implements.
+- **A handler written in place is its registering statement.** In Express and minimal APIs many
+  handlers sit in one function. A call inside one belongs to that route only.
+- **Trace is a separate query.** `change-impact`, `verify` and `prism init` steering do not use
+  it. An agent that edits code needs the first hop, and it already has it. Depth is 3 by default,
+  6 at most, 400 routes per trace.
+- **A call that names a service is not matched to another service by path.** Found on Sock Shop:
+  the front end's call to `orders` matched the front end's own `POST /orders`.
+
+**Checked on the 49-repository bed** (Sock Shop, Online Boutique, PetClinic, PiggyMetrics, eShop),
+by hand, against source:
+
+| Measure | Result |
+|---|---|
+| Repositories that serve or call something | 34 |
+| Served routes and rpcs / outgoing calls | 136 / 87 |
+| Routes that lead to a call / calls reached from a route | 23 / 36 |
+| Wrong route-to-call links seen | 0 |
+| Reach data in the bundles | 6,529 bytes of 4,241,852 (0.15%) |
+| A trace against a local server | 0.01 to 0.06 s |
+
+The 51 calls no route reaches were read one by one: test files, sample client scripts, a
+scheduled job, start-up loaders, Blazor pages and methods a model calls as tools. None of them is
+inside a served route's handler.
+
+Traces checked: `CheckoutService/PlaceOrder` (nine rpcs in services written in Go, C#, JavaScript
+and Python, matched by contract), `POST /orders`, `GET /api/gateway/owners/{ownerId}` (two
+services by name), `POST /users` up through the `/uaa` prefix, `PaymentService/Charge` up two
+hops.
+
+**Gate: a three-hop fixture.** `TestWorkspaceTraceThreeServices`: web (Express, handler in place)
+calls orders (Express, the call two functions away, in another file), which calls accounts
+(Spring). Down and up both give the three services; a job's call belongs to no route; `--depth 1`
+stops one service away.
+
+**Not done, and why.**
+
+- Queues, schedulers and event buses are not followed (M6 for messaging).
+- A call made through a gateway route is matched only when the path survives the gateway: the
+  gateway's own route table is not read. The M4 A/B named this as the next link worth building.
+- `router.route('/x').get(handler)` chains and routes registered in a loop are not handlers
+  written in place.
+- Not measured with an agent. It is a design query, and the bed's chains are short: the longest is
+  three services.
 
 ## Not in scope
 

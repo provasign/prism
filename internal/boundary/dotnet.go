@@ -548,7 +548,7 @@ func (d *dotnetScan) controllers(f *csFile) {
 					p = strings.NewReplacer("[controller]", controller, "[action]", m.Name, "[area]", "{area}").Replace(p)
 					if !seen[r.verb+" "+p] {
 						seen[r.verb+" "+p] = true
-						d.serve(r.verb, p, framework, f.name, m.Line, m)
+						d.serve(r.verb, p, framework, f.name, m.Line, m, false)
 					}
 				}
 			}
@@ -556,8 +556,8 @@ func (d *dotnetScan) controllers(f *csFile) {
 	}
 }
 
-func (d *dotnetScan) serve(method, path, framework, file string, line int, handler *Symbol) {
-	e := Endpoint{Role: Serves, Method: method, Path: NormalDisplay(path), Key: Key(method, path), Framework: framework, File: file, Line: line}
+func (d *dotnetScan) serve(method, path, framework, file string, line int, handler *Symbol, inline bool) {
+	e := Endpoint{Role: Serves, Method: method, Path: NormalDisplay(path), Key: Key(method, path), Framework: framework, File: file, Line: line, Inline: inline}
 	if handler != nil {
 		e.From, e.Symbol = handler.Qualified, handler.Key
 	}
@@ -729,7 +729,7 @@ func (d *dotnetScan) minimal(f *csFile) {
 				handler = h
 			}
 		}
-		d.serve(method, joinPath(prefix, path), "aspnet-minimal", f.name, line, handler)
+		d.serve(method, joinPath(prefix, path), "aspnet-minimal", f.name, line, handler, handler == in)
 	}
 }
 
