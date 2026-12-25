@@ -38,15 +38,23 @@ import (
 // same repository whose handlers lead to it, and on a served one the calls
 // its handler leads to (boundary.Reach), and the service a route belongs
 // to. A server that accepts up to 4 is sent the bundle without them.
-const FormatVersion = 5
+// 6 adds the rules of a gateway the repository configures: which public
+// paths go to which service, and as what (boundary.Gateways). A server
+// that accepts up to 5 is sent the bundle without them.
+const FormatVersion = 6
 
 // ReachFormat is the first format that carries reach.
 const ReachFormat = 5
 
+// GatewayFormat is the first format that carries the rules of a gateway.
+const GatewayFormat = 6
+
 // keyFormat is the first bundle format that carries a key: 3 for HTTP
-// boundaries, 4 for gRPC, 0 for a symbol key.
+// boundaries, 4 for gRPC, 6 for gateway rules, 0 for a symbol key.
 func keyFormat(key string) int {
 	switch {
+	case strings.HasPrefix(key, "httpgw:"), strings.HasPrefix(key, "httpgwto:"):
+		return GatewayFormat
 	case strings.HasPrefix(key, "grpc:"):
 		return 4
 	case strings.HasPrefix(key, "http:"), strings.HasPrefix(key, "httpsvc:"):
@@ -80,6 +88,8 @@ type Bundle struct {
 type BoundarySummary struct {
 	Serves int `json:"serves"`
 	Calls  int `json:"calls"`
+	// Forwards counts the gateway rules (format 6).
+	Forwards int `json:"forwards,omitempty"`
 	// Services are the names the repository's services register under.
 	Services []string      `json:"services,omitempty"`
 	Gaps     []BoundaryGap `json:"gaps,omitempty"` // at most maxBoundaryGaps
@@ -94,10 +104,13 @@ type BoundaryGap struct {
 	Why  string `json:"why"`
 }
 
-const maxBoundaryGaps = 500
+const (
+	maxBoundaryGaps = 500
+	maxForwards     = 5000
+)
 
 // boundaryKeyPrefixes are the key schemes format 3 adds.
-var boundaryKeyPrefixes = []string{"http:", "httpsvc:", "grpc:"}
+var boundaryKeyPrefixes = []string{"http:", "httpsvc:", "grpc:", "httpgw:", "httpgwto:"}
 
 // IsBoundaryKey reports whether key names a boundary and not a symbol.
 func IsBoundaryKey(key string) bool {
@@ -167,6 +180,9 @@ func (b *Bundle) Downgrade(format int) bool {
 			// Count what is left.
 			left := *sum
 			left.Serves, left.Calls = 0, 0
+			if format < GatewayFormat {
+				left.Forwards = 0
+			}
 			for _, d := range defs {
 				if d.Kind == "http-route" || d.Kind == "grpc-method" {
 					left.Serves++
@@ -322,6 +338,20 @@ type Def struct {
 	// services its handler leads to, at most boundary.MaxReaches.
 	Service string  `json:"service,omitempty"`
 	Reaches []Reach `json:"reaches,omitempty"`
+	// Format 6, on a gateway's rule (kind "http-forward").
+	Forward *Forward `json:"forward,omitempty"`
+}
+
+// Forward is a rule of a gateway this repository configures: a request for
+// a path at or below From goes to Target with From replaced by To. It is
+// stored twice, under the fixed start of From ("httpgw:/api/customer") and
+// under the service it leads to ("httpgwto:customers-service").
+type Forward struct {
+	From    string   `json:"from"`
+	To      string   `json:"to"`
+	Rest    bool     `json:"rest,omitempty"` // false: From is one whole path
+	Methods []string `json:"methods,omitempty"`
+	Target  string   `json:"target"`
 }
 
 // DefType is a data type of a served boundary's contract: its name and
@@ -450,6 +480,7 @@ func BuildAttributed(ctx context.Context, root, repo, ref string, attr Attributo
 		}
 	}
 	found.Merge(boundary.Node(nodeFiles, func() []string { return boundary.PackageFiles(root) }, bsyms, read))
+	found.Merge(boundary.Gateways(boundary.GatewayFiles(root), sourceFiles, read))
 	boundary.Shapes(&found, bsyms, read)
 	boundary.Reach(&found, bsyms, read, func(ids []string) []boundary.CallEdge {
 		edges, err := r.CallersInto(ctx, ids)
@@ -470,7 +501,7 @@ func BuildAttributed(ctx context.Context, root, repo, ref string, attr Attributo
 // addBoundaries records what the boundary extraction found: a served route
 // as a declaration under its boundary key, a call as a reference to it.
 func addBoundaries(b *Bundle, res boundary.Result, read func(file string) []string) {
-	if len(res.Endpoints) == 0 && len(res.Gaps) == 0 {
+	if len(res.Endpoints) == 0 && len(res.Gaps) == 0 && len(res.Forwards) == 0 {
 		return
 	}
 	sum := &BoundarySummary{GapCount: len(res.Gaps)}
@@ -521,6 +552,27 @@ func addBoundaries(b *Bundle, res boundary.Result, read func(file string) []stri
 		sum.Services = append(sum.Services, svc.Name)
 		b.Defs = append(b.Defs, Def{Key: boundary.ServiceKey(svc.Name), Kind: "http-service", Name: svc.Name, Signature: text,
 			File: svc.File, Line: svc.Line, Via: "spring-boot"})
+	}
+	for _, f := range res.Forwards {
+		if sum.Forwards == maxForwards {
+			break
+		}
+		sum.Forwards++
+		text := ""
+		if src := read(f.File); f.Line >= 1 && f.Line <= len(src) {
+			text = CleanLine(strings.TrimSpace(strings.TrimRight(src[f.Line-1], "\r")), "")
+		}
+		public, inside := f.From, f.To
+		if f.Rest {
+			public, inside = strings.TrimRight(public, "/")+"/**", strings.TrimRight(inside, "/")+"/**"
+		}
+		d := Def{Key: boundary.GatewayKey(f.GatewayPrefix()), Kind: "http-forward", Name: public + " -> " + f.Target + " " + inside, Signature: text,
+			File: f.File, Line: f.Line, Via: f.Via, Forward: &Forward{From: f.From, To: f.To, Rest: f.Rest, Methods: f.Methods, Target: f.Target}}
+		b.Defs = append(b.Defs, d)
+		if name := boundary.ServiceName(f.Target); name != "" {
+			d.Key = boundary.GatewayToKey(name)
+			b.Defs = append(b.Defs, d)
+		}
 	}
 	for i, g := range res.Gaps {
 		if i == maxBoundaryGaps {

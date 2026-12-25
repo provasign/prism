@@ -156,6 +156,15 @@ func (b *Bundle) validate() error {
 			o := &d.Reaches[j]
 			o.Key, o.Target, o.File = CleanName(o.Key, 1024), CleanName(o.Target, 256), CleanName(o.File, 1024)
 		}
+		if f := d.Forward; f != nil {
+			f.From, f.To, f.Target = CleanName(f.From, 1024), CleanName(f.To, 1024), CleanName(f.Target, 256)
+			if len(f.Methods) > 16 {
+				f.Methods = f.Methods[:16]
+			}
+			for j := range f.Methods {
+				f.Methods[j] = CleanName(f.Methods[j], 16)
+			}
+		}
 		if len(d.Types) > MaxDefTypes {
 			d.Types = d.Types[:MaxDefTypes]
 		}

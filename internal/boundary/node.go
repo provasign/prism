@@ -182,7 +182,9 @@ type nodeScan struct {
 	res    Result
 	mount  map[string]string // file -> the prefix its router is mounted at, by another file
 	nest   map[string]string // package directory -> NestJS global prefix
-	seen   map[string]bool
+	// helpers are the functions that pass a parameter on as a URL.
+	helpers []jsHelper
+	seen    map[string]bool
 }
 
 // Node finds the HTTP routes a repository's JavaScript and TypeScript
@@ -247,6 +249,7 @@ func NodePartial(files []string, others, packages func() []string, syms []Symbol
 		n.nestRoutes(f)
 		n.calls(f)
 	}
+	n.helperCalls()
 	n.namePackages(packages)
 	n.res.sort()
 	return n.res
@@ -968,11 +971,18 @@ func (n *nodeScan) call(f *jsFile, method, url string, literal bool, framework s
 
 // request reads a call's arguments: (url[, options]) or (options).
 func (n *nodeScan) request(f *jsFile, args []string, verb, base, framework string, at int) {
+	n.requestOf(f, args, verb, base, framework, at, true)
+}
+
+// requestOf is request; helpers says whether a URL that is a parameter of
+// the function around the call is left for helperCalls.
+func (n *nodeScan) requestOf(f *jsFile, args []string, verb, base, framework string, at int, helpers bool) {
 	if len(args) == 0 || args[0] == "" {
 		return
 	}
 	method := verb
 	options := ""
+	asIs := func() { n.requestOf(f, args, verb, base, framework, at, false) }
 	first := strings.TrimSpace(args[0])
 	url, literal := "", false
 	object := func(expr string) string {
@@ -1001,6 +1011,9 @@ func (n *nodeScan) request(f *jsFile, args []string, verb, base, framework strin
 		options = obj
 		found := false
 		for _, key := range []string{"url", "uri"} {
+			if raw, ok := rawProp(obj, key); ok && helpers && n.helper(f, raw, obj, verb, base, framework, at, asIs) {
+				return
+			}
 			if v, ok := n.objectProp(f, obj, key, at); ok {
 				url, found = v, true
 				literal = !strings.HasPrefix(v, "${") || strings.Contains(v, "/")
@@ -1017,10 +1030,13 @@ func (n *nodeScan) request(f *jsFile, args []string, verb, base, framework strin
 			base = b
 		}
 	} else {
-		url, literal = n.value(f, first, at, 0)
 		if len(args) > 1 {
 			options = object(args[1])
 		}
+		if helpers && n.helper(f, first, options, verb, base, framework, at, asIs) {
+			return
+		}
+		url, literal = n.value(f, first, at, 0)
 	}
 	if m := jsMethodProp.FindStringSubmatch(options); m != nil && (verb == "" || verb == "REQUEST") {
 		method = strings.ToUpper(m[1])

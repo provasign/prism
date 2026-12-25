@@ -150,7 +150,7 @@ before uploading anything.
 
 | Field | What it holds |
 |---|---|
-| `format` | The bundle format version: 5 since v2.18, 4 since v2.17, 3 since v2.16, 2 since v2.1.0, 1 from v1.4.0 to v2.0.x. v1.3.x bundles have none and are read as 0 |
+| `format` | The bundle format version: 6 since v2.19, 5 since v2.18, 4 since v2.17, 3 since v2.16, 2 since v2.1.0, 1 from v1.4.0 to v2.0.x. v1.3.x bundles have none and are read as 0 |
 | `repo` | Stable name: `host/org/repo` from the `origin` remote, else the directory name. `--repo` overrides it |
 | `sha`, `ref` | The commit, and the branch it was exported from (`--ref` overrides it) |
 | `packages`, `requires` | What the repository's build manifests declare and require: ecosystem, name, pinned version and manifest file. `local: true` means the dependency was built from a local directory, so the pinned version is not what it was built against. The directory itself is not uploaded |
@@ -311,6 +311,37 @@ repository's routes lead to which of its calls to other services:
   by reflection, and a route whose handler the extractor could not name.
 - At most 64 calls on a route and 32 routes on a call. On the 34 public repositories in "What was
   tested" that serve or call something, reach added 6.5 KB to 4.2 MB of bundles.
+
+**Gateway rules (format 6, v2.19).** A gateway stands between a caller and a service that share no
+path: the browser asks for `/api/customer/owners/7`, the service serves `/owners/{ownerId}`, and
+only the gateway's table says they are one route. The repository that configures the gateway
+uploads that table:
+
+```json
+"defs": [{ "key": "httpgw:/api/customer", "kind": "http-forward", "name": "/api/customer/** -> customers-service /**",
+           "file": "src/main/resources/application.yml", "line": 35, "via": "spring-cloud-gateway",
+           "forward": { "from": "/api/customer", "to": "/", "rest": true, "target": "customers-service" } }]
+```
+
+| Read | From |
+|---|---|
+| Spring Cloud Gateway | `application.yml` and `.properties`, and routes built with `RouteLocatorBuilder`: `Path`, `Method`, `StripPrefix`, `PrefixPath`, `SetPath`, `RewritePath` with a fixed start |
+| Zuul | `zuul.routes`, `zuul.prefix`, `stripPrefix` |
+| YARP | `ReverseProxy` settings, `MapForwarder`, .NET Aspire's `AddRoute` with its path transforms |
+| Ocelot | `Routes` and `ReRoutes` |
+| Kubernetes | `Ingress` (with the nginx `rewrite-target` and Azure `backend-path-prefix` annotations), Gateway API `HTTPRoute`, Istio `VirtualService` |
+| nginx | `location` with `proxy_pass`, `upstream`, `rewrite … break` |
+
+- A rule leads to a service by the name in its target (`lb://customers-service`,
+  `http://orders:8080`, a Kubernetes service). That name must be the one the service runs under.
+- Not read: a pattern with a wildcard in its middle, a rewrite that reorders the path, a target
+  that is a variable or a template, routes from service discovery, Envoy, Kong, API Management,
+  and proxies written in JavaScript. Those seen and not understood are counted as gaps.
+
+**HTTP helpers (v2.19).** Many applications send every request through one function of their own
+(`request(url, options)`, an `IRequestProvider`). When a function passes its own parameter to a
+library call as the URL, or as the end of it, the calls recorded are the ones to that function,
+with the path given there. One step only, in JavaScript, TypeScript and C#.
 
 **What the server adds (v2.16).** Beside each bundle the server stores a keyed object: the same
 content arranged so that everything about one key is one byte range, with a table of where each
@@ -960,6 +991,9 @@ A call is matched in one of two ways, and its tag says which:
 | `to statistics-service, this service, under /statistics` | The same, and the called path is the served path below a prefix: a context path or a gateway the serving code does not show |
 | `to localhost`, `to ${inventory.url}`, no `to` | By method and path alone. When another uploaded repository serves the same method and path, the answer names it |
 
+- A call through a gateway (v2.19) is listed with the path it asks for and the rule that leads
+  here: `as /api/customer/owners/{} through the gateway rule at …/api-gateway:…/application.yml:35`.
+  When two rules of one table take a path, the more specific one counts.
 - A route made only of path variables (`/{name}`) is matched one segment below a prefix, not
   deeper: it would otherwise end every path.
 - These calls are not counted as resolved sites and are not part of `safeToClaimComplete`; the
@@ -1018,6 +1052,8 @@ $ prism lookup "POST /api/orders" --format text
 - Write an HTTP route as its method and path. A path variable may have any name or form:
   `GET /api/orders/{id}`, `GET /api/orders/:orderId`. Write an rpc as `Service/Method` or
   `package.Service/Method`.
+- A gateway's public path is answered with where it leads (v2.19): the rule, the service, and the
+  route there with its contract.
 - Every uploaded repository that serves the route is listed. A path alone does not say which
   service is meant.
 - `No uploaded repository serves …` means no readable upload records the route. A route is
@@ -1082,7 +1118,8 @@ Each step is one of two links, and neither is resolved by a compiler:
 
 - **Between repositories** a call is matched to a route as [HTTP callers](#http-callers-of-a-route)
   and [gRPC callers](#grpc-callers-of-a-method) are, and the tag says how: `service orders`,
-  `service orders, under /api`, `method and path`, `contract`, `service and method name`. A call
+  `service orders, under /api`, `through the gateway rule at …`, `method and path`, `contract`,
+  `service and method name`. A call
   that names one service is not matched to another service's route of the same method and path.
 - **Inside a repository** a route leads to a call as its upload recorded it: see "Reach" under
   [What a repository uploads](#what-a-repository-uploads).

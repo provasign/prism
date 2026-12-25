@@ -237,7 +237,7 @@ func TestMetricsAndHealth(t *testing.T) {
 	r, _ = http.Get(hs.URL + "/health")
 	hb, _ := io.ReadAll(r.Body)
 	r.Body.Close()
-	if !strings.Contains(string(hb), `"formats":[0,1,2,3,4,5]`) {
+	if !strings.Contains(string(hb), `"formats":[0,1,2,3,4,5,6]`) {
 		t.Fatalf("health: %s", hb)
 	}
 }
@@ -575,5 +575,37 @@ func TestFormat5DowngradeDropsOnlyReach(t *testing.T) {
 	defs := s.Define("http:GET /api/orders/{}")
 	if len(defs) != 1 || defs[0].Format != 5 || len(defs[0].Defs) != 1 || len(defs[0].Defs[0].Reaches) != boundary.MaxReaches || defs[0].Defs[0].Service != "orders" {
 		t.Fatalf("stored route: %+v", defs)
+	}
+}
+
+// Gateway rules are format 6: an older server gets the upload without them
+// and everything else unchanged.
+func TestFormat6DowngradeDropsOnlyGatewayRules(t *testing.T) {
+	rule := Def{Kind: "http-forward", Name: "/api/customer/** -> customers-service /**", File: "application.yml", Line: 35, Via: "spring-cloud-gateway",
+		Forward: &Forward{From: "/api/customer", To: "/", Rest: true, Target: "customers-service"}}
+	to := rule
+	rule.Key, to.Key = "httpgw:/api/customer", "httpgwto:customers-service"
+	b := Bundle{Format: 6, Repo: "example.org/gw", SHA: "c1", Ref: "main",
+		Defs:       []Def{rule, to, {Key: "http:GET /x", Kind: "http-route", Name: "GET /x", Service: "gw", File: "a.js", Line: 1}},
+		Boundaries: &BoundarySummary{Serves: 1, Forwards: 1}}
+	s, err := Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Put(b); err != nil {
+		t.Fatal(err)
+	}
+	for _, key := range []string{"httpgw:/api/customer", "httpgwto:customers-service"} {
+		got := s.Define(key)
+		if len(got) != 1 || len(got[0].Defs) != 1 || got[0].Defs[0].Forward == nil || got[0].Defs[0].Forward.Target != "customers-service" {
+			t.Fatalf("%s: %+v", key, got)
+		}
+	}
+	old := b
+	if !old.Downgrade(5) || old.Format != 5 || len(old.Defs) != 1 || old.Defs[0].Key != "http:GET /x" || old.Defs[0].Service != "gw" || old.Boundaries.Forwards != 0 || old.Boundaries.Serves != 1 {
+		t.Fatalf("to format 5: %+v %+v", old, old.Boundaries)
+	}
+	if b.Boundaries.Forwards != 1 || len(b.Defs) != 3 {
+		t.Fatal("Downgrade changed the bundle it was copied from")
 	}
 }
