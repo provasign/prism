@@ -20,6 +20,7 @@ import (
 	"path"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"sort"
 	"strconv"
 	"strings"
@@ -854,7 +855,7 @@ func runRg(ctx context.Context, root, pattern string, opts Options) (Result, boo
 	}
 	args = append(args, "-e", pattern, "--")
 	args = append(args, operands...)
-	r, ok := runLineTool(ctx, root, bin("rg"), args, nil, opts)
+	r, ok := runLineTool(ctx, root, bin("rg"), args, nil, "", opts)
 	r.RejectedPaths = rejected
 	return r, ok
 }
@@ -910,9 +911,10 @@ func runGrep(ctx context.Context, root, pattern string, opts Options) (Result, b
 	if len(operands) == 0 {
 		return Result{Backend: "grep", RejectedPaths: rejected}, true
 	}
-	args = append(args, "-e", pattern, "--")
+	how, stdin := grepPattern(pattern)
+	args = append(append(args, how...), "--")
 	args = append(args, operands...)
-	r, ok := runLineTool(ctx, root, bin("grep"), args, []string{"LC_ALL=C"}, opts)
+	r, ok := runLineTool(ctx, root, bin("grep"), args, []string{"LC_ALL=C"}, stdin, opts)
 	r.RejectedPaths = rejected
 	if ok && pathGlobs {
 		kept := r.Hits[:0]
@@ -926,13 +928,33 @@ func runGrep(ctx context.Context, root, pattern string, opts Options) (Result, b
 	return r, ok
 }
 
+// grepPatternOnStdin: grep gets its pattern on standard input, not on the
+// command line. On Windows grep is an MSYS program (Git for Windows). Started
+// by a native process it expands its command line as a shell would, and an
+// argument with a wildcard character in it ("*", "[", "(") comes out with
+// its backslashes removed: `\bpost\b.*[^\w$]create\b` arrived as
+// `bpostb.*[^w$]createb` and matched nothing. Standard input is not parsed.
+var grepPatternOnStdin = runtime.GOOS == "windows"
+
+// grepPattern is how grep is given a pattern: the arguments, and what to
+// write to its standard input.
+func grepPattern(pattern string) (args []string, stdin string) {
+	if grepPatternOnStdin {
+		return []string{"-f", "-"}, pattern + "\n"
+	}
+	return []string{"-e", pattern}, ""
+}
+
 // runLineTool runs an external searcher emitting `path:line:text` lines and
 // parses them into Hits. Exit code 1 with empty output is "no matches", a
 // success. Anything else that produced no parseable output is a failure and
 // the caller falls back to the native scanner.
-func runLineTool(ctx context.Context, root, bin string, args, extraEnv []string, opts Options) (Result, bool) {
+func runLineTool(ctx context.Context, root, bin string, args, extraEnv []string, stdin string, opts Options) (Result, bool) {
 	cmd := exec.CommandContext(ctx, bin, args...)
 	cmd.Dir = root
+	if stdin != "" {
+		cmd.Stdin = strings.NewReader(stdin)
+	}
 	if extraEnv != nil {
 		cmd.Env = append(cmd.Environ(), extraEnv...)
 	}
