@@ -94,6 +94,12 @@ public class StockResource {
     @GET
     @Path("/{sku}")
     public Level level(@PathParam("sku") String sku) { return null; }
+
+    @PUT
+    @Path("/{sku}/level")
+    public
+    @Valid
+    Level set(@PathParam("sku") String sku, Level level) { return null; }
 }`)
 	res := f.run()
 	Shapes(&res, f.syms, func(file string) []string { return f.files[file] })
@@ -109,7 +115,8 @@ public class StockResource {
 	http:DELETE /api/orders/{}: not read
 	http:PUT /api/orders/{}/note: takes "String" gives ""
 	http:POST /stock/{}: takes "Adjustment" gives ""
-	http:GET /stock/{}: takes "" gives "Level"`)
+	http:GET /stock/{}: takes "" gives "Level"
+	http:PUT /stock/{}/level: takes "Level" gives "Level"`)
 	takes, gives := res.Endpoints[0].Shape.Carries("OrderRequest")
 	if !takes || gives {
 		t.Fatalf("POST /api/orders carries OrderRequest: takes %v gives %v", takes, gives)
