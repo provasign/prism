@@ -63,6 +63,11 @@ func TestReadinessJavaClasspath(t *testing.T) {
 		if len(got) != 1 || got[0].Language != "java" || !strings.Contains(got[0].Fix, fix) {
 			t.Errorf("%q: got %+v, want java fix containing %q", diag, got, fix)
 		}
+		// The pass ran without the classpath and counts as completed: an
+		// index with no file change skips it, so the fix must force it.
+		if len(got) == 1 && !strings.HasSuffix(got[0].Fix, "then `prism index --force`") {
+			t.Errorf("%q: fix %q does not end with the forced index", diag, got[0].Fix)
+		}
 	}
 	// Partial multi-module resolution and plain-javac projects are not
 	// something the user can fix by building once.
