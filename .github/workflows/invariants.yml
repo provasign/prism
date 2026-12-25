@@ -2,7 +2,14 @@ name: Engine invariants
 # REL-01 / REL-06: a Grove bump changes the engine under every answer.
 # Pull requests that touch go.mod or go.sum run the same invariant suite
 # the release gate runs.
+#
+# It also runs on every push to main, for the corpus cache: a cache saved by
+# a pull request or a tag can be read by nothing else, one saved on main by
+# every branch and tag. Without it each release fetched the corpus again
+# (25 minutes against 5, 2026-12-25).
 on:
+  push:
+    branches: [main]
   pull_request:
     branches: [main]
     paths: ["go.mod", "go.sum", ".github/workflows/invariants.yml"]
