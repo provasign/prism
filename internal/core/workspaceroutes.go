@@ -20,15 +20,29 @@ import (
 // calls under one key (internal/boundary); this file asks it who calls the
 // routes a changed method serves.
 //
-// These callers are matched by method and path, not resolved: they are
-// listed under their own heading, never counted as resolved sites, and
-// never part of a completeness claim.
+// A call is matched in one of two ways. By service name: a Feign client
+// names the service it calls, and the service's configuration says what it
+// registers as; the called path may then carry a prefix the serving code
+// does not (a context path, a gateway). Or by method and path alone, when
+// the call names a host or a property.
+//
+// Either way these callers are matched, not resolved: they are listed
+// under their own heading, never counted as resolved sites, and never part
+// of a completeness claim.
 
 // servedRoute is an HTTP route a changed method serves.
 type servedRoute struct {
 	Key     string // http:GET /api/accounts/{}
 	Name    string // GET /api/accounts/{accountId}
 	Handler string // AccountController.get
+	Service string // the name the handler's module registers under, "" when not configured
+}
+
+// routeCall is one call to a served route, from another repository.
+type routeCall struct {
+	site   linkserver.Site
+	named  bool   // the call names this service
+	prefix string // what the called path has before the served one
 }
 
 // routesServed returns the HTTP routes the Java methods among syms serve,
@@ -75,7 +89,7 @@ func (h *Handler) routesServed(ctx context.Context, syms []grove.SymbolRecord) [
 				continue
 			}
 			seen[e.Key+"\x00"+e.From] = true
-			out = append(out, servedRoute{Key: e.Key, Name: e.Method + " " + e.Path, Handler: e.From})
+			out = append(out, servedRoute{Key: e.Key, Name: e.Method + " " + e.Path, Handler: e.From, Service: e.Service})
 		}
 	}
 	return out
@@ -132,9 +146,11 @@ func (h *Handler) routeCallers(ctx context.Context, server string, routes []serv
 	req := linkserver.ConsumersRequest{}
 	seen := map[string]bool{}
 	for _, r := range routes {
-		if !seen[r.Key] {
-			seen[r.Key] = true
-			req.Keys = append(req.Keys, r.Key)
+		for _, k := range []string{r.Key, serviceKeyOf(r)} {
+			if k != "" && !seen[k] {
+				seen[k] = true
+				req.Keys = append(req.Keys, k)
+			}
 		}
 	}
 	// Only this repository is left out: a linked checkout's index holds no
@@ -152,44 +168,48 @@ func (h *Handler) routeCallers(ctx context.Context, server string, routes []serv
 		return nil, nil, fmt.Sprintf("HTTP callers of %s: not searched, this link server does not record HTTP routes (upgrade it)", names)
 	}
 	self := linkserver.LocalRepoName(h.Root)
-	byKey := map[string][]linkserver.RepoSites{}
 	calls, with := 0, 0
-	for _, repo := range resp.Repos {
-		if repo.Repo == self {
-			continue
-		}
-		with++
-		perKey := map[string][]linkserver.Site{}
-		for _, st := range repo.Sites {
-			perKey[st.Key] = append(perKey[st.Key], st)
-		}
-		for key, sites := range perKey {
-			part := repo
-			part.Sites = sites
-			byKey[key] = append(byKey[key], part)
+	printed := map[string]bool{}
+	matched := make([]map[string][]routeCall, len(resp.Repos))
+	for i, repo := range resp.Repos {
+		if repo.Repo != self {
+			if matched[i] = matchRouteCalls(repo.Sites, routes); len(matched[i]) > 0 {
+				with++
+			}
 		}
 	}
 	for _, r := range routes {
-		if !seen[r.Key] {
+		if printed[r.Key] {
 			continue // a second handler of the same route: listed once
 		}
-		seen[r.Key] = false
-		answers := byKey[r.Key]
-		if len(answers) == 0 {
+		printed[r.Key] = true
+		var body []string
+		pathOnly := false
+		for i, repo := range resp.Repos {
+			found := matched[i][r.Key]
+			if len(found) == 0 {
+				continue
+			}
+			l, lr := routeRepoLines(repo, r, found)
+			body = append(body, l...)
+			repos = append(repos, lr)
+			calls += len(found)
+			for _, c := range found {
+				pathOnly = pathOnly || !c.named
+			}
+		}
+		if len(body) == 0 {
 			continue
 		}
-		lines = append(lines, fmt.Sprintf("// HTTP callers of %s (served by %s), matched by method and path, not resolved by a compiler:", r.Name, r.Handler))
-		if also := h.alsoServedBy(rctx, server, r.Key, self); also != "" {
-			lines = append(lines, "// the same method and path is also served by "+also+": a call below may be to that service")
+		lines = append(lines, fmt.Sprintf("// HTTP callers of %s (served by %s), matched by service name or by method and path, not resolved by a compiler:", r.Name, r.Handler))
+		if pathOnly {
+			if also := h.alsoServedBy(rctx, server, r.Key, self); also != "" {
+				lines = append(lines, "// the same method and path is also served by "+also+": a call below that does not name this service may be to that one")
+			}
 		}
-		for _, repo := range answers {
-			l, lr, n := routeRepoLines(repo, r)
-			lines = append(lines, l...)
-			repos = append(repos, lr)
-			calls += n
-		}
+		lines = append(lines, body...)
 	}
-	scope = fmt.Sprintf("HTTP callers of %s: %d call(s) in %d of %d uploaded repositories, matched by method and path; "+
+	scope = fmt.Sprintf("HTTP callers of %s: %d call(s) in %d of %d uploaded repositories, matched by service name or by method and path; "+
 		"only Java clients with a path written in the code are recorded", names, calls, with, resp.Searched)
 	if resp.Boundaries.Without > 0 {
 		scope += fmt.Sprintf("; %d of them uploaded without HTTP calls (an older prism), not searched", resp.Boundaries.Without)
@@ -200,8 +220,56 @@ func (h *Handler) routeCallers(ctx context.Context, server string, routes []serv
 	return lines, repos, scope
 }
 
+func serviceKeyOf(r servedRoute) string {
+	if r.Service == "" {
+		return ""
+	}
+	return boundary.ServiceKey(r.Service)
+}
+
+// matchRouteCalls sorts one repository's sites by the served route each
+// one calls. A call that names the service arrives twice: under the
+// route's key when its path is the served one, and under the service's
+// key with its own route, which may be the served route below a prefix.
+func matchRouteCalls(sites []linkserver.Site, routes []servedRoute) map[string][]routeCall {
+	out := map[string][]routeCall{}
+	at := map[string]int{} // route key, file, line -> index in out[route key]
+	id := func(key string, st linkserver.Site) string {
+		return fmt.Sprintf("%s\x00%s\x00%d", key, st.File, st.Line)
+	}
+	for _, st := range sites {
+		if strings.HasPrefix(st.Key, "http:") {
+			at[id(st.Key, st)] = len(out[st.Key])
+			out[st.Key] = append(out[st.Key], routeCall{site: st})
+		}
+	}
+	done := map[string]bool{}
+	for _, st := range sites {
+		if !strings.HasPrefix(st.Key, "httpsvc:") {
+			continue
+		}
+		called := linkserver.CleanName(st.Route, 1024)
+		for _, r := range routes {
+			if serviceKeyOf(r) != st.Key || done[id(r.Key, st)] {
+				continue
+			}
+			prefix, ok := boundary.Under(called, r.Key)
+			if !ok {
+				continue
+			}
+			done[id(r.Key, st)] = true
+			if i, exact := at[id(r.Key, st)]; exact {
+				out[r.Key][i].named = true
+				continue
+			}
+			out[r.Key] = append(out[r.Key], routeCall{site: st, named: true, prefix: prefix})
+		}
+	}
+	return out
+}
+
 // routeRepoLines prints one uploaded repository's calls to a route.
-func routeRepoLines(repo linkserver.RepoSites, r servedRoute) (lines []string, lr LinkedRepo, calls int) {
+func routeRepoLines(repo linkserver.RepoSites, r servedRoute, found []routeCall) (lines []string, lr LinkedRepo) {
 	repo.Repo, repo.SHA, repo.Ref = linkserver.CleanName(repo.Repo, 256), linkserver.CleanName(repo.SHA, 128), linkserver.CleanName(repo.Ref, 256)
 	repo.Created = linkserver.CleanName(repo.Created, 64)
 	sha := repo.SHA
@@ -219,17 +287,25 @@ func routeRepoLines(repo linkserver.RepoSites, r servedRoute) (lines []string, l
 		lr.Note = "uploaded " + day
 	}
 	lines = append(lines, header)
-	for _, st := range repo.Sites {
+	for _, c := range found {
+		st := c.site
 		st.Text = linkserver.CleanLine(st.Text, "")
 		st.File, st.From = linkserver.CleanName(st.File, 1024), linkserver.CleanName(st.From, 512)
 		st.Target, st.Via = linkserver.CleanName(st.Target, 256), linkserver.CleanName(st.Via, 64)
-		lr.Sites = append(lr.Sites, LinkedSite{File: st.File, Line: st.Line, Text: st.Text, From: st.From, Evidence: "route-match", Detail: r.Name, Test: st.Test})
+		detail := r.Name
 		tag := "  [HTTP call"
 		if st.Via != "" {
 			tag += ", " + st.Via
 		}
 		if st.Target != "" {
 			tag += ", to " + st.Target
+		}
+		if c.named {
+			tag += ", this service"
+		}
+		if c.prefix != "" {
+			tag += ", under " + c.prefix
+			detail += " under " + c.prefix
 		}
 		tag += "]"
 		if st.Test {
@@ -239,10 +315,10 @@ func routeRepoLines(repo linkserver.RepoSites, r servedRoute) (lines []string, l
 		if st.From != "" {
 			from = "  [in " + st.From + "]"
 		}
+		lr.Sites = append(lr.Sites, LinkedSite{File: st.File, Line: st.Line, Text: st.Text, From: st.From, Evidence: "route-match", Detail: detail, Test: st.Test})
 		lines = append(lines, fmt.Sprintf("  %s:%s:%d: %s%s%s", repo.Repo, st.File, st.Line, st.Text, from, tag))
-		calls++
 	}
-	return lines, lr, calls
+	return lines, lr
 }
 
 // alsoServedBy names the other uploaded repositories that serve key. A

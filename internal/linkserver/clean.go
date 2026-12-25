@@ -128,7 +128,7 @@ func (b *Bundle) validate() error {
 		}
 		r.Text = CleanLine(r.Text, keyLeaf(r.Key))
 		r.From = CleanName(r.From, 512)
-		r.Target, r.Via = CleanName(r.Target, 256), CleanName(r.Via, 64)
+		r.Target, r.Via, r.Route = CleanName(r.Target, 256), CleanName(r.Via, 64), CleanName(r.Route, 1024)
 	}
 	for i := range b.Defs {
 		d := &b.Defs[i]
@@ -141,6 +141,12 @@ func (b *Bundle) validate() error {
 		d.Symbol, d.Via = CleanName(d.Symbol, 1024), CleanName(d.Via, 64)
 	}
 	if s := b.Boundaries; s != nil {
+		if len(s.Services) > 1000 {
+			s.Services = s.Services[:1000]
+		}
+		for i := range s.Services {
+			s.Services[i] = CleanName(s.Services[i], 256)
+		}
 		if len(s.Gaps) > maxBoundaryGaps {
 			s.Gaps = s.Gaps[:maxBoundaryGaps]
 		}

@@ -261,11 +261,37 @@ Second slice, the laptop side:
 - Nothing changes without a link server, or for a method that serves no route. Replay against
   v2.15.3: 37 of 37 identical. Engine invariants held. Binary +182 KB (0.32%) over main.
 
+Third slice, service names. Checked first on two public Spring projects, each split into one
+repository per service where needed:
+
+| Project | Routes in the code / extracted | Client calls in the code / extracted | Calls linked to the right handler |
+|---|---|---|---|
+| spring-petclinic-microservices (17339b5) | 15 annotations, 16 keys / 16 | 6 / 6 | 6 of 6 by method and path |
+| piggymetrics (6bb2cf9) | 11 / 11 | 4 (1 to an outside API) / 4 | 0 of 3 by method and path |
+
+The misses in the second were all one cause: each service runs under a context path
+(`/statistics`, `/accounts`, `/uaa`) set in a config module, so the caller writes
+`/statistics/{name}` and the handler `/{name}`. One functional route (`RouterFunctions.route`) in
+the first is not found, as documented.
+
+So each module's `spring.application.name` is now recorded (`httpsvc:<name>`), a call that names a
+service is recorded under that name too, and a route is written under the context path when the
+module's own files set it. A call that names the service matches its route at the end of the
+called path. After that: 3 of 3 linked in piggymetrics, and across its 11 handlers no call is
+attached to a handler it does not reach. This is two small public projects, not a precision figure
+for enterprise code; the pilot set is still needed for that.
+
+Gates at this point: full suite green, replay against v2.15.3 37 of 37 identical, engine
+invariants held, binary +215 KB (0.38%) over main.
+
 Not built yet, in M3:
+- **Gateway routes.** A call that names a gateway and a path the gateway rewrites
+  (`/api/customer/owners` to `customers-service` `/owners`) is not linked. Spring Cloud Gateway
+  route configuration says how; it is not read yet.
 - **The other direction.** A client method does not yet show who serves the route it calls.
 - **Linked checkouts** are not searched for HTTP calls; only uploads are.
-- **Target resolution.** `target` is recorded, not resolved to a repository. A call matches a
-  route only when both write the same path; a gateway prefix breaks the match.
+- **Targets that are not names.** A host or a `${property}` is recorded, not resolved; such a
+  call matches by method and path only.
 - **OpenAPI** contracts as a source of routes.
 - **Precision and recall.** Nothing is measured on real services. That needs the pilot set.
 

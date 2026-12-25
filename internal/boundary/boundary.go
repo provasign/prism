@@ -53,6 +53,7 @@ type Endpoint struct {
 	Line      int
 	From      string // qualified name of the enclosing symbol
 	Symbol    string // the enclosing symbol's cross-repository key, when it has one
+	Service   string // serves only: the name its module registers under, "" when not configured
 }
 
 // Gap is a route or call the extractor saw and could not turn into a key.
@@ -66,6 +67,7 @@ type Gap struct {
 type Result struct {
 	Endpoints []Endpoint
 	Gaps      []Gap
+	Services  []Service // the named services that serve a route
 }
 
 func (r *Result) sort() {

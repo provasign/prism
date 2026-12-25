@@ -171,7 +171,7 @@ side:
 "refs": [{ "key": "http:GET /api/accounts/{}", "file": "src/main/java/…/AccountsClient.java", "line": 5,
            "from": "AccountsClient.account", "text": "@GetMapping(\"/accounts/{id}\")",
            "target": "accounts", "via": "feign" }],
-"boundaries": { "serves": 1, "calls": 1, "gapCount": 0 }
+"boundaries": { "serves": 1, "calls": 1, "services": ["accounts"], "gapCount": 0 }
 ```
 
 - The key is the method and the path with every path variable written `{}`, so
@@ -180,7 +180,15 @@ side:
 - `POST /link/consumers` with that key lists the repositories that call the route;
   `POST /link/define` with it names the repository that serves it and the handler (`symbol`).
 - `target` is what names the other side in the calling code: a Feign client's name, a host, or a
-  `${property}`. It is not resolved to a repository.
+  `${property}`.
+- **Service names.** The path in the calling code is not always the path in the serving code: a
+  Spring Boot context path or a gateway adds a prefix. The name is what both sides share. So a
+  module that serves routes is also declared under `httpsvc:<spring.application.name>` (kind
+  `http-service`), and a call whose target is a plain name is recorded a second time under
+  `httpsvc:<target>`, with `route` holding the call's own key. `consumers` of `httpsvc:accounts`
+  is every recorded call into the service; `define` of it is the repository that runs it.
+- A served route is written under `server.servlet.context-path` when the module's own
+  `application` or `bootstrap` file sets it.
 - `boundaries.gaps` lists routes and calls that were seen and not understood, with file, line and
   the reason (a path that is not a literal or a constant of the same file, a URL built at run time).
 
@@ -190,8 +198,8 @@ side:
 | Calls | Feign clients; Spring HTTP interfaces (`@HttpExchange`, `@GetExchange`, …); `RestTemplate` and `WebClient`/`RestClient` calls. The last two need the Java compiler pass, so the build must resolve Spring's jars |
 
 Not found: routes registered in code (functional routing), paths from configuration, calls through
-a wrapper of your own, and anything outside Java. A key matches only when both sides write the same
-path: a gateway that adds or strips a prefix makes two different keys. The extraction runs in
+a wrapper of your own, and anything outside Java. A call that names a host or a property matches a
+route only when both sides write the same path. The extraction runs in
 `prism workspace push` and `export`, never in `prism index`. A server older than v2.16 refuses
 format 3; `push` then sends the same bundle in format 2, without boundaries, and says so.
 
@@ -819,19 +827,27 @@ the method's annotations and asks the server who calls it:
 
 ```text
 consumers in other repositories:
-// HTTP callers of GET /api/accounts/{accountId} (served by AccountController.get), matched by method and path, not resolved by a compiler:
-// the same method and path is also served by gitlab.example.com/pay/legacy (OldAccounts.read): a call below may be to that service
+// HTTP callers of GET /api/accounts/{accountId} (served by AccountController.get), matched by service name or by method and path, not resolved by a compiler:
+// the same method and path is also served by gitlab.example.com/pay/legacy (OldAccounts.read): a call below that does not name this service may be to that one
 // repo gitlab.example.com/pay/orders@1fbf4785 (main)  from the server, not checked out  uploaded 2026-12-24
-  gitlab.example.com/pay/orders:src/main/java/…/AccountsClient.java:5: @GetMapping("/accounts/{id}")  [in AccountsClient.account]  [HTTP call, feign, to accounts]
+  gitlab.example.com/pay/orders:src/main/java/…/AccountsClient.java:5: @GetMapping("/accounts/{id}")  [in AccountsClient.account]  [HTTP call, feign, to accounts, this service]
   gitlab.example.com/pay/orders:src/test/java/…/AccountsIT.java:7: rest.getForObject(URL, String.class, "7");  [in AccountsIT.reads]  [HTTP call, resttemplate, to localhost]  [test]
 ```
 
-- A call matches when its method and path equal the route's, path variables aside. Which service a
-  call goes to is not resolved: the tag shows what the calling code names (`to accounts`), and when
-  another uploaded repository serves the same method and path, the answer names it.
+A call is matched in one of two ways, and its tag says which:
+
+| Tag | How it was matched |
+|---|---|
+| `to accounts, this service` | The call names the service this repository runs (`spring.application.name`), with the same method and path |
+| `to statistics-service, this service, under /statistics` | The same, and the called path is the served path below a prefix: a context path or a gateway the serving code does not show |
+| `to localhost`, `to ${inventory.url}`, no `to` | By method and path alone. When another uploaded repository serves the same method and path, the answer names it |
+
+- A route made only of path variables (`/{name}`) is matched one segment below a prefix, not
+  deeper: it would otherwise end every path.
 - These calls are not counted as resolved sites and are not part of `safeToClaimComplete`; the
-  `completenessScope` line says so. A call whose URL is built at run time, a call from a language
-  other than Java, and a route behind a gateway that rewrites the path are not found.
+  `completenessScope` line says so. Not found: a call whose URL is built at run time, a call from
+  a language other than Java, and a call through a gateway that names the gateway, not the service,
+  and rewrites the path.
 - A mapping declared on an interface the method implements counts. A change to a whole class does
   not list its routes; ask about the method.
 - With no link server configured, nothing is asked and the answer is unchanged. Linked checkouts
@@ -888,7 +904,10 @@ any endpoint answers `503` with `Retry-After` when the access check got no usabl
 | `GET /metrics` (ops port) | none | | Prometheus text |
 
 A key is a symbol key (`go:…#Name`, `jvm:…#Type.member`) or, from v2.16, an HTTP boundary key
-(`http:GET /api/accounts/{}`): `consumers` then lists callers of the route, `define` who serves it.
+(`http:GET /api/accounts/{}`, `httpsvc:accounts`): `consumers` then lists callers of the route or
+the service, `define` who serves it. A `consumers` answer to a boundary key carries
+`"boundaries":{"without":N}`: the searched repositories uploaded without boundary data (format
+below 3), which cannot answer.
 
 Request fields for `consumers`:
 - `excludePackages` skips repositories the asker covers locally.
