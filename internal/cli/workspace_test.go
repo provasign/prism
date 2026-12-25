@@ -1715,3 +1715,27 @@ func TestInitWritesLinkServerSteeringLine(t *testing.T) {
 		t.Fatalf("init dropped workspace_server from prism.yaml:\n%s", b)
 	}
 }
+
+// An upload from a Java project whose classpath did not resolve has no
+// RestTemplate or WebClient call in it; push says so (seen on the PetClinic
+// gateway, whose one call to the customers service went missing).
+func TestUnresolvedJavaNote(t *testing.T) {
+	partial := []linkserver.Coverage{{Language: "javascript", Files: 3, State: "absent"},
+		{Language: "java", Files: 18, State: "partial", Detail: "Maven classpath not resolvable; external types unresolved"}}
+	got := unresolvedJavaNote(partial)
+	for _, want := range []string{"Maven classpath not resolvable", "RestTemplate, WebClient and RestClient calls are not in this upload", "prism index --force"} {
+		if !strings.Contains(got, want) {
+			t.Fatalf("note %q lacks %q", got, want)
+		}
+	}
+	for _, quiet := range [][]linkserver.Coverage{
+		nil,
+		{{Language: "java", Files: 18, State: "complete"}},
+		{{Language: "java", Files: 0, State: "absent"}},
+		{{Language: "go", Files: 4, State: "partial"}},
+	} {
+		if got := unresolvedJavaNote(quiet); got != "" {
+			t.Fatalf("%+v: unexpected note %q", quiet, got)
+		}
+	}
+}

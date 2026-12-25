@@ -643,6 +643,9 @@ func workspaceExport(push bool, args []string) int {
 		fmt.Fprintln(os.Stderr, "workspace push: the tree has uncommitted changes, so its commit does not describe it; commit first")
 		return 1
 	}
+	if note := unresolvedJavaNote(b.Coverage); note != "" {
+		fmt.Fprintln(os.Stderr, "workspace push:", note)
+	}
 	if b.Ref == "" {
 		// Most CI checkouts are a detached HEAD. The server answers from
 		// main/master; an upload with no branch counts only as the latest.
@@ -677,6 +680,26 @@ func workspaceExport(push bool, args []string) int {
 	}
 	fmt.Printf("pushed %s@%s (%s) to %s: %d reference(s), %d declaration(s)%s\n", b.Repo, shortSHA(b.SHA), branch, server, len(b.Refs), len(b.Defs), routes)
 	return 0
+}
+
+// unresolvedJavaNote says what an upload lacks when Java was indexed without
+// its library classpath. RestTemplate, WebClient and RestClient calls are
+// found through resolved library references, so such an upload carries none
+// of them, and a route they call then looks as if nothing called it. The
+// upload still goes: routes, Feign clients and declarations are in it.
+func unresolvedJavaNote(cov []linkserver.Coverage) string {
+	for _, c := range cov {
+		if c.Language != "java" || c.Files == 0 || (c.State != "partial" && c.State != "absent") {
+			continue
+		}
+		why := c.Detail
+		if why == "" {
+			why = "library types unresolved"
+		}
+		return "Java was indexed without its library classpath (" + why + "), so RestTemplate, WebClient and RestClient calls are not in this upload; " +
+			"build the project so its dependencies resolve, run `prism index --force`, then push again"
+	}
+	return ""
 }
 
 // printUnlinked lists declared dependencies with no checkout on this
