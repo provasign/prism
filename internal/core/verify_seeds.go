@@ -73,6 +73,51 @@ type verifyState struct {
 	lines map[string][]string
 }
 
+// callTouched reports whether the diff touched the call that starts on a
+// line: that line, or a later line of the same call when its arguments run
+// over several. An argument added on its own line is an edit of the call,
+// and only the line that names the callee was looked at (runLineTool's
+// caller in PR 148).
+func (s *verifyState) callTouched(file string, line int) bool {
+	if lineTouched(s.changed, file, line) {
+		return true
+	}
+	end := callEnd(func(n int) string { return s.sourceLine(file, n) }, line)
+	for n := line + 1; n <= end; n++ {
+		if lineTouched(s.changed, file, n) {
+			return true
+		}
+	}
+	return false
+}
+
+// callEndLines is how far a call's arguments are followed.
+const callEndLines = 12
+
+// callEnd is the last line of the argument list that opens on a line and
+// does not close on it. It is the line itself when the parentheses on it
+// balance, when a later line opens a block (a function written as an
+// argument: its body is not the call), or when nothing closes within
+// callEndLines lines. Parentheses inside strings are not told apart: a
+// count that goes wrong ends the call early or at the limit.
+func callEnd(lineAt func(n int) string, line int) int {
+	depth := strings.Count(lineAt(line), "(") - strings.Count(lineAt(line), ")")
+	if depth <= 0 || strings.HasSuffix(strings.TrimSpace(lineAt(line)), "{") {
+		return line
+	}
+	for n := line + 1; n < line+callEndLines; n++ {
+		text := strings.TrimSpace(lineAt(n))
+		depth += strings.Count(text, "(") - strings.Count(text, ")")
+		if depth <= 0 {
+			return n
+		}
+		if strings.HasSuffix(text, "{") {
+			return n - 1
+		}
+	}
+	return line
+}
+
 // sourceLine is one line of a file as it is on disk now, "" when unread.
 func (s *verifyState) sourceLine(file string, line int) string {
 	if s.lines == nil {
