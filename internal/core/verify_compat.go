@@ -45,6 +45,56 @@ func goAddedTrailingVariadic(before, after string) bool {
 	return ok
 }
 
+// goChangedResults lists the result positions whose type differs between
+// two Go signatures that are otherwise one contract: the same name,
+// receiver, type parameters, parameter types and number of results. ok is
+// false on any other edit and on a parse failure.
+func goChangedResults(before, after string) (changed []int, total int, ok bool) {
+	old, now := parseGoSignature(before), parseGoSignature(after)
+	if old == nil || now == nil || old.Name.Name != now.Name.Name ||
+		!sameGoFields(old.Type.TypeParams, now.Type.TypeParams) {
+		return nil, 0, false
+	}
+	same := func(a, b *ast.FieldList) bool {
+		return strings.Join(goFieldTypes(a), "\x00") == strings.Join(goFieldTypes(b), "\x00")
+	}
+	was, is := goFieldTypes(old.Type.Results), goFieldTypes(now.Type.Results)
+	if !same(old.Recv, now.Recv) || !same(old.Type.Params, now.Type.Params) || len(was) != len(is) {
+		return nil, 0, false
+	}
+	for i := range was {
+		if was[i] != is[i] {
+			changed = append(changed, i)
+		}
+	}
+	return changed, len(is), len(changed) > 0
+}
+
+// goAssignedCall reads a line that assigns one call's results: the names on
+// the left and the function called. An `if`, `switch` or `var` may lead it.
+var goAssignedCall = regexp.MustCompile(`^\s*(?:\}\s*else\s+)?(?:(?:if|switch|var)\s+)?([\w.\[\]]+(?:\s*,\s*[\w.\[\]]+)*)\s*:?=\s*(?:[\w.]+\.)?(\w+)\(`)
+
+// goCallDiscards reports whether a source line assigns the results of a
+// call to name and puts the blank identifier at every changed position.
+// Such a call compiles unchanged whatever those results' types become. A
+// line it cannot read is not one: verify stays conservative.
+func goCallDiscards(line, name string, changed []int, total int) bool {
+	m := goAssignedCall.FindStringSubmatch(line)
+	if m == nil || m[2] != name {
+		return false
+	}
+	left := strings.Split(m[1], ",")
+	if len(left) != total {
+		return false
+	}
+	for _, i := range changed {
+		if strings.TrimSpace(left[i]) != "_" {
+			return false
+		}
+	}
+	return true
+}
+
 // signatureChanged reports whether a change alters what callers depend on.
 // Grove compares signature text, so renaming or dropping a Go parameter
 // name reads as a change though no caller can see it. Go has no named

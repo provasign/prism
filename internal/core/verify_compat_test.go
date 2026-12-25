@@ -1,6 +1,7 @@
 package core
 
 import (
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -208,5 +209,66 @@ func TestVerifyGoVariadicIgnoresUntypedMethodValue(t *testing.T) {
 	})
 	if m["verdict"] != "complete" || len(anySlice(m["missedSites"])) != 0 {
 		t.Fatalf("an untyped method value still compiles, but verify flagged it: %v", m)
+	}
+}
+
+func TestGoChangedResults(t *testing.T) {
+	for _, tc := range []struct {
+		before, after string
+		want          []int
+		total         int
+		ok            bool
+	}{
+		{"func f(x int) (a, b []string, n, plain int)", "func f(x int) (a, b []string, n int, formats [5]int)", []int{3}, 4, true},
+		{"func (s *S) f() (int, error)", "func (s *S) f() (string, error)", []int{0}, 2, true},
+		{"func f() int", "func f() (n int)", nil, 1, false},          // a name only: no change
+		{"func f() int", "func f() (int, error)", nil, 0, false},     // a result added
+		{"func f(x int) int", "func f(x string) int", nil, 0, false}, // a parameter changed
+		{"func f(x int) int", "func f(x string) string", nil, 0, false},
+		{"nonsense", "func f() int", nil, 0, false},
+	} {
+		got, total, ok := goChangedResults(tc.before, tc.after)
+		if ok != tc.ok || total != tc.total || fmt.Sprint(got) != fmt.Sprint(tc.want) {
+			t.Errorf("goChangedResults(%q, %q) = %v, %d, %v; want %v, %d, %v", tc.before, tc.after, got, total, ok, tc.want, tc.total, tc.ok)
+		}
+	}
+}
+
+func TestGoCallDiscards(t *testing.T) {
+	changed, total := []int{4}, 5
+	for line, want := range map[string]bool{
+		"\tpicks, _, _, hidden, _ := s.candidates(ctx, nil, allow, nil, []uint64{h})":      true,
+		"\tpicks, direct, searched, hidden, plain := s.candidates(ctx, refs, allow, x, h)": false,
+		"\tif _, _, _, _, _ = candidates(ctx); true {":                                     true,
+		"\tvar a, b, c, d, _ = store.idx.candidates(ctx)":                                  true,
+		"\tpicks, _, _, _ := s.candidates(ctx)":                                            false, // not this many results
+		"\tpicks, _, _, hidden, _ := s.other(ctx)":                                         false,
+		"\treturn s.candidates(ctx)":                                                       false,
+		"\tuse(s.candidates(ctx))":                                                         false,
+		"\tok := a == candidates(ctx)":                                                     false,
+		"":                                                                                 false,
+	} {
+		if got := goCallDiscards(line, "candidates", changed, total); got != want {
+			t.Errorf("goCallDiscards(%q) = %v, want %v", line, got, want)
+		}
+	}
+}
+
+// A Go result changed type. A caller that assigns it to the blank
+// identifier compiles unchanged and is not a missed site (the link server's
+// Store.candidates, PR 148); one that uses it still is.
+func TestVerifyGoChangedResultSkipsCallersThatDiscardIt(t *testing.T) {
+	base := map[string]string{
+		"core/core.go": "package core\n\nfunc Count() (string, int) { return \"a\", 1 }\n",
+		"use/use.go":   "package use\n\nimport \"example.com/v/core\"\n\nfunc Name() string {\n\tname, _ := core.Count()\n\treturn name\n}\n",
+	}
+	edit := map[string]string{"core/core.go": "package core\n\nfunc Count() (string, [2]int) { return \"a\", [2]int{1, 2} }\n"}
+	if m := variadicVerify(t, base, edit); m["verdict"] != "complete" || len(anySlice(m["missedSites"])) != 0 {
+		t.Fatalf("a caller that discards the changed result was flagged: %v", m)
+	}
+	base["use/use.go"] = "package use\n\nimport \"example.com/v/core\"\n\nfunc N() int {\n\t_, n := core.Count()\n\treturn n\n}\n"
+	m := variadicVerify(t, base, edit)
+	if m["verdict"] == "complete" || len(anySlice(m["missedSites"])) != 1 {
+		t.Fatalf("a caller that uses the changed result was not flagged: %v", m)
 	}
 }
