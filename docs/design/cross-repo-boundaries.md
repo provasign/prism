@@ -1,6 +1,7 @@
 # Cross-repository boundaries at enterprise scale (plan, 2026-12-24)
 
-Status: plan only. Nothing here is built. Decisions marked **Open** are Topo's.
+Status: M0 to M8 are released (v2.16.0 to v2.19.0); each has its own status section below. The text
+above those sections is the plan as it was written. Decisions marked **Open** are Topo's.
 
 ## The ask
 
@@ -533,7 +534,7 @@ stops one service away.
 - Not measured with an agent. It is a design query, and the bed's chains are short: the longest is
   three services.
 
-## M6 status (2026-12-25, branch `m6-gateways`): gateways, Go, Python, Rust, messages
+## M6 status (2026-12-25): gateways, Go, Python, Rust, messages
 
 Released in v2.19.0. Bundle format 6. The server gains no endpoint and no new query.
 
