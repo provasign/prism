@@ -43,6 +43,10 @@ type servedRoute struct {
 	// as the .proto names it ("" when the .proto is not in the repository).
 	GRPC     bool
 	Contract string
+	// Message: a queue, a topic or a message type, which Handler takes, or
+	// sends when Sends is set, or is when it is the type itself.
+	Message bool
+	Sends   bool
 	// Carries is set when the route is listed for a changed data type and
 	// not for its handler: "takes OrderRequest", "gives Order".
 	Carries string
@@ -233,7 +237,7 @@ func (h *Handler) routesServed(ctx context.Context, syms, callers []grove.Symbol
 	changed := map[string]map[string]bool{} // file -> qualified names
 	for _, s := range syms {
 		// Which extractor reads the file is up to routesOfFile.
-		if (s.Kind == "method" || s.Kind == "function") && (s.Language == "java" || boundary.ReadsGRPC(s.FilePath) || boundary.ReadsRoutes(s.FilePath)) {
+		if (s.Kind == "method" || s.Kind == "function") && (s.Language == "java" || boundary.ReadsGRPC(s.FilePath) || boundary.ReadsRoutes(s.FilePath) || boundary.ReadsMessages(s.FilePath)) {
 			if changed[s.FilePath] == nil {
 				changed[s.FilePath] = map[string]bool{}
 			}
@@ -261,6 +265,15 @@ func (h *Handler) routesServed(ctx context.Context, syms, callers []grove.Symbol
 	for _, file := range files {
 		found := h.routesOfFile(ctx, file, referring, lists, changed[file], types)
 		for _, e := range found.Endpoints {
+			if boundary.IsMessageKey(e.Key) {
+				// Both ends of a message are of interest: what sends it has
+				// receivers elsewhere, and what takes it senders.
+				if id := e.Role + e.Key + "\x00" + e.From; changed[file][e.From] && !seen[id] {
+					seen[id] = true
+					out = append(out, servedRoute{Key: e.Key, Name: e.Path, Handler: e.From, Message: true, Sends: e.Role == boundary.Calls})
+				}
+				continue
+			}
 			if e.Role != boundary.Serves || seen[e.Key+"\x00"+e.From] {
 				continue
 			}
@@ -333,6 +346,9 @@ func (h *Handler) routesOfFile(ctx context.Context, file string, referring []str
 	}
 	if boundary.ReadsDotNet(file) {
 		found.Merge(boundary.DotNetPartial([]string{file}, func() []string { return boundary.CSharpFiles(h.Root) }, lists.Projects, bsyms, read))
+	}
+	if boundary.ReadsMessages(file) {
+		found.Merge(boundary.Messages([]string{file}, bsyms, read))
 	}
 	found.Merge(boundary.GRPC(lists.Protos, h.withGoPackage(file), bsyms, nil, read, true))
 	if types.carriers[file] {
@@ -458,7 +474,7 @@ func (h *Handler) addRouteCallers(ctx context.Context, ans *linkedAnswer, syms, 
 	if h.Cfg == nil || h.Cfg.WorkspaceServer == "" {
 		return false
 	}
-	routes := h.routesServed(ctx, syms, callers)
+	routes := append(h.routesServed(ctx, syms, callers), messageTypes(syms)...)
 	if len(routes) == 0 {
 		return false
 	}
@@ -469,7 +485,7 @@ func (h *Handler) addRouteCallers(ctx context.Context, ans *linkedAnswer, syms, 
 	for _, grpc := range []bool{false, true} {
 		var kind []servedRoute
 		for _, r := range routes {
-			if r.GRPC == grpc {
+			if r.GRPC == grpc && !r.Message {
 				kind = append(kind, r)
 			}
 		}
@@ -479,7 +495,15 @@ func (h *Handler) addRouteCallers(ctx context.Context, ans *linkedAnswer, syms, 
 		l, rs, scope := h.routeCallers(ctx, h.Cfg.WorkspaceServer, kind)
 		lines, repos, scopes = append(lines, l...), append(repos, rs...), append(scopes, scope)
 	}
-	scope := strings.Join(scopes, "; ")
+	l, rs, scope := h.messageEnds(ctx, h.Cfg.WorkspaceServer, routes)
+	lines, repos = append(lines, l...), append(repos, rs...)
+	if scope != "" {
+		scopes = append(scopes, scope)
+	}
+	if len(scopes) == 0 {
+		return false // a class that is no message, as far as is recorded
+	}
+	scope = strings.Join(scopes, "; ")
 	ans.lines = append(ans.lines, lines...)
 	for _, r := range repos {
 		merged := false
@@ -690,6 +714,8 @@ func matchRouteCalls(sites []linkserver.Site, routes []servedRoute) map[string][
 			}
 			at[id(key, st)] = len(out[key])
 			out[key] = append(out[key], routeCall{site: st})
+		case boundary.IsMessageKey(st.Key):
+			out[st.Key] = append(out[st.Key], routeCall{site: st})
 		case strings.HasPrefix(st.Key, "grpc:"):
 			// The key is the service's simple name. A caller that knows
 			// the contract names its package: another package is another
@@ -801,6 +827,9 @@ func routeRepoLines(repo linkserver.RepoSites, r servedRoute, found []routeCall)
 		tag := "  [HTTP call"
 		if r.GRPC {
 			tag = "  [gRPC call"
+		}
+		if r.Message {
+			tag = "  [sends the message"
 		}
 		if st.Via != "" {
 			tag += ", " + st.Via

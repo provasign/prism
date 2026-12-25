@@ -318,7 +318,7 @@ repository's routes lead to which of its calls to other services:
 - A handler written in place (`app.get("/cart", function (req, res) { … })`) is the statement
   that registers it: a call written inside it, or in a function called from inside it, is its
   own. The other routes registered in the same function do not get it.
-- Not followed: work handed to a queue, a scheduler or an event bus, a function a framework calls
+- Not followed: work handed to a scheduler (a queue or a topic is, from v2.19), a function a framework calls
   by reflection, and a route whose handler the extractor could not name.
 - At most 64 calls on a route and 32 routes on a call. On the 34 public repositories in "What was
   tested" that serve or call something, reach added 6.5 KB to 4.2 MB of bundles.
@@ -354,6 +354,29 @@ uploads that table:
 library call as the URL, or as the end of it, the calls recorded are the ones to that function,
 with the path given there. One step in JavaScript, TypeScript and C#; up to three in Go, Python and
 Rust.
+
+**Queues, topics and messages (format 6, v2.19).** What takes a message is recorded as a
+declaration and what sends one as a reference, under one key: the name of the queue or topic
+(`topic:shipping-task`), or, on .NET buses that route by it, the message's type
+(`event:OrderPaidIntegrationEvent`).
+
+| Language | Read |
+|---|---|
+| Java | `@KafkaListener`, `@RabbitListener` (with `@QueueBinding`), `@JmsListener`, `@SqsListener`, `@ServiceBusListener`, `@Incoming` and `@Outgoing`, listener containers; `KafkaTemplate`, `ProducerRecord`, `RabbitTemplate`, `JmsTemplate`, `StreamBridge` |
+| C# | `IConsumer<T>` (MassTransit), `IHandleMessages<T>` (NServiceBus), `IIntegrationEventHandler<T>` and events that derive from `IntegrationEvent`; Azure Service Bus, Azure Functions triggers, Confluent Kafka, RabbitMQ.Client |
+| JavaScript, TypeScript | kafkajs, amqplib, rabbitmq-amqp-js-client, Azure Service Bus, NestJS patterns |
+| Go | kafka-go, sarama, amqp091, go-amqp, Azure Service Bus, nats |
+| Python | kafka-python, aiokafka, confluent-kafka, pika, Azure Service Bus |
+
+- A name is read from a literal, a constant, or the module's own Spring configuration
+  (`${app.topics.paid}`). A name from the environment is recorded as the variable's
+  (`topic:${order_queue_name}`): two services given the same variable are linked by it, and the
+  answer says that is what matched.
+- A RabbitMQ message is recorded under its exchange and its routing key, and a consumer under its
+  queue. They meet when the routing key is the queue's name, or the binding is on the listener.
+- An event of .NET is recorded as sent where it is made (`new OrderPaidIntegrationEvent(…)`).
+- Not read: IBM MQ's own classes, bindings declared apart from the listener, a mediator that hands
+  events on inside one process, and names computed at run time, which are counted as gaps.
 
 **What the server adds (v2.16).** Beside each bundle the server stores a keyed object: the same
 content arranged so that everything about one key is one byte range, with a table of where each
@@ -968,6 +991,7 @@ because no local file names it.
 | `change-impact` | Every readable uploaded site that uses the symbol, under "consumers in other repositories" |
 | `change-impact` on a Java method that serves an HTTP route (v2.16), or a C#, JavaScript or TypeScript one (v2.17) | The uploaded calls to that route, under their own heading: see [HTTP callers](#http-callers-of-a-route) |
 | `change-impact` on a method that serves a gRPC method, in Go, Java, C#, Python or Node (v2.17) | The uploaded calls to that method, from any of those languages: see [gRPC callers](#grpc-callers-of-a-method) |
+| `change-impact` on a method that takes or sends a message, or on a C# message type (v2.19) | Its receivers and senders in other repositories, under their own headings |
 | `verify` (after a signature change or removal) | The uploaded sites the change reaches. The verdict says they were **not checked** |
 | `test-plan` | A gap line: sites in other repositories whose tests are not traced from here |
 | `lookup` | For a name this repository does not define: where the server knows it is declared, with its signature. Bodies need a checkout or a cache clone |
@@ -1099,7 +1123,7 @@ only `workspace_server` (or `--server`) and a read token.
 
 ```text
 $ prism workspace trace "GET /checkout/{id}"
-// trace GET /checkout/{id}: uploaded repositories only, 3 services away at most; between repositories a call is matched by the service it names or by method and path; inside one, a route leads to a call when its handler reaches it in the call graph (may reach); work handed to a queue or a scheduler is not followed; 3 uploaded repositories searched for callers
+// trace GET /checkout/{id}: uploaded repositories only, 3 services away at most; between repositories a call is matched by the service it names or by method and path; inside one, a route leads to a call when its handler reaches it in the call graph (may reach); a message is matched by the name of its queue, topic or type; work handed to a scheduler is not followed; 3 uploaded repositories searched for callers
 GET /checkout/:id  served by gitlab.example.com/shop/web@d7303652  src/server.js:5
   calls:
     -> GET /api/orders/:id  called at gitlab.example.com/shop/web:src/server.js:6  [service orders]
@@ -1121,7 +1145,7 @@ GET /api/accounts/{accountId}  served by gitlab.example.com/shop/accounts@1100cf
 
 | Argument | Meaning |
 |---|---|
-| `"POST /api/orders"`, `"/api/orders"`, `CartService/AddItem` | The route or rpc to start from. A path with no method is tried with each method |
+| `"POST /api/orders"`, `"/api/orders"`, `CartService/AddItem`, `"topic orders"`, `"message OrderPaid"` (v2.19) | The route, rpc, queue or message to start from. A path with no method is tried with each method |
 | `--down`, `--up` | Only what the route calls, or only who calls it. Both by default |
 | `--depth <n>` | How many services away to go: 3 by default, 6 at most |
 | `--format json` | The same tree as data |
@@ -1299,8 +1323,8 @@ tests and the two-replica test pass on S3, Azure Blob and GCS emulators.
 ## Limits
 
 - Only uploaded repositories are covered, and every answer says so.
-- Calls between services over queues, reflection and dependency injection are not found, as with
-  local links. HTTP and gRPC calls are found as "What a repository uploads" says, and matched, not
+- Reflection and dependency injection between services are not found, as with local links. HTTP and
+  gRPC calls and messages are found as "What a repository uploads" says, and matched, not
   resolved.
 - Only the default branch is answered by Prism's commands.
 - No single sign-on yet; operators issue tokens.

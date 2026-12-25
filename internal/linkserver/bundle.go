@@ -39,21 +39,24 @@ import (
 // its handler leads to (boundary.Reach), and the service a route belongs
 // to. A server that accepts up to 4 is sent the bundle without them.
 // 6 adds the rules of a gateway the repository configures: which public
-// paths go to which service, and as what (boundary.Gateways). A server
+// paths go to which service, and as what (boundary.Gateways); and queues,
+// topics and message types (boundary.Messages), a consumer as a declaration
+// ("topic:orders") and a sender as a reference. A server
 // that accepts up to 5 is sent the bundle without them.
 const FormatVersion = 6
 
 // ReachFormat is the first format that carries reach.
 const ReachFormat = 5
 
-// GatewayFormat is the first format that carries the rules of a gateway.
+// GatewayFormat is the first format that carries the rules of a gateway,
+// and the queues, topics and messages a repository takes from and sends to.
 const GatewayFormat = 6
 
 // keyFormat is the first bundle format that carries a key: 3 for HTTP
-// boundaries, 4 for gRPC, 6 for gateway rules, 0 for a symbol key.
+// boundaries, 4 for gRPC, 6 for gateway rules and messages, 0 for a symbol key.
 func keyFormat(key string) int {
 	switch {
-	case strings.HasPrefix(key, "httpgw:"), strings.HasPrefix(key, "httpgwto:"):
+	case strings.HasPrefix(key, "httpgw:"), strings.HasPrefix(key, "httpgwto:"), boundary.IsMessageKey(key):
 		return GatewayFormat
 	case strings.HasPrefix(key, "grpc:"):
 		return 4
@@ -90,6 +93,8 @@ type BoundarySummary struct {
 	Calls  int `json:"calls"`
 	// Forwards counts the gateway rules (format 6).
 	Forwards int `json:"forwards,omitempty"`
+	// Messages counts the places that take or send a message (format 6).
+	Messages int `json:"messages,omitempty"`
 	// Services are the names the repository's services register under.
 	Services []string      `json:"services,omitempty"`
 	Gaps     []BoundaryGap `json:"gaps,omitempty"` // at most maxBoundaryGaps
@@ -110,7 +115,7 @@ const (
 )
 
 // boundaryKeyPrefixes are the key schemes format 3 adds.
-var boundaryKeyPrefixes = []string{"http:", "httpsvc:", "grpc:", "httpgw:", "httpgwto:"}
+var boundaryKeyPrefixes = []string{"http:", "httpsvc:", "grpc:", "httpgw:", "httpgwto:", "topic:", "event:"}
 
 // IsBoundaryKey reports whether key names a boundary and not a symbol.
 func IsBoundaryKey(key string) bool {
@@ -181,7 +186,7 @@ func (b *Bundle) Downgrade(format int) bool {
 			left := *sum
 			left.Serves, left.Calls = 0, 0
 			if format < GatewayFormat {
-				left.Forwards = 0
+				left.Forwards, left.Messages = 0, 0
 			}
 			for _, d := range defs {
 				if d.Kind == "http-route" || d.Kind == "grpc-method" {
@@ -472,7 +477,7 @@ func BuildAttributed(ctx context.Context, root, repo, ref string, attr Attributo
 	found.Merge(boundary.DotNet(sourceFiles, func() []string { return boundary.ProjectFiles(root) }, bsyms, read))
 	// JavaScript: every tracked source file, not only the indexed ones. A
 	// .vue file has calls and no symbols.
-	nodeFiles := sourceFiles
+	nodeFiles, msgFiles := sourceFiles, sourceFiles
 	for _, f := range sourceFiles {
 		if boundary.ReadsNode(f) {
 			nodeFiles = boundary.NodeFiles(root)
@@ -481,6 +486,7 @@ func BuildAttributed(ctx context.Context, root, repo, ref string, attr Attributo
 	}
 	found.Merge(boundary.Node(nodeFiles, func() []string { return boundary.PackageFiles(root) }, bsyms, read))
 	found.Merge(boundary.Scripts(sourceFiles, func() []string { return boundary.ModuleFiles(root) }, bsyms, read))
+	found.Merge(boundary.Messages(msgFiles, bsyms, read))
 	found.Merge(boundary.Gateways(boundary.GatewayFiles(root), sourceFiles, read))
 	boundary.Shapes(&found, bsyms, read)
 	boundary.Reach(&found, bsyms, read, func(ids []string) []boundary.CallEdge {
@@ -512,15 +518,27 @@ func addBoundaries(b *Bundle, res boundary.Result, read func(file string) []stri
 			text = CleanLine(strings.TrimSpace(strings.TrimRight(src[e.Line-1], "\r")), "")
 		}
 		grpc := strings.HasPrefix(e.Key, "grpc:")
+		message := boundary.IsMessageKey(e.Key)
+		if message {
+			sum.Messages++
+		}
 		if e.Role == boundary.Serves {
 			if e.Service == "" && boundary.NamedByDirectory(e.Framework) {
 				e.Service = boundary.ServiceName(b.Repo[strings.LastIndexByte(b.Repo, '/')+1:])
 			}
-			sum.Serves++
+			if !message {
+				sum.Serves++
+			}
 			d := Def{Key: e.Key, Kind: "http-route", Name: e.Method + " " + e.Path, Signature: text,
 				File: e.File, Line: e.Line, Symbol: e.Symbol, Via: e.Framework, Service: e.Service}
+			if d.Symbol == "" && e.From != "" && !e.Inline {
+				d.Symbol = "#" + e.From // no key across repositories, but a name
+			}
 			for _, o := range e.Reaches {
 				d.Reaches = append(d.Reaches, Reach{Key: o.Key, Target: o.Target, File: o.File, Line: o.Line})
+			}
+			if message {
+				d.Kind, d.Name = "message-consumer", e.Path
 			}
 			if grpc {
 				// The name is the method as the contract names it, with
@@ -539,11 +557,13 @@ func addBoundaries(b *Bundle, res boundary.Result, read func(file string) []stri
 			b.Defs = append(b.Defs, d)
 			continue
 		}
-		sum.Calls++
+		if !message {
+			sum.Calls++
+		}
 		site := Site{Key: e.Key, File: e.File, From: e.From, Line: e.Line, Text: text, Test: isTestPath(e.File),
 			Target: e.Target, Via: e.Framework, Reached: e.ReachedFrom}
 		b.Refs = append(b.Refs, site)
-		if name := boundary.ServiceName(e.Target); name != "" && !grpc {
+		if name := boundary.ServiceName(e.Target); name != "" && !grpc && !message {
 			site.Key, site.Route = boundary.ServiceKey(name), e.Key
 			b.Refs = append(b.Refs, site)
 		}

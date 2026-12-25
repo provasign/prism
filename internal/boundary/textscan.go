@@ -122,6 +122,12 @@ func (f *textFile) str(s string, i int) (value string, holes []string, end int, 
 	if f.lang == "python" {
 		return pyString(s, i)
 	}
+	if f.lang == "js" {
+		return jsString(s, i)
+	}
+	if f.lang == "csharp" {
+		return csString(s, i)
+	}
 	switch q := s[i]; {
 	case q == '`' && f.lang == "go":
 		if j := strings.IndexByte(s[i+1:], '`'); j >= 0 {
@@ -487,6 +493,9 @@ func (t *textScan) value(f *textFile, expr string, at, depth int) (out string, l
 	// A setting with a default: getEnv("ORDERS_URL", "http://orders:8080").
 	if m := txtURL.FindStringSubmatch(expr); m != nil && strings.ContainsAny(expr, "([") {
 		return m[1], true
+	}
+	if m := jsEnv.FindStringSubmatch(expr); m != nil && f.lang == "js" {
+		return "${" + m[1] + "}", false
 	}
 	if m := txtEnv.FindStringSubmatch(expr); m != nil {
 		return "${" + m[1] + "}", false

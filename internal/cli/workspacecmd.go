@@ -737,6 +737,9 @@ func workspaceExport(push bool, args []string) int {
 		fmt.Fprintf(os.Stderr, "workspace push: the server accepts bundle format %d, so %d served and %d called HTTP route(s) and gRPC method(s) were not uploaded; upgrade the link server to record them\n",
 			sent, serves, calls)
 	}
+	if before.Messages > 0 && sent < linkserver.GatewayFormat {
+		fmt.Fprintf(os.Stderr, "workspace push: the server accepts bundle format %d, so %d place(s) that take or send a message were not uploaded; upgrade the link server\n", sent, before.Messages)
+	}
 	if before.Forwards > 0 && sent < linkserver.GatewayFormat {
 		fmt.Fprintf(os.Stderr, "workspace push: the server accepts bundle format %d, so %d gateway rule(s) were not uploaded and calls through the gateway are not linked; upgrade the link server\n", sent, before.Forwards)
 	}
@@ -751,6 +754,9 @@ func workspaceExport(push bool, args []string) int {
 	if s := b.Boundaries; s != nil && s.Serves+s.Calls > 0 {
 		// The routes are among the declarations, the calls among the references.
 		routes = fmt.Sprintf(", including %d served and %d called HTTP route(s) and gRPC method(s)", s.Serves, s.Calls)
+	}
+	if s := b.Boundaries; s != nil && s.Messages+s.Forwards > 0 {
+		routes += fmt.Sprintf(", %d place(s) that take or send a message, %d gateway rule(s)", s.Messages, s.Forwards)
 	}
 	fmt.Printf("pushed %s@%s (%s) to %s: %d reference(s), %d declaration(s)%s\n", b.Repo, shortSHA(b.SHA), branch, server, len(b.Refs), len(b.Defs), routes)
 	return 0

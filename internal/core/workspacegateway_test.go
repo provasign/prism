@@ -109,3 +109,37 @@ func TestLookupAndCallersThroughAGateway(t *testing.T) {
 		t.Fatalf("callers:\n%s\n%s", text, scope)
 	}
 }
+
+// A service takes an order over HTTP and sends a message; another takes it.
+func TestTraceAndImpactAcrossAQueue(t *testing.T) {
+	const post, topic = "http:POST /orders", "topic:orders.new"
+	send := linkserver.Site{Key: topic, File: "shop.js", Line: 9, Text: "send()", Via: "kafka", From: "place", Reached: []string{post}}
+	take := linkserver.Def{Key: topic, Kind: "message-consumer", Name: "topic orders.new", File: "ship.py", Line: 4, Via: "kafka", Symbol: "#ship"}
+	server := traceServer(t,
+		linkserver.Bundle{Repo: "example.org/shop", Refs: []linkserver.Site{send},
+			Defs: []linkserver.Def{route(post, "POST /orders", "shop.js", "shop", linkserver.Reach{Key: topic, File: "shop.js", Line: 9})}},
+		linkserver.Bundle{Repo: "example.org/shipping", Defs: []linkserver.Def{take}})
+	res, err := TraceRoute(context.Background(), server, "POST /orders", TraceOptions{Down: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if out := res.Text(); !strings.Contains(out, "-> topic orders.new  sent at example.org/shop:shop.js:9  [queue or topic name]") || !strings.Contains(out, "taken by example.org/shipping@0123abc  ship  ship.py:4") {
+		t.Fatalf("down:\n%s", out)
+	}
+	res, err = TraceRoute(context.Background(), server, "queue Orders.New", TraceOptions{Up: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if out := res.Text(); !strings.Contains(out, "sent by:") || !strings.Contains(out, "inside POST /orders  served by example.org/shop@") {
+		t.Fatalf("up:\n%s", out)
+	}
+	h := &Handler{Root: t.TempDir(), Cfg: &config.Config{WorkspaceServer: server}}
+	lines, repos, scope := h.messageEnds(context.Background(), server, []servedRoute{{Key: topic, Name: "topic orders.new", Handler: "place", Message: true, Sends: true}})
+	if text := strings.Join(lines, "\n"); !strings.Contains(text, "// receivers of topic orders.new (sent by place)") || !strings.Contains(text, "ship.py:4") || strings.Contains(text, "senders") || len(repos) != 1 || scope != "receivers of topic orders.new: 1" {
+		t.Fatalf("receivers:\n%s\n%s", text, scope)
+	}
+	// A class that is no message says nothing.
+	if lines, _, scope := h.messageEnds(context.Background(), server, []servedRoute{{Key: "event:order", Name: "message Order", Message: true}}); len(lines) != 0 || scope != "" {
+		t.Fatalf("an ordinary class: %v %q", lines, scope)
+	}
+}

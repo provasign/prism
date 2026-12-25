@@ -239,8 +239,19 @@ func (h *Handler) serverDeclarations(ctx context.Context, q lookupQuery) string 
 
 var (
 	routeAsked = regexp.MustCompile(`^(?i:(GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS)\s+)?(/\S*)$`)
-	rpcAsked   = regexp.MustCompile(`^(?:[\w.]+\.)?([A-Za-z_]\w*)/([A-Za-z_]\w*)$`)
+	// "topic shipping-task", "message OrderPaidIntegrationEvent".
+	messageAsked = regexp.MustCompile(`^(?i:(topic|queue|event|message))\s+(\S+)$`)
+	rpcAsked     = regexp.MustCompile(`^(?:[\w.]+\.)?([A-Za-z_]\w*)/([A-Za-z_]\w*)$`)
 )
+
+// messageKeys are the keys of a queue, topic or message asked about by name.
+func messageKeys(kind, name string) []string {
+	switch strings.ToLower(kind) {
+	case "topic", "queue":
+		return []string{boundary.TopicKey(name)}
+	}
+	return []string{boundary.EventKey(name)}
+}
 
 // serverRoute answers a lookup of an HTTP route ("POST /api/orders") or a
 // gRPC method ("CartService/AddItem") from the link server: which uploaded
@@ -266,6 +277,8 @@ func (h *Handler) serverRoute(ctx context.Context, name string) string {
 		for _, v := range verbs {
 			keys = append(keys, boundary.Key(v, m[2]))
 		}
+	} else if m := messageAsked.FindStringSubmatch(name); m != nil {
+		keys, sure = messageKeys(m[1], m[2]), true
 	} else if m := rpcAsked.FindStringSubmatch(name); m != nil {
 		keys = append(keys, boundary.GRPCKey(m[1], m[2]))
 	} else {
@@ -302,7 +315,11 @@ func (h *Handler) serverRoute(ctx context.Context, name string) string {
 				if r.Repo == self {
 					where = "this repository, as uploaded"
 				}
-				line := fmt.Sprintf("%s is served by %s@%s (%s) at %s:%d", linkserver.CleanName(d.Name, 512), linkserver.CleanName(r.Repo, 256),
+				verb := "served"
+				if boundary.IsMessageKey(d.Key) {
+					verb = "taken"
+				}
+				line := fmt.Sprintf("%s is %s by %s@%s (%s) at %s:%d", linkserver.CleanName(d.Name, 512), verb, linkserver.CleanName(r.Repo, 256),
 					linkserver.CleanName(sha, 128), where, linkserver.CleanName(d.File, 1024), d.Line)
 				if sym := linkserver.CleanName(d.Symbol, 1024); sym != "" {
 					line += ", handler " + linkserver.KeyLeafPath(sym)
@@ -353,6 +370,9 @@ func (h *Handler) serverRoute(ctx context.Context, name string) string {
 		return ""
 	}
 	if len(lines) == 0 {
+		if messageAsked.MatchString(name) {
+			return strings.TrimSpace(fmt.Sprintf("No uploaded repository takes %s, as the link server records it.%s", name, tail))
+		}
 		return strings.TrimSpace(fmt.Sprintf("No uploaded repository serves %s, as the link server records it (a route is recorded when its path is written in the code, in a supported framework).%s", name, tail))
 	}
 	return strings.Join(lines, "\n") + strings.TrimRight("\n"+strings.TrimSpace(tail), "\n")
