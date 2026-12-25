@@ -143,3 +143,48 @@ func TestTraceAndImpactAcrossAQueue(t *testing.T) {
 		t.Fatalf("an ordinary class: %v %q", lines, scope)
 	}
 }
+
+// A use counts when its file sees the namespace the library declares the
+// type in: another library's Money is another type.
+func TestCSharpUsesNeedTheNamespace(t *testing.T) {
+	use := func(file string, line int, name string) linkserver.Site {
+		return linkserver.Site{Key: "csuse:" + name, File: file, Line: line, Text: name}
+	}
+	see := func(file, ns string) linkserver.Site { return linkserver.Site{Key: "csns:" + ns, File: file, Line: 1} }
+	server := traceServer(t,
+		linkserver.Bundle{Repo: "example.org/app", Refs: []linkserver.Site{
+			see("a.cs", "Acme.Shared"), use("a.cs", 5, "Money"), use("a.cs", 5, "Money.Add"), use("a.cs", 9, "Money.Money"), use("a.cs", 11, "~Round"),
+			see("b.cs", "Other.Lib"), use("b.cs", 7, "Money")}})
+	h := &Handler{Root: t.TempDir(), Cfg: &config.Config{WorkspaceServer: server}}
+	ask := func(names ...string) string {
+		lines, _, scope := h.csharpUses(context.Background(), server, []linkTarget{{Namespace: "Acme.Shared", Uses: names}})
+		return strings.Join(lines, "\n") + "\n" + scope
+	}
+	if out := ask("Money", "Money.Money"); !strings.Contains(out, "a.cs:5") || !strings.Contains(out, "a.cs:9") || strings.Contains(out, "b.cs") || !strings.Contains(out, "2 C# use(s) in 1 of 1") {
+		t.Fatalf("the type:\n%s", out)
+	}
+	if out := ask("MoneyMath.Round", "~Round"); !strings.Contains(out, "a.cs:11") || !strings.Contains(out, "[extension method, by its name]") {
+		t.Fatalf("an extension method:\n%s", out)
+	}
+	if out := ask("Money.Subtract"); !strings.Contains(out, "0 C# use(s)") {
+		t.Fatalf("a member nobody uses:\n%s", out)
+	}
+}
+
+// Two services with an orders table each: what is known to be another
+// database is left out, and what is not known is shown as that.
+func TestTableUsesByDatabase(t *testing.T) {
+	at := func(file, db string) linkserver.Site {
+		return linkserver.Site{Key: "table:orders", File: file, Line: 3, Via: "sql read", Target: db}
+	}
+	server := traceServer(t,
+		linkserver.Bundle{Repo: "example.org/same", Refs: []linkserver.Site{at("same.go", "database shop"), {Key: "table:orders", File: "same.go", Line: 8, Via: "sql write", Target: "database shop", From: "save"}}},
+		linkserver.Bundle{Repo: "example.org/other", Refs: []linkserver.Site{at("other.go", "database crm")}},
+		linkserver.Bundle{Repo: "example.org/unknown", Refs: []linkserver.Site{at("unknown.go", "")}})
+	h := &Handler{Root: t.TempDir(), Cfg: &config.Config{WorkspaceServer: server}}
+	lines, repos, scope := h.tableUses(context.Background(), server, []servedRoute{{Key: "table:orders", Name: "table orders", Handler: "Order", Table: true, Database: "database shop"}})
+	text := strings.Join(lines, "\n")
+	if !strings.Contains(text, "example.org/same:same.go:3,8  [sql read, sql write; database shop]  in save") || !strings.Contains(text, "unknown.go:3  [sql read]") || strings.Contains(text, "other.go") || len(repos) != 2 || !strings.Contains(scope, "2 file(s) in 2 of 3") {
+		t.Fatalf("%s\n%s", text, scope)
+	}
+}

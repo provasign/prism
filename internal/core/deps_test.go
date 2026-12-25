@@ -183,7 +183,7 @@ func TestLinkTargetCSharpUnsupported(t *testing.T) {
 		t.Fatalf("csharp keys %v, want none", tg.Keys)
 	}
 	_, fallback, why := sortLinkTargets([]linkTarget{tg}, true, map[string]bool{}, map[string]bool{"csharp": true})
-	if len(fallback) != 1 || why != "C# references across repositories are not supported" {
+	if len(fallback) != 1 || why != "C# references are recorded in uploads to a link server, not in a linked checkout's index" {
 		t.Errorf("fallback %v, why %q", fallback, why)
 	}
 }

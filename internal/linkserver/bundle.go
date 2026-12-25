@@ -56,7 +56,7 @@ const GatewayFormat = 6
 // boundaries, 4 for gRPC, 6 for gateway rules and messages, 0 for a symbol key.
 func keyFormat(key string) int {
 	switch {
-	case strings.HasPrefix(key, "httpgw:"), strings.HasPrefix(key, "httpgwto:"), boundary.IsNamedKey(key):
+	case strings.HasPrefix(key, "httpgw:"), strings.HasPrefix(key, "httpgwto:"), boundary.IsNamedKey(key), boundary.IsCSharpKey(key):
 		return GatewayFormat
 	case strings.HasPrefix(key, "grpc:"):
 		return 4
@@ -420,7 +420,7 @@ func BuildAttributed(ctx context.Context, root, repo, ref string, attr Attributo
 	files := map[string][]string{}
 	for _, ref := range refs {
 		if strings.HasPrefix(ref.Key, "cs:") {
-			continue // C# references are not supported (grove.UnsupportedRefKey)
+			continue // the index has few of C#'s: boundary.CSharpRefs reads them below
 		}
 		src, ok := files[ref.File]
 		if !ok {
@@ -507,6 +507,20 @@ func BuildAttributed(ctx context.Context, root, repo, ref string, attr Attributo
 		return out
 	})
 	addBoundaries(&b, found, read)
+	var csharp []string // with the files that only import: global usings
+	for _, f := range sourceFiles {
+		if boundary.ReadsDotNet(f) {
+			csharp = boundary.CSharpFiles(root)
+			break
+		}
+	}
+	for _, ref := range boundary.CSharpRefs(csharp, func() []string { return boundary.ProjectFiles(root) }, bsyms, read) {
+		s := Site{Key: ref.Key, File: ref.File, From: ref.From, Line: ref.Line, Test: isTestPath(ref.File)}
+		if src := read(ref.File); ref.Line >= 1 && ref.Line <= len(src) && !strings.HasPrefix(ref.Key, "csns:") && !s.Test {
+			s.Text = CleanLine(strings.TrimSpace(strings.TrimRight(src[ref.Line-1], "\r")), keyLeaf(ref.Key))
+		}
+		b.Refs = append(b.Refs, s)
+	}
 	sort.SliceStable(b.Defs, func(i, j int) bool { return b.Defs[i].Key < b.Defs[j].Key })
 	return b, nil
 }

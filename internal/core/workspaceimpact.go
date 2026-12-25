@@ -12,6 +12,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/provasign/prism/v2/internal/boundary"
 	"github.com/provasign/prism/v2/internal/grove"
 	"github.com/provasign/prism/v2/internal/linkserver"
 	"github.com/provasign/prism/v2/internal/textsearch"
@@ -34,11 +35,42 @@ import (
 
 // linkTarget is one symbol of a change set, as other repositories may know it.
 type linkTarget struct {
-	Keys     []string // cross-repository keys; empty when this kind has none
-	Name     string   // the identifier at a use site
-	Owner    string   // enclosing type, "" for a top-level symbol
-	Language string
-	Kind     string
+	Keys []string // cross-repository keys; empty when this kind has none
+	// Namespace and Uses are for C#, whose references are read from source
+	// when a repository is uploaded and are in no local index.
+	Namespace string
+	Uses      []string
+	Name      string // the identifier at a use site
+	Owner     string // enclosing type, "" for a top-level symbol
+	Language  string
+	Kind      string
+}
+
+// csharpNames are the names other repositories use a C# symbol by, and the
+// namespace their file has to see.
+func csharpNames(root, file, kind, qualified string) (ns string, names []string) {
+	data, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(file)))
+	if err != nil || qualified == "" {
+		return "", nil
+	}
+	segs := strings.Split(qualified, ".")
+	switch kind {
+	case "class", "record", "struct", "interface", "enum", "type":
+		if n := len(segs); n > 1 && segs[n-1] == segs[n-2] {
+			segs = segs[:n-1]
+		}
+	}
+	if len(segs) > 2 {
+		segs = segs[len(segs)-2:] // a nested type is used by its own name
+	}
+	names = []string{strings.Join(segs, ".")}
+	if len(segs) == 1 {
+		names = append(names, segs[0]+"."+segs[0]) // made with new
+		if short := strings.TrimSuffix(segs[0], "Attribute"); short != segs[0] {
+			names = append(names, short) // [Audited]
+		}
+	}
+	return boundary.CSharpNamespaceOf(string(data)), names
 }
 
 func targetFor(root, language, kind, file, qualified string) linkTarget {
@@ -52,7 +84,8 @@ func targetFor(root, language, kind, file, qualified string) linkTarget {
 		t.Language = languageOfFile(file)
 	}
 	if t.Language == "csharp" {
-		t.Keys = nil // not supported: other repositories are searched for the name
+		t.Keys = nil
+		t.Namespace, t.Uses = csharpNames(root, file, kind, qualified)
 	}
 	if kind == "constructor" && len(segs) >= 2 {
 		t.Name, t.Owner = segs[len(segs)-2], ""
@@ -143,7 +176,11 @@ func (h *Handler) targetsOf(syms []grove.SymbolRecord) []linkTarget {
 			continue
 		}
 		seen[id] = true
-		out = append(out, targetFor(h.Root, s.Language, s.Kind, s.FilePath, s.QualifiedName))
+		t := targetFor(h.Root, s.Language, s.Kind, s.FilePath, s.QualifiedName)
+		if len(t.Uses) > 0 && strings.Contains(s.Signature, "(this ") {
+			t.Uses = append(t.Uses, "~"+s.Name) // an extension method, called on what it extends
+		}
+		out = append(out, t)
 	}
 	return out
 }
@@ -290,7 +327,6 @@ func (h *Handler) linkedAnswer(ctx context.Context, targets []linkTarget) linked
 		}
 	}
 	sort.Strings(keys)
-
 	results := make([]rootAnswer, len(linked))
 	var wg sync.WaitGroup
 	sem := make(chan struct{}, 8)
@@ -390,6 +426,11 @@ func (h *Handler) linkedAnswer(ctx context.Context, targets []linkTarget) linked
 		if !ok {
 			ans.incomplete = true
 		}
+	} else if server != "" && csharpTargets(targets) {
+		lines, repos, scope := h.csharpUses(ctx, server, targets)
+		ans.lines = append(ans.lines, lines...)
+		ans.repos = append(ans.repos, repos...)
+		parts = append(parts, scope)
 	} else if server != "" {
 		parts = append(parts, "link server not asked (this kind of symbol has no cross-repository records)")
 	} else {
@@ -671,7 +712,7 @@ func kindReason(t linkTarget) string {
 		return "this kind of symbol has no cross-repository records"
 	}
 	if t.Language == "csharp" {
-		return "C# references across repositories are not supported"
+		return "C# references are recorded in uploads to a link server, not in a linked checkout's index"
 	}
 	return t.Language + " has no cross-repository records"
 }
