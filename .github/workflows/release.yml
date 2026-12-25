@@ -12,15 +12,13 @@ env:
   # REL-09: no local paths in the binary, VCS stamp on, fixed ldflags.
   LDFLAGS_BASE: "-s -w -X github.com/provasign/prism/v2/internal/version.Version=${{ github.ref_name }}"
 jobs:
-  gate:
-    name: Gate (tests + engine invariants)
+  # The two halves of the gate and every build start together. publish and
+  # image wait for both halves, so nothing is public before they pass.
+  gate-tests:
+    name: Gate (tests)
     runs-on: ubuntu-latest
     env:
       GOWORK: "off"
-      # The research repository's commit holding the invariant suite and its
-      # ground truth. Bump deliberately, like a dependency.
-      RESEARCH_SHA: "193af22a872b900ef242afae5bfc1586f25bf9eb"
-      ASTKIT_DECOY_VERSION: "v0.16.9"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
@@ -35,6 +33,22 @@ jobs:
           key: m2-${{ runner.os }}-${{ runner.arch }}-v1
       - name: Test (race detector, pinned Grove)
         run: go test ./... -count=1 -race -timeout 900s
+
+  gate-invariants:
+    name: Gate (engine invariants)
+    runs-on: ubuntu-latest
+    env:
+      GOWORK: "off"
+      # The research repository's commit holding the invariant suite and its
+      # ground truth. Bump deliberately, like a dependency.
+      RESEARCH_SHA: "193af22a872b900ef242afae5bfc1586f25bf9eb"
+      ASTKIT_DECOY_VERSION: "v0.16.9"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: true
       - name: Build candidate
         run: go build -o /tmp/prism-candidate ./cmd/prism
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -70,7 +84,6 @@ jobs:
         run: python3 harness/scoring/ci_invariants.py --corpus-root /tmp/ci-corpus --prism /tmp/prism-candidate --decoy-injector /usr/local/bin/decoy
 
   build-linux:
-    needs: gate
     name: Build linux/${{ matrix.goarch }}
     runs-on: ubuntu-latest
     strategy:
@@ -111,12 +124,11 @@ jobs:
           path: dist/
 
   build-darwin:
-    needs: gate
-    name: Build darwin/${{ matrix.goarch }}
-    runs-on: macos-latest
-    strategy:
-      matrix:
-        goarch: [amd64, arm64]
+    name: Build darwin/amd64 and arm64
+    # Not macos-latest: from 2026-12-23 to 25 about 4 in 10 jobs there were
+    # cancelled after 15 minutes without a runner, and none of 42 on
+    # macos-15-intel. The macOS SDK is universal, so one machine links both.
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
@@ -125,19 +137,23 @@ jobs:
       - name: Build
         env:
           GOOS: darwin
-          GOARCH: ${{ matrix.goarch }}
           CGO_ENABLED: "1"
-          CC: ${{ matrix.goarch == 'amd64' && 'clang -arch x86_64' || 'clang -arch arm64' }}
         run: |
           mkdir -p dist
-          go build -trimpath -buildvcs=true -ldflags="${LDFLAGS_BASE}" -o "dist/prism-${{ github.ref_name }}-darwin-${{ matrix.goarch }}" ./cmd/prism
+          for arch in amd64 arm64; do
+            cc="clang -arch x86_64"; [ "$arch" = arm64 ] && cc="clang -arch arm64"
+            GOARCH=$arch CC="$cc" go build -trimpath -buildvcs=true -ldflags="${LDFLAGS_BASE}" -o "dist/prism-${{ github.ref_name }}-darwin-$arch" ./cmd/prism
+          done
+          # This machine runs the Intel binary. The arm64 one it can only
+          # check for the signature arm64 macOS requires.
+          "dist/prism-${{ github.ref_name }}-darwin-amd64" --version
+          codesign --verify --strict "dist/prism-${{ github.ref_name }}-darwin-arm64"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: prism-darwin-${{ matrix.goarch }}
+          name: prism-darwin
           path: dist/
 
   build-windows:
-    needs: gate
     name: Build windows/${{ matrix.goarch }}
     runs-on: ${{ matrix.runner }}
     strategy:
@@ -175,7 +191,7 @@ jobs:
   # The Dockerfile cross-compiles from the runner's platform (a static cgo
   # build, like build-linux), so no QEMU is needed.
   image:
-    needs: gate
+    needs: [gate-tests, gate-invariants]
     name: Container image (ghcr.io)
     runs-on: ubuntu-latest
     permissions:
@@ -215,7 +231,7 @@ jobs:
   # checksums.txt was not.
   publish:
     name: Publish release
-    needs: [build-linux, build-darwin, build-windows]
+    needs: [gate-tests, gate-invariants, build-linux, build-darwin, build-windows]
     runs-on: ubuntu-latest
     permissions:
       contents: write
