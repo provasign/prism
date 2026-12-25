@@ -39,6 +39,7 @@ func TestLinkServerHTTPRouteCallers(t *testing.T) {
 		return dir
 	}
 	accounts := service("accounts", "version: 2\nworkspace_server: "+server+"\n", map[string]string{
+		"src/main/resources/application.yml": "spring:\n  application:\n    name: accounts\n",
 		"src/main/java/com/acme/accounts/AccountController.java": `package com.acme.accounts;
 
 @RestController
@@ -66,6 +67,14 @@ public interface AccountsClient {
     Object account(@PathVariable("id") String id);
 }
 `,
+		"src/main/java/com/acme/orders/StatisticsClient.java": `package com.acme.orders;
+
+@FeignClient(name = "statistics-service")
+public interface StatisticsClient {
+    @PutMapping("/statistics/{accountName}")
+    void save(@PathVariable("accountName") String name, Object stats);
+}
+`,
 		"src/test/java/com/acme/orders/AccountsIT.java": `package com.acme.orders;
 
 class AccountsIT {
@@ -85,6 +94,22 @@ public class OldAccounts {
     public String read(@PathVariable String no) { return no; }
 }
 `})
+	// A service whose context path (/statistics) is set outside its
+	// repository: its code and its callers disagree about the path, and
+	// agree about its name.
+	stats := service("stats", "version: 2\nworkspace_server: "+server+"\n", map[string]string{
+		"src/main/resources/bootstrap.yml": "spring:\n  application:\n    name: statistics-service\n",
+		"src/main/java/com/acme/stats/StatisticsController.java": `package com.acme.stats;
+
+@RestController
+public class StatisticsController {
+    @PutMapping("/{accountName}")
+    public void save(@PathVariable String accountName, @RequestBody Object stats) {}
+
+    @GetMapping("/current")
+    public Object current() { return null; }
+}
+`})
 	b := pushConsumer(t, orders, server, "example.org/pay/orders")
 	if !bundleHasKey(b, "http:GET /api/accounts/{}") {
 		t.Fatalf("the orders bundle has no call to the route: %+v", b.Refs)
@@ -101,13 +126,13 @@ public class OldAccounts {
 	out := libraryImpact(t, accounts, "AccountController.get")
 	requireLines(t, out,
 		"consumers in other repositories",
-		"// HTTP callers of GET /api/accounts/{accountId} (served by AccountController.get), matched by method and path, not resolved by a compiler:",
-		"// the same method and path is also served by example.org/pay/legacy (OldAccounts.read): a call below may be to that service",
+		"// HTTP callers of GET /api/accounts/{accountId} (served by AccountController.get), matched by service name or by method and path, not resolved by a compiler:",
+		"// the same method and path is also served by example.org/pay/legacy (OldAccounts.read): a call below that does not name this service may be to that one",
 		"// repo example.org/pay/orders@",
-		`example.org/pay/orders:src/main/java/com/acme/orders/AccountsClient.java:5: @GetMapping("/accounts/{id}")  [in AccountsClient.account]  [HTTP call, feign, to accounts]`,
+		`example.org/pay/orders:src/main/java/com/acme/orders/AccountsClient.java:5: @GetMapping("/accounts/{id}")  [in AccountsClient.account]  [HTTP call, feign, to accounts, this service]`,
 		// A call in a test, through RestTemplate with the URL in a constant.
 		`example.org/pay/orders:src/test/java/com/acme/orders/AccountsIT.java:7: rest.getForObject(URL, String.class, "7");  [in AccountsIT.reads]  [HTTP call, resttemplate, to localhost]  [test]`,
-		"HTTP callers of GET /api/accounts/{accountId}: 2 call(s) in 1 of 3 uploaded repositories, matched by method and path",
+		"HTTP callers of GET /api/accounts/{accountId}: 2 call(s) in 1 of 3 uploaded repositories, matched by service name or by method and path",
 		"1 of them uploaded without HTTP calls (an older prism), not searched",
 	)
 	if strings.Contains(out, "also served by accounts") || strings.Contains(out, "// repo accounts@") {
@@ -129,6 +154,21 @@ public class OldAccounts {
 	if strings.Contains(out, "HTTP") {
 		t.Fatalf("a method that serves no route got an HTTP answer:\n%s", out)
 	}
+	// The call is written under /statistics, the handler is not: they meet
+	// on the service's name. Nothing else serves it, so no other is named.
+	out = libraryImpact(t, stats, "StatisticsController.save")
+	requireLines(t, out,
+		"// HTTP callers of PUT /{accountName} (served by StatisticsController.save), matched by service name or by method and path, not resolved by a compiler:",
+		`example.org/pay/orders:src/main/java/com/acme/orders/StatisticsClient.java:5: @PutMapping("/statistics/{accountName}")  [in StatisticsClient.save]  [HTTP call, feign, to statistics-service, this service, under /statistics]`,
+		"HTTP callers of PUT /{accountName}: 1 call(s) in 1 of 4 uploaded repositories",
+	)
+	if strings.Contains(out, "also served by") || strings.Contains(out, "AccountsClient") {
+		t.Fatalf("the statistics answer names another service or lists another service's call:\n%s", out)
+	}
+	// Another route of the same service, which that client does not call.
+	out = libraryImpact(t, stats, "StatisticsController.current")
+	requireLines(t, out, "HTTP callers of GET /current: 0 call(s) in 0 of 4 uploaded repositories")
+
 	// A link server from before HTTP routes answers the key with nothing.
 	// That is not "nobody calls it".
 	older := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

@@ -33,6 +33,7 @@ func Java(syms []Symbol, refs []Ref, read func(file string) []string) Result {
 			javaCall(x, r, byName, &res)
 		}
 	}
+	placeServices(&res, read)
 	res.sort()
 	return res
 }

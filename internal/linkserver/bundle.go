@@ -59,9 +59,11 @@ type Bundle struct {
 // BoundarySummary says what the boundary extraction found, and what it saw
 // and could not turn into a key.
 type BoundarySummary struct {
-	Serves int           `json:"serves"`
-	Calls  int           `json:"calls"`
-	Gaps   []BoundaryGap `json:"gaps,omitempty"` // at most maxBoundaryGaps
+	Serves int `json:"serves"`
+	Calls  int `json:"calls"`
+	// Services are the names the repository's services register under.
+	Services []string      `json:"services,omitempty"`
+	Gaps     []BoundaryGap `json:"gaps,omitempty"` // at most maxBoundaryGaps
 	// GapCount counts every gap, listed or not.
 	GapCount int `json:"gapCount,omitempty"`
 }
@@ -76,7 +78,7 @@ type BoundaryGap struct {
 const maxBoundaryGaps = 500
 
 // boundaryKeyPrefixes are the key schemes format 3 adds.
-var boundaryKeyPrefixes = []string{"http:"}
+var boundaryKeyPrefixes = []string{"http:", "httpsvc:"}
 
 // IsBoundaryKey reports whether key names a boundary and not a symbol.
 func IsBoundaryKey(key string) bool {
@@ -97,7 +99,7 @@ func (b *Bundle) Downgrade(format int) bool {
 	refs := b.Refs[:0:0]
 	for _, r := range b.Refs {
 		if !IsBoundaryKey(r.Key) {
-			r.Target, r.Via = "", ""
+			r.Target, r.Via, r.Route = "", "", ""
 			refs = append(refs, r)
 		}
 	}
@@ -208,9 +210,14 @@ type Site struct {
 	Own bool `json:"own,omitempty"`
 	// Format 3, on a call across a boundary: Target is what names the
 	// other side in the code (a service name, a host, "${property}"; ""
-	// when the code does not say), Via the client library.
+	// when the code does not say), Via the client library. A call that
+	// names a service is recorded a second time under the service's key
+	// ("httpsvc:accounts"), with Route holding the call's own key: the
+	// path in the calling code may carry a prefix the serving code does
+	// not (a context path, a gateway), and the name is what both share.
 	Target string `json:"target,omitempty"`
 	Via    string `json:"via,omitempty"`
+	Route  string `json:"route,omitempty"`
 }
 
 // Def is one symbol a repository declares that others can reference.
@@ -344,8 +351,22 @@ func addBoundaries(b *Bundle, res boundary.Result, read func(file string) []stri
 			continue
 		}
 		sum.Calls++
-		b.Refs = append(b.Refs, Site{Key: e.Key, File: e.File, From: e.From, Line: e.Line, Text: text, Test: isTestPath(e.File),
-			Target: e.Target, Via: e.Framework})
+		site := Site{Key: e.Key, File: e.File, From: e.From, Line: e.Line, Text: text, Test: isTestPath(e.File),
+			Target: e.Target, Via: e.Framework}
+		b.Refs = append(b.Refs, site)
+		if name := boundary.ServiceName(e.Target); name != "" {
+			site.Key, site.Route = boundary.ServiceKey(name), e.Key
+			b.Refs = append(b.Refs, site)
+		}
+	}
+	for _, svc := range res.Services {
+		text := ""
+		if src := read(svc.File); svc.Line >= 1 && svc.Line <= len(src) {
+			text = CleanLine(strings.TrimSpace(strings.TrimRight(src[svc.Line-1], "\r")), "")
+		}
+		sum.Services = append(sum.Services, svc.Name)
+		b.Defs = append(b.Defs, Def{Key: boundary.ServiceKey(svc.Name), Kind: "http-service", Name: svc.Name, Signature: text,
+			File: svc.File, Line: svc.Line, Via: "spring-boot"})
 	}
 	for i, g := range res.Gaps {
 		if i == maxBoundaryGaps {
