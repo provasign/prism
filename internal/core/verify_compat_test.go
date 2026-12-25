@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/provasign/prism/v2/internal/config"
@@ -270,5 +271,51 @@ func TestVerifyGoChangedResultSkipsCallersThatDiscardIt(t *testing.T) {
 	m := variadicVerify(t, base, edit)
 	if m["verdict"] == "complete" || len(anySlice(m["missedSites"])) != 1 {
 		t.Fatalf("a caller that uses the changed result was not flagged: %v", m)
+	}
+}
+
+func TestCallEnd(t *testing.T) {
+	src := strings.Split(`r, ok := runLineTool(ctx, root, os.Args[0],
+	[]string{"-test.run=^Helper$"},
+	[]string{"A=1"}, "",
+	Options{MaxHits: 10})
+results <- result{r, ok}
+go run(ctx, func() {
+	work()
+})
+x := f(1, 2)
+y := g(a,
+	b`, "\n")
+	at := func(n int) string {
+		if n < 1 || n > len(src) {
+			return ""
+		}
+		return src[n-1]
+	}
+	for line, want := range map[int]int{1: 4, 5: 5, 6: 6, 9: 9, 10: 10} {
+		if got := callEnd(at, line); got != want {
+			t.Errorf("callEnd(%d) = %d, want %d", line, got, want)
+		}
+	}
+}
+
+// A call whose arguments run over several lines gains an argument on a
+// line of its own. The call was edited; the line that names the callee was
+// not. An untouched call in the same function is still a missed site.
+func TestVerifyCallEditedOnAContinuationLine(t *testing.T) {
+	base := map[string]string{
+		"core/core.go": "package core\n\nfunc F(a int) int { return a }\n",
+		"use/use.go":   "package use\n\nimport \"example.com/v/core\"\n\nfunc Run() int {\n\treturn core.F(\n\t\t1,\n\t)\n}\n",
+	}
+	core := "package core\n\nfunc F(a int, b string) int { return a }\n"
+	m := variadicVerify(t, base, map[string]string{"core/core.go": core,
+		"use/use.go": "package use\n\nimport \"example.com/v/core\"\n\nfunc Run() int {\n\treturn core.F(\n\t\t1, \"x\",\n\t)\n}\n"})
+	if m["verdict"] != "complete" || len(anySlice(m["missedSites"])) != 0 {
+		t.Fatalf("a call edited on its second line was flagged: %v", m)
+	}
+	m = variadicVerify(t, base, map[string]string{"core/core.go": core,
+		"use/use.go": "package use\n\nimport \"example.com/v/core\"\n\nfunc Run() int {\n\treturn core.F(\n\t\t1,\n\t)\n}\n\n// a new comment\n"})
+	if m["verdict"] == "complete" || len(anySlice(m["missedSites"])) != 1 {
+		t.Fatalf("an untouched call was not flagged: %v", m)
 	}
 }
