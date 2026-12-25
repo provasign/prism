@@ -36,9 +36,35 @@ var openAPIMethods = map[string]bool{"get": true, "put": true, "post": true, "de
 // under target/ is not read; a directory that is not a git checkout is
 // walked, without its build directories.
 func SpecFiles(root string) []string {
+	candidates := trackedFiles(root, ".yaml", ".yml", ".json")
+	var out []string
+	head := make([]byte, 4096)
+	for _, rel := range candidates {
+		f, err := os.Open(filepath.Join(root, filepath.FromSlash(rel)))
+		if err != nil {
+			continue
+		}
+		n, _ := f.Read(head)
+		f.Close()
+		if looksLikeSpec(head[:n]) {
+			out = append(out, rel)
+		}
+	}
+	return out
+}
+
+// trackedFiles lists a checkout's files with one of the extensions,
+// sorted: the tracked ones, or for a directory that is not a git checkout,
+// every one outside its build directories.
+func trackedFiles(root string, exts ...string) []string {
 	var candidates []string
-	cmd := exec.Command("git", "-C", root, "ls-files", "-z", "--", "*.yaml", "*.yml", "*.json")
-	if out, err := cmd.Output(); err == nil {
+	args := []string{"-C", root, "ls-files", "-z", "--"}
+	want := map[string]bool{}
+	for _, e := range exts {
+		args = append(args, "*"+e)
+		want[e] = true
+	}
+	if out, err := exec.Command("git", args...).Output(); err == nil {
 		for _, f := range bytes.Split(out, []byte{0}) {
 			if len(f) > 0 {
 				candidates = append(candidates, string(f))
@@ -57,8 +83,11 @@ func SpecFiles(root string) []string {
 				}
 				return nil
 			}
-			switch strings.ToLower(filepath.Ext(p)) {
-			case ".yaml", ".yml", ".json":
+			match := want[strings.ToLower(filepath.Ext(p))]
+			for _, e := range exts { // a longer ending: "_pb2_grpc.py"
+				match = match || strings.HasSuffix(p, e)
+			}
+			if match {
 				if rel, err := filepath.Rel(root, p); err == nil {
 					candidates = append(candidates, filepath.ToSlash(rel))
 				}
@@ -67,20 +96,7 @@ func SpecFiles(root string) []string {
 		})
 	}
 	sort.Strings(candidates)
-	var out []string
-	head := make([]byte, 4096)
-	for _, rel := range candidates {
-		f, err := os.Open(filepath.Join(root, filepath.FromSlash(rel)))
-		if err != nil {
-			continue
-		}
-		n, _ := f.Read(head)
-		f.Close()
-		if looksLikeSpec(head[:n]) {
-			out = append(out, rel)
-		}
-	}
-	return out
+	return candidates
 }
 
 // looksLikeSpec reports whether a file's start declares an OpenAPI (or

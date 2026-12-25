@@ -226,7 +226,7 @@ func TestMetricsAndHealth(t *testing.T) {
 	r, _ = http.Get(hs.URL + "/health")
 	hb, _ := io.ReadAll(r.Body)
 	r.Body.Close()
-	if !strings.Contains(string(hb), `"formats":[0,1,2,3]`) {
+	if !strings.Contains(string(hb), `"formats":[0,1,2,3,4]`) {
 		t.Fatalf("health: %s", hb)
 	}
 }
@@ -426,5 +426,60 @@ func writeLeaf(t *testing.T, dir, name string, ca *x509.Certificate, caKey *ecds
 func writePEM(t *testing.T, path, typ string, der []byte) {
 	if err := os.WriteFile(path, pem.EncodeToMemory(&pem.Block{Type: typ, Bytes: der}), 0o600); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// A bundle goes down one kind of boundary at a time: to format 3 without
+// its gRPC entries, to format 2 without any. And an answer about a gRPC
+// key counts as "without" the uploads from before gRPC was recorded, not
+// the ones that hold only HTTP.
+func TestFormat4DowngradesAndCoverageArePerKind(t *testing.T) {
+	full := Bundle{Format: 4, Repo: "example.org/app", SHA: "c1", Ref: "main",
+		Refs: []Site{{Key: "go:example.org/lib#F", File: "a.go", Line: 1},
+			{Key: "http:GET /x/{}", File: "A.java", Line: 4, Target: "svc", Via: "feign"},
+			{Key: "grpc:CartService/AddItem", File: "c.go", Line: 7, Target: "shop.v1.CartService", Via: "grpc-go"}},
+		Defs: []Def{{Key: "go:example.org/app#G", Kind: "function", Name: "G", File: "a.go", Line: 3},
+			{Key: "http:POST /y", Kind: "http-route", Name: "POST /y", File: "B.java", Line: 9, Symbol: "jvm:a#B.y", Via: "spring-mvc"},
+			{Key: "grpc:PaymentService/Charge", Kind: "grpc-method", Name: "shop.v1.PaymentService/Charge", File: "p.go", Line: 2, Via: "grpc-go"}},
+		Boundaries: &BoundarySummary{Serves: 2, Calls: 2}}
+	b := full
+	if !b.Downgrade(3) || b.Format != 3 || len(b.Refs) != 2 || len(b.Defs) != 2 || b.Boundaries == nil ||
+		b.Boundaries.Serves != 1 || b.Boundaries.Calls != 1 || b.Refs[1].Via != "feign" || b.Defs[1].Symbol != "jvm:a#B.y" {
+		t.Fatalf("to format 3: %+v %+v", b, b.Boundaries)
+	}
+	if full.Boundaries.Serves != 2 || len(full.Refs) != 3 {
+		t.Fatal("Downgrade changed the bundle it was copied from")
+	}
+	b = full
+	if !b.Downgrade(2) || len(b.Refs) != 1 || len(b.Defs) != 1 || b.Boundaries != nil {
+		t.Fatalf("to format 2: %+v", b)
+	}
+
+	s, err := Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	http3 := full
+	http3.Repo = "example.org/older"
+	http3.Downgrade(3)
+	plain := full
+	plain.Repo = "example.org/oldest"
+	plain.Downgrade(2)
+	for _, x := range []Bundle{full, http3, plain} {
+		if err := s.Put(x); err != nil {
+			t.Fatal(err)
+		}
+	}
+	ask := func(key string) ConsumersResponse {
+		return s.ConsumersFor(context.Background(), ConsumersRequest{Keys: []string{key}}, func(string) bool { return true })
+	}
+	if r := ask("grpc:CartService/AddItem"); len(r.Repos) != 1 || r.Searched != 3 || r.Boundaries == nil || r.Boundaries.Without != 2 {
+		t.Fatalf("gRPC key: %d repos, searched %d, coverage %+v", len(r.Repos), r.Searched, r.Boundaries)
+	}
+	if r := ask("http:GET /x/{}"); len(r.Repos) != 2 || r.Boundaries == nil || r.Boundaries.Without != 1 {
+		t.Fatalf("HTTP key: %d repos, coverage %+v", len(r.Repos), r.Boundaries)
+	}
+	if r := ask("go:example.org/lib#F"); len(r.Repos) != 3 || r.Boundaries != nil {
+		t.Fatalf("symbol key: %d repos, coverage %+v", len(r.Repos), r.Boundaries)
 	}
 }

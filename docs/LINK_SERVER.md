@@ -150,7 +150,7 @@ before uploading anything.
 
 | Field | What it holds |
 |---|---|
-| `format` | The bundle format version: 3 since v2.16, 2 since v2.1.0, 1 from v1.4.0 to v2.0.x. v1.3.x bundles have none and are read as 0 |
+| `format` | The bundle format version: 4 since v2.17, 3 since v2.16, 2 since v2.1.0, 1 from v1.4.0 to v2.0.x. v1.3.x bundles have none and are read as 0 |
 | `repo` | Stable name: `host/org/repo` from the `origin` remote, else the directory name. `--repo` overrides it |
 | `sha`, `ref` | The commit, and the branch it was exported from (`--ref` overrides it) |
 | `packages`, `requires` | What the repository's build manifests declare and require: ecosystem, name, pinned version and manifest file. `local: true` means the dependency was built from a local directory, so the pinned version is not what it was built against. The directory itself is not uploaded |
@@ -203,6 +203,44 @@ a wrapper of your own, and anything outside Java. A call that names a host or a 
 route only when both sides write the same path. The extraction runs in
 `prism workspace push` and `export`, never in `prism index`. A server older than v2.16 refuses
 format 3; `push` then sends the same bundle in format 2, without boundaries, and says so.
+
+**gRPC boundaries (format 4, v2.17).** A gRPC method has one name on the wire, the one its `.proto`
+declares, and every language's generated code keeps it. So a handler and a call meet on one key
+whatever the two languages are:
+
+```json
+"defs": [{ "key": "grpc:CartService/AddItem", "kind": "grpc-method", "name": "shop.v1.CartService/AddItem",
+           "signature": "public override Task<Empty> AddItem(AddItemRequest request, ServerCallContext context)",
+           "file": "src/cartservice/CartService.cs", "line": 34,
+           "symbol": "cs:cartservice.services#CartService.AddItem", "via": "grpc-dotnet" }],
+"refs": [{ "key": "grpc:CartService/AddItem", "file": "frontend/rpc.go", "line": 68,
+           "from": "frontendServer.insertCart", "text": "_, err := pb.NewCartServiceClient(fe.cartSvcConn).AddItem(ctx, &pb.AddItemRequest{",
+           "target": "shop.v1.CartService", "via": "grpc-go" }]
+```
+
+- The key is the service's simple name and the method. A repository that holds the contract also
+  records the full name (`shop.v1.CartService`): in a handler's `name`, in a call's `target`. Two
+  services with one simple name in different packages are told apart when both sides know theirs.
+- The contract is read from the repository's tracked `.proto` files, or from generated gRPC code
+  checked in beside them (`*.pb.go`, `*_pb2_grpc.py`, `*Grpc.java`, `*Grpc.cs`, `*_grpc_pb.js`).
+  Generated code is never read for handlers or calls.
+- `grpc.health.v1`, reflection and channelz are left out: every server registers them.
+
+| Language | Handlers | Calls |
+|---|---|---|
+| Go | A method named as an rpc that takes its request message, in a repository that registers the service; or a method of a struct that embeds `UnimplementedXServer` | `NewXClient(conn).Method(...)`, the same on a variable or a struct field of the client type; with no contract in the repository, the compiler's references to a generated client of another module |
+| Java, Kotlin | Methods of a class that extends `XGrpc.XImplBase` | Methods called on an `XGrpc` stub (blocking, future or async): by the compiler's references, and by the stub's declared type |
+| C# | Methods of a class that extends `X.XBase` | Methods called on an `X.XClient`: a variable, a field, a constructor parameter, a `using` alias, or a method that returns it. `Async` is dropped |
+| Python | Methods of a class that extends `XServicer`, or a subclass of one in the same file | Methods called on `XStub(channel)` |
+| Node | The entries of `addService(X.service, { ... })`, each with the function it names | Methods called on `new X(address, credentials)`; this one needs the contract in the repository |
+
+A repository with no contract (its generated code is a library) is still read wherever the code
+names the service itself: every row above except the Node client. Its handlers are then the
+methods that have the shape of an rpc, not the ones a contract lists. Not found: a client built by
+reflection or from a dynamic stub, a call through a wrapper of your own (the wrapper's own call is
+found), a Go server whose type neither embeds the generated base nor has the contract in its
+repository, and gRPC-Web or a REST gateway in front of the service. A server older than v2.17 that
+accepts format 3 is sent the bundle without the gRPC entries, and `push` says how many.
 
 **What the server adds (v2.16).** Beside each bundle the server stores a keyed object: the same
 content arranged so that everything about one key is one byte range, with a table of where each
@@ -810,6 +848,7 @@ when your server needs them.
 |---|---|
 | `change-impact` | Every readable uploaded site that uses the symbol, under "consumers in other repositories" |
 | `change-impact` on a Java method that serves an HTTP route (v2.16) | The uploaded calls to that route, under their own heading: see [HTTP callers](#http-callers-of-a-route) |
+| `change-impact` on a method that serves a gRPC method, in Go, Java, C#, Python or Node (v2.17) | The uploaded calls to that method, from any of those languages: see [gRPC callers](#grpc-callers-of-a-method) |
 | `verify` (after a signature change or removal) | The uploaded sites the change reaches. The verdict says they were **not checked** |
 | `test-plan` | A gap line: sites in other repositories whose tests are not traced from here |
 | `lookup` | For a name this repository does not define: where the server knows it is declared, with its signature. Bodies need a checkout or a cache clone |
@@ -855,6 +894,31 @@ A call is matched in one of two ways, and its tag says which:
 - With no link server configured, nothing is asked and the answer is unchanged. Linked checkouts
   are not searched for HTTP calls; a repository's upload is the record of them.
 
+### gRPC callers of a method
+
+When `change-impact` is asked about a method that handles an rpc, Prism reads the service and
+method from the handler's own file and the repository's contract, and asks the server who calls it:
+
+```text
+consumers in other repositories:
+// gRPC callers of shop.v1.CartService/AddItem (served by CartService.AddItem), matched by the contract's service and method name, not resolved by a compiler:
+// repo gitlab.example.com/shop/frontend@097f332b (main)  from the server, not checked out  uploaded 2026-12-24
+  gitlab.example.com/shop/frontend:rpc.go:68: _, err := pb.NewCartServiceClient(fe.cartSvcConn).AddItem(ctx, &pb.AddItemRequest{  [in frontendServer.insertCart]  [gRPC call, grpc-go, this contract]
+// repo gitlab.example.com/shop/web@96cd407f (main)  from the server, not checked out  uploaded 2026-12-24
+  gitlab.example.com/shop/web:web/cart.py:7: return stub.AddItem(request)  [in add]  [gRPC call, grpc-python, by service and method name]
+```
+
+| Tag | How it was matched |
+|---|---|
+| `this contract` | Caller and handler both hold the contract, and it names the same package and service |
+| `by service and method name` | One side has no contract in its repository, so only the service's simple name and the method are compared |
+
+- A caller whose contract names another package's service of the same simple name is not listed.
+- As with HTTP, these calls are not counted as resolved sites and are not part of
+  `safeToClaimComplete`. With no link server configured nothing is asked.
+- The question is asked from the handler. Asking about a client method does not yet list who
+  serves it; `POST /link/define` with the key does.
+
 ## Which commit is answered
 
 For each repository, the server answers from the commit of its `main` branch, else `master`, else
@@ -879,6 +943,9 @@ The `workspaceScope` line always says what was covered:
 | `HTTP callers of GET /x/{id}: 2 call(s) in 1 of 5 uploaded repositories, matched by method and path; …` | The changed method serves that route; 1 uploaded repository calls it |
 | `…; 3 of them uploaded without HTTP calls (an older prism), not searched` | Those uploads predate bundle format 3 |
 | `HTTP callers of …: not searched, this link server does not record HTTP routes` | The server is older than v2.16 |
+| `gRPC callers of shop.v1.CartService/AddItem: 2 call(s) in 2 of 5 uploaded repositories, matched by the contract's service and method name; …` | The changed method handles that rpc; 2 uploaded repositories call it |
+| `…; 3 of them uploaded without gRPC calls (an older prism), not searched` | Those uploads predate bundle format 4 |
+| `gRPC callers of …: not searched, this link server does not record gRPC methods` | The server is older than v2.17 |
 
 When the server is not reached, or some repositories are not readable, `safeToClaimComplete` is
 `false`, so an agent cannot claim it found everything. With `--format json`, the server's sites
@@ -906,10 +973,11 @@ any endpoint answers `503` with `Retry-After` when the access check got no usabl
 | `GET /metrics` (ops port) | none | | Prometheus text |
 
 A key is a symbol key (`go:…#Name`, `jvm:…#Type.member`) or, from v2.16, an HTTP boundary key
-(`http:GET /api/accounts/{}`, `httpsvc:accounts`): `consumers` then lists callers of the route or
-the service, `define` who serves it. A `consumers` answer to a boundary key carries
-`"boundaries":{"without":N}`: the searched repositories uploaded without boundary data (format
-below 3), which cannot answer.
+(`http:GET /api/accounts/{}`, `httpsvc:accounts`) or, from v2.17, a gRPC key
+(`grpc:CartService/AddItem`): `consumers` then lists callers of the route, the service or the
+method, `define` who serves it. A `consumers` answer to a boundary key carries
+`"boundaries":{"without":N}`: the searched repositories uploaded in a format from before that kind
+of boundary was recorded (below 3 for HTTP, below 4 for gRPC), which cannot answer.
 
 Request fields for `consumers`:
 - `excludePackages` skips repositories the asker covers locally.

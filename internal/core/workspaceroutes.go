@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"path"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -36,6 +37,10 @@ type servedRoute struct {
 	Name    string // GET /api/accounts/{accountId}
 	Handler string // AccountController.get
 	Service string // the name the handler's module registers under, "" when not configured
+	// gRPC: the route is a method of a contract, and Contract its service
+	// as the .proto names it ("" when the .proto is not in the repository).
+	GRPC     bool
+	Contract string
 }
 
 // routeCall is one call to a served route, from another repository.
@@ -50,7 +55,9 @@ type routeCall struct {
 func (h *Handler) routesServed(ctx context.Context, syms []grove.SymbolRecord) []servedRoute {
 	changed := map[string]map[string]bool{} // file -> qualified names
 	for _, s := range syms {
-		if s.Language == "java" && s.Kind == "method" {
+		// HTTP routes are read for Java; a gRPC handler may be in any of
+		// the languages the gRPC extractor reads.
+		if (s.Kind == "method" || s.Kind == "function") && (s.Language == "java" || boundary.ReadsGRPC(s.FilePath)) {
 			if changed[s.FilePath] == nil {
 				changed[s.FilePath] = map[string]bool{}
 			}
@@ -74,6 +81,7 @@ func (h *Handler) routesServed(ctx context.Context, syms []grove.SymbolRecord) [
 	}
 	var out []servedRoute
 	var specs []string // the repository's OpenAPI documents, listed once
+	var protos []string
 	seen := map[string]bool{}
 	for _, file := range files {
 		recs, err := h.Grove.FileSymbols(ctx, file)
@@ -85,7 +93,10 @@ func (h *Handler) routesServed(ctx context.Context, syms []grove.SymbolRecord) [
 			bsyms = append(bsyms, boundary.Symbol{Kind: s.Kind, Name: s.Name, Qualified: s.QualifiedName, Parent: s.ParentSymbol,
 				File: s.FilePath, Line: s.Span.Start, End: s.Span.End, Annotations: s.Annotations})
 		}
-		found := boundary.Java(bsyms, nil, read)
+		var found boundary.Result
+		if languageOfFile(file) == "java" {
+			found = boundary.Java(bsyms, nil, read)
+		}
 		// A handler of a generated API has no annotation: its route is in
 		// the repository's OpenAPI document. Only the changed methods are
 		// offered, so the documents are read only when one may be a handler.
@@ -95,18 +106,33 @@ func (h *Handler) routesServed(ctx context.Context, syms []grove.SymbolRecord) [
 				offered = append(offered, s)
 			}
 		}
-		found.Merge(boundary.OpenAPI(func() []string {
-			if specs == nil {
-				specs = append([]string{}, boundary.SpecFiles(h.Root)...)
+		if languageOfFile(file) == "java" {
+			found.Merge(boundary.OpenAPI(func() []string {
+				if specs == nil {
+					specs = append([]string{}, boundary.SpecFiles(h.Root)...)
+				}
+				return specs
+			}, offered, read))
+		}
+		found.Merge(boundary.GRPC(func() []string {
+			if protos == nil {
+				protos = append([]string{}, boundary.ProtoFiles(h.Root)...)
 			}
-			return specs
-		}, offered, read))
+			return protos
+		}, h.withGoPackage(file), bsyms, nil, read, true))
 		for _, e := range found.Endpoints {
 			if e.Role != boundary.Serves || !changed[file][e.From] || seen[e.Key+"\x00"+e.From] {
 				continue
 			}
 			seen[e.Key+"\x00"+e.From] = true
-			out = append(out, servedRoute{Key: e.Key, Name: e.Method + " " + e.Path, Handler: e.From, Service: e.Service})
+			r := servedRoute{Key: e.Key, Name: e.Method + " " + e.Path, Handler: e.From, Service: e.Service}
+			if strings.HasPrefix(e.Key, "grpc:") {
+				r.GRPC, r.Contract, r.Name = true, e.Contract, e.Path
+				if e.Contract != "" {
+					r.Name = e.Contract + "/" + e.Method
+				}
+			}
+			out = append(out, r)
 		}
 	}
 	return out
@@ -116,6 +142,31 @@ func (h *Handler) routesServed(ctx context.Context, syms []grove.SymbolRecord) [
 // the routes the changed methods serve, as the link server records them.
 // Without a link server, or when no changed method serves a route, the
 // answer is left as it was.
+// withGoPackage is a Go file with the other files of its package: the
+// struct that says which gRPC service a handler's type implements may be
+// declared in any of them.
+func (h *Handler) withGoPackage(file string) []string {
+	files := []string{file}
+	if !strings.HasSuffix(file, ".go") {
+		return files
+	}
+	dir := path.Dir(file)
+	entries, err := os.ReadDir(filepath.Join(h.Root, filepath.FromSlash(dir)))
+	if err != nil {
+		return files
+	}
+	for _, e := range entries {
+		name := e.Name()
+		if e.IsDir() || !strings.HasSuffix(name, ".go") || strings.HasSuffix(name, "_test.go") || path.Join(dir, name) == file {
+			continue
+		}
+		if boundary.ReadsGRPC(name) {
+			files = append(files, path.Join(dir, name))
+		}
+	}
+	return files
+}
+
 func (h *Handler) addRouteCallers(ctx context.Context, ans *linkedAnswer, syms []grove.SymbolRecord) (asked bool) {
 	if h.Cfg == nil || h.Cfg.WorkspaceServer == "" {
 		return false
@@ -124,7 +175,24 @@ func (h *Handler) addRouteCallers(ctx context.Context, ans *linkedAnswer, syms [
 	if len(routes) == 0 {
 		return false
 	}
-	lines, repos, scope := h.routeCallers(ctx, h.Cfg.WorkspaceServer, routes)
+	// HTTP routes and gRPC methods are asked about apart: each has its own
+	// way of matching, and its own sentence about what was covered.
+	var lines, scopes []string
+	var repos []LinkedRepo
+	for _, grpc := range []bool{false, true} {
+		var kind []servedRoute
+		for _, r := range routes {
+			if r.GRPC == grpc {
+				kind = append(kind, r)
+			}
+		}
+		if len(kind) == 0 {
+			continue
+		}
+		l, rs, scope := h.routeCallers(ctx, h.Cfg.WorkspaceServer, kind)
+		lines, repos, scopes = append(lines, l...), append(repos, rs...), append(scopes, scope)
+	}
+	scope := strings.Join(scopes, "; ")
 	ans.lines = append(ans.lines, lines...)
 	for _, r := range repos {
 		merged := false
@@ -160,6 +228,12 @@ func routeNames(routes []servedRoute) string {
 // routeCallers asks the server who calls routes.
 func (h *Handler) routeCallers(ctx context.Context, server string, routes []servedRoute) (lines []string, repos []LinkedRepo, scope string) {
 	names := routeNames(routes)
+	what, how, limit := "HTTP callers of ", "matched by service name or by method and path", "only Java clients with a path written in the code are recorded"
+	proto, records := "HTTP", "HTTP routes"
+	if routes[0].GRPC {
+		what, how, limit = "gRPC callers of ", "matched by the contract's service and method name", "only calls on a generated client or stub are recorded"
+		proto, records = "gRPC", "gRPC methods"
+	}
 	req := linkserver.ConsumersRequest{}
 	seen := map[string]bool{}
 	for _, r := range routes {
@@ -179,10 +253,10 @@ func (h *Handler) routeCallers(ctx context.Context, server string, routes []serv
 	defer cancel()
 	resp, err := linkserver.AskConsumers(rctx, server, req)
 	if err != nil {
-		return nil, nil, fmt.Sprintf("HTTP callers of %s: server NOT REACHED (%v), not searched", names, err)
+		return nil, nil, fmt.Sprintf("%s%s: server NOT REACHED (%v), not searched", what, names, err)
 	}
 	if resp.Boundaries == nil {
-		return nil, nil, fmt.Sprintf("HTTP callers of %s: not searched, this link server does not record HTTP routes (upgrade it)", names)
+		return nil, nil, fmt.Sprintf("%s%s: not searched, this link server does not record %s (upgrade it)", what, names, records)
 	}
 	self := linkserver.LocalRepoName(h.Root)
 	calls, with := 0, 0
@@ -218,18 +292,21 @@ func (h *Handler) routeCallers(ctx context.Context, server string, routes []serv
 		if len(body) == 0 {
 			continue
 		}
-		lines = append(lines, fmt.Sprintf("// HTTP callers of %s (served by %s), matched by service name or by method and path, not resolved by a compiler:", r.Name, r.Handler))
+		lines = append(lines, fmt.Sprintf("// %s%s (served by %s), %s, not resolved by a compiler:", what, r.Name, r.Handler, how))
 		if pathOnly {
 			if also := h.alsoServedBy(rctx, server, r.Key, self); also != "" {
-				lines = append(lines, "// the same method and path is also served by "+also+": a call below that does not name this service may be to that one")
+				if r.GRPC {
+					lines = append(lines, "// a service and method of that name is also served by "+also+": a call below that does not name this contract may be to that one")
+				} else {
+					lines = append(lines, "// the same method and path is also served by "+also+": a call below that does not name this service may be to that one")
+				}
 			}
 		}
 		lines = append(lines, body...)
 	}
-	scope = fmt.Sprintf("HTTP callers of %s: %d call(s) in %d of %d uploaded repositories, matched by service name or by method and path; "+
-		"only Java clients with a path written in the code are recorded", names, calls, with, resp.Searched)
+	scope = fmt.Sprintf("%s%s: %d call(s) in %d of %d uploaded repositories, %s; %s", what, names, calls, with, resp.Searched, how, limit)
 	if resp.Boundaries.Without > 0 {
-		scope += fmt.Sprintf("; %d of them uploaded without HTTP calls (an older prism), not searched", resp.Boundaries.Without)
+		scope += fmt.Sprintf("; %d of them uploaded without %s calls (an older prism), not searched", resp.Boundaries.Without, proto)
 	}
 	if resp.Unreadable > 0 {
 		scope += fmt.Sprintf("; %d uploaded repositories NOT READABLE with this token, not searched", resp.Unreadable)
@@ -254,10 +331,26 @@ func matchRouteCalls(sites []linkserver.Site, routes []servedRoute) map[string][
 	id := func(key string, st linkserver.Site) string {
 		return fmt.Sprintf("%s\x00%s\x00%d", key, st.File, st.Line)
 	}
+	contracts := map[string]string{} // gRPC key -> the contract this repository serves it under
+	for _, r := range routes {
+		if r.GRPC {
+			contracts[r.Key] = r.Contract
+		}
+	}
 	for _, st := range sites {
-		if strings.HasPrefix(st.Key, "http:") {
+		switch {
+		case strings.HasPrefix(st.Key, "http:"):
 			at[id(st.Key, st)] = len(out[st.Key])
 			out[st.Key] = append(out[st.Key], routeCall{site: st})
+		case strings.HasPrefix(st.Key, "grpc:"):
+			// The key is the service's simple name. A caller that knows
+			// the contract names its package: another package is another
+			// service, the same one is this contract.
+			mine, theirs := contracts[st.Key], linkserver.CleanName(st.Target, 256)
+			if mine != "" && theirs != "" && mine != theirs {
+				continue
+			}
+			out[st.Key] = append(out[st.Key], routeCall{site: st, named: mine != "" && mine == theirs})
 		}
 	}
 	done := map[string]bool{}
@@ -311,13 +404,22 @@ func routeRepoLines(repo linkserver.RepoSites, r servedRoute, found []routeCall)
 		st.Target, st.Via = linkserver.CleanName(st.Target, 256), linkserver.CleanName(st.Via, 64)
 		detail := r.Name
 		tag := "  [HTTP call"
+		if r.GRPC {
+			tag = "  [gRPC call"
+		}
 		if st.Via != "" {
 			tag += ", " + st.Via
 		}
-		if st.Target != "" {
+		switch {
+		case r.GRPC && c.named:
+			tag += ", this contract"
+		case r.GRPC:
+			tag += ", by service and method name"
+		case st.Target != "" && c.named:
+			tag += ", to " + st.Target + ", this service"
+		case st.Target != "":
 			tag += ", to " + st.Target
-		}
-		if c.named {
+		case c.named:
 			tag += ", this service"
 		}
 		if c.prefix != "" {

@@ -9,6 +9,8 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"regexp"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -68,11 +70,20 @@ func PushAny(ctx context.Context, server string, b Bundle) (format int, err erro
 	var ack map[string]any
 	err = post(ctx, server, "/link/bundle", b, &ack)
 	if err != nil && b.Format > 2 && strings.Contains(err.Error(), "is newer than this server accepts") {
-		b.Downgrade(2)
+		// The refusal names the newest format the server takes.
+		accepted := 2
+		if m := acceptsUpTo.FindStringSubmatch(err.Error()); m != nil {
+			if n, convErr := strconv.Atoi(m[1]); convErr == nil && n >= 2 && n < b.Format {
+				accepted = n
+			}
+		}
+		b.Downgrade(accepted)
 		err = post(ctx, server, "/link/bundle", b, &ack)
 	}
 	return b.Format, err
 }
+
+var acceptsUpTo = regexp.MustCompile(`\(up to (\d+)\)`)
 
 // AskConsumers asks a server who references keys.
 func AskConsumers(ctx context.Context, server string, req ConsumersRequest) (ConsumersResponse, error) {

@@ -184,7 +184,7 @@ func (h *Handler) addWorkspaceConsumers(ctx context.Context, out map[string]any,
 	}
 	if safe, _ := out["safeToClaimComplete"].(bool); routes && safe && !ans.incomplete {
 		// The claim is about references a compiler resolves.
-		out["completenessScope"] = fmt.Sprint(out["completenessScope"]) + "; HTTP callers of the route are matched by path and are not part of this claim"
+		out["completenessScope"] = fmt.Sprint(out["completenessScope"]) + "; callers over HTTP or gRPC are matched by name, not resolved, and are not part of this claim"
 	}
 	if ans.incomplete {
 		// Something linked could not be read with compiler evidence.

@@ -68,7 +68,7 @@ public interface AccountsClient {
     Object account(@PathVariable("id") String id);
 }
 `})
-	if accounts.Format != 3 || accounts.Boundaries == nil || accounts.Boundaries.Serves != 2 || accounts.Boundaries.Calls != 0 {
+	if accounts.Format != linkserver.FormatVersion || accounts.Boundaries == nil || accounts.Boundaries.Serves != 2 || accounts.Boundaries.Calls != 0 {
 		t.Fatalf("accounts: format %d, boundaries %+v", accounts.Format, accounts.Boundaries)
 	}
 	if orders.Boundaries == nil || orders.Boundaries.Calls != 1 || orders.Boundaries.Serves != 0 {

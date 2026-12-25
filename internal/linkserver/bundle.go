@@ -31,10 +31,21 @@ import (
 // serves is a declaration under its boundary key ("http:GET /orders/{}"),
 // and a call it makes is a reference to that key. A server that accepts
 // only up to 2 is sent the bundle without them (Bundle.Downgrade).
-const FormatVersion = 3
+// 4 adds gRPC methods ("grpc:CartService/AddItem"), the same way. A server
+// that accepts up to 3 is sent the bundle without those.
+const FormatVersion = 4
 
-// boundaryFormat is the first format that carries boundaries.
-const boundaryFormat = 3
+// keyFormat is the first bundle format that carries a key: 3 for HTTP
+// boundaries, 4 for gRPC, 0 for a symbol key.
+func keyFormat(key string) int {
+	switch {
+	case strings.HasPrefix(key, "grpc:"):
+		return 4
+	case strings.HasPrefix(key, "http:"), strings.HasPrefix(key, "httpsvc:"):
+		return 3
+	}
+	return 0
+}
 
 // Bundle is one repository's link data at one commit.
 type Bundle struct {
@@ -78,7 +89,7 @@ type BoundaryGap struct {
 const maxBoundaryGaps = 500
 
 // boundaryKeyPrefixes are the key schemes format 3 adds.
-var boundaryKeyPrefixes = []string{"http:", "httpsvc:"}
+var boundaryKeyPrefixes = []string{"http:", "httpsvc:", "grpc:"}
 
 // IsBoundaryKey reports whether key names a boundary and not a symbol.
 func IsBoundaryKey(key string) bool {
@@ -90,28 +101,55 @@ func IsBoundaryKey(key string) bool {
 	return false
 }
 
-// Downgrade rewrites the bundle in an older format: to 2, without
-// boundaries. It reports whether anything was removed.
+// Downgrade rewrites the bundle in an older format, without the
+// boundaries that format does not carry: to 3 without gRPC, to 2 without
+// any. It reports whether anything was removed.
 func (b *Bundle) Downgrade(format int) bool {
 	if format >= b.Format || format < 2 {
 		return false
 	}
 	refs := b.Refs[:0:0]
 	for _, r := range b.Refs {
-		if !IsBoundaryKey(r.Key) {
-			r.Target, r.Via, r.Route = "", "", ""
-			refs = append(refs, r)
+		if keyFormat(r.Key) > format {
+			continue
 		}
+		if format < 3 {
+			r.Target, r.Via, r.Route = "", "", ""
+		}
+		refs = append(refs, r)
 	}
 	defs := b.Defs[:0:0]
 	for _, d := range b.Defs {
-		if !IsBoundaryKey(d.Key) {
+		if keyFormat(d.Key) > format {
+			continue
+		}
+		if format < 3 {
 			d.Symbol, d.Via = "", ""
-			defs = append(defs, d)
+		}
+		defs = append(defs, d)
+	}
+	removed := len(refs) != len(b.Refs) || len(defs) != len(b.Defs)
+	b.Refs, b.Defs, b.Format = refs, defs, format
+	if sum := b.Boundaries; sum != nil {
+		if format < 3 {
+			b.Boundaries, removed = nil, true
+		} else {
+			// Count what is left.
+			left := *sum
+			left.Serves, left.Calls = 0, 0
+			for _, d := range defs {
+				if d.Kind == "http-route" || d.Kind == "grpc-method" {
+					left.Serves++
+				}
+			}
+			for _, r := range refs {
+				if strings.HasPrefix(r.Key, "http:") || strings.HasPrefix(r.Key, "grpc:") {
+					left.Calls++
+				}
+			}
+			b.Boundaries = &left
 		}
 	}
-	removed := len(refs) != len(b.Refs) || len(defs) != len(b.Defs) || b.Boundaries != nil
-	b.Refs, b.Defs, b.Boundaries, b.Format = refs, defs, nil, format
 	return removed
 }
 
@@ -302,13 +340,20 @@ func BuildAttributed(ctx context.Context, root, repo, ref string, attr Attributo
 		return Bundle{}, err
 	}
 	bsyms := make([]boundary.Symbol, 0, len(syms))
+	seenFile := map[string]bool{}
+	var sourceFiles []string
 	for _, s := range syms {
 		key, ok := groveeng.SymbolKey(root, s)
 		if ok {
 			b.Defs = append(b.Defs, Def{Key: key, Kind: string(s.Kind), Name: s.QualifiedName,
 				Signature: CleanLine(s.Signature, ""), File: s.FilePath, Line: s.Span.Start})
 		}
-		if len(s.Annotations) > 0 || s.Kind == "method" || s.Kind == "class" {
+		if !seenFile[s.FilePath] {
+			seenFile[s.FilePath] = true
+			sourceFiles = append(sourceFiles, s.FilePath)
+		}
+		switch {
+		case len(s.Annotations) > 0, s.Kind == "method", s.Kind == "class", s.Kind == "function", s.Kind == "constructor":
 			bsyms = append(bsyms, boundary.Symbol{Kind: string(s.Kind), Name: s.Name, Qualified: s.QualifiedName, Parent: s.ParentSymbol,
 				File: s.FilePath, Line: s.Span.Start, End: s.Span.End, Annotations: s.Annotations, Key: key})
 		}
@@ -329,6 +374,7 @@ func BuildAttributed(ctx context.Context, root, repo, ref string, attr Attributo
 	}
 	found := boundary.Java(bsyms, brefs, read)
 	found.Merge(boundary.OpenAPI(func() []string { return boundary.SpecFiles(root) }, bsyms, read))
+	found.Merge(boundary.GRPC(func() []string { return boundary.ProtoFiles(root) }, sourceFiles, bsyms, brefs, read, false))
 	addBoundaries(&b, found, read)
 	sort.SliceStable(b.Defs, func(i, j int) bool { return b.Defs[i].Key < b.Defs[j].Key })
 	return b, nil
@@ -346,17 +392,27 @@ func addBoundaries(b *Bundle, res boundary.Result, read func(file string) []stri
 		if src := read(e.File); e.Line >= 1 && e.Line <= len(src) {
 			text = CleanLine(strings.TrimSpace(strings.TrimRight(src[e.Line-1], "\r")), "")
 		}
+		grpc := strings.HasPrefix(e.Key, "grpc:")
 		if e.Role == boundary.Serves {
 			sum.Serves++
-			b.Defs = append(b.Defs, Def{Key: e.Key, Kind: "http-route", Name: e.Method + " " + e.Path, Signature: text,
-				File: e.File, Line: e.Line, Symbol: e.Symbol, Via: e.Framework})
+			d := Def{Key: e.Key, Kind: "http-route", Name: e.Method + " " + e.Path, Signature: text,
+				File: e.File, Line: e.Line, Symbol: e.Symbol, Via: e.Framework}
+			if grpc {
+				// The name is the method as the contract names it, with
+				// its package when the .proto is in the repository.
+				d.Kind, d.Name = "grpc-method", e.Path
+				if e.Contract != "" {
+					d.Name = e.Contract + "/" + e.Method
+				}
+			}
+			b.Defs = append(b.Defs, d)
 			continue
 		}
 		sum.Calls++
 		site := Site{Key: e.Key, File: e.File, From: e.From, Line: e.Line, Text: text, Test: isTestPath(e.File),
 			Target: e.Target, Via: e.Framework}
 		b.Refs = append(b.Refs, site)
-		if name := boundary.ServiceName(e.Target); name != "" {
+		if name := boundary.ServiceName(e.Target); name != "" && !grpc {
 			site.Key, site.Route = boundary.ServiceKey(name), e.Key
 			b.Refs = append(b.Refs, site)
 		}
