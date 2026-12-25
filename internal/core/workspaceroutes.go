@@ -232,9 +232,8 @@ func (h *Handler) routesServed(ctx context.Context, syms, callers []grove.Symbol
 	}
 	changed := map[string]map[string]bool{} // file -> qualified names
 	for _, s := range syms {
-		// HTTP routes are read for Java, C# and JavaScript; a gRPC handler
-		// may be in any of the languages the gRPC extractor reads.
-		if (s.Kind == "method" || s.Kind == "function") && (s.Language == "java" || boundary.ReadsGRPC(s.FilePath)) {
+		// Which extractor reads the file is up to routesOfFile.
+		if (s.Kind == "method" || s.Kind == "function") && (s.Language == "java" || boundary.ReadsGRPC(s.FilePath) || boundary.ReadsRoutes(s.FilePath)) {
 			if changed[s.FilePath] == nil {
 				changed[s.FilePath] = map[string]bool{}
 			}
@@ -329,12 +328,75 @@ func (h *Handler) routesOfFile(ctx context.Context, file string, referring []str
 		}
 		found.Merge(boundary.NodePartial(nodeFiles, func() []string { return boundary.NodeFiles(h.Root) }, lists.Packages, bsyms, read))
 	}
+	if boundary.ReadsRoutes(file) {
+		found.Merge(h.scriptRoutes(ctx, file, bsyms, recs, changed, read))
+	}
 	if boundary.ReadsDotNet(file) {
 		found.Merge(boundary.DotNetPartial([]string{file}, func() []string { return boundary.CSharpFiles(h.Root) }, lists.Projects, bsyms, read))
 	}
 	found.Merge(boundary.GRPC(lists.Protos, h.withGoPackage(file), bsyms, nil, read, true))
 	if types.carriers[file] {
 		boundary.Shapes(&found, append(append([]boundary.Symbol{}, bsyms...), types.syms...), read)
+	}
+	return found
+}
+
+// scriptRoutes reads the routes of a Go, Python or Rust file's functions.
+// They are often registered elsewhere, so the files that register routes
+// are read too, with every function that shares a changed one's name: a
+// route that names handlers.List is not users.List.
+func (h *Handler) scriptRoutes(ctx context.Context, file string, bsyms []boundary.Symbol, recs []grove.SymbolRecord, changed map[string]bool, read func(string) []string) boundary.Result {
+	may := false
+	names := map[string]bool{}
+	for _, s := range recs {
+		if changed[s.QualifiedName] && boundary.TakesRequest(file, s.Signature) {
+			may = true
+			names[s.Name] = true
+		}
+	}
+	if !may {
+		return boundary.Result{}
+	}
+	files := []string{file}
+	syms := append([]boundary.Symbol{}, bsyms...)
+	have := map[string]bool{file: true}
+	add := func(recs []grove.SymbolRecord) {
+		for _, s := range recs {
+			syms = append(syms, boundary.Symbol{Kind: s.Kind, Name: s.Name, Qualified: s.QualifiedName, Parent: s.ParentSymbol, File: s.FilePath, Line: s.Span.Start, End: s.Span.End})
+		}
+	}
+	for _, f := range boundary.RouteFiles(h.Root, file) {
+		if have[f] {
+			continue
+		}
+		have[f] = true
+		files = append(files, f)
+		if recs, err := h.Grove.FileSymbols(ctx, f); err == nil {
+			add(recs)
+		}
+	}
+	for name := range names {
+		recs, err := h.Grove.SearchSymbols(ctx, name, 500)
+		if err != nil {
+			continue
+		}
+		var same []grove.SymbolRecord
+		for _, s := range recs {
+			if s.Name == name && !have[s.FilePath] && boundary.ReadsRoutes(s.FilePath) {
+				same = append(same, s)
+			}
+		}
+		for _, s := range same {
+			files = append(files, s.FilePath)
+		}
+		add(same)
+	}
+	found := boundary.Scripts(files, func() []string { return boundary.ModuleFiles(h.Root) }, syms, read)
+	repo := linkserver.LocalRepoName(h.Root)
+	for i := range found.Endpoints {
+		if e := &found.Endpoints[i]; e.Role == boundary.Serves && e.Service == "" {
+			e.Service = boundary.ServiceName(repo[strings.LastIndexByte(repo, '/')+1:])
+		}
 	}
 	return found
 }
@@ -453,7 +515,7 @@ func routeNames(routes []servedRoute) string {
 // routeCallers asks the server who calls routes.
 func (h *Handler) routeCallers(ctx context.Context, server string, routes []servedRoute) (lines []string, repos []LinkedRepo, scope string) {
 	names := routeNames(routes)
-	what, how, limit := "HTTP callers of ", "matched by service name or by method and path", "only Java, C# and JavaScript clients with a path written in the code are recorded"
+	what, how, limit := "HTTP callers of ", "matched by service name or by method and path", "only clients of a supported library with a path written in the code are recorded"
 	proto, records := "HTTP", "HTTP routes"
 	if routes[0].GRPC {
 		what, how, limit = "gRPC callers of ", "matched by the contract's service and method name", "only calls on a generated client or stub are recorded"
@@ -462,7 +524,7 @@ func (h *Handler) routeCallers(ctx context.Context, server string, routes []serv
 	req := linkserver.ConsumersRequest{}
 	seen := map[string]bool{}
 	for _, r := range routes {
-		for _, k := range []string{r.Key, serviceKeyOf(r)} {
+		for _, k := range append(keysCalled(r.Key), serviceKeyOf(r)) {
 			if k != "" && !seen[k] {
 				seen[k] = true
 				req.Keys = append(req.Keys, k)
@@ -566,6 +628,29 @@ func (h *Handler) routeCallers(ctx context.Context, server string, routes []serv
 	return lines, repos, scope
 }
 
+// httpVerbs are the methods a call names.
+var httpVerbs = []string{"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD"}
+
+// keysCalled are the keys the calls to a route are under. A route that
+// takes any method is called with one.
+func keysCalled(key string) []string {
+	keys := []string{key}
+	if path, any := strings.CutPrefix(key, "http:* "); any {
+		for _, v := range httpVerbs {
+			keys = append(keys, "http:"+v+" "+path)
+		}
+	}
+	return keys
+}
+
+// keysServing are the keys the routes that take a call are under.
+func keysServing(key string) []string {
+	if _, path, ok := strings.Cut(strings.TrimPrefix(key, "http:"), " "); ok && strings.HasPrefix(key, "http:") && !strings.HasPrefix(key, "http:* ") {
+		return []string{key, "http:* " + path}
+	}
+	return []string{key}
+}
+
 func serviceKeyOf(r servedRoute) string {
 	if r.Service == "" {
 		return ""
@@ -584,16 +669,27 @@ func matchRouteCalls(sites []linkserver.Site, routes []servedRoute) map[string][
 		return fmt.Sprintf("%s\x00%s\x00%d", key, st.File, st.Line)
 	}
 	contracts := map[string]string{} // gRPC key -> the contract this repository serves it under
+	under := map[string]string{}     // a called key -> the route that takes any method
 	for _, r := range routes {
 		if r.GRPC {
 			contracts[r.Key] = r.Contract
 		}
+		for _, k := range keysCalled(r.Key)[1:] {
+			under[k] = r.Key
+		}
+	}
+	for _, r := range routes {
+		delete(under, r.Key) // served by its own method
 	}
 	for _, st := range sites {
 		switch {
 		case strings.HasPrefix(st.Key, "http:"):
-			at[id(st.Key, st)] = len(out[st.Key])
-			out[st.Key] = append(out[st.Key], routeCall{site: st})
+			key := st.Key
+			if any := under[key]; any != "" {
+				key = any
+			}
+			at[id(key, st)] = len(out[key])
+			out[key] = append(out[key], routeCall{site: st})
 		case strings.HasPrefix(st.Key, "grpc:"):
 			// The key is the service's simple name. A caller that knows
 			// the contract names its package: another package is another

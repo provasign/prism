@@ -279,9 +279,13 @@ func (h *Handler) serverRoute(ctx context.Context, name string) string {
 	var defErr error
 	define := cachedDefine(rctx, h.Cfg.WorkspaceServer, &defErr)
 	served := func(key, service string) (found bool) {
-		ans := define(key)
-		hidden = max(hidden, ans.Unreadable)
-		for _, r := range ans.Repos {
+		var repos []linkserver.RepoDefs
+		for _, k := range keysServing(key) {
+			ans := define(k)
+			hidden = max(hidden, ans.Unreadable)
+			repos = append(repos, ans.Repos...)
+		}
+		for _, r := range repos {
 			sha := r.SHA
 			if len(sha) > 8 {
 				sha = sha[:8]

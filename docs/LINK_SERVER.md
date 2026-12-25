@@ -210,12 +210,23 @@ both, under a key that is the same on each side:
 
 | Served routes, Node (v2.17) | Express, Fastify, Koa router and Hono: `app.get("/x", handler)`, `router.route("/x").get(…)`, `fastify.route({ method, url, handler })`, under the prefix the router is mounted at (`app.use("/api", router)`, `register(plugin, { prefix })`, the directory under `routes/` for a Fastify plugin). NestJS: `@Controller("cats")` with `@Get(":id")` and the other verb decorators, under `setGlobalPrefix` |
 | Calls, JavaScript and TypeScript (v2.17) | `fetch`, axios (and instances from `axios.create({ baseURL })`), got, ky, superagent, request, needle, and Angular's `HttpClient`. The URL is a literal, a template literal, a concatenation, a variable of the file, a property of a configuration module the file imports, or the `url` of an options object. `process.env.ORDERS_URL \|\| "http://orders:8080"` is the target `orders`; `process.env.ORDERS_URL` alone is the target `${ORDERS_URL}`. `.vue` files are read |
+| Routes and calls, Go (v2.19) | `net/http` (with `GET /x` patterns; a handler that checks `r.Method` serves the methods it names), gorilla/mux, chi, gin, echo, fiber, httprouter, and a project's own router in one of those styles. Groups, sub-routers, mounts and routers passed to other functions are followed across packages. Calls: `net/http`, resty |
+| Routes and calls, Python (v2.19) | Flask and blueprints, FastAPI and included routers, Django's `urls.py` with `include`, functions and class views. Calls: `requests`, `httpx`, `aiohttp` |
+| Routes and calls, Rust (v2.19) | actix-web (attributes, scopes, resources, `configure`), axum (`route`, `nest`), Rocket (attributes under `mount`). Calls: `reqwest` |
 
-Not found: Spring routes registered in code (functional routing), paths from configuration, calls
-through a wrapper of your own (a method that takes the URL as a parameter), ASP.NET conventional
-routes of actions with no attribute, file-based routes (Next.js, Nuxt), a browser call that reaches
-its service through a proxy that rewrites the path, and languages other than Java, C#, JavaScript
-and TypeScript. A call that names a host or a property matches a
+- **Clients around a client (v2.19).** In Go, Python and Rust a call is followed out of the
+  functions that build it, up to three steps: `c.Orders()` calls `c.get("/orders")` calls
+  `c.do("GET", path)`. The call recorded is the one that gives the path.
+- **Service names in Go, Python and Rust.** The code does not say one. A route is named after the
+  directory of its module (`services/orders/go.mod` is `orders`), or at the repository's root after
+  the repository. Such a name can link a call to the service. It is never a reason to leave one out.
+
+Not found: Spring routes registered in code (functional routing), paths from configuration, ASP.NET
+conventional routes of actions with no attribute, file-based routes (Next.js, Nuxt), Django REST
+framework routers, routes built in a loop or by a macro, a router of your own that adds a prefix
+itself, a prefix taken off by a dispatcher written by hand, and generated API clients. A route whose
+prefix is seen and not understood is a gap, not a guess. A gorilla `PathPrefix` route is recorded for
+its path and one segment below. A call that names a host or a property matches a
 route only when both sides write the same path. The extraction runs in
 `prism workspace push` and `export`, never in `prism index`. A server older than v2.16 refuses
 format 3; `push` then sends the same bundle in format 2, without boundaries, and says so.
@@ -341,7 +352,8 @@ uploads that table:
 **HTTP helpers (v2.19).** Many applications send every request through one function of their own
 (`request(url, options)`, an `IRequestProvider`). When a function passes its own parameter to a
 library call as the URL, or as the end of it, the calls recorded are the ones to that function,
-with the path given there. One step only, in JavaScript, TypeScript and C#.
+with the path given there. One step in JavaScript, TypeScript and C#; up to three in Go, Python and
+Rust.
 
 **What the server adds (v2.16).** Beside each bundle the server stores a keyed object: the same
 content arranged so that everything about one key is one byte range, with a table of where each
