@@ -6,7 +6,7 @@ require (
 	deps.dev/util/semver v0.0.0-20261210221507-d305aa4f6a17
 	github.com/fsnotify/fsnotify v1.10.1
 	github.com/google/licensecheck v0.3.1
-	github.com/provasign/grove v0.72.1
+	github.com/provasign/grove v0.73.0
 	golang.org/x/mod v0.38.0
 	modernc.org/sqlite v1.59.0
 )
