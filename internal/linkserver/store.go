@@ -761,6 +761,16 @@ type ConsumersResponse struct {
 	Repos      []RepoSites `json:"repos"`
 	Searched   int         `json:"searched"`
 	Unreadable int         `json:"unreadable,omitempty"`
+	// Boundaries is set when the request names a boundary key.
+	Boundaries *BoundaryCoverage `json:"boundaries,omitempty"`
+}
+
+// BoundaryCoverage says how far an answer about a boundary key reaches. A
+// server from before format 3 does not send it, and holds no boundaries.
+type BoundaryCoverage struct {
+	// Without counts the searched repositories whose upload has no
+	// boundary data (bundle format below 3): they cannot answer.
+	Without int `json:"without"`
 }
 
 // Consumers answers a ConsumersRequest from every stored repository.
@@ -779,8 +789,20 @@ func (s *Store) ConsumersFor(ctx context.Context, req ConsumersRequest, allow Al
 	for i, k := range req.Keys {
 		hashes[i] = keyHash(kindRef, k)
 	}
-	picks, direct, searched, hidden := s.candidates(ctx, req.Refs, allow, exclude, hashes)
+	picks, direct, searched, hidden, plain := s.candidates(ctx, req.Refs, allow, exclude, hashes)
 	resp.Searched, resp.Unreadable = searched, hidden
+	for _, k := range req.Keys {
+		if IsBoundaryKey(k) {
+			resp.Boundaries = &BoundaryCoverage{Without: plain}
+			break
+		}
+	}
+	count := func(format int) {
+		resp.Searched++
+		if format < boundaryFormat && resp.Boundaries != nil {
+			resp.Boundaries.Without++
+		}
+	}
 	// A repository asked about on another branch is not in the index.
 direct:
 	for _, p := range direct {
@@ -788,7 +810,7 @@ direct:
 			if p.sm.excluded(exclude) {
 				continue
 			}
-			resp.Searched++
+			count(p.sm.format)
 			for _, h := range hashes {
 				if p.sm.has(h) {
 					picks = append(picks, p)
@@ -806,7 +828,7 @@ direct:
 				continue direct
 			}
 		}
-		resp.Searched++
+		count(ix.bundle.Format)
 		picks = append(picks, p)
 	}
 	if len(direct) > 0 {
@@ -946,7 +968,7 @@ func (s *Store) DefineFor(ctx context.Context, key, name string, allow Allow) ([
 	if key == "" {
 		h = keyHash(kindName, name)
 	}
-	picks, _, _, hidden := s.candidates(ctx, nil, allow, nil, []uint64{h})
+	picks, _, _, hidden, _ := s.candidates(ctx, nil, allow, nil, []uint64{h})
 	answers := make([]*RepoDefs, len(picks))
 	inParallel(len(picks), func(i int) {
 		p := picks[i]

@@ -33,6 +33,9 @@ import (
 // only up to 2 is sent the bundle without them (Bundle.Downgrade).
 const FormatVersion = 3
 
+// boundaryFormat is the first format that carries boundaries.
+const boundaryFormat = 3
+
 // Bundle is one repository's link data at one commit.
 type Bundle struct {
 	Format   int                        `json:"format"`
@@ -250,7 +253,7 @@ func BuildAttributed(ctx context.Context, root, repo, ref string, attr Attributo
 	}
 	b.Dirty = gitOut(root, "status", "--porcelain", "--untracked-files=no") != ""
 	if b.Repo == "" {
-		b.Repo = RepoName(gitOut(root, "config", "--get", "remote.origin.url"), root)
+		b.Repo = LocalRepoName(root)
 	}
 	st := r.State(ctx)
 	b.Index = &IndexIdentity{Head: st.Head, Ref: st.Ref, Built: st.Finished, Resolver: st.Resolver,
@@ -351,6 +354,12 @@ func addBoundaries(b *Bundle, res boundary.Result, read func(file string) []stri
 		sum.Gaps = append(sum.Gaps, BoundaryGap{File: g.File, Line: g.Line, Why: g.Why})
 	}
 	b.Boundaries = sum
+}
+
+// LocalRepoName is the name a checkout uploads under: RepoName of its
+// origin remote.
+func LocalRepoName(root string) string {
+	return RepoName(gitOut(root, "config", "--get", "remote.origin.url"), root)
 }
 
 // RepoName turns a git remote URL into host/org/repo, falling back to the

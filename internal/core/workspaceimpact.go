@@ -167,6 +167,7 @@ func (h *Handler) addWorkspaceConsumers(ctx context.Context, out map[string]any,
 		syms = append(syms, group...)
 	}
 	ans := h.linkedAnswer(ctx, h.targetsOf(syms))
+	routes := h.addRouteCallers(ctx, &ans, syms)
 	ans.attach(out)
 	if ans.sites > 0 {
 		out["linkedSites"] = ans.sites
@@ -180,6 +181,10 @@ func (h *Handler) addWorkspaceConsumers(ctx context.Context, out map[string]any,
 	if b, _ := out["scopeBoundary"].(string); b != "" {
 		out["scopeBoundary"] = strings.Replace(b, "consumers outside this repository",
 			"repositories that are not linked (linked ones are reported under workspaceScope)", 1)
+	}
+	if safe, _ := out["safeToClaimComplete"].(bool); routes && safe && !ans.incomplete {
+		// The claim is about references a compiler resolves.
+		out["completenessScope"] = fmt.Sprint(out["completenessScope"]) + "; HTTP callers of the route are matched by path and are not part of this claim"
 	}
 	if ans.incomplete {
 		// Something linked could not be read with compiler evidence.
@@ -199,7 +204,7 @@ type LinkedSite struct {
 	Col      int    `json:"col,omitempty"`
 	Text     string `json:"text,omitempty"`
 	From     string `json:"from,omitempty"`   // enclosing symbol
-	Evidence string `json:"evidence"`         // resolved | implements | import-scoped | name-match
+	Evidence string `json:"evidence"`         // resolved | implements | import-scoped | name-match | route-match
 	Detail   string `json:"detail,omitempty"` // the interface, for implements
 	Test     bool   `json:"test,omitempty"`
 }
@@ -212,7 +217,7 @@ type LinkedRepo struct {
 	Commit string       `json:"commit,omitempty"` // server: the uploaded commit
 	Ref    string       `json:"ref,omitempty"`
 	Pin    string       `json:"pin,omitempty"`
-	State  string       `json:"state"` // resolved | name-matched | unread
+	State  string       `json:"state"` // resolved | name-matched | route-matched | unread
 	Note   string       `json:"note,omitempty"`
 	Sites  []LinkedSite `json:"sites"`
 }
