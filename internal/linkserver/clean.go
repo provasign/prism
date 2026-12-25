@@ -139,6 +139,20 @@ func (b *Bundle) validate() error {
 		d.Kind = CleanName(d.Kind, 64)
 		d.Signature = CleanLine(d.Signature, "")
 		d.Symbol, d.Via = CleanName(d.Symbol, 1024), CleanName(d.Via, 64)
+		d.Request, d.Response = CleanName(d.Request, 256), CleanName(d.Response, 256)
+		if len(d.Types) > MaxDefTypes {
+			d.Types = d.Types[:MaxDefTypes]
+		}
+		for j := range d.Types {
+			t := &d.Types[j]
+			t.Name = CleanName(t.Name, 256)
+			if len(t.Fields) > MaxTypeFields {
+				t.Fields = t.Fields[:MaxTypeFields]
+			}
+			for k := range t.Fields {
+				t.Fields[k] = CleanName(t.Fields[k], 160)
+			}
+		}
 	}
 	if s := b.Boundaries; s != nil {
 		if len(s.Services) > 1000 {

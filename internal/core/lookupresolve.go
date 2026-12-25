@@ -68,6 +68,11 @@ func (h *Handler) resolveLookup(ctx context.Context, name, fileScope, fileHint s
 	if linked != nil {
 		return linked, nil
 	}
+	// The name is a route or an rpc, not a symbol: who serves it, and what
+	// it takes and gives, is the answer. Related symbol names are not.
+	if where := h.serverRoute(ctx, name); where != "" {
+		return map[string]any{"symbol": nil, "name": name, "note": where}, nil
+	}
 	miss := h.lookupMiss(ctx, loc, q, name, pool)
 	if where := h.serverDeclarations(ctx, q); where != "" {
 		note, _ := miss["note"].(string)

@@ -439,13 +439,18 @@ func TestFormat4DowngradesAndCoverageArePerKind(t *testing.T) {
 			{Key: "http:GET /x/{}", File: "A.java", Line: 4, Target: "svc", Via: "feign"},
 			{Key: "grpc:CartService/AddItem", File: "c.go", Line: 7, Target: "shop.v1.CartService", Via: "grpc-go"}},
 		Defs: []Def{{Key: "go:example.org/app#G", Kind: "function", Name: "G", File: "a.go", Line: 3},
-			{Key: "http:POST /y", Kind: "http-route", Name: "POST /y", File: "B.java", Line: 9, Symbol: "jvm:a#B.y", Via: "spring-mvc"},
+			{Key: "http:POST /y", Kind: "http-route", Name: "POST /y", File: "B.java", Line: 9, Symbol: "jvm:a#B.y", Via: "spring-mvc",
+				Request: "Y", Response: "List<Z>", Types: []DefType{{Name: "Y", Fields: []string{"String id", "int\x07 n"}}}},
 			{Key: "grpc:PaymentService/Charge", Kind: "grpc-method", Name: "shop.v1.PaymentService/Charge", File: "p.go", Line: 2, Via: "grpc-go"}},
 		Boundaries: &BoundarySummary{Serves: 2, Calls: 2}}
 	b := full
 	if !b.Downgrade(3) || b.Format != 3 || len(b.Refs) != 2 || len(b.Defs) != 2 || b.Boundaries == nil ||
 		b.Boundaries.Serves != 1 || b.Boundaries.Calls != 1 || b.Refs[1].Via != "feign" || b.Defs[1].Symbol != "jvm:a#B.y" {
 		t.Fatalf("to format 3: %+v %+v", b, b.Boundaries)
+	}
+	// A contract is format 4: a format 3 server gets the route without it.
+	if d := b.Defs[1]; d.Request != "" || d.Response != "" || d.Types != nil {
+		t.Fatalf("to format 3, the route kept its contract: %+v", d)
 	}
 	if full.Boundaries.Serves != 2 || len(full.Refs) != 3 {
 		t.Fatal("Downgrade changed the bundle it was copied from")
@@ -472,6 +477,23 @@ func TestFormat4DowngradesAndCoverageArePerKind(t *testing.T) {
 	}
 	ask := func(key string) ConsumersResponse {
 		return s.ConsumersFor(context.Background(), ConsumersRequest{Keys: []string{key}}, func(string) bool { return true })
+	}
+	// The contract comes back with the route, cleaned of control characters.
+	defs, _ := s.DefineFor(context.Background(), "http:POST /y", "", func(string) bool { return true })
+	withContract := 0
+	for _, rd := range defs {
+		for _, d := range rd.Defs {
+			if d.Request == "" {
+				continue
+			}
+			withContract++
+			if rd.Repo != "example.org/app" || d.Response != "List<Z>" || len(d.Types) != 1 || d.Types[0].Fields[1] != "int n" {
+				t.Fatalf("contract of POST /y from %s: %+v", rd.Repo, d)
+			}
+		}
+	}
+	if len(defs) != 2 || withContract != 1 {
+		t.Fatalf("POST /y: served by %d uploads, %d with a contract", len(defs), withContract)
 	}
 	if r := ask("grpc:CartService/AddItem"); len(r.Repos) != 1 || r.Searched != 3 || r.Boundaries == nil || r.Boundaries.Without != 2 {
 		t.Fatalf("gRPC key: %d repos, searched %d, coverage %+v", len(r.Repos), r.Searched, r.Boundaries)

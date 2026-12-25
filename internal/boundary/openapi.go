@@ -349,6 +349,8 @@ func OpenAPI(specs func() []string, syms []Symbol, read func(file string) []stri
 			continue
 		}
 		unhandled := 0
+		var shapes map[[2]string][2]string
+		var schemas map[string][]string
 		for _, op := range ops {
 			hs := handlers[handlerName(op)]
 			if len(hs) != 1 {
@@ -357,8 +359,21 @@ func OpenAPI(specs func() []string, syms []Symbol, read func(file string) []stri
 			}
 			h := hs[0]
 			full := joinPath(base, op.path)
-			res.Endpoints = append(res.Endpoints, Endpoint{Role: Serves, Method: op.method, Path: full, Key: Key(op.method, full),
-				Framework: "openapi", File: file, Line: op.line, From: h.Qualified, Symbol: h.Key, home: h.File})
+			e := Endpoint{Role: Serves, Method: op.method, Path: full, Key: Key(op.method, full),
+				Framework: "openapi", File: file, Line: op.line, From: h.Qualified, Symbol: h.Key, home: h.File}
+			// The document says what the operation takes and gives; the
+			// handler's own types are generated from it.
+			if shapes == nil {
+				shapes, schemas = specShapes(read(file))
+			}
+			if io := shapes[[2]string{op.method, op.path}]; io[0] != "" || io[1] != "" {
+				e.Shape = &Shape{Request: io[0], Response: io[1]}
+				e.Shape.Types = collectTypes(io[:], func(name string) ([]string, bool) {
+					f, ok := schemas[name]
+					return append([]string{}, f...), ok && name != "array" && name != "of"
+				})
+			}
+			res.Endpoints = append(res.Endpoints, e)
 		}
 		if unhandled > 0 {
 			res.Gaps = append(res.Gaps, Gap{file, 1, fmt.Sprintf("%d of %d operation(s) have no single handler in this repository: an API it calls, or handlers that are generated or named differently", unhandled, len(ops))})
