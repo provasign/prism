@@ -160,6 +160,13 @@ before uploading anything.
 | `coverage` | Format 2: per language, whether reference sites into dependencies were recorded (`complete`, `partial`, `import-scoped`, `absent`, `not-recorded`, `unsupported`), as `prism deps` reports it |
 | `dependencies` | Format 2: each dependency instance a build unit resolves, with its version and how the version is known (`declared`, `locked`, `observed`, `unknown`); no machine-local path. Each entry of `refs` names its instance in `dep` (1-based), or `own` for the repository's own code |
 
+**What the server adds (v2.16).** Beside each bundle the server stores a keyed object: the same
+content arranged so that everything about one key is one byte range, with a table of where each
+range is. That is what lets a query read a few hundred bytes per repository instead of the whole
+bundle. It holds nothing the bundle does not, is about one and a half times the bundle's size, and
+is deleted with it. A store written by an older server gets its keyed objects the first time a
+v2.16 server starts on it.
+
 **Not uploaded:** function bodies, whole files, history, or any path from the uploading machine.
 The only source text is the one line per reference and each declaration's signature. That is
 still source code: treat the store with the same care as the repositories it describes, and give
@@ -184,6 +191,12 @@ C# references are not uploaded: Prism does not support them across repositories.
 v1.4 adds per-token credentials. Each token has a name, the repositories it may **upload**, the
 repositories it may **read**, an optional **admin** right, and an optional **expiry**. Repository
 patterns are globs on the repository name (`github.com/acme/app`, `github.com/acme/*`, `*`).
+
+A `*` stays inside one path segment, so `gitlab.com/acme/*` does not cover
+`gitlab.com/acme/payments/api`. A whole segment `**` matches one or more segments:
+`gitlab.com/acme/**` covers every repository under the group, in subgroups too (GitLab), and
+`gitlab.com/acme/**/api` every repository named `api` below it. (`**` needs v2.16; older servers
+read it as `*`.)
 
 ```sh
 prism link-server token create --tokens tokens.json --name ci-app --upload github.com/acme/app --expires 365d
@@ -249,7 +262,8 @@ Storage is one of `--dir`, `--s3`, `--azure` or `--gcs`; see [Storage and replic
 | `--max-conns N` | 512 | Concurrent connections |
 | `--max-bundle-mb N` | 64 | Upload size limit (real bundles are 0.4–2 MB) |
 | `--keep N` | 20 | Commits kept per repository; 0 keeps all |
-| `--refresh D` | 10s | How often to re-read the store for other replicas' uploads |
+| `--refresh D` | 10s | How often to read other replicas' changes |
+| `--cache-mb N` | 256 | Memory for recently read parts of bundles, so a key asked about again needs no storage read; 0 for no limit. The key index is held on top of it (see [Sizing](#sizing-and-performance)) |
 | `--trust-proxy` | off | Take the client address from `X-Forwarded-For` (only behind your proxy) |
 | `--single-replica` | off | Run on a shared store that ignores conditional writes (refused otherwise); never with a second replica |
 
@@ -265,8 +279,11 @@ SIGINT or SIGTERM shuts down gracefully, letting requests in flight finish (up t
   github.com~acme~app/
     refs.json                                     branch -> commit, latest, upload history
     68ba972628e85f3d795ba927a43260357fa9148d.json one bundle per uploaded commit
+    68ba9726…9148d.3f1c9a2b7d104e55.keys          the same bundle arranged by key (v2.16)
   github.com~acme~svc/
     ...
+  ~log/
+    1798150000000-3f9a1c2b7d10                    change markers, kept for an hour (v2.16)
 ```
 
 - Writes are atomic (a temporary file, fsync, rename), and `refs.json` changes under a lock file.
@@ -396,8 +413,18 @@ Any number of server processes can share one S3 store behind a load balancer:
 - An upload goes to one replica, which writes the bundle and moves the repository's refs by
   compare-and-swap. Concurrent uploads through different replicas lose no branch: retried writes
   re-read the refs.
-- Each replica answers queries from memory. It re-reads every repository's refs every `--refresh`
-  (unchanged ones cost a conditional request), then loads the bundles that changed.
+- Each replica keeps in memory only an index of which repositories mention which key. For each
+  repository in an answer it reads that key's part of the bundle from the store with a ranged
+  read; the store is the only place bundles live. `--cache-mb` keeps recently read parts.
+- Every upload, deletion and retention run also writes
+  a small change marker under `~log/`. Every `--refresh` a replica lists the markers and re-reads
+  only the repositories they name, then reads the bundles that changed. Every 10 minutes, and at
+  start, it re-reads every repository's refs (unchanged ones cost a conditional request), which
+  covers a marker that was lost. Before v2.16 every refresh re-read every repository: one request
+  per repository per refresh.
+- Replicas' clocks should agree to within minutes: markers are trimmed by the time in their name.
+- Upgrade every replica to v2.16 together. An older replica writes no markers, so newer replicas
+  see its uploads only at the 10-minute full refresh.
 - **Consistency:** a replica's own uploads are visible at once. Other replicas see them within
   `--refresh` plus the time to load the bundle. A client that uploads and immediately asks a
   different replica may not see its upload for that long.
@@ -469,7 +496,8 @@ it to a private address.
 | `prism_link_auth_failures_total` | counter | Missing, unknown, revoked or expired tokens |
 | `prism_link_rate_limited_total` | counter | Requests refused with 429 |
 | `prism_link_repositories` | gauge | Repositories in the catalog |
-| `prism_link_cached_bundles`, `prism_link_cached_bytes` | gauge | Bundles held in memory, and their stored size |
+| `prism_link_cached_bundles`, `prism_link_cached_bytes` | gauge | Whole bundles held in memory, and the bytes held of bundles and of parts read by range (capped by `--cache-mb`) |
+| `prism_link_indexed_repositories`, `prism_link_index_keys` | gauge | Repositories in the key index, and the distinct keys and names it holds |
 | `prism_link_heap_inuse_bytes` | gauge | Go heap in use |
 | `prism_link_uptime_seconds` | gauge | Seconds since start |
 
@@ -728,29 +756,53 @@ Request fields for `consumers`:
 
 ## Sizing and performance
 
-Measured on 2026-11-27 on an Apple M-series laptop with `internal/linkserver/loadtest`:
-- 1,000 synthetic repositories, each with 50–2,000 references (1.02 million in all) and 300
-  declarations, 198 MB of bundles;
-- then 10,000 queries (80% consumers, 20% define) from 32 concurrent clients.
+Measured on 2026-12-24 on an Apple M-series laptop (15 cores) with `internal/linkserver/loadtest`,
+a folder store on local disk, 32 concurrent clients and 10,000 queries (80% consumers, 20% define):
 
-| Setup | Upload | Queries/s | p50 | p95 | p99 | max |
-|---|---|---|---|---|---|---|
-| Filesystem, one server | 7.4 s (136 repos/s) | 6,000 | 3.1 ms | 9.7 ms | 18 ms | 0.4 s (first, cold) |
-| Filesystem, after restart | | 6,500 | 3.0 ms | 8.8 ms | 16 ms | 0.36 s (cold) |
-| S3 (SeaweedFS), replica that uploaded | 1.2 s (813 repos/s) | 2,500 | 3.2 ms | 10.7 ms | 22 ms | 2.7 s (cold) |
-| S3, second replica after warm-up | | 8,300 | 3.0 ms | 9.2 ms | 15 ms | 29 ms |
+| Server | Repositories | Bundles stored | Heap | Consumers p50 / p95 / p99 | Queries/s |
+|---|---|---|---|---|---|
+| v2.15.3 | 5,000 | 1.02 GB | 4.16 GB | 11.5 / 32.8 / 56.8 ms | 2,300 |
+| v2.16 | 5,000 | 1.02 GB | 0.56 GB | 10.2 / 19.9 / 26.2 ms | 3,100 |
+| v2.16 | 20,000 | 4.07 GB | 1.7 GB | 10.5 / 20.2 / 26.0 ms | 3,000 |
 
-All runs had 0 errors. The "cold" maxima came from runs before the warm-up existed. The server
-now loads every current bundle in the background at start and after each refresh. That took
-about 1 s for 1,000 repositories on S3, after which the slowest query was 29 ms.
+All runs had 0 errors and the default `--cache-mb 256`. Each synthetic repository has 50 to 2,000
+references and 300 declarations. A library symbol is used by about 50 repositories, and each run
+of 20 repositories shares its declaration names (`-symbols` at 20 per repository,
+`-name-share 20`). v2.15.3 holds every bundle in memory, about four times its stored size, so it
+was not run at 20,000 repositories on this machine.
 
-Memory: the Go heap held 0.6–0.9 GB for 198 MB of stored bundles, roughly 3–4.5× the stored size
-of the current bundles. Process RSS ran higher (up to 2.4 GB right after the bulk upload, before
-the runtime returned memory). Plan the memory limit at about 5× the current bundles' size,
-`prism_link_cached_bytes`, and set `GOMEMLIMIT` to about 80% of it. The Helm chart does this from
-the container's memory limit.
+- **Memory** grows with the number of distinct keys per repository, not with bundle size: about
+  85 KB of heap per synthetic repository. Plan the memory limit at twice the heap you measure, and
+  set `GOMEMLIMIT` to about 80% of it. The Helm chart does this from the container's memory limit.
+- **Storage:** 10 GB for 4.07 GB of bundles, with the keyed objects.
+- **Uploads:** 80 repositories a second on this disk. An upload is four writes: the bundle and its
+  keyed object together, then the branch table, then a change marker.
 
-Answer size grows with how widely a symbol is used: in this test a consumers answer averaged 128 KB.
+**On an object store** every read is a network request, and their number decides the answer time:
+
+| What | Storage requests |
+|---|---|
+| Start | One listing, then two per repository (branch table, start of the keyed object), 64 at a time |
+| A consumers or define query | One per repository in the answer, 32 at a time, plus one more the first time a repository is in an answer |
+| An upload | Four writes and one read |
+
+A server has at most 256 reads in flight. The same test with the server's every storage request
+delayed by a fixed time (`loadtest -store-dir DIR -store-delay 20ms`), at 20,000 repositories,
+where a query's answer spans about 50 repositories:
+
+| Delay per storage request | Clients | Consumers p50 / p99 | Start |
+|---|---|---|---|
+| none (local disk) | 32 | 10.5 / 26.0 ms | 5 s |
+| 20 ms | 4 | 67 / 91 ms | 15 s |
+| 20 ms | 32 | 172 / 275 ms | 15 s |
+
+So on an object store an answer takes about one storage round trip for every 32 repositories in
+it, and more when many queries run at once. A start reads about 66 KB per repository. These are
+modelled delays on a local disk: measure on your own store before you size for it. The contract
+tests and the two-replica test pass on S3, Azure Blob and GCS emulators.
+
+- A key asked about again is answered from memory while it is in the `--cache-mb` cache.
+- A query naming more than 64 of one repository's keys reads that repository's bundle whole.
 
 ## Security model
 

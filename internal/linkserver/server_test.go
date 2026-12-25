@@ -302,7 +302,8 @@ func TestDeleteCheckBackupRestore(t *testing.T) {
 	}
 	backup := t.TempDir()
 	dst, _ := OpenFS(backup)
-	if n, err := Copy(ctx, s.blob, dst); err != nil || n != 4 {
+	// Per repository: its refs, one bundle and that bundle's keyed object.
+	if n, err := Copy(ctx, s.blob, dst); err != nil || n != 6 {
 		t.Fatalf("backup: %d %v", n, err)
 	}
 	if _, err := s.DeleteRepo(ctx, "example.org/app"); err != nil {

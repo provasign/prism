@@ -55,6 +55,8 @@ serve options:
   --max-bundle-mb N      upload size limit (default 64)
   --keep N               commits kept per repository (default 20; 0 = keep all)
   --refresh D            re-read other replicas' uploads every D (default 10s)
+  --cache-mb N           bundles held in memory, by stored size (default 256; 0 = no limit);
+                         memory in use is about 4 times that, plus the key index
   --trust-proxy          take client addresses from X-Forwarded-For
   --single-replica       run on a shared store that ignores conditional writes (start-up checks
                          them and refuses such a store otherwise); never run a second replica on it
@@ -149,7 +151,7 @@ func cmdLinkServer(args []string) int {
 	var lc linkserver.ListenConfig
 	tokens, auditPath := "", "-"
 	noAuth, trustProxy, singleReplica := false, false, false
-	rate, keep, maxMB := 50.0, linkserver.DefaultKeep, 64
+	rate, keep, maxMB, cacheMB := 50.0, linkserver.DefaultKeep, 64, 256
 	refresh := 10 * time.Second
 	it := newArgIter("link-server", args)
 	for it.next() {
@@ -173,7 +175,7 @@ func cmdLinkServer(args []string) int {
 				return usageError(err)
 			}
 			port = p
-		case "--tokens", "--audit-log", "--tls-cert", "--tls-key", "--client-ca", "--ops-addr", "--rate", "--max-conns", "--max-bundle-mb", "--keep", "--refresh":
+		case "--tokens", "--audit-log", "--tls-cert", "--tls-key", "--client-ca", "--ops-addr", "--rate", "--max-conns", "--max-bundle-mb", "--keep", "--refresh", "--cache-mb":
 			flag := it.Flag
 			v, err := it.value()
 			if err != nil {
@@ -206,17 +208,10 @@ func cmdLinkServer(args []string) int {
 				refresh = d
 			default:
 				n, err := strconv.Atoi(v)
-				if err != nil || n < 0 || (n == 0 && flag != "--keep") {
+				if err != nil || n < 0 || (n == 0 && flag != "--keep" && flag != "--cache-mb") {
 					return linkServerUsageErr(flag + " needs a whole number")
 				}
-				switch flag {
-				case "--max-conns":
-					lc.MaxConns = n
-				case "--max-bundle-mb":
-					maxMB = n
-				case "--keep":
-					keep = n
-				}
+				*map[string]*int{"--max-conns": &lc.MaxConns, "--max-bundle-mb": &maxMB, "--keep": &keep, "--cache-mb": &cacheMB}[flag] = n
 			}
 		case "--no-auth":
 			noAuth = true
@@ -245,7 +240,7 @@ func cmdLinkServer(args []string) int {
 	if sf.dir == "" && !sharedStoreUsable(ctx, blob, singleReplica, logger) {
 		return 1
 	}
-	store, err := linkserver.OpenStore(ctx, blob, linkserver.Options{Keep: keep})
+	store, err := linkserver.OpenStore(ctx, blob, linkserver.Options{Keep: keep, CacheBytes: cacheMB << 20})
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "link-server:", err)
 		return 1
@@ -272,7 +267,7 @@ func cmdLinkServer(args []string) int {
 		}
 	}
 	logger.Info("prism link server", "listen", lc.Addr, "scheme", scheme, "store", store.Describe(), "auth", auth.Describe(),
-		"ops", lc.OpsAddr, "keep", keep, "rate", rate, "refresh", refresh.String())
+		"ops", lc.OpsAddr, "keep", keep, "rate", rate, "refresh", refresh.String(), "cacheMB", cacheMB)
 	// Kept for scripts that read the v1.3 start-up line.
 	fmt.Fprintf(os.Stderr, "prism link server on %s: %s\n", lc.Addr, store.Describe())
 	if err := linkserver.Serve(ctx, srv, lc); err != nil {

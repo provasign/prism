@@ -106,6 +106,8 @@ func (m *Metrics) serve(w http.ResponseWriter, _ *http.Request) {
 	fmt.Fprintf(&b, "# HELP prism_link_repositories Repositories in the catalog.\n# TYPE prism_link_repositories gauge\nprism_link_repositories %d\n", st.Repositories)
 	fmt.Fprintf(&b, "# HELP prism_link_cached_bundles Bundles held in memory.\n# TYPE prism_link_cached_bundles gauge\nprism_link_cached_bundles %d\n", st.CachedBundles)
 	fmt.Fprintf(&b, "# HELP prism_link_cached_bytes Size of the bundles held in memory, as stored.\n# TYPE prism_link_cached_bytes gauge\nprism_link_cached_bytes %d\n", st.CachedBytes)
+	fmt.Fprintf(&b, "# HELP prism_link_indexed_repositories Repositories whose default bundle is in the key index.\n# TYPE prism_link_indexed_repositories gauge\nprism_link_indexed_repositories %d\n", st.Indexed)
+	fmt.Fprintf(&b, "# HELP prism_link_index_keys Distinct keys and names in the key index.\n# TYPE prism_link_index_keys gauge\nprism_link_index_keys %d\n", st.IndexKeys)
 	var ms runtime.MemStats
 	runtime.ReadMemStats(&ms)
 	fmt.Fprintf(&b, "# HELP prism_link_heap_inuse_bytes Go heap in use.\n# TYPE prism_link_heap_inuse_bytes gauge\nprism_link_heap_inuse_bytes %d\n", ms.HeapInuse)

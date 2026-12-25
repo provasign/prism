@@ -116,6 +116,11 @@ server:
   rate: 50
   maxConns: 512
   maxBundleMB: 64
+  # Memory (MB) for recently read parts of bundles; 0 = no limit, empty =
+  # the server's default (256). The key index is held on top of it: see
+  # "Sizing and performance" in docs/LINK_SERVER.md before setting
+  # resources.limits.memory. Needs a v2.16 image or later.
+  cacheMB: ""
   # Take client addresses from X-Forwarded-For (set behind an Ingress).
   trustProxy: false
   # "-" is stdout (one JSON line per request), "off" disables it.

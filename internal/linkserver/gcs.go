@@ -54,7 +54,7 @@ func OpenGCS(ctx context.Context, c GCSConfig) (*GCSBlob, error) {
 	if prefix != "" {
 		prefix += "/"
 	}
-	b := &GCSBlob{bucket: u.Host, prefix: prefix, client: &http.Client{Timeout: 2 * time.Minute}}
+	b := &GCSBlob{bucket: u.Host, prefix: prefix, client: storeClient()}
 	switch emu := os.Getenv("STORAGE_EMULATOR_HOST"); {
 	case c.Endpoint != "":
 		b.base = strings.TrimRight(c.Endpoint, "/")
@@ -155,6 +155,24 @@ func (b *GCSBlob) Get(ctx context.Context, key, ifNoneMatch string) ([]byte, str
 		return nil, "", ErrNotFound
 	}
 	return nil, "", gcsError(resp, data)
+}
+
+func (b *GCSBlob) GetRange(ctx context.Context, key string, off, n int64) ([]byte, error) {
+	resp, data, err := b.do(ctx, http.MethodGet, b.objectPath(key)+"?alt=media", nil, map[string]string{"Range": rangeHeader(off, n)})
+	if err != nil {
+		return nil, err
+	}
+	switch resp.StatusCode {
+	case http.StatusPartialContent:
+		return data, nil
+	case http.StatusOK:
+		return rangeOf(data, off, n), nil
+	case http.StatusNotFound:
+		return nil, ErrNotFound
+	case http.StatusRequestedRangeNotSatisfiable:
+		return nil, nil
+	}
+	return nil, gcsError(resp, data)
 }
 
 func (b *GCSBlob) upload(ctx context.Context, key string, data []byte, q url.Values) (*http.Response, []byte, error) {
