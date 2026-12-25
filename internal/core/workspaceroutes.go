@@ -117,7 +117,9 @@ func (h *Handler) referringFiles(ctx context.Context, syms, callers []grove.Symb
 		}
 	}
 	for name := range names {
-		res := textsearch.Search(ctx, h.Root, `\b(get|post|put|delete|patch|all|handler|route)\b.*[^\w$]`+regexp.QuoteMeta(name)+`\b`,
+		// The class is POSIX: grep reads `[^\w$]` as "not a backslash, a w
+		// or a $", so "recreate" named a handler called create.
+		res := textsearch.Search(ctx, h.Root, `\b(get|post|put|delete|patch|all|handler|route)\b.*[^[:alnum:]_$]`+regexp.QuoteMeta(name)+`\b`,
 			textsearch.Options{Regex: true, CaseSensitive: true, MaxHits: 200, MaxPerFile: 20, Timeout: 5 * time.Second})
 		for _, hit := range res.Hits {
 			file := filepath.ToSlash(hit.File)

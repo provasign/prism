@@ -76,7 +76,7 @@ func runRgCount(ctx context.Context, root, pattern string, opts Options) (CountR
 	}
 	args = append(args, "-e", pattern, "--")
 	args = append(args, operands...)
-	r, ok := runCountTool(ctx, root, bin("rg"), args, nil)
+	r, ok := runCountTool(ctx, root, bin("rg"), args, nil, "")
 	r.RejectedPaths = rejected
 	return r, ok
 }
@@ -103,16 +103,20 @@ func runGrepCount(ctx context.Context, root, pattern string, opts Options) (Coun
 	if len(operands) == 0 {
 		return CountResult{Backend: "grep", Complete: true, RejectedPaths: rejected}, true
 	}
-	args = append(args, "-e", pattern, "--")
+	how, stdin := grepPattern(pattern)
+	args = append(append(args, how...), "--")
 	args = append(args, operands...)
-	r, ok := runCountTool(ctx, root, bin("grep"), args, []string{"LC_ALL=C"})
+	r, ok := runCountTool(ctx, root, bin("grep"), args, []string{"LC_ALL=C"}, stdin)
 	r.RejectedPaths = rejected
 	return r, ok
 }
 
-func runCountTool(ctx context.Context, root, executable string, args, extraEnv []string) (CountResult, bool) {
+func runCountTool(ctx context.Context, root, executable string, args, extraEnv []string, stdin string) (CountResult, bool) {
 	cmd := exec.CommandContext(ctx, executable, args...)
 	cmd.Dir = root
+	if stdin != "" {
+		cmd.Stdin = strings.NewReader(stdin)
+	}
 	if extraEnv != nil {
 		cmd.Env = append(cmd.Environ(), extraEnv...)
 	}
