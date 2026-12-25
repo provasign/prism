@@ -124,6 +124,7 @@ type summary struct {
 	packages []string // "ecosystem:name" the repository declares
 	repo     string   // as the bundle names itself
 	sha, ref string
+	format   int // the bundle's format: below 3 it has no boundaries
 	// The bundle's keyed object (keys.go), when it has one: tab locates
 	// each hash's items in the object named keys.
 	tab  *keyTable
@@ -150,7 +151,7 @@ func (sm *summary) excluded(exclude map[string]bool) bool {
 // summarise describes a bundle; tab and keys are its keyed object, nil
 // and "" when it has none.
 func summarise(head *Bundle, tab *keyTable, keys string, ix *indexed) *summary {
-	sm := &summary{repo: head.Repo, sha: head.SHA, ref: head.Ref, tab: tab, keys: keys}
+	sm := &summary{repo: head.Repo, sha: head.SHA, ref: head.Ref, format: head.Format, tab: tab, keys: keys}
 	for _, p := range head.Packages {
 		sm.packages = append(sm.packages, p.Ecosystem+":"+p.Name)
 	}
@@ -418,7 +419,7 @@ const (
 // repository replaced by an upload meanwhile is no longer in the index, so
 // it is answered from its own summary.
 func (s *Store) candidates(ctx context.Context, want map[string]string, allow Allow, exclude map[string]bool,
-	hashes []uint64) (out, direct []pick, searched, hidden int) {
+	hashes []uint64) (out, direct []pick, searched, hidden, plain int) {
 	list, ids := s.entries()
 	state := make([]uint8, ids)
 	for _, e := range list {
@@ -445,6 +446,9 @@ func (s *Store) candidates(ctx context.Context, want map[string]string, allow Al
 			continue
 		}
 		searched++
+		if sm.format < boundaryFormat {
+			plain++
+		}
 		state[e.id] = stAsk
 	}
 	var staleSums map[uint32]*summary
@@ -470,7 +474,7 @@ func (s *Store) candidates(ctx context.Context, want map[string]string, allow Al
 			out = append(out, pick{repo: e.refs.Repo, key: e.cur, sm: sm})
 		}
 	}
-	return out, direct, searched, hidden
+	return out, direct, searched, hidden, plain
 }
 
 // mark sets the state of every considered repository the index lists under

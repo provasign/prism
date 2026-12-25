@@ -173,6 +173,15 @@ func (b *Bundle) validate() error {
 	return nil
 }
 
+// KeyLeafPath is the symbol part of a key: jvm:com.acme#Type.method ->
+// Type.method.
+func KeyLeafPath(key string) string {
+	if i := strings.IndexByte(key, '#'); i >= 0 {
+		return key[i+1:]
+	}
+	return key
+}
+
 // KeyLeaf is the last name segment of a key: go:mod/pkg#Type.Method -> Method.
 func KeyLeaf(key string) string { return keyLeaf(key) }
 

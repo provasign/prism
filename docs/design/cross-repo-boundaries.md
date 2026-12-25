@@ -252,9 +252,18 @@ Built: `internal/boundary`, bundle format 3, upload and server answers by bounda
   calls; the server answers both directions), and on a fixture built against Spring 7.1 jars.
   Replay against v2.15.3: 37 of 37 identical. Binary +165 KB (0.29%) over main.
 
+Second slice, the laptop side:
+- `change-impact` on a Java method that serves a route asks the server who calls it and lists the
+  calls under their own heading, labelled as matched by method and path. They are not counted as
+  resolved sites and stay out of the completeness claim.
+- The answer names any other uploaded repository that serves the same method and path, says how
+  many uploads carry no HTTP calls, and says "not searched" for a server older than format 3.
+- Nothing changes without a link server, or for a method that serves no route. Replay against
+  v2.15.3: 37 of 37 identical. Engine invariants held. Binary +182 KB (0.32%) over main.
+
 Not built yet, in M3:
-- **The laptop side.** `change-impact` on a handler does not yet ask the server who calls its
-  route. That is the agent-visible part; it changes answers only with a link server configured.
+- **The other direction.** A client method does not yet show who serves the route it calls.
+- **Linked checkouts** are not searched for HTTP calls; only uploads are.
 - **Target resolution.** `target` is recorded, not resolved to a repository. A call matches a
   route only when both write the same path; a gateway prefix breaks the match.
 - **OpenAPI** contracts as a source of routes.

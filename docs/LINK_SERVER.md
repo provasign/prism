@@ -800,6 +800,7 @@ when your server needs them.
 | Command | What the server adds |
 |---|---|
 | `change-impact` | Every readable uploaded site that uses the symbol, under "consumers in other repositories" |
+| `change-impact` on a Java method that serves an HTTP route (v2.16) | The uploaded calls to that route, under their own heading: see [HTTP callers](#http-callers-of-a-route) |
 | `verify` (after a signature change or removal) | The uploaded sites the change reaches. The verdict says they were **not checked** |
 | `test-plan` | A gap line: sites in other repositories whose tests are not traced from here |
 | `lookup` | For a name this repository does not define: where the server knows it is declared, with its signature. Bodies need a checkout or a cache clone |
@@ -809,6 +810,32 @@ when your server needs them.
 `search`, `read` and `query` don't ask the server; they work on source, which the server doesn't
 hold. A repository you also link locally is answered from the checkout, not repeated from the
 server.
+
+### HTTP callers of a route
+
+A service that calls another over HTTP shares no symbol with it, so no compiler connects the two.
+When `change-impact` is asked about a Java method that serves a route, Prism reads the route from
+the method's annotations and asks the server who calls it:
+
+```text
+consumers in other repositories:
+// HTTP callers of GET /api/accounts/{accountId} (served by AccountController.get), matched by method and path, not resolved by a compiler:
+// the same method and path is also served by gitlab.example.com/pay/legacy (OldAccounts.read): a call below may be to that service
+// repo gitlab.example.com/pay/orders@1fbf4785 (main)  from the server, not checked out  uploaded 2026-12-24
+  gitlab.example.com/pay/orders:src/main/java/…/AccountsClient.java:5: @GetMapping("/accounts/{id}")  [in AccountsClient.account]  [HTTP call, feign, to accounts]
+  gitlab.example.com/pay/orders:src/test/java/…/AccountsIT.java:7: rest.getForObject(URL, String.class, "7");  [in AccountsIT.reads]  [HTTP call, resttemplate, to localhost]  [test]
+```
+
+- A call matches when its method and path equal the route's, path variables aside. Which service a
+  call goes to is not resolved: the tag shows what the calling code names (`to accounts`), and when
+  another uploaded repository serves the same method and path, the answer names it.
+- These calls are not counted as resolved sites and are not part of `safeToClaimComplete`; the
+  `completenessScope` line says so. A call whose URL is built at run time, a call from a language
+  other than Java, and a route behind a gateway that rewrites the path are not found.
+- A mapping declared on an interface the method implements counts. A change to a whole class does
+  not list its routes; ask about the method.
+- With no link server configured, nothing is asked and the answer is unchanged. Linked checkouts
+  are not searched for HTTP calls; a repository's upload is the record of them.
 
 ## Which commit is answered
 
@@ -830,6 +857,10 @@ The `workspaceScope` line always says what was covered:
 | `server … NOT REACHED (… connection refused)` / `(… certificate …)` | Server down, wrong address, or a TLS/mTLS setting |
 | `link server not asked (this kind of symbol has no cross-repository records)` | The symbol kind is not recorded across repositories |
 | `repositories neither linked nor uploaded are not covered` | Always present: the server knows only what was uploaded |
+
+| `HTTP callers of GET /x/{id}: 2 call(s) in 1 of 5 uploaded repositories, matched by method and path; …` | The changed method serves that route; 1 uploaded repository calls it |
+| `…; 3 of them uploaded without HTTP calls (an older prism), not searched` | Those uploads predate bundle format 3 |
+| `HTTP callers of …: not searched, this link server does not record HTTP routes` | The server is older than v2.16 |
 
 When the server is not reached, or some repositories are not readable, `safeToClaimComplete` is
 `false`, so an agent cannot claim it found everything. With `--format json`, the server's sites
