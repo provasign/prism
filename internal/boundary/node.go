@@ -1,0 +1,1124 @@
+package boundary
+
+import (
+	"path"
+	"regexp"
+	"sort"
+	"strings"
+)
+
+// Node (JavaScript and TypeScript), read from the source.
+//
+//	serves  Express, Fastify, Koa router, Hono   app.get("/x", handler), router.post(…), fastify.route({…}),
+//	                                             under the prefix the router is mounted at:
+//	                                             app.use("/api", router), register(plugin, {prefix})
+//	        NestJS                               @Controller("cats") with @Get(":id") on its methods
+//	calls   fetch, axios, got, ky, superagent, request, needle, Angular's HttpClient
+//
+// A call's URL is read from a literal, a template literal, a
+// concatenation, or a name that holds one: a variable of the file, a
+// property of a configuration module it imports, an options object.
+// process.env.ORDERS_URL is the target "${ORDERS_URL}".
+//
+// A package that serves routes is named after its package.json.
+
+var (
+	jsRoute      = regexp.MustCompile(`\b(\w+)\s*\.\s*(get|post|put|delete|patch|all|head|options)\s*\(\s*(['"` + "`" + `A-Za-z_$])`)
+	jsServerNew  = regexp.MustCompile(`\b(\w+)\s*=\s*(?:await\s+)?(?:new\s+)?(?:express\s*\(|express\.Router\s*\(|Router\s*\(|[Ff]astify\s*\(|Hono\s*\(|KoaRouter\s*\(|restify\.createServer\s*\()`)
+	jsServerArg  = regexp.MustCompile(`\(\s*(fastify|app|router|server|instance)\s*(?:[,):]|$)`)
+	jsUse        = regexp.MustCompile(`\b(\w+)\s*\.\s*(?:use|register|route)\s*\(`)
+	jsRouteObj   = regexp.MustCompile(`\b(\w+)\s*\.\s*route\s*\(\s*\{`)
+	jsRouteChain = regexp.MustCompile(`\b(\w+)\s*\.\s*route\s*\(\s*(['"` + "`" + `])`)
+	jsChainVerb  = regexp.MustCompile(`\.\s*(get|post|put|delete|patch|all)\s*\(`)
+	jsRequire    = regexp.MustCompile(`(?:\b(?:const|let|var)\s+|,\s*)(\w+)\s*=\s*require\s*\(\s*['"]([^'"]+)['"]\s*\)`)
+	jsImport     = regexp.MustCompile(`\bimport\s+(?:\*\s+as\s+)?(\w+)\s+from\s+['"]([^'"]+)['"]`)
+	jsImportSome = regexp.MustCompile(`\bimport\s+\{([^}]*)\}\s+from\s+['"]([^'"]+)['"]`)
+	jsRequireIn  = regexp.MustCompile(`^require\s*\(\s*['"]([^'"]+)['"]\s*\)`)
+	jsFetch      = regexp.MustCompile(`(?:^|[^\w.$])fetch\s*\(`)
+	jsLibCall    = regexp.MustCompile(`(?:^|[^\w.$])(\$?\w+)\s*(?:\.\s*(get|post|put|delete|patch|head|request)\s*)?(?:<[^;(]*>)?\s*\(`)
+	jsThisHTTP   = regexp.MustCompile(`\bthis\s*\.\s*(?:\w*[hH]ttp\w*)\s*\.\s*(get|post|put|delete|patch)\s*(?:<[^;(]*>)?\s*\(`)
+	jsCreate     = regexp.MustCompile(`\b(\w+)\s*=\s*(\w+)\s*\.\s*(?:create|extend)\s*\(`)
+	jsMethodProp = regexp.MustCompile(`\bmethod\s*:\s*['"` + "`" + `](\w+)['"` + "`" + `]`)
+	jsIdent      = regexp.MustCompile(`^[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*$`)
+	jsEnv        = regexp.MustCompile(`^(?:process\.env|import\.meta\.env)\.(\w+)$`)
+	jsFormat     = regexp.MustCompile(`^(?:util\.)?format\s*\(`)
+	nestVerb     = map[string]string{"Get": "GET", "Post": "POST", "Put": "PUT", "Delete": "DELETE", "Patch": "PATCH", "All": "*", "Head": "HEAD", "Options": "OPTIONS"}
+	jsHTTPLibs   = map[string]bool{"axios": true, "got": true, "ky": true, "superagent": true, "request": true, "request-promise": true,
+		"request-promise-native": true, "needle": true, "node-fetch": true, "cross-fetch": true, "undici": true, "isomorphic-fetch": true}
+	jsPackageName = regexp.MustCompile(`"name"\s*:\s*"((?:@[^/"]+/)?[^"]+)"`)
+	jsGlobalPref  = regexp.MustCompile(`\.\s*setGlobalPrefix\s*\(`)
+)
+
+// PackageFiles lists a checkout's package.json files.
+func PackageFiles(root string) []string {
+	var out []string
+	for _, f := range trackedFiles(root, ".json") {
+		if (f == "package.json" || strings.HasSuffix(f, "/package.json")) && !strings.Contains("/"+f, "/node_modules/") {
+			out = append(out, f)
+		}
+	}
+	return out
+}
+
+// NodeFiles lists a checkout's JavaScript and TypeScript source files.
+func NodeFiles(root string) []string {
+	var out []string
+	for _, f := range trackedFiles(root, ".js", ".ts", ".mjs", ".cjs", ".jsx", ".tsx", ".vue") {
+		if ReadsNode(f) {
+			out = append(out, f)
+		}
+	}
+	return out
+}
+
+// ReadsNode reports whether the Node extractor reads a file.
+func ReadsNode(file string) bool {
+	ok := false
+	for _, ext := range []string{".js", ".ts", ".mjs", ".cjs", ".jsx", ".tsx", ".vue"} {
+		ok = ok || strings.HasSuffix(file, ext)
+	}
+	p := "/" + file
+	return ok && !strings.HasSuffix(file, ".d.ts") && !strings.HasSuffix(file, ".min.js") && !strings.HasSuffix(file, "_pb.js") &&
+		!strings.Contains(p, "/node_modules/") && !strings.Contains(p, "/dist/") && !strings.Contains(p, "/build/") &&
+		!strings.Contains(p, "/vendor/") && !strings.Contains(p, "/.next/") && !strings.Contains(p, "/coverage/")
+}
+
+// jsString reads the string that starts at s[i]: '…', "…" or a template
+// literal, whose ${…} holes are returned apart; see csString.
+func jsString(s string, i int) (value string, holes []string, end int, ok bool) {
+	if i >= len(s) || (s[i] != '"' && s[i] != '\'' && s[i] != '`') {
+		return "", nil, i, false
+	}
+	quote := s[i]
+	var b strings.Builder
+	for j := i + 1; j < len(s); j++ {
+		c := s[j]
+		switch {
+		case c == '\\' && j+1 < len(s):
+			b.WriteByte(s[j+1])
+			j++
+		case c == quote:
+			return b.String(), holes, j + 1, true
+		case c == '\n' && quote != '`':
+			return "", nil, i, false
+		case c == '$' && quote == '`' && j+1 < len(s) && s[j+1] == '{':
+			depth, k := 0, j+2
+			for ; k < len(s); k++ {
+				if s[k] == '"' || s[k] == '\'' || s[k] == '`' {
+					if _, _, e, ok := jsString(s, k); ok {
+						k = e - 1
+						continue
+					}
+				}
+				if s[k] == '{' || s[k] == '(' || s[k] == '[' {
+					depth++
+				} else if s[k] == ')' || s[k] == ']' {
+					depth--
+				} else if s[k] == '}' {
+					if depth == 0 {
+						break
+					}
+					depth--
+				}
+			}
+			if k >= len(s) {
+				return "", nil, i, false
+			}
+			holes = append(holes, strings.TrimSpace(s[j+2:k]))
+			b.WriteString("\x00")
+			j = k
+		default:
+			b.WriteByte(c)
+		}
+	}
+	return "", nil, i, false
+}
+
+type jsFile struct {
+	name    string
+	lines   []string
+	text    string
+	starts  []int
+	imports map[string]string // local name -> the module it is bound to, as written
+}
+
+func newJSFile(name string, lines []string) *jsFile {
+	f := &jsFile{name: name, lines: lines, imports: map[string]string{}}
+	var b strings.Builder
+	for _, l := range lines {
+		f.starts = append(f.starts, b.Len())
+		if t := strings.TrimSpace(l); !strings.HasPrefix(t, "//") && !strings.HasPrefix(t, "* ") && len(l) < 2000 {
+			b.WriteString(l)
+		}
+		b.WriteByte('\n')
+	}
+	f.text = b.String()
+	for _, m := range jsRequire.FindAllStringSubmatch(f.text, -1) {
+		f.imports[m[1]] = m[2]
+	}
+	for _, m := range jsImport.FindAllStringSubmatch(f.text, -1) {
+		f.imports[m[1]] = m[2]
+	}
+	for _, m := range jsImportSome.FindAllStringSubmatch(f.text, -1) {
+		for _, part := range strings.Split(m[1], ",") {
+			fields := strings.Fields(part)
+			if len(fields) > 0 {
+				f.imports[fields[len(fields)-1]] = m[2] // { a as b }: b
+			}
+		}
+	}
+	return f
+}
+
+func (f *jsFile) line(offset int) int {
+	return sort.Search(len(f.starts), func(i int) bool { return f.starts[i] > offset })
+}
+
+type nodeScan struct {
+	files  map[string]*jsFile
+	order  []string
+	read   func(string) []string
+	byFile map[string][]*Symbol
+	res    Result
+	mount  map[string]string // file -> the prefix its router is mounted at, by another file
+	nest   map[string]string // package directory -> NestJS global prefix
+	seen   map[string]bool
+}
+
+// Node finds the HTTP routes a repository's JavaScript and TypeScript
+// serve and the HTTP calls they make. files are its source files;
+// packages lists its package.json files (PackageFiles).
+func Node(files []string, packages func() []string, syms []Symbol, read func(file string) []string) Result {
+	return NodePartial(files, nil, packages, syms, read)
+}
+
+// NodePartial is Node for some files of a repository (the changed one and
+// those that refer to it, on a laptop). others lists the rest of its
+// source files (NodeFiles); they are read only when a router of the given
+// files is mounted by none of them, to find the prefix it is mounted at.
+func NodePartial(files []string, others, packages func() []string, syms []Symbol, read func(file string) []string) Result {
+	n := &nodeScan{files: map[string]*jsFile{}, read: read, byFile: map[string][]*Symbol{}, mount: map[string]string{}, nest: map[string]string{}, seen: map[string]bool{}}
+	for _, file := range files {
+		if !ReadsNode(file) {
+			continue
+		}
+		if lines := read(file); lines != nil && len(lines) < 20000 {
+			n.files[file] = newJSFile(file, lines)
+			n.order = append(n.order, file)
+		}
+	}
+	if len(n.order) == 0 {
+		return n.res
+	}
+	sort.Strings(n.order)
+	for i := range syms {
+		if n.files[syms[i].File] != nil {
+			n.byFile[syms[i].File] = append(n.byFile[syms[i].File], &syms[i])
+		}
+	}
+	// Mounts are read before routes, and twice: a router mounted under a
+	// router that is itself mounted needs its parent's prefix first.
+	for pass := 0; pass < 3; pass++ {
+		for _, name := range n.order {
+			n.mounts(n.files[name])
+		}
+	}
+	if others != nil && n.unmounted() {
+		all := append([]string{}, n.order...)
+		for _, file := range others() {
+			if n.files[file] != nil || !ReadsNode(file) {
+				continue
+			}
+			if lines := read(file); lines != nil && len(lines) < 20000 {
+				n.files[file] = newJSFile(file, lines)
+				all = append(all, file)
+			}
+		}
+		sort.Strings(all)
+		for pass := 0; pass < 3; pass++ {
+			for _, name := range all {
+				n.mounts(n.files[name])
+			}
+		}
+	}
+	for _, name := range n.order {
+		f := n.files[name]
+		n.routes(f)
+		n.nestRoutes(f)
+		n.calls(f)
+	}
+	n.namePackages(packages)
+	n.res.sort()
+	return n.res
+}
+
+// unmounted reports whether a given file declares routes on a router
+// that no given file mounts.
+func (n *nodeScan) unmounted() bool {
+	for _, name := range n.order {
+		f := n.files[name]
+		if _, mounted := n.mount[name]; !mounted && len(f.servers()) > 0 && jsRoute.MatchString(f.text) {
+			return true
+		}
+	}
+	return false
+}
+
+// module resolves a module name written in a file to a file of the
+// repository: "./routes/users" is routes/users.js, or its index.
+func (n *nodeScan) module(from *jsFile, spec string) string {
+	if !strings.HasPrefix(spec, ".") {
+		return ""
+	}
+	base := path.Join(path.Dir(from.name), spec)
+	for _, suffix := range []string{"", ".js", ".ts", ".mjs", ".cjs", ".tsx", ".jsx", "/index.js", "/index.ts", "/index.mjs"} {
+		if n.files[base+suffix] != nil {
+			return base + suffix
+		}
+	}
+	// A file that was not given (one file, on a laptop) can still be read.
+	for _, suffix := range []string{".js", ".ts", "/index.js", "/index.ts", ""} {
+		if !ReadsNode(base + suffix) {
+			continue
+		}
+		if lines := n.read(base + suffix); lines != nil {
+			n.files[base+suffix] = newJSFile(base+suffix, lines)
+			return base + suffix
+		}
+	}
+	return ""
+}
+
+// value resolves a string expression used at an offset of the file. A
+// part that is not known is "{}", except a leading one, which is kept as
+// "${name}": it is what names the other side. literal says some part was
+// written out.
+func (n *nodeScan) value(f *jsFile, expr string, at, depth int) (out string, literal bool) {
+	expr = strings.TrimSpace(expr)
+	expr = strings.TrimSpace(strings.TrimPrefix(expr, "await "))
+	for strings.HasPrefix(expr, "(") && strings.HasSuffix(expr, ")") {
+		if args, end := callArgs(expr, 1, 1, jsString); len(args) == 1 && end == len(expr)-1 {
+			expr = strings.TrimSpace(args[0])
+		} else {
+			break
+		}
+	}
+	// a || 'default', a ?? 'default': the first that is written out.
+	for _, op := range []string{"||", "??"} {
+		if alts := splitOp(expr, op); len(alts) > 1 {
+			first := ""
+			for i, alt := range alts {
+				v, lit := n.value(f, alt, at, depth+1)
+				if lit {
+					return v, true
+				}
+				if i == 0 {
+					first = v
+				}
+			}
+			return first, false
+		}
+	}
+	if jsFormat.MatchString(expr) {
+		// util.format("http://carts%s/carts", domain)
+		if args, _ := callArgs(expr, strings.IndexByte(expr, '(')+1, 1, jsString); len(args) > 0 {
+			if v, _, _, ok := jsString(args[0], 0); ok {
+				if i := strings.Index(v, "://"); i >= 0 {
+					rest := v[i+3:]
+					host, tail, _ := strings.Cut(rest, "/")
+					host = strings.NewReplacer("%s", "", "%d", "").Replace(host)
+					v = v[:i+3] + host
+					if tail != "" || strings.HasSuffix(rest, "/") {
+						v += "/" + tail
+					}
+				}
+				return strings.NewReplacer("%s", "{}", "%d", "{}").Replace(v), true
+			}
+		}
+	}
+	var b strings.Builder
+	for i, term := range plusTerms(expr, jsString) {
+		if v, holes, end, ok := jsString(term, 0); ok && strings.TrimSpace(term[end:]) == "" || ok && strings.HasPrefix(strings.TrimSpace(term[end:]), ".") {
+			literal = literal || strings.Trim(v, "\x00") != ""
+			for h, hole := range holes {
+				sub := "{}"
+				if jsIdent.MatchString(hole) && depth < 4 {
+					hv, lit := n.variable(f, hole, at, depth+1)
+					switch {
+					case lit:
+						sub, literal = hv, true
+					case i == 0 && h == 0 && strings.HasPrefix(v, "\x00") && hv != "":
+						sub = hv
+					}
+				}
+				v = strings.Replace(v, "\x00", sub, 1)
+			}
+			b.WriteString(v)
+			continue
+		}
+		if jsIdent.MatchString(term) && depth < 4 {
+			v, lit := n.variable(f, term, at, depth+1)
+			if lit {
+				b.WriteString(v)
+				literal = true
+				continue
+			}
+			if i == 0 && v != "" {
+				b.WriteString(v)
+				continue
+			}
+		}
+		b.WriteString("{}")
+	}
+	return b.String(), literal
+}
+
+// initializer reads the expression that starts at s[i], as callArgs
+// does, and also ends it at the end of a line: JavaScript needs no
+// semicolon. A line that ends in an operator, or is followed by one,
+// goes on.
+func initializer(s string, i int) string {
+	args, _ := callArgs(s, i, 1, jsString)
+	if len(args) == 0 {
+		return ""
+	}
+	expr := args[0]
+	depth := 0
+	for j := 0; j < len(expr); j++ {
+		c := expr[j]
+		if c == '"' || c == '\'' || c == '`' {
+			if _, _, e, ok := jsString(expr, j); ok {
+				j = e - 1
+				continue
+			}
+		}
+		switch c {
+		case '(', '[', '{':
+			depth++
+		case ')', ']', '}':
+			depth--
+		case '\n':
+			if depth != 0 {
+				continue
+			}
+			before, after := strings.TrimSpace(expr[:j]), strings.TrimSpace(expr[j:])
+			if before == "" || strings.ContainsAny(before[len(before)-1:], "+|&?:=,.(") {
+				continue
+			}
+			if after != "" && strings.ContainsAny(after[:1], "+|&?:.") {
+				continue
+			}
+			return before
+		}
+	}
+	return strings.TrimSpace(expr)
+}
+
+// splitOp splits an expression at a top-level operator.
+func splitOp(expr, op string) []string {
+	var out []string
+	depth, start := 0, 0
+	for j := 0; j < len(expr); j++ {
+		c := expr[j]
+		if c == '"' || c == '\'' || c == '`' {
+			if _, _, e, ok := jsString(expr, j); ok {
+				j = e - 1
+				continue
+			}
+		}
+		switch {
+		case c == '(' || c == '[' || c == '{':
+			depth++
+		case c == ')' || c == ']' || c == '}':
+			depth--
+		case depth == 0 && strings.HasPrefix(expr[j:], op):
+			out = append(out, strings.TrimSpace(expr[start:j]))
+			start = j + len(op)
+			j += len(op) - 1
+		}
+	}
+	return append(out, strings.TrimSpace(expr[start:]))
+}
+
+// variable is what a name holds where it is used. Configuration that is
+// not written out is kept by name, and false: process.env.ORDERS_URL is
+// "${ORDERS_URL}", a property of an imported module "${config.ordersUrl}".
+// Any other name that is not known is "".
+func (n *nodeScan) variable(f *jsFile, name string, at, depth int) (string, bool) {
+	name = strings.TrimPrefix(name, "this.")
+	if m := jsEnv.FindStringSubmatch(name); m != nil {
+		return "${" + m[1] + "}", false
+	}
+	unknown := ""
+	if obj, _, member := strings.Cut(name, "."); member {
+		if _, imported := f.imports[obj]; imported {
+			unknown = "${" + name + "}"
+		}
+	}
+	if depth > 4 {
+		return unknown, false
+	}
+	if obj, prop, member := strings.Cut(name, "."); member && !strings.Contains(prop, ".") {
+		// A property of a module the file imports, or of an object of the file.
+		if spec, ok := f.imports[obj]; ok {
+			if mod := n.module(f, spec); mod != "" {
+				if v, lit, found := n.property(n.files[mod], prop, depth); found {
+					return orUnknown(v, unknown), lit
+				}
+			}
+			return unknown, false
+		}
+		if v, lit, found := n.property(f, prop, depth); found {
+			return orUnknown(v, unknown), lit
+		}
+		return unknown, false
+	} else if member {
+		return unknown, false
+	}
+	// A name imported from a module: its value there.
+	if spec, ok := f.imports[name]; ok {
+		if mod := n.module(f, spec); mod != "" && n.files[mod] != f {
+			if v, lit := n.variable(n.files[mod], name, len(n.files[mod].text), depth+1); lit {
+				return v, true
+			}
+		}
+		return unknown, false
+	}
+	// A variable, or a field of a class: private base = "/api/users".
+	re := regexp.MustCompile(`\b(?:const|let|var|private|public|protected|readonly|static)\s+(?:readonly\s+)?` + regexp.QuoteMeta(name) + `\s*(?::[^=;]+)?=\s*`)
+	locs := re.FindAllStringIndex(f.text, -1)
+	best := -1
+	for i, loc := range locs {
+		if loc[1] <= at {
+			best = i
+		}
+	}
+	if best < 0 && len(locs) > 0 {
+		best = 0
+	}
+	if best < 0 {
+		return unknown, false
+	}
+	init := initializer(f.text, locs[best][1])
+	if init == "" {
+		return unknown, false
+	}
+	v, lit := n.value(f, init, locs[best][0], depth)
+	return orUnknown(v, unknown), lit
+}
+
+func orUnknown(v, unknown string) string {
+	if v == "" || strings.Trim(v, "{}/") == "" {
+		return unknown
+	}
+	return v
+}
+
+// property is the value given to a property name in a file:
+// `cartsUrl: "http://carts"`, `exports.cartsUrl = …`.
+func (n *nodeScan) property(f *jsFile, prop string, depth int) (v string, literal, found bool) {
+	re := regexp.MustCompile(`(?:^|[\s{,.])` + regexp.QuoteMeta(prop) + `\s*[:=]\s*`)
+	for _, loc := range re.FindAllStringIndex(f.text, -1) {
+		if loc[1] < len(f.text) && f.text[loc[1]] == '=' { // ==
+			continue
+		}
+		init := initializer(f.text, loc[1])
+		if init == "" {
+			continue
+		}
+		v, literal = n.value(f, init, loc[0], depth+1)
+		return v, literal, true
+	}
+	return "", false, false
+}
+
+// --- what a file serves ------------------------------------------------
+
+// servers are the names of a file that hold an application or a router.
+func (f *jsFile) servers() map[string]bool {
+	out := map[string]bool{}
+	for _, m := range jsServerNew.FindAllStringSubmatch(f.text, -1) {
+		out[m[1]] = true
+	}
+	for _, m := range jsServerArg.FindAllStringSubmatch(f.text, -1) {
+		out[m[1]] = true
+	}
+	return out
+}
+
+type jsClient struct{ base, lib string }
+
+// clients are the names of a file that hold an HTTP client, with the
+// base URL of each instance made from one.
+func (n *nodeScan) clients(f *jsFile) map[string]jsClient {
+	out := map[string]jsClient{}
+	for name, spec := range f.imports {
+		if jsHTTPLibs[spec] {
+			out[name] = jsClient{lib: spec}
+		}
+	}
+	for _, loc := range jsCreate.FindAllStringSubmatchIndex(f.text, -1) {
+		parent, ok := out[f.text[loc[4]:loc[5]]]
+		if !ok {
+			continue
+		}
+		base := ""
+		if args, _ := callArgs(f.text, loc[1], 1, jsString); len(args) > 0 {
+			for _, key := range []string{"baseURL", "prefixUrl", "baseUrl"} {
+				if v, ok := n.objectProp(f, args[0], key, loc[0]); ok {
+					base = v
+				}
+			}
+		}
+		out[f.text[loc[2]:loc[3]]] = jsClient{base: base, lib: parent.lib}
+	}
+	return out
+}
+
+// objectProp is the value of a property of an object literal.
+func (n *nodeScan) objectProp(f *jsFile, object, key string, at int) (string, bool) {
+	object = strings.TrimSpace(object)
+	if !strings.HasPrefix(object, "{") {
+		return "", false
+	}
+	re := regexp.MustCompile(`(?:^|[\s{,])` + regexp.QuoteMeta(key) + `\s*:\s*`)
+	loc := re.FindStringIndex(object)
+	if loc == nil {
+		// Shorthand: { url, method }.
+		if regexp.MustCompile(`(?:^|[\s{,])` + regexp.QuoteMeta(key) + `\s*[,}]`).MatchString(object) {
+			v, lit := n.variable(f, key, at, 1)
+			return v, lit || strings.HasPrefix(v, "${")
+		}
+		return "", false
+	}
+	args, _ := callArgs(object, loc[1], 1, jsString)
+	if len(args) == 0 {
+		return "", false
+	}
+	v, lit := n.value(f, args[0], at, 1)
+	return v, lit || strings.HasPrefix(v, "${")
+}
+
+// mounts reads where a file mounts other routers: app.use("/api", router),
+// fastify.register(require("./routes/users"), { prefix: "/users" }).
+func (n *nodeScan) mounts(f *jsFile) {
+	if !strings.Contains(f.text, ".use") && !strings.Contains(f.text, ".register") {
+		return
+	}
+	for _, loc := range jsUse.FindAllStringSubmatchIndex(f.text, -1) {
+		args, _ := callArgs(f.text, loc[1], 3, jsString)
+		if len(args) < 2 {
+			continue
+		}
+		prefix, target := "", ""
+		if v, _, end, ok := jsString(args[0], 0); ok && strings.TrimSpace(args[0][end:]) == "" {
+			prefix, target = v, args[len(args)-1] // use("/api", [middleware,] router)
+			if len(args) > 2 && !jsIdent.MatchString(target) && !jsRequireIn.MatchString(target) {
+				target = args[1]
+			}
+		} else if p, ok := n.objectProp(f, args[1], "prefix", loc[0]); ok {
+			prefix, target = p, args[0] // register(plugin, { prefix: "/users" })
+		} else {
+			continue
+		}
+		spec := ""
+		if m := jsRequireIn.FindStringSubmatch(target); m != nil {
+			spec = m[1]
+		} else if s, ok := f.imports[strings.SplitN(target, ".", 2)[0]]; ok {
+			spec = s
+		}
+		if mod := n.module(f, spec); mod != "" && mod != f.name {
+			n.mount[mod] = joinPath(n.mount[f.name], prefix)
+		}
+	}
+}
+
+// localMounts are the routers of a file mounted on another of the same
+// file: api.use("/users", users).
+func (n *nodeScan) localMounts(f *jsFile, servers map[string]bool) map[string]string {
+	out := map[string]string{}
+	for pass := 0; pass < 2; pass++ {
+		for _, loc := range jsUse.FindAllStringSubmatchIndex(f.text, -1) {
+			args, _ := callArgs(f.text, loc[1], 3, jsString)
+			if len(args) < 2 {
+				continue
+			}
+			v, _, end, ok := jsString(args[0], 0)
+			if !ok || strings.TrimSpace(args[0][end:]) != "" {
+				continue
+			}
+			if child := args[len(args)-1]; servers[child] && child != f.text[loc[2]:loc[3]] {
+				out[child] = joinPath(out[f.text[loc[2]:loc[3]]], v)
+			}
+		}
+	}
+	return out
+}
+
+func (n *nodeScan) routes(f *jsFile) {
+	servers := f.servers()
+	clients := n.clients(f)
+	if len(servers) == 0 {
+		return
+	}
+	local := n.localMounts(f, servers)
+	base := n.mount[f.name]
+	if base == "" {
+		base = autoloadPrefix(f.name, f.text)
+	}
+	record := func(recv, method, pathExpr string, rest []string, at int) {
+		if _, client := clients[recv]; client || !servers[recv] {
+			return
+		}
+		v, lit := n.value(f, pathExpr, at, 0)
+		line := f.line(at)
+		if _, _, end, isString := jsString(strings.TrimSpace(pathExpr), 0); !lit && !(isString && v == "" && end > 0) {
+			n.res.Gaps = append(n.res.Gaps, Gap{File: f.name, Line: line, Why: "a route that is not written in this file"})
+			return
+		}
+		if v != "" && !strings.HasPrefix(v, "/") && v != "*" {
+			return // app.get("env"): a setting, not a route
+		}
+		if method == "ALL" {
+			method = "*"
+		}
+		n.serve(f, method, joinPath(joinPath(base, local[recv]), v), "node", line, n.handler(f, rest, line))
+	}
+	for _, loc := range jsRoute.FindAllStringSubmatchIndex(f.text, -1) {
+		args, _ := callArgs(f.text, loc[1]-1, 6, jsString) // from the opening quote
+		if len(args) < 2 {
+			continue // one argument: a lookup (app.get("env")), not a route
+		}
+		record(f.text[loc[2]:loc[3]], strings.ToUpper(f.text[loc[4]:loc[5]]), args[0], args[1:], loc[0])
+	}
+	// fastify.route({ method: "GET", url: "/x", handler })
+	for _, loc := range jsRouteObj.FindAllStringSubmatchIndex(f.text, -1) {
+		args, _ := callArgs(f.text, loc[1]-1, 1, jsString)
+		if len(args) == 0 {
+			continue
+		}
+		url, ok := n.objectProp(f, args[0], "url", loc[0])
+		if !ok {
+			if url, ok = n.objectProp(f, args[0], "path", loc[0]); !ok {
+				continue
+			}
+		}
+		method := "*"
+		if m := jsMethodProp.FindStringSubmatch(args[0]); m != nil {
+			method = strings.ToUpper(m[1])
+		}
+		var rest []string
+		if h, ok := rawProp(args[0], "handler"); ok {
+			rest = []string{h}
+		}
+		record(f.text[loc[2]:loc[3]], method, "'"+url+"'", rest, loc[0])
+	}
+	// router.route("/x").get(a).post(b)
+	for _, loc := range jsRouteChain.FindAllStringSubmatchIndex(f.text, -1) {
+		args, end := callArgs(f.text, loc[1]-1, 1, jsString)
+		if len(args) == 0 {
+			continue
+		}
+		chain := f.text[end:]
+		if stop := strings.Index(chain, ";"); stop >= 0 {
+			chain = chain[:stop]
+		} else if len(chain) > 600 {
+			chain = chain[:600]
+		}
+		for _, m := range jsChainVerb.FindAllStringSubmatchIndex(chain, -1) {
+			rest, _ := callArgs(chain, m[1], 4, jsString)
+			record(f.text[loc[2]:loc[3]], strings.ToUpper(chain[m[2]:m[3]]), args[0], rest, loc[0])
+		}
+	}
+}
+
+// rawProp is a property of an object literal, as written.
+func rawProp(object, key string) (string, bool) {
+	loc := regexp.MustCompile(`(?:^|[\s{,])` + regexp.QuoteMeta(key) + `\s*:\s*`).FindStringIndex(object)
+	if loc == nil {
+		return "", false
+	}
+	args, _ := callArgs(object, loc[1], 1, jsString)
+	if len(args) == 0 {
+		return "", false
+	}
+	return args[0], true
+}
+
+// autoloadPrefix is the prefix @fastify/autoload gives a plugin: its
+// directories below routes/.
+func autoloadPrefix(file, text string) string {
+	i := strings.LastIndex("/"+file, "/routes/")
+	if i < 0 || !(strings.Contains(text, "fastify") || strings.Contains(text, "Fastify")) {
+		return ""
+	}
+	dir := path.Dir(("/" + file)[i+len("/routes/"):])
+	if dir == "." {
+		return ""
+	}
+	return "/" + dir
+}
+
+// handler is the function a route names, else the one that declares it.
+func (n *nodeScan) handler(f *jsFile, args []string, line int) *Symbol {
+	for i := len(args) - 1; i >= 0; i-- {
+		a := strings.TrimSpace(args[i])
+		if !jsIdent.MatchString(a) {
+			continue
+		}
+		name := a
+		if j := strings.LastIndexByte(a, '.'); j >= 0 {
+			name = a[j+1:]
+		}
+		if s := n.function(f.name, name); s != nil {
+			return s
+		}
+		// users.list, where users is a module of the repository.
+		if spec, ok := f.imports[strings.SplitN(a, ".", 2)[0]]; ok {
+			if mod := n.module(f, spec); mod != "" {
+				if s := n.function(mod, name); s != nil {
+					return s
+				}
+			}
+		}
+	}
+	return n.enclosing(f.name, line)
+}
+
+func (n *nodeScan) function(file, name string) *Symbol {
+	var found *Symbol
+	for _, s := range n.byFile[file] {
+		if (s.Kind == "function" || s.Kind == "method") && s.Name == name {
+			if found != nil {
+				return nil
+			}
+			found = s
+		}
+	}
+	return found
+}
+
+func (n *nodeScan) enclosing(file string, line int) *Symbol {
+	var best *Symbol
+	for _, s := range n.byFile[file] {
+		if (s.Kind == "function" || s.Kind == "method") && s.Line <= line && line <= s.End && (best == nil || s.Line >= best.Line) {
+			best = s
+		}
+	}
+	return best
+}
+
+func (n *nodeScan) serve(f *jsFile, method, p, framework string, line int, h *Symbol) {
+	e := Endpoint{Role: Serves, Method: method, Path: NormalDisplay(p), Key: Key(method, p), Framework: framework, File: f.name, Line: line}
+	if h != nil {
+		e.From, e.Symbol = h.Qualified, h.Key
+	}
+	if id := e.Key + "\x00" + e.File + "\x00" + itoa(line); !n.seen[id] {
+		n.seen[id] = true
+		n.res.Endpoints = append(n.res.Endpoints, e)
+	}
+}
+
+// decorators are the decorators on a symbol: `Get(":id")`.
+func jsDecorators(lines []string, s *Symbol) []string {
+	start := s.Line
+	for start > 1 && strings.HasPrefix(strings.TrimSpace(lines[start-2]), "@") {
+		start--
+	}
+	var out []string
+	for n := start; n <= len(lines) && n <= s.End; n++ {
+		t := strings.TrimSpace(lines[n-1])
+		if !strings.HasPrefix(t, "@") {
+			break
+		}
+		out = append(out, t[1:])
+	}
+	return out
+}
+
+func decorator(d string) (name string, args []string) {
+	name = d
+	if i := strings.IndexByte(d, '('); i >= 0 {
+		name = d[:i]
+		args, _ = callArgs(d, i+1, 4, jsString)
+	}
+	return strings.TrimSpace(name), args
+}
+
+// nestRoutes: @Controller("cats") on a class, @Get(":id") on its methods.
+func (n *nodeScan) nestRoutes(f *jsFile) {
+	if !strings.Contains(f.text, "@Controller") {
+		return
+	}
+	global := n.nestPrefix(f)
+	for _, class := range n.byFile[f.name] {
+		if class.Kind != "class" || class.Line < 1 || class.Line > len(f.lines) {
+			continue
+		}
+		prefix, controller := "", false
+		for _, d := range jsDecorators(f.lines, class) {
+			if name, args := decorator(d); name == "Controller" {
+				controller = true
+				if len(args) > 0 && args[0] != "" {
+					if v, ok := n.objectProp(f, args[0], "path", f.starts[class.Line-1]); ok {
+						prefix = v
+					} else {
+						prefix, _ = n.value(f, args[0], f.starts[class.Line-1], 0)
+					}
+				}
+			}
+		}
+		if !controller {
+			continue
+		}
+		for _, m := range n.byFile[f.name] {
+			if m.Kind != "method" || m.Parent != class.Qualified || m.Line < 1 || m.Line > len(f.lines) {
+				continue
+			}
+			for _, d := range jsDecorators(f.lines, m) {
+				name, args := decorator(d)
+				verb, ok := nestVerb[name]
+				if !ok {
+					continue
+				}
+				sub := ""
+				if len(args) > 0 && args[0] != "" {
+					v, lit := n.value(f, args[0], f.starts[m.Line-1], 0)
+					if !lit {
+						n.res.Gaps = append(n.res.Gaps, Gap{File: f.name, Line: m.Line, Why: "a route that is not written in this file"})
+						continue
+					}
+					sub = v
+				}
+				n.serve(f, verb, joinPath(joinPath(global, prefix), sub), "nestjs", m.Line, m)
+			}
+		}
+	}
+}
+
+// nestPrefix is the global prefix of the application a file belongs to:
+// app.setGlobalPrefix("api") in a file of the same package.
+func (n *nodeScan) nestPrefix(f *jsFile) string {
+	if len(n.nest) == 0 {
+		n.nest[""] = ""
+		for _, name := range n.order {
+			g := n.files[name]
+			if loc := jsGlobalPref.FindStringIndex(g.text); loc != nil {
+				if args, _ := callArgs(g.text, loc[1], 1, jsString); len(args) > 0 {
+					if v, lit := n.value(g, args[0], loc[0], 0); lit {
+						n.nest[sourceRoot(name)] = v
+					}
+				}
+			}
+		}
+	}
+	return n.nest[sourceRoot(f.name)]
+}
+
+// sourceRoot is what precedes src/ in a path: the package a file is in.
+func sourceRoot(file string) string {
+	if i := strings.LastIndex("/"+file, "/src/"); i >= 0 {
+		return ("/" + file)[:i]
+	}
+	return "/" + dirOf(file)
+}
+
+// --- what a file calls -------------------------------------------------
+
+func (n *nodeScan) call(f *jsFile, method, url string, literal bool, framework string, at int) {
+	line := f.line(at)
+	if i := strings.IndexAny(url, "?#"); i >= 0 {
+		url = url[:i]
+	}
+	// "http://catalogue" + req.url: the host is known, the path is not.
+	if i := strings.Index(url, "://"); i >= 0 {
+		if authority, _, _ := strings.Cut(url[i+3:], "/"); strings.Contains(authority, "{}") {
+			n.res.Gaps = append(n.res.Gaps, Gap{File: f.name, Line: line, Why: "a URL built at run time"})
+			return
+		}
+	}
+	// A leading part that is not known is where the call goes, not a
+	// segment of its path: `${baseUrl}/users`.
+	if rest, ok := strings.CutPrefix(url, "{}"); ok {
+		url = "/" + strings.TrimLeft(rest, "/")
+	}
+	target, p := SplitURL(url)
+	if p == "" {
+		p = "/"
+	}
+	normal := NormalPath(p)
+	switch {
+	case !literal && target == "":
+		n.res.Gaps = append(n.res.Gaps, Gap{File: f.name, Line: line, Why: "a URL built at run time"})
+		return
+	case !fixedSegment(normal) && !(normal == "/" && target != ""):
+		n.res.Gaps = append(n.res.Gaps, Gap{File: f.name, Line: line, Why: "a URL built at run time"})
+		return
+	}
+	e := Endpoint{Role: Calls, Method: method, Path: NormalDisplay(p), Key: Key(method, p), Target: target, Framework: framework, File: f.name, Line: line}
+	if in := n.enclosing(f.name, line); in != nil {
+		e.From, e.Symbol = in.Qualified, in.Key
+	}
+	if id := "c" + e.Key + "\x00" + e.File + "\x00" + itoa(line); !n.seen[id] {
+		n.seen[id] = true
+		n.res.Endpoints = append(n.res.Endpoints, e)
+	}
+}
+
+// request reads a call's arguments: (url[, options]) or (options).
+func (n *nodeScan) request(f *jsFile, args []string, verb, base, framework string, at int) {
+	if len(args) == 0 || args[0] == "" {
+		return
+	}
+	method := verb
+	options := ""
+	first := strings.TrimSpace(args[0])
+	url, literal := "", false
+	object := func(expr string) string {
+		expr = strings.TrimSpace(expr)
+		if strings.HasPrefix(expr, "{") {
+			return expr
+		}
+		if jsIdent.MatchString(expr) && !strings.Contains(expr, ".") {
+			// A name that holds an options object, declared above the call.
+			re := regexp.MustCompile(`\b(?:const|let|var)\s+` + regexp.QuoteMeta(expr) + `\s*(?::[^=;]+)?=\s*\{`)
+			best := -1
+			for _, loc := range re.FindAllStringIndex(f.text, -1) {
+				if loc[1] <= at {
+					best = loc[1] - 1
+				}
+			}
+			if best >= 0 {
+				if obj, _ := callArgs(f.text, best, 1, jsString); len(obj) > 0 {
+					return obj[0]
+				}
+			}
+		}
+		return ""
+	}
+	if obj := object(first); obj != "" {
+		options = obj
+		found := false
+		for _, key := range []string{"url", "uri"} {
+			if v, ok := n.objectProp(f, obj, key, at); ok {
+				url, found = v, true
+				literal = !strings.HasPrefix(v, "${") || strings.Contains(v, "/")
+				if raw, ok := rawProp(obj, key); ok {
+					_, literal = n.value(f, raw, at, 0)
+				}
+				break
+			}
+		}
+		if !found {
+			return // not a request
+		}
+		if b, ok := n.objectProp(f, obj, "baseURL", at); ok {
+			base = b
+		}
+	} else {
+		url, literal = n.value(f, first, at, 0)
+		if len(args) > 1 {
+			options = object(args[1])
+		}
+	}
+	if m := jsMethodProp.FindStringSubmatch(options); m != nil && (verb == "" || verb == "REQUEST") {
+		method = strings.ToUpper(m[1])
+	}
+	if method == "" || method == "REQUEST" {
+		method = "GET"
+	}
+	if base != "" && !strings.Contains(url, "://") && !strings.HasPrefix(url, "${") {
+		url = strings.TrimRight(base, "/") + "/" + strings.TrimLeft(url, "/")
+		literal = true
+	}
+	n.call(f, method, url, literal, framework, at)
+}
+
+func (n *nodeScan) calls(f *jsFile) {
+	clients := n.clients(f)
+	fetchLike := map[string]bool{}
+	for name, spec := range f.imports {
+		if spec == "node-fetch" || spec == "cross-fetch" || spec == "isomorphic-fetch" {
+			fetchLike[name] = true
+		}
+	}
+	if strings.Contains(f.text, "fetch") {
+		for _, loc := range jsFetch.FindAllStringIndex(f.text, -1) {
+			args, _ := callArgs(f.text, loc[1], 2, jsString)
+			n.request(f, args, "", "", "fetch", loc[1]-1)
+		}
+	}
+	if len(clients) > 0 {
+		for _, loc := range jsLibCall.FindAllStringSubmatchIndex(f.text, -1) {
+			recv := f.text[loc[2]:loc[3]]
+			client, ok := clients[recv]
+			if !ok || fetchLike[recv] {
+				continue
+			}
+			verb := ""
+			if loc[4] >= 0 {
+				verb = strings.ToUpper(f.text[loc[4]:loc[5]])
+			}
+			args, _ := callArgs(f.text, loc[1], 2, jsString)
+			n.request(f, args, verb, client.base, client.lib, loc[1]-1)
+		}
+	}
+	// Angular: this.http.get<User[]>(url)
+	if strings.Contains(f.text, "HttpClient") {
+		for _, loc := range jsThisHTTP.FindAllStringSubmatchIndex(f.text, -1) {
+			args, _ := callArgs(f.text, loc[1], 1, jsString)
+			n.request(f, args, strings.ToUpper(f.text[loc[2]:loc[3]]), "", "angular", loc[1]-1)
+		}
+	}
+}
+
+// --- the package's name -------------------------------------------------
+
+// namePackages gives each served route the name of the package it is in.
+func (n *nodeScan) namePackages(packages func() []string) {
+	serves := false
+	for _, e := range n.res.Endpoints {
+		serves = serves || e.Role == Serves
+	}
+	if !serves || packages == nil {
+		return
+	}
+	byDir := map[string]string{}
+	for _, p := range packages() {
+		byDir[dirOf(p)] = p
+	}
+	names := map[string]string{}
+	named := map[string]Service{}
+	for i := range n.res.Endpoints {
+		e := &n.res.Endpoints[i]
+		if e.Role != Serves {
+			continue
+		}
+		for dir := dirOf(e.File); ; dir = dirOf(dir) {
+			if p, ok := byDir[dir]; ok {
+				name, read := names[p]
+				if !read {
+					if m := jsPackageName.FindStringSubmatch(strings.Join(n.read(p), "\n")); m != nil {
+						name = strings.ToLower(m[1])
+						if i := strings.IndexByte(name, '/'); i >= 0 && strings.HasPrefix(name, "@") {
+							name = name[i+1:]
+						}
+					}
+					names[p] = name
+				}
+				if serviceName.MatchString(name) {
+					e.Service = name
+					named[dir] = Service{Name: name, Dir: dir, File: p, Line: 1}
+				}
+				break
+			}
+			if dir == "" {
+				break
+			}
+		}
+	}
+	for _, svc := range named {
+		n.res.Services = append(n.res.Services, svc)
+	}
+	sort.Slice(n.res.Services, func(i, j int) bool { return n.res.Services[i].Name < n.res.Services[j].Name })
+}

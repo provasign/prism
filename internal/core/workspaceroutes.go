@@ -3,9 +3,11 @@ package core
 import (
 	"context"
 	"fmt"
+	"github.com/provasign/prism/v2/internal/textsearch"
 	"os"
 	"path"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 	"time"
@@ -52,7 +54,38 @@ type routeCall struct {
 
 // routesServed returns the HTTP routes the Java methods among syms serve,
 // read from each method's file as it is on disk.
-func (h *Handler) routesServed(ctx context.Context, syms []grove.SymbolRecord) []servedRoute {
+func (h *Handler) routesServed(ctx context.Context, syms, callers []grove.SymbolRecord) []servedRoute {
+	// A JavaScript handler is often named by a route in another file:
+	// router.get("/x", users.list). That file refers to the handler, so it
+	// is among the files of the handler's callers.
+	var referring []string
+	seenFile := map[string]bool{}
+	for _, c := range callers {
+		if boundary.ReadsNode(c.FilePath) && !seenFile[c.FilePath] {
+			seenFile[c.FilePath] = true
+			referring = append(referring, c.FilePath)
+		}
+	}
+	// A handler passed by reference is no call, so it has no caller: the
+	// lines that name it beside a route verb are searched for.
+	names := map[string]bool{}
+	for _, s := range syms {
+		if (s.Kind == "function" || s.Kind == "method") && boundary.ReadsNode(s.FilePath) && s.Name != "" {
+			names[s.Name] = true
+		}
+	}
+	for name := range names {
+		res := textsearch.Search(ctx, h.Root, `\b(get|post|put|delete|patch|all|handler|route)\b.*[^\w$]`+regexp.QuoteMeta(name)+`\b`,
+			textsearch.Options{Regex: true, CaseSensitive: true, MaxHits: 200, MaxPerFile: 20, Timeout: 5 * time.Second})
+		for _, hit := range res.Hits {
+			file := filepath.ToSlash(hit.File)
+			if boundary.ReadsNode(file) && !seenFile[file] && len(referring) < 40 {
+				seenFile[file] = true
+				referring = append(referring, file)
+			}
+		}
+	}
+	sort.Strings(referring)
 	changed := map[string]map[string]bool{} // file -> qualified names
 	for _, s := range syms {
 		// HTTP routes are read for Java; a gRPC handler may be in any of
@@ -81,7 +114,7 @@ func (h *Handler) routesServed(ctx context.Context, syms []grove.SymbolRecord) [
 	}
 	var out []servedRoute
 	var specs []string // the repository's OpenAPI documents, listed once
-	var protos, projects []string
+	var protos, projects, packages []string
 	seen := map[string]bool{}
 	for _, file := range files {
 		recs, err := h.Grove.FileSymbols(ctx, file)
@@ -113,6 +146,20 @@ func (h *Handler) routesServed(ctx context.Context, syms []grove.SymbolRecord) [
 				}
 				return specs
 			}, offered, read))
+		}
+		if boundary.ReadsNode(file) {
+			nodeFiles := []string{file}
+			for _, f := range referring {
+				if f != file {
+					nodeFiles = append(nodeFiles, f)
+				}
+			}
+			found.Merge(boundary.NodePartial(nodeFiles, func() []string { return boundary.NodeFiles(h.Root) }, func() []string {
+				if packages == nil {
+					packages = append([]string{}, boundary.PackageFiles(h.Root)...)
+				}
+				return packages
+			}, bsyms, read))
 		}
 		if boundary.ReadsDotNet(file) {
 			found.Merge(boundary.DotNetPartial([]string{file}, func() []string { return boundary.CSharpFiles(h.Root) }, func() []string {
@@ -175,11 +222,11 @@ func (h *Handler) withGoPackage(file string) []string {
 	return files
 }
 
-func (h *Handler) addRouteCallers(ctx context.Context, ans *linkedAnswer, syms []grove.SymbolRecord) (asked bool) {
+func (h *Handler) addRouteCallers(ctx context.Context, ans *linkedAnswer, syms, callers []grove.SymbolRecord) (asked bool) {
 	if h.Cfg == nil || h.Cfg.WorkspaceServer == "" {
 		return false
 	}
-	routes := h.routesServed(ctx, syms)
+	routes := h.routesServed(ctx, syms, callers)
 	if len(routes) == 0 {
 		return false
 	}
@@ -236,7 +283,7 @@ func routeNames(routes []servedRoute) string {
 // routeCallers asks the server who calls routes.
 func (h *Handler) routeCallers(ctx context.Context, server string, routes []servedRoute) (lines []string, repos []LinkedRepo, scope string) {
 	names := routeNames(routes)
-	what, how, limit := "HTTP callers of ", "matched by service name or by method and path", "only Java and C# clients with a path written in the code are recorded"
+	what, how, limit := "HTTP callers of ", "matched by service name or by method and path", "only Java, C# and JavaScript clients with a path written in the code are recorded"
 	proto, records := "HTTP", "HTTP routes"
 	if routes[0].GRPC {
 		what, how, limit = "gRPC callers of ", "matched by the contract's service and method name", "only calls on a generated client or stub are recorded"
