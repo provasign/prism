@@ -264,6 +264,9 @@ func (t *tracer) servers(from string, c linkserver.Reach) (nodes []*TraceNode, h
 		return nodes, how
 	}
 	name := boundary.ServiceName(c.Target)
+	if c.Own {
+		return t.serving(c.Key, from), "this service's own route"
+	}
 	if name == "" {
 		for _, n := range exact {
 			if n.Repo == from {
@@ -314,7 +317,7 @@ func (t *tracer) servers(from string, c linkserver.Reach) (nodes []*TraceNode, h
 // behindGateway are the routes a gateway's rule sends a request for key to.
 func (t *tracer) behindGateway(key string) (nodes []*TraceNode, how string) {
 	seen := map[string]bool{}
-	for _, p := range throughGateways(t.define, key) {
+	for _, p := range servicesBehind(t.define, key) {
 		to := boundary.ServiceName(p.rule.Target)
 		if to == "" {
 			continue // an address outside: nothing uploaded answers to it
@@ -323,7 +326,7 @@ func (t *tracer) behindGateway(key string) (nodes []*TraceNode, how string) {
 			if id := n.Repo + "\x00" + n.Key; strings.EqualFold(n.def.Service, to) && !seen[id] {
 				seen[id] = true
 				nodes = append(nodes, n)
-				how = "through the gateway rule at " + p.rule.at() + ", to service " + to
+				how = p.how() + ", to service " + to
 			}
 		}
 	}
@@ -395,8 +398,12 @@ func (t *tracer) up(n *TraceNode, depth int, seen map[string]bool) {
 	t.searched, t.hidden = max(t.searched, resp.Searched), max(t.hidden, resp.Unreadable)
 	for _, repo := range resp.Repos {
 		name := linkserver.CleanName(repo.Repo, 256)
-		matched := matchRouteCalls(repo.Sites, []servedRoute{route})
-		addGatewayCalls(t.define, matched, repo.Sites, []servedRoute{route}, public)
+		sites := repo.Sites
+		if name != n.Repo {
+			sites = callsOut(sites)
+		}
+		matched := matchRouteCalls(sites, []servedRoute{route})
+		addGatewayCalls(t.define, matched, sites, []servedRoute{route}, public)
 		for _, c := range matched[n.Key] {
 			if t.nodes >= traceMaxNodes || t.ctx.Err() != nil {
 				return
@@ -418,7 +425,7 @@ func (t *tracer) up(n *TraceNode, depth int, seen map[string]bool) {
 				how = matchedBy(n.Key)
 			case c.via != nil:
 				_, asked, _ := strings.Cut(c.via.key, " ")
-				how = "as " + asked + " through the gateway rule at " + c.via.rule.at()
+				how = "as " + asked + " " + c.via.how()
 			case route.GRPC && c.named:
 				how = "contract"
 			case route.GRPC:

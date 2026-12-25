@@ -236,3 +236,45 @@ sends program:payupd Pay.send
 sends program:calctax Pay.send
 takes topic:pay.out Pay.Get`)
 }
+
+// A line in the answer is the line in the file: after text that is not
+// ASCII, in a job's own SQL, and in COBOL. A schema filled in when a script
+// is run hides no table.
+func TestTableLines(t *testing.T) {
+	at := func(eps []Endpoint, key string) string {
+		var out []string
+		for _, e := range eps {
+			if e.Key == key {
+				out = append(out, fmt.Sprintf("%s %s:%d", e.Role, e.File, e.Line))
+			}
+		}
+		return strings.Join(out, "; ")
+	}
+	files := map[string]string{
+		"db/shop.sql":  "INSERT INTO kind VALUES ('" + strings.Repeat("硬盘", 200) + "');\n" + strings.Repeat("\n", 50) + "CREATE TABLE `coupon` (id int);\nCREATE TABLE ${schema}.points (id int);",
+		"cntl/cre.jcl": "//CRE JOB\n//* CREATE TABLE nothing here\n//SYSIN DD *\nCREATE TABLE <DB2ID>.customer (\n  id int);\n",
+		"get.cbl": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. GETCUST.\n       PROCEDURE DIVISION.\n           EXEC SQL\n             SELECT NAME,\n                    CITY\n" +
+			"             INTO :A, :B\n               FROM CUSTOMER\n               WHERE ID = :C\n           END-EXEC.\n",
+	}
+	read := func(f string) []string {
+		if s, ok := files[f]; ok {
+			return strings.Split(s, "\n")
+		}
+		return nil
+	}
+	sql := Tables(nil, []string{"db/shop.sql"}, nil, read).Endpoints
+	host := Mainframe([]string{"cntl/cre.jcl", "get.cbl"}, read).Endpoints
+	for _, c := range []struct {
+		eps       []Endpoint
+		key, want string
+	}{
+		{sql, "table:coupon", Serves + " db/shop.sql:52"},
+		{sql, "table:points", Serves + " db/shop.sql:53"},
+		{host, "table:customer", Serves + " cntl/cre.jcl:4; " + Calls + " get.cbl:8"},
+		{host, "table:nothing", ""},
+	} {
+		if got := at(c.eps, c.key); got != c.want {
+			t.Errorf("%s: %q, want %q", c.key, got, c.want)
+		}
+	}
+}

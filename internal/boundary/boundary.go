@@ -57,6 +57,9 @@ type Endpoint struct {
 	Service   string // serves only: the name its module registers under, "" when not configured
 	Contract  string // gRPC: the service as its .proto names it ("shop.CartService"), "" when the .proto is not in the repository
 	Shape     *Shape // serves only: what it takes and gives, nil when not read
+	// Relative, calls only: the URL has no host, so a browser asks the
+	// server its page came from.
+	Relative bool
 	// Inline, serves only: the handler is written inside the statement at
 	// File:Line, and From names the function that registers the route, not
 	// the handler.

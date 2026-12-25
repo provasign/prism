@@ -13,7 +13,8 @@ import (
 //	                                             under the prefix the router is mounted at:
 //	                                             app.use("/api", router), register(plugin, {prefix})
 //	        NestJS                               @Controller("cats") with @Get(":id") on its methods
-//	calls   fetch, axios, got, ky, superagent, request, needle, Angular's HttpClient
+//	calls   fetch, axios, got, ky, superagent, request, needle, Angular's HttpClient,
+//	        jQuery's $.ajax, $.get, $.post, $.getJSON
 //
 // A call's URL is read from a literal, a template literal, a
 // concatenation, or a name that holds one: a variable of the file, a
@@ -24,18 +25,19 @@ import (
 
 var (
 	jsRoute      = regexp.MustCompile(`\b(\w+)\s*\.\s*(get|post|put|delete|patch|all|head|options)\s*\(\s*(['"` + "`" + `A-Za-z_$])`)
-	jsServerNew  = regexp.MustCompile(`\b(\w+)\s*=\s*(?:await\s+)?(?:new\s+)?(?:express\s*\(|express\.Router\s*\(|Router\s*\(|[Ff]astify\s*\(|Hono\s*\(|KoaRouter\s*\(|restify\.createServer\s*\()`)
+	jsServerNew  = regexp.MustCompile(`\b(\w+)\s*=\s*(?:await\s+)?(?:new\s+)?(?:express\s*\(|require\s*\(\s*['"](?:express|fastify)['"]\s*\)\s*\(|express\.Router\s*\(|Router\s*\(|[Ff]astify\s*\(|Hono\s*\(|KoaRouter\s*\(|restify\.createServer\s*\()`)
 	jsServerArg  = regexp.MustCompile(`\(\s*(fastify|app|router|server|instance)\s*(?:[,):]|$)`)
 	jsUse        = regexp.MustCompile(`\b(\w+)\s*\.\s*(?:use|register|route)\s*\(`)
 	jsRouteObj   = regexp.MustCompile(`\b(\w+)\s*\.\s*route\s*\(\s*\{`)
 	jsRouteChain = regexp.MustCompile(`\b(\w+)\s*\.\s*route\s*\(\s*(['"` + "`" + `])`)
 	jsChainVerb  = regexp.MustCompile(`\.\s*(get|post|put|delete|patch|all)\s*\(`)
 	jsRequire    = regexp.MustCompile(`(?:\b(?:const|let|var)\s+|,\s*)(\w+)\s*=\s*require\s*\(\s*['"]([^'"]+)['"]\s*\)`)
-	jsImport     = regexp.MustCompile(`\bimport\s+(?:\*\s+as\s+)?(\w+)\s+from\s+['"]([^'"]+)['"]`)
+	jsImport     = regexp.MustCompile(`\bimport\s+(?:\*\s+as\s+)?([\w$]+)\s+from\s+['"]([^'"]+)['"]`)
 	jsImportSome = regexp.MustCompile(`\bimport\s+\{([^}]*)\}\s+from\s+['"]([^'"]+)['"]`)
 	jsRequireIn  = regexp.MustCompile(`^require\s*\(\s*['"]([^'"]+)['"]\s*\)`)
 	jsFetch      = regexp.MustCompile(`(?:^|[^\w.$])fetch\s*\(`)
 	jsLibCall    = regexp.MustCompile(`(?:^|[^\w.$])(\$?\w+)\s*(?:\.\s*(get|post|put|delete|patch|head|request)\s*)?(?:<[^;(]*>)?\s*\(`)
+	jsJQuery     = regexp.MustCompile(`(?:^|[^\w.$])(\$|jQuery)\s*\.\s*(ajax|get|post|getJSON)\s*\(`)
 	jsThisHTTP   = regexp.MustCompile(`\bthis\s*\.\s*(?:\w*[hH]ttp\w*)\s*\.\s*(get|post|put|delete|patch)\s*(?:<[^;(]*>)?\s*\(`)
 	jsCreate     = regexp.MustCompile(`\b(\w+)\s*=\s*(\w+)\s*\.\s*(?:create|extend)\s*\(`)
 	jsMethodProp = regexp.MustCompile(`\bmethod\s*:\s*['"` + "`" + `](\w+)['"` + "`" + `]`)
@@ -185,6 +187,9 @@ type nodeScan struct {
 	// helpers are the functions that pass a parameter on as a URL.
 	helpers []jsHelper
 	seen    map[string]bool
+	// axiosBase: a file sets axios.defaults.baseURL, so a path axios is
+	// given is not one of the page's own server.
+	axiosBase bool
 }
 
 // Node finds the HTTP routes a repository's JavaScript and TypeScript
@@ -242,6 +247,9 @@ func NodePartial(files []string, others, packages func() []string, syms []Symbol
 				n.mounts(n.files[name])
 			}
 		}
+	}
+	for _, name := range n.order {
+		n.axiosBase = n.axiosBase || strings.Contains(n.files[name].text, "defaults.baseURL")
 	}
 	for _, name := range n.order {
 		f := n.files[name]
@@ -941,6 +949,7 @@ func (n *nodeScan) call(f *jsFile, method, url string, literal bool, framework s
 			return
 		}
 	}
+	relative := strings.HasPrefix(url, "/") && !(framework == "axios" && n.axiosBase)
 	// A leading part that is not known is where the call goes, not a
 	// segment of its path: `${baseUrl}/users`.
 	if rest, ok := strings.CutPrefix(url, "{}"); ok {
@@ -959,7 +968,7 @@ func (n *nodeScan) call(f *jsFile, method, url string, literal bool, framework s
 		n.res.Gaps = append(n.res.Gaps, Gap{File: f.name, Line: line, Why: "a URL built at run time"})
 		return
 	}
-	e := Endpoint{Role: Calls, Method: method, Path: NormalDisplay(p), Key: Key(method, p), Target: target, Framework: framework, File: f.name, Line: line}
+	e := Endpoint{Role: Calls, Method: method, Path: NormalDisplay(p), Key: Key(method, p), Target: target, Framework: framework, File: f.name, Line: line, Relative: relative && target == ""}
 	if in := n.enclosing(f.name, line); in != nil {
 		e.From, e.Symbol = in.Qualified, in.Key
 	}
@@ -1041,6 +1050,24 @@ func (n *nodeScan) requestOf(f *jsFile, args []string, verb, base, framework str
 	if m := jsMethodProp.FindStringSubmatch(options); m != nil && (verb == "" || verb == "REQUEST") {
 		method = strings.ToUpper(m[1])
 	}
+	if framework == "jquery" {
+		if raw, ok := rawProp(ownProps(options), "type"); ok && method == "" { // its older name for method
+			method = strings.ToUpper(strings.Trim(strings.TrimSpace(raw), "'\"`"))
+			if !httpVerb(method) {
+				n.res.Gaps = append(n.res.Gaps, Gap{File: f.name, Line: f.line(at), Why: "a request whose method is not written out"})
+				return
+			}
+		}
+		if strings.HasPrefix(url, "../") {
+			n.res.Gaps = append(n.res.Gaps, Gap{File: f.name, Line: f.line(at), Why: "a URL relative to the page"})
+			return
+		}
+		// "accounts/current" is asked for beside the page, which is the
+		// application's root for nearly every page that does so.
+		if url = strings.TrimPrefix(url, "./"); url != "" && url[0] != '/' && url[0] != '{' && url[0] != '$' && !strings.Contains(url, "://") {
+			url = "/" + url
+		}
+	}
 	if method == "" || method == "REQUEST" {
 		method = "GET"
 	}
@@ -1049,6 +1076,51 @@ func (n *nodeScan) requestOf(f *jsFile, args []string, verb, base, framework str
 		literal = true
 	}
 	n.call(f, method, url, literal, framework, at)
+}
+
+// ownProps blanks what is nested in an object literal, so that a property
+// found in it is the object's own.
+func ownProps(object string) string {
+	b := []byte(object)
+	depth := 0
+	for i := 0; i < len(b); i++ {
+		if c := b[i]; c == '"' || c == '\'' || c == '`' {
+			_, _, end, _ := jsString(object, i)
+			if depth > 1 {
+				for j := i; j < min(end, len(b)); j++ {
+					b[j] = ' '
+				}
+			}
+			i = max(i, end-1)
+			continue
+		}
+		switch b[i] {
+		case '{', '(', '[':
+			depth++
+			if depth > 1 {
+				b[i] = ' '
+			}
+			continue
+		case '}', ')', ']':
+			depth--
+			if depth > 0 {
+				b[i] = ' '
+			}
+			continue
+		}
+		if depth > 1 && b[i] != '\n' {
+			b[i] = ' '
+		}
+	}
+	return string(b)
+}
+
+func httpVerb(v string) bool {
+	switch v {
+	case "GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS":
+		return true
+	}
+	return false
 }
 
 func (n *nodeScan) calls(f *jsFile) {
@@ -1078,6 +1150,16 @@ func (n *nodeScan) calls(f *jsFile) {
 			}
 			args, _ := callArgs(f.text, loc[1], 2, jsString)
 			n.request(f, args, verb, client.base, client.lib, loc[1]-1)
+		}
+	}
+	if strings.Contains(f.text, "$.") || strings.Contains(f.text, "jQuery") {
+		for _, loc := range jsJQuery.FindAllStringSubmatchIndex(f.text, -1) {
+			if from := f.imports[f.text[loc[2]:loc[3]]]; from != "" && from != "jquery" {
+				continue
+			}
+			verb := map[string]string{"get": "GET", "getJSON": "GET", "post": "POST"}[f.text[loc[4]:loc[5]]]
+			args, _ := callArgs(f.text, loc[1], 2, jsString)
+			n.request(f, args, verb, "", "jquery", loc[1]-1)
 		}
 	}
 	// Angular: this.http.get<User[]>(url)

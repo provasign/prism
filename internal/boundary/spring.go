@@ -57,6 +57,10 @@ func moduleOf(file string) (dir string, ok bool) {
 	return "", false
 }
 
+// basePathKeys are the settings that put a service under a path.
+var basePathKeys = []string{"server.servlet.context-path", "server.context-path", "server.servlet.contextPath",
+	"server.contextPath", "spring.webflux.base-path"}
+
 // springConfigFiles are read in this order; the first to set a key wins.
 var springConfigFiles = []string{"bootstrap.yml", "bootstrap.yaml", "bootstrap.properties",
 	"application.yml", "application.yaml", "application.properties"}
@@ -86,8 +90,7 @@ func springService(dir string, read func(string) []string) Service {
 				svc.Name, svc.File, svc.Line = n, file, v.line
 			}
 		}
-		for _, k := range []string{"server.servlet.context-path", "server.context-path", "server.servlet.contextPath",
-			"server.contextPath", "spring.webflux.base-path"} {
+		for _, k := range basePathKeys {
 			if v, ok := keys[k]; ok && svc.BasePath == "" && strings.HasPrefix(v.text, "/") {
 				svc.BasePath = strings.TrimRight(v.text, "/")
 			}

@@ -7,6 +7,7 @@ import (
 
 	"github.com/provasign/prism/v2/internal/boundary"
 	"github.com/provasign/prism/v2/internal/config"
+	"github.com/provasign/prism/v2/internal/grove"
 	"github.com/provasign/prism/v2/internal/linkserver"
 )
 
@@ -186,5 +187,105 @@ func TestTableUsesByDatabase(t *testing.T) {
 	text := strings.Join(lines, "\n")
 	if !strings.Contains(text, "example.org/same:same.go:3,8  [sql read, sql write; database shop]  in save") || !strings.Contains(text, "unknown.go:3  [sql read]") || strings.Contains(text, "other.go") || len(repos) != 2 || !strings.Contains(scope, "2 file(s) in 2 of 3") {
 		t.Fatalf("%s\n%s", text, scope)
+	}
+}
+
+// Asked for by name, a table and a program list who uses them, also when no
+// repository declares them. A changed COBOL program lists its callers.
+func TestNamedThingsListTheirUses(t *testing.T) {
+	server := traceServer(t,
+		linkserver.Bundle{Repo: "example.org/policy", Defs: []linkserver.Def{{Key: "program:lgipol01", Kind: "program", Name: "program LGIPOL01", File: "lgipol01.cbl", Line: 13, Via: "cobol"}}},
+		linkserver.Bundle{Repo: "example.org/screens", Refs: []linkserver.Site{
+			{Key: "program:lgipol01", File: "lgtestp1.cbl", Line: 72, Text: "EXEC CICS LINK PROGRAM('LGIPOL01')", Via: "cics-link", From: "LGTESTP1.A-GAIN"},
+			{Key: "table:customer", File: "lgicdb01.cbl", Line: 188, Text: "FROM CUSTOMER", Via: "db2 read"}}},
+		linkserver.Bundle{Repo: "example.org/queue", Defs: []linkserver.Def{{Key: "topic:shipping-task", Kind: "message-consumer", Name: "topic shipping-task", File: "Q.java", Line: 4, Via: "rabbitmq"}},
+			Refs: []linkserver.Site{{Key: "topic:shipping-task", File: "S.java", Line: 9, Text: "send(s)", Via: "rabbitmq"}}})
+	h := &Handler{Root: t.TempDir(), Cfg: &config.Config{WorkspaceServer: server}}
+	ctx := context.Background()
+	for asked, want := range map[string][]string{
+		"program LGIPOL01":      {"is defined by example.org/policy@", "example.org/screens:lgtestp1.cbl:72: EXEC CICS LINK PROGRAM('LGIPOL01')", "[calls the program, cics-link]", "1 in 1 of 3 uploaded"},
+		"table customer":        {"uses of table customer in other repositories", "example.org/screens:lgicdb01.cbl:188  [db2 read]"},
+		"queue shipping-task":   {"is taken by example.org/queue@", "S.java:9", "[sends the message, rabbitmq]"},
+		"message shipping-task": {"is taken by example.org/queue@", "S.java:9"},
+		"table nothing":         {"No uploaded repository has table nothing"},
+	} {
+		out := h.serverRoute(ctx, asked)
+		for _, w := range want {
+			if !strings.Contains(out, w) {
+				t.Errorf("%s: no %q in\n%s", asked, w, out)
+			}
+		}
+	}
+	ans := linkedAnswer{scope: "0 resolved site(s) in 0 of 1 linked repositories; " + serverNotAsked}
+	if !h.addRouteCallers(ctx, &ans, []grove.SymbolRecord{{Name: "LGIPOL01", Kind: "program", Language: "cobol", FilePath: "lgipol01.cbl"}}, nil) {
+		t.Fatal("the server was not asked about a program")
+	}
+	if text := strings.Join(ans.lines, "\n"); !strings.Contains(text, "callers of program LGIPOL01") || !strings.Contains(text, "lgtestp1.cbl:72") ||
+		strings.Contains(ans.scope, "not asked") || !strings.HasPrefix(ans.scope, "0 resolved site(s) in 0 of 1 linked repositories; callers of program LGIPOL01: 1 in 1 of 3") {
+		t.Fatalf("%s\n%s", text, ans.scope)
+	}
+}
+
+// The configuration repository puts the service under /accounts. The
+// gateway asks for it there, and the service's own code says /current.
+func TestBasePathFromAConfigurationRepository(t *testing.T) {
+	const served, asked = "http:PUT /current", "http:PUT /api/accounts/current"
+	base := forward("/accounts", "/", "account-service", 18)
+	for i := range base {
+		base[i].File, base[i].Via = "shared/account-service.yml", boundary.BasePathVia
+	}
+	rules := forward("/api/accounts", "/accounts", "account-service", 24)
+	server := traceServer(t,
+		linkserver.Bundle{Repo: "example.org/config", Defs: append(base, rules...)},
+		linkserver.Bundle{Repo: "example.org/web", Refs: []linkserver.Site{
+			{Key: asked, File: "main.js", Line: 870, Text: "$.ajax({", Via: "jquery"},
+			{Key: "http:PUT /accounts/current", File: "Client.java", Line: 12, Text: "save(a)", Via: "feign", Target: "account-service"}}},
+		linkserver.Bundle{Repo: "example.org/accounts", Defs: []linkserver.Def{route(served, "PUT /current", "Account.java", "account-service")}})
+	h := &Handler{Root: t.TempDir(), Cfg: &config.Config{WorkspaceServer: server}}
+	ctx := context.Background()
+	lines, _, _ := h.routeCallers(ctx, server, []servedRoute{{Key: served, Name: "PUT /current", Handler: "Account.save", Service: "account-service"}})
+	text := strings.Join(lines, "\n")
+	for _, want := range []string{"main.js:870", "as /api/accounts/current through the gateway rule at example.org/config:application.yml:24",
+		"Client.java:12", "as /accounts/current under the base path set at example.org/config:shared/account-service.yml:18"} {
+		if !strings.Contains(text, want) {
+			t.Errorf("no %q in\n%s", want, text)
+		}
+	}
+	for _, path := range []string{"PUT /api/accounts/current", "PUT /accounts/current"} {
+		if out := h.serverRoute(ctx, path); !strings.Contains(out, "is served by example.org/accounts@") || strings.Contains(out, "no uploaded repository serves") {
+			t.Errorf("%s:\n%s", path, out)
+		}
+	}
+	res, err := TraceRoute(ctx, server, "PUT /current", TraceOptions{Up: true})
+	if err != nil || !strings.Contains(res.Text(), "main.js:870") {
+		t.Errorf("%v\n%s", err, res.Text())
+	}
+}
+
+// The page posts to its own server, which posts to the orders service. Both
+// serve POST /orders, and only the second call is one to the service.
+func TestACallToTheOwnServerIsNoCallToAnother(t *testing.T) {
+	const orders = "http:POST /orders"
+	server := traceServer(t,
+		linkserver.Bundle{Repo: "example.org/web", Defs: []linkserver.Def{route(orders, "POST /orders", "api.js", "web", linkserver.Reach{Key: orders, Target: "orders", File: "api.js", Line: 128})},
+			Refs: []linkserver.Site{
+				{Key: orders, File: "page.js", Line: 94, Text: "$.ajax({", Via: "jquery", Own: true},
+				{Key: orders, File: "api.js", Line: 128, Text: "request(options)", Via: "request", Target: "orders", Reached: []string{orders}}}},
+		linkserver.Bundle{Repo: "example.org/orders", Defs: []linkserver.Def{route(orders, "POST /orders", "Orders.java", "orders")}})
+	h := &Handler{Root: t.TempDir(), Cfg: &config.Config{WorkspaceServer: server}}
+	lines, _, scope := h.routeCallers(context.Background(), server, []servedRoute{{Key: orders, Name: "POST /orders", Handler: "Orders.create", Service: "orders"}})
+	if text := strings.Join(lines, "\n"); !strings.Contains(text, "api.js:128") || strings.Contains(text, "page.js:94") || !strings.Contains(scope, "1 call(s) in 1 of 2") {
+		t.Fatalf("%s\n%s", text, scope)
+	}
+	res, err := TraceRoute(context.Background(), server, "POST /orders", TraceOptions{Up: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, root := range res.Roots {
+		if root.Repo == "example.org/orders" {
+			if len(root.CalledBy) != 1 || root.CalledBy[0].Call.Line != 128 || len(root.CalledBy[0].CalledBy) != 1 || root.CalledBy[0].CalledBy[0].Call.Line != 94 {
+				t.Fatalf("%s", res.Text())
+			}
+		}
 	}
 }

@@ -51,6 +51,8 @@ type servedRoute struct {
 	// when the code says which.
 	Table    bool
 	Database string
+	// Program: a COBOL program, called by its name.
+	Program bool
 	// Carries is set when the route is listed for a changed data type and
 	// not for its handler: "takes OrderRequest", "gives Order".
 	Carries string
@@ -479,6 +481,7 @@ func (h *Handler) addRouteCallers(ctx context.Context, ans *linkedAnswer, syms, 
 		return false
 	}
 	routes := append(append(h.routesServed(ctx, syms, callers), messageTypes(syms)...), h.mappedTables(ctx, syms)...)
+	routes = append(routes, changedPrograms(syms)...)
 	if len(routes) == 0 {
 		return false
 	}
@@ -489,7 +492,7 @@ func (h *Handler) addRouteCallers(ctx context.Context, ans *linkedAnswer, syms, 
 	for _, grpc := range []bool{false, true} {
 		var kind []servedRoute
 		for _, r := range routes {
-			if r.GRPC == grpc && !r.Message && !r.Table {
+			if r.GRPC == grpc && !r.Message && !r.Table && !r.Program {
 				kind = append(kind, r)
 			}
 		}
@@ -505,6 +508,11 @@ func (h *Handler) addRouteCallers(ctx context.Context, ans *linkedAnswer, syms, 
 		scopes = append(scopes, scope)
 	}
 	l, rs, scope = h.tableUses(ctx, h.Cfg.WorkspaceServer, routes)
+	lines, repos = append(lines, l...), append(repos, rs...)
+	if scope != "" {
+		scopes = append(scopes, scope)
+	}
+	l, rs, scope = h.programCallers(ctx, h.Cfg.WorkspaceServer, routes)
 	lines, repos = append(lines, l...), append(repos, rs...)
 	if scope != "" {
 		scopes = append(scopes, scope)
@@ -526,6 +534,8 @@ func (h *Handler) addRouteCallers(ctx context.Context, ans *linkedAnswer, syms, 
 			ans.repos = append(ans.repos, r)
 		}
 	}
+	// The server was asked after all.
+	ans.scope = strings.TrimSuffix(strings.TrimSuffix(ans.scope, serverNotAsked), "; ")
 	if ans.scope != "" {
 		ans.scope += "; "
 	}
@@ -602,8 +612,9 @@ func (h *Handler) routeCallers(ctx context.Context, server string, routes []serv
 	matched := make([]map[string][]routeCall, len(resp.Repos))
 	for i, repo := range resp.Repos {
 		if repo.Repo != self {
-			matched[i] = matchRouteCalls(repo.Sites, routes)
-			addGatewayCalls(define, matched[i], repo.Sites, routes, public)
+			sites := callsOut(repo.Sites)
+			matched[i] = matchRouteCalls(sites, routes)
+			addGatewayCalls(define, matched[i], sites, routes, public)
 			if len(matched[i]) > 0 {
 				with++
 			}
@@ -689,6 +700,18 @@ func serviceKeyOf(r servedRoute) string {
 		return ""
 	}
 	return boundary.ServiceKey(r.Service)
+}
+
+// callsOut leaves out a repository's calls to its own routes: to the
+// others they are none, though the same method and path is served there.
+func callsOut(sites []linkserver.Site) []linkserver.Site {
+	out := make([]linkserver.Site, 0, len(sites))
+	for _, st := range sites {
+		if !st.Own || !strings.HasPrefix(st.Key, "http:") {
+			out = append(out, st)
+		}
+	}
+	return out
 }
 
 // matchRouteCalls sorts one repository's sites by the served route each
@@ -840,6 +863,9 @@ func routeRepoLines(repo linkserver.RepoSites, r servedRoute, found []routeCall)
 		if r.Message {
 			tag = "  [sends the message"
 		}
+		if r.Program {
+			tag = "  [calls the program"
+		}
 		if st.Via != "" {
 			tag += ", " + st.Via
 		}
@@ -861,8 +887,11 @@ func routeRepoLines(repo linkserver.RepoSites, r servedRoute, found []routeCall)
 		}
 		if c.via != nil {
 			_, asked, _ := strings.Cut(c.via.key, " ")
-			tag += ", as " + asked + " through the gateway rule at " + c.via.rule.at()
+			tag += ", as " + asked + " " + c.via.how()
 			detail += " as " + asked + " through a gateway"
+			if c.via.rule.Via == boundary.BasePathVia {
+				detail = r.Name + " as " + asked + " under the service's base path"
+			}
 		}
 		tag += "]"
 		if st.Test {
