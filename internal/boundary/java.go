@@ -1,0 +1,568 @@
+package boundary
+
+import (
+	"regexp"
+	"strings"
+)
+
+// Java finds HTTP boundaries in Java code:
+//
+//	serves  Spring MVC and WebFlux annotated controllers; JAX-RS resources
+//	calls   Feign clients; Spring HTTP interface clients (@HttpExchange);
+//	        RestTemplate calls; WebClient calls
+//
+// read returns a file's lines, nil when it cannot be read. Routes built at
+// run time (functional routing, paths from configuration) are not found;
+// what was seen and not understood is reported as a gap.
+func Java(syms []Symbol, refs []Ref, read func(file string) []string) Result {
+	var res Result
+	x := &javaFiles{read: read, lines: map[string][]string{}, consts: map[string]map[string]string{}}
+	byName := map[[2]string]*Symbol{} // file, qualified name
+	for i := range syms {
+		byName[[2]string{syms[i].File, syms[i].Qualified}] = &syms[i]
+	}
+	for i := range syms {
+		s := &syms[i]
+		if s.Kind != "method" || !strings.HasSuffix(s.File, ".java") {
+			continue
+		}
+		javaAnnotated(x, s, byName[[2]string{s.File, s.Parent}], &res)
+	}
+	for _, r := range refs {
+		if strings.HasSuffix(r.File, ".java") {
+			javaCall(x, r, byName, &res)
+		}
+	}
+	res.sort()
+	return res
+}
+
+// javaFiles reads source files once and finds their string constants.
+type javaFiles struct {
+	read   func(string) []string
+	lines  map[string][]string
+	consts map[string]map[string]string
+}
+
+func (x *javaFiles) file(f string) []string {
+	if l, ok := x.lines[f]; ok {
+		return l
+	}
+	l := x.read(f)
+	x.lines[f] = l
+	return l
+}
+
+var javaConst = regexp.MustCompile(`\bString\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*"((?:[^"\\]|\\.)*)"\s*;`)
+
+// constant resolves a String constant declared in the same file.
+func (x *javaFiles) constant(f, name string) (string, bool) {
+	c, ok := x.consts[f]
+	if !ok {
+		c = map[string]string{}
+		for _, line := range x.file(f) {
+			for _, m := range javaConst.FindAllStringSubmatch(line, -1) {
+				c[m[1]] = m[2]
+			}
+		}
+		x.consts[f] = c
+	}
+	if i := strings.LastIndexByte(name, '.'); i >= 0 {
+		name = name[i+1:] // Routes.BY_ID, when Routes is declared in this file
+	}
+	v, ok := c[name]
+	return v, ok
+}
+
+// annotation splits `GetMapping(path = "/x")` into its name and arguments.
+func annotation(a string) (name, args string) {
+	a = strings.TrimPrefix(strings.TrimSpace(a), "@")
+	if i := strings.IndexByte(a, '('); i >= 0 && strings.HasSuffix(a, ")") {
+		name, args = a[:i], a[i+1:len(a)-1]
+	} else {
+		name = a
+	}
+	if i := strings.LastIndexByte(name, '.'); i >= 0 {
+		name = name[i+1:] // written fully qualified
+	}
+	return strings.TrimSpace(name), args
+}
+
+// splitTop splits on sep outside quotes, braces and parentheses.
+func splitTop(s string, sep byte) []string {
+	var out []string
+	depth, start := 0, 0
+	inStr := false
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		switch {
+		case inStr:
+			if c == '\\' {
+				i++
+			} else if c == '"' {
+				inStr = false
+			}
+		case c == '"':
+			inStr = true
+		case c == '{' || c == '(' || c == '[':
+			depth++
+		case c == '}' || c == ')' || c == ']':
+			depth--
+		case c == sep && depth == 0:
+			out = append(out, strings.TrimSpace(s[start:i]))
+			start = i + 1
+		}
+	}
+	if rest := strings.TrimSpace(s[start:]); rest != "" || len(out) > 0 {
+		out = append(out, rest)
+	}
+	return out
+}
+
+// attributes reads an annotation's arguments: "value" holds a positional one.
+func attributes(args string) map[string]string {
+	out := map[string]string{}
+	for _, part := range splitTop(args, ',') {
+		if part == "" {
+			continue
+		}
+		if kv := splitTop(part, '='); len(kv) == 2 && javaIdent.MatchString(kv[0]) {
+			out[kv[0]] = kv[1]
+			continue
+		}
+		out["value"] = part
+	}
+	return out
+}
+
+var javaIdent = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_.]*$`)
+
+// strings evaluates an expression that names one or more strings: a
+// literal, a constant of this file, a "+" of those, or an array of them.
+// ok is false when a part is not known here.
+func (x *javaFiles) strings(file, expr string) (out []string, ok bool) {
+	expr = strings.TrimSpace(expr)
+	if strings.HasPrefix(expr, "{") && strings.HasSuffix(expr, "}") {
+		for _, el := range splitTop(expr[1:len(expr)-1], ',') {
+			if el == "" {
+				continue
+			}
+			v, ok := x.strings(file, el)
+			if !ok {
+				return nil, false
+			}
+			out = append(out, v...)
+		}
+		return out, true
+	}
+	var b strings.Builder
+	for _, term := range splitTop(expr, '+') {
+		switch {
+		case len(term) >= 2 && term[0] == '"' && term[len(term)-1] == '"':
+			b.WriteString(unquote(term[1 : len(term)-1]))
+		case javaIdent.MatchString(term):
+			v, ok := x.constant(file, term)
+			if !ok {
+				return nil, false
+			}
+			b.WriteString(v)
+		default:
+			return nil, false
+		}
+	}
+	return []string{b.String()}, true
+}
+
+func unquote(s string) string {
+	if !strings.ContainsRune(s, '\\') {
+		return s
+	}
+	return strings.NewReplacer(`\"`, `"`, `\\`, `\`, `\/`, `/`).Replace(s)
+}
+
+// Spring's mapping annotations and the method each one fixes.
+var springMapping = map[string]string{
+	"RequestMapping": "", "GetMapping": "GET", "PostMapping": "POST", "PutMapping": "PUT",
+	"DeleteMapping": "DELETE", "PatchMapping": "PATCH",
+	// HTTP interface clients (Spring 6).
+	"HttpExchange": "", "GetExchange": "GET", "PostExchange": "POST", "PutExchange": "PUT",
+	"DeleteExchange": "DELETE", "PatchExchange": "PATCH",
+}
+
+var jaxrsVerb = map[string]bool{"GET": true, "POST": true, "PUT": true, "DELETE": true, "PATCH": true, "HEAD": true, "OPTIONS": true}
+
+var requestMethod = regexp.MustCompile(`\b(GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS)\b`)
+
+// mapping is one mapping annotation, read.
+type mapping struct {
+	name    string // the annotation's name
+	paths   []string
+	methods []string
+	client  bool // an HTTP interface annotation
+	ok      bool // false: a path it names is not known in this file
+}
+
+func (x *javaFiles) springMapping(file string, annotations []string) (m mapping, found bool) {
+	for _, a := range annotations {
+		name, args := annotation(a)
+		fixed, is := springMapping[name]
+		if !is {
+			continue
+		}
+		at := attributes(args)
+		m = mapping{name: name, ok: true, client: strings.HasSuffix(name, "Exchange")}
+		expr := at["path"]
+		if expr == "" {
+			expr = at["value"]
+		}
+		if expr == "" {
+			expr = at["url"] // HttpExchange
+		}
+		if expr != "" {
+			m.paths, m.ok = x.strings(file, expr)
+		}
+		if len(m.paths) == 0 {
+			m.paths = []string{""}
+		}
+		switch {
+		case fixed != "":
+			m.methods = []string{fixed}
+		case at["method"] != "":
+			m.methods = requestMethod.FindAllString(at["method"], -1)
+		}
+		if len(m.methods) == 0 {
+			m.methods = []string{"*"}
+		}
+		return m, true
+	}
+	return m, false
+}
+
+// javaAnnotated handles a method that carries a mapping annotation: a
+// served route, or a declared client call.
+func javaAnnotated(x *javaFiles, s, parent *Symbol, res *Result) {
+	if jaxrs(x, s, parent, res) {
+		return
+	}
+	m, found := x.springMapping(s.File, s.Annotations)
+	if !found {
+		return
+	}
+	if !m.ok {
+		res.Gaps = append(res.Gaps, Gap{s.File, s.Line, "the path of " + s.Qualified + " is not a literal or a constant of this file"})
+		return
+	}
+	role, framework, target := Serves, "spring-mvc", ""
+	line := x.annotationLine(s, m.name)
+	prefixes := []string{""}
+	if parent != nil {
+		if pm, ok := x.springMapping(s.File, parent.Annotations); ok {
+			if !pm.ok {
+				res.Gaps = append(res.Gaps, Gap{s.File, s.Line, "the path of " + parent.Qualified + " is not a literal or a constant of this file"})
+				return
+			}
+			prefixes = pm.paths
+			m.client = m.client || pm.client
+		}
+		for _, a := range parent.Annotations {
+			if name, args := annotation(a); name == "FeignClient" {
+				at := attributes(args)
+				role, framework = Calls, "feign"
+				for _, k := range []string{"name", "value", "contextId", "url"} {
+					if v, ok := x.strings(s.File, at[k]); ok && len(v) == 1 && v[0] != "" {
+						target = v[0]
+						break
+					}
+				}
+				if v, ok := x.strings(s.File, at["path"]); ok && len(v) == 1 {
+					for i := range prefixes {
+						prefixes[i] = joinPath(v[0], prefixes[i])
+					}
+				}
+			}
+		}
+	}
+	if m.client && role == Serves {
+		role, framework = Calls, "spring-http-interface"
+	}
+	for _, prefix := range prefixes {
+		for _, p := range m.paths {
+			full := joinPath(prefix, p)
+			tgt := target
+			if role == Calls {
+				if t, rest := SplitURL(full); t != "" {
+					full = rest
+					if tgt == "" {
+						tgt = t
+					}
+				}
+			}
+			for _, method := range m.methods {
+				res.Endpoints = append(res.Endpoints, Endpoint{Role: role, Method: method, Path: full, Key: Key(method, full),
+					Target: tgt, Framework: framework, File: s.File, Line: line, From: s.Qualified, Symbol: s.Key})
+			}
+		}
+	}
+}
+
+// jaxrs handles a JAX-RS resource method: a verb annotation, with @Path on
+// the class, the method, or both.
+func jaxrs(x *javaFiles, s, parent *Symbol, res *Result) bool {
+	verb, path, hasPath := "", "", false
+	at := ""
+	for _, a := range s.Annotations {
+		name, args := annotation(a)
+		switch {
+		case jaxrsVerb[name] && args == "":
+			verb = name
+			if at == "" {
+				at = name
+			}
+		case name == "Path":
+			at = name
+			v, ok := x.strings(s.File, attributes(args)["value"])
+			if !ok || len(v) != 1 {
+				res.Gaps = append(res.Gaps, Gap{s.File, s.Line, "the @Path of " + s.Qualified + " is not a literal or a constant of this file"})
+				return true
+			}
+			path, hasPath = v[0], true
+		}
+	}
+	if verb == "" {
+		return false
+	}
+	prefix, classPath := "", false
+	if parent != nil {
+		for _, a := range parent.Annotations {
+			if name, args := annotation(a); name == "Path" {
+				v, ok := x.strings(s.File, attributes(args)["value"])
+				if !ok || len(v) != 1 {
+					res.Gaps = append(res.Gaps, Gap{s.File, s.Line, "the @Path of " + parent.Qualified + " is not a literal or a constant of this file"})
+					return true
+				}
+				prefix, classPath = v[0], true
+			}
+		}
+	}
+	if !hasPath && !classPath {
+		return false // a verb annotation of something else
+	}
+	full := joinPath(prefix, path)
+	res.Endpoints = append(res.Endpoints, Endpoint{Role: Serves, Method: verb, Path: full, Key: Key(verb, full),
+		Framework: "jax-rs", File: s.File, Line: x.annotationLine(s, at), From: s.Qualified, Symbol: s.Key})
+	return true
+}
+
+// annotationLine is the line of s's annotation name: the line that says
+// what the route is. A symbol's span starts at its first annotation.
+func (x *javaFiles) annotationLine(s *Symbol, name string) int {
+	lines := x.file(s.File)
+	for n := s.Line; n >= 1 && n <= s.End && n <= len(lines); n++ {
+		t := strings.TrimSpace(lines[n-1])
+		if !strings.HasPrefix(t, "@") {
+			continue
+		}
+		if got, _ := annotation(strings.SplitN(t[1:], "(", 2)[0]); got == name {
+			return n
+		}
+	}
+	return s.Line
+}
+
+// RestTemplate methods and the HTTP method each one sends; "" is read from
+// the call's HttpMethod argument.
+var restTemplateMethod = map[string]string{
+	"getForObject": "GET", "getForEntity": "GET", "headForHeaders": "HEAD",
+	"postForObject": "POST", "postForEntity": "POST", "postForLocation": "POST",
+	"put": "PUT", "delete": "DELETE", "patchForObject": "PATCH", "optionsForAllow": "OPTIONS",
+	"exchange": "", "execute": "",
+}
+
+const (
+	restTemplateKey = "jvm:org.springframework.web.client#RestTemplate."
+	webClientURIKey = "jvm:org.springframework.web.reactive.function.client#WebClient.UriSpec.uri"
+	restClientURI   = "jvm:org.springframework.web.client#RestClient.UriSpec.uri"
+)
+
+var (
+	webClientVerb = regexp.MustCompile(`\.\s*(get|post|put|delete|patch|head|options)\s*\(\s*\)`)
+	webClientBase = regexp.MustCompile(`(?:WebClient|RestClient)\s*\.\s*create\s*\(\s*("(?:[^"\\]|\\.)*"|[A-Za-z_][A-Za-z0-9_.]*)\s*\)|\.\s*baseUrl\s*\(\s*("(?:[^"\\]|\\.)*"|[A-Za-z_][A-Za-z0-9_.]*)\s*\)`)
+	httpMethodArg = regexp.MustCompile(`HttpMethod\s*\.\s*(GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS)\b`)
+)
+
+// javaCall handles a resolved reference to an HTTP client method.
+func javaCall(x *javaFiles, r Ref, byName map[[2]string]*Symbol, res *Result) {
+	var method, framework, call string
+	switch {
+	case strings.HasPrefix(r.Key, restTemplateKey):
+		call = r.Key[len(restTemplateKey):]
+		m, ok := restTemplateMethod[call]
+		if !ok {
+			return
+		}
+		method, framework = m, "resttemplate"
+	case r.Key == webClientURIKey:
+		call, framework = "uri", "webclient"
+	case r.Key == restClientURI:
+		call, framework = "uri", "restclient"
+	default:
+		return
+	}
+	lines := x.file(r.File)
+	if r.Line < 1 || r.Line > len(lines) {
+		return
+	}
+	stmt := statement(lines, r.Line)
+	arg, ok := firstArgument(stmt, call)
+	if !ok {
+		res.Gaps = append(res.Gaps, Gap{r.File, r.Line, "the call to " + call + " could not be read"})
+		return
+	}
+	target, path, ok := x.url(r.File, arg)
+	if !ok {
+		res.Gaps = append(res.Gaps, Gap{r.File, r.Line, "the URL of the " + framework + " call is built at run time"})
+		return
+	}
+	if framework != "resttemplate" {
+		if m := webClientVerb.FindStringSubmatch(stmt); m != nil {
+			method = strings.ToUpper(m[1])
+		}
+		if target == "" {
+			target = x.clientBase(r.File)
+		}
+	} else if method == "" {
+		if m := httpMethodArg.FindStringSubmatch(stmt); m != nil {
+			method = m[1]
+		}
+	}
+	e := Endpoint{Role: Calls, Method: method, Path: path, Key: Key(method, path), Target: target, Framework: framework,
+		File: r.File, Line: r.Line, From: r.From}
+	if s := byName[[2]string{r.File, r.From}]; s != nil {
+		e.Symbol = s.Key
+	}
+	if e.Method == "" {
+		e.Method = "*"
+	}
+	res.Endpoints = append(res.Endpoints, e)
+}
+
+// statement returns the source from the start of line up to the end of the
+// statement it begins or belongs to, joined: a fluent call is often split
+// over lines. At most twelve lines, back to the line that starts it.
+func statement(lines []string, line int) string {
+	start := line
+	for start > 1 && line-start < 6 {
+		prev := strings.TrimSpace(lines[start-2])
+		if prev == "" || strings.HasSuffix(prev, ";") || strings.HasSuffix(prev, "{") || strings.HasSuffix(prev, "}") {
+			break
+		}
+		start--
+	}
+	var b strings.Builder
+	for i := start; i <= len(lines) && i < start+12; i++ {
+		t := strings.TrimSpace(lines[i-1])
+		b.WriteString(t)
+		b.WriteByte(' ')
+		if i >= line && strings.HasSuffix(t, ";") {
+			break
+		}
+	}
+	return b.String()
+}
+
+// firstArgument returns the first argument of the call to name in stmt.
+func firstArgument(stmt, name string) (string, bool) {
+	re := regexp.MustCompile(`\.\s*` + regexp.QuoteMeta(name) + `\s*\(`)
+	loc := re.FindStringIndex(stmt)
+	if loc == nil {
+		return "", false
+	}
+	rest := stmt[loc[1]:]
+	depth, inStr := 0, false
+	for i := 0; i < len(rest); i++ {
+		c := rest[i]
+		switch {
+		case inStr:
+			if c == '\\' {
+				i++
+			} else if c == '"' {
+				inStr = false
+			}
+		case c == '"':
+			inStr = true
+		case c == '(' || c == '{' || c == '[':
+			depth++
+		case c == ')' || c == '}' || c == ']':
+			if depth == 0 {
+				return strings.TrimSpace(rest[:i]), rest[:i] != ""
+			}
+			depth--
+		case c == ',' && depth == 0:
+			return strings.TrimSpace(rest[:i]), true
+		}
+	}
+	return "", false
+}
+
+// url reads a URL expression: literals and constants are taken as written;
+// a leading variable names the target ("${baseUrl}"); a variable later in
+// the path stands for one path variable.
+func (x *javaFiles) url(file, expr string) (target, path string, ok bool) {
+	terms := splitTop(expr, '+')
+	if len(terms) == 0 {
+		return "", "", false
+	}
+	var b strings.Builder
+	literal := false
+	for i, term := range terms {
+		switch {
+		case len(term) >= 2 && term[0] == '"' && term[len(term)-1] == '"':
+			b.WriteString(unquote(term[1 : len(term)-1]))
+			literal = true
+		case javaIdent.MatchString(term):
+			if v, ok := x.constant(file, term); ok {
+				b.WriteString(v)
+				literal = true
+			} else if i == 0 {
+				b.WriteString("${" + term + "}")
+			} else {
+				b.WriteString("{}")
+			}
+		default:
+			if i == 0 {
+				return "", "", false
+			}
+			b.WriteString("{}")
+		}
+	}
+	if !literal {
+		return "", "", false // only variables: nothing here says where it goes
+	}
+	target, path = SplitURL(b.String())
+	if path == "" {
+		path = "/"
+	}
+	return target, path, true
+}
+
+// clientBase is the base URL of the file's WebClient or RestClient, when
+// the file sets exactly one.
+func (x *javaFiles) clientBase(file string) string {
+	found := map[string]bool{}
+	for _, m := range webClientBase.FindAllStringSubmatch(strings.Join(x.file(file), "\n"), -1) {
+		expr := m[1]
+		if expr == "" {
+			expr = m[2]
+		}
+		if t, _, ok := x.url(file, expr); ok && t != "" {
+			found[t] = true
+		}
+	}
+	if len(found) != 1 {
+		return ""
+	}
+	for t := range found {
+		return t
+	}
+	return ""
+}

@@ -255,7 +255,8 @@ func TestBundleFormat2RoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if b.Format != 2 || b.Index == nil || len(b.Coverage) == 0 || len(b.Dependencies) == 0 {
+	// A Go repository has no HTTP boundaries: format 3 adds nothing to it.
+	if b.Format != linkserver.FormatVersion || b.Boundaries != nil || b.Index == nil || len(b.Coverage) == 0 || len(b.Dependencies) == 0 {
 		t.Fatalf("bundle = format %d index %+v coverage %+v deps %+v", b.Format, b.Index, b.Coverage, b.Dependencies)
 	}
 	b.SHA = "0123abc" // no git in the fixture

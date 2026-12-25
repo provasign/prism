@@ -236,6 +236,30 @@ changes only `internal/linkserver` and the `link-server` command.
 Not built: an endpoint for GitLab. What "may read" means is the platform's decision; the guide
 names the GitLab API calls an endpoint would make.
 
+## M3 status (2026-12-24, branch `link-server-scale`): first slice
+
+Built: `internal/boundary`, bundle format 3, upload and server answers by boundary key.
+
+- Extracted for Java: Spring MVC/WebFlux and JAX-RS routes; Feign, Spring HTTP interface,
+  RestTemplate, WebClient and RestClient calls. Class prefixes are joined and constants of the same
+  file resolved. Each call carries what names the other side in the code (`target`).
+- A served route is a declaration under `http:GET /path/{}`; a call is a reference to it. So the
+  existing `consumers` and `define` endpoints, the key index and ranged reads serve them with no
+  new server code.
+- Runs in `workspace push` and `export` only. An export of guava (77,000 declarations) takes 5.46 s
+  with and without it. A server before format 3 gets the bundle in format 2.
+- Checked on unit fixtures per framework, on two small services indexed for real (one serves, one
+  calls; the server answers both directions), and on a fixture built against Spring 7.1 jars.
+  Replay against v2.15.3: 37 of 37 identical. Binary +165 KB (0.29%) over main.
+
+Not built yet, in M3:
+- **The laptop side.** `change-impact` on a handler does not yet ask the server who calls its
+  route. That is the agent-visible part; it changes answers only with a link server configured.
+- **Target resolution.** `target` is recorded, not resolved to a repository. A call matches a
+  route only when both write the same path; a gateway prefix breaks the match.
+- **OpenAPI** contracts as a source of routes.
+- **Precision and recall.** Nothing is measured on real services. That needs the pilot set.
+
 ## Not in scope
 
 - Hosting source code or full indexes on the server, and server-side full-graph queries.

@@ -18,6 +18,7 @@ import (
 	"time"
 
 	groveeng "github.com/provasign/grove/pkg/grove"
+	"github.com/provasign/prism/v2/internal/boundary"
 )
 
 // FormatVersion is the bundle format this build writes and the newest one
@@ -26,7 +27,11 @@ import (
 // per-language coverage of reference sites, the dependency instances each
 // build unit resolves, and which instance each site goes to. A server
 // answers 0 and 1 with the declared requirement only.
-const FormatVersion = 2
+// 3 adds HTTP boundaries (internal/boundary): a route the repository
+// serves is a declaration under its boundary key ("http:GET /orders/{}"),
+// and a call it makes is a reference to that key. A server that accepts
+// only up to 2 is sent the bundle without them (Bundle.Downgrade).
+const FormatVersion = 3
 
 // Bundle is one repository's link data at one commit.
 type Bundle struct {
@@ -44,6 +49,65 @@ type Bundle struct {
 	Index        *IndexIdentity `json:"index,omitempty"`
 	Coverage     []Coverage     `json:"coverage,omitempty"`
 	Dependencies []Dependency   `json:"dependencies,omitempty"`
+	// Format 3.
+	Boundaries *BoundarySummary `json:"boundaries,omitempty"`
+}
+
+// BoundarySummary says what the boundary extraction found, and what it saw
+// and could not turn into a key.
+type BoundarySummary struct {
+	Serves int           `json:"serves"`
+	Calls  int           `json:"calls"`
+	Gaps   []BoundaryGap `json:"gaps,omitempty"` // at most maxBoundaryGaps
+	// GapCount counts every gap, listed or not.
+	GapCount int `json:"gapCount,omitempty"`
+}
+
+// BoundaryGap is a route or call that was seen and not understood.
+type BoundaryGap struct {
+	File string `json:"file"`
+	Line int    `json:"line"`
+	Why  string `json:"why"`
+}
+
+const maxBoundaryGaps = 500
+
+// boundaryKeyPrefixes are the key schemes format 3 adds.
+var boundaryKeyPrefixes = []string{"http:"}
+
+// IsBoundaryKey reports whether key names a boundary and not a symbol.
+func IsBoundaryKey(key string) bool {
+	for _, p := range boundaryKeyPrefixes {
+		if strings.HasPrefix(key, p) {
+			return true
+		}
+	}
+	return false
+}
+
+// Downgrade rewrites the bundle in an older format: to 2, without
+// boundaries. It reports whether anything was removed.
+func (b *Bundle) Downgrade(format int) bool {
+	if format >= b.Format || format < 2 {
+		return false
+	}
+	refs := b.Refs[:0:0]
+	for _, r := range b.Refs {
+		if !IsBoundaryKey(r.Key) {
+			r.Target, r.Via = "", ""
+			refs = append(refs, r)
+		}
+	}
+	defs := b.Defs[:0:0]
+	for _, d := range b.Defs {
+		if !IsBoundaryKey(d.Key) {
+			d.Symbol, d.Via = "", ""
+			defs = append(defs, d)
+		}
+	}
+	removed := len(refs) != len(b.Refs) || len(defs) != len(b.Defs) || b.Boundaries != nil
+	b.Refs, b.Defs, b.Boundaries, b.Format = refs, defs, nil, format
+	return removed
 }
 
 // IndexIdentity is the index snapshot a bundle was read from. Head is the
@@ -139,6 +203,11 @@ type Site struct {
 	// into the repository's own code.
 	Dep int  `json:"dep,omitempty"`
 	Own bool `json:"own,omitempty"`
+	// Format 3, on a call across a boundary: Target is what names the
+	// other side in the code (a service name, a host, "${property}"; ""
+	// when the code does not say), Via the client library.
+	Target string `json:"target,omitempty"`
+	Via    string `json:"via,omitempty"`
 }
 
 // Def is one symbol a repository declares that others can reference.
@@ -149,6 +218,10 @@ type Def struct {
 	Signature string `json:"signature,omitempty"`
 	File      string `json:"file"`
 	Line      int    `json:"line"`
+	// Format 3, on a served boundary: Symbol is the key of the symbol that
+	// serves it (the handler method), Via the framework.
+	Symbol string `json:"symbol,omitempty"`
+	Via    string `json:"via,omitempty"`
 }
 
 // Build reads the existing index and manifests under root into a bundle.
@@ -218,14 +291,66 @@ func BuildAttributed(ctx context.Context, root, repo, ref string, attr Attributo
 	if err != nil {
 		return Bundle{}, err
 	}
+	bsyms := make([]boundary.Symbol, 0, len(syms))
 	for _, s := range syms {
-		if key, ok := groveeng.SymbolKey(root, s); ok {
+		key, ok := groveeng.SymbolKey(root, s)
+		if ok {
 			b.Defs = append(b.Defs, Def{Key: key, Kind: string(s.Kind), Name: s.QualifiedName,
 				Signature: CleanLine(s.Signature, ""), File: s.FilePath, Line: s.Span.Start})
 		}
+		if len(s.Annotations) > 0 || s.Kind == "method" {
+			bsyms = append(bsyms, boundary.Symbol{Kind: string(s.Kind), Name: s.Name, Qualified: s.QualifiedName, Parent: s.ParentSymbol,
+				File: s.FilePath, Line: s.Span.Start, End: s.Span.End, Annotations: s.Annotations, Key: key})
+		}
 	}
+	brefs := make([]boundary.Ref, len(refs))
+	for i, ref := range refs {
+		brefs[i] = boundary.Ref{Key: ref.Key, File: ref.File, From: ref.From, Line: ref.Line}
+	}
+	read := func(file string) []string {
+		src, ok := files[file]
+		if !ok {
+			if data, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(file))); err == nil {
+				src = strings.Split(string(data), "\n")
+			}
+			files[file] = src
+		}
+		return src
+	}
+	addBoundaries(&b, boundary.Java(bsyms, brefs, read), read)
 	sort.SliceStable(b.Defs, func(i, j int) bool { return b.Defs[i].Key < b.Defs[j].Key })
 	return b, nil
+}
+
+// addBoundaries records what the boundary extraction found: a served route
+// as a declaration under its boundary key, a call as a reference to it.
+func addBoundaries(b *Bundle, res boundary.Result, read func(file string) []string) {
+	if len(res.Endpoints) == 0 && len(res.Gaps) == 0 {
+		return
+	}
+	sum := &BoundarySummary{GapCount: len(res.Gaps)}
+	for _, e := range res.Endpoints {
+		text := ""
+		if src := read(e.File); e.Line >= 1 && e.Line <= len(src) {
+			text = CleanLine(strings.TrimSpace(strings.TrimRight(src[e.Line-1], "\r")), "")
+		}
+		if e.Role == boundary.Serves {
+			sum.Serves++
+			b.Defs = append(b.Defs, Def{Key: e.Key, Kind: "http-route", Name: e.Method + " " + e.Path, Signature: text,
+				File: e.File, Line: e.Line, Symbol: e.Symbol, Via: e.Framework})
+			continue
+		}
+		sum.Calls++
+		b.Refs = append(b.Refs, Site{Key: e.Key, File: e.File, From: e.From, Line: e.Line, Text: text, Test: isTestPath(e.File),
+			Target: e.Target, Via: e.Framework})
+	}
+	for i, g := range res.Gaps {
+		if i == maxBoundaryGaps {
+			break
+		}
+		sum.Gaps = append(sum.Gaps, BoundaryGap{File: g.File, Line: g.Line, Why: g.Why})
+	}
+	b.Boundaries = sum
 }
 
 // RepoName turns a git remote URL into host/org/repo, falling back to the

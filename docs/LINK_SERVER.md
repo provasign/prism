@@ -150,7 +150,7 @@ before uploading anything.
 
 | Field | What it holds |
 |---|---|
-| `format` | The bundle format version: 2 since v2.1.0, 1 from v1.4.0 to v2.0.x. v1.3.x bundles have none and are read as 0 |
+| `format` | The bundle format version: 3 since v2.16, 2 since v2.1.0, 1 from v1.4.0 to v2.0.x. v1.3.x bundles have none and are read as 0 |
 | `repo` | Stable name: `host/org/repo` from the `origin` remote, else the directory name. `--repo` overrides it |
 | `sha`, `ref` | The commit, and the branch it was exported from (`--ref` overrides it) |
 | `packages`, `requires` | What the repository's build manifests declare and require: ecosystem, name, pinned version and manifest file. `local: true` means the dependency was built from a local directory, so the pinned version is not what it was built against. The directory itself is not uploaded |
@@ -159,6 +159,41 @@ before uploading anything.
 | `index` | Format 2: the index snapshot the bundle was read from (commit, branch, and `stale` when the index could not be refreshed to the bundle's commit) |
 | `coverage` | Format 2: per language, whether reference sites into dependencies were recorded (`complete`, `partial`, `import-scoped`, `absent`, `not-recorded`, `unsupported`), as `prism deps` reports it |
 | `dependencies` | Format 2: each dependency instance a build unit resolves, with its version and how the version is known (`declared`, `locked`, `observed`, `unknown`); no machine-local path. Each entry of `refs` names its instance in `dep` (1-based), or `own` for the repository's own code |
+
+**HTTP boundaries (format 3, v2.16).** Two services often share no code: one serves a route, the
+other calls it. For Java, a bundle now also records both, under a key that is the same on each
+side:
+
+```json
+"defs": [{ "key": "http:GET /api/accounts/{}", "kind": "http-route", "name": "GET /api/accounts/{accountId}",
+           "signature": "@GetMapping(BY_ID)", "file": "src/main/java/…/AccountController.java", "line": 8,
+           "symbol": "jvm:com.acme.accounts#AccountController.get", "via": "spring-mvc" }],
+"refs": [{ "key": "http:GET /api/accounts/{}", "file": "src/main/java/…/AccountsClient.java", "line": 5,
+           "from": "AccountsClient.account", "text": "@GetMapping(\"/accounts/{id}\")",
+           "target": "accounts", "via": "feign" }],
+"boundaries": { "serves": 1, "calls": 1, "gapCount": 0 }
+```
+
+- The key is the method and the path with every path variable written `{}`, so
+  `/accounts/{accountId}` served and `/accounts/{id}` called are one key. A route that accepts any
+  method has `*`. Query strings are dropped.
+- `POST /link/consumers` with that key lists the repositories that call the route;
+  `POST /link/define` with it names the repository that serves it and the handler (`symbol`).
+- `target` is what names the other side in the calling code: a Feign client's name, a host, or a
+  `${property}`. It is not resolved to a repository.
+- `boundaries.gaps` lists routes and calls that were seen and not understood, with file, line and
+  the reason (a path that is not a literal or a constant of the same file, a URL built at run time).
+
+| Found | From |
+|---|---|
+| Served routes | Spring MVC and WebFlux annotations (`@RequestMapping`, `@GetMapping`, …, class prefix joined, constants of the same file resolved); JAX-RS (`@Path` with `@GET`, …) |
+| Calls | Feign clients; Spring HTTP interfaces (`@HttpExchange`, `@GetExchange`, …); `RestTemplate` and `WebClient`/`RestClient` calls. The last two need the Java compiler pass, so the build must resolve Spring's jars |
+
+Not found: routes registered in code (functional routing), paths from configuration, calls through
+a wrapper of your own, and anything outside Java. A key matches only when both sides write the same
+path: a gateway that adds or strips a prefix makes two different keys. The extraction runs in
+`prism workspace push` and `export`, never in `prism index`. A server older than v2.16 refuses
+format 3; `push` then sends the same bundle in format 2, without boundaries, and says so.
 
 **What the server adds (v2.16).** Beside each bundle the server stores a keyed object: the same
 content arranged so that everything about one key is one byte range, with a table of where each
@@ -820,6 +855,9 @@ any endpoint answers `503` with `Retry-After` when the access check got no usabl
 | `POST /link/delete` | admin | `{"repo":"…"}` or `{"repo":"…","sha":"…"}` | `{"deleted":…}` |
 | `POST /link/prune` | admin | `{"keep":N}` or `{"repo":"…","keep":N}` | `{"deleted":{"<repo>":["<sha>",…]}}` |
 | `GET /metrics` (ops port) | none | | Prometheus text |
+
+A key is a symbol key (`go:…#Name`, `jvm:…#Type.member`) or, from v2.16, an HTTP boundary key
+(`http:GET /api/accounts/{}`): `consumers` then lists callers of the route, `define` who serves it.
 
 Request fields for `consumers`:
 - `excludePackages` skips repositories the asker covers locally.
