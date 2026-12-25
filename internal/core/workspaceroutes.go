@@ -81,7 +81,7 @@ func (h *Handler) routesServed(ctx context.Context, syms []grove.SymbolRecord) [
 	}
 	var out []servedRoute
 	var specs []string // the repository's OpenAPI documents, listed once
-	var protos []string
+	var protos, projects []string
 	seen := map[string]bool{}
 	for _, file := range files {
 		recs, err := h.Grove.FileSymbols(ctx, file)
@@ -113,6 +113,14 @@ func (h *Handler) routesServed(ctx context.Context, syms []grove.SymbolRecord) [
 				}
 				return specs
 			}, offered, read))
+		}
+		if boundary.ReadsDotNet(file) {
+			found.Merge(boundary.DotNetPartial([]string{file}, func() []string { return boundary.CSharpFiles(h.Root) }, func() []string {
+				if projects == nil {
+					projects = append([]string{}, boundary.ProjectFiles(h.Root)...)
+				}
+				return projects
+			}, bsyms, read))
 		}
 		found.Merge(boundary.GRPC(func() []string {
 			if protos == nil {
@@ -228,7 +236,7 @@ func routeNames(routes []servedRoute) string {
 // routeCallers asks the server who calls routes.
 func (h *Handler) routeCallers(ctx context.Context, server string, routes []servedRoute) (lines []string, repos []LinkedRepo, scope string) {
 	names := routeNames(routes)
-	what, how, limit := "HTTP callers of ", "matched by service name or by method and path", "only Java clients with a path written in the code are recorded"
+	what, how, limit := "HTTP callers of ", "matched by service name or by method and path", "only Java and C# clients with a path written in the code are recorded"
 	proto, records := "HTTP", "HTTP routes"
 	if routes[0].GRPC {
 		what, how, limit = "gRPC callers of ", "matched by the contract's service and method name", "only calls on a generated client or stub are recorded"
