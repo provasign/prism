@@ -209,6 +209,11 @@ func (f *textFile) args(at, max int) (args []string, end int) {
 	return callArgs(f.text, at, max, f.str)
 }
 
+type heldValue struct {
+	text        string
+	literal, ok bool
+}
+
 type textScan struct {
 	files  map[string]*textFile
 	order  []string
@@ -218,6 +223,8 @@ type textScan struct {
 	seen   map[string]bool
 	// assigns caches assignment by language and name.
 	assigns map[string]*regexp.Regexp
+	// held caches the values of names outside functions, by file and name.
+	held map[string]heldValue
 
 	helpers  []textHelper
 	paramsOf map[*Symbol]map[string]int
@@ -226,7 +233,7 @@ type textScan struct {
 }
 
 func newTextScan(files []string, syms []Symbol, read func(string) []string) *textScan {
-	t := &textScan{files: map[string]*textFile{}, byFile: map[string][]*Symbol{}, byName: map[string][]*Symbol{}, seen: map[string]bool{}, assigns: map[string]*regexp.Regexp{}, paramsOf: map[*Symbol]map[string]int{}}
+	t := &textScan{files: map[string]*textFile{}, byFile: map[string][]*Symbol{}, byName: map[string][]*Symbol{}, seen: map[string]bool{}, assigns: map[string]*regexp.Regexp{}, held: map[string]heldValue{}, paramsOf: map[*Symbol]map[string]int{}}
 	for _, file := range files {
 		if routeLang(file) == "" || t.files[file] != nil {
 			continue
@@ -524,7 +531,7 @@ func (t *textScan) variable(f *textFile, name string, at, depth int) (string, bo
 		t.assigns[f.lang+name] = re
 	}
 	fn := t.enclosing(f.name, f.line(at))
-	from := func(g *textFile, at int, own bool) (string, bool, bool) {
+	look := func(g *textFile, at int, own bool) (string, bool, bool) {
 		best := -1
 		locs := g.find(re)
 		for i, loc := range locs {
@@ -556,6 +563,23 @@ func (t *textScan) variable(f *textFile, name string, at, depth int) (string, bo
 		}
 		v, lit := t.value(g, init, locs[best][0], depth)
 		return v, lit, v != "{}"
+	}
+	from := func(g *textFile, at int, own bool) (string, bool, bool) {
+		if own {
+			return look(g, at, own)
+		}
+		// Outside a function it is the same for every use.
+		id := g.name + "\x00" + name
+		if field {
+			id += "."
+		}
+		if v, ok := t.held[id]; ok {
+			return v.text, v.literal, v.ok
+		}
+		t.held[id] = heldValue{} // a value that needs itself has none
+		v, lit, ok := look(g, at, own)
+		t.held[id] = heldValue{v, lit, ok}
+		return v, lit, ok
 	}
 	if fn != nil {
 		if v, lit, ok := from(f, at, true); ok {

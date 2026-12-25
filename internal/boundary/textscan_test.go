@@ -282,6 +282,25 @@ def read_user(user_id: int):
 def create_item():
     pass
 `,
+		"lib/legacy.py": `from fastapi import APIRouter
+def mount_all(target):
+    target.include_router(orders)
+    target.include_router(orders, prefix="/old")
+orders = APIRouter(prefix="/orders")
+top = APIRouter(prefix="/lib")
+mount_all(top)
+hand_over(top)
+
+@orders.get("/{id}")
+def order(id):
+    pass
+
+stray = APIRouter(prefix="/stray")
+
+@stray.get("/x")
+def lost():
+    pass
+`,
 		"flask_app/web.py": `bp = Blueprint("shop", __name__, url_prefix="/ignored")
 app.register_blueprint(bp, url_prefix="/shop")
 
@@ -313,6 +332,9 @@ def ping(request):
 GET /health health
 GET /api/v1/users/{} read_user
 POST /plain create_item
+GET /lib/orders/{} order
+GET /lib/old/orders/{} order
+gap lib/legacy.py:16
 GET /shop/cart/{} cart
 DELETE /shop/cart/{} cart
 GET /api/orders/{} OrderView.get

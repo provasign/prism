@@ -81,6 +81,7 @@ func Reach(res *Result, syms []Symbol, read func(file string) []string, callersO
 			w.bySym[s.ID] = append(w.bySym[s.ID], i)
 		}
 	}
+	w.fetch(res, calls)
 	reaches := map[int][]int{} // served endpoint -> calls
 	for _, c := range calls {
 		e := &res.Endpoints[c]
@@ -165,6 +166,42 @@ func (w *reachWalk) handlers(file, qualified string, line int, elsewhere bool) [
 		return []*Symbol{after}
 	}
 	return named
+}
+
+// fetch asks for the edges the walks from all calls need, level by level
+// and all calls at once: a question to the index costs far more than one
+// more symbol in it. What it stops short of, a walk asks for itself.
+func (w *reachWalk) fetch(res *Result, calls []int) {
+	var frontier []string
+	for _, c := range calls {
+		e := &res.Endpoints[c]
+		if s := w.enclosing(e.File, e.Line); s != nil && len(w.inlineAt(e.File, e.Line)) == 0 {
+			if _, asked := w.into[s.ID]; !asked {
+				w.into[s.ID] = nil
+				frontier = append(frontier, s.ID)
+			}
+		}
+	}
+	for total := 0; len(frontier) > 0 && total < 20*reachSymbols; {
+		total += len(frontier)
+		var next []string
+		for i := 0; i < len(frontier); i += 500 {
+			for _, e := range w.callersOf(frontier[i:min(i+500, len(frontier))]) {
+				w.into[e.To] = append(w.into[e.To], e)
+				if _, asked := w.into[e.From]; !asked {
+					w.into[e.From] = nil
+					next = append(next, e.From)
+				}
+			}
+		}
+		if total+len(next) >= 20*reachSymbols {
+			for _, id := range next { // not asked after all
+				delete(w.into, id)
+			}
+			break
+		}
+		frontier = next
+	}
 }
 
 // inlineAt are the handlers written in place around a line.
