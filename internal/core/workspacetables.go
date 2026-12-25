@@ -139,7 +139,11 @@ func (h *Handler) tableUses(ctx context.Context, server string, routes []servedR
 		if r.Database != "" {
 			known = r.Database
 		}
-		lines = append(lines, fmt.Sprintf("// other uses of %s (mapped by %s; %s), matched by the table name:", r.Name, r.Handler, known))
+		title := fmt.Sprintf("// other uses of %s (mapped by %s; %s), matched by the table name:", r.Name, r.Handler, known)
+		if r.Handler == "" {
+			title = fmt.Sprintf("// uses of %s in other repositories, matched by the table name:", r.Name)
+		}
+		lines = append(lines, title)
 		files := 0
 		for _, repo := range order {
 			lines = append(lines, head[repo])

@@ -22,6 +22,23 @@ type Outcall struct {
 	Target string // what names the other side in the code, "" when unknown
 	File   string
 	Line   int
+	Own    bool // to this repository itself, see OwnCalls
+}
+
+// OwnCalls returns the keys of the routes a repository serves, for telling
+// the calls to itself: a relative URL of a route served here. Another
+// service may serve the same method and path, and is not what it asks.
+func (r Result) OwnCalls() func(e Endpoint) bool {
+	served := map[string]bool{}
+	for _, e := range r.Endpoints {
+		if e.Role == Serves {
+			served[e.Key] = true
+		}
+	}
+	return func(e Endpoint) bool {
+		_, path, _ := strings.Cut(e.Key, " ")
+		return e.Role == Calls && e.Relative && (served[e.Key] || served["http:* "+path])
+	}
 }
 
 // CallEdge is one call between two symbols of the repository.
@@ -54,6 +71,7 @@ func Reach(res *Result, syms []Symbol, read func(file string) []string, callersO
 	if len(serves) == 0 || len(calls) == 0 {
 		return
 	}
+	own := res.OwnCalls()
 	w := &reachWalk{callersOf: callersOf, bySym: map[string][]int{}, inline: map[string][]inlineRegion{},
 		fileOf: map[string]string{}, into: map[string][]CallEdge{}, funcs: map[string][]*Symbol{}}
 	for i := range syms {
@@ -103,7 +121,7 @@ func Reach(res *Result, syms []Symbol, read func(file string) []string, callersO
 		e := &res.Endpoints[r]
 		seen := map[Outcall]bool{}
 		for _, c := range cs {
-			o := Outcall{Key: res.Endpoints[c].Key, Target: res.Endpoints[c].Target, File: res.Endpoints[c].File, Line: res.Endpoints[c].Line}
+			o := Outcall{Key: res.Endpoints[c].Key, Target: res.Endpoints[c].Target, File: res.Endpoints[c].File, Line: res.Endpoints[c].Line, Own: own(res.Endpoints[c])}
 			if !seen[o] {
 				seen[o] = true
 				e.Reaches = append(e.Reaches, o)

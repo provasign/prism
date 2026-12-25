@@ -2,6 +2,7 @@ package boundary
 
 import (
 	"os"
+	"path"
 	"path/filepath"
 	"regexp"
 	"sort"
@@ -213,7 +214,7 @@ func (f *Forward) rewrite(from, to string) bool {
 // --- reading the tables -------------------------------------------------
 
 // gatewayWords are what a file that holds a gateway's table has in it.
-var gatewayWords = []string{"gateway", "zuul", "proxy_pass", "ReverseProxy", "DownstreamPathTemplate", "Ingress", "HTTPRoute", "VirtualService"}
+var gatewayWords = []string{"context-path", "contextPath", "base-path", "gateway", "zuul", "proxy_pass", "ReverseProxy", "DownstreamPathTemplate", "Ingress", "HTTPRoute", "VirtualService"}
 
 var gatewaySkip = regexp.MustCompile(`/(?:node_modules|testdata|tests?)/`)
 
@@ -340,12 +341,38 @@ func (g *gatewayScan) document(file string, n *confNode) {
 	if z := n.get("zuul"); z != nil {
 		g.zuul(file, z)
 	}
+	g.basePath(file, n)
 	if y := n.get("ReverseProxy"); y != nil {
 		g.yarp(file, y)
 	}
 	for _, name := range []string{"Routes", "ReRoutes"} {
 		for _, r := range n.get(name).items() {
 			g.ocelot(file, r)
+		}
+	}
+}
+
+// BasePathVia marks the rule for a service's base path.
+const BasePathVia = "spring base path"
+
+// basePath reads the path a service is served under from a repository that
+// holds the configuration of others (Spring Cloud Config): <service>.yml.
+// The service's own code does not say it, so to a caller it is what a
+// gateway's rule is.
+func (g *gatewayScan) basePath(file string, n *confNode) {
+	base := path.Base(strings.ReplaceAll(file, "\\", "/"))
+	name := strings.ToLower(strings.TrimSuffix(base, path.Ext(base)))
+	if name == "application" || name == "bootstrap" || strings.HasPrefix(name, "application-") || strings.HasPrefix(name, "bootstrap-") || !serviceName.MatchString(name) {
+		return
+	}
+	for _, key := range basePathKeys {
+		c := n.get(key)
+		if c == nil {
+			continue
+		}
+		if p, ok := configScalar(c.text); ok && strings.HasPrefix(p, "/") && strings.Trim(p, "/") != "" {
+			g.add(Forward{From: NormalPath(p), To: "/", Rest: true, Target: name, Via: BasePathVia, File: file, Line: c.line})
+			return
 		}
 	}
 }

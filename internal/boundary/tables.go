@@ -43,6 +43,8 @@ var (
 	sqlComma = regexp.MustCompile(`(?i)^(?:\s+(?:AS\s+)?[A-Za-z_]\w*)?\s*,\s*` + sqlName + `(?:\s|,|;|$)`)
 	sqlNote  = regexp.MustCompile(`(?s)--[^\n]*|/\*.*?\*/`)
 	sqlText  = regexp.MustCompile(`'(?:[^']|'')*'`)
+	// A schema filled in when the script is run: <DB2ID>.customer, ${schema}.customer, &DB..CUSTOMER
+	sqlOwner = regexp.MustCompile(`(?:<\w+>|\$\{[\w.\-]+\}|\{\{\s*[\w.\-]+\s*\}\}|&\w+\.|@\w+@)\.`)
 )
 
 // sqlNoTable are words that follow FROM or INTO and are no table.
@@ -51,14 +53,17 @@ var sqlNoTable = map[string]bool{"select": true, "dual": true, "set": true, "val
 
 // tablesOfSQL lists the tables of one or more statements.
 func tablesOfSQL(sql string) []sqlUse {
+	// Byte for byte, so that an offset stays one into the text given.
 	blank := func(m string) string {
-		return strings.Map(func(r rune) rune {
-			if r == '\n' {
-				return r
+		b := []byte(m)
+		for i := range b {
+			if b[i] != '\n' {
+				b[i] = ' '
 			}
-			return ' '
-		}, m)
+		}
+		return string(b)
 	}
+	sql = sqlOwner.ReplaceAllStringFunc(sql, blank)
 	sql = sqlNote.ReplaceAllStringFunc(sql, blank)
 	sql = sqlText.ReplaceAllStringFunc(sql, blank)
 	cte := map[string]bool{}

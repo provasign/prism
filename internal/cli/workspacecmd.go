@@ -461,7 +461,8 @@ func workspaceSteeringLine(root string) string {
 const linkServerSteeringLine = "Link server: repositories that are not checked out here are answered from it. " +
 	"change-impact also lists their uses of this repository's symbols and their calls to its HTTP routes and gRPC methods. " +
 	"For a route or rpc another repository serves, `prism lookup \"POST /api/orders\" --format text` (method and path) or " +
-	"`prism lookup Service/Method --format text` says which repository serves it, where, and what it takes and gives."
+	"`prism lookup Service/Method --format text` says which repository serves it, where, and what it takes and gives. " +
+	"`prism lookup \"table orders\" --format text`, and \"topic X\", \"message X\" or \"program X\" the same way, says which repositories declare it and which use it."
 
 // refreshSteering rewrites the steering block of a repository Prism was set
 // up in, after its links changed: an agent told about yesterday's links

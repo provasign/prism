@@ -209,7 +209,7 @@ both, under a key that is the same on each side:
 | Calls, C# (v2.17) | `HttpClient`: `GetAsync`, `GetFromJsonAsync`, `PostAsJsonAsync` and the like, and `new HttpRequestMessage(HttpMethod.X, url)`. Refit interfaces (`[Get("/x")]`). The path is a literal, an interpolated string, or a variable or field of the same file that holds one. The target is the `BaseAddress` registered for the calling class (`AddHttpClient<CatalogService>(o => o.BaseAddress = new("http://catalog-api"))`) |
 
 | Served routes, Node (v2.17) | Express, Fastify, Koa router and Hono: `app.get("/x", handler)`, `router.route("/x").get(…)`, `fastify.route({ method, url, handler })`, under the prefix the router is mounted at (`app.use("/api", router)`, `register(plugin, { prefix })`, the directory under `routes/` for a Fastify plugin). NestJS: `@Controller("cats")` with `@Get(":id")` and the other verb decorators, under `setGlobalPrefix` |
-| Calls, JavaScript and TypeScript (v2.17) | `fetch`, axios (and instances from `axios.create({ baseURL })`), got, ky, superagent, request, needle, and Angular's `HttpClient`. The URL is a literal, a template literal, a concatenation, a variable of the file, a property of a configuration module the file imports, or the `url` of an options object. `process.env.ORDERS_URL \|\| "http://orders:8080"` is the target `orders`; `process.env.ORDERS_URL` alone is the target `${ORDERS_URL}`. `.vue` files are read |
+| Calls, JavaScript and TypeScript (v2.17) | `fetch`, axios (and instances from `axios.create({ baseURL })`), got, ky, superagent, request, needle, Angular's `HttpClient`, and jQuery's `$.ajax`, `$.get`, `$.post` and `$.getJSON` (v2.19). The URL is a literal, a template literal, a concatenation, a variable of the file, a property of a configuration module the file imports, or the `url` of an options object. `process.env.ORDERS_URL \|\| "http://orders:8080"` is the target `orders`; `process.env.ORDERS_URL` alone is the target `${ORDERS_URL}`. `.vue` files are read. A relative URL of a route the repository serves itself is a call to that route, and is not listed as one to another service with the same path (v2.19) |
 | Routes and calls, Go (v2.19) | `net/http` (with `GET /x` patterns; a handler that checks `r.Method` serves the methods it names), gorilla/mux, chi, gin, echo, fiber, httprouter, and a project's own router in one of those styles. Groups, sub-routers, mounts and routers passed to other functions are followed across packages. Calls: `net/http`, resty |
 | Routes and calls, Python (v2.19) | Flask and blueprints, FastAPI and included routers, Django's `urls.py` with `include`, functions and class views. Calls: `requests`, `httpx`, `aiohttp` |
 | Routes and calls, Rust (v2.19) | actix-web (attributes, scopes, resources, `configure`), axum (`route`, `nest`), Rocket (attributes under `mount`). Calls: `reqwest` |
@@ -338,6 +338,7 @@ uploads that table:
 |---|---|
 | Spring Cloud Gateway | `application.yml` and `.properties`, and routes built with `RouteLocatorBuilder`: `Path`, `Method`, `StripPrefix`, `PrefixPath`, `SetPath`, `RewritePath` with a fixed start |
 | Zuul | `zuul.routes`, `zuul.prefix`, `stripPrefix` |
+| Spring Cloud Config | `server.servlet.context-path` in a configuration repository's `<service>.yml` or `.properties`: the path the service is served under, which its own code does not say |
 | YARP | `ReverseProxy` settings, `MapForwarder`, .NET Aspire's `AddRoute` with its path transforms |
 | Ocelot | `Routes` and `ReRoutes` |
 | Kubernetes | `Ingress` (with the nginx `rewrite-target` and Azure `backend-path-prefix` annotations), Gateway API `HTTPRoute`, Istio `VirtualService` |
@@ -1128,6 +1129,9 @@ $ prism lookup "POST /api/orders" --format text
   route there with its contract.
 - Every uploaded repository that serves the route is listed. A path alone does not say which
   service is meant.
+- `"table orders"`, `"program PAYUPD"`, `"transaction PAY1"`, `"topic orders"` and
+  `"message OrderPaid"` are answered with where it is declared and with every place that uses it
+  (v2.19). A table and a queue often have no declaration in any repository.
 - `No uploaded repository serves …` means no readable upload records the route. A route is
   recorded when its path is written in the code, in one of the frameworks listed above.
 - The answer needs a link server. Without one, `lookup` treats the name as it always did.

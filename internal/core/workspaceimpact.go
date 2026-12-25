@@ -432,13 +432,16 @@ func (h *Handler) linkedAnswer(ctx context.Context, targets []linkTarget) linked
 		ans.repos = append(ans.repos, repos...)
 		parts = append(parts, scope)
 	} else if server != "" {
-		parts = append(parts, "link server not asked (this kind of symbol has no cross-repository records)")
+		parts = append(parts, serverNotAsked)
 	} else {
 		parts = append(parts, "repositories that are not linked are not covered")
 	}
 	ans.scope = strings.Join(parts, "; ")
 	return ans
 }
+
+// serverNotAsked stands in an answer's scope when there was nothing to ask.
+const serverNotAsked = "link server not asked (this kind of symbol has no cross-repository records)"
 
 // sortLinkTargets splits targets into the keys a linked index answers and
 // the targets that fall back to text, with the reason for the last one.

@@ -231,3 +231,69 @@ export class UsersService {
 	gap web/src/api.ts:15 a URL built at run time
 	gap web/src/api.ts:16 a URL built at run time`)
 }
+
+// jQuery names the method "type", and a page asks for a path beside it.
+func TestJQuery(t *testing.T) {
+	var f jsFixture
+	f.file("static/js/main.js", `function save() {
+  $.ajax({
+    url: 'accounts/current',
+    type: "put",
+    data: JSON.stringify({ type: 'x' }),
+    success: function () {}
+  });
+}
+function load(id) {
+  $.getJSON('/api/items/' + id, show);
+  jQuery.post("/api/items", { type: "a" });
+  $.ajax('/api/items/7', { method: 'DELETE' });
+  $.ajax({ url: './list', data: { type: 'post' } });
+  $.get('../up');
+  $.ajax({ url: '/any', type: verb });
+  $('#x').get(0);
+}`, "function save 1 8", "function load 9 17")
+	f.file("static/js/other.js", `import $ from 'cash-dom'
+$.get('/not-jquery')`)
+	checkHTTP(t, f.run(), `
+	calls http:PUT /accounts/current | PUT /accounts/current | jquery | static/js/main.js:2 save
+	calls http:GET /api/items/{} | GET /api/items/{} | jquery | static/js/main.js:10 load
+	calls http:POST /api/items | POST /api/items | jquery | static/js/main.js:11 load
+	calls http:DELETE /api/items/7 | DELETE /api/items/7 | jquery | static/js/main.js:12 load
+	calls http:GET /list | GET /list | jquery | static/js/main.js:13 load
+	gap static/js/main.js:14 a URL relative to the page
+	gap static/js/main.js:15 a request whose method is not written out`)
+}
+
+// A page's relative URL goes to the server the page came from.
+func TestOwnCalls(t *testing.T) {
+	run := func(extra string) string {
+		var f jsFixture
+		f.file("server.js", `const app = require('express')();
+app.post('/orders', h);
+app.all('/any', h);`)
+		f.file("public/page.js", `import axios from 'axios'
+`+extra+`
+fetch('/orders', { method: 'POST' });
+$.post('orders');
+fetch('/any');
+fetch('/elsewhere');
+fetch('http://orders/orders', { method: 'POST' });
+fetch(`+"`${base}/orders`"+`, { method: 'POST' });
+axios.post('/orders');`)
+		res := f.run()
+		own := res.OwnCalls()
+		var out []string
+		for _, e := range res.Endpoints {
+			if own(e) {
+				out = append(out, fmt.Sprint(e.Line))
+			}
+		}
+		return strings.Join(out, " ")
+	}
+	if got := run(""); got != "3 4 5 9" {
+		t.Errorf("own calls on lines %s", got)
+	}
+	if got := run("axios.defaults.baseURL = 'http://orders'"); got != "3 4 5" {
+		t.Errorf("with a base for axios: %s", got)
+	}
+}

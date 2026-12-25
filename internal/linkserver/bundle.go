@@ -323,6 +323,7 @@ type Reach struct {
 	Target string `json:"target,omitempty"`
 	File   string `json:"file"`
 	Line   int    `json:"line"`
+	Own    bool   `json:"own,omitempty"` // to a route this repository serves itself
 }
 
 // Def is one symbol a repository declares that others can reference.
@@ -532,6 +533,7 @@ func addBoundaries(b *Bundle, res boundary.Result, read func(file string) []stri
 		return
 	}
 	sum := &BoundarySummary{GapCount: len(res.Gaps)}
+	own := res.OwnCalls()
 	for _, e := range res.Endpoints {
 		text := ""
 		if src := read(e.File); e.Line >= 1 && e.Line <= len(src) {
@@ -560,7 +562,7 @@ func addBoundaries(b *Bundle, res boundary.Result, read func(file string) []stri
 				d.Symbol = "#" + e.From // no key across repositories, but a name
 			}
 			for _, o := range e.Reaches {
-				d.Reaches = append(d.Reaches, Reach{Key: o.Key, Target: o.Target, File: o.File, Line: o.Line})
+				d.Reaches = append(d.Reaches, Reach{Key: o.Key, Target: o.Target, File: o.File, Line: o.Line, Own: o.Own})
 			}
 			if message {
 				d.Kind, d.Name = "message-consumer", e.Path
@@ -591,7 +593,7 @@ func addBoundaries(b *Bundle, res boundary.Result, read func(file string) []stri
 			sum.Calls++
 		}
 		site := Site{Key: e.Key, File: e.File, From: e.From, Line: e.Line, Text: text, Test: isTestPath(e.File),
-			Target: e.Target, Via: e.Framework, Reached: e.ReachedFrom}
+			Target: e.Target, Via: e.Framework, Reached: e.ReachedFrom, Own: own(e)}
 		b.Refs = append(b.Refs, site)
 		if name := boundary.ServiceName(e.Target); name != "" && !grpc && !message {
 			site.Key, site.Route = boundary.ServiceKey(name), e.Key

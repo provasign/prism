@@ -324,3 +324,35 @@ func TestGatewaysOf(t *testing.T) {
 		t.Logf("gap %+v", g)
 	}
 }
+
+// A configuration repository holds each service's settings in a file of
+// its name. A service's own application.yml is read with the service.
+func TestBasePathOfAnotherService(t *testing.T) {
+	yml := "server:\n  servlet:\n    context-path: %s\n  port: 6000\n"
+	got, gaps := forwardsOf(t, map[string]string{
+		"shared/account-service.yml":         fmt.Sprintf(yml, "/accounts/"),
+		"shared/application.yml":             fmt.Sprintf(yml, "/all"),
+		"shared/application-prod.yml":        fmt.Sprintf(yml, "/all"),
+		"shared/root-service.yml":            fmt.Sprintf(yml, "/"),
+		"shared/set-elsewhere.yml":           fmt.Sprintf(yml, "${BASE}"),
+		"shared/ledger-service.properties":   "server.servlet.context-path=/ledger",
+		"src/main/resources/bootstrap.yml":   fmt.Sprintf(yml, "/own"),
+		"shared/reactive-service.properties": "spring.webflux.base-path=/live",
+	})
+	// The filter before the reader lets such a file through.
+	root := t.TempDir()
+	for f, text := range map[string]string{"shared/account-service.yml": fmt.Sprintf(yml, "/accounts"), "shared/plain.yml": "server:\n  port: 1\n"} {
+		if err := os.MkdirAll(filepath.Join(root, "shared"), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(root, f), []byte(text), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if files := GatewayFiles(root); len(files) != 1 || files[0] != "shared/account-service.yml" {
+		t.Fatalf("files read: %v", files)
+	}
+	if want := "/accounts/** -> account-service / :3\n/ledger/** -> ledger-service / :1\n/live/** -> reactive-service / :1"; got != want || len(gaps) != 0 {
+		t.Fatalf("got\n%s\nwant\n%s\n%v", got, want, gaps)
+	}
+}

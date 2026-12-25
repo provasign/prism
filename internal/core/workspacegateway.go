@@ -100,6 +100,49 @@ func throughGateways(define definer, key string) []passage {
 	return out
 }
 
+// servicesBehind are the passages to follow for a public route: through a
+// gateway, and through the base path of the service it leads to.
+func servicesBehind(define definer, key string) []passage {
+	out := throughGateways(define, key)
+	for _, p := range out {
+		for _, q := range throughGateways(define, p.key) {
+			if q.rule.Via == boundary.BasePathVia && p.rule.Via != boundary.BasePathVia &&
+				strings.EqualFold(boundary.ServiceName(p.rule.Target), q.rule.Target) && !hasPassage(out, q) {
+				out = append(out, q)
+			}
+		}
+	}
+	return out
+}
+
+// completed reports whether another passage takes p's request further, by
+// the base path of the service it goes to.
+func completed(list []passage, p passage) bool {
+	for _, q := range list {
+		if q.rule.Via == boundary.BasePathVia && p.rule.Via != boundary.BasePathVia && strings.EqualFold(boundary.ServiceName(p.rule.Target), q.rule.Target) {
+			return true
+		}
+	}
+	return false
+}
+
+func hasPassage(list []passage, p passage) bool {
+	for _, x := range list {
+		if x.key == p.key && x.rule.at() == p.rule.at() {
+			return true
+		}
+	}
+	return false
+}
+
+// how names the rule in an answer.
+func (p passage) how() string {
+	if p.rule.Via == boundary.BasePathVia {
+		return "under the base path set at " + p.rule.at()
+	}
+	return "through the gateway rule at " + p.rule.at()
+}
+
 func moreSpecific(a, b boundary.Forward) bool {
 	x, y := strings.Count(strings.TrimRight(a.From, "/"), "/"), strings.Count(strings.TrimRight(b.From, "/"), "/")
 	if x != y {
@@ -114,7 +157,24 @@ func moreSpecific(a, b boundary.Forward) bool {
 // publicRoutes are the paths a service's route is reached by through
 // gateways, other than its own. A path that a more specific rule of the
 // same table sends elsewhere is left out.
+//
+// A service that is served under a base path is asked for under it by a
+// gateway too: that is two rules.
 func publicRoutes(define definer, service, key string) []passage {
+	out := passagesTo(define, service, key)
+	for _, p := range out {
+		if p.rule.Via == boundary.BasePathVia {
+			for _, q := range passagesTo(define, service, p.key) {
+				if q.key != key {
+					out = append(out, q)
+				}
+			}
+		}
+	}
+	return out
+}
+
+func passagesTo(define definer, service, key string) []passage {
 	method, path, ok := strings.Cut(strings.TrimPrefix(key, "http:"), " ")
 	if service == "" || !ok || !strings.HasPrefix(key, "http:") {
 		return nil

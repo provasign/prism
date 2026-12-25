@@ -56,6 +56,7 @@ var (
 	cobMove      = regexp.MustCompile(`(?i)\bMOVE\s+([A-Z][A-Z0-9\-]*)(?:\s*\([^)]*\))?(?:\s+(?:OF|IN)\s+[A-Z0-9\-]+)?\s+TO\s+([A-Z0-9][A-Z0-9\-]*)`)
 	cobCopy      = regexp.MustCompile(`(?i)\bCOPY\s+['"]?([A-Z0-9$#@\-]+)|\bEXEC\s+SQL\s+INCLUDE\s+([A-Z0-9$#@\-]+)`)
 	cobCall      = regexp.MustCompile(`(?i)(?:^|\s)CALL\s+(['"][^'"]+['"]|[A-Z0-9][A-Z0-9\-]*)`)
+	jclNote      = regexp.MustCompile(`(?m)^//\*.*$`)
 	cobCICS      = regexp.MustCompile(`(?is)\bEXEC\s+CICS\s+(LINK|XCTL|LOAD|START|RUN\s+TRANSID)\b(.*?)\bEND-EXEC`)
 	cobSQL       = regexp.MustCompile(`(?is)\bEXEC\s+SQL\b(.*?)\bEND-EXEC`)
 	cicsProgram  = regexp.MustCompile(`(?i)\bPROGRAM\s*\(\s*([^()]+(?:\([^)]*\))?)\s*\)`)
@@ -342,7 +343,9 @@ func (m *mainframeScan) program(p *cobolProgram) {
 		if strings.HasPrefix(strings.ToUpper(strings.TrimSpace(sql)), "INCLUDE") {
 			continue
 		}
-		for _, u := range tablesOfSQL(strings.ReplaceAll(sql, "\n", " \n")) {
+		spaced := strings.ReplaceAll(sql, "\n", " \n") // a line ends a word
+		for _, u := range tablesOfSQL(spaced) {
+			u.at -= strings.Count(spaced[:u.at], "\n")
 			target := ""
 			if u.schema != "" {
 				target = "schema " + strings.ToLower(u.schema)
@@ -454,6 +457,19 @@ func (m *mainframeScan) definitions(file, text string) {
 		for _, x := range re.FindAllStringSubmatchIndex(text, -1) {
 			if n := strings.ToUpper(text[x[2]:x[3]]); !systemPrograms.MatchString(n) {
 				m.res.Endpoints = append(m.res.Endpoints, Endpoint{Role: Calls, Path: "program " + n, Key: ProgramKey(n), Framework: "jcl", File: file, Line: line(x[2]), From: strings.TrimSuffix(path.Base(file), path.Ext(file))})
+			}
+		}
+	}
+	// SQL in a job's own input creates tables.
+	if strings.EqualFold(path.Ext(file), ".jcl") {
+		sql := jclNote.ReplaceAllStringFunc(text, func(m string) string { return strings.Repeat(" ", len(m)) })
+		for _, u := range tablesOfSQL(sql) {
+			if u.mode == "create" {
+				e := Endpoint{Role: Serves, Path: "table " + u.table, Key: TableKey(u.table), Framework: "jcl", File: file, Line: line(u.at)}
+				if u.schema != "" {
+					e.Target = "schema " + strings.ToLower(u.schema)
+				}
+				m.res.Endpoints = append(m.res.Endpoints, e)
 			}
 		}
 	}

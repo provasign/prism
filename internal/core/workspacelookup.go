@@ -248,7 +248,7 @@ var (
 func messageKeys(kind, name string) []string {
 	switch strings.ToLower(kind) {
 	case "topic", "queue":
-		return []string{boundary.TopicKey(name)}
+		return []string{boundary.TopicKey(name), boundary.EventKey(name)}
 	case "table":
 		return []string{boundary.TableKey(name[strings.LastIndexByte(name, '.')+1:])}
 	case "program":
@@ -256,7 +256,7 @@ func messageKeys(kind, name string) []string {
 	case "transaction":
 		return []string{boundary.TransactionKey(name)}
 	}
-	return []string{boundary.EventKey(name)}
+	return []string{boundary.EventKey(name), boundary.TopicKey(name)}
 }
 
 // serverRoute answers a lookup of an HTTP route ("POST /api/orders") or a
@@ -350,13 +350,24 @@ func (h *Handler) serverRoute(ctx context.Context, name string) string {
 			}
 			return fmt.Sprintf("Link server %s not reached (%v): who serves %s was not searched.", h.Cfg.WorkspaceServer, defErr, name)
 		}
+		if boundary.IsNamedKey(key) {
+			l, scope := h.usesOfNamed(ctx, h.Cfg.WorkspaceServer, key, routeOfKey(key))
+			if len(l) > 0 || found || strings.Contains(scope, "NOT ") {
+				lines = append(append(lines, l...), scope)
+			}
+			continue
+		}
 		if found {
 			continue
 		}
 		// A public path of a gateway: what it leads to.
-		for _, p := range throughGateways(define, key) {
+		passages := servicesBehind(define, key)
+		for _, p := range passages {
 			to := boundary.ServiceName(p.rule.Target)
 			line := fmt.Sprintf("%s goes through a gateway to %s as %s (rule at %s [%s])", routeOfKey(key), p.rule.Target, routeOfKey(p.key), p.rule.at(), p.rule.Via)
+			if p.rule.Via == boundary.BasePathVia {
+				line = fmt.Sprintf("%s is %s of %s, %s", routeOfKey(key), routeOfKey(p.key), p.rule.Target, p.how())
+			}
 			at := len(lines)
 			lines = append(lines, line)
 			if to == "" || !served(p.key, to) {
@@ -364,7 +375,9 @@ func (h *Handler) serverRoute(ctx context.Context, name string) string {
 					lines = lines[:at] // a path alone: only the methods that lead somewhere
 					continue
 				}
-				lines[at] += "; no uploaded repository serves that route under that service name"
+				if !completed(passages, p) {
+					lines[at] += "; no uploaded repository serves that route under that service name"
+				}
 			}
 		}
 	}
