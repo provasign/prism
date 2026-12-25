@@ -31,6 +31,7 @@ type Symbol struct {
 	Line, End   int
 	Annotations []string // as written, without "@": `GetMapping("/x")`
 	Key         string   // the symbol's cross-repository key, "" when it has none
+	ID          string   // the symbol's ID in the index, for walking the call graph
 }
 
 // Ref is a compiler-resolved reference to something outside the repository.
@@ -56,7 +57,16 @@ type Endpoint struct {
 	Service   string // serves only: the name its module registers under, "" when not configured
 	Contract  string // gRPC: the service as its .proto names it ("shop.CartService"), "" when the .proto is not in the repository
 	Shape     *Shape // serves only: what it takes and gives, nil when not read
-	home      string // the file whose module serves it, when that is not File (a route read from a document)
+	// Inline, serves only: the handler is written inside the statement at
+	// File:Line, and From names the function that registers the route, not
+	// the handler.
+	Inline bool
+	// Set by Reach. On a call: the keys of the routes and rpcs this
+	// repository serves whose handlers reach it. On a served one: the calls
+	// its handler reaches.
+	ReachedFrom []string
+	Reaches     []Outcall
+	home        string // the file whose module serves it, when that is not File (a route read from a document)
 }
 
 // Gap is a route or call the extractor saw and could not turn into a key.

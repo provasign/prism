@@ -34,7 +34,14 @@ import (
 // only up to 2 is sent the bundle without them (Bundle.Downgrade).
 // 4 adds gRPC methods ("grpc:CartService/AddItem"), the same way. A server
 // that accepts up to 3 is sent the bundle without those.
-const FormatVersion = 4
+// 5 adds reach: on a call across a boundary, the routes and rpcs of the
+// same repository whose handlers lead to it, and on a served one the calls
+// its handler leads to (boundary.Reach), and the service a route belongs
+// to. A server that accepts up to 4 is sent the bundle without them.
+const FormatVersion = 5
+
+// ReachFormat is the first format that carries reach.
+const ReachFormat = 5
 
 // keyFormat is the first bundle format that carries a key: 3 for HTTP
 // boundaries, 4 for gRPC, 0 for a symbol key.
@@ -102,13 +109,25 @@ func IsBoundaryKey(key string) bool {
 	return false
 }
 
+// HasReach reports whether the bundle says which of its routes lead to
+// which of its calls (format 5).
+func (b *Bundle) HasReach() bool {
+	for i := range b.Refs {
+		if len(b.Refs[i].Reached) > 0 {
+			return true
+		}
+	}
+	return false
+}
+
 // Downgrade rewrites the bundle in an older format, without the
-// boundaries that format does not carry: to 3 without gRPC, to 2 without
-// any. It reports whether anything was removed.
+// boundaries that format does not carry: to 4 without reach, to 3 without
+// gRPC, to 2 without any. It reports whether anything was removed.
 func (b *Bundle) Downgrade(format int) bool {
 	if format >= b.Format || format < 2 {
 		return false
 	}
+	removed := false
 	refs := b.Refs[:0:0]
 	for _, r := range b.Refs {
 		if keyFormat(r.Key) > format {
@@ -116,6 +135,9 @@ func (b *Bundle) Downgrade(format int) bool {
 		}
 		if format < 3 {
 			r.Target, r.Via, r.Route = "", "", ""
+		}
+		if format < ReachFormat && len(r.Reached) > 0 {
+			r.Reached, removed = nil, true
 		}
 		refs = append(refs, r)
 	}
@@ -130,9 +152,13 @@ func (b *Bundle) Downgrade(format int) bool {
 		if format < 4 {
 			d.Request, d.Response, d.Types = "", "", nil
 		}
+		if format < ReachFormat {
+			removed = removed || len(d.Reaches) > 0
+			d.Service, d.Reaches = "", nil
+		}
 		defs = append(defs, d)
 	}
-	removed := len(refs) != len(b.Refs) || len(defs) != len(b.Defs)
+	removed = removed || len(refs) != len(b.Refs) || len(defs) != len(b.Defs)
 	b.Refs, b.Defs, b.Format = refs, defs, format
 	if sum := b.Boundaries; sum != nil {
 		if format < 3 {
@@ -260,6 +286,18 @@ type Site struct {
 	Target string `json:"target,omitempty"`
 	Via    string `json:"via,omitempty"`
 	Route  string `json:"route,omitempty"`
+	// Format 5, on a call across a boundary: the keys of the routes and
+	// rpcs this repository serves whose handlers lead to the call through
+	// its own call graph. At most boundary.MaxReachedFrom.
+	Reached []string `json:"reached,omitempty"`
+}
+
+// Reach is a call across a boundary that a served route's handler leads to.
+type Reach struct {
+	Key    string `json:"key"`
+	Target string `json:"target,omitempty"`
+	File   string `json:"file"`
+	Line   int    `json:"line"`
 }
 
 // Def is one symbol a repository declares that others can reference.
@@ -279,6 +317,11 @@ type Def struct {
 	Request  string    `json:"request,omitempty"`
 	Response string    `json:"response,omitempty"`
 	Types    []DefType `json:"types,omitempty"` // at most MaxDefTypes
+	// Format 5, on a served boundary: Service is the name its module
+	// registers under ("" when not configured), Reaches the calls to other
+	// services its handler leads to, at most boundary.MaxReaches.
+	Service string  `json:"service,omitempty"`
+	Reaches []Reach `json:"reaches,omitempty"`
 }
 
 // DefType is a data type of a served boundary's contract: its name and
@@ -376,7 +419,7 @@ func BuildAttributed(ctx context.Context, root, repo, ref string, attr Attributo
 		switch {
 		case len(s.Annotations) > 0, s.Kind == "method", s.Kind == "class", s.Kind == "function", s.Kind == "constructor", s.Kind == "interface":
 			bsyms = append(bsyms, boundary.Symbol{Kind: string(s.Kind), Name: s.Name, Qualified: s.QualifiedName, Parent: s.ParentSymbol,
-				File: s.FilePath, Line: s.Span.Start, End: s.Span.End, Annotations: s.Annotations, Key: key})
+				File: s.FilePath, Line: s.Span.Start, End: s.Span.End, Annotations: s.Annotations, Key: key, ID: s.ID})
 		}
 	}
 	brefs := make([]boundary.Ref, len(refs))
@@ -408,6 +451,17 @@ func BuildAttributed(ctx context.Context, root, repo, ref string, attr Attributo
 	}
 	found.Merge(boundary.Node(nodeFiles, func() []string { return boundary.PackageFiles(root) }, bsyms, read))
 	boundary.Shapes(&found, bsyms, read)
+	boundary.Reach(&found, bsyms, read, func(ids []string) []boundary.CallEdge {
+		edges, err := r.CallersInto(ctx, ids)
+		if err != nil {
+			return nil
+		}
+		out := make([]boundary.CallEdge, len(edges))
+		for i, e := range edges {
+			out[i] = boundary.CallEdge{From: e.From, To: e.To, Lines: e.Lines}
+		}
+		return out
+	})
 	addBoundaries(&b, found, read)
 	sort.SliceStable(b.Defs, func(i, j int) bool { return b.Defs[i].Key < b.Defs[j].Key })
 	return b, nil
@@ -429,7 +483,10 @@ func addBoundaries(b *Bundle, res boundary.Result, read func(file string) []stri
 		if e.Role == boundary.Serves {
 			sum.Serves++
 			d := Def{Key: e.Key, Kind: "http-route", Name: e.Method + " " + e.Path, Signature: text,
-				File: e.File, Line: e.Line, Symbol: e.Symbol, Via: e.Framework}
+				File: e.File, Line: e.Line, Symbol: e.Symbol, Via: e.Framework, Service: e.Service}
+			for _, o := range e.Reaches {
+				d.Reaches = append(d.Reaches, Reach{Key: o.Key, Target: o.Target, File: o.File, Line: o.Line})
+			}
 			if grpc {
 				// The name is the method as the contract names it, with
 				// its package when the .proto is in the repository.
@@ -449,7 +506,7 @@ func addBoundaries(b *Bundle, res boundary.Result, read func(file string) []stri
 		}
 		sum.Calls++
 		site := Site{Key: e.Key, File: e.File, From: e.From, Line: e.Line, Text: text, Test: isTestPath(e.File),
-			Target: e.Target, Via: e.Framework}
+			Target: e.Target, Via: e.Framework, Reached: e.ReachedFrom}
 		b.Refs = append(b.Refs, site)
 		if name := boundary.ServiceName(e.Target); name != "" && !grpc {
 			site.Key, site.Route = boundary.ServiceKey(name), e.Key

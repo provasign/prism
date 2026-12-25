@@ -40,13 +40,15 @@ func cmdWorkspace(args []string) int {
 			return workspaceFetch(args[1:])
 		case "export", "push":
 			return workspaceExport(args[0] == "push", args[1:])
+		case "trace":
+			return workspaceTrace(args[1:])
 		case "prune":
 			for _, dir := range workspace.PruneClones() {
 				fmt.Println("removed", dir)
 			}
 			return 0
 		default:
-			fmt.Fprintln(os.Stderr, "usage: prism workspace [add <path|git-url[@ref]> [--id <name>] | remove <id> | discover [--link] | fetch | prune | export [-o <file>] | push [--server <url>]]")
+			fmt.Fprintln(os.Stderr, "usage: prism workspace [add <path|git-url[@ref]> [--id <name>] | remove <id> | discover [--link] | fetch | prune | export [-o <file>] | push [--server <url>] | trace <route> [--depth <n>] [--up|--down]]")
 			return 2
 		}
 	}
@@ -571,6 +573,71 @@ func shortSHA(sha string) string {
 // workspaceExport writes this repository's link bundle, or with push
 // uploads it to the link server. The bundle holds locations, one source
 // line per reference and declaration signatures; no source bodies.
+// workspaceTrace follows a route or rpc across the repositories uploaded
+// to the link server: what its handler calls in other services, and which
+// routes of other services lead to it.
+func workspaceTrace(args []string) int {
+	var server string
+	var opts core.TraceOptions
+	format := formatText
+	it := newArgIter("workspace trace", args)
+	for it.next() {
+		var err error
+		switch it.Flag {
+		case "--server":
+			v, ok := it.rawValue()
+			if !ok {
+				fmt.Fprintln(os.Stderr, "workspace trace: --server needs a value")
+				return 2
+			}
+			server = v
+		case "--depth":
+			opts.Depth, err = it.positiveInt()
+		case "--up":
+			opts.Up = true
+		case "--down":
+			opts.Down = true
+		case "--format":
+			format, err = it.format()
+		case "--json":
+			format = formatJSON
+		default:
+			return it.unknown()
+		}
+		if err != nil {
+			return usageError(err)
+		}
+	}
+	if len(it.Pos) == 0 {
+		fmt.Fprintln(os.Stderr, "usage: prism workspace trace <route> [--depth <n>] [--up|--down] [--server <url>] [--format text|json]\n"+
+			"  <route> is a method and a path (\"POST /api/orders\") or a gRPC service and method (\"CartService/AddItem\")")
+		return 2
+	}
+	if server == "" {
+		root, _ := cliRoot("")
+		if cfg, err := config.LoadFromDir(root); err == nil {
+			server = cfg.WorkspaceServer
+		}
+	}
+	if server == "" {
+		fmt.Fprintln(os.Stderr, "workspace trace: no server; pass --server <url> or set workspace_server in prism.yaml")
+		return 2
+	}
+	// "POST /api/orders" may arrive as one argument or as two.
+	res, err := core.TraceRoute(context.Background(), server, strings.Join(it.Pos, " "), opts)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "workspace trace:", err)
+		return 1
+	}
+	if format == formatJSON {
+		data, _ := json.MarshalIndent(res, "", " ")
+		fmt.Println(string(data))
+		return 0
+	}
+	fmt.Print(res.Text())
+	return 0
+}
+
 func workspaceExport(push bool, args []string) int {
 	var outFile, server, repo, ref string
 	it := newArgIter("workspace export", args)
@@ -660,6 +727,7 @@ func workspaceExport(push bool, args []string) int {
 	if b.Boundaries != nil {
 		before = *b.Boundaries
 	}
+	reach := b.HasReach()
 	b.Downgrade(sent) // count what was uploaded
 	var after linkserver.BoundarySummary
 	if b.Boundaries != nil {
@@ -668,6 +736,9 @@ func workspaceExport(push bool, args []string) int {
 	if serves, calls := before.Serves-after.Serves, before.Calls-after.Calls; serves+calls > 0 {
 		fmt.Fprintf(os.Stderr, "workspace push: the server accepts bundle format %d, so %d served and %d called HTTP route(s) and gRPC method(s) were not uploaded; upgrade the link server to record them\n",
 			sent, serves, calls)
+	}
+	if reach && sent < linkserver.ReachFormat {
+		fmt.Fprintf(os.Stderr, "workspace push: the server accepts bundle format %d, so which routes lead to which calls was not uploaded and `prism workspace trace` stops at this repository; upgrade the link server\n", sent)
 	}
 	branch := b.Ref
 	if branch == "" {

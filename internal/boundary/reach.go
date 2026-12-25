@@ -1,0 +1,306 @@
+package boundary
+
+import (
+	"sort"
+	"strings"
+)
+
+// Reach answers, inside one repository, which of the routes and rpcs it
+// serves lead to which of the calls it makes to other services. With that
+// recorded for every repository, a link server can follow a request from
+// service to service without holding any source.
+//
+// It walks the repository's own call graph backwards from each outgoing
+// call to the handlers that reach it. The graph is the index's: calls a
+// compiler resolved, calls found from the syntax tree, and calls through an
+// interface to its implementations. So "reaches" means "may reach". Work
+// handed to a queue, a scheduler or an event bus is not followed.
+
+// Outcall is a call to another service that a served route's handler reaches.
+type Outcall struct {
+	Key    string // "http:GET /carts/{}", "grpc:CartService/GetCart"
+	Target string // what names the other side in the code, "" when unknown
+	File   string
+	Line   int
+}
+
+// CallEdge is one call between two symbols of the repository.
+type CallEdge struct {
+	From, To string // symbol IDs
+	Lines    []int  // where in the caller's file the call is written
+}
+
+// Limits. A call keeps at most MaxReachedFrom served routes, a served route
+// at most MaxReaches calls, each the first by key or position. The walk
+// back from one call stops after reachSymbols symbols.
+const (
+	MaxReachedFrom = 32
+	MaxReaches     = 64
+	reachSymbols   = 4000
+	inlineLines    = 400
+)
+
+// Reach sets ReachedFrom on the calls of res and Reaches on its served
+// routes. callersOf returns the call edges into the given symbols.
+func Reach(res *Result, syms []Symbol, read func(file string) []string, callersOf func(ids []string) []CallEdge) {
+	var serves, calls []int
+	for i, e := range res.Endpoints {
+		if e.Role == Serves {
+			serves = append(serves, i)
+		} else {
+			calls = append(calls, i)
+		}
+	}
+	if len(serves) == 0 || len(calls) == 0 {
+		return
+	}
+	w := &reachWalk{callersOf: callersOf, bySym: map[string][]int{}, inline: map[string][]inlineRegion{},
+		fileOf: map[string]string{}, into: map[string][]CallEdge{}, funcs: map[string][]*Symbol{}}
+	for i := range syms {
+		s := &syms[i]
+		if s.ID == "" {
+			continue
+		}
+		w.fileOf[s.ID] = s.File
+		if s.Kind == "function" || s.Kind == "method" || s.Kind == "constructor" {
+			w.funcs[s.File] = append(w.funcs[s.File], s)
+		}
+	}
+	for _, i := range serves {
+		e := &res.Endpoints[i]
+		if e.Inline {
+			// A handler of one line is that line.
+			w.inline[e.File] = append(w.inline[e.File], inlineRegion{e.Line, statementEnd(read(e.File), e.Line), i})
+			continue
+		}
+		file := e.File
+		if e.home != "" {
+			file = e.home
+		}
+		for _, s := range w.handlers(file, e.From, e.Line, e.home != "") {
+			w.bySym[s.ID] = append(w.bySym[s.ID], i)
+		}
+	}
+	reaches := map[int][]int{} // served endpoint -> calls
+	for _, c := range calls {
+		e := &res.Endpoints[c]
+		routes := w.routesReaching(e.File, e.Line)
+		keys := map[string]bool{}
+		for r := range routes {
+			reaches[r] = append(reaches[r], c)
+			keys[res.Endpoints[r].Key] = true
+		}
+		for k := range keys {
+			e.ReachedFrom = append(e.ReachedFrom, k)
+		}
+		sort.Strings(e.ReachedFrom)
+		if len(e.ReachedFrom) > MaxReachedFrom {
+			e.ReachedFrom = e.ReachedFrom[:MaxReachedFrom]
+		}
+	}
+	for r, cs := range reaches {
+		e := &res.Endpoints[r]
+		seen := map[Outcall]bool{}
+		for _, c := range cs {
+			o := Outcall{Key: res.Endpoints[c].Key, Target: res.Endpoints[c].Target, File: res.Endpoints[c].File, Line: res.Endpoints[c].Line}
+			if !seen[o] {
+				seen[o] = true
+				e.Reaches = append(e.Reaches, o)
+			}
+		}
+		sort.Slice(e.Reaches, func(i, j int) bool {
+			a, b := e.Reaches[i], e.Reaches[j]
+			if a.File != b.File {
+				return a.File < b.File
+			}
+			if a.Line != b.Line {
+				return a.Line < b.Line
+			}
+			return a.Key < b.Key
+		})
+		if len(e.Reaches) > MaxReaches {
+			e.Reaches = e.Reaches[:MaxReaches]
+		}
+	}
+}
+
+// inlineRegion is the statement a handler is written inside.
+type inlineRegion struct {
+	from, to int
+	serve    int
+}
+
+type reachWalk struct {
+	callersOf func(ids []string) []CallEdge
+	bySym     map[string][]int          // handler symbol -> served endpoints
+	inline    map[string][]inlineRegion // file -> handlers written in place
+	funcs     map[string][]*Symbol      // file -> functions and methods
+	fileOf    map[string]string         // symbol -> file
+	into      map[string][]CallEdge     // symbol -> the calls into it, once asked
+}
+
+// handlers are the functions a served endpoint names as its handler. The
+// name can be shared by overloads: the one that holds the endpoint's line
+// is the handler, else the first that starts at or after it, else all.
+func (w *reachWalk) handlers(file, qualified string, line int, elsewhere bool) []*Symbol {
+	var named []*Symbol
+	for _, s := range w.funcs[file] {
+		if s.Qualified == qualified {
+			named = append(named, s)
+		}
+	}
+	if len(named) < 2 || elsewhere {
+		return named
+	}
+	var after *Symbol
+	for _, s := range named {
+		if s.Line <= line && line <= s.End {
+			return []*Symbol{s}
+		}
+		if s.Line >= line && (after == nil || s.Line < after.Line) {
+			after = s
+		}
+	}
+	if after != nil {
+		return []*Symbol{after}
+	}
+	return named
+}
+
+// inlineAt are the handlers written in place around a line.
+func (w *reachWalk) inlineAt(file string, line int) []int {
+	var out []int
+	for _, r := range w.inline[file] {
+		if r.from <= line && line <= r.to {
+			out = append(out, r.serve)
+		}
+	}
+	return out
+}
+
+// enclosing is the innermost function or method that holds a line.
+func (w *reachWalk) enclosing(file string, line int) *Symbol {
+	var best *Symbol
+	for _, s := range w.funcs[file] {
+		if s.Line <= line && line <= s.End && (best == nil || s.Line >= best.Line) {
+			best = s
+		}
+	}
+	return best
+}
+
+// routesReaching walks back from a call site to the served endpoints
+// whose handlers reach it.
+func (w *reachWalk) routesReaching(file string, line int) map[int]bool {
+	out := map[int]bool{}
+	// Written inside a handler: that handler makes the call, not the
+	// function that registers it.
+	if in := w.inlineAt(file, line); len(in) > 0 {
+		for _, r := range in {
+			out[r] = true
+		}
+		return out
+	}
+	start := w.enclosing(file, line)
+	if start == nil {
+		return out
+	}
+	seen := map[string]bool{start.ID: true}
+	frontier := []string{start.ID}
+	for len(frontier) > 0 && len(seen) <= reachSymbols {
+		var ask []string
+		for _, id := range frontier {
+			for _, r := range w.bySym[id] {
+				out[r] = true
+			}
+			if _, ok := w.into[id]; !ok {
+				w.into[id] = nil
+				ask = append(ask, id)
+			}
+		}
+		if len(ask) > 0 {
+			for _, e := range w.callersOf(ask) {
+				w.into[e.To] = append(w.into[e.To], e)
+			}
+		}
+		var next []string
+		for _, id := range frontier {
+			for _, e := range w.into[id] {
+				from := w.fileOf[e.From]
+				if from == "" {
+					from, _, _ = strings.Cut(e.From, "::")
+				}
+				// A call written inside an in-place handler belongs to
+				// that handler; any other is the calling function's.
+				outside := len(e.Lines) == 0
+				for _, l := range e.Lines {
+					in := w.inlineAt(from, l)
+					for _, r := range in {
+						out[r] = true
+					}
+					outside = outside || len(in) == 0
+				}
+				if outside && !seen[e.From] {
+					seen[e.From] = true
+					next = append(next, e.From)
+				}
+			}
+		}
+		frontier = next
+	}
+	return out
+}
+
+// statementEnd is the last line of the call that opens on a line: where
+// its first parenthesis closes. Strings and comments are skipped. It is
+// the line itself when nothing opens on it or nothing closes within
+// inlineLines lines.
+func statementEnd(lines []string, line int) int {
+	if line < 1 || line > len(lines) {
+		return line
+	}
+	depth, opened := 0, false
+	var quote byte
+	block := false
+	for n := line; n <= len(lines) && n < line+inlineLines; n++ {
+		s := lines[n-1]
+		if quote != '`' {
+			quote = 0 // only a template literal runs over a line end
+		}
+		for i := 0; i < len(s); i++ {
+			c := s[i]
+			switch {
+			case block:
+				if c == '*' && i+1 < len(s) && s[i+1] == '/' {
+					block = false
+					i++
+				}
+			case quote != 0:
+				if c == '\\' {
+					i++
+				} else if c == quote {
+					quote = 0
+				}
+			case c == '"' || c == '\'' || c == '`':
+				quote = c
+			case c == '/' && i+1 < len(s) && s[i+1] == '/':
+				i = len(s)
+			case c == '/' && i+1 < len(s) && s[i+1] == '*':
+				block = true
+				i++
+			case c == '(':
+				depth++
+				opened = true
+			case c == ')':
+				depth--
+				if opened && depth <= 0 {
+					return n
+				}
+			}
+		}
+		if !opened {
+			return line
+		}
+	}
+	return line
+}

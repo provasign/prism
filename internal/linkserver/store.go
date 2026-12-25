@@ -744,6 +744,9 @@ type RepoSites struct {
 	Created  string `json:"created"`
 	Requires string `json:"requires,omitempty"` // the pin on the asked-about package, as written
 	Sites    []Site `json:"sites"`
+	// Format is the bundle format of the upload. A site of an upload
+	// below 5 has no Reached, whatever leads to it.
+	Format int `json:"format,omitempty"`
 	// Format 2 bundles: the dependency instances the sites go to (a
 	// site's Dep is 1-based into this list, not the bundle's), the index
 	// snapshot and the repository's reference-site coverage. Absent for
@@ -886,7 +889,7 @@ func (s *Store) repoSites(ctx context.Context, p pick, req ConsumersRequest) *Re
 	})
 	rs := &RepoSites{
 		Repo: head.Repo, SHA: head.SHA, Ref: head.Ref, Created: head.Created,
-		Requires: pinFor(*head, req.Keys, req.Packages), Sites: sites,
+		Requires: pinFor(*head, req.Keys, req.Packages), Sites: sites, Format: head.Format,
 	}
 	if head.Format >= 2 {
 		rs.Index, rs.Coverage = head.Index, head.Coverage
@@ -955,6 +958,9 @@ type RepoDefs struct {
 	SHA  string `json:"sha"`
 	Ref  string `json:"ref,omitempty"`
 	Defs []Def  `json:"defs"`
+	// Format is the bundle format of the upload. A served boundary of an
+	// upload below 5 has no Reaches, whatever its handler calls.
+	Format int `json:"format,omitempty"`
 }
 
 // Define returns the declarations of key across repositories.
@@ -983,7 +989,7 @@ func (s *Store) DefineFor(ctx context.Context, key, name string, allow Allow) ([
 		p := picks[i]
 		if defs, keyed := s.keyedDefs(ctx, p.sm, key, name); keyed {
 			if len(defs) > 0 {
-				answers[i] = &RepoDefs{Repo: p.sm.repo, SHA: p.sm.sha, Ref: p.sm.ref, Defs: defs}
+				answers[i] = &RepoDefs{Repo: p.sm.repo, SHA: p.sm.sha, Ref: p.sm.ref, Defs: defs, Format: p.sm.format}
 			}
 			return
 		}
@@ -996,7 +1002,7 @@ func (s *Store) DefineFor(ctx context.Context, key, name string, allow Allow) ([
 			pos = ix.byName[name]
 		}
 		if defs := ix.defsAt(pos); len(defs) > 0 {
-			answers[i] = &RepoDefs{Repo: ix.bundle.Repo, SHA: ix.bundle.SHA, Ref: ix.bundle.Ref, Defs: defs}
+			answers[i] = &RepoDefs{Repo: ix.bundle.Repo, SHA: ix.bundle.SHA, Ref: ix.bundle.Ref, Defs: defs, Format: ix.bundle.Format}
 		}
 	})
 	out := []RepoDefs{}

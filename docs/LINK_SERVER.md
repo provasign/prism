@@ -150,7 +150,7 @@ before uploading anything.
 
 | Field | What it holds |
 |---|---|
-| `format` | The bundle format version: 4 since v2.17, 3 since v2.16, 2 since v2.1.0, 1 from v1.4.0 to v2.0.x. v1.3.x bundles have none and are read as 0 |
+| `format` | The bundle format version: 5 since v2.18, 4 since v2.17, 3 since v2.16, 2 since v2.1.0, 1 from v1.4.0 to v2.0.x. v1.3.x bundles have none and are read as 0 |
 | `repo` | Stable name: `host/org/repo` from the `origin` remote, else the directory name. `--repo` overrides it |
 | `sha`, `ref` | The commit, and the branch it was exported from (`--ref` overrides it) |
 | `packages`, `requires` | What the repository's build manifests declare and require: ecosystem, name, pinned version and manifest file. `local: true` means the dependency was built from a local directory, so the pinned version is not what it was built against. The directory itself is not uploaded |
@@ -287,6 +287,30 @@ of the body in each direction, and the fields of those types.
 - Not read: a handler written in place (a lambda), Express and Fastify handlers (they declare no
   types), a response built from `Response`, `IResult` or `IActionResult` alone, and inherited
   fields.
+
+**Reach (format 5, v2.18).** A request that enters one service often leaves it for another. So
+that the server can follow it without holding any source, an upload also says which of the
+repository's routes lead to which of its calls to other services:
+
+```json
+"defs": [{ "key": "http:GET /api/orders/{}", "kind": "http-route", "name": "GET /api/orders/:id",
+           "file": "src/app.js", "line": 5, "service": "orders",
+           "reaches": [{ "key": "http:GET /api/accounts/{}", "target": "accounts", "file": "src/accounts.js", "line": 4 }] }],
+"refs": [{ "key": "http:GET /api/accounts/{}", "file": "src/accounts.js", "line": 4, "target": "accounts",
+           "reached": ["http:GET /api/orders/{}"] }]
+```
+
+- A route leads to a call when its handler reaches the call in the repository's own call graph:
+  the handler calls a function that calls a function that makes the call. The graph is the
+  index's. It holds the calls a compiler resolved, the calls read from the syntax tree, and a call
+  on an interface's method for each method that implements it. So "leads to" means "may reach".
+- A handler written in place (`app.get("/cart", function (req, res) { … })`) is the statement
+  that registers it: a call written inside it, or in a function called from inside it, is its
+  own. The other routes registered in the same function do not get it.
+- Not followed: work handed to a queue, a scheduler or an event bus, a function a framework calls
+  by reflection, and a route whose handler the extractor could not name.
+- At most 64 calls on a route and 32 routes on a call. On the 34 public repositories in "What was
+  tested" that serve or call something, reach added 6.5 KB to 4.2 MB of bundles.
 
 **What the server adds (v2.16).** Beside each bundle the server stores a keyed object: the same
 content arranged so that everything about one key is one byte range, with a table of where each
@@ -1018,6 +1042,64 @@ a Java class, also lists the HTTP callers of each route that takes or gives it:
 - gRPC messages are not covered: a `.proto` is not indexed, so there is no message to ask about.
   Ask about the handler.
 
+### Following a request across services (v2.18)
+
+The answers above stop one service away. `prism workspace trace` follows a route or an rpc as far
+as the uploads allow, in both directions. It is a question for design work: what does this
+request touch, and who is behind this API. No other command runs it, and it needs no checkout:
+only `workspace_server` (or `--server`) and a read token.
+
+```text
+$ prism workspace trace "GET /checkout/{id}"
+// trace GET /checkout/{id}: uploaded repositories only, 3 services away at most; between repositories a call is matched by the service it names or by method and path; inside one, a route leads to a call when its handler reaches it in the call graph (may reach); work handed to a queue or a scheduler is not followed; 3 uploaded repositories searched for callers
+GET /checkout/:id  served by gitlab.example.com/shop/web@d7303652  src/server.js:5
+  calls:
+    -> GET /api/orders/:id  called at gitlab.example.com/shop/web:src/server.js:6  [service orders]
+       served by gitlab.example.com/shop/orders@eeabdd94  src/app.js:5
+       -> GET /api/accounts/{accountId}  called at gitlab.example.com/shop/orders:src/accounts.js:4  [service accounts]
+          served by gitlab.example.com/shop/accounts@1100cfa9  AccountController.get  src/main/java/…/AccountController.java:6
+  called by: none recorded
+```
+
+```text
+$ prism workspace trace "GET /api/accounts/{id}" --up
+GET /api/accounts/{accountId}  served by gitlab.example.com/shop/accounts@1100cfa9  AccountController.get  src/main/java/…/AccountController.java:6
+  called by:
+    <- gitlab.example.com/shop/orders:src/accounts.js:4  `return axios.get('http://accounts/api/accounts/' + id);`  [service accounts]
+       inside GET /api/orders/:id  served by gitlab.example.com/shop/orders@eeabdd94  src/app.js:5
+       <- gitlab.example.com/shop/web:src/server.js:6  `const r = await axios.get('http://orders/api/orders/' + req.params.id);`  [service orders]
+          inside GET /checkout/:id  served by gitlab.example.com/shop/web@d7303652  src/server.js:5
+```
+
+| Argument | Meaning |
+|---|---|
+| `"POST /api/orders"`, `"/api/orders"`, `CartService/AddItem` | The route or rpc to start from. A path with no method is tried with each method |
+| `--down`, `--up` | Only what the route calls, or only who calls it. Both by default |
+| `--depth <n>` | How many services away to go: 3 by default, 6 at most |
+| `--format json` | The same tree as data |
+
+Each step is one of two links, and neither is resolved by a compiler:
+
+- **Between repositories** a call is matched to a route as [HTTP callers](#http-callers-of-a-route)
+  and [gRPC callers](#grpc-callers-of-a-method) are, and the tag says how: `service orders`,
+  `service orders, under /api`, `method and path`, `contract`, `service and method name`. A call
+  that names one service is not matched to another service's route of the same method and path.
+- **Inside a repository** a route leads to a call as its upload recorded it: see "Reach" under
+  [What a repository uploads](#what-a-repository-uploads).
+
+What the lines say when a trace stops:
+
+| Line | Meaning |
+|---|---|
+| `no uploaded repository serves it` | The call's method and path, or service and method, match no uploaded route: the service is not uploaded, its framework is not read, or the path is not written in its code |
+| `no route recorded for <repo> leads to it` | The call is made by a job, a start-up hook, a test or a page, or by a handler the call graph does not connect to it |
+| `(shown above)` | The route is already in this trace: a cycle, or two ways to the same place |
+| `calls: none recorded`, `called by: none recorded` | Nothing uploaded says otherwise. It is not proof that nothing does |
+| `uploaded before this was recorded, so not followed through: <repos>` | Those uploads are older than format 5. Push them again with v2.18 |
+
+A trace reads the uploaded state of every repository, also of the one you are in: push first
+when your change is not uploaded.
+
 ## Which commit is answered
 
 For each repository, the server answers from the commit of its `main` branch, else `master`, else
@@ -1075,7 +1157,8 @@ A key is a symbol key (`go:…#Name`, `jvm:…#Type.member`) or, from v2.16, an 
 (`http:GET /api/accounts/{}`, `httpsvc:accounts`) or, from v2.17, a gRPC key
 (`grpc:CartService/AddItem`): `consumers` then lists callers of the route, the service or the
 method, `define` who serves it, each with its `request`, `response` and `types` when the upload is
-format 4. A `consumers` answer to a boundary key carries
+format 4, and with `service` and `reaches` when it is format 5 (a call then has `reached`). Each
+repository of a `consumers` or `define` answer carries its upload's `format` (v2.18). A `consumers` answer to a boundary key carries
 `"boundaries":{"without":N}`: the searched repositories uploaded in a format from before that kind
 of boundary was recorded (below 3 for HTTP, below 4 for gRPC), which cannot answer.
 
@@ -1167,8 +1250,9 @@ tests and the two-replica test pass on S3, Azure Blob and GCS emulators.
 ## Limits
 
 - Only uploaded repositories are covered, and every answer says so.
-- Calls between services (HTTP, gRPC, queues), reflection and dependency injection are not found,
-  as with local links.
+- Calls between services over queues, reflection and dependency injection are not found, as with
+  local links. HTTP and gRPC calls are found as "What a repository uploads" says, and matched, not
+  resolved.
 - Only the default branch is answered by Prism's commands.
 - No single sign-on yet; operators issue tokens.
 - The filesystem store serves one host. Replicas need S3 with conditional writes, Azure Blob

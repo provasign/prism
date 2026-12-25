@@ -20,10 +20,13 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/provasign/prism/v2/internal/boundary"
 )
 
 type syncBuf struct {
@@ -234,7 +237,7 @@ func TestMetricsAndHealth(t *testing.T) {
 	r, _ = http.Get(hs.URL + "/health")
 	hb, _ := io.ReadAll(r.Body)
 	r.Body.Close()
-	if !strings.Contains(string(hb), `"formats":[0,1,2,3,4]`) {
+	if !strings.Contains(string(hb), `"formats":[0,1,2,3,4,5]`) {
 		t.Fatalf("health: %s", hb)
 	}
 }
@@ -525,5 +528,52 @@ func TestTestPaths(t *testing.T) {
 		if got := isTestPath(p); got != want {
 			t.Errorf("isTestPath(%q) = %v, want %v", p, got, want)
 		}
+	}
+}
+
+// Reach is format 5: a format 4 server gets the routes and the calls
+// without it, and the client is told something was left out. An upload
+// with more than the limits is cut to them.
+func TestFormat5DowngradeDropsOnlyReach(t *testing.T) {
+	full := Bundle{Format: 5, Repo: "example.org/orders", SHA: "c1", Ref: "main",
+		Refs: []Site{{Key: "http:GET /api/accounts/{}", File: "a.js", Line: 4, Target: "accounts", Via: "axios", Reached: []string{"http:GET /api/orders/{}"}}},
+		Defs: []Def{{Key: "http:GET /api/orders/{}", Kind: "http-route", Name: "GET /api/orders/:id", File: "app.js", Line: 5, Via: "node", Service: "orders",
+			Request: "Q", Reaches: []Reach{{Key: "http:GET /api/accounts/{}", Target: "accounts", File: "a.js", Line: 4}}}},
+		Boundaries: &BoundarySummary{Serves: 1, Calls: 1}}
+	b := full
+	if !b.Downgrade(4) || b.Format != 4 || len(b.Refs) != 1 || len(b.Defs) != 1 || b.Refs[0].Reached != nil || b.Defs[0].Reaches != nil || b.Defs[0].Service != "" ||
+		b.Defs[0].Request != "Q" || b.Refs[0].Target != "accounts" || b.Boundaries == nil || b.Boundaries.Serves != 1 || b.Boundaries.Calls != 1 {
+		t.Fatalf("to format 4: %+v %+v", b, b.Boundaries)
+	}
+	if len(full.Refs[0].Reached) != 1 || len(full.Defs[0].Reaches) != 1 {
+		t.Fatal("Downgrade changed the bundle it was copied from")
+	}
+	plain := Bundle{Format: 5, Repo: "example.org/lib", SHA: "c1", Refs: []Site{{Key: "go:example.org/x#F", File: "a.go", Line: 1}}}
+	if plain.Downgrade(4) {
+		t.Fatal("a bundle with no reach lost something going to format 4")
+	}
+
+	big := full
+	big.Refs = []Site{full.Refs[0]}
+	big.Defs = []Def{full.Defs[0]}
+	for i := 0; i < 200; i++ {
+		big.Refs[0].Reached = append(big.Refs[0].Reached, "http:GET /r\x07"+strconv.Itoa(i))
+		big.Defs[0].Reaches = append(big.Defs[0].Reaches, Reach{Key: "http:GET /c" + strconv.Itoa(i), File: "a.js", Line: i})
+	}
+	s, err := Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Put(big); err != nil {
+		t.Fatal(err)
+	}
+	resp := s.Consumers(ConsumersRequest{Keys: []string{"http:GET /api/accounts/{}"}})
+	if len(resp.Repos) != 1 || resp.Repos[0].Format != 5 || len(resp.Repos[0].Sites) != 1 || len(resp.Repos[0].Sites[0].Reached) != boundary.MaxReachedFrom ||
+		strings.ContainsRune(strings.Join(resp.Repos[0].Sites[0].Reached, ""), '\x07') {
+		t.Fatalf("stored call: %+v", resp.Repos)
+	}
+	defs := s.Define("http:GET /api/orders/{}")
+	if len(defs) != 1 || defs[0].Format != 5 || len(defs[0].Defs) != 1 || len(defs[0].Defs[0].Reaches) != boundary.MaxReaches || defs[0].Defs[0].Service != "orders" {
+		t.Fatalf("stored route: %+v", defs)
 	}
 }

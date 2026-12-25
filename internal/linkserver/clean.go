@@ -5,6 +5,8 @@ import (
 	"strings"
 	"unicode"
 	"unicode/utf8"
+
+	"github.com/provasign/prism/v2/internal/boundary"
 )
 
 // MaxLineRunes caps a source line shown next to a site. Real code lines
@@ -129,6 +131,12 @@ func (b *Bundle) validate() error {
 		r.Text = CleanLine(r.Text, keyLeaf(r.Key))
 		r.From = CleanName(r.From, 512)
 		r.Target, r.Via, r.Route = CleanName(r.Target, 256), CleanName(r.Via, 64), CleanName(r.Route, 1024)
+		if len(r.Reached) > boundary.MaxReachedFrom {
+			r.Reached = r.Reached[:boundary.MaxReachedFrom]
+		}
+		for j := range r.Reached {
+			r.Reached[j] = CleanName(r.Reached[j], 1024)
+		}
 	}
 	for i := range b.Defs {
 		d := &b.Defs[i]
@@ -140,6 +148,14 @@ func (b *Bundle) validate() error {
 		d.Signature = CleanLine(d.Signature, "")
 		d.Symbol, d.Via = CleanName(d.Symbol, 1024), CleanName(d.Via, 64)
 		d.Request, d.Response = CleanName(d.Request, 256), CleanName(d.Response, 256)
+		d.Service = CleanName(d.Service, 256)
+		if len(d.Reaches) > boundary.MaxReaches {
+			d.Reaches = d.Reaches[:boundary.MaxReaches]
+		}
+		for j := range d.Reaches {
+			o := &d.Reaches[j]
+			o.Key, o.Target, o.File = CleanName(o.Key, 1024), CleanName(o.Target, 256), CleanName(o.File, 1024)
+		}
 		if len(d.Types) > MaxDefTypes {
 			d.Types = d.Types[:MaxDefTypes]
 		}

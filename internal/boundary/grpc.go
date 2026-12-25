@@ -461,8 +461,11 @@ func (g *grpcScan) serve(service, method, framework, file string, line int, h *S
 	}
 	if h != nil {
 		e.File, e.Line, e.From, e.Symbol = h.File, h.Line, h.Qualified, h.Key
-	} else if in := g.enclosing(file, line); in != nil {
-		e.From = in.Qualified
+	} else {
+		e.Inline = true
+		if in := g.enclosing(file, line); in != nil {
+			e.From = in.Qualified
+		}
 	}
 	if id := e.Role + e.Key + e.File + e.From; !g.seen[id] {
 		g.seen[id] = true

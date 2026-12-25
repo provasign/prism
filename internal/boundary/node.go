@@ -682,7 +682,8 @@ func (n *nodeScan) routes(f *jsFile) {
 		if method == "ALL" {
 			method = "*"
 		}
-		n.serve(f, method, joinPath(joinPath(base, local[recv]), v), "node", line, n.handler(f, rest, line))
+		h := n.handler(f, rest, line)
+		n.serve(f, method, joinPath(joinPath(base, local[recv]), v), "node", line, h, h == nil || h == n.enclosing(f.name, line))
 	}
 	for _, loc := range jsRoute.FindAllStringSubmatchIndex(f.text, -1) {
 		args, _ := callArgs(f.text, loc[1]-1, 6, jsString) // from the opening quote
@@ -808,8 +809,8 @@ func (n *nodeScan) enclosing(file string, line int) *Symbol {
 	return best
 }
 
-func (n *nodeScan) serve(f *jsFile, method, p, framework string, line int, h *Symbol) {
-	e := Endpoint{Role: Serves, Method: method, Path: NormalDisplay(p), Key: Key(method, p), Framework: framework, File: f.name, Line: line}
+func (n *nodeScan) serve(f *jsFile, method, p, framework string, line int, h *Symbol, inline bool) {
+	e := Endpoint{Role: Serves, Method: method, Path: NormalDisplay(p), Key: Key(method, p), Framework: framework, File: f.name, Line: line, Inline: inline}
 	if h != nil {
 		e.From, e.Symbol = h.Qualified, h.Key
 	}
@@ -890,7 +891,7 @@ func (n *nodeScan) nestRoutes(f *jsFile) {
 					}
 					sub = v
 				}
-				n.serve(f, verb, joinPath(joinPath(global, prefix), sub), "nestjs", m.Line, m)
+				n.serve(f, verb, joinPath(joinPath(global, prefix), sub), "nestjs", m.Line, m, false)
 			}
 		}
 	}
