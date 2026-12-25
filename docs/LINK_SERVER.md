@@ -376,7 +376,7 @@ declaration and what sends one as a reference, under one key: the name of the qu
 - A RabbitMQ message is recorded under its exchange and its routing key, and a consumer under its
   queue. They meet when the routing key is the queue's name, or the binding is on the listener.
 - An event of .NET is recorded as sent where it is made (`new OrderPaidIntegrationEvent(…)`).
-- Not read: IBM MQ's own classes, bindings declared apart from the listener, a mediator that hands
+- Not read: bindings declared apart from the listener, a mediator that hands
   events on inside one process, and names computed at run time, which are counted as gaps.
 
 **Tables (format 6, v2.19).** Two repositories can share a database and no code. An upload records
@@ -389,7 +389,8 @@ literals, MyBatis mappers), under `table:<name>`.
   to differ are never matched, and an answer says when it is not known.
 - `change-impact` on a mapped class, or a field of one, lists the other users of its table, one
   line for each file. Traces show tables only with `--tables`, or when asked about one.
-- Not read: Flyway placeholders, query builders other than knex, stored procedures, a MyBatis
+- A schema filled in when a script is run (`${schema}.orders`, `<DB2ID>.orders`) is left out of the name.
+- Not read: table names filled in when a script is run, query builders other than knex, stored procedures, a MyBatis
   model class that no annotation maps.
 
 **Mainframe (format 6, v2.19).** COBOL, copybooks, JCL, CICS definitions and MQ scripts are read as
@@ -399,7 +400,7 @@ text; none of it needs an index.
 |---|---|
 | `program:<name>` | `PROGRAM-ID`; called by `CALL`, `EXEC CICS LINK` and `XCTL`, a JCL step (`PGM=`, `RUN PROGRAM`, an IMS region's `PARM`), and Java's `ECIRequest` and JCICS `Program` |
 | `transaction:<id>` | CICS `DEFINE TRANSACTION`; started by `EXEC CICS START` |
-| `table:<name>` | `EXEC SQL` in COBOL, with its schema |
+| `table:<name>` | `EXEC SQL` in COBOL, with its schema; `CREATE TABLE` in a job's own SQL |
 | `topic:<queue>` | `MQOPEN` and `MQPUT1` in COBOL, the direction from its options; MQ triggers; IBM MQ's classes for Java, JMS and .NET |
 
 - A name in a data item is followed through `VALUE` and `MOVE`, in the program and its copybooks. A
