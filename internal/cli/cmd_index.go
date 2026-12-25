@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/provasign/prism/v2/internal/config"
+	"github.com/provasign/prism/v2/internal/core"
 	"github.com/provasign/prism/v2/internal/grove"
 	"github.com/provasign/prism/v2/internal/trust"
 	"github.com/provasign/prism/v2/internal/workspace"
@@ -17,6 +18,10 @@ func cmdIndex(args []string) int {
 	indexAnywhere = true // an explicit index may build anywhere (CON-11)
 	defer func() { indexAnywhere = false }()
 	args, format, rc := takeFormat("index", args)
+	if rc != 0 {
+		return rc
+	}
+	args, save, load, rc := savedIndexArgs(args)
 	if rc != 0 {
 		return rc
 	}
@@ -54,6 +59,9 @@ func cmdIndex(args []string) int {
 			fmt.Fprintf(os.Stderr, "prism: removed the index (%s); building it from scratch\n", strings.Join(removed, ", "))
 		}
 	}
+	if rc := loadSavedIndex(mustAbs(dir), load, flags["--rebuild"]); rc != 0 {
+		return rc
+	}
 	cfg, client, err := newClientOpts(dir, true, flags["--force"])
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
@@ -87,6 +95,14 @@ func cmdIndex(args []string) int {
 		return 1
 	}
 	printOutput(res, format)
+	if save != "" {
+		if s, err := core.SaveIndex(ctx, mustAbs(dir), save); err != nil {
+			fmt.Fprintln(os.Stderr, "index --save:", err)
+			return 1
+		} else {
+			fmt.Fprintf(os.Stderr, "prism: saved the index of %s@%s to %s\n", s.Repo, shortSHA(s.Head), save)
+		}
+	}
 	if len(res.Readiness) == 0 {
 		return 0
 	}

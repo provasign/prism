@@ -112,6 +112,31 @@ Review the diff, then omit `--dry-run` to apply the configuration.
   in the same syntax. Nested `.groveignore` files apply to their directory.
 - Search skips those paths too, so exclude only what agents never need to find.
 
+### Sharing an index (v2.19)
+
+The first index of a large repository runs its compilers and can take minutes. An index depends only
+on what is in the files, so one built in CI serves every checkout of the repository: a laptop starts
+from it and indexes what differs.
+
+```bash
+prism index --save shop.idx           # in CI, after a merge; then upload the file
+prism index --load shop.idx           # on a laptop: a file, or an https address
+export PRISM_INDEX_CACHE='https://artifacts.example.internal/prism/{repo}.idx'   # or a shared folder
+prism index                           # a first index starts from there when there is one
+```
+
+- `{repo}` is the repository's name (`gitlab.example.com/pay/orders`): escaped in an address, with
+  `__` for each slash in a folder. `PRISM_INDEX_CACHE_TOKEN` is sent as a bearer token. Both are read
+  from the environment only, so that a repository cannot say where your token goes.
+- The saved index may be of an older commit. Files are compared by content, and the result is the
+  same as an index built from nothing: compared edge for edge on three repositories.
+- It is refused when it is of another repository, was made by a Prism with another resolver, or is
+  damaged. With `PRISM_INDEX_CACHE` the index is then built in full, and a line says why.
+- It holds names, signatures, doc comments, paths and the call graph, and no function bodies. Give
+  it the access the repository has. Whoever can write it decides what Prism says about the code: let
+  only CI write it.
+- Measured: Gitea (3,920 files) 24 s without, 0.8 s with.
+
 ## Help and diagnosis
 
 ```sh

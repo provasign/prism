@@ -96,7 +96,7 @@ var commandTable = []*command{
 `},
 	{name: "cleanup-global", run: cmdCleanupGlobal, help: `  prism cleanup-global            Remove Prism entries written by old global setup
 `},
-	{name: "index", flags: "--format= --json --allow-heuristic --force --rebuild --untrusted --trusted", run: cmdIndex, help: `  prism index [dir]               Index codebase via Grove (delta-aware); text summary,
+	{name: "index", flags: "--save= --load= --format= --json --allow-heuristic --force --rebuild --untrusted --trusted", run: cmdIndex, help: `  prism index [dir]               Index codebase via Grove (delta-aware); text summary,
                                   [--format json] [--json] for JSON. Exits 3
                                   when a language's compiler-backed analysis
                                   could not run (dependencies not installed,
@@ -106,6 +106,11 @@ var commandTable = []*command{
                                   every analyzer now, skipping retry waits;
                                   [--rebuild] deletes the index and builds it
                                   from scratch (repair for a broken index);
+                                  [--save <file>] writes the finished index to a
+                                  file; [--load <file|https url>] starts from one,
+                                  so that only what differs is indexed. With
+                                  PRISM_INDEX_CACHE set to such a place ({repo} is
+                                  filled in) a first index starts from it;
                                   [--untrusted|--trusted] for this run (see prism trust).
                                   Progress goes to stderr: the step (of 6), the
                                   files or symbols done and the time spent, on
