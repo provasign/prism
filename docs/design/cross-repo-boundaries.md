@@ -1,0 +1,250 @@
+# Cross-repository boundaries at enterprise scale (plan, 2026-12-24)
+
+Status: plan only. Nothing here is built. Decisions marked **Open** are Topo's.
+
+## The ask
+
+An enterprise wants one Prism deployment for about 3,000 developers and 20,000 repositories on
+GitLab SaaS, with the server side on Azure. Agents run on laptops and in server containers. They
+want context from other repositories while coding, and while writing designs and requirements.
+Languages: Java, .NET, Node, mainframe (COBOL, JCL), Go, Rust and Python, with the common
+frameworks of each.
+
+## Principles
+
+1. **The checkout is the index.** An agent always works in a checked-out, locally indexed
+   repository. That path does not change.
+2. **The server holds boundaries, not repositories.** It stores what crosses a repository's edge:
+   symbols, HTTP routes, gRPC methods, topics, tables, and the contract at each. No bodies, no
+   full graph. Memory grows with boundary sites, not repository size.
+3. **Nothing changes on a laptop with no `workspace_server`.** Same index, same answers, same
+   speed. This is a release gate, not an intention (see [Impact](#impact-on-laptop-coding)).
+4. **A link is shown only when the target is known.** A call whose target service cannot be
+   resolved is counted in the scope line. It is not shown as a link.
+
+## What exists today
+
+| Piece | State |
+|---|---|
+| Link server | Symbol keys for Go, Java, TypeScript/JavaScript, Python, Kotlin, Rust, PHP. Tokens, audit, replicas, Azure Blob. Load-tested at 1,000 synthetic repositories |
+| Link server memory | Every query loads every readable repository's bundle (`Store.current`, `internal/linkserver/store.go:634`). About 5x stored bundle size in memory |
+| Token patterns | `*` does not cross `/`, so `gitlab.com/acme/*` misses GitLab subgroups (`matchAny`, `internal/linkserver/auth.go:31`) |
+| HTTP, gRPC, topics, tables | Not keyed anywhere. Grove recognises Spring, JAX-RS, Micronaut and ASP.NET entry-point annotations, but only as dead-code roots (`../grove/internal/graph/deadcode.go`) |
+| C# | In-repository graph scored 0.971 / 0.977 against Roslyn. Cross-repository references are not uploaded: the fixture found one site in three |
+| COBOL, JCL | Indexed in-repository with a regression-tested graph. Accuracy is not scored. No cross-repository keys |
+| Backlog MKT-04 (route and entry-point edges) | Parked on 2026-11-28: 0 of 29 missed sites in the rename benchmark were behind a route. That evidence is about laptop renames, not about design across services |
+
+## Design in brief
+
+- **Boundary keys.** New key kinds beside symbol keys: `http:<service>#<METHOD> <path template>`,
+  `grpc:<package.Service>#<Method>`, `topic:<broker>#<name>`, `table:<database>#<table>`. The
+  serving side is a declaration; the calling side is a site. The link server matches them exactly
+  as it matches symbol keys today.
+- **Contracts.** For a route or method: request and response types with their fields, or the
+  OpenAPI or protobuf schema. For a topic: the payload type. Fields and signatures only.
+- **Reachability summaries.** At push time the full local graph exists. For each served boundary,
+  record which outgoing boundary sites it reaches, and which tests reach each site. The server
+  chains summaries to answer multi-hop questions without any full index.
+- **Shared key index on the server.** One index from key to (repository, commit, sites). Queries
+  load only the repositories with hits.
+- **Access webhook.** An optional `--authz-url`. The host platform decides which repositories a
+  caller may read. Failure means deny.
+- **Bundle format 3.** Servers keep accepting formats 0 to 2.
+
+### Where extraction runs (the decision that protects the laptop)
+
+**Recommended:** boundary extraction is a separate pass over the existing index and source. It
+runs in `prism workspace push` (CI), and on demand for the one symbol asked about when a
+`workspace_server` is configured. It is **not** part of `prism index`.
+
+The alternative, extracting during indexing as the engineer's brief proposes, would add time and
+size to every laptop index and force a re-index on upgrade, for users who have no server.
+
+To confirm in phase 0: that the index already holds what the pass needs (resolved callees,
+annotation text, constant values) for Java and one other language.
+
+## Impact on laptop coding
+
+| Area | Impact | How it is held |
+|---|---|---|
+| `prism index` time, memory, size | None. Extraction is not on the index path | Timing and index-determinism checks in the engine regression suite |
+| `grove.db` format | No change. No forced re-index | Same |
+| Answers with no `workspace_server` | Byte-identical | Free replay of recorded benchmark commands, old version against candidate, as done for v1.4.0 (57 commands) |
+| Answers with a server configured | `change-impact` on a route handler, gRPC method or consumer gains the resolved callers in other repositories | Changes what agents see, so it needs the paid A/B benchmark before release |
+| Query latency with a server | Boundary keys go in the request `change-impact` already makes. No extra round trip | Measured in the pilot |
+| Answer size | Multi-hop chains can be long, so they are not in `change-impact`. They are a separate request used for design | Token count per answer tracked in the A/B |
+| Agent tool menu and steering text | No new MCP operation and no steering change. One CLI command for design queries | Steering files compared in the replay |
+| Wording | No per-line confidence labels and no "N of M" in coding answers; unresolved calls are a count in the scope line | Existing agent-facing wording rule |
+| Engine risk | Phases 1 to 4 add code beside the engine, not inside the resolver. Phase 5 (.NET shared-library references) does touch it | `go test ./...` and `ci_invariants.py` green before any tag |
+| Binary | No SDKs, no new listeners | Review |
+
+Net effect for a laptop user: nothing without a server. With a server, more complete impact
+answers for code that serves or calls another service.
+
+## Phases
+
+Each phase is released on its own only when its gate passes. Sizes are relative, not estimates.
+
+| # | What | Touches | Laptop impact | Gate |
+|---|---|---|---|---|
+| 0 | **Measure, build nothing.** Pilot set of 50 to 100 related repositories. Record bundle sizes, CI index time, how services find each other (gateway, registry, config), share of calls through generated clients. Confirm the extraction pass is feasible off the index | Nothing | None | Numbers reviewed; go or no-go per later phase |
+| 1 | **Server scale.** Shared key index, access webhook, subgroup token patterns, load test at 20,000 repositories | Prism link server only | None | Answers from the index match a full scan; memory and latency at 20,000 published |
+| 2 | **HTTP and gRPC, with contracts.** Java (Spring, JAX-RS, Feign, RestTemplate, WebClient) first, then Node (Express, Nest, fetch, axios) and ASP.NET routes. OpenAPI and protobuf files as authoritative declarations | Push-time pass, bundle format 3, server, `change-impact` | Only with a server | Fixtures per framework; link precision measured on the pilot set; replay identical without a server; A/B |
+| 3 | **Reachability summaries and multi-hop.** Separate design query, capped in depth and fan-out | Push-time pass, server, one CLI command | None on coding answers | Three-hop fixture; summary size per repository published |
+| 4 | **Messaging, then tables.** Kafka, JMS, IBM MQ, cloud buses. Tables from ORM mappings, migrations and embedded SQL. Go, Rust and Python frameworks. COBOL: MQ calls, CICS programs, DB2 `EXEC SQL` | Same as 2 | Only with a server | Same as 2, per kind |
+| 5 | **Only if measured.** .NET shared-library references (needs a resolver Prism lacks). A cache of indexes for fresh containers | Grove engine | Possible | Decided from pilot numbers |
+
+Order notes:
+- Phase 1 comes first because it is server-only, small, and needed whatever else is built.
+- ASP.NET routes do not need the missing C# resolver: route attributes are in the repository.
+  Shared .NET libraries across repositories do, and stay unsupported until phase 5.
+- For a mainframe estate, MQ queues and DB2 tables are the links to the Java side. If the pilot
+  shows that, phase 4 moves ahead of phase 3.
+
+## Milestones (approved 2026-12-24)
+
+Every milestone must pass: `go test ./...` and `ci_invariants.py` green; laptop answers with no
+server byte-identical to v2.15.3 on the recorded commands; binary size reported, total growth
+under 5% (v2.15.3 darwin-arm64: 54 MB).
+
+- **M0. Baseline, no feature code.** Replay baseline and binary size on v2.15.3. Confirm route
+  extraction can run outside `prism index` for Java and Node. Pilot request to the enterprise.
+- **M1. Server scale.** Shared key index; token patterns that cover GitLab subgroups; load test at
+  20,000 repositories. Done when index answers match a full scan and memory and latency are
+  published.
+- **M2. Access webhook.** `--authz-url`, deny on failure. **Release A** (server-only).
+- **M3. HTTP links for Java.** Boundary keys, bundle format 3; Spring, JAX-RS, OpenAPI; Feign,
+  RestTemplate, WebClient; target resolution; resolved callers in `change-impact`. Done when link
+  precision is measured on the pilot set.
+- **M4. gRPC, Node, ASP.NET, contracts.** Paid A/B. **Release B.**
+- **M5. Multi-hop for design.** Push-time reachability summaries; a separate capped design query.
+  **Release C.**
+- **M6. Messaging and remaining frameworks.** Kafka, JMS, IBM MQ, cloud buses; Go, Rust, Python.
+- **M7. Tables and mainframe.** ORM, migrations, embedded SQL; COBOL through MQ, CICS, DB2 with a
+  ground truth. Paid A/B. **Release D.**
+- **M8. Decide from pilot numbers.** .NET shared-library references; an index cache.
+
+Staged releases are deliberate here: the pilot needs Release A deployed before later milestones
+can be measured. If the pilot shows MQ and DB2 connect the mainframe to Java, M7's mainframe part
+moves ahead of M5.
+
+## M0 findings (2026-12-24)
+
+Checked on two small fixtures indexed with v2.15.3. Route extraction can run outside `prism index`:
+the index already holds what the pass needs.
+
+| Case | What the index holds today | Still needed |
+|---|---|---|
+| Spring controller | Each class's and method's annotations as written: `RequestMapping("/api/orders")`, `GetMapping(BY_ID)`, `PostMapping(path = "/bulk", ...)` | Join class and method paths; resolve a constant such as `BY_ID` from the class text |
+| Feign client | `FeignClient(name = "accounts", url = "${accounts.url}")` on the interface, `GetMapping("/accounts/{id}")` on each method | Nothing new: the target service is named |
+| Express routes | Compiler-resolved references `npm:express#Router.get`, `Router.post`, `Router.use` with file, line and the source line (`router.get("/orders/:id", ...)`) | Read the path literal; join mount prefixes from `use` |
+| Global `fetch(...)` | Nothing: it is not a package reference | A source scan of call sites, and target resolution for `${ACCOUNTS_URL}/...` |
+| RestTemplate | Compiler-resolved references `jvm:org.springframework.web.client#RestTemplate.getForObject`, `.postForObject`, with file, line and the source line | Read the URL argument: a literal, or a constant such as `ACCOUNTS` from the class text |
+| WebClient | `WebClient.create` with its source line (`WebClient.create("http://billing")`), and `WebClient.UriSpec.uri` with its line (`.uri("/invoices/{id}", id)`) | Join the base URL of the client with the path of the call |
+
+The RestTemplate and WebClient rows are from a second fixture built against Spring 7.1 jars, so
+the Java compiler pass ran. A Node project without TypeScript installed gets no compiler pass and
+records no references: Node extraction (M4) needs a source scan for that case.
+
+Baselines on v2.15.3: binary 54 MB (darwin-arm64, release flags).
+
+Replay harness: `scripts/laptop-replay.sh <baseline> <candidate>` runs the commands in
+`scripts/laptop-replay.commands` on the same checkouts with both binaries and compares what they
+print, byte for byte. The checkouts are the pinned ones `ci_invariants.py` fetches (Go, Java,
+TypeScript, Python). It is the gate for "laptop answers do not change" from M3 on.
+
+Pilot request for the enterprise: [cross-repo-pilot-request.md](cross-repo-pilot-request.md).
+
+## M1 status (2026-12-24, branch `link-server-scale`)
+
+Built: the key index, ranged reads from the store, `--cache-mb`, `**` token patterns, a change log
+so replicas re-read only changed repositories, parallel start, and the filesystem store listing
+one directory instead of the whole store. Defects found on the way and fixed: a commit uploaded
+again with other content was never seen by other replicas; every upload to a filesystem store
+walked every repository's directory; the S3, Azure and GCS clients kept only two connections
+open, so parallel reads reconnected each time.
+
+How a query is answered now. The server keeps in memory only which repositories mention which
+key. Beside each bundle it stores a keyed object: the same content with everything about one key
+in one byte range. For each repository in an answer the server reads that range from the store
+(folder, S3, Azure Blob or GCS) with a ranged read. Bundles live only in the store; the server
+needs no disk of its own. Another branch of a repository, and queries naming up to 64 of a
+repository's keys, are read the same way. A lost or damaged keyed object falls back to the bundle
+and is rewritten at the next start.
+
+Load test on one laptop (15 cores, folder store on local disk, 32 clients, 10,000 queries, the
+same workload in every row: a symbol is used by about 50 repositories):
+
+| Run | Repositories | Stored | Heap | Consumers p50 / p99 | Queries/s |
+|---|---|---|---|---|---|
+| v2.15.3 | 5,000 | 1.02 GB | 4.16 GB | 11.5 / 56.8 ms | 2,300 |
+| Branch | 5,000 | 1.02 GB | 0.56 GB | 10.2 / 26.2 ms | 3,100 |
+| Branch | 20,000 | 4.07 GB | 1.7 GB | 10.5 / 26.0 ms | 3,000 |
+
+v2.15.3 was not run at 20,000: it holds every bundle in memory, about 17 GB there, on a 24 GB
+machine. The 20,000 row is a restarted server: indexed 5 s after start, RSS 1.8 GB. Upload: 80
+repositories/s (50 on v2.15.3 at 5,000). Store size: 10 GB for 4.07 GB of bundles.
+
+Modelled object store: the same server with every storage request delayed by 20 ms
+(`loadtest -store-dir DIR -store-delay 20ms`), 20,000 repositories:
+
+| Clients | Consumers p50 / p99 | Storage requests per query | Start |
+|---|---|---|---|
+| 4 | 67 / 91 ms | 54 | 15 s |
+| 32 | 172 / 275 ms | 54 | 15 s |
+
+An answer costs one storage request per repository in it, 32 at a time, so about one round trip
+per 32 repositories. A start costs two requests per repository, 64 at a time, and reads 1.3 GB.
+
+Checks: `go test ./...` green with `GOWORK=off`; link server tests green with the race detector,
+including answers compared with a full scan after every kind of change; the storage contract with
+ranged reads passes on versitygw and SeaweedFS (S3), Azurite and fake-gcs-server;
+`deploy/compose/run-backends.sh` passes on all backends; `ci_invariants.py` holds on a fresh
+corpus (the decoy check needs an injector and was skipped); `scripts/laptop-replay.sh` against
+v2.15.3: 37 answers on five checkouts (Go, Java, TypeScript, Python) byte-identical; binary +99 KB
+(0.18%) with release flags.
+
+Found by the replay, not caused by this work: the "did you mean" list of a failed `change-impact`
+differed from run to run in v2.15.3 (Grove picked suggestions in map order). Fixed in Grove on
+branch `fix/did-you-mean-order`; it reaches Prism with the next Grove release.
+
+**Not measured:** a real object store. The delay model has no bandwidth limit, no throttling and
+no slow outliers. Measure on Azure Blob in the pilot before quoting a figure for it.
+
+## Not in scope
+
+- Hosting source code or full indexes on the server, and server-side full-graph queries.
+- Text search across all repositories.
+- AI-written summaries of repositories.
+- Tickets, requirements and design documents. The enterprise's platform supplies those; Prism
+  supplies what the code does and who is affected.
+
+## Risks
+
+- **Target resolution.** A call to `${ACCOUNTS_URL}/accounts/{id}` links only when Prism knows
+  what `ACCOUNTS_URL` is. Expect many unresolved calls at first. A declared base-URL map per
+  organisation is the dependable fallback.
+- **Multi-hop precision.** In-repository reachability over-approximates through dependency
+  injection and dynamic dispatch. A three-hop chain is a lead, not a proof, and such answers must
+  not claim completeness.
+- **Breadth.** Seven language families times their frameworks is a long tail. Each extractor is
+  small, but each needs fixtures and a measured precision.
+- **COBOL accuracy** is not scored today. Boundary links from it need a ground truth first.
+- **20,000 CI jobs.** Every repository needs a build that resolves dependencies before
+  `prism index`. That roll-out is the enterprise's work and is likely the slowest part.
+
+## Not verified
+
+- Real Azure Blob Storage and a real AKS install (tested against emulators and rendered charts).
+- Whether design agents given boundary and summary data pick the right repositories. The pilot
+  must measure this before phase 3.
+- Whether a design or requirements task benefits at all. Every Prism benchmark so far is a coding
+  task.
+
+## Open decisions
+
+1. ~~Who builds it.~~ **Decided 2026-12-24 (Topo): we build it**, all phases. The engineers'
+   briefs are input, not contributions.
+2. **Extraction off the index path**, as recommended above.
+3. **Un-park MKT-04** for this use. The parking evidence was about laptop renames.
+4. **A/B spend** for phases 2 and 4, which change agent-visible answers.

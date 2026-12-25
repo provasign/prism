@@ -1,0 +1,55 @@
+# Commands for scripts/laptop-replay.sh. A "[name]" line names a checkout
+# under the corpus root (the ones research/harness/scoring/ci_invariants.py
+# fetches); each line after it is the arguments of one prism command, run in
+# that checkout with --format text added. Keep the symbols real: a command
+# that finds nothing compares two empty answers, so the script fails on a
+# command the baseline exits non-zero for. Leave out commands that print how
+# long something took (status, index) and ones that need a git checkout
+# (test-plan, verify): the corpus is source trees without history.
+
+[gin]
+change-impact Engine.ServeHTTP
+change-impact Context.JSON
+change-impact RouterGroup.Handle
+lookup Engine.Run Context.Bind
+search ShouldBindJSON --scope text
+query --terms Context.Render,HandlerFunc
+rename-plan Context.JSON WriteJSON
+missing-implementations ResponseWriter.Status
+map
+deps
+
+[commons-collections]
+change-impact Predicate.evaluate
+change-impact MapUtils.getString
+change-impact CollectionUtils.isEmpty
+lookup ListUtils.union
+search unmodifiableList --scope text
+query --terms Transformer,ChainedTransformer
+missing-implementations Predicate.evaluate
+map
+
+[gson]
+change-impact TypeAdapter.read
+change-impact Gson.toJson
+lookup JsonElement.getAsString
+search TypeAdapterFactory --scope text
+query --terms JsonReader,JsonWriter
+map
+
+[typeorm]
+change-impact QueryRunner.query
+change-impact Repository.save
+change-impact EntityManager.find
+lookup SelectQueryBuilder.getMany
+search createQueryBuilder --scope text
+query --terms EntityMetadata,ColumnMetadata
+map
+
+[django]
+change-impact QuerySet.filter
+change-impact Model.save
+lookup HttpResponse
+search get_queryset --scope text
+query --terms Field,CharField
+map
