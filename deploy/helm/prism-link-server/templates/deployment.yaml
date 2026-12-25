@@ -98,6 +98,13 @@ spec:
             - name: GOOGLE_APPLICATION_CREDENTIALS
               value: /var/run/gcs/{{ .Values.storage.gcs.keyFileKey }}
             {{- end }}
+            {{- if and .Values.auth.authz.url .Values.auth.authz.existingSecret }}
+            - name: PRISM_AUTHZ_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.auth.authz.existingSecret }}
+                  key: {{ .Values.auth.authz.key }}
+            {{- end }}
             {{- with .Values.extraEnv }}
             {{- toYaml . | nindent 12 }}
             {{- end }}
@@ -142,7 +149,7 @@ spec:
             - name: data
               mountPath: /data
             {{- end }}
-            {{- if not .Values.auth.noAuth }}
+            {{- if and (not .Values.auth.noAuth) (include "prism-link-server.hasTokens" .) }}
             # A directory mount, not subPath: Secret updates reach the pod.
             - name: tokens
               mountPath: /etc/prism/tokens
@@ -172,7 +179,7 @@ spec:
           persistentVolumeClaim:
             claimName: {{ include "prism-link-server.pvcName" . }}
         {{- end }}
-        {{- if not .Values.auth.noAuth }}
+        {{- if and (not .Values.auth.noAuth) (include "prism-link-server.hasTokens" .) }}
         - name: tokens
           secret:
             secretName: {{ include "prism-link-server.tokensSecret" . }}

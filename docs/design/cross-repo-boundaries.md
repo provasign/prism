@@ -211,6 +211,31 @@ branch `fix/did-you-mean-order`; it reaches Prism with the next Grove release.
 **Not measured:** a real object store. The delay model has no bandwidth limit, no throttling and
 no slow outliers. Measure on Azure Blob in the pilot before quoting a figure for it.
 
+## M2 status (2026-12-24, branch `link-server-scale`)
+
+Built: `--authz-url`. The server sends a caller's credential to the platform's endpoint; the
+endpoint answers with a subject and repository patterns for read and upload. Answers are used for
+`--authz-ttl` (default 60 s), one check per credential at a time. Tokens from `--tokens` are
+checked locally first and never sent. The contract is in `docs/LINK_SERVER.md`, "Access decided by
+your platform".
+
+Deny on failure, as planned: no answer in 5 s, another status, a body that is not the JSON, or no
+subject gives 503 and reads nothing. An expired answer is never reused. The Prism client then
+prints the server as `NOT REACHED` with the reason and does not claim completeness.
+
+Checks: unit tests for allow, deny, each kind of failure, TTL and its shortening, precedence of
+tokens, 40 concurrent callers asking once, and no credential in the audit log; each TTL test fails
+when expired answers are reused. One run with the built binary, a small endpoint and the real
+client. A list of 3,000 exact names plus patterns filters 20,000 repositories in under 0.5 s in
+the test (it is a map lookup per repository). Helm chart: `auth.authz.*`.
+
+Gates after M2: `go test ./...` green; `run-backends.sh` 51 of 51; replay against v2.15.3 37 of 37
+identical; binary +116 KB (0.20%) over main. `ci_invariants.py` was run on the M1 build; M2
+changes only `internal/linkserver` and the `link-server` command.
+
+Not built: an endpoint for GitLab. What "may read" means is the platform's decision; the guide
+names the GitLab API calls an endpoint would make.
+
 ## Not in scope
 
 - Hosting source code or full indexes on the server, and server-side full-graph queries.

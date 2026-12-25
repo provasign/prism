@@ -23,6 +23,8 @@ type Metrics struct {
 	limited    uint64
 	authFailed uint64
 	started    time.Time
+	// access reports the access webhook's counts; nil without one.
+	access func() (allowed, denied, failed, cached int64)
 }
 
 var latencyBounds = []float64{0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10}
@@ -100,6 +102,16 @@ func (m *Metrics) serve(w http.ResponseWriter, _ *http.Request) {
 	}
 	fmt.Fprintf(&b, "# HELP prism_link_rate_limited_total Requests refused by the rate limit.\n# TYPE prism_link_rate_limited_total counter\nprism_link_rate_limited_total %d\n", m.limited)
 	fmt.Fprintf(&b, "# HELP prism_link_auth_failures_total Requests with a missing, unknown, revoked or expired token.\n# TYPE prism_link_auth_failures_total counter\nprism_link_auth_failures_total %d\n", m.authFailed)
+	if m.access != nil {
+		allowed, denied, failed, cached := m.access()
+		b.WriteString("# HELP prism_link_access_checks_total Requests decided by the access webhook: allowed or denied by it, failed (no usable answer; refused with 503), or cached (an earlier answer reused).\n# TYPE prism_link_access_checks_total counter\n")
+		for _, r := range []struct {
+			name string
+			n    int64
+		}{{"allowed", allowed}, {"denied", denied}, {"failed", failed}, {"cached", cached}} {
+			fmt.Fprintf(&b, "prism_link_access_checks_total{result=%q} %d\n", r.name, r.n)
+		}
+	}
 	started := m.started
 	m.mu.Unlock()
 	st := m.store.Stats()

@@ -45,6 +45,12 @@ storage, one of:
 
 serve options:
   --tokens <file>        per-token credentials (see token create); else PRISM_LINK_TOKEN, one shared token
+  --authz-url <url>      ask your platform who a caller is and which repositories it may read: the
+                         server POSTs the caller's credential, the platform answers with repository
+                         patterns; no usable answer refuses the request. Tokens from --tokens are
+                         still accepted and are not sent. PRISM_AUTHZ_TOKEN: the server's own
+                         credential to that URL
+  --authz-ttl D          how long an answer from --authz-url is used (default 60s)
   --no-auth              serve without credentials (refused otherwise)
   --addr <host>          listen address (default: every interface)   --port N (default 8890)
   --tls-cert F --tls-key F [--client-ca F]   HTTPS, and mTLS with --client-ca
@@ -55,8 +61,8 @@ serve options:
   --max-bundle-mb N      upload size limit (default 64)
   --keep N               commits kept per repository (default 20; 0 = keep all)
   --refresh D            re-read other replicas' uploads every D (default 10s)
-  --cache-mb N           bundles held in memory, by stored size (default 256; 0 = no limit);
-                         memory in use is about 4 times that, plus the key index
+  --cache-mb N           memory for recently read parts of bundles (default 256; 0 = no limit);
+                         the key index is held on top of it
   --trust-proxy          take client addresses from X-Forwarded-For
   --single-replica       run on a shared store that ignores conditional writes (start-up checks
                          them and refuses such a store otherwise); never run a second replica on it
@@ -149,13 +155,18 @@ func cmdLinkServer(args []string) int {
 	var sf storageFlags
 	addr, port := "", 8890
 	var lc linkserver.ListenConfig
-	tokens, auditPath := "", "-"
-	noAuth, trustProxy, singleReplica := false, false, false
+	var af authFlags
+	auditPath := "-"
+	trustProxy, singleReplica := false, false
 	rate, keep, maxMB, cacheMB := 50.0, linkserver.DefaultKeep, 64, 256
 	refresh := 10 * time.Second
 	it := newArgIter("link-server", args)
 	for it.next() {
-		if handled, rc := sf.take(it); handled {
+		handled, rc := sf.take(it)
+		if !handled {
+			handled, rc = af.take(it)
+		}
+		if handled {
 			if rc >= 0 {
 				return rc
 			}
@@ -175,15 +186,13 @@ func cmdLinkServer(args []string) int {
 				return usageError(err)
 			}
 			port = p
-		case "--tokens", "--audit-log", "--tls-cert", "--tls-key", "--client-ca", "--ops-addr", "--rate", "--max-conns", "--max-bundle-mb", "--keep", "--refresh", "--cache-mb":
+		case "--audit-log", "--tls-cert", "--tls-key", "--client-ca", "--ops-addr", "--rate", "--max-conns", "--max-bundle-mb", "--keep", "--refresh", "--cache-mb":
 			flag := it.Flag
 			v, err := it.value()
 			if err != nil {
 				return usageError(err)
 			}
 			switch flag {
-			case "--tokens":
-				tokens = v
 			case "--audit-log":
 				auditPath = v
 			case "--tls-cert":
@@ -213,8 +222,6 @@ func cmdLinkServer(args []string) int {
 				}
 				*map[string]*int{"--max-conns": &lc.MaxConns, "--max-bundle-mb": &maxMB, "--keep": &keep, "--cache-mb": &cacheMB}[flag] = n
 			}
-		case "--no-auth":
-			noAuth = true
 		case "--trust-proxy":
 			trustProxy = true
 		case "--single-replica":
@@ -246,7 +253,7 @@ func cmdLinkServer(args []string) int {
 		return 1
 	}
 
-	auth, rc := linkServerAuth(tokens, noAuth, logger)
+	auth, checks, rc := af.open(logger)
 	if rc >= 0 {
 		return rc
 	}
@@ -255,7 +262,7 @@ func cmdLinkServer(args []string) int {
 		return rc
 	}
 	srv := linkserver.NewServer(store, linkserver.ServerOptions{Auth: auth, Audit: audit, Log: logger, Rate: rate,
-		MaxBundleBytes: int64(maxMB) << 20, TrustProxy: trustProxy})
+		MaxBundleBytes: int64(maxMB) << 20, TrustProxy: trustProxy, AccessChecks: checks})
 	go store.Run(ctx, refresh, func(err error) { logger.Error("catalog refresh failed", "err", err) })
 
 	lc.Addr = net.JoinHostPort(addr, strconv.Itoa(port))
@@ -524,33 +531,94 @@ func linkServerAdmin(sub string, args []string) int {
 	return linkServerUsageErr("")
 }
 
-// linkServerAuth picks the credential model; rc >= 0 is an exit code.
-func linkServerAuth(tokens string, noAuth bool, logger *slog.Logger) (linkserver.Authenticator, int) {
-	var auth linkserver.Authenticator
+// authFlags select who may call the server.
+type authFlags struct {
+	tokens, authzURL string
+	authzTTL         time.Duration
+	noAuth           bool
+}
+
+// take consumes a credential flag; handled is false when the flag is not one.
+func (af *authFlags) take(it *argIter) (handled bool, rc int) {
+	switch it.Flag {
+	case "--no-auth":
+		af.noAuth = true
+		return true, -1
+	case "--tokens", "--authz-url", "--authz-ttl":
+		flag := it.Flag
+		v, err := it.value()
+		if err != nil {
+			return true, usageError(err)
+		}
+		switch flag {
+		case "--tokens":
+			af.tokens = v
+		case "--authz-url":
+			af.authzURL = v
+		default:
+			d, err := time.ParseDuration(v)
+			if err != nil || d <= 0 {
+				return true, linkServerUsageErr("--authz-ttl needs a duration such as 60s")
+			}
+			af.authzTTL = d
+		}
+		return true, -1
+	}
+	return false, -1
+}
+
+// open picks the credential model; rc >= 0 is an exit code. checks is the
+// access webhook's counters, nil without --authz-url.
+//
+// Order: a token this server issued (--tokens), then the shared token
+// (PRISM_LINK_TOKEN), then the access webhook (--authz-url), which sees
+// only credentials the first two did not accept.
+func (af *authFlags) open(logger *slog.Logger) (auth linkserver.Authenticator, checks func() (int64, int64, int64, int64), rc int) {
 	shared := linkserver.ClientToken()
+	var rest linkserver.Authenticator // for credentials that are not this server's tokens
+	if shared != "" {
+		rest = linkserver.SharedToken(shared)
+	}
 	switch {
-	case tokens != "":
-		ta, err := linkserver.OpenTokenFile(tokens)
+	case af.authzTTL > 0 && af.authzURL == "":
+		return nil, nil, linkServerUsageErr("--authz-ttl needs --authz-url")
+	case af.authzURL != "" && af.noAuth:
+		return nil, nil, linkServerUsageErr("--authz-url and --no-auth cannot be combined: one asks who may read, the other lets everyone in")
+	case af.authzURL != "":
+		wa, err := linkserver.NewWebhookAuth(linkserver.WebhookConfig{URL: af.authzURL, TTL: af.authzTTL,
+			Token: os.Getenv("PRISM_AUTHZ_TOKEN"), Before: rest})
+		if err != nil {
+			return nil, nil, linkServerUsageErr(err.Error())
+		}
+		if wa.ClearText() {
+			logger.Warn("--authz-url is not HTTPS: callers' credentials cross the network to it unencrypted")
+		}
+		rest, checks = wa, wa.AccessChecks
+	}
+	switch {
+	case af.tokens != "":
+		ta, err := linkserver.OpenTokenFile(af.tokens)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "link-server: --tokens:", err)
-			return nil, 1
+			return nil, nil, 1
 		}
+		ta.Fallback = rest
+		auth = ta
 		if shared != "" {
-			ta.Fallback = linkserver.SharedToken(shared)
 			logger.Warn("PRISM_LINK_TOKEN is also accepted: one shared secret with every right; unset it once every client has its own token")
 		}
-		auth = ta
-	case shared != "":
-		auth = linkserver.SharedToken(shared)
-		logger.Warn("one shared token (PRISM_LINK_TOKEN) with every right; use --tokens for per-pipeline and per-team tokens")
-	case noAuth:
+	case rest != nil:
+		auth = rest
+		if shared != "" {
+			logger.Warn("one shared token (PRISM_LINK_TOKEN) with every right; use --tokens for per-pipeline and per-team tokens")
+		}
+	case af.noAuth:
 		auth = linkserver.OpenAuth{}
 		logger.Warn("NO AUTHENTICATION: anyone who can reach this port can read and upload bundles")
 	default:
-		return nil, linkServerUsageErr("no credentials: pass --tokens <file> (see `prism link-server token create`), set PRISM_LINK_TOKEN, or pass --no-auth")
+		return nil, nil, linkServerUsageErr("no credentials: pass --tokens <file> (see `prism link-server token create`), --authz-url <url>, set PRISM_LINK_TOKEN, or pass --no-auth")
 	}
-
-	return auth, -1
+	return auth, checks, -1
 }
 
 // linkServerAudit opens the audit destination ("-" stdout, "off", or a

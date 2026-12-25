@@ -26,6 +26,10 @@ type Principal struct {
 	Upload []string // repository-name globs it may upload
 	Read   []string // repository-name globs it may read
 	Admin  bool     // may delete repositories and commits, and run retention
+
+	// Set for a principal with long pattern lists (authz.go); nil
+	// otherwise, and Read and Upload are matched one by one.
+	readSet, uploadSet *globSet
 }
 
 func matchAny(globs []string, repo string) bool {
@@ -72,10 +76,20 @@ func matchSegments(pattern, name []string) bool {
 }
 
 // CanUpload reports whether p may store bundles under repo.
-func (p *Principal) CanUpload(repo string) bool { return p != nil && matchAny(p.Upload, repo) }
+func (p *Principal) CanUpload(repo string) bool {
+	if p != nil && p.uploadSet != nil {
+		return p.uploadSet.match(repo)
+	}
+	return p != nil && matchAny(p.Upload, repo)
+}
 
 // CanRead reports whether p may read repo's sites and declarations.
-func (p *Principal) CanRead(repo string) bool { return p != nil && matchAny(p.Read, repo) }
+func (p *Principal) CanRead(repo string) bool {
+	if p != nil && p.readSet != nil {
+		return p.readSet.match(repo)
+	}
+	return p != nil && matchAny(p.Read, repo)
+}
 
 var everything = []string{"*"}
 

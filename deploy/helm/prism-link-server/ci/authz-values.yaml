@@ -1,0 +1,16 @@
+# The platform decides who reads what; CI uploads with token-file tokens.
+replicaCount: 2
+storage:
+  mode: azure
+  azure:
+    url: https://acct.blob.core.windows.net/prism-links
+    managedIdentity: true
+auth:
+  tokens:
+    existingSecret: prism-link-tokens
+  authz:
+    url: https://platform.example.internal/prism/access
+    ttl: 120s
+    existingSecret: prism-authz
+server:
+  cacheMB: 512
