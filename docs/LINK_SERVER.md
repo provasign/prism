@@ -891,6 +891,11 @@ Then set `PRISM_LINK_TOKEN` (a read token) where Prism runs: your shell for the 
 environment of your agent or MCP server. Add `PRISM_LINK_CA` and the client-certificate variables
 when your server needs them.
 
+Then run `prism init` again in that repository (v2.17). With the CLI interface it adds one
+sentence to the agent's instructions: what the server answers, and how to ask it about a route or
+an rpc. Without it an agent has no way to know that a route served elsewhere can be looked up,
+because no local file names it.
+
 | Command | What the server adds |
 |---|---|
 | `change-impact` | Every readable uploaded site that uses the symbol, under "consumers in other repositories" |
