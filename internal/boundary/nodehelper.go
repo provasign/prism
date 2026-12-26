@@ -19,6 +19,7 @@ type jsHelper struct {
 	file, name string
 	arg        int    // which argument is the URL
 	prefix     string // what the helper puts before it
+	based      bool   // the prefix is the client's address: a whole URL goes without it
 	method     string // the method when the helper fixes it, "" when its caller does
 	framework  string
 	// from are the arguments the method comes from when the caller fixes it:
@@ -190,7 +191,7 @@ func (n *nodeScan) helper(f *jsFile, expr, options, given, verb, base, framework
 			}
 			h.prefix = v
 		} else if base != "" {
-			h.prefix = strings.TrimRight(base, "/") + "/"
+			h.prefix, h.based = strings.TrimRight(base, "/")+"/", true
 		}
 		if m := jsMethodProp.FindStringSubmatch(options); m != nil {
 			h.method = strings.ToUpper(m[1])
@@ -254,7 +255,7 @@ func (n *nodeScan) helperCalls() {
 					n.res.Gaps = append(n.res.Gaps, Gap{File: f.name, Line: f.line(at), Why: "a call whose method is not written out"})
 					continue
 				}
-				if h.prefix != "" {
+				if h.prefix != "" && !(h.based && (strings.Contains(url, "://") || strings.HasPrefix(url, "${") || strings.HasPrefix(url, "{}"))) {
 					url = strings.TrimRight(h.prefix, "/") + "/" + strings.TrimLeft(url, "/")
 				}
 				for _, m := range methods {

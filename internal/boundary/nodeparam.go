@@ -81,14 +81,7 @@ func (n *nodeScan) given(f *jsFile, name string, at int) (string, bool) {
 		}
 		arg, want := slices.Index(m.params, first), prop
 		if arg < 0 {
-			for i, w := range m.written { // { baseUrl, fetch } = {}
-				if w = strings.TrimSpace(w); strings.HasPrefix(w, "{") {
-					body, _ := callArgs(w, 1, 20, jsString)
-					if original, ok := jsNames(strings.Join(body, ","))[first]; ok {
-						arg, want = i, original
-					}
-				}
-			}
+			arg, want = destructured(m.written, first)
 		}
 		if m.class && (arg < 0 || jsCtorField.FindString(m.written[arg]) == "") {
 			// this.baseUrl = options.baseUrl
@@ -145,6 +138,12 @@ func isAddress(v string) bool {
 // fromCallers is what every call of a maker gives one of its arguments, or
 // a property of it.
 func (n *nodeScan) fromCallers(f *jsFile, m jsMaker, arg int, prop, id string) (string, bool) {
+	return n.agreed(f, m, arg, id, func(g *jsFile, a string, at int) string { return n.argumentValue(g, a, prop, at) })
+}
+
+// agreed is the address read gives for one argument of every call of a
+// maker, when it is the same.
+func (n *nodeScan) agreed(f *jsFile, m jsMaker, arg int, id string, read func(g *jsFile, arg string, at int) string) (string, bool) {
 	if v, ok := n.handed[id]; ok {
 		return v, v != ""
 	}
@@ -173,14 +172,7 @@ func (n *nodeScan) fromCallers(f *jsFile, m jsMaker, arg int, prop, id string) (
 			if len(args) <= arg || args[arg] == "" {
 				continue
 			}
-			v := ""
-			if prop == "" {
-				v, _ = n.value(g, args[arg], loc[0], 0)
-			} else if strings.HasPrefix(strings.TrimSpace(args[arg]), "{") {
-				v, _ = n.objectProp(g, args[arg], prop, loc[0])
-			} else if jsIdent.MatchString(strings.TrimSpace(args[arg])) {
-				v, _ = n.variable(g, strings.TrimSpace(args[arg])+"."+prop, loc[0], 0)
-			}
+			v := read(g, args[arg], loc[0])
 			if !isAddress(v) {
 				continue
 			}
