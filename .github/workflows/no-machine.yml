@@ -24,7 +24,15 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
           RUN: ${{ github.event.workflow_run.id }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
         run: |
           bash .github/scripts/no-machine.sh "$RUN" || exit 0
           sleep 300
+          # Only for the newest commit: started again, the run of an older one
+          # takes the place of the newer one's (concurrency), as it did on
+          # 2026-12-26. A tag's run is a release and has no newer one.
+          if [ "$BRANCH" = main ] && [ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" != "$SHA" ]; then
+            echo "main has moved on from $SHA"; exit 0
+          fi
           gh run rerun "$RUN" --repo "$GITHUB_REPOSITORY" --failed
