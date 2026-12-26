@@ -410,6 +410,15 @@ func (h *Handler) routesOfFile(ctx context.Context, file string, referring []str
 		found.PlaceServlets(lists.Web, h.applicationPaths(ctx, found, bsyms, symbol), read)
 	}
 	found.DropTests()
+	for i := range found.Endpoints {
+		// The name the callers' settings lead to, when it registers none.
+		if e := &found.Endpoints[i]; e.Role == boundary.Serves && e.Service == "" && strings.HasPrefix(e.Key, "http:") {
+			if e.Service = e.Called; e.Service == "" {
+				repo := linkserver.LocalRepoName(h.Root)
+				e.Service = boundary.ServiceName(repo[strings.LastIndexByte(repo, '/')+1:])
+			}
+		}
+	}
 	if types.carriers[file] {
 		boundary.Shapes(&found, append(append([]boundary.Symbol{}, bsyms...), types.syms...), read)
 	}
@@ -712,6 +721,18 @@ func (h *Handler) routeCallers(ctx context.Context, server string, routes []serv
 			}
 		}
 	}
+	settings := newSettingResolver(define)
+	for _, r := range routes {
+		if r.GRPC || boundary.IsNamedKey(r.Key) {
+			continue
+		}
+		for _, k := range settings.keysTo(r.Service) {
+			if !seen[k] {
+				seen[k] = true
+				req.Keys = append(req.Keys, k)
+			}
+		}
+	}
 	// Only this repository is left out: a linked checkout's index holds no
 	// HTTP calls, so its upload is the record of them.
 	for _, pkg := range grove.ManifestPackages(h.Root) {
@@ -730,7 +751,7 @@ func (h *Handler) routeCallers(ctx context.Context, server string, routes []serv
 	matched := make([]map[string][]routeCall, len(resp.Repos))
 	for i, repo := range resp.Repos {
 		if repo.Repo != self {
-			sites := callsOut(repo.Sites)
+			sites := settings.settle(repo.Repo, callsOut(repo.Sites))
 			matched[i] = matchRouteCalls(sites, routes)
 			addGatewayCalls(define, matched[i], sites, routes, public)
 			if len(matched[i]) > 0 {
@@ -952,6 +973,18 @@ func servedAs(define definer, key, target string) bool {
 	return false
 }
 
+// bySetting says which setting a call's address is, and where it is given.
+func bySetting(st linkserver.Site) string {
+	if st.Setting == "" {
+		return ""
+	}
+	s := " by " + linkserver.CleanName(st.Setting, 256)
+	if st.SetIn != "" {
+		s += ", set at " + linkserver.CleanName(st.SetIn, 1024)
+	}
+	return s
+}
+
 // routeRepoLines prints one uploaded repository's calls to a route.
 func routeRepoLines(repo linkserver.RepoSites, r servedRoute, found []routeCall) (lines []string, lr LinkedRepo) {
 	repo.Repo, repo.SHA, repo.Ref = linkserver.CleanName(repo.Repo, 256), linkserver.CleanName(repo.SHA, 128), linkserver.CleanName(repo.Ref, 256)
@@ -996,9 +1029,9 @@ func routeRepoLines(repo linkserver.RepoSites, r servedRoute, found []routeCall)
 		case r.GRPC:
 			tag += ", by service and method name"
 		case st.Target != "" && c.named:
-			tag += ", to " + st.Target + ", this service"
+			tag += ", to " + st.Target + ", this service" + bySetting(st)
 		case st.Target != "":
-			tag += ", to " + st.Target
+			tag += ", to " + st.Target + bySetting(st)
 		case c.named:
 			tag += ", this service"
 		}

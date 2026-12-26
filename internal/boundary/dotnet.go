@@ -319,13 +319,29 @@ func (f *csFile) value(expr string, at, depth int) (out string, literal bool) {
 			}
 		}
 	}
+	// configuration["Orders:Url"] ?? "http://localhost:5001"
+	if left, right, ok := strings.Cut(expr, "??"); ok {
+		if name, ok := csSettingName(strings.TrimSpace(left)); ok {
+			if v, _, _, ok := csString(strings.TrimSpace(right), 0); ok && !localURL(v) {
+				return v, true
+			}
+			return "${" + name + "}", true
+		}
+	}
 	var b strings.Builder
-	for _, term := range csTerms(expr) {
+	for i, term := range csTerms(expr) {
+		if name, ok := csSettingName(term); ok && i == 0 {
+			b.WriteString("${" + name + "}")
+			literal = true
+			continue
+		}
 		if v, holes, _, ok := csString(term, 0); ok {
 			literal = literal || strings.Trim(v, "\x00") != ""
-			for _, h := range holes {
+			for j, h := range holes {
 				sub := "{}"
-				if name, _, _ := strings.Cut(h, ":"); csIdent.MatchString(strings.TrimSpace(name)) && depth < 4 {
+				if name, ok := csSettingName(h); ok && i == 0 && j == 0 && (strings.HasPrefix(v, "\x00") || strings.HasPrefix(v, "http://\x00") || strings.HasPrefix(v, "https://\x00")) {
+					sub = "${" + name + "}"
+				} else if name, _, _ := strings.Cut(h, ":"); csIdent.MatchString(strings.TrimSpace(name)) && depth < 4 {
 					if hv, lit := f.variable(strings.TrimSpace(name), at, depth+1); lit {
 						sub = hv
 					}
@@ -356,6 +372,24 @@ func (f *csFile) value(expr string, at, depth int) (out string, literal bool) {
 		b.WriteString("{}")
 	}
 	return b.String(), literal
+}
+
+var (
+	csConfig  = regexp.MustCompile(`^(?:\w+\.)*_?[cC]onfig(?:uration)?\s*(?:\[\s*"([^"]+)"\s*\]|\.\s*GetValue\s*<[^>]*>\s*\(\s*"([^"]+)")|^Environment\s*\.\s*GetEnvironmentVariable\s*\(\s*"(\w+)"`)
+	csOptions = regexp.MustCompile(`^(?:\w+\.)*_?\w*(?:[sS]ettings|[oO]ptions|[cC]onfig)(?:\.(?:Value|CurrentValue))?\.(\w*(?:Url|URL|Uri|Address|Host|Endpoint|Base))$`)
+)
+
+// csSettingName is the setting an expression reads: by its key, or as a
+// property of the class it is bound to.
+func csSettingName(expr string) (string, bool) {
+	expr = strings.TrimSuffix(strings.TrimSpace(expr), "!")
+	if m := csConfig.FindStringSubmatch(expr); m != nil {
+		return m[1] + m[2] + m[3], true
+	}
+	if m := csOptions.FindStringSubmatch(expr); m != nil {
+		return m[1], true
+	}
+	return "", false
 }
 
 // combined reads a call that joins the parts of a URL, by its name:
@@ -822,7 +856,8 @@ func (d *dotnetScan) call(f *csFile, method, url string, literal bool, framework
 	if path == "" {
 		path = "/"
 	}
-	if normal := NormalPath(path); !fixedSegment(normal) && !(normal == "/" && target != "") {
+	_, setting := settingName(target)
+	if normal := NormalPath(path); !fixedSegment(normal) && !(normal == "/" && target != "" && !setting) {
 		d.res.Gaps = append(d.res.Gaps, Gap{File: f.name, Line: line, Why: "a URL built at run time"})
 		return
 	}

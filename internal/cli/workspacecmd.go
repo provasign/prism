@@ -769,6 +769,9 @@ func workspaceExport(push bool, args []string) int {
 	if before.Forwards > 0 && sent < linkserver.GatewayFormat {
 		fmt.Fprintf(os.Stderr, "workspace push: the server accepts bundle format %d, so %d gateway rule(s) were not uploaded and calls through the gateway are not linked; upgrade the link server\n", sent, before.Forwards)
 	}
+	if before.Settings > 0 && sent < linkserver.SettingFormat {
+		fmt.Fprintf(os.Stderr, "workspace push: the server accepts bundle format %d, so %d address(es) given to a setting were not uploaded and calls through those settings are matched by path alone; upgrade the link server\n", sent, before.Settings)
+	}
 	if reach && sent < linkserver.ReachFormat {
 		fmt.Fprintf(os.Stderr, "workspace push: the server accepts bundle format %d, so which routes lead to which calls was not uploaded and `prism workspace trace` stops at this repository; upgrade the link server\n", sent)
 	}
@@ -783,6 +786,9 @@ func workspaceExport(push bool, args []string) int {
 	}
 	if s := b.Boundaries; s != nil && s.Messages+s.Forwards > 0 {
 		routes += fmt.Sprintf(", %d place(s) that take or send a message, %d gateway rule(s)", s.Messages, s.Forwards)
+	}
+	if s := b.Boundaries; s != nil && s.Settings > 0 {
+		routes += fmt.Sprintf(", %d address(es) given to a setting", s.Settings)
 	}
 	if s := b.Boundaries; s != nil && s.Tables+s.Programs > 0 {
 		routes += fmt.Sprintf(", %d use(s) of a table, %d of a mainframe program", s.Tables, s.Programs)

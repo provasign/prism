@@ -45,7 +45,13 @@ import (
 // 7 folds the sites of a symbol used thousands of times into one record per
 // file (Site.Also, Bundle.Compact). A server that accepts up to 6 is sent
 // them written out.
-const FormatVersion = 7
+// 8 adds settings: the address a deployment's files give one
+// ("setting:ordersurl"), and the calls made through one whose address the
+// calling repository does not have ("httpset:ordersurl").
+const FormatVersion = 8
+
+// SettingFormat is the first format that carries settings.
+const SettingFormat = 8
 
 // ReachFormat is the first format that carries reach.
 const ReachFormat = 5
@@ -61,6 +67,8 @@ const GatewayFormat = 6
 // boundaries, 4 for gRPC, 6 for gateway rules and messages, 0 for a symbol key.
 func keyFormat(key string) int {
 	switch {
+	case strings.HasPrefix(key, "setting:"), strings.HasPrefix(key, "settingto:"), strings.HasPrefix(key, "httpset:"):
+		return SettingFormat
 	case strings.HasPrefix(key, "httpgw:"), strings.HasPrefix(key, "httpgwto:"), boundary.IsNamedKey(key), boundary.IsCSharpKey(key):
 		return GatewayFormat
 	case strings.HasPrefix(key, "grpc:"):
@@ -104,6 +112,8 @@ type BoundarySummary struct {
 	// mainframe programs and transactions, and the calls to them (format 6).
 	Tables   int `json:"tables,omitempty"`
 	Programs int `json:"programs,omitempty"`
+	// Settings counts the addresses given to settings (format 8).
+	Settings int `json:"settings,omitempty"`
 	// Services are the names the repository's services register under.
 	Services []string      `json:"services,omitempty"`
 	Gaps     []BoundaryGap `json:"gaps,omitempty"` // at most maxBoundaryGaps
@@ -121,10 +131,12 @@ type BoundaryGap struct {
 const (
 	maxBoundaryGaps = 500
 	maxForwards     = 5000
+	maxSettings     = 5000
 )
 
 // boundaryKeyPrefixes are the key schemes format 3 adds.
-var boundaryKeyPrefixes = []string{"http:", "httpsvc:", "grpc:", "httpgw:", "httpgwto:", "topic:", "event:", "table:", "program:", "transaction:"}
+var boundaryKeyPrefixes = []string{"http:", "httpsvc:", "grpc:", "httpgw:", "httpgwto:", "topic:", "event:", "table:", "program:", "transaction:",
+	"setting:", "settingto:", "httpset:"}
 
 // IsBoundaryKey reports whether key names a boundary and not a symbol.
 func IsBoundaryKey(key string) bool {
@@ -197,6 +209,9 @@ func (b *Bundle) Downgrade(format int) bool {
 			// Count what is left.
 			left := *sum
 			left.Serves, left.Calls = 0, 0
+			if format < SettingFormat {
+				left.Settings = 0
+			}
 			if format < GatewayFormat {
 				left.Forwards, left.Messages, left.Tables, left.Programs = 0, 0, 0, 0
 			}
@@ -326,6 +341,10 @@ type Site struct {
 	// Format 7: the other lines of File that reference Key, ascending, of a
 	// symbol with so many uses that they are kept by file.
 	Also []int `json:"also,omitempty"`
+	// Format 8, on a call across a boundary: the setting its address comes
+	// from, and where that is given the value Target has.
+	Setting string `json:"setting,omitempty"`
+	SetIn   string `json:"setIn,omitempty"`
 }
 
 // Reach is a call across a boundary that a served route's handler leads to.
@@ -361,6 +380,19 @@ type Def struct {
 	Reaches []Reach `json:"reaches,omitempty"`
 	// Format 6, on a gateway's rule (kind "http-forward").
 	Forward *Forward `json:"forward,omitempty"`
+	// Format 8, on a served route with no Service: what it is likely
+	// deployed as, by its module's directory or its repository's name.
+	Called string `json:"called,omitempty"`
+	// Format 8, on a setting's address (kind "setting").
+	Setting *SettingValue `json:"setting,omitempty"`
+}
+
+// SettingValue is the address a deployment gives a setting. Only addresses
+// are uploaded: a setting that holds anything else is not.
+type SettingValue struct {
+	Host     string `json:"host"`
+	Path     string `json:"path,omitempty"`
+	Workload string `json:"workload,omitempty"` // what it is given to
 }
 
 // Forward is a rule of a gateway this repository configures: a request for
@@ -514,6 +546,8 @@ func BuildAttributed(ctx context.Context, root, repo, ref string, attr Attributo
 	found.Merge(boundary.Servlets(webFiles, bsyms, read))
 	found.PlaceServlets(webFiles, bsyms, read)
 	found.DropTests()
+	settings := boundary.Settings(boundary.SettingFiles(root), read)
+	found.ApplySettings(settings)
 	boundary.Shapes(&found, bsyms, read)
 	boundary.Reach(&found, bsyms, read, func(ids []string) []boundary.CallEdge {
 		edges, err := r.CallersInto(ctx, ids)
@@ -558,7 +592,7 @@ func BoundaryInherited(list []groveeng.InheritedMapping) []boundary.Inherited {
 // addBoundaries records what the boundary extraction found: a served route
 // as a declaration under its boundary key, a call as a reference to it.
 func addBoundaries(b *Bundle, res boundary.Result, read func(file string) []string) {
-	if len(res.Endpoints) == 0 && len(res.Gaps) == 0 && len(res.Forwards) == 0 {
+	if len(res.Endpoints) == 0 && len(res.Gaps) == 0 && len(res.Forwards) == 0 && len(res.Settings) == 0 {
 		return
 	}
 	sum := &BoundarySummary{GapCount: len(res.Gaps)}
@@ -582,11 +616,17 @@ func addBoundaries(b *Bundle, res boundary.Result, read func(file string) []stri
 			if e.Service == "" && boundary.NamedByDirectory(e.Framework) {
 				e.Service = boundary.ServiceName(b.Repo[strings.LastIndexByte(b.Repo, '/')+1:])
 			}
+			if e.Service == "" && e.Called == "" && !grpc && !message {
+				e.Called = boundary.ServiceName(b.Repo[strings.LastIndexByte(b.Repo, '/')+1:])
+			}
 			if !message {
 				sum.Serves++
 			}
 			d := Def{Key: e.Key, Kind: "http-route", Name: e.Method + " " + e.Path, Signature: text,
-				File: e.File, Line: e.Line, Symbol: e.Symbol, Via: e.Framework, Service: e.Service}
+				File: e.File, Line: e.Line, Symbol: e.Symbol, Via: e.Framework, Service: e.Service, Called: e.Called}
+			if e.Service != "" {
+				d.Called = ""
+			}
 			if d.Symbol == "" && e.From != "" && !e.Inline {
 				d.Symbol = "#" + e.From // no key across repositories, but a name
 			}
@@ -622,10 +662,14 @@ func addBoundaries(b *Bundle, res boundary.Result, read func(file string) []stri
 			sum.Calls++
 		}
 		site := Site{Key: e.Key, File: e.File, From: e.From, Line: e.Line, Text: text, Test: isTestPath(e.File),
-			Target: e.Target, Via: e.Framework, Reached: e.ReachedFrom, Own: own(e)}
+			Target: e.Target, Via: e.Framework, Reached: e.ReachedFrom, Own: own(e), Setting: e.Setting, SetIn: e.SetIn}
 		b.Refs = append(b.Refs, site)
 		if name := boundary.ServiceName(e.Target); name != "" && !grpc && !message {
 			site.Key, site.Route = boundary.ServiceKey(name), e.Key
+			b.Refs = append(b.Refs, site)
+		}
+		if name, ok := boundary.SettingOf(e.Target); ok && !grpc && !message && !site.Test {
+			site.Key, site.Route = boundary.CallBySettingKey(name), e.Key
 			b.Refs = append(b.Refs, site)
 		}
 	}
@@ -656,6 +700,20 @@ func addBoundaries(b *Bundle, res boundary.Result, read func(file string) []stri
 		b.Defs = append(b.Defs, d)
 		if name := boundary.ServiceName(f.Target); name != "" {
 			d.Key = boundary.GatewayToKey(name)
+			b.Defs = append(b.Defs, d)
+		}
+	}
+	for _, x := range res.Settings {
+		if sum.Settings == maxSettings {
+			break
+		}
+		sum.Settings++
+		// The address, and not the line it is on: the line may hold more.
+		d := Def{Key: boundary.SettingKey(x.Name), Kind: "setting", Name: x.Name, File: x.File, Line: x.Line, Via: x.Via,
+			Setting: &SettingValue{Host: strings.ToLower(x.Host), Path: x.Path, Workload: x.Workload}}
+		b.Defs = append(b.Defs, d)
+		if name := boundary.ServiceOfHost(x.Host); name != "" {
+			d.Key = boundary.SettingToKey(name)
 			b.Defs = append(b.Defs, d)
 		}
 	}

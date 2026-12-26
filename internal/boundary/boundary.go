@@ -66,8 +66,15 @@ type Endpoint struct {
 	From      string // qualified name of the enclosing symbol
 	Symbol    string // the enclosing symbol's cross-repository key, when it has one
 	Service   string // serves only: the name its module registers under, "" when not configured
-	Contract  string // gRPC: the service as its .proto names it ("shop.CartService"), "" when the .proto is not in the repository
-	Shape     *Shape // serves only: what it takes and gives, nil when not read
+	// Called, serves only: what the service is likely deployed as when it
+	// has no Service: its module's directory. A call to that name is to it;
+	// a call to another name may be too.
+	Called   string
+	Contract string // gRPC: the service as its .proto names it ("shop.CartService"), "" when the .proto is not in the repository
+	Shape    *Shape // serves only: what it takes and gives, nil when not read
+	// Setting, calls only: the setting the address comes from, when it was
+	// one, and SetIn where that has its value ("file:line").
+	Setting, SetIn string
 	// Relative, calls only: the URL has no host, so a browser asks the
 	// server its page came from.
 	Relative bool
@@ -96,6 +103,7 @@ type Result struct {
 	Gaps      []Gap
 	Services  []Service // the named services that serve a route
 	Forwards  []Forward // the rules of a gateway this repository configures
+	Settings  []Setting // the addresses this repository gives settings
 }
 
 func (r *Result) sort() {
