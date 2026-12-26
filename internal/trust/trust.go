@@ -26,6 +26,11 @@ const (
 	Trusted        = "trusted"
 	Untrusted      = "untrusted"
 	TrustedDefault = "trusted-default" // never asked; the notice was shown
+	// UntrustedIndex: the last `prism index` said --untrusted. Every later
+	// command that brings the index up to date keeps to it, until one says
+	// --trusted or `prism trust` is run: a person who chose not to run a
+	// repository's build tools has not agreed to the next command doing so.
+	UntrustedIndex = "untrusted-index"
 )
 
 var mu sync.Mutex
@@ -99,6 +104,30 @@ func key(root string) string {
 	return filepath.Clean(root)
 }
 
+// LastIndex is the source of a decision an earlier index made.
+const LastIndex = "last index used --untrusted"
+
+// RememberIndex records how an index with --trusted or --untrusted was
+// asked for. A decision made with `prism trust` or `prism untrust` is not
+// touched: the flag was for that run.
+func RememberIndex(root string, untrusted bool) error {
+	mu.Lock()
+	defer mu.Unlock()
+	f := load()
+	k := key(root)
+	switch was := f.Roots[k]; {
+	case was == Trusted || was == Untrusted:
+		return nil
+	case untrusted && was != UntrustedIndex:
+		f.Roots[k] = UntrustedIndex
+	case !untrusted && was == UntrustedIndex:
+		f.Roots[k] = TrustedDefault
+	default:
+		return nil
+	}
+	return save(f)
+}
+
 // Decision is the effective trust for a root and why.
 type Decision struct {
 	Untrusted bool
@@ -131,6 +160,8 @@ func For(root string) Decision {
 	switch load().Roots[key(root)] {
 	case Untrusted:
 		return Decision{true, "trust file"}
+	case UntrustedIndex:
+		return Decision{true, LastIndex}
 	case Trusted:
 		return Decision{false, "trust file"}
 	}

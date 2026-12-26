@@ -265,7 +265,7 @@ var commandTable = []*command{
                                   --format text|json  Output format (default: text)
                                   Construct runner commands; judge broader validation from gaps
 `},
-	{name: "workspace", flags: "--id= --no-index --trusted -o= --output= --server= --repo= --ref= --link --depth= --up --down --tables --format= --json", run: cmdWorkspace, help: `  prism workspace                Linked repositories: path, branch, commit, index, how linked
+	{name: "workspace", flags: "--id= --no-index --trusted --untrusted -o= --output= --server= --repo= --ref= --link --depth= --up --down --tables --format= --json", run: cmdWorkspace, help: `  prism workspace                Linked repositories: path, branch, commit, index, how linked
                                   add <path>... [--id <name>] [--no-index]
                                                             Link local checkouts: written to prism.yaml, made
                                                             visible from both, and indexed if never indexed
@@ -276,7 +276,8 @@ var commandTable = []*command{
                                   prune                     Delete cache clones nothing links to
                                   export [-o|--output <file>]  Write this repository's link bundle (no source bodies)
                                   push [--server <url>]     Upload it to the link server (workspace_server)
-                                    export and push: [--repo <id>] [--ref <commit>] name the bundle
+                                    export and push: [--repo <id>] [--ref <commit>] name the bundle;
+                                    [--untrusted|--trusted] as for prism index
                                   trace <route> [--depth <n>] [--up|--down] [--tables]
                                                             Follow a route ("POST /api/orders") or an rpc
                                                             ("CartService/AddItem") across the uploaded

@@ -54,6 +54,10 @@ type Config struct {
 	// slash matches from the repository root. A directory's match covers
 	// everything under it.
 	BOMExclude []string
+	// MavenArgs are added to the Maven runs that resolve the classpath,
+	// from `maven_args: -Drevision=local -s ci/settings.xml`. Arguments
+	// that differ by machine go in PRISM_MAVEN_ARGS.
+	MavenArgs string
 
 	// Sources maps each key set by prism.yaml or the environment to where
 	// it came from ("prism.yaml:<line>" or "env PRISM_X").
@@ -66,7 +70,7 @@ type Config struct {
 var knownKeys = []string{
 	"version", "harnesses", "interface", "model", "profile", "port",
 	"arch_deny", "workspace_repo", "workspace_server", "ci_fail_on", "ci_comment", "sensitive_paths",
-	"bom_exclude",
+	"bom_exclude", "maven_args",
 }
 
 // retiredKeys are accepted and ignored, so old files load without a warning.
@@ -155,6 +159,7 @@ func (c *Config) Keys() [][3]string {
 		"workspace_server": c.WorkspaceServer, "ci_comment": strconv.FormatBool(c.CIComment),
 		"sensitive_paths": strings.Join(c.SensitivePaths, ", "),
 		"bom_exclude":     strings.Join(c.BOMExclude, ", "),
+		"maven_args":      c.MavenArgs,
 	}
 	if c.Port != 0 {
 		val["port"] = strconv.Itoa(c.Port)
@@ -320,6 +325,16 @@ func parseInto(c *Config, data []byte) {
 					c.BOMExclude = append(c.BOMExclude, k)
 				}
 			}
+		case "maven_args":
+			// The value may hold quotes of its own, and v has lost a last one.
+			raw := strings.TrimSpace(line[i+1:])
+			if j := strings.Index(raw, " #"); j >= 0 {
+				raw = strings.TrimSpace(raw[:j])
+			}
+			if n := len(raw); n > 1 && (raw[0] == '"' || raw[0] == '\'') && raw[n-1] == raw[0] && strings.Count(raw, raw[:1]) == 2 {
+				raw = raw[1 : n-1]
+			}
+			c.MavenArgs = raw
 		case "ci_comment":
 			switch stripComment(v) {
 			case "true", "yes", "1":

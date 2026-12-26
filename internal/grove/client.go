@@ -115,9 +115,11 @@ func (c *Client) EnsureRunning(ctx context.Context) error {
 	if c.root == "" {
 		return errors.New("grove: WithTokenFromDir(root) must be called before EnsureRunning")
 	}
+	build := buildSettings(c.root)
 	// SEC-01: the user's trust decision for this root, never the repo's.
 	eng, err := groveeng.Open(ctx, groveeng.Config{RepoRoot: c.root, OneShot: c.oneShot, ForceIndex: c.force, LinkedRoots: c.linked,
-		Untrusted: Trust.Untrusted(c.root), OnIndexProgress: c.progress.on})
+		Untrusted: Trust.Untrusted(c.root), OnIndexProgress: c.progress.on,
+		MavenArgs: build.MavenArgs, UserMavenArgs: build.UserMavenArgs, BuildEnv: build.PassEnv})
 	if err != nil {
 		return fmt.Errorf("grove open: %w", err)
 	}
@@ -398,6 +400,9 @@ func (c *Client) Index(ctx context.Context, dir string) (*IndexResult, error) {
 	res, err := e.Index(ctx, dir)
 	if err != nil {
 		return nil, err
+	}
+	for i := range res.Native {
+		res.Native[i] = prismNames(res.Native[i])
 	}
 	return &IndexResult{
 		Root:         res.Root,
@@ -1199,7 +1204,7 @@ func JavaCompileErrors(root string) (files, errors int) {
 
 func JavaClasspath(root string) ([]JavaArtifact, string, bool) {
 	entries, used, ok := groveeng.JavaClasspath(root)
-	return entries, used.Note, ok
+	return entries, prismNames(used.Note), ok
 }
 
 // ReadFileImports lists each indexed file's imports, from the existing

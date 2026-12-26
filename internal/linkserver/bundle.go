@@ -13,7 +13,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"regexp"
 	"sort"
 	"strings"
 	"time"
@@ -43,10 +42,16 @@ import (
 // topics and message types (boundary.Messages), a consumer as a declaration
 // ("topic:orders") and a sender as a reference. A server
 // that accepts up to 5 is sent the bundle without them.
-const FormatVersion = 6
+// 7 folds the sites of a symbol used thousands of times into one record per
+// file (Site.Also, Bundle.Compact). A server that accepts up to 6 is sent
+// them written out.
+const FormatVersion = 7
 
 // ReachFormat is the first format that carries reach.
 const ReachFormat = 5
+
+// compactFormat is the first format that carries Site.Also.
+const compactFormat = 7
 
 // GatewayFormat is the first format that carries the rules of a gateway,
 // and the queues, topics and messages a repository takes from and sends to.
@@ -150,6 +155,9 @@ func (b *Bundle) Downgrade(format int) bool {
 		return false
 	}
 	removed := false
+	if format < compactFormat && b.Format >= compactFormat {
+		removed = b.uncompact() > 0
+	}
 	refs := b.Refs[:0:0]
 	for _, r := range b.Refs {
 		if keyFormat(r.Key) > format {
@@ -315,6 +323,9 @@ type Site struct {
 	// rpcs this repository serves whose handlers lead to the call through
 	// its own call graph. At most boundary.MaxReachedFrom.
 	Reached []string `json:"reached,omitempty"`
+	// Format 7: the other lines of File that reference Key, ascending, of a
+	// symbol with so many uses that they are kept by file.
+	Also []int `json:"also,omitempty"`
 }
 
 // Reach is a call across a boundary that a served route's handler leads to.
@@ -443,6 +454,10 @@ func BuildAttributed(ctx context.Context, root, repo, ref string, attr Attributo
 	if err != nil {
 		return Bundle{}, err
 	}
+	inherited, err := r.InheritedMappings(ctx)
+	if err != nil {
+		return Bundle{}, err
+	}
 	bsyms := make([]boundary.Symbol, 0, len(syms))
 	seenFile := map[string]bool{}
 	var sourceFiles []string
@@ -459,7 +474,7 @@ func BuildAttributed(ctx context.Context, root, repo, ref string, attr Attributo
 		switch {
 		case len(s.Annotations) > 0, s.Kind == "method", s.Kind == "class", s.Kind == "function", s.Kind == "constructor", s.Kind == "interface":
 			bsyms = append(bsyms, boundary.Symbol{Kind: string(s.Kind), Name: s.Name, Qualified: s.QualifiedName, Parent: s.ParentSymbol,
-				File: s.FilePath, Line: s.Span.Start, End: s.Span.End, Annotations: s.Annotations, Key: key, ID: s.ID})
+				File: s.FilePath, Line: s.Span.Start, End: s.Span.End, Annotations: s.Annotations, Key: key, ID: s.ID, Inherited: BoundaryInherited(inherited[s.ID])})
 		}
 	}
 	brefs := make([]boundary.Ref, len(refs))
@@ -495,6 +510,10 @@ func BuildAttributed(ctx context.Context, root, repo, ref string, attr Attributo
 	found.Merge(boundary.Tables(msgFiles, boundary.TableFiles(root), bsyms, read))
 	found.Merge(boundary.Mainframe(boundary.MainframeFiles(root), read))
 	found.Merge(boundary.Gateways(boundary.GatewayFiles(root), sourceFiles, read))
+	webFiles := func() []string { return boundary.WebFiles(root) }
+	found.Merge(boundary.Servlets(webFiles, bsyms, read))
+	found.PlaceServlets(webFiles, bsyms, read)
+	found.DropTests()
 	boundary.Shapes(&found, bsyms, read)
 	boundary.Reach(&found, bsyms, read, func(ids []string) []boundary.CallEdge {
 		edges, err := r.CallersInto(ctx, ids)
@@ -524,6 +543,16 @@ func BuildAttributed(ctx context.Context, root, repo, ref string, attr Attributo
 	}
 	sort.SliceStable(b.Defs, func(i, j int) bool { return b.Defs[i].Key < b.Defs[j].Key })
 	return b, nil
+}
+
+// BoundaryInherited is what the index holds of a symbol's inherited
+// mappings, for the boundary extractors.
+func BoundaryInherited(list []groveeng.InheritedMapping) []boundary.Inherited {
+	var out []boundary.Inherited
+	for _, m := range list {
+		out = append(out, boundary.Inherited{Owner: m.Owner, Member: m.Member, Annotations: m.Annotations})
+	}
+	return out
 }
 
 // addBoundaries records what the boundary extraction found: a served route
@@ -664,29 +693,7 @@ func RepoName(remote, root string) string {
 	return strings.Trim(s, "/")
 }
 
-// testSegment is a directory named for tests: test, tests, __tests__,
-// integration-tests, Catalog.FunctionalTests. Not "latest" or "contest".
-var testSegment = regexp.MustCompile(`^_*(?:.*[._-])?[Tt]ests?_*$|[a-z]Tests?$`)
-
-// testFile is a source file named for tests the way C#, Java and Kotlin
-// name them: OrderingApiTests.cs, AccountsTest.java.
-var testFile = regexp.MustCompile(`[a-z0-9]Tests?\.(?:cs|java|kt)$`)
-
-func isTestPath(p string) bool {
-	p = filepath.ToSlash(p)
-	name := p
-	if i := strings.LastIndexByte(p, '/'); i >= 0 {
-		name = p[i+1:]
-		for _, dir := range strings.Split(p[:i], "/") {
-			if testSegment.MatchString(dir) {
-				return true
-			}
-		}
-	}
-	base := strings.ToLower(name)
-	return strings.HasSuffix(base, "_test.go") || strings.Contains(base, ".test.") || strings.Contains(base, ".spec.") ||
-		strings.HasPrefix(base, "test_") || strings.HasSuffix(base, "_test.py") || testFile.MatchString(name)
-}
+func isTestPath(p string) bool { return boundary.IsTestPath(p) }
 
 func gitOut(dir string, args ...string) string {
 	out, err := exec.Command("git", append([]string{"-C", dir}, args...)...).Output()

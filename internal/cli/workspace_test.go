@@ -1722,11 +1722,17 @@ func TestInitWritesLinkServerSteeringLine(t *testing.T) {
 func TestUnresolvedJavaNote(t *testing.T) {
 	partial := []linkserver.Coverage{{Language: "javascript", Files: 3, State: "absent"},
 		{Language: "java", Files: 18, State: "partial", Detail: "Maven classpath not resolvable; external types unresolved"}}
-	got := unresolvedJavaNote(partial)
+	got := unresolvedJavaNote(partial, "Maven classpath not resolvable")
 	for _, want := range []string{"Maven classpath not resolvable", "RestTemplate, WebClient and RestClient calls are not in this upload", "prism index --force"} {
 		if !strings.Contains(got, want) {
 			t.Fatalf("note %q lacks %q", got, want)
 		}
+	}
+	// The classpath resolved and some code does not compile: that is said,
+	// and nobody is sent to repair the classpath.
+	got = unresolvedJavaNote([]linkserver.Coverage{{Language: "java", Files: 90, State: "partial", Detail: "javac tolerated 120 compile errors in 90 files"}}, "")
+	if !strings.Contains(got, "classpath resolved") || !strings.Contains(got, "120 compile errors") || strings.Contains(got, "without its library classpath") {
+		t.Fatalf("note for code that does not compile: %q", got)
 	}
 	for _, quiet := range [][]linkserver.Coverage{
 		nil,
@@ -1734,7 +1740,7 @@ func TestUnresolvedJavaNote(t *testing.T) {
 		{{Language: "java", Files: 0, State: "absent"}},
 		{{Language: "go", Files: 4, State: "partial"}},
 	} {
-		if got := unresolvedJavaNote(quiet); got != "" {
+		if got := unresolvedJavaNote(quiet, ""); got != "" {
 			t.Fatalf("%+v: unexpected note %q", quiet, got)
 		}
 	}

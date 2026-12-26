@@ -15,10 +15,16 @@ import (
 // is not, and one such line used to put 200 KB into an answer.
 const MaxLineRunes = 300
 
-// MaxRefsPerKey is how many references to one symbol a bundle may carry.
-// A real repository has far fewer; a bundle with more is refused at
-// upload rather than flooding every answer about that symbol.
-const MaxRefsPerKey = 20000
+// MaxRefsPerKey is how many records of references to one symbol a bundle
+// may carry. A bundle with more is refused at upload rather than flooding
+// every answer about that symbol. A symbol used in more than a few thousand
+// places has one record per file (Bundle.Compact), so this is a number of
+// files; a bundle in an older format has one per use, and had the lower
+// limit.
+const (
+	MaxRefsPerKey        = 100000
+	maxRefsPerKeyBefore7 = 20000
+)
 
 // CleanLine makes text from another repository safe to print: control
 // characters (terminal escape sequences among them) and bidirectional
@@ -126,7 +132,10 @@ func (b *Bundle) validate() error {
 		}
 		perKey[r.Key]++
 		if perKey[r.Key] > MaxRefsPerKey {
-			return fmt.Errorf("bundle field refs has more than %d references to %s; no real repository has that many", MaxRefsPerKey, r.Key)
+			return fmt.Errorf("bundle field refs has more than %d records of references to %s", MaxRefsPerKey, r.Key)
+		}
+		if err := checkAlso(i, r); err != nil {
+			return err
 		}
 		r.Text = CleanLine(r.Text, keyLeaf(r.Key))
 		r.From = CleanName(r.From, 512)

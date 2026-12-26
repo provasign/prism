@@ -881,6 +881,7 @@ func (s *Store) repoSites(ctx context.Context, p pick, req ConsumersRequest) *Re
 			return nil
 		}
 	}
+	sites = expandSites(sites)
 	sort.SliceStable(sites, func(i, j int) bool {
 		if sites[i].File != sites[j].File {
 			return sites[i].File < sites[j].File

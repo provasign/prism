@@ -78,3 +78,38 @@ func TestNoticeOnceAndTempRootsNotRecorded(t *testing.T) {
 		}
 	}
 }
+
+// An index asked for with --untrusted stays untrusted for the commands
+// after it; `prism trust` and `prism untrust` stand above the flag.
+func TestRememberIndex(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	t.Setenv("PRISM_UNTRUSTED", "")
+	root := t.TempDir()
+	remember := func(untrusted bool) Decision {
+		t.Helper()
+		if err := RememberIndex(root, untrusted); err != nil {
+			t.Fatal(err)
+		}
+		return For(root)
+	}
+	if d := remember(false); d.Untrusted || d.Source != "default" {
+		t.Fatalf("--trusted on a new root: %v", d)
+	}
+	if d := remember(true); !d.Untrusted || d.Source != LastIndex {
+		t.Fatalf("after --untrusted: %v", d)
+	}
+	if NoticeOnce(root) != "" {
+		t.Error("the notice that build tools run was shown for a root where they do not")
+	}
+	if d := remember(false); d.Untrusted {
+		t.Fatalf("after --trusted: %v", d)
+	}
+	for _, state := range []string{Trusted, Untrusted} {
+		if err := Set(root, state); err != nil {
+			t.Fatal(err)
+		}
+		if d := remember(state == Trusted); d.Untrusted != (state == Untrusted) || d.Source != "trust file" {
+			t.Fatalf("an explicit %s was changed by a flag: %v", state, d)
+		}
+	}
+}

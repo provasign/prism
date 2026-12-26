@@ -192,6 +192,52 @@ class Account {}
 	if rc := workspaceTrace([]string{"orders"}); rc != 1 {
 		t.Fatalf("a name that is no route: rc=%d, want 1", rc)
 	}
+	// A server that refuses is not a server with no answer. All refused:
+	// there is no trace.
+	refuse := map[string]bool{"/link/define": true, "/link/consumers": true}
+	proxy := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if refuse[r.URL.Path] {
+			w.WriteHeader(http.StatusServiceUnavailable)
+			io.WriteString(w, `{"error":"the access check did not answer"}`)
+			return
+		}
+		req, _ := http.NewRequest(r.Method, server+r.URL.Path, r.Body)
+		req.Header = r.Header
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			w.WriteHeader(http.StatusBadGateway)
+			return
+		}
+		defer resp.Body.Close()
+		w.WriteHeader(resp.StatusCode)
+		_, _ = io.Copy(w, resp.Body)
+	}))
+	defer proxy.Close()
+	ask := func(args ...string) (rc int, out, errOut string) {
+		errOut = captureStderr(func() {
+			out = captureStdout(func() { rc = workspaceTrace(append(args, "--server", proxy.URL)) })
+		})
+		return
+	}
+	for _, format := range []string{"text", "json"} {
+		rc, out, errOut := ask("GET /checkout/{id}", "--format", format)
+		if rc != 1 || out != "" || !strings.Contains(errOut, "NOT REACHED") || !strings.Contains(errOut, "the access check did not answer") {
+			t.Fatalf("%s, everything refused: rc=%d\n%s\n%s", format, rc, out, errOut)
+		}
+	}
+	// Only the question who calls it refused: what was found is printed,
+	// and "none recorded" is not claimed.
+	delete(refuse, "/link/define")
+	rc, out, errOut := ask("GET /api/orders/{id}")
+	if rc != 1 || !strings.Contains(out, "served by example.org/shop/accounts@") || !strings.Contains(out, "  called by: not known: the link server did not answer") ||
+		strings.Contains(out, "called by: none recorded") || !strings.Contains(errOut, "not whole") {
+		t.Fatalf("callers refused: rc=%d\n%s\n%s", rc, out, errOut)
+	}
+	_, out, _ = ask("GET /api/orders/{id}", "--json")
+	res = core.TraceResult{}
+	if err := json.Unmarshal([]byte(out), &res); err != nil || res.Incomplete == "" || !strings.Contains(res.Roots[0].Note, "not known") {
+		t.Fatalf("callers refused, as JSON: %v\n%s", err, out)
+	}
 }
 
 // A link server from before format 5 takes the upload without reach, and
