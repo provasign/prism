@@ -379,6 +379,9 @@ type Reach struct {
 	File   string `json:"file"`
 	Line   int    `json:"line"`
 	Own    bool   `json:"own,omitempty"` // to a route this repository serves itself
+	// Path is the path of an HTTP call as written, when the key, in lower
+	// case, does not show it.
+	Path string `json:"path,omitempty"`
 }
 
 // Def is one symbol a repository declares that others can reference.
@@ -666,7 +669,7 @@ func addBoundaries(b *Bundle, res boundary.Result, read func(file string) []stri
 				d.Symbol = "#" + e.From // no key across repositories, but a name
 			}
 			for _, o := range e.Reaches {
-				d.Reaches = append(d.Reaches, Reach{Key: boundary.MaskKey(o.Target, o.Key), Target: o.Target, File: o.File, Line: o.Line, Own: o.Own})
+				d.Reaches = append(d.Reaches, Reach{Key: boundary.MaskKey(o.Target, o.Key), Target: o.Target, File: o.File, Line: o.Line, Own: o.Own, Path: o.Path})
 			}
 			if message {
 				d.Kind, d.Name = "message-consumer", e.Path

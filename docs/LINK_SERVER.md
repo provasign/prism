@@ -450,6 +450,10 @@ settings. The two meet when a question is asked, so the deployment can be a repo
 - **A field of a configuration object** is followed to where it is set: through `loadConfig()`, an
   import, a nested object, `const { ordersUrl } = config`, a getter, or a parameter all callers give
   the same.
+- **An older Java application's own class for its settings** is followed too: a getter, the field it
+  returns, the `init()` that fills it, and the class's own `resolve("orders.url")`. The method of a
+  request that is an argument of the application's own way of sending (`send(host, "POST", path)`) is
+  each caller's; when no caller says, it is any method, never GET (v2.23.1).
 - **A JavaScript or TypeScript client is known wherever it is kept:** in a field, exported by a
   module of its own, returned by a function, handed to a constructor, or in the class another
   extends. A field or a parameter declared as `AxiosInstance`, `KyInstance`, NestJS's `HttpService`

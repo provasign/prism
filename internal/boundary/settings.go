@@ -60,6 +60,18 @@ func PublicHost(target string) (string, bool) {
 	return target, strings.Contains(target, ".") && plainHost.MatchString(target) && ServiceName(target) == ""
 }
 
+// WrittenUnder is the path of a call with a setting's path before its own,
+// each as written; the key gives its own when nothing else does.
+func WrittenUnder(prefix, key, path string) string {
+	if path == "" {
+		_, path, _ = splitKey(key)
+	}
+	if prefix == "" {
+		return path
+	}
+	return NormalPath(joinPath(prefix, path))
+}
+
 // UnderPath is a route's key with a path before its own.
 func UnderPath(prefix, key string) string {
 	method, path, ok := splitKey(key)
