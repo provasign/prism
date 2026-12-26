@@ -52,7 +52,7 @@ func (h *Handler) messageEnds(ctx context.Context, server string, routes []serve
 		by := "matched by the " + strings.Replace(matchedBy(r.Key), "message type", "message's type", 1) + ", not resolved by a compiler"
 		found := 0
 		if r.Sends || isType {
-			ans, err := linkserver.AskDefine(rctx, server, r.Key)
+			ans, err := defineNamed(rctx, server, r.Key)
 			if err != nil {
 				if !isType {
 					names = append(names, fmt.Sprintf("receivers of %s: server NOT REACHED (%v), not searched", r.Name, err))
@@ -80,7 +80,7 @@ func (h *Handler) messageEnds(ctx context.Context, server string, routes []serve
 			}
 		}
 		if !r.Sends || isType {
-			resp, err := linkserver.AskConsumers(rctx, server, linkserver.ConsumersRequest{Keys: []string{r.Key}})
+			resp, err := consumersNamed(rctx, server, r.Key)
 			if err != nil {
 				if !isType {
 					names = append(names, fmt.Sprintf("senders of %s: server NOT REACHED (%v), not searched", r.Name, err))

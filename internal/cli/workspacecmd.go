@@ -11,6 +11,7 @@ import (
 	"strings"
 	"text/tabwriter"
 
+	"github.com/provasign/prism/v2/internal/boundary"
 	"github.com/provasign/prism/v2/internal/config"
 	"github.com/provasign/prism/v2/internal/core"
 	"github.com/provasign/prism/v2/internal/grove"
@@ -738,7 +739,7 @@ func workspaceExport(push bool, args []string) int {
 		// main/master; an upload with no branch counts only as the latest.
 		fmt.Fprintln(os.Stderr, "workspace push: HEAD is detached, so no branch is recorded and answers keep using the repository's main branch; pass --ref <branch> (for example --ref main in CI)")
 	}
-	sent, err := linkserver.PushAny(context.Background(), server, b)
+	sent, ignored, err := linkserver.PushMap(context.Background(), server, b)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "workspace push:", err)
 		if strings.Contains(err.Error(), "request body too large") {
@@ -749,6 +750,16 @@ func workspaceExport(push bool, args []string) int {
 	var before linkserver.BoundarySummary
 	if b.Boundaries != nil {
 		before = *b.Boundaries
+	}
+	if ignored > 0 {
+		fmt.Fprintf(os.Stderr, "workspace push: the link server did not take this repository's %s: it takes one only from the repository its operator names with --service-map\n", boundary.ServiceMapFile)
+	}
+	if b.Boundaries != nil {
+		for _, g := range b.Boundaries.Gaps {
+			if g.File == boundary.ServiceMapFile {
+				fmt.Fprintf(os.Stderr, "workspace push: %s:%d: %s\n", g.File, g.Line, g.Why)
+			}
+		}
 	}
 	reach := b.HasReach()
 	b.Downgrade(sent) // count what was uploaded
@@ -779,22 +790,35 @@ func workspaceExport(push bool, args []string) int {
 	if branch == "" {
 		branch = "no branch"
 	}
+	routes := uploadedBoundaries(b.Boundaries, ignored)
+	fmt.Printf("pushed %s@%s (%s) to %s: %d reference(s), %d declaration(s)%s\n", b.Repo, shortSHA(b.SHA), branch, server, b.RefCount(), len(b.Defs), routes)
+	return 0
+}
+
+// uploadedBoundaries says what of an upload crosses the repository's edge;
+// ignored is how much of its service map the server did not take.
+func uploadedBoundaries(s *linkserver.BoundarySummary, ignored int) string {
 	routes := ""
-	if s := b.Boundaries; s != nil && s.Serves+s.Calls > 0 {
+	if s == nil {
+		return routes
+	}
+	if s.Serves+s.Calls > 0 {
 		// The routes are among the declarations, the calls among the references.
 		routes = fmt.Sprintf(", including %d served and %d called HTTP route(s) and gRPC method(s)", s.Serves, s.Calls)
 	}
-	if s := b.Boundaries; s != nil && s.Messages+s.Forwards > 0 {
+	if s.Messages+s.Forwards > 0 {
 		routes += fmt.Sprintf(", %d place(s) that take or send a message, %d gateway rule(s)", s.Messages, s.Forwards)
 	}
-	if s := b.Boundaries; s != nil && s.Settings > 0 {
+	if s.Mapped > 0 && ignored == 0 {
+		routes += fmt.Sprintf(", %d line(s) of a service map", s.Mapped)
+	}
+	if s.Settings > 0 {
 		routes += fmt.Sprintf(", %d address(es) given to a setting", s.Settings)
 	}
-	if s := b.Boundaries; s != nil && s.Tables+s.Programs > 0 {
+	if s.Tables+s.Programs > 0 {
 		routes += fmt.Sprintf(", %d use(s) of a table, %d of a mainframe program", s.Tables, s.Programs)
 	}
-	fmt.Printf("pushed %s@%s (%s) to %s: %d reference(s), %d declaration(s)%s\n", b.Repo, shortSHA(b.SHA), branch, server, b.RefCount(), len(b.Defs), routes)
-	return 0
+	return routes
 }
 
 // unresolvedJavaNote says what an upload lacks when Java was indexed without

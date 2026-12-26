@@ -29,6 +29,8 @@ type ServerOptions struct {
 	Rate float64
 	// MaxBundleBytes caps an upload; 0 means 64 MiB.
 	MaxBundleBytes int64
+	// ServiceMap is the repository whose service map is taken; "" for none.
+	ServiceMap string
 	// TrustProxy takes the client address from X-Forwarded-For.
 	TrustProxy bool
 	// AccessChecks, when an access webhook is in use, reports its counts
@@ -288,6 +290,10 @@ func (srv *Server) handleUpload(w http.ResponseWriter, r *http.Request, c *call)
 		reply(w, http.StatusForbidden, map[string]string{"error": fmt.Sprintf("token %q may not upload %q", c.p.Name, b.Repo)})
 		return
 	}
+	ignored := 0
+	if srv.opt.ServiceMap == "" || !strings.EqualFold(b.Repo, srv.opt.ServiceMap) {
+		ignored = b.DropMap()
+	}
 	if err := srv.store.PutContext(r.Context(), b); err != nil {
 		code := http.StatusBadRequest
 		if !isClientError(err) {
@@ -297,7 +303,11 @@ func (srv *Server) handleUpload(w http.ResponseWriter, r *http.Request, c *call)
 		reply(w, code, map[string]string{"error": err.Error()})
 		return
 	}
-	reply(w, http.StatusOK, map[string]any{"stored": b.Repo + "@" + b.SHA, "refs": len(b.Refs), "defs": len(b.Defs)})
+	out := map[string]any{"stored": b.Repo + "@" + b.SHA, "refs": len(b.Refs), "defs": len(b.Defs)}
+	if ignored > 0 {
+		out["mapIgnored"] = ignored
+	}
+	reply(w, http.StatusOK, out)
 }
 
 // isClientError tells a bad bundle (400) from a storage failure (500).

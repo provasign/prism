@@ -1,7 +1,9 @@
 package core
 
 import (
+	"context"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -48,8 +50,124 @@ func (s *settingResolver) values(name string) []boundary.Setting {
 			out = append(out, x)
 		}
 	}
+	// What the organisation's own map says is what holds.
+	var mapped []boundary.Setting
+	for _, x := range out {
+		if x.Via == boundary.ServiceMapVia {
+			mapped = append(mapped, x)
+		}
+	}
+	if len(mapped) > 0 {
+		out = mapped
+	}
 	s.seen[name] = out
 	return out
+}
+
+// mapDefs are what a service map says under a key, with where it says it.
+func (s *settingResolver) mapDefs(key string) (defs []linkserver.Def, at []string) {
+	for _, r := range s.define(key).Repos {
+		for _, d := range r.Defs {
+			if d.Kind == "map" {
+				defs = append(defs, d)
+				at = append(at, linkserver.CleanName(r.Repo, 256)+":"+linkserver.CleanName(d.File, 1024)+":"+strconv.Itoa(d.Line))
+			}
+		}
+	}
+	return defs, at
+}
+
+// hostService is the service a map says a public host is.
+func (s *settingResolver) hostService(host string) (service, at string, ok bool) {
+	if _, public := boundary.PublicHost(host); !public {
+		return "", "", false
+	}
+	if defs, where := s.mapDefs(boundary.MapHostKey(host)); len(defs) > 0 {
+		return strings.ToLower(linkserver.CleanName(defs[0].Service, 256)), where[0], true
+	}
+	return "", "", false
+}
+
+// repoService is the service a map says a repository is.
+func (s *settingResolver) repoService(repo string) string {
+	if defs, _ := s.mapDefs(boundary.MapRepoKey(repo)); len(defs) == 1 {
+		return strings.ToLower(linkserver.CleanName(defs[0].Service, 256))
+	}
+	return ""
+}
+
+// external reports whether a map says a host is somebody else's, and where.
+func (s *settingResolver) external(target string) (at string, ok bool) {
+	host, public := boundary.PublicHost(strings.ToLower(target))
+	if !public {
+		return "", false
+	}
+	defs, where := s.mapDefs(boundary.MapExternalKey)
+	for i, d := range defs {
+		pattern := strings.ToLower(d.Name)
+		if rest, any := strings.CutPrefix(pattern, "*"); pattern == host || any && strings.HasPrefix(rest, ".") && strings.HasSuffix(host, rest) {
+			return where[i], true
+		}
+	}
+	return "", false
+}
+
+// otherNames are the keys of the other names a map gives a queue, a topic
+// or a table.
+func (s *settingResolver) otherNames(key string) []string {
+	var out []string
+	if boundary.IsMessageKey(key) || boundary.IsTableKey(key) {
+		defs, _ := s.mapDefs(boundary.MapNameKey(key))
+		for _, d := range defs {
+			out = append(out, linkserver.CleanName(d.Service, 1024))
+		}
+	}
+	return out
+}
+
+// defineNamed asks who declares a queue, a topic or a table under any of
+// its names; each answer is given the key asked for.
+func defineNamed(ctx context.Context, server, key string) (linkserver.DefineAnswer, error) {
+	ans, err := linkserver.AskDefine(ctx, server, key)
+	if err != nil {
+		return ans, err
+	}
+	var also error
+	for _, k := range newSettingResolver(cachedDefine(ctx, server, &also)).otherNames(key) {
+		more, err := linkserver.AskDefine(ctx, server, k)
+		if err != nil {
+			return ans, err
+		}
+		for _, r := range more.Repos {
+			for i := range r.Defs {
+				r.Defs[i].Key = key
+			}
+			ans.Repos = append(ans.Repos, r)
+		}
+	}
+	return ans, also
+}
+
+// consumersNamed is defineNamed for those who use it.
+func consumersNamed(ctx context.Context, server, key string) (linkserver.ConsumersResponse, error) {
+	var also error
+	keys := append([]string{key}, newSettingResolver(cachedDefine(ctx, server, &also)).otherNames(key)...)
+	resp, err := linkserver.AskConsumers(ctx, server, linkserver.ConsumersRequest{Keys: keys})
+	if err == nil {
+		err = also
+	}
+	renameSites(resp.Repos, key, keys[1:])
+	return resp, err
+}
+
+func renameSites(repos []linkserver.RepoSites, key string, others []string) {
+	for _, r := range repos {
+		for i := range r.Sites {
+			if slices.Contains(others, r.Sites[i].Key) {
+				r.Sites[i].Key = key
+			}
+		}
+	}
 }
 
 var settingTarget = regexp.MustCompile(`^\$\{([^{}]+)\}$`)
@@ -85,7 +203,7 @@ func (s *settingResolver) address(repo, file, target string) (name string, a bou
 			if short := serviceEnd.ReplaceAllString(x.Workload, ""); is[short] && !is[x.Workload] {
 				x.Workload = short
 			}
-			if !is[x.Workload] && !namedAfter(x) {
+			if !is[x.Workload] && !namedAfter(x) && x.Via != boundary.ServiceMapVia {
 				continue
 			}
 			list = append(list, x)
@@ -100,6 +218,15 @@ func (s *settingResolver) address(repo, file, target string) (name string, a bou
 		}
 		return list
 	})
+	if ok {
+		if svc, at, mapped := s.hostService(a.Target); mapped {
+			a.Target = svc
+			if i := strings.LastIndexByte(at, ':'); i > 0 {
+				a.From.File = at[:i]
+				a.From.Line, _ = strconv.Atoi(at[i+1:])
+			}
+		}
+	}
 	return m[1], a, ok
 }
 
@@ -127,6 +254,20 @@ func (s *settingResolver) keysTo(service string) []string {
 			}
 		}
 	}
+	hosts, _ := s.mapDefs(boundary.MapServiceKey(service))
+	for _, d := range hosts {
+		host := linkserver.CleanName(d.Name, 256)
+		out = append(out, boundary.CallByHostKey(host))
+		// The settings that lead to the host lead to the service.
+		for _, r := range s.define(boundary.SettingToKey(host)).Repos {
+			for _, x := range r.Defs {
+				if key := boundary.CallBySettingKey(x.Name); x.Kind == "setting" && !seen[key] && len(out) < maxSettingsAsked {
+					seen[key] = true
+					out = append(out, key)
+				}
+			}
+		}
+	}
 	return out
 }
 
@@ -135,12 +276,20 @@ func (s *settingResolver) keysTo(service string) []string {
 func (s *settingResolver) settle(repo string, sites []linkserver.Site) []linkserver.Site {
 	out := make([]linkserver.Site, 0, len(sites))
 	for _, st := range sites {
-		through := strings.HasPrefix(st.Key, "httpset:")
+		through := strings.HasPrefix(st.Key, "httpset:") || strings.HasPrefix(st.Key, "httphost:")
 		if !through && !strings.HasPrefix(st.Key, "http:") {
 			out = append(out, st)
 			continue
 		}
 		name, a, ok := s.address(repo, st.File, st.Target)
+		if svc, at, mapped := s.hostService(st.Target); mapped {
+			if through {
+				st.Key = boundary.ServiceKey(svc)
+			}
+			st.Setting, st.SetIn, st.Target = st.Target, at, svc
+			out = append(out, st)
+			continue
+		}
 		if !ok {
 			if !through { // nothing says where it goes: matched by its path, as before
 				out = append(out, st)

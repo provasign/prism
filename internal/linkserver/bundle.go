@@ -47,7 +47,9 @@ import (
 // them written out.
 // 8 adds settings: the address a deployment's files give one
 // ("setting:ordersurl"), and the calls made through one whose address the
-// calling repository does not have ("httpset:ordersurl").
+// calling repository does not have ("httpset:ordersurl") or to a public host
+// ("httphost:orders.example.com"); and what a service map says
+// (boundary.ServiceMap), from the repository the server takes one from.
 const FormatVersion = 8
 
 // SettingFormat is the first format that carries settings.
@@ -67,7 +69,7 @@ const GatewayFormat = 6
 // boundaries, 4 for gRPC, 6 for gateway rules and messages, 0 for a symbol key.
 func keyFormat(key string) int {
 	switch {
-	case strings.HasPrefix(key, "setting:"), strings.HasPrefix(key, "settingto:"), strings.HasPrefix(key, "httpset:"):
+	case strings.HasPrefix(key, "setting:"), strings.HasPrefix(key, "settingto:"), strings.HasPrefix(key, "httpset:"), strings.HasPrefix(key, "httphost:"), boundary.IsMapKey(key):
 		return SettingFormat
 	case strings.HasPrefix(key, "httpgw:"), strings.HasPrefix(key, "httpgwto:"), boundary.IsNamedKey(key), boundary.IsCSharpKey(key):
 		return GatewayFormat
@@ -114,6 +116,8 @@ type BoundarySummary struct {
 	Programs int `json:"programs,omitempty"`
 	// Settings counts the addresses given to settings (format 8).
 	Settings int `json:"settings,omitempty"`
+	// Mapped counts what a service map says (format 8).
+	Mapped int `json:"mapped,omitempty"`
 	// Services are the names the repository's services register under.
 	Services []string      `json:"services,omitempty"`
 	Gaps     []BoundaryGap `json:"gaps,omitempty"` // at most maxBoundaryGaps
@@ -132,11 +136,12 @@ const (
 	maxBoundaryGaps = 500
 	maxForwards     = 5000
 	maxSettings     = 5000
+	maxMapped       = 200000
 )
 
 // boundaryKeyPrefixes are the key schemes format 3 adds.
 var boundaryKeyPrefixes = []string{"http:", "httpsvc:", "grpc:", "httpgw:", "httpgwto:", "topic:", "event:", "table:", "program:", "transaction:",
-	"setting:", "settingto:", "httpset:"}
+	"setting:", "settingto:", "httpset:", "httphost:", "maphost:", "maprepo:", "mapsvc:", "mapname:", "map:"}
 
 // IsBoundaryKey reports whether key names a boundary and not a symbol.
 func IsBoundaryKey(key string) bool {
@@ -146,6 +151,26 @@ func IsBoundaryKey(key string) bool {
 		}
 	}
 	return false
+}
+
+// DropMap removes what a service map says, and returns how much it was. A
+// map speaks for the whole organisation, so a server takes one only from
+// the repository its operator names; from any other it would let one
+// repository say where everybody's calls go.
+func (b *Bundle) DropMap() int {
+	keep, n := b.Defs[:0], 0
+	for _, d := range b.Defs {
+		if boundary.IsMapKey(d.Key) || d.Via == boundary.ServiceMapVia {
+			n++
+			continue
+		}
+		keep = append(keep, d)
+	}
+	b.Defs = keep
+	if n > 0 && b.Boundaries != nil {
+		b.Boundaries.Mapped = 0
+	}
+	return n
 }
 
 // HasReach reports whether the bundle says which of its routes lead to
@@ -210,7 +235,7 @@ func (b *Bundle) Downgrade(format int) bool {
 			left := *sum
 			left.Serves, left.Calls = 0, 0
 			if format < SettingFormat {
-				left.Settings = 0
+				left.Settings, left.Mapped = 0, 0
 			}
 			if format < GatewayFormat {
 				left.Forwards, left.Messages, left.Tables, left.Programs = 0, 0, 0, 0
@@ -546,8 +571,7 @@ func BuildAttributed(ctx context.Context, root, repo, ref string, attr Attributo
 	found.Merge(boundary.Servlets(webFiles, bsyms, read))
 	found.PlaceServlets(webFiles, bsyms, read)
 	found.DropTests()
-	settings := boundary.Settings(boundary.SettingFiles(root), read)
-	found.ApplySettings(settings)
+	readSettings(&found, root, read)
 	boundary.Shapes(&found, bsyms, read)
 	boundary.Reach(&found, bsyms, read, func(ids []string) []boundary.CallEdge {
 		edges, err := r.CallersInto(ctx, ids)
@@ -579,6 +603,17 @@ func BuildAttributed(ctx context.Context, root, repo, ref string, attr Attributo
 	return b, nil
 }
 
+// readSettings gives the calls made through a setting the address the
+// repository's files give it, and reads its service map, when it has one.
+func readSettings(found *boundary.Result, root string, read func(string) []string) {
+	settings := boundary.Settings(boundary.SettingFiles(root), read)
+	found.ApplySettings(settings)
+	if lines := read(boundary.ServiceMapFile); lines != nil {
+		entries, mapped, gaps := boundary.ServiceMap(lines)
+		found.Map, found.Settings, found.Gaps = entries, append(found.Settings, mapped...), append(found.Gaps, gaps...)
+	}
+}
+
 // BoundaryInherited is what the index holds of a symbol's inherited
 // mappings, for the boundary extractors.
 func BoundaryInherited(list []groveeng.InheritedMapping) []boundary.Inherited {
@@ -592,7 +627,7 @@ func BoundaryInherited(list []groveeng.InheritedMapping) []boundary.Inherited {
 // addBoundaries records what the boundary extraction found: a served route
 // as a declaration under its boundary key, a call as a reference to it.
 func addBoundaries(b *Bundle, res boundary.Result, read func(file string) []string) {
-	if len(res.Endpoints) == 0 && len(res.Gaps) == 0 && len(res.Forwards) == 0 && len(res.Settings) == 0 {
+	if len(res.Endpoints) == 0 && len(res.Gaps) == 0 && len(res.Forwards) == 0 && len(res.Settings) == 0 && len(res.Map) == 0 {
 		return
 	}
 	sum := &BoundarySummary{GapCount: len(res.Gaps)}
@@ -672,6 +707,10 @@ func addBoundaries(b *Bundle, res boundary.Result, read func(file string) []stri
 			site.Key, site.Route = boundary.CallBySettingKey(name), e.Key
 			b.Refs = append(b.Refs, site)
 		}
+		if host, ok := boundary.PublicHost(e.Target); ok && !grpc && !message && !site.Test {
+			site.Key, site.Route = boundary.CallByHostKey(host), e.Key
+			b.Refs = append(b.Refs, site)
+		}
 	}
 	for _, svc := range res.Services {
 		text := ""
@@ -712,10 +751,20 @@ func addBoundaries(b *Bundle, res boundary.Result, read func(file string) []stri
 		d := Def{Key: boundary.SettingKey(x.Name), Kind: "setting", Name: x.Name, File: x.File, Line: x.Line, Via: x.Via,
 			Setting: &SettingValue{Host: strings.ToLower(x.Host), Path: x.Path, Workload: x.Workload}}
 		b.Defs = append(b.Defs, d)
-		if name := boundary.ServiceOfHost(x.Host); name != "" {
-			d.Key = boundary.SettingToKey(name)
-			b.Defs = append(b.Defs, d)
+		// By the service it leads to, or by the host, for a service map.
+		name := boundary.ServiceOfHost(x.Host)
+		if name == "" {
+			name = x.Host
 		}
+		d.Key = boundary.SettingToKey(name)
+		b.Defs = append(b.Defs, d)
+	}
+	for _, m := range res.Map {
+		if sum.Mapped == maxMapped {
+			break
+		}
+		sum.Mapped++
+		b.Defs = append(b.Defs, Def{Key: m.Key, Kind: "map", Name: m.Name, Service: m.To, File: boundary.ServiceMapFile, Line: m.Line, Via: boundary.ServiceMapVia})
 	}
 	for i, g := range res.Gaps {
 		if i == maxBoundaryGaps {

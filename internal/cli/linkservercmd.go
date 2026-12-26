@@ -58,6 +58,7 @@ serve options:
   --audit-log <file|->   one JSON line per request (default: stdout)
   --rate N               requests/s per token, burst 2N (default 50; 0 = off)
   --max-conns N          concurrent connections (default 512)
+  --service-map <repo>   take a service map (prism-services.yaml) from this repository's uploads; none otherwise
   --max-bundle-mb N      upload size limit (default 64)
   --keep N               commits kept per repository (default 20; 0 = keep all)
   --refresh D            re-read other replicas' uploads every D (default 10s)
@@ -158,6 +159,7 @@ func cmdLinkServer(args []string) int {
 	var af authFlags
 	auditPath := "-"
 	trustProxy, singleReplica := false, false
+	serviceMap := ""
 	rate, keep, maxMB, cacheMB := 50.0, linkserver.DefaultKeep, 64, 256
 	refresh := 10 * time.Second
 	it := newArgIter("link-server", args)
@@ -222,6 +224,12 @@ func cmdLinkServer(args []string) int {
 				}
 				*map[string]*int{"--max-conns": &lc.MaxConns, "--max-bundle-mb": &maxMB, "--keep": &keep, "--cache-mb": &cacheMB}[flag] = n
 			}
+		case "--service-map":
+			v, err := it.value()
+			if err != nil {
+				return usageError(err)
+			}
+			serviceMap = strings.TrimSuffix(v, ".git")
 		case "--trust-proxy":
 			trustProxy = true
 		case "--single-replica":
@@ -262,7 +270,7 @@ func cmdLinkServer(args []string) int {
 		return rc
 	}
 	srv := linkserver.NewServer(store, linkserver.ServerOptions{Auth: auth, Audit: audit, Log: logger, Rate: rate,
-		MaxBundleBytes: int64(maxMB) << 20, TrustProxy: trustProxy, AccessChecks: checks})
+		MaxBundleBytes: int64(maxMB) << 20, TrustProxy: trustProxy, AccessChecks: checks, ServiceMap: serviceMap})
 	go store.Run(ctx, refresh, func(err error) { logger.Error("catalog refresh failed", "err", err) })
 
 	lc.Addr = net.JoinHostPort(addr, strconv.Itoa(port))

@@ -241,7 +241,7 @@ func (t *tracer) settingValues() *settingResolver {
 func (t *tracer) serving(key, repo string) []*TraceNode {
 	var out []*TraceNode
 	var repos []linkserver.RepoDefs
-	for _, k := range keysServing(key) {
+	for _, k := range append(keysServing(key), t.settingValues().otherNames(key)...) {
 		repos = append(repos, t.define(k).Repos...)
 	}
 	for _, r := range repos {
@@ -325,7 +325,7 @@ func (t *tracer) servers(from string, c linkserver.Reach) (nodes []*TraceNode, h
 	of := func(list []*TraceNode) (named, unnamed []*TraceNode) {
 		for _, n := range list {
 			switch service := strings.ToLower(n.def.Service); {
-			case service == name, service == "" && strings.ToLower(n.def.Called) == name:
+			case service == name, service == "" && strings.ToLower(n.def.Called) == name, t.settingValues().repoService(n.Repo) == name:
 				named = append(named, n)
 			case service == "" || boundary.NamedByDirectory(n.def.Via):
 				unnamed = append(unnamed, n)
@@ -399,11 +399,17 @@ func (t *tracer) down(n *TraceNode, depth int, seen map[string]bool) {
 			c.Target, c.Key = a.Target, boundary.UnderPath(a.Path, c.Key)
 			call.Target, call.Key = a.Target, c.Key
 			by = bySetting(linkserver.Site{Setting: name, SetIn: a.From.File + ":" + strconv.Itoa(a.From.Line)})
+		} else if svc, at, ok := t.settingValues().hostService(c.Target); ok {
+			by = bySetting(linkserver.Site{Setting: c.Target, SetIn: at})
+			c.Target, call.Target = svc, svc
 		}
 		servers, how := t.servers(n.Repo, c)
 		how += by
 		if len(servers) == 0 {
 			note := notServed(call.Key)
+			if at, out := t.settingValues().external(c.Target); out {
+				note = "outside the organisation: " + linkserver.CleanName(c.Target, 256) + ", as " + at + " says"
+			}
 			if t.err != nil {
 				note = notAnswered
 			}
@@ -432,7 +438,11 @@ func (t *tracer) up(n *TraceNode, depth int, seen map[string]bool) {
 		return
 	}
 	route := servedRoute{Key: n.Key, Name: n.Route, Service: deployedAs(n.def), GRPC: strings.HasPrefix(n.Key, "grpc:"), Contract: grpcContract(n.def.Name)}
-	req := linkserver.ConsumersRequest{Keys: keysCalled(n.Key)}
+	if svc := t.settingValues().repoService(n.Repo); svc != "" {
+		route.Service = svc
+	}
+	others := t.settingValues().otherNames(n.Key)
+	req := linkserver.ConsumersRequest{Keys: append(keysCalled(n.Key), others...)}
 	if k := serviceKeyOf(route); k != "" {
 		req.Keys = append(req.Keys, k)
 	}
@@ -458,6 +468,7 @@ func (t *tracer) up(n *TraceNode, depth int, seen map[string]bool) {
 		}
 		return
 	}
+	renameSites(resp.Repos, n.Key, others)
 	t.searched, t.hidden = max(t.searched, resp.Searched), max(t.hidden, resp.Unreadable)
 	for _, repo := range resp.Repos {
 		name := linkserver.CleanName(repo.Repo, 256)

@@ -302,7 +302,7 @@ func (h *Handler) serverRoute(ctx context.Context, name string) string {
 	define := cachedDefine(rctx, h.Cfg.WorkspaceServer, &defErr)
 	served := func(key, service string) (found bool) {
 		var repos []linkserver.RepoDefs
-		for _, k := range keysServing(key) {
+		for _, k := range append(keysServing(key), newSettingResolver(define).otherNames(key)...) {
 			ans := define(k)
 			hidden = max(hidden, ans.Unreadable)
 			repos = append(repos, ans.Repos...)

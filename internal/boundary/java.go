@@ -762,12 +762,17 @@ func (x *javaFiles) injected(file, name string) (string, bool) {
 		text := strings.Join(x.file(file), "\n")
 		for _, m := range javaValue.FindAllStringSubmatch(text, -1) {
 			v := unquote(m[1])
-			// "${orders.url:http://localhost:8080}": see localURL.
-			if s := springSetting.FindStringSubmatch(v); s != nil && s[0] == v {
-				if v = "${" + s[1] + "}"; s[2] != "" && !localURL(s[2]) {
-					v = s[2]
+			// "${orders.url:http://localhost:8080}/api": see localURL.
+			v = springSetting.ReplaceAllStringFunc(v, func(p string) string {
+				s := springSetting.FindStringSubmatch(p)
+				switch {
+				case s[2] == "":
+					return "${" + s[1] + "}"
+				case localURL(s[2]):
+					return settingAt(s[1], s[2])
 				}
-			}
+				return s[2]
+			})
 			held[m[2]] = v
 		}
 		for _, m := range javaGetEnv.FindAllStringSubmatch(text, -1) {

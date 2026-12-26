@@ -409,7 +409,7 @@ func (t *textScan) call(f *textFile, method, url string, literal bool, framework
 var (
 	txtFormat = regexp.MustCompile(`^(?:fmt\.Sprintf|format!)\s*\(`)
 	txtJoin   = regexp.MustCompile(`^(?:url\.JoinPath|path\.Join|urljoin|urllib\.parse\.urljoin)\s*\(`)
-	txtEnv    = regexp.MustCompile(`\b(?:os\.Getenv|os\.LookupEnv|os\.getenv|os\.environ\.get|os\.environ|env::var|env!|std::env::var|viper\.GetString|(?i:\w*get_?env\w*|env_or\w*|envOr\w*|must_?env\w*))\s*[(\[]\s*["']([\w.]+)["']\s*(?:,\s*["']([^"'\n]*)["'])?`)
+	txtEnv    = regexp.MustCompile(`\b(?:os\.Getenv|os\.LookupEnv|os\.getenv|os\.environ\.get|os\.environ|environ\.get|environ|getenv|env::var|env!|std::env::var|viper\.GetString|(?i:\w*get_?env\w*|env_or\w*|envOr\w*|must_?env\w*))\s*[(\[]\s*["']([\w.]+)["']\s*(?:,\s*["']([^"'\n]*)["'])?`)
 	// app.config["ORDERS_URI"], settings['orders_url']: a setting kept in a
 	// dictionary of the application's.
 	txtItem = regexp.MustCompile(`^[A-Za-z_][\w.]*\[\s*["'](\w+)["']\s*\]$`)

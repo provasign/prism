@@ -50,6 +50,16 @@ func SettingKey(name string) string       { return "setting:" + SettingName(name
 func SettingToKey(service string) string  { return "settingto:" + strings.ToLower(service) }
 func CallBySettingKey(name string) string { return "httpset:" + SettingName(name) }
 
+// CallByHostKey is the key of the calls to a host that is no service's
+// name, in whose place a service map can put one.
+func CallByHostKey(host string) string { return "httphost:" + strings.ToLower(host) }
+
+// PublicHost is the host a call's target is, when it is one that a service
+// map could name.
+func PublicHost(target string) (string, bool) {
+	return target, strings.Contains(target, ".") && plainHost.MatchString(target) && ServiceName(target) == ""
+}
+
 // UnderPath is a route's key with a path before its own.
 func UnderPath(prefix, key string) string {
 	method, path, ok := splitKey(key)

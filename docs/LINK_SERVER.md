@@ -399,6 +399,69 @@ literals, MyBatis mappers), under `table:<name>`.
 - Not read: table names filled in when a script is run, query builders other than knex, stored procedures, a MyBatis
   model class that no annotation maps.
 
+**Addresses kept in settings (format 8, v2.21).** Code seldom names the service it calls. It
+reads a setting, and a deployment says what that is:
+
+```js
+await fetch(`${process.env.ORDERS_URL}/orders`)      // in shop/web
+```
+```yaml
+- name: ORDERS_URL                                   # in shop/deployment, k8s/web.yaml
+  value: http://orders:8080
+```
+
+A call keeps the setting's name, and a repository uploads the addresses its own files give
+settings. The two meet when a question is asked, so the deployment can be a repository of its own:
+
+```
+  example.org/shop/web:app.js:12: …  [HTTP call, fetch, to orders, this service by ORDERS_URL, set at example.org/shop/deployment:k8s/web.yaml:14]
+```
+
+| | Read from |
+|---|---|
+| The setting's name | `process.env`, `import.meta.env`, NestJS's `config.get`; Python's `os.environ`, `os.getenv` and an application's `config["…"]`; Go's `os.Getenv`, viper, `env:"…"` tags; Rust's `env::var`; Spring's `@Value`, `System.getenv`; .NET's `configuration["…"]`, `GetValue` and options classes. A default of `localhost` names no service, so the setting is kept |
+| Its value | Kubernetes ConfigMaps and the `env` of workloads (with `envFrom` and `configMapKeyRef` followed), Helm values and templates, Compose files, `.env` files, a Dockerfile's `ENV`, Spring's `application` files and a directory of them for each service, .NET's `appsettings` |
+
+- **Whose value.** One name has a value in each place it is deployed, and `API_URL` means something
+  else in every team. A value from another repository counts when it is given to a workload named
+  as the caller is, or when the setting is named after the service it leads to (`ORDERS_URL`). When
+  two still differ, the repository beside the caller's is meant. When that does not decide, the call
+  is matched by its method and path, as before.
+- **What is uploaded** is the setting's name, the host, the path, the workload, and the file and
+  line. Never the line itself, user names, passwords or queries in a URL, a setting named as a
+  secret, or anything of a Kubernetes `Secret`. The host names of your services are then on the
+  server: treat it as you treat the deployment repository.
+- **Not read:** Terraform, Bicep, values a pipeline sets, a template that computes a host name, and
+  an address handed to a client object when it is made (`new OrderClient({ baseUrl })`), as well as
+  RestEase and other generated clients. Such a call is matched by its method and path.
+
+**A service map (format 8, v2.21).** For what no file says, one repository can hold a map:
+
+```yaml
+# prism-services.yaml, at the root of that repository
+services:
+  orders:
+    repository: gitlab.example.com/shop/om-backend     # it registers no name, or another
+    hosts: [orders.example.com, orders-old.example.com]
+    settings: [LEGACY_ORDER_HOST]
+external: [api.partner.com, "*.saas.example"]
+queues:                                                # names chosen at run time
+  PAYMENT.REQUEST: ["${payment.queue}", PAY_REQ]
+tables:
+  customer: [cust_master]
+```
+
+Start the server with `--service-map gitlab.example.com/platform/services` (`server.serviceMap` in
+the Helm chart), and push that repository from CI as any other. Changes go through its merge
+requests, and answers name the line that says so. The server takes a map from no other repository,
+because a map says where everybody's calls go; `push` tells the owner of one that was not taken.
+Everyone who asks needs a token that can read the map's repository.
+
+- What the map says of a setting stands above what deployments say.
+- A host under `external` is shown as `outside the organisation`. A host that is neither in the map
+  nor uploaded is not called external: it may be a service that has not pushed yet.
+- A line that cannot be read is named by `push`, and the rest is used.
+
 **Mainframe (format 6, v2.19).** COBOL, copybooks, JCL, CICS definitions and MQ scripts are read as
 text; none of it needs an index.
 
@@ -589,6 +652,7 @@ Storage is one of `--dir`, `--s3`, `--azure` or `--gcs`; see [Storage and replic
 | `--audit-log <file\|-\|off>` | `-` (stdout) | One JSON line per request |
 | `--rate N` | 50 | Requests per second per token (burst 2N); 0 turns it off |
 | `--max-conns N` | 512 | Concurrent connections |
+| `--service-map <repo>` | none | The one repository a service map (`prism-services.yaml`) is taken from (v2.21) |
 | `--max-bundle-mb N` | 64 | Upload size limit (real bundles are 0.4–2 MB) |
 | `--keep N` | 20 | Commits kept per repository; 0 keeps all |
 | `--refresh D` | 10s | How often to read other replicas' changes |
@@ -978,6 +1042,26 @@ Run the upload on merges to the default branch. Each consumer needs:
    commit already stored from `main` keeps its branch. Pass `--ref main`.
 4. **Its own upload token**, scoped to the repository, as a CI secret.
 
+GitLab CI:
+
+```yaml
+prism-links:
+  stage: deploy
+  image: maven:3.9-eclipse-temurin-21        # whatever builds the repository
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  script:
+    - mvn -B -q -DskipTests compile          # so that the jars are there
+    - curl -fsSL https://raw.githubusercontent.com/provasign/prism/v2.20.0/install.sh | VERSION=v2.20.0 bash
+    - export PATH="$HOME/bin:$PATH"
+    - prism index .
+    - prism workspace push --server "$PRISM_LINK_SERVER" --ref "$CI_COMMIT_BRANCH"
+  variables:
+    PRISM_MAVEN_ARGS: "-s ci/settings.xml"   # only when the build needs them
+    PRISM_BUILD_ENV: "REPO_USER, REPO_TOKEN"
+  # PRISM_LINK_SERVER and a masked, protected PRISM_LINK_TOKEN are CI/CD variables of the group.
+```
+
 GitHub Actions:
 
 ```yaml
@@ -1223,6 +1307,7 @@ What the lines say when a trace stops:
 | Line | Meaning |
 |---|---|
 | `no uploaded repository serves it` | The call's method and path, or service and method, match no uploaded route: the service is not uploaded, its framework is not read, or the path is not written in its code |
+| `outside the organisation: <host>, as <file> says` | The service map lists the host under `external` (v2.21) |
 | `no route recorded for <repo> leads to it` | The call is made by a job, a start-up hook, a test or a page, or by a handler the call graph does not connect to it |
 | `(shown above)` | The route is already in this trace: a cycle, or two ways to the same place |
 | `calls: none recorded`, `called by: none recorded` | Nothing uploaded says otherwise. It is not proof that nothing does |
@@ -1366,12 +1451,15 @@ tests and the two-replica test pass on S3, Azure Blob and GCS emulators.
 - **Rate limits apply to bad tokens too,** per client address.
 - **No bodies and no machine paths are stored.** Each reference keeps its one source line, and
   each declaration its signature.
+- **Of deployment files, only addresses are stored** (v2.21): the host and path of a setting that is
+  one, never the line, credentials in a URL, or a Kubernetes `Secret`.
+- **A service map counts from one repository,** the one named with `--service-map`.
 - **Uploaded text cannot drive a terminal or flood an answer.** The server cleans every line and
   signature at upload, and the client cleans again before printing, in case a server does not:
   control characters and bidirectional overrides are removed, and long lines are cut to 300
   characters around the referenced name. Every site is still listed; nothing is dropped.
 - **Malformed or absurd bundles are refused:** control characters in names, oversized fields, or
-  more than 20,000 references to one symbol.
+  more than 100,000 records of references to one symbol.
 - **What it cannot stop:** an uploader can still write misleading words into its own repository's
   source lines, as it could in its code. An agent reads them as code from that repository,
   labelled with its name and commit.
@@ -1433,6 +1521,7 @@ but get no `unreadable` count and no pins for Java and Python.
 | `workspace push: 401 Unauthorized: missing, unknown, revoked or expired token` | Wrong, revoked or expired token; check `token list` |
 | `workspace push: 403 …: token "ci-app" may not upload "…"` | The repository name doesn't match the token's `--upload`; check `--repo` and the token |
 | `workspace push: 400 …: bundle format 2 is newer than this server accepts` | A v2.1+ client against an older server: upgrade the server |
+| `workspace push: the link server did not take this repository's prism-services.yaml` | The operator has not named this repository with `--service-map` |
 | `workspace push: 413 …` or `the link server's upload limit is lower than this repository needs` | Push with v2.20 or later, which folds heavily used symbols; else raise `--max-bundle-mb` on the server |
 | `workspace push: Java was indexed without its library classpath (…)` | The build tool could not resolve the dependencies. The reason is in the brackets; see [Maven builds that need arguments or credentials](SETUP.md#maven-builds-that-need-arguments-or-credentials) |
 | `workspace push: the Java library classpath resolved, but some of the code does not compile here (…)` | Usually sources the build generates: build the project, then `prism index --force` |

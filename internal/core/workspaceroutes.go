@@ -7,6 +7,7 @@ import (
 	"path"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -706,6 +707,19 @@ func (h *Handler) routeCallers(ctx context.Context, server string, routes []serv
 	// The same routes as a gateway's callers ask for them.
 	var defErr error
 	define := cachedDefine(rctx, server, &defErr)
+	settings := newSettingResolver(define)
+	if svc := settings.repoService(linkserver.LocalRepoName(h.Root)); svc != "" {
+		routes = slices.Clone(routes)
+		for i := range routes {
+			if !routes[i].GRPC && !boundary.IsNamedKey(routes[i].Key) {
+				routes[i].Service = svc // as the organisation calls it
+				if k := serviceKeyOf(routes[i]); !seen[k] {
+					seen[k] = true
+					req.Keys = append(req.Keys, k)
+				}
+			}
+		}
+	}
 	public := map[string][]passage{} // served key -> its public ones
 	rules := map[string]bool{}
 	for _, r := range routes {
@@ -721,7 +735,6 @@ func (h *Handler) routeCallers(ctx context.Context, server string, routes []serv
 			}
 		}
 	}
-	settings := newSettingResolver(define)
 	for _, r := range routes {
 		if r.GRPC || boundary.IsNamedKey(r.Key) {
 			continue

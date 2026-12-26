@@ -165,6 +165,10 @@ Deployment so every render goes through it.
 {{- end }}
 - --keep
 - {{ .Values.server.keep | quote }}
+{{- with .Values.server.serviceMap }}
+- --service-map
+- {{ . | quote }}
+{{- end }}
 - --refresh
 - {{ .Values.server.refresh | quote }}
 - --rate
