@@ -117,6 +117,9 @@ func (x *javaFiles) eval(c javaAt, expr string, depth int) string {
 		rest := expr[min(end+1, len(expr)):]
 		name := expr[m[4]:m[5]]
 		if v, ok := x.evalCall(c, recv, name, args, depth); ok {
+			if v == "" { // resolve("orders.url"), whose own code says no more
+				v, _ = x.setting(c.file, strings.TrimSpace(expr[:min(end+1, len(expr))]))
+			}
 			return x.links(c, v, rest, depth)
 		}
 		if recv != "" { // builder.path("/x").toString(), url.trim()
@@ -127,6 +130,12 @@ func (x *javaFiles) eval(c javaAt, expr string, depth int) string {
 	}
 	if v, ok := x.setting(c.file, expr); ok {
 		return v
+	}
+	// props.getProperty(key), where the caller says which.
+	if m := javaGetter.FindStringSubmatch(expr); m != nil {
+		if v := c.bound[m[1]]; javaKey.MatchString(v) && (strings.Contains(v, ".") || x.ofSettings(c.file, expr)) {
+			return "${" + v + "}"
+		}
 	}
 	return ""
 }
@@ -239,7 +248,12 @@ func (x *javaFiles) assigned(file, name string, depth int) string {
 
 func (x *javaFiles) assignedOnce(file, name string, depth int) string {
 	text := x.text(file)
-	all := regexp.MustCompile(`(?:\bthis\s*\.\s*|\n\s*)`+regexp.QuoteMeta(name)+`\s*=\s*([^=;][^;]*);`).FindAllStringSubmatchIndex(text, 2)
+	var all [][]int
+	for _, m := range regexp.MustCompile(`(?:\b(?:this|[A-Z]\w*)\s*\.\s*|[\n{;]\s*)`+regexp.QuoteMeta(name)+`\s*=\s*([^=;][^;]*);`).FindAllStringSubmatchIndex(text, -1) {
+		if to := strings.TrimSpace(text[m[2]:m[3]]); to != "null" && to != `""` {
+			all = append(all, m)
+		}
+	}
 	if len(all) != 1 {
 		return ""
 	}
@@ -378,7 +392,11 @@ func (x *javaFiles) built(file, expr string, line int) (target, path string, ok 
 func (x *javaFiles) builtAt(c javaAt, expr string) (target, path string, ok bool) {
 	v := x.eval(c, strings.Join(strings.Fields(expr), " "), 0)
 	if i := strings.Index(v, "://"); i >= 0 {
-		if host, _, _ := strings.Cut(v[i+3:], "/"); strings.Contains(host, "{}") {
+		host, rest, _ := strings.Cut(v[i+3:], "/")
+		switch {
+		case host == "{}" && c.bound != nil:
+			v = "/" + rest // "https://" + host + path: the path is known
+		case strings.Contains(host, "{}"):
 			return "", "", false
 		}
 	}
@@ -428,10 +446,111 @@ func (x *javaFiles) wholeURL(calls []Endpoint) bool {
 //
 // or the end of it: baseUrl + path. Each call of that method is a request,
 // to the URL its arguments make.
-func (x *javaFiles) viaHelper(e Endpoint, expr string, enclosing func(file string, line int) *Symbol, depth int) (out []Endpoint, ok bool) {
-	in := enclosing(e.File, e.Line)
-	if in == nil || in.Kind != "method" || x.addr == nil || depth > 2 {
+//
+// verb is the expression the request's method is, when it is not written
+// there: a parameter as well.
+func (x *javaFiles) viaHelper(e Endpoint, expr, verb string, enclosing func(file string, line int) *Symbol, depth int) (out []Endpoint, ok bool) {
+	in, decl := x.helperOf(e, enclosing)
+	if decl == nil || depth > 2 {
 		return nil, false
+	}
+	// The end of the statement, so that a variable it uses is seen.
+	inside := javaAt{file: e.File, from: decl.open, to: x.offset(e.File, e.Line+1)}
+	inside.bound = map[string]string{}
+	for i, p := range decl.params {
+		inside.bound[p] = "/\x01" + itoa(i) + "\x01"
+	}
+	shape := x.eval(inside, strings.Join(strings.Fields(expr), " "), 0)
+	if !strings.Contains(shape, "\x01") {
+		return nil, false
+	}
+	x.callsOf(e, in, decl, enclosing, func(f string, line int, args []string, from *Symbol) {
+		got := e
+		got.File, got.Line, got.From, got.Symbol = f, line, from.Qualified, from.Key
+		more := "" // the method, as this caller has it from its own
+		if i := slices.Index(decl.params, verb); i >= 0 {
+			if v, ok := x.verb(f, args[i]); ok {
+				got.Method = v
+			} else {
+				more = args[i]
+			}
+		}
+		given := inside
+		given.bound = map[string]string{}
+		for i, p := range decl.params {
+			v := ""
+			if strings.Contains(shape, "\x01"+itoa(i)+"\x01") {
+				v = x.eval(javaAt{file: f, to: x.offset(f, line+1)}, args[i], 0)
+			}
+			if v == "" {
+				v = "{}"
+			}
+			given.bound[p] = v
+		}
+		target, p, read := x.builtAt(given, expr)
+		if !read || !fixedSegment(NormalPath(p)) {
+			// It hands on what it is given itself.
+			for i, a := range args {
+				if !javaIdent.MatchString(a) || !strings.Contains(shape, "\x01"+itoa(i)+"\x01") {
+					continue
+				}
+				if more, ok := x.viaHelper(got, a, more, enclosing, depth+1); ok && x.wholeURL(more) {
+					out = append(out, more...)
+					return
+				}
+			}
+			if !read {
+				return
+			}
+		}
+		got.Target, got.Path, got.Key = target, p, Key(got.Method, p)
+		out = append(out, got)
+	})
+	return out, len(out) > 0
+}
+
+var javaVerbName = regexp.MustCompile(`^(?:"(\w+)"|(?:\w+\s*\.\s*)*(GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS)(?:\s*\.\s*(?:name|toString)\s*\(\s*\))?)$`)
+
+// verb reads an expression as an HTTP method: "POST", HttpMethod.POST, or
+// a constant that is one.
+func (x *javaFiles) verb(file, expr string) (string, bool) {
+	expr = strings.TrimSpace(expr)
+	if m := javaVerbName.FindStringSubmatch(expr); m != nil {
+		v := strings.ToUpper(m[1] + m[2])
+		return v, httpVerb(v)
+	}
+	if v, ok := x.strings(file, expr); ok && len(v) == 1 {
+		return strings.ToUpper(v[0]), httpVerb(strings.ToUpper(v[0]))
+	}
+	return "", false
+}
+
+// verbsGiven are the methods the callers of the method around a request
+// give it, when the request's own is that parameter.
+func (x *javaFiles) verbsGiven(e Endpoint, verb string, enclosing func(file string, line int) *Symbol) []string {
+	in, decl := x.helperOf(e, enclosing)
+	if decl == nil {
+		return nil
+	}
+	i := slices.Index(decl.params, verb)
+	if i < 0 {
+		return nil
+	}
+	var out []string
+	x.callsOf(e, in, decl, enclosing, func(f string, _ int, args []string, _ *Symbol) {
+		if v, ok := x.verb(f, args[i]); ok && !slices.Contains(out, v) {
+			out = append(out, v)
+		}
+	})
+	slices.Sort(out)
+	return out
+}
+
+// helperOf is the method around a request, when it takes parameters.
+func (x *javaFiles) helperOf(e Endpoint, enclosing func(file string, line int) *Symbol) (*Symbol, *javaDecl) {
+	in := enclosing(e.File, e.Line)
+	if in == nil || in.Kind != "method" || x.addr == nil {
+		return nil, nil
 	}
 	at := x.offset(e.File, e.Line)
 	text := x.text(e.File)
@@ -446,18 +565,13 @@ func (x *javaFiles) viaHelper(e Endpoint, expr string, enclosing func(file strin
 		}
 	}
 	if decl == nil || len(decl.params) == 0 {
-		return nil, false
+		return nil, nil
 	}
-	// The end of the statement, so that a variable it uses is seen.
-	inside := javaAt{file: e.File, from: decl.open, to: x.offset(e.File, e.Line+1)}
-	inside.bound = map[string]string{}
-	for i, p := range decl.params {
-		inside.bound[p] = "/\x01" + itoa(i) + "\x01"
-	}
-	shape := x.eval(inside, strings.Join(strings.Fields(expr), " "), 0)
-	if !strings.Contains(shape, "\x01") {
-		return nil, false
-	}
+	return in, decl
+}
+
+// callsOf visits the calls of a method that sends a request.
+func (x *javaFiles) callsOf(e Endpoint, in *Symbol, decl *javaDecl, enclosing func(file string, line int) *Symbol, visit func(file string, line int, args []string, from *Symbol)) {
 	call := regexp.MustCompile(`(?:(\w+)\s*(?:\(\s*\))?\s*\.\s*)?\b` + regexp.QuoteMeta(in.Name) + `\s*\(`)
 	for _, f := range x.addr.files {
 		src := x.text(f)
@@ -478,40 +592,7 @@ func (x *javaFiles) viaHelper(e Endpoint, expr string, enclosing func(file strin
 			if from == nil || from.Key == in.Key && f == e.File || f == e.File && from.Name == in.Name && from.Line == line {
 				continue
 			}
-			got := e
-			got.File, got.Line, got.From, got.Symbol = f, line, from.Qualified, from.Key
-			given := inside
-			given.bound = map[string]string{}
-			for i, p := range decl.params {
-				v := ""
-				if strings.Contains(shape, "\x01"+itoa(i)+"\x01") {
-					v = x.eval(javaAt{file: f, to: x.offset(f, line+1)}, args[i], 0)
-				}
-				if v == "" {
-					v = "{}"
-				}
-				given.bound[p] = v
-			}
-			target, p, read := x.builtAt(given, expr)
-			if !read || !fixedSegment(NormalPath(p)) {
-				// It hands on what it is given itself.
-				for i, a := range args {
-					if !javaIdent.MatchString(a) || !strings.Contains(shape, "\x01"+itoa(i)+"\x01") {
-						continue
-					}
-					if more, ok := x.viaHelper(got, a, enclosing, depth+1); ok && x.wholeURL(more) {
-						out = append(out, more...)
-						read = false
-						break
-					}
-				}
-				if !read {
-					continue
-				}
-			}
-			got.Target, got.Path, got.Key = target, p, Key(e.Method, p)
-			out = append(out, got)
+			visit(f, line, args, from)
 		}
 	}
-	return out, len(out) > 0
 }

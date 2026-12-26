@@ -481,7 +481,9 @@ func (t *tracer) down(n *TraceNode, depth int, seen map[string]bool) {
 		c.Key = boundary.MaskKey(c.Target, c.Key)
 		call.Key = linkserver.CleanName(c.Key, 1024)
 		by := ""
+		shown := boundary.MaskPath(c.Target, linkserver.CleanName(c.Path, 1024))
 		if name, a, ok := t.settingValues().address(n.Repo, c.File, c.Target); ok {
+			shown = boundary.WrittenUnder(a.Path, c.Key, shown)
 			c.Target, c.Key = a.Target, boundary.UnderPath(a.Path, c.Key)
 			call.Target, call.Key = a.Target, c.Key
 			by = bySetting(linkserver.Site{Setting: name, SetIn: a.From.File + ":" + strconv.Itoa(a.From.Line)})
@@ -510,7 +512,7 @@ func (t *tracer) down(n *TraceNode, depth int, seen map[string]bool) {
 			if t.err != nil && !out {
 				note = unanswered(t.err)
 			}
-			n.Calls = append(n.Calls, &TraceNode{Route: routeOfKey(call.Key), Key: call.Key, Call: call, Note: note})
+			n.Calls = append(n.Calls, &TraceNode{Route: routeWritten(call.Key, shown), Key: call.Key, Call: call, Note: note})
 			continue
 		}
 		for _, s := range servers {
@@ -678,6 +680,15 @@ func routeShown(name string) string {
 		return name
 	}
 	return verb + " /" + path
+}
+
+// routeWritten is routeOfKey with the path as the code or a setting has it:
+// keys are in lower case, to match whatever case either side uses.
+func routeWritten(key, path string) string {
+	if method, _, ok := strings.Cut(routeOfKey(key), " "); ok && path != "" && strings.HasPrefix(key, "http:") {
+		return method + " " + path
+	}
+	return routeOfKey(key)
 }
 
 // routeOfKey is a key as a person writes the route: "GET /carts/{}".

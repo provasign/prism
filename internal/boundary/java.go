@@ -576,6 +576,7 @@ const (
 var (
 	webClientVerb = regexp.MustCompile(`\.\s*(get|post|put|delete|patch|head|options)\s*\(\s*\)`)
 	webClientBase = regexp.MustCompile(`(?:WebClient|RestClient)\s*\.\s*create\s*\(\s*("(?:[^"\\]|\\.)*"|[A-Za-z_][A-Za-z0-9_.]*)\s*\)|\.\s*(?:baseUrl|rootUri)\s*\(\s*("(?:[^"\\]|\\.)*"|[A-Za-z_][A-Za-z0-9_.]*(?:\(\s*(?:"[^"]*")?\s*\))?)\s*\)`)
+	exchangeVerb  = regexp.MustCompile(`\.\s*(?:exchange|execute)\s*\(.*?,\s*([a-z]\w*)\s*,`)
 	httpMethodArg = regexp.MustCompile(`HttpMethod\s*\.\s*(GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS)\b`)
 )
 
@@ -615,7 +616,11 @@ func javaCall(x *javaFiles, r Ref, byName map[[2]string]*Symbol, res *Result) {
 		} else if m := httpMethodArg.FindStringSubmatch(stmt); m != nil && method == "" {
 			e.Method = m[1]
 		}
-		if calls, found := x.viaHelper(e, arg, x.within, 0); found {
+		verb := ""
+		if m := exchangeVerb.FindStringSubmatch(stmt); m != nil && e.Method == "*" {
+			verb = m[1]
+		}
+		if calls, found := x.viaHelper(e, arg, verb, x.within, 0); found {
 			res.Endpoints = append(res.Endpoints, calls...)
 			return
 		}

@@ -82,7 +82,7 @@ app.get('/desk', async function desk(req, res) {
 		"helm_deploy/values-dev.yaml":  values("https://orders-dev.example.com", "https://hooks.chat.example/services/T01ABCDEF/"+secret),
 		"helm_deploy/values-prod.yaml": values("https://orders.example.com", "https://hooks.chat.example/services/T01ABCDEF/"+secret),
 		"app.js": server + "app.get('/site', async function site(req, res) {\n  await fetch(`${process.env.ORDERS_API_URL}/v1/orders`);\n  await fetch(process.env.CHAT_WEBHOOK_URL, { method: 'POST' });\n" +
-			"  await fetch('https://hooks.chat.example/services/T01ABCDEF/" + secret + "', { method: 'POST' });\n  await fetch('http://printer:9000/print');\n});\n"})
+			"  await fetch('https://hooks.chat.example/services/T01ABCDEF/" + secret + "', { method: 'POST' });\n  await fetch('http://printer:9000/Print/{id}/Now');\n});\n"})
 	filepath.WalkDir(filepath.Join(base, "store"), func(p string, d fs.DirEntry, err error) error {
 		if err == nil && !d.IsDir() {
 			f, _ := os.Open(p)
@@ -111,7 +111,7 @@ app.get('/desk', async function desk(req, res) {
 	down := trace("GET /desk", "--down")
 	const prod = "set at example.org/shop/desk:config/env/PROD.properties:"
 	requireLines(t, down,
-		"-> POST /notices/n1  called at example.org/shop/desk:app.js:4: outside the organisation: notice.partner.com, as example.org/platform/map:prism-services.yaml:7 says; by partner.notice.url, "+prod+"1",
+		"-> POST /notices/N1  called at example.org/shop/desk:app.js:4: outside the organisation: notice.partner.com, as example.org/platform/map:prism-services.yaml:7 says; by partner.notice.url, "+prod+"1",
 		"-> POST /s  called at example.org/shop/desk:app.js:5: outside the organisation: status.lender.net,",
 		"-> GET /v1/orders  called at example.org/shop/desk:app.js:6  [service orders by orders.url, set at example.org/platform/map:prism-services.yaml:3]",
 		"mixed.url leads to different places: a.example.net (example.org/shop/desk:config/env/PROD.properties:4), b.example.org (example.org/shop/desk:config/env/UAT.properties:4)",
@@ -119,7 +119,7 @@ app.get('/desk', async function desk(req, res) {
 		"-> GET /portal/v1/jobs  called at example.org/shop/desk:app.js:9  [service portal by PORTAL_API_URL, set at example.org/platform/map:prism-services.yaml:6]")
 	requireLines(t, trace("GET /site", "--down"),
 		"-> GET /v1/orders  called at example.org/shop/site:app.js:3  [service orders by ORDERS_API_URL, set at example.org/platform/map:prism-services.yaml:3]",
-		"-> POST /services/{}/{}", "no uploaded repository serves it; it goes to printer")
+		"-> POST /services/{}/{}", "-> GET /Print/{}/Now", "no uploaded repository serves it; it goes to printer")
 	requireLines(t, trace("GET /v1/orders", "--up"), "<- example.org/shop/desk:app.js:6")
 	requireLines(t, trace("GET /portal/v1/jobs", "--up"), "<- example.org/shop/desk:app.js:9")
 }

@@ -328,12 +328,13 @@ func (x *javaFiles) receiverBase(file, receiver, kind string) string {
 var (
 	javaApache   = regexp.MustCompile(`\bnew\s+(?:Http(Get|Post|Put|Delete|Patch|Head)|(Get|Post|Put|Delete|Head)Method)\s*\(`)
 	javaNetURL   = regexp.MustCompile(`\bnew\s+URL\s*\(`)
-	javaSetVerb  = regexp.MustCompile(`\bsetRequestMethod\s*\(\s*"(\w+)"`)
+	javaSetVerb  = regexp.MustCompile(`\bsetRequestMethod\s*\(\s*(?:"(\w+)"|([A-Za-z_][\w.]*)\s*\))`)
 	javaNetReq   = regexp.MustCompile(`\bHttpRequest\s*\.\s*newBuilder\s*\(`)
 	javaURICall  = regexp.MustCompile(`\.\s*(?:uri|url)\s*\(`)
-	javaNetVerb  = regexp.MustCompile(`\.\s*(GET|POST|PUT|DELETE|HEAD)\s*\(|\.\s*method\s*\(\s*"(\w+)"`)
+	javaNetVerb  = regexp.MustCompile(`\.\s*(GET|POST|PUT|DELETE|HEAD)\s*\(|\.\s*method\s*\(\s*(?:"(\w+)"|([A-Za-z_][\w.]*)\s*[,)])`)
 	javaOkHTTP   = regexp.MustCompile(`\bnew\s+Request\s*\.\s*Builder\s*\(\s*\)`)
 	javaOkVerb   = regexp.MustCompile(`\.\s*(get|post|put|delete|patch|head)\s*\(`)
+	javaOkMethod = regexp.MustCompile(`\.\s*method\s*\(\s*(?:"(\w+)"|([A-Za-z_][\w.]*)\s*[,)])`)
 	javaTarget   = regexp.MustCompile(`\.\s*(?:target|resource)\s*\(`)
 	javaSubPath  = regexp.MustCompile(`\.\s*path\s*\(`)
 	javaOldMarks = []string{"org.apache.http", "org.apache.hc", "org.apache.commons.httpclient", "HttpURLConnection", "HttpsURLConnection", "URLConnection", "java.net.http", "okhttp", ".ws.rs.client", "com.sun.jersey.api.client"}
@@ -347,28 +348,9 @@ func (x *javaFiles) sourceCalls(file string, enclosing func(file string, line in
 		return
 	}
 	add := func(method, expr, more, framework string, at int) {
-		line := 1 + strings.Count(text[:at], "\n")
-		target, p, ok := x.address(file, expr, line)
-		if more == "" && (!ok || !fixedSegment(NormalPath(p))) {
-			e := Endpoint{Role: Calls, Method: method, Framework: framework, File: file, Line: line}
-			if calls, found := x.viaHelper(e, expr, enclosing, 0); found {
-				res.Endpoints = append(res.Endpoints, calls...)
-				return
-			}
-		}
-		if !ok {
-			res.Gaps = append(res.Gaps, Gap{file, line, "the URL of the " + framework + " call is built at run time"})
-			return
-		}
-		if more != "" {
-			p = joinPath(p, more)
-		}
-		e := Endpoint{Role: Calls, Method: method, Path: p, Key: Key(method, p), Target: target, Framework: framework, File: file, Line: line}
-		if s := enclosing(file, line); s != nil {
-			e.From, e.Symbol = s.Qualified, s.Key
-		}
-		res.Endpoints = append(res.Endpoints, e)
+		x.sourceCall(Endpoint{Role: Calls, Method: method, Framework: framework, File: file, Line: 1 + strings.Count(text[:at], "\n")}, expr, more, enclosing, res)
 	}
+	whole := func(at, made int, again string) string { return javaBuilding(text, at, made, again) }
 	// rest is the code from an offset to the end of its statement.
 	rest := func(at int) string {
 		end := strings.IndexByte(text[at:], ';')
@@ -407,7 +389,7 @@ func (x *javaFiles) sourceCalls(file string, enclosing func(file string, line in
 			}
 			verb := "GET"
 			if m := javaSetVerb.FindStringSubmatch(after); m != nil {
-				verb = strings.ToUpper(m[1])
+				verb = strings.ToUpper(m[1]) + m[2]
 			} else if strings.Contains(after, "setDoOutput(true)") {
 				verb = "POST"
 			}
@@ -427,8 +409,8 @@ func (x *javaFiles) sourceCalls(file string, enclosing func(file string, line in
 				}
 			}
 			verb := "GET"
-			if m := javaNetVerb.FindStringSubmatch(stmt); m != nil {
-				verb = strings.ToUpper(m[1] + m[2])
+			if m := javaNetVerb.FindStringSubmatch(whole(loc[0], loc[1], "newBuilder")); m != nil {
+				verb = strings.ToUpper(m[1]+m[2]) + m[3]
 			}
 			if arg != "" {
 				add(verb, arg, "", "java-net", loc[0])
@@ -443,7 +425,9 @@ func (x *javaFiles) sourceCalls(file string, enclosing func(file string, line in
 				continue
 			}
 			verb := "GET"
-			if m := javaOkVerb.FindStringSubmatch(stmt); m != nil {
+			if m := javaOkMethod.FindStringSubmatch(whole(loc[0], loc[1], "new Request")); m != nil {
+				verb = strings.ToUpper(m[1]) + m[2]
+			} else if m := javaOkVerb.FindStringSubmatch(whole(loc[0], loc[1], "new Request")); m != nil {
 				verb = strings.ToUpper(m[1])
 			}
 			if args, _ := javaArgs(stmt, u[1]); len(args) > 0 {
@@ -475,4 +459,71 @@ func (x *javaFiles) sourceCalls(file string, enclosing func(file string, line in
 			}
 		}
 	}
+}
+
+// sourceCall records a request to the URL an expression is, with more of a
+// path after it. e has its method; one that is not written there is a word,
+// the parameter it is.
+func (x *javaFiles) sourceCall(e Endpoint, expr, more string, enclosing func(file string, line int) *Symbol, res *Result) {
+	target, p, ok := x.address(e.File, expr, e.Line)
+	verb := ""
+	if !httpVerb(e.Method) {
+		if v, known := x.verb(e.File, e.Method); known {
+			e.Method = v
+		} else {
+			e.Method, verb = "*", e.Method
+		}
+	}
+	// "/api" + path: what follows is no segment of its own.
+	whole := NormalPath(p)
+	ends := strings.HasSuffix(whole, "{}") && !strings.HasSuffix(whole, "/{}")
+	if more == "" && (!ok || ends || !fixedSegment(whole)) {
+		if calls, found := x.viaHelper(e, expr, verb, enclosing, 0); found {
+			res.Endpoints = append(res.Endpoints, calls...)
+			return
+		}
+	}
+	if !ok {
+		res.Gaps = append(res.Gaps, Gap{e.File, e.Line, "the URL of the " + e.Framework + " call is built at run time"})
+		return
+	}
+	if more != "" {
+		p = joinPath(p, more)
+	}
+	if target == "{}" {
+		target = "" // "https://" + host
+	}
+	e.Path, e.Target = p, target
+	if s := enclosing(e.File, e.Line); s != nil {
+		e.From, e.Symbol = s.Qualified, s.Key
+	}
+	verbs := []string{e.Method}
+	if verb != "" {
+		if given := x.verbsGiven(e, verb, enclosing); len(given) > 0 {
+			verbs = given
+		}
+	}
+	for _, v := range verbs {
+		e.Method, e.Key = v, Key(v, p)
+		res.Endpoints = append(res.Endpoints, e)
+	}
+}
+
+// javaBuilding is the code from an offset that a request's builder, kept in
+// a variable, is finished in: b.method("POST", body) on a line of its own.
+// It ends where the next is made.
+func javaBuilding(text string, at, made int, again string) string {
+	stmt := text[at:min(len(text), at+2500)]
+	if end := strings.IndexByte(stmt, ';'); end >= 0 && strings.Contains(stmt[:end], ".build(") {
+		return stmt[:end]
+	}
+	if i := strings.Index(stmt[min(made-at, len(stmt)):], again); i >= 0 {
+		stmt = stmt[:made-at+i]
+	}
+	for _, close := range []string{"\n    }\n", "\n\t}\n"} {
+		if i := strings.Index(stmt, close); i >= 0 {
+			stmt = stmt[:i]
+		}
+	}
+	return stmt
 }
