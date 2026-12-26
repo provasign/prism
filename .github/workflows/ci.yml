@@ -44,7 +44,7 @@ jobs:
       # the offline run answers and no test needs the network. Bump the
       # key when a new Maven on the runners wants other plugin versions.
       - name: Maven repository for the Java tests
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.m2/repository
           key: m2-${{ runner.os }}-${{ runner.arch }}-v1
