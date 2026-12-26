@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 	"unicode"
@@ -27,6 +28,7 @@ import (
 type operation struct {
 	method, path, id string
 	line             int
+	tags             []string
 }
 
 var openAPIMethods = map[string]bool{"get": true, "put": true, "post": true, "delete": true, "patch": true, "head": true, "options": true}
@@ -163,13 +165,18 @@ func readSpecYAML(lines []string) (base string, ops []operation, ok bool) {
 	section := ""
 	pathIndent, methodIndent := -1, -1
 	path := ""
+	inTags := false
 	for i, raw := range lines {
 		line := strings.TrimRight(raw, " \t\r")
 		trimmed := strings.TrimLeft(line, " ")
 		key, value, isKey := yamlKey(trimmed)
 		if !isKey {
+			if tag, item := strings.CutPrefix(trimmed, "- "); item && inTags {
+				ops[len(ops)-1].tags = append(ops[len(ops)-1].tags, strings.Trim(strings.TrimSpace(tag), `"'`))
+			}
 			continue
 		}
+		inTags = false
 		indent := len(line) - len(trimmed)
 		if indent == 0 && !strings.HasPrefix(trimmed, "- ") {
 			section, pathIndent, methodIndent, path = key, -1, -1, ""
@@ -201,6 +208,13 @@ func readSpecYAML(lines []string) (base string, ops []operation, ok bool) {
 				}
 			case path != "" && key == "operationId" && len(ops) > 0 && ops[len(ops)-1].path == path && ops[len(ops)-1].id == "":
 				ops[len(ops)-1].id = value
+			case path != "" && key == "tags" && len(ops) > 0 && ops[len(ops)-1].path == path && len(ops[len(ops)-1].tags) == 0:
+				inTags = value == ""
+				if list, inline := strings.CutPrefix(value, "["); inline {
+					for _, t := range strings.Split(strings.TrimSuffix(list, "]"), ",") {
+						ops[len(ops)-1].tags = append(ops[len(ops)-1].tags, strings.Trim(strings.TrimSpace(t), `"'`))
+					}
+				}
 			}
 		}
 	}
@@ -252,7 +266,8 @@ func readSpecJSON(lines []string) (base string, ops []operation, ok bool) {
 				continue
 			}
 			var op struct {
-				ID string `json:"operationId"`
+				ID   string   `json:"operationId"`
+				Tags []string `json:"tags"`
 			}
 			_ = json.Unmarshal(doc.Paths[p][m], &op)
 			line := at
@@ -261,7 +276,7 @@ func readSpecJSON(lines []string) (base string, ops []operation, ok bool) {
 					line = l
 				}
 			}
-			ops = append(ops, operation{method: strings.ToUpper(m), path: p, id: op.ID, line: line})
+			ops = append(ops, operation{method: strings.ToUpper(m), path: p, id: op.ID, line: line, tags: op.Tags})
 		}
 	}
 	return base, ops, true
@@ -275,23 +290,53 @@ func handlerName(op operation) string {
 	if id == "" {
 		id = op.path + " " + op.method // /accounts/{id} GET -> accountsIdGet
 	}
+	return lettersOf(id)
+}
+
+// lettersOf is a name without case or punctuation.
+func lettersOf(s string) string {
 	return strings.Map(func(r rune) rune {
 		if unicode.IsLetter(r) || unicode.IsDigit(r) {
 			return unicode.ToLower(r)
 		}
 		return -1
-	}, id)
+	}, s)
+}
+
+// apiClass is a class that can hold a generated API's handlers.
+type apiClass struct {
+	sym *Symbol
+	// api is the generated interface it implements without "Api" or
+	// "ApiDelegate" ("Orders"), "" for a controller that names none.
+	api string
+	// version is the API version it is for ("2"), "" when nothing says.
+	version string
+}
+
+var versionMark = regexp.MustCompile(`(?:^|[^A-Za-z0-9])[vV](\d+)(?:[^A-Za-z0-9]|$)|[a-z0-9]V(\d+)(?:[^0-9a-z]|$)`)
+
+var nameVersion = regexp.MustCompile(`V\d+$`)
+
+// versionIn is the API version a name or a path carries: "2" of
+// OrdersControllerV2, com.acme.v2.orders and /orders/v2.
+func versionIn(s string) string {
+	if m := versionMark.FindStringSubmatch(s); m != nil {
+		return m[1] + m[2]
+	}
+	return ""
 }
 
 // handlerClasses are the classes that can hold a generated API's handlers:
 // a controller, or an implementation of a generated Api or ApiDelegate
 // interface.
-func handlerClasses(syms []Symbol, read func(string) []string) map[[2]string]bool {
-	out := map[[2]string]bool{}
-	for _, s := range syms {
+func handlerClasses(syms []Symbol, read func(string) []string) map[[2]string]*apiClass {
+	out := map[[2]string]*apiClass{}
+	for i := range syms {
+		s := &syms[i]
 		if s.Kind != "class" || isTestFile(s.File) {
 			continue
 		}
+		c := &apiClass{sym: s}
 		is := false
 		for _, a := range s.Annotations {
 			if name, _ := annotation(a); name == "RestController" || name == "Controller" || name == "Path" {
@@ -299,28 +344,60 @@ func handlerClasses(syms []Symbol, read func(string) []string) map[[2]string]boo
 			}
 		}
 		lines := read(s.File)
-		for n := s.Line; !is && n >= 1 && n <= len(lines) && n <= s.End && n < s.Line+40; n++ {
+		face := ""
+		for n := s.Line; n >= 1 && n <= len(lines) && n <= s.End && n < s.Line+40; n++ {
 			if strings.HasPrefix(strings.TrimSpace(lines[n-1]), "@") {
 				continue // an annotation may hold a brace of its own
 			}
-			if i := strings.Index(lines[n-1], " implements "); i >= 0 {
-				for _, t := range strings.FieldsFunc(lines[n-1][i+12:], func(r rune) bool { return r == ',' || r == ' ' || r == '{' || r == '<' }) {
-					is = is || strings.HasSuffix(t, "Api") || strings.HasSuffix(t, "ApiDelegate")
+			if i := strings.Index(" "+lines[n-1], " implements "); i >= 0 {
+				for _, t := range strings.FieldsFunc((" " + lines[n-1])[i+12:], func(r rune) bool { return r == ',' || r == ' ' || r == '{' || r == '<' || r == '\t' || r == '\r' }) {
+					for _, end := range []string{"ApiDelegate", "Api"} {
+						if name, ok := strings.CutSuffix(t, end); ok && face == "" {
+							face, is = t, true
+							c.api = nameVersion.ReplaceAllString(name[strings.LastIndexByte(name, '.')+1:], "")
+						}
+					}
 				}
 			}
 			if strings.Contains(lines[n-1], "{") {
 				break
 			}
 		}
-		if is {
-			out[[2]string{s.File, s.Qualified}] = true
+		if !is {
+			continue
 		}
+		// Its version: in its own name, in the package of the interface it
+		// implements, or in its own.
+		c.version = versionIn(s.Name)
+		if c.version == "" && face != "" {
+			for _, l := range lines {
+				if t := strings.TrimSpace(l); strings.HasPrefix(t, "import ") && strings.HasSuffix(t, "."+face+";") {
+					c.version = versionIn(t)
+				}
+			}
+		}
+		if c.version == "" {
+			c.version = versionIn(s.File)
+		}
+		out[[2]string{s.File, s.Qualified}] = c
 	}
 	return out
 }
 
 func isTestFile(file string) bool {
 	return strings.Contains("/"+file, "/src/test/") || strings.HasSuffix(file, "Test.java") || strings.HasSuffix(file, "Tests.java") || strings.HasSuffix(file, "IT.java")
+}
+
+// apiHandler is a method that may handle an operation.
+type apiHandler struct {
+	*Symbol
+	class *apiClass
+}
+
+// specDoc is one OpenAPI document, read.
+type specDoc struct {
+	file, base, version string
+	ops                 []operation
 }
 
 // OpenAPI finds the routes the repository's OpenAPI documents declare and
@@ -332,56 +409,200 @@ func OpenAPI(specs func() []string, syms []Symbol, read func(file string) []stri
 	if len(classes) == 0 {
 		return res
 	}
-	handlers := map[string][]*Symbol{} // normalized method name
+	handlers := map[string][]apiHandler{} // normalized method name
 	for i := range syms {
 		s := &syms[i]
-		if s.Kind == "method" && classes[[2]string{s.File, s.Parent}] {
+		if s.Kind != "method" {
+			continue
+		}
+		if c := classes[[2]string{s.File, s.Parent}]; c != nil {
 			n := handlerName(operation{id: s.Name})
-			handlers[n] = append(handlers[n], s)
+			handlers[n] = append(handlers[n], apiHandler{s, c})
 		}
 	}
 	if len(handlers) == 0 {
 		return res
 	}
+	var docs []specDoc
+	versions := map[string]map[string]bool{} // operation -> the versions its documents are of
 	for _, file := range specs() {
 		base, ops, ok := readSpec(file, read(file))
 		if !ok {
 			continue
 		}
+		d := specDoc{file: file, base: base, ops: ops, version: versionIn(file)}
+		if d.version == "" {
+			d.version = versionIn(base)
+		}
+		docs = append(docs, d)
+		for _, op := range ops {
+			n := handlerName(op)
+			if versions[n] == nil {
+				versions[n] = map[string]bool{}
+			}
+			v := d.version
+			if v == "" {
+				v = versionIn(op.path)
+			}
+			versions[n][v] = true
+		}
+	}
+	x := &javaFiles{read: read, lines: map[string][]string{}, consts: map[string]map[string]string{}}
+	for _, d := range docs {
 		unhandled := 0
 		var shapes map[[2]string][2]string
 		var schemas map[string][]string
-		for _, op := range ops {
-			hs := handlers[handlerName(op)]
-			if len(hs) != 1 {
+		for _, op := range d.ops {
+			hs := handlersOf(op, d, handlers[handlerName(op)], versions[handlerName(op)])
+			if len(hs) == 0 {
 				unhandled++
 				continue
 			}
-			h := hs[0]
-			full := joinPath(base, op.path)
-			e := Endpoint{Role: Serves, Method: op.method, Path: full, Key: Key(op.method, full),
-				Framework: "openapi", File: file, Line: op.line, From: h.Qualified, Symbol: h.Key, home: h.File}
-			// The document says what the operation takes and gives; the
-			// handler's own types are generated from it.
-			if shapes == nil {
-				shapes, schemas = specShapes(read(file))
+			for _, h := range hs {
+				if isMapping(withInherited(h.Symbol).Annotations) {
+					continue // the code says where it is served
+				}
+				prefixes, mapped, ok := x.apiPrefixes(h, hs, d.base)
+				if v := versionIn(joinPath(d.base, op.path)); ok && !mapped && v != "" && h.class.version != "" && v != h.class.version {
+					res.Gaps = append(res.Gaps, Gap{h.File, h.Line, h.Qualified + " is for version " + h.class.version + " of an operation whose document is served as version " + v})
+					continue
+				}
+				if !ok {
+					res.Gaps = append(res.Gaps, Gap{h.File, h.Line, "the path of " + h.class.sym.Qualified + " is not a literal or a constant of this file"})
+					continue
+				}
+				// The document says what the operation takes and gives; the
+				// handler's own types are generated from it.
+				if shapes == nil {
+					shapes, schemas = specShapes(read(d.file))
+				}
+				for _, prefix := range prefixes {
+					full := joinPath(prefix, op.path)
+					e := Endpoint{Role: Serves, Method: op.method, Path: full, Key: Key(op.method, full),
+						Framework: "openapi", File: d.file, Line: op.line, From: h.Qualified, Symbol: h.Key, home: h.File}
+					if io := shapes[[2]string{op.method, op.path}]; io[0] != "" || io[1] != "" {
+						e.Shape = &Shape{Request: io[0], Response: io[1]}
+						e.Shape.Types = collectTypes(io[:], func(name string) ([]string, bool) {
+							f, ok := schemas[name]
+							return append([]string{}, f...), ok && name != "array" && name != "of"
+						})
+					}
+					res.Endpoints = append(res.Endpoints, e)
+				}
 			}
-			if io := shapes[[2]string{op.method, op.path}]; io[0] != "" || io[1] != "" {
-				e.Shape = &Shape{Request: io[0], Response: io[1]}
-				e.Shape.Types = collectTypes(io[:], func(name string) ([]string, bool) {
-					f, ok := schemas[name]
-					return append([]string{}, f...), ok && name != "array" && name != "of"
-				})
-			}
-			res.Endpoints = append(res.Endpoints, e)
 		}
 		if unhandled > 0 {
-			res.Gaps = append(res.Gaps, Gap{file, 1, fmt.Sprintf("%d of %d operation(s) have no single handler in this repository: an API it calls, or handlers that are generated or named differently", unhandled, len(ops))})
+			res.Gaps = append(res.Gaps, Gap{d.file, 1, fmt.Sprintf("%d of %d operation(s) have no single handler in this repository: an API it calls, or handlers that are generated or named differently", unhandled, len(d.ops))})
 		}
 	}
 	placeServices(&res, read)
 	res.sort()
 	return res
+}
+
+// handlersOf picks, among the methods named as an operation, those that
+// handle it. One is it. Several are all it when they implement the same
+// generated interface: the controllers of two versions of an API, or a
+// controller and the delegate it hands on to. Methods of unrelated classes
+// that share a name are not told apart, unless one's interface is named
+// after the operation's tag or path.
+func handlersOf(op operation, d specDoc, all []apiHandler, versions map[string]bool) []apiHandler {
+	if len(all) > 1 {
+		apis := map[string]bool{}
+		var implementing []apiHandler
+		for _, h := range all {
+			if h.class.api != "" {
+				apis[lettersOf(h.class.api)] = true
+				implementing = append(implementing, h)
+			}
+		}
+		if len(apis) > 1 {
+			named := map[string]bool{}
+			for _, t := range op.tags {
+				named[lettersOf(t)] = true
+			}
+			if len(op.tags) == 0 {
+				first, _, _ := strings.Cut(strings.TrimPrefix(op.path, "/"), "/")
+				named[lettersOf(first)] = true
+			}
+			var of []apiHandler
+			for _, h := range implementing {
+				if named[lettersOf(h.class.api)] {
+					of = append(of, h)
+				}
+			}
+			implementing = of
+		}
+		if len(implementing) == 0 {
+			return nil
+		}
+		all = implementing
+	}
+	// Several documents declare the operation, one for each version: a
+	// handler that says its version belongs to that one's, and one that
+	// does not say, to those nobody else says he is for.
+	version := d.version
+	if version == "" {
+		version = versionIn(op.path)
+	}
+	if len(versions) < 2 || version == "" {
+		return all
+	}
+	var exact, silent []apiHandler
+	for _, h := range all {
+		switch {
+		case h.class.version == version:
+			exact = append(exact, h)
+		case !versions[h.class.version] || h.class.version == "":
+			silent = append(silent, h)
+		}
+	}
+	if len(exact) > 0 {
+		return exact
+	}
+	return silent
+}
+
+// apiPrefixes are the paths a handler's operations are served under: what
+// its class is mapped at, else what the controller that hands on to it is,
+// else what the document's server says. mapped is whether the code said it.
+func (x *javaFiles) apiPrefixes(h apiHandler, group []apiHandler, base string) (prefixes []string, mapped, ok bool) {
+	order := []apiHandler{h}
+	for _, g := range group {
+		if g.class != h.class && g.class.version == h.class.version {
+			order = append(order, g)
+		}
+	}
+	for _, g := range order {
+		m, found := x.springMapping(g.File, withInherited(g.class.sym).Annotations)
+		if !found {
+			continue
+		}
+		if !m.ok {
+			return nil, true, false
+		}
+		if len(m.paths) > 1 || m.paths[0] != "" {
+			return m.paths, true, true
+		}
+	}
+	return []string{base}, false, true
+}
+
+// OfFile keeps the routes whose handler is in one file.
+func (r *Result) OfFile(file string) {
+	keep := r.Endpoints[:0]
+	for _, e := range r.Endpoints {
+		if e.home == file || e.home == "" && e.File == file {
+			keep = append(keep, e)
+		}
+	}
+	r.Endpoints = keep
+}
+
+// MayHandleAPI reports whether syms hold a class that can handle an
+// operation of an OpenAPI document.
+func MayHandleAPI(syms []Symbol, read func(string) []string) bool {
+	return len(handlerClasses(syms, read)) > 0
 }
 
 // Merge adds the routes of other that r does not already have for the

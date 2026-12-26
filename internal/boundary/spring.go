@@ -99,6 +99,32 @@ func springService(dir string, read func(string) []string) Service {
 	return svc
 }
 
+// springSettings are a module's Spring settings by name; the first file to
+// set one wins.
+func springSettings(dir string, read func(string) []string) map[string]string {
+	prefix := "src/main/resources/"
+	if dir != "" {
+		prefix = dir + "/" + prefix
+	}
+	out := map[string]string{}
+	for _, name := range springConfigFiles {
+		lines := read(prefix + name)
+		if lines == nil {
+			continue
+		}
+		keys := yamlKeys(lines)
+		if strings.HasSuffix(name, ".properties") {
+			keys = propertiesKeys(lines)
+		}
+		for k, v := range keys {
+			if _, set := out[k]; !set {
+				out[k] = v.text
+			}
+		}
+	}
+	return out
+}
+
 type configValue struct {
 	text string
 	line int

@@ -120,3 +120,49 @@ gap App/RequestProvider.cs:18 a URL built at run time`
 		t.Fatalf("calls:\n%s\nwant:\n%s", got, want)
 	}
 }
+
+// Only the argument a helper takes the method from says what it is: who is
+// asking, given first in each call, does not.
+func TestNodeHelperMethodSource(t *testing.T) {
+	client := func(signature, options string) string {
+		f := &jsFixture{}
+		f.file("client.ts", `const BASE = process.env.DRAFTS_URL;
+async function send(`+signature+`) {
+  const res = await fetch(`+"`${BASE}/api${path}`"+`, `+options+`);
+  return res.json();
+}
+export const draft = (user: User, body: Body) => send(user, '/drafts', { method: 'POST', body });
+export const task = (user: User, id: string) => send(user, `+"`/tasks/${encodeURIComponent(id)}`"+`);
+export const any = (user: User, init: Init) => send(user, '/any', init);
+`, "function send 2 5", "function draft 6 6", "function task 7 7", "function any 8 8")
+		return callsOf(f.run())
+	}
+	const draft = "POST /api/drafts to \"${DRAFTS_URL}\" client.ts:6 draft\n"
+	const task = "GET /api/tasks/{} to \"${DRAFTS_URL}\" client.ts:7 task\n"
+	const any = "gap client.ts:8 a call whose method is not written out"
+	for _, c := range []struct{ signature, options, want string }{
+		{"user: User, path: string, init: Init = {}", "{ ...init, headers: { 'x-user': user.id } }", draft + task + any},
+		{"user: User, path: string, init?: Init", "{ method: init?.method ?? 'GET', headers: auth(user) }", draft + task + any},
+		{"user: User, path: string, init?: Init", "init", draft + task + any},
+		{"user: User, path: string, init?: Init", "{ headers: auth(user), method: init?.method || 'PUT' }", draft + strings.Replace(task, "GET", "PUT", 1) + any},
+		{"user: User, path: string, body?: Body", "{ method: body ? 'POST' : 'GET', headers: auth(user) }", draft + task + "POST /api/any to \"${DRAFTS_URL}\" client.ts:8 any"},
+		{"user: User, path: string, body?: Body", "{ method: body === undefined ? 'GET' : 'POST' }", draft + task + "POST /api/any to \"${DRAFTS_URL}\" client.ts:8 any"},
+		{"user: User, path: string, body?: Body", "{ headers: auth(user) }", strings.Replace(draft, "POST", "GET", 1) + task + "GET /api/any to \"${DRAFTS_URL}\" client.ts:8 any"},
+	} {
+		if got := client(c.signature, c.options); got != c.want {
+			t.Errorf("send(%s) { fetch(…, %s) }:\n%s\nwant:\n%s", c.signature, c.options, got, c.want)
+		}
+	}
+	// A client class calls its own method.
+	f := &jsFixture{}
+	f.file("client.ts", `export class Client {
+  private async send(path: string, method = 'GET') {
+    return fetch('http://orders' + path, { method });
+  }
+  list() { return this.send('/orders'); }
+  drop(id: string) { return this.send('/orders/' + id, 'DELETE'); }
+}`, "class Client 1 7", "method Client.send 2 4", "method Client.list 5 5", "method Client.drop 6 6")
+	if got, want := callsOf(f.run()), "GET /orders to \"orders\" client.ts:5 Client.list\nDELETE /orders/{} to \"orders\" client.ts:6 Client.drop"; got != want {
+		t.Errorf("class:\n%s\nwant:\n%s", got, want)
+	}
+}

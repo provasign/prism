@@ -25,15 +25,16 @@ import (
 
 var (
 	jsRoute      = regexp.MustCompile(`\b(\w+)\s*\.\s*(get|post|put|delete|patch|all|head|options)\s*\(\s*(['"` + "`" + `A-Za-z_$])`)
-	jsServerNew  = regexp.MustCompile(`\b(\w+)\s*=\s*(?:await\s+)?(?:new\s+)?(?:express\s*\(|require\s*\(\s*['"](?:express|fastify)['"]\s*\)\s*\(|express\.Router\s*\(|Router\s*\(|[Ff]astify\s*\(|Hono\s*\(|KoaRouter\s*\(|restify\.createServer\s*\()`)
+	jsServerNew  = regexp.MustCompile(`\b(\w+)\s*=\s*(?:await\s+)?(?:new\s+)?(?:express\s*\(|require\s*\(\s*['"](?:express|fastify)['"]\s*\)\s*\(|express\.Router\s*\(|Router\s*\(|[Ff]astify\s*\(|Hono\s*\(|KoaRouter\s*\(|Koa\s*(?:<[^()]*>)?\s*\(|restify\.createServer\s*\()`)
 	jsServerArg  = regexp.MustCompile(`\(\s*(fastify|app|router|server|instance)\s*(?:[,):]|$)`)
 	jsUse        = regexp.MustCompile(`\b(\w+)\s*\.\s*(?:use|register|route)\s*\(`)
 	jsRouteObj   = regexp.MustCompile(`\b(\w+)\s*\.\s*route\s*\(\s*\{`)
 	jsRouteChain = regexp.MustCompile(`\b(\w+)\s*\.\s*route\s*\(\s*(['"` + "`" + `])`)
+	jsChained    = regexp.MustCompile(`^\)\s*\.\s*(get|post|put|delete|patch|all|head|options|use|param)\s*\(`)
 	jsChainVerb  = regexp.MustCompile(`\.\s*(get|post|put|delete|patch|all)\s*\(`)
 	jsRequire    = regexp.MustCompile(`(?:\b(?:const|let|var)\s+|,\s*)(\w+)\s*=\s*require\s*\(\s*['"]([^'"]+)['"]\s*\)`)
-	jsImport     = regexp.MustCompile(`\bimport\s+(?:\*\s+as\s+)?([\w$]+)\s+from\s+['"]([^'"]+)['"]`)
-	jsImportSome = regexp.MustCompile(`\bimport\s+\{([^}]*)\}\s+from\s+['"]([^'"]+)['"]`)
+	jsImport     = regexp.MustCompile(`\bimport\s+(?:\*\s+as\s+)?([\w$]+)(?:\s*,\s*\{[^}]*\})?\s+from\s+['"]([^'"]+)['"]`)
+	jsImportSome = regexp.MustCompile(`\bimport\s+(?:[\w$]+\s*,\s*)?\{([^}]*)\}\s+from\s+['"]([^'"]+)['"]`)
 	jsRequireIn  = regexp.MustCompile(`^require\s*\(\s*['"]([^'"]+)['"]\s*\)`)
 	jsFetch      = regexp.MustCompile(`(?:^|[^\w.$])fetch\s*\(`)
 	jsLibCall    = regexp.MustCompile(`(?:^|[^\w.$])(\$?\w+)\s*(?:\.\s*(get|post|put|delete|patch|head|request)\s*)?(?:<[^;(]*>)?\s*\(`)
@@ -142,10 +143,24 @@ type jsFile struct {
 	text    string
 	starts  []int
 	imports map[string]string // local name -> the module it is bound to, as written
+	named   map[string]string // local name -> its name in that module, when it is one of the module's names
+	// Read when asked for: see nodemount.go.
+	funcs              []jsFunc
+	routerAt, serverAt map[string][]int
+	params             map[string]bool // parameters another file hands a server to
+	loopList           []jsLoop
+	looped             bool
+}
+
+func (f *jsFile) given(param string) {
+	if f.params == nil {
+		f.params = map[string]bool{}
+	}
+	f.params[param] = true
 }
 
 func newJSFile(name string, lines []string) *jsFile {
-	f := &jsFile{name: name, lines: lines, imports: map[string]string{}}
+	f := &jsFile{name: name, lines: lines, imports: map[string]string{}, named: map[string]string{}}
 	var b strings.Builder
 	for _, l := range lines {
 		f.starts = append(f.starts, b.Len())
@@ -161,11 +176,10 @@ func newJSFile(name string, lines []string) *jsFile {
 	for _, m := range jsImport.FindAllStringSubmatch(f.text, -1) {
 		f.imports[m[1]] = m[2]
 	}
-	for _, m := range jsImportSome.FindAllStringSubmatch(f.text, -1) {
-		for _, part := range strings.Split(m[1], ",") {
-			fields := strings.Fields(part)
-			if len(fields) > 0 {
-				f.imports[fields[len(fields)-1]] = m[2] // { a as b }: b
+	for _, re := range []*regexp.Regexp{jsImportSome, jsReqSome} {
+		for _, m := range re.FindAllStringSubmatch(f.text, -1) {
+			for local, original := range jsNames(m[1]) {
+				f.imports[local], f.named[local] = m[2], original
 			}
 		}
 	}
@@ -182,8 +196,9 @@ type nodeScan struct {
 	read   func(string) []string
 	byFile map[string][]*Symbol
 	res    Result
-	mount  map[string]string // file -> the prefix its router is mounted at, by another file
-	nest   map[string]string // package directory -> NestJS global prefix
+	mount  map[jsScope][]string // what is mounted -> the paths it is mounted at
+	unsure map[jsScope]bool     // mounted, at a path that is not written out
+	nest   map[string]string    // package directory -> NestJS global prefix
 	// helpers are the functions that pass a parameter on as a URL.
 	helpers []jsHelper
 	seen    map[string]bool
@@ -204,7 +219,7 @@ func Node(files []string, packages func() []string, syms []Symbol, read func(fil
 // source files (NodeFiles); they are read only when a router of the given
 // files is mounted by none of them, to find the prefix it is mounted at.
 func NodePartial(files []string, others, packages func() []string, syms []Symbol, read func(file string) []string) Result {
-	n := &nodeScan{files: map[string]*jsFile{}, read: read, byFile: map[string][]*Symbol{}, mount: map[string]string{}, nest: map[string]string{}, seen: map[string]bool{}}
+	n := &nodeScan{files: map[string]*jsFile{}, read: read, byFile: map[string][]*Symbol{}, mount: map[jsScope][]string{}, unsure: map[jsScope]bool{}, nest: map[string]string{}, seen: map[string]bool{}}
 	for _, file := range files {
 		if !ReadsNode(file) {
 			continue
@@ -223,13 +238,7 @@ func NodePartial(files []string, others, packages func() []string, syms []Symbol
 			n.byFile[syms[i].File] = append(n.byFile[syms[i].File], &syms[i])
 		}
 	}
-	// Mounts are read before routes, and twice: a router mounted under a
-	// router that is itself mounted needs its parent's prefix first.
-	for pass := 0; pass < 3; pass++ {
-		for _, name := range n.order {
-			n.mounts(n.files[name])
-		}
-	}
+	n.mounts(n.order)
 	if others != nil && n.unmounted() {
 		all := append([]string{}, n.order...)
 		for _, file := range others() {
@@ -242,11 +251,7 @@ func NodePartial(files []string, others, packages func() []string, syms []Symbol
 			}
 		}
 		sort.Strings(all)
-		for pass := 0; pass < 3; pass++ {
-			for _, name := range all {
-				n.mounts(n.files[name])
-			}
-		}
+		n.mounts(all)
 	}
 	for _, name := range n.order {
 		n.axiosBase = n.axiosBase || strings.Contains(n.files[name].text, "defaults.baseURL")
@@ -263,13 +268,23 @@ func NodePartial(files []string, others, packages func() []string, syms []Symbol
 	return n.res
 }
 
-// unmounted reports whether a given file declares routes on a router
-// that no given file mounts.
+// unmounted reports whether a given file declares routes on a server it
+// did not make, or on a router, that no given file mounts.
 func (n *nodeScan) unmounted() bool {
 	for _, name := range n.order {
 		f := n.files[name]
-		if _, mounted := n.mount[name]; !mounted && len(f.servers()) > 0 && jsRoute.MatchString(f.text) {
-			return true
+		servers := f.servers()
+		for _, loc := range jsRoute.FindAllStringSubmatchIndex(f.text, -1) {
+			recv := f.text[loc[2]:loc[3]]
+			if !servers[recv] {
+				continue
+			}
+			if _, known, _ := n.bases(f, recv, loc[0]); !known {
+				return true
+			}
+			if len(f.made(false)[recv]) == 0 && len(n.mount[jsScope{f.name, f.owner(recv, loc[0]), recv}])+len(n.mount[jsScope{name, "", ""}]) == 0 {
+				return true
+			}
 		}
 	}
 	return false
@@ -279,9 +294,26 @@ func (n *nodeScan) unmounted() bool {
 // repository: "./routes/users" is routes/users.js, or its index.
 func (n *nodeScan) module(from *jsFile, spec string) string {
 	if !strings.HasPrefix(spec, ".") {
+		for _, base := range aliasBases(from.name, spec) {
+			if mod := n.moduleAt(base); mod != "" {
+				return mod
+			}
+		}
 		return ""
 	}
-	base := path.Join(path.Dir(from.name), spec)
+	return n.moduleAt(path.Join(path.Dir(from.name), spec))
+}
+
+func (n *nodeScan) moduleAt(base string) string {
+	// TypeScript's ES modules name the file they compile to.
+	if stem, ok := strings.CutSuffix(base, ".js"); ok && n.files[base] == nil {
+		for _, ext := range []string{".ts", ".tsx"} {
+			if n.files[stem+ext] != nil || n.read(stem+ext) != nil {
+				base = stem + ext
+				break
+			}
+		}
+	}
 	for _, suffix := range []string{"", ".js", ".ts", ".mjs", ".cjs", ".tsx", ".jsx", "/index.js", "/index.ts", "/index.mjs"} {
 		if n.files[base+suffix] != nil {
 			return base + suffix
@@ -484,6 +516,19 @@ func (n *nodeScan) variable(f *jsFile, name string, at, depth int) (string, bool
 		}
 		return unknown, false
 	} else if member {
+		// config.api.prefix: the property inside the one that holds it.
+		path := strings.Split(name, ".")
+		g := f
+		if spec, ok := f.imports[path[0]]; ok {
+			mod := n.module(f, spec)
+			if mod == "" {
+				return unknown, false
+			}
+			g = n.files[mod]
+		}
+		if v, lit, found := n.nested(g, path[1:], depth); found {
+			return orUnknown(v, unknown), lit
+		}
 		return unknown, false
 	}
 	// A name imported from a module: its value there.
@@ -525,6 +570,31 @@ func orUnknown(v, unknown string) string {
 	return v
 }
 
+// nested is the value of a property written inside the objects its path
+// names: api: { prefix: "/api" }.
+func (n *nodeScan) nested(f *jsFile, path []string, depth int) (v string, literal, found bool) {
+	from, to := 0, len(f.text)
+	for _, p := range path[:len(path)-1] {
+		loc := regexp.MustCompile(`(?:^|[\s{,])` + regexp.QuoteMeta(p) + `\s*:\s*\{`).FindStringIndex(f.text[from:to])
+		if loc == nil {
+			return "", false, false
+		}
+		open := from + loc[1] - 1
+		from, to = open+1, min(jsCloses(f.text, open), to)
+	}
+	last := path[len(path)-1]
+	loc := regexp.MustCompile(`(?:^|[\s{,])` + regexp.QuoteMeta(last) + `\s*:\s*`).FindStringIndex(f.text[from:to])
+	if loc == nil {
+		return "", false, false
+	}
+	init := initializer(f.text, from+loc[1])
+	if init == "" {
+		return "", false, false
+	}
+	v, literal = n.value(f, init, from, depth+1)
+	return v, literal, true
+}
+
 // property is the value given to a property name in a file:
 // `cartsUrl: "http://carts"`, `exports.cartsUrl = …`.
 func (n *nodeScan) property(f *jsFile, prop string, depth int) (v string, literal, found bool) {
@@ -553,6 +623,12 @@ func (f *jsFile) servers() map[string]bool {
 	}
 	for _, m := range jsServerArg.FindAllStringSubmatch(f.text, -1) {
 		out[m[1]] = true
+	}
+	for name := range f.made(false) {
+		out[name] = true
+	}
+	for name := range f.params {
+		out[name] = true
 	}
 	return out
 }
@@ -610,72 +686,11 @@ func (n *nodeScan) objectProp(f *jsFile, object, key string, at int) (string, bo
 	return v, lit || strings.HasPrefix(v, "${")
 }
 
-// mounts reads where a file mounts other routers: app.use("/api", router),
-// fastify.register(require("./routes/users"), { prefix: "/users" }).
-func (n *nodeScan) mounts(f *jsFile) {
-	if !strings.Contains(f.text, ".use") && !strings.Contains(f.text, ".register") {
-		return
-	}
-	for _, loc := range jsUse.FindAllStringSubmatchIndex(f.text, -1) {
-		args, _ := callArgs(f.text, loc[1], 3, jsString)
-		if len(args) < 2 {
-			continue
-		}
-		prefix, target := "", ""
-		if v, _, end, ok := jsString(args[0], 0); ok && strings.TrimSpace(args[0][end:]) == "" {
-			prefix, target = v, args[len(args)-1] // use("/api", [middleware,] router)
-			if len(args) > 2 && !jsIdent.MatchString(target) && !jsRequireIn.MatchString(target) {
-				target = args[1]
-			}
-		} else if p, ok := n.objectProp(f, args[1], "prefix", loc[0]); ok {
-			prefix, target = p, args[0] // register(plugin, { prefix: "/users" })
-		} else {
-			continue
-		}
-		spec := ""
-		if m := jsRequireIn.FindStringSubmatch(target); m != nil {
-			spec = m[1]
-		} else if s, ok := f.imports[strings.SplitN(target, ".", 2)[0]]; ok {
-			spec = s
-		}
-		if mod := n.module(f, spec); mod != "" && mod != f.name {
-			n.mount[mod] = joinPath(n.mount[f.name], prefix)
-		}
-	}
-}
-
-// localMounts are the routers of a file mounted on another of the same
-// file: api.use("/users", users).
-func (n *nodeScan) localMounts(f *jsFile, servers map[string]bool) map[string]string {
-	out := map[string]string{}
-	for pass := 0; pass < 2; pass++ {
-		for _, loc := range jsUse.FindAllStringSubmatchIndex(f.text, -1) {
-			args, _ := callArgs(f.text, loc[1], 3, jsString)
-			if len(args) < 2 {
-				continue
-			}
-			v, _, end, ok := jsString(args[0], 0)
-			if !ok || strings.TrimSpace(args[0][end:]) != "" {
-				continue
-			}
-			if child := args[len(args)-1]; servers[child] && child != f.text[loc[2]:loc[3]] {
-				out[child] = joinPath(out[f.text[loc[2]:loc[3]]], v)
-			}
-		}
-	}
-	return out
-}
-
 func (n *nodeScan) routes(f *jsFile) {
 	servers := f.servers()
 	clients := n.clients(f)
 	if len(servers) == 0 {
 		return
-	}
-	local := n.localMounts(f, servers)
-	base := n.mount[f.name]
-	if base == "" {
-		base = autoloadPrefix(f.name, f.text)
 	}
 	record := func(recv, method, pathExpr string, rest []string, at int) {
 		if _, client := clients[recv]; client || !servers[recv] {
@@ -693,15 +708,39 @@ func (n *nodeScan) routes(f *jsFile) {
 		if method == "ALL" {
 			method = "*"
 		}
+		bases, known, why := n.bases(f, recv, at)
+		if !known {
+			n.res.Gaps = append(n.res.Gaps, Gap{File: f.name, Line: line, Why: why})
+			return
+		}
 		h := n.handler(f, rest, line)
-		n.serve(f, method, joinPath(joinPath(base, local[recv]), v), "node", line, h, h == nil || h == n.enclosing(f.name, line))
+		for _, base := range bases {
+			n.serve(f, method, joinPath(base, v), "node", line, h, h == nil || h == n.enclosing(f.name, line))
+		}
 	}
 	for _, loc := range jsRoute.FindAllStringSubmatchIndex(f.text, -1) {
 		args, _ := callArgs(f.text, loc[1]-1, 6, jsString) // from the opening quote
-		if len(args) < 2 {
-			continue // one argument: a lookup (app.get("env")), not a route
+		if len(args) >= 2 {                                // one argument: a lookup (app.get("env")), not a route
+			record(f.text[loc[2]:loc[3]], strings.ToUpper(f.text[loc[4]:loc[5]]), args[0], args[1:], loc[0])
 		}
-		record(f.text[loc[2]:loc[3]], strings.ToUpper(f.text[loc[4]:loc[5]]), args[0], args[1:], loc[0])
+		// router.get("/a", a).post("/b", b)
+		if !servers[f.text[loc[2]:loc[3]]] {
+			continue
+		}
+		open := strings.LastIndexByte(f.text[:loc[1]], '(')
+		for end := jsCloses(f.text, open); end < len(f.text); {
+			m := jsChained.FindStringSubmatchIndex(f.text[end:min(len(f.text), end+400)])
+			if m == nil {
+				break
+			}
+			at, call := end+m[2], end+m[1]
+			if verb := f.text[at : end+m[3]]; verb != "use" && verb != "param" && verb != "route" {
+				if args, _ := callArgs(f.text, call, 6, jsString); len(args) >= 2 {
+					record(f.text[loc[2]:loc[3]], strings.ToUpper(verb), args[0], args[1:], at)
+				}
+			}
+			end = jsCloses(f.text, call-1)
+		}
 	}
 	// fastify.route({ method: "GET", url: "/x", handler })
 	for _, loc := range jsRouteObj.FindAllStringSubmatchIndex(f.text, -1) {
@@ -939,6 +978,9 @@ func sourceRoot(file string) string {
 
 func (n *nodeScan) call(f *jsFile, method, url string, literal bool, framework string, at int) {
 	line := f.line(at)
+	if strings.HasPrefix(url, "data:") || strings.HasPrefix(url, "blob:") {
+		return // no request leaves the page
+	}
 	if i := strings.IndexAny(url, "?#"); i >= 0 {
 		url = url[:i]
 	}
@@ -1020,7 +1062,7 @@ func (n *nodeScan) requestOf(f *jsFile, args []string, verb, base, framework str
 		options = obj
 		found := false
 		for _, key := range []string{"url", "uri"} {
-			if raw, ok := rawProp(obj, key); ok && helpers && n.helper(f, raw, obj, verb, base, framework, at, asIs) {
+			if raw, ok := rawProp(obj, key); ok && helpers && n.helper(f, raw, obj, "", verb, base, framework, at, asIs) {
 				return
 			}
 			if v, ok := n.objectProp(f, obj, key, at); ok {
@@ -1042,7 +1084,11 @@ func (n *nodeScan) requestOf(f *jsFile, args []string, verb, base, framework str
 		if len(args) > 1 {
 			options = object(args[1])
 		}
-		if helpers && n.helper(f, first, options, verb, base, framework, at, asIs) {
+		given := ""
+		if len(args) > 1 {
+			given = args[1]
+		}
+		if helpers && n.helper(f, first, options, given, verb, base, framework, at, asIs) {
 			return
 		}
 		url, literal = n.value(f, first, at, 0)

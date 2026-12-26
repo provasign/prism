@@ -32,6 +32,17 @@ type Symbol struct {
 	Annotations []string // as written, without "@": `GetMapping("/x")`
 	Key         string   // the symbol's cross-repository key, "" when it has none
 	ID          string   // the symbol's ID in the index, for walking the call graph
+	// Inherited: mapping annotations taken from a supertype that comes in a
+	// library, as the Java compiler read them.
+	Inherited []Inherited
+}
+
+// Inherited is what one outside supertype maps for a symbol: on a type,
+// what is on the supertype itself, or with Member on a method the type does
+// not declare; on a method, what is on the one it implements.
+type Inherited struct {
+	Owner, Member string
+	Annotations   []string
 }
 
 // Ref is a compiler-resolved reference to something outside the repository.
@@ -108,7 +119,7 @@ func (r *Result) sort() {
 }
 
 var (
-	pathVar    = regexp.MustCompile(`\{[^{}/]*\}|\$\{[^{}/]*\}|:[A-Za-z_][A-Za-z0-9_]*|\*+`)
+	pathVar    = regexp.MustCompile(`\{[^{}/]*\}|\$\{[^{}/]*\}|:[A-Za-z_][A-Za-z0-9_]*|\*+(?:[A-Za-z_][A-Za-z0-9_]*)?`)
 	manySlash  = regexp.MustCompile(`/{2,}`)
 	httpMethod = map[string]bool{"GET": true, "POST": true, "PUT": true, "DELETE": true, "PATCH": true, "HEAD": true, "OPTIONS": true, "*": true}
 )

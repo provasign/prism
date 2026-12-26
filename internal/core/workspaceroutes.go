@@ -202,7 +202,34 @@ func (h *Handler) changedTypes(ctx context.Context, syms []grove.SymbolRecord) c
 type routeLists struct {
 	root                                string
 	specs, protos, projects, packages   []string
+	web                                 []string
+	gotWeb                              bool
 	gotSpecs, gotProtos, gotProj, gotPk bool
+	// inherited: by symbol, the mappings Java code takes from libraries.
+	inherited    map[string][]boundary.Inherited
+	gotInherited bool
+}
+
+// readInherited reads them from the index. Without them (an index from an
+// older engine) a route mapped in a library is not found, as before.
+func (l *routeLists) readInherited(ctx context.Context) {
+	if l.gotInherited {
+		return
+	}
+	l.gotInherited = true
+	r, err := grove.OpenIndexReader(l.root)
+	if err != nil {
+		return
+	}
+	defer r.Close()
+	all, err := r.InheritedMappings(ctx)
+	if err != nil || len(all) == 0 {
+		return
+	}
+	l.inherited = make(map[string][]boundary.Inherited, len(all))
+	for id, list := range all {
+		l.inherited[id] = linkserver.BoundaryInherited(list)
+	}
 }
 
 func (l *routeLists) Specs() []string {
@@ -224,6 +251,13 @@ func (l *routeLists) Projects() []string {
 		l.projects, l.gotProj = boundary.ProjectFiles(l.root), true
 	}
 	return l.projects
+}
+
+func (l *routeLists) Web() []string {
+	if !l.gotWeb {
+		l.web, l.gotWeb = boundary.WebFiles(l.root), true
+	}
+	return l.web
 }
 
 func (l *routeLists) Packages() []string {
@@ -320,12 +354,19 @@ func (h *Handler) routesOfFile(ctx context.Context, file string, referring []str
 		}
 		return strings.Split(string(data), "\n")
 	}
+	java := languageOfFile(file) == "java"
+	if java {
+		lists.readInherited(ctx)
+	}
+	symbol := func(s grove.SymbolRecord) boundary.Symbol {
+		return boundary.Symbol{Kind: s.Kind, Name: s.Name, Qualified: s.QualifiedName, Parent: s.ParentSymbol,
+			File: s.FilePath, Line: s.Span.Start, End: s.Span.End, Annotations: s.Annotations, Inherited: lists.inherited[s.ID]}
+	}
 	bsyms := make([]boundary.Symbol, 0, len(recs))
 	for _, s := range recs {
-		bsyms = append(bsyms, boundary.Symbol{Kind: s.Kind, Name: s.Name, Qualified: s.QualifiedName, Parent: s.ParentSymbol,
-			File: s.FilePath, Line: s.Span.Start, End: s.Span.End, Annotations: s.Annotations})
+		bsyms = append(bsyms, symbol(s))
 	}
-	if languageOfFile(file) == "java" {
+	if java {
 		found = boundary.Java(bsyms, nil, read)
 		// A handler of a generated API has no annotation: its route is in
 		// the repository's OpenAPI document. Only the changed methods are
@@ -336,7 +377,14 @@ func (h *Handler) routesOfFile(ctx context.Context, file string, referring []str
 				offered = append(offered, s)
 			}
 		}
-		found.Merge(boundary.OpenAPI(lists.Specs, offered, read))
+		if boundary.MayHandleAPI(offered, read) {
+			// Which of an operation's handlers this file has depends on the
+			// others: the controllers of an API's other versions.
+			offered = append(offered, h.sameNamed(ctx, file, offered, symbol)...)
+			of := boundary.OpenAPI(lists.Specs, offered, read)
+			of.OfFile(file)
+			found.Merge(of)
+		}
 	}
 	if boundary.ReadsNode(file) {
 		nodeFiles := []string{file}
@@ -357,10 +405,80 @@ func (h *Handler) routesOfFile(ctx context.Context, file string, referring []str
 		found.Merge(boundary.Messages([]string{file}, bsyms, read))
 	}
 	found.Merge(boundary.GRPC(lists.Protos, h.withGoPackage(file), bsyms, nil, read, true))
+	if java {
+		found.Merge(boundary.Servlets(lists.Web, bsyms, read))
+		found.PlaceServlets(lists.Web, h.applicationPaths(ctx, found, bsyms, symbol), read)
+	}
+	found.DropTests()
 	if types.carriers[file] {
 		boundary.Shapes(&found, append(append([]boundary.Symbol{}, bsyms...), types.syms...), read)
 	}
 	return found
+}
+
+// applicationPaths adds to a file's symbols the repository's JAX-RS
+// application classes, when the file serves JAX-RS routes: their path
+// precedes every resource's.
+func (h *Handler) applicationPaths(ctx context.Context, found boundary.Result, bsyms []boundary.Symbol, symbol func(grove.SymbolRecord) boundary.Symbol) []boundary.Symbol {
+	for _, e := range found.Endpoints {
+		if e.Framework != "jax-rs" {
+			continue
+		}
+		recs, err := h.Grove.SearchSymbols(ctx, "ApplicationPath", 50)
+		if err != nil {
+			return bsyms
+		}
+		for _, r := range recs {
+			if r.Kind == "class" && r.Language == "java" {
+				bsyms = append(bsyms, symbol(r))
+			}
+		}
+		return bsyms
+	}
+	return bsyms
+}
+
+// sameNamed are the methods elsewhere in the repository named as one of the
+// methods offered from file, with their classes.
+func (h *Handler) sameNamed(ctx context.Context, file string, offered []boundary.Symbol, symbol func(grove.SymbolRecord) boundary.Symbol) []boundary.Symbol {
+	names, files := map[string]bool{}, map[string]map[string]bool{}
+	for _, s := range offered {
+		if s.Kind != "method" || names[s.Name] {
+			continue
+		}
+		names[s.Name] = true
+		recs, err := h.Grove.SearchSymbols(ctx, s.Name, 200)
+		if err != nil {
+			continue
+		}
+		for _, r := range recs {
+			if r.Name == s.Name && r.Kind == "method" && r.Language == "java" && r.FilePath != file {
+				if files[r.FilePath] == nil {
+					files[r.FilePath] = map[string]bool{}
+				}
+				files[r.FilePath][r.Name] = true
+			}
+		}
+	}
+	var out []boundary.Symbol
+	for f, methods := range files {
+		recs, err := h.Grove.FileSymbols(ctx, f)
+		if err != nil {
+			continue
+		}
+		for _, r := range recs {
+			if r.Kind == "class" || r.Kind == "method" && methods[r.Name] {
+				out = append(out, symbol(r))
+			}
+		}
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].File != out[j].File {
+			return out[i].File < out[j].File
+		}
+		return out[i].Line < out[j].Line
+	})
+	return out
 }
 
 // scriptRoutes reads the routes of a Go, Python or Rust file's functions.
@@ -660,6 +778,9 @@ func (h *Handler) routeCallers(ctx context.Context, server string, routes []serv
 		lines = append(lines, body...)
 	}
 	scope = fmt.Sprintf("%s%s: %d call(s) in %d of %d uploaded repositories, %s; %s", what, names, calls, with, resp.Searched, how, limit)
+	if defErr != nil {
+		scope += fmt.Sprintf("; gateway rules: server NOT REACHED (%v), so callers through a gateway are not listed", defErr)
+	}
 	if len(rules) > 0 {
 		scope += fmt.Sprintf("; also asked for by the path of %d gateway rule(s) that lead here", len(rules))
 	}
