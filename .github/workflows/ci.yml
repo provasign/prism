@@ -19,15 +19,17 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
-      matrix:
-        # REL-10: linux/arm64 and darwin/amd64 ship, so they are tested.
-        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest]
-        # The slowest machine shares its work: internal/core alone took it 16
-        # minutes (2026-12-26). See test-part.sh.
-        include:
-          - {os: macos-15-intel, part: core-1}
-          - {os: macos-15-intel, part: core-2}
-          - {os: macos-15-intel, part: others}
+      # REL-10: linux/arm64 and darwin/amd64 ship, so they are tested.
+      # The slowest machine shares its work: internal/core alone took the
+      # Intel Mac 16 minutes (2026-12-26). See test-part.sh.
+      # Dependabot's pull requests, updated with every push to main, leave the
+      # Macs to main, which tests what is merged on all of them.
+      matrix: >-
+        ${{ fromJSON(github.event.pull_request.user.login == 'dependabot[bot]'
+        && '{"os": ["ubuntu-latest", "ubuntu-24.04-arm", "windows-latest"]}'
+        || '{"os": ["ubuntu-latest", "ubuntu-24.04-arm", "macos-latest", "windows-latest"], "include": [
+        {"os": "macos-15-intel", "part": "core-1"}, {"os": "macos-15-intel", "part": "core-2"},
+        {"os": "macos-15-intel", "part": "others"}]}') }}
     env:
       GOWORK: "off"
     steps:

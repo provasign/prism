@@ -212,7 +212,12 @@ jobs:
       # REL-04: the checksums file is signed keyless, so an attacker who can
       # replace a release asset cannot also forge checksums.txt. install.sh
       # verifies this bundle when cosign is installed.
+      # Not cosign 3, which this version installs unless told: it writes the
+      # bundle in a format the cosign 2 that people have does not read, and
+      # install.sh checks the signature with theirs.
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: v2.5.2
       - name: Sign checksums
         run: cosign sign-blob --yes --bundle dist/checksums.txt.sigstore.json dist/checksums.txt
       # The notes are the tag's message, so a release is never public without
@@ -226,7 +231,7 @@ jobs:
           git tag -l --format='%(contents)' "$GITHUB_REF_NAME" > "$RUNNER_TEMP/notes.md"
           cat "$RUNNER_TEMP/notes.md"
       - name: Create draft release
-        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
         with:
           draft: true
           body_path: ${{ runner.temp }}/notes.md
