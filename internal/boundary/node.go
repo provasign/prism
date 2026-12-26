@@ -27,7 +27,6 @@ var (
 	jsRoute      = regexp.MustCompile(`\b(\w+)\s*\.\s*(get|post|put|delete|patch|all|head|options)\s*\(\s*(['"` + "`" + `A-Za-z_$])`)
 	jsServerNew  = regexp.MustCompile(`\b(\w+)\s*=\s*(?:await\s+)?(?:new\s+)?(?:express\s*\(|require\s*\(\s*['"](?:express|fastify)['"]\s*\)\s*\(|express\.Router\s*\(|Router\s*\(|[Ff]astify\s*\(|Hono\s*\(|KoaRouter\s*\(|Koa\s*(?:<[^()]*>)?\s*\(|restify\.createServer\s*\()`)
 	jsServerArg  = regexp.MustCompile(`\(\s*(fastify|app|router|server|instance)\s*(?:[,):]|$)`)
-	jsUse        = regexp.MustCompile(`\b(\w+)\s*\.\s*(?:use|register|route)\s*\(`)
 	jsRouteObj   = regexp.MustCompile(`\b(\w+)\s*\.\s*route\s*\(\s*\{`)
 	jsRouteChain = regexp.MustCompile(`\b(\w+)\s*\.\s*route\s*\(\s*(['"` + "`" + `])`)
 	jsChained    = regexp.MustCompile(`^\)\s*\.\s*(get|post|put|delete|patch|all|head|options|use|param)\s*\(`)
