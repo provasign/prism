@@ -83,7 +83,7 @@ func tablesOfSQL(sql string) []sqlUse {
 		if strings.HasPrefix(sql[m[5]:], "-") || (strings.HasPrefix(rest, "(") && (word == "FROM" || word == "JOIN")) {
 			continue // a cursor (FETCH FROM ACC-CURSOR), a function
 		}
-		if before := strings.TrimRight(sql[:m[2]], " \t\n"); word == "UPDATE" && (strings.HasSuffix(strings.ToUpper(before), "FOR") || strings.HasSuffix(strings.ToUpper(before), "KEY") || strings.HasSuffix(strings.ToUpper(before), "ON")) {
+		if word == "UPDATE" && follows(sql[:m[2]], "FOR", "KEY", "ON") {
 			continue // FOR UPDATE OF, ON DUPLICATE KEY UPDATE x
 		}
 		if strings.HasPrefix(strings.ToUpper(strings.TrimLeft(sql[max(0, m[2]-12):m[2]], " ")), "DISTINCT") {
@@ -106,7 +106,7 @@ func tablesOfSQL(sql string) []sqlUse {
 			mode = "create"
 		}
 		if word == "FROM" { // DELETE FROM x is matched by its FROM too
-			if strings.HasSuffix(strings.ToUpper(strings.TrimRight(sql[:m[2]], " \t\n")), "DELETE") {
+			if follows(sql[:m[2]], "DELETE") {
 				mode = "write"
 			}
 		}
@@ -133,6 +133,19 @@ func tablesOfSQL(sql string) []sqlUse {
 		}
 	}
 	return out
+}
+
+// follows reports whether what precedes a place ends in one of the words,
+// in any case. Only its end is read: a dump of a database is one text with
+// very many statements.
+func follows(before string, words ...string) bool {
+	before = strings.TrimRight(before, " \t\n")
+	for _, w := range words {
+		if len(before) >= len(w) && strings.EqualFold(before[len(before)-len(w):], w) {
+			return true
+		}
+	}
+	return false
 }
 
 // TableFiles lists a checkout's files outside its source that name tables:
