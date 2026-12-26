@@ -15,7 +15,7 @@ import (
 //	  orders:
 //	    repository: git.example.org/shop/orders
 //	    hosts: [orders.example.com]
-//	    settings: [LEGACY_ORDER_HOST]
+//	    settings: [LEGACY_ORDER_HOST]     # or { ORDERS_API_URL: /orders/v1 }
 //	external: [api.stripe.com, "*.atlassian.net"]
 //	queues:
 //	  PAYMENT.REQUEST: ["${payment.queue}", PAY_REQ]
@@ -81,6 +81,19 @@ func ServiceMap(lines []string) (entries []MapEntry, settings []Setting, gaps []
 					}
 					for _, k := range n.keys {
 						v := n.kids[confName(k)]
+						if c := confName(k); (c == "setting" || c == "settings") && len(v.list) == 0 && len(v.keys) > 0 {
+							// With the path the setting's address ends in.
+							for _, setting := range v.keys {
+								at := v.kids[confName(setting)]
+								base := strings.TrimRight(strings.TrimSpace(at.text), "/")
+								if base != "" && !strings.HasPrefix(base, "/") {
+									bad(at.line, "%q of setting %s is no path (/orders/v1)", at.text, setting)
+									continue
+								}
+								settings = append(settings, Setting{Name: setting, Host: svc, Path: base, Via: ServiceMapVia, File: ServiceMapFile, Line: at.line})
+							}
+							continue
+						}
 						for _, item := range v.items() {
 							text := strings.TrimSpace(item.text)
 							if text == "" {

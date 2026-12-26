@@ -225,6 +225,7 @@ func (s *settingScan) add(name, value, workload, via, file string, line int) {
 var (
 	plainHost   = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9-]*(?:\.[A-Za-z0-9-]+)*$`)
 	notAnHTTP   = regexp.MustCompile(`(?i)(?:^|[^a-z])(?:db|database|datasource|jdbc|sql|mysql|postgres\w*|pg|mongo\w*|redis|kafka|rabbit\w*|amqp|mq|smtp|mail|ldap|cassandra|elastic\w*|zookeeper|nats|memcached?|broker|otel|otlp|jaeger|zipkin)(?:$|[^a-z])`)
+	tokenURL    = regexp.MustCompile(`(?i)token[a-z0-9_-]*(?:url|uri|endpoint)$`)
 	notASetting = regexp.MustCompile(`(?i)(?:password|passwd|secret|token|credential|private|apikey|api[_.-]?key|cert)`)
 	aliasOnly   = regexp.MustCompile(`^(?:https?://)?\$\{([^{}:]+)(?::-?([^{}]*))?\}(/[^${}]*)?$`)
 	envPort     = regexp.MustCompile(`:(?:\$\{[^{}]*\}|\$\([^()]*\)|\$\w+|\{\{[^{}]*\}\})`)
@@ -241,7 +242,9 @@ func address(name, value string) (Setting, bool) {
 	if notValue.MatchString(value) || notASetting.MatchString(name[:len(name)-len(last)]) {
 		return x, false // "unknown"; keyVault.secretNames.ordersUrl: the name of a secret
 	}
-	if value == "" || len(value) > 300 || notASetting.MatchString(last) || notAnHTTP.MatchString(words) && !strings.HasPrefix(value, "http") {
+	// TOKEN_URL is where tokens come from, and no token.
+	secret := notASetting.MatchString(last) && !(tokenURL.MatchString(last) && strings.HasPrefix(value, "http") && !strings.ContainsAny(value, "@?"))
+	if value == "" || len(value) > 300 || secret || notAnHTTP.MatchString(words) && !strings.HasPrefix(value, "http") {
 		return x, false
 	}
 	value = envPort.ReplaceAllString(value, "")
@@ -288,12 +291,17 @@ func address(name, value string) (Setting, bool) {
 		x.Path = x.Path[:i]
 	}
 	x.Path = strings.TrimRight(x.Path, "/")
+	if hookNamed.MatchString(words) {
+		x.Path = MaskPath("hooks", x.Path)
+	} else {
+		x.Path = MaskPath(x.Host, x.Path)
+	}
 	return x, plainHost.MatchString(x.Host)
 }
 
 var (
 	camel    = regexp.MustCompile(`([a-z0-9])([A-Z])`)
-	notValue = regexp.MustCompile(`(?i)^(?:unknown|none|null|nil|undefined|n/?a|tbd|todo|default|disabled|enabled|empty|example|placeholder|change[-_]?me|replace[-_]?me|dummy|fake|xxx+|your[-_].*)$`)
+	notValue = regexp.MustCompile(`(?i)^(?:true|false|unknown|none|null|nil|undefined|n/?a|tbd|todo|default|disabled|enabled|empty|example|placeholder|change[-_]?me|replace[-_]?me|dummy|fake|xxx+|your[-_].*)$`)
 )
 
 var namesHost = regexp.MustCompile(`(?i)(?:host|hostname|addr|address|url|uri|endpoint)s?$`)
@@ -351,7 +359,9 @@ func (s *settingScan) flat(file string, n *confNode, prefix, sep, via, workload 
 	}
 	for _, k := range n.keys {
 		v, name := n.kids[confName(k)], k
-		if prefix != "" {
+		// A chart's generic-service.env.ORDERS_URL is what the container
+		// gets as ORDERS_URL.
+		if prefix != "" && !(via == "helm" && chartEnvName.MatchString(k)) {
 			name = prefix + sep + k
 		}
 		if v.text != "" {
@@ -367,6 +377,8 @@ func (s *settingScan) flat(file string, n *confNode, prefix, sep, via, workload 
 		s.flat(file, item, prefix, sep, via, workload)
 	}
 }
+
+var chartEnvName = regexp.MustCompile(`^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+$`)
 
 var templated = regexp.MustCompile(`\{\{[^{}]*\}\}`)
 
@@ -607,11 +619,36 @@ func AddressOf(name string, caller []string, find func(name string) []Setting) (
 }
 
 func addressOf(name string, caller []string, find func(name string) []Setting, depth int) (Address, bool) {
+	got := addressesOf(name, caller, find, depth)
+	if len(got) == 1 {
+		return got[0], true
+	}
+	// A cluster's name in one place and a public one in another are one
+	// service, reached from inside and from outside.
+	var inside []Address
+	for _, a := range got {
+		if ServiceName(a.Target) != "" {
+			inside = append(inside, a)
+		}
+	}
+	if len(inside) == 1 {
+		return inside[0], true
+	}
+	return Address{}, false
+}
+
+// AddressesOf are the places a setting leads for one caller, production's
+// first: one for each environment, when each has a file of its own.
+func AddressesOf(name string, caller []string, find func(name string) []Setting) []Address {
+	return addressesOf(name, caller, find, 0)
+}
+
+func addressesOf(name string, caller []string, find func(name string) []Setting, depth int) []Address {
 	if depth > 3 {
-		return Address{}, false
+		return nil
 	}
 	for _, n := range SettingNames(name) {
-		list := find(n)
+		list := slices.Clone(find(n))
 		var own []Setting
 		for _, x := range list {
 			if x.Workload != "" && slices.Contains(caller, x.Workload) {
@@ -621,6 +658,7 @@ func addressOf(name string, caller []string, find func(name string) []Setting, d
 		if len(own) > 0 {
 			list = own
 		}
+		sort.SliceStable(list, func(i, j int) bool { return environment(list[i].File) < environment(list[j].File) })
 		var got []Address
 		for _, x := range list {
 			a := Address{Target: ServiceOfHost(x.Host), Path: x.Path, From: x}
@@ -639,25 +677,57 @@ func addressOf(name string, caller []string, find func(name string) []Setting, d
 				got = append(got, a)
 			}
 		}
-		if len(got) == 1 {
-			return got[0], true
-		}
-		// A cluster's name in one place and a public one in another are one
-		// service, reached from inside and from outside.
-		var inside []Address
-		for _, a := range got {
-			if ServiceName(a.Target) != "" {
-				inside = append(inside, a)
-			}
-		}
-		if len(inside) == 1 {
-			return inside[0], true
-		}
 		if len(got) > 0 {
-			return Address{}, false
+			return got
 		}
 	}
-	return Address{}, false
+	return nil
+}
+
+var (
+	notProd   = regexp.MustCompile(`(?i)(non|pre)[-_.]prod`)
+	nameParts = regexp.MustCompile(`[A-Z]?[a-z]+|[A-Z]+|\d+`)
+	// environments are the words for a place software runs, by how much
+	// its addresses say of where production's calls go.
+	environments = map[string]int{"prod": 0, "production": 0, "prd": 0, "live": 0,
+		"dr": 2, "failover": 2, "standby": 2,
+		"preprod": 3, "nonprod": 3, "uat": 3, "stage": 3, "staging": 3, "stg": 3, "qa": 3, "sit": 3, "perf": 3, "test": 3, "tst": 3, "int": 3, "integration": 3,
+		"sandbox": 3, "demo": 3, "dev": 3, "develop": 3, "development": 3, "local": 3}
+)
+
+// environment ranks a file by the environment its name says it is for: 0
+// for production, 1 when it says none.
+func environment(file string) int {
+	rank, marked := 1, false
+	for _, w := range nameParts.FindAllString(notProd.ReplaceAllString(file[strings.LastIndexByte(file, ':')+1:], "${1}prod"), -1) {
+		if r, ok := environments[strings.ToLower(w)]; ok && (!marked || r > rank) {
+			rank, marked = r, true
+		}
+	}
+	return rank
+}
+
+// SameButForEnvironment reports whether two hosts differ only in the
+// environment they name: orders.example.com, orders-uat.example.com.
+func SameButForEnvironment(a, b string) bool {
+	plain := func(host string) string {
+		var out []string
+		for _, label := range strings.Split(notProd.ReplaceAllString(strings.ToLower(host), "${1}prod"), ".") {
+			var keep []string
+			for _, w := range strings.Split(label, "-") {
+				if _, env := environments[strings.TrimRight(w, "0123456789")]; !env {
+					keep = append(keep, w)
+				}
+			}
+			if len(keep) > 0 {
+				out = append(out, strings.Join(keep, "-"))
+			}
+		}
+		return strings.Join(out, ".")
+	}
+	p := plain(a)
+	// Of a company's own name (uat.example.com) nothing would be left.
+	return p != "" && p == plain(b) && (strings.Count(p, ".") >= 2 || !strings.Contains(a, ".") && !strings.Contains(b, "."))
 }
 
 // ApplySettings gives each call whose address is a setting the service the
@@ -667,6 +737,9 @@ func (r *Result) ApplySettings(settings []Setting) {
 		return
 	}
 	seen := map[Setting]bool{}
+	// Of files that say the same, production's is named.
+	settings = slices.Clone(settings)
+	sort.SliceStable(settings, func(i, j int) bool { return environment(settings[i].File) < environment(settings[j].File) })
 	for _, s := range settings {
 		id := Setting{Name: s.Name, Host: strings.ToLower(s.Host), Path: s.Path, Workload: s.Workload}
 		if s.Host != "" && !seen[id] {
@@ -697,6 +770,15 @@ func (r *Result) ApplySettings(settings []Setting) {
 			a, ok = AddressOf(last, caller, func(n string) []Setting { return append(append([]Setting{}, byEnd[n]...), byName[n]...) })
 		}
 		if !ok {
+			// Orders:Url read as Url, with a value for each environment: by its
+			// whole name, the places it leads are found where the question is
+			// asked.
+			last := SettingName(name[strings.LastIndexAny(name, ".:")+1:])
+			if ends := byEnd[last]; len(byName[SettingName(name)]) == 0 && len(ends) > 1 &&
+				!slices.ContainsFunc(ends, func(x Setting) bool { return SettingName(x.Name) != SettingName(ends[0].Name) || x.alias != "" }) {
+				e.Target = "${" + ends[0].Name + "}"
+				continue
+			}
 			// orders.url is "${ORDERS_URL}" here, and the deployment, in
 			// another repository, says what that is.
 			alias := map[string]string{}

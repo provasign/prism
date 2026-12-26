@@ -465,6 +465,11 @@ func (t *tracer) down(n *TraceNode, depth int, seen map[string]bool) {
 		}
 	}
 	t.ask(keys)
+	keys = nil
+	for _, c := range n.def.Reaches {
+		keys = append(keys, t.settingValues().hostKeys(n.Repo, c.File, c.Target)...)
+	}
+	t.ask(keys)
 	for _, c := range n.def.Reaches {
 		if boundary.IsTableKey(c.Key) && !t.tables {
 			continue
@@ -473,6 +478,8 @@ func (t *tracer) down(n *TraceNode, depth int, seen map[string]bool) {
 			return
 		}
 		call := &TraceCall{Repo: n.Repo, File: linkserver.CleanName(c.File, 1024), Line: c.Line, Key: linkserver.CleanName(c.Key, 1024), Target: linkserver.CleanName(c.Target, 256)}
+		c.Key = boundary.MaskKey(c.Target, c.Key)
+		call.Key = linkserver.CleanName(c.Key, 1024)
 		by := ""
 		if name, a, ok := t.settingValues().address(n.Repo, c.File, c.Target); ok {
 			c.Target, c.Key = a.Target, boundary.UnderPath(a.Path, c.Key)
@@ -492,6 +499,13 @@ func (t *tracer) down(n *TraceNode, depth int, seen map[string]bool) {
 			at, out := t.settingValues().external(c.Target)
 			if out {
 				note = outside(c.Target, at)
+				if by != "" {
+					note += ";" + by
+				}
+			} else if places := t.settingValues().places(n.Repo, c.File, c.Target); places != "" {
+				note += "; " + places
+			} else if _, public := boundary.PublicHost(c.Target); public || by != "" || strings.HasPrefix(c.Key, "http:") && boundary.ServiceName(c.Target) != "" {
+				note += "; it goes to " + linkserver.CleanName(c.Target, 256) + by
 			}
 			if t.err != nil && !out {
 				note = unanswered(t.err)

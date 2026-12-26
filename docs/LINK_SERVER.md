@@ -427,9 +427,17 @@ settings. The two meet when a question is asked, so the deployment can be a repo
   as the caller is, or when the setting is named after the service it leads to (`ORDERS_URL`). When
   two still differ, the repository beside the caller's is meant. When that does not decide, the call
   is matched by its method and path, as before.
+- **One value for each environment (v2.23):** `env/PROD.properties`, `env/UAT.properties`, `values-dr.yaml`.
+  When they lead to one place, that is where the call goes: one service, directly or by the service
+  map; hosts that are all listed under `external`; or one host but for the environment in its name
+  (`orders-uat.example.com`). Production's file is the one named. When they lead to different places,
+  the trace lists them with the line that sets each.
 - **What is uploaded** is the setting's name, the host, the path, the workload, and the file and
   line. Never the line itself, user names, passwords or queries in a URL, a setting named as a
-  secret, or anything of a Kubernetes `Secret`. The host names of your services are then on the
+  secret, or anything of a Kubernetes `Secret`. In the path of a URL, a segment that may be a secret,
+  as a webhook's is, is recorded as `{}` (v2.23), also in a source line that quotes the URL. Earlier
+  versions sent it: push such a repository again, and remove its older uploads with
+  `prism link-server delete --repo <repo> --sha <sha>`. The host names of your services are then on the
   server: treat it as you treat the deployment repository.
 - **An address handed to a client** when it is made is followed to where it is made, in
   TypeScript, JavaScript, Java, Python, Go and Rust: `ordersClient(env('ORDERS_URL'))`,
@@ -439,6 +447,9 @@ settings. The two meet when a question is asked, so the deployment can be a repo
   (`uris.order(id)`), Spring's `RestTemplate`, `WebClient` and `RestClient` beans, and .NET's named
   and typed clients. For a method every request goes through (`Http.post(url, body)`), the calls
   are its callers'.
+- **A field of a configuration object** is followed to where it is set: through `loadConfig()`, an
+  import, a nested object, `const { ordersUrl } = config`, a getter, or a parameter all callers give
+  the same.
 - **A JavaScript or TypeScript client is known wherever it is kept:** in a field, exported by a
   module of its own, returned by a function, handed to a constructor, or in the class another
   extends. A field or a parameter declared as `AxiosInstance`, `KyInstance`, NestJS's `HttpService`
@@ -473,6 +484,9 @@ because a map says where everybody's calls go; `push` tells the owner of one tha
 Everyone who asks needs a token that can read the map's repository.
 
 - What the map says of a setting stands above what deployments say.
+- When a setting's address ends in a path that is in no file, give it here:
+  `settings: { ORDERS_API_URL: /orders/v1 }`. A call to `${ORDERS_API_URL}/items` is then matched to
+  `/orders/v1/items` (v2.23).
 - A host under `external` is shown as `outside the organisation`. A host that is neither in the map
   nor uploaded is not called external: it may be a service that has not pushed yet.
 - A line that cannot be read is named by `push`, and the rest is used.
@@ -1322,6 +1336,8 @@ What the lines say when a trace stops:
 | Line | Meaning |
 |---|---|
 | `no uploaded repository serves it` | The call's method and path, or service and method, match no uploaded route: the service is not uploaded, its framework is not read, or the path is not written in its code |
+| `…; it goes to <host> by <setting>, set at <file>` | The same, and the host the call names (v2.23) |
+| `…; <setting> leads to different places: <host> (<file>), …` | The setting has several addresses, and they are not one service (v2.23) |
 | `outside the organisation: <host>, as <file> says` | The service map lists the host under `external` (v2.21) |
 | `no route recorded for <repo> leads to it` | The call is made by a job, a start-up hook, a test or a page, or by a handler the call graph does not connect to it |
 | `(shown above)` | The route is already in this trace: a cycle, or two ways to the same place |

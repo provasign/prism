@@ -2,6 +2,8 @@ package boundary
 
 import (
 	"regexp"
+	"slices"
+	"sort"
 	"strings"
 )
 
@@ -30,7 +32,14 @@ type jsHelper struct {
 	// (body ? 'POST' : 'GET'); this is it when it does, standard when not.
 	given string
 	// standard is the method when the caller gives none.
-	standard  string
+	standard string
+	// prop is the field of that argument the URL is, when the helper takes
+	// an object: call({ path: '/orders', method: 'POST' }); methodProp the
+	// one the method is.
+	prop, methodProp string
+	// whole records the call when the helper's URL is its own and only the
+	// method is its caller's.
+	whole     func(method string)
 	otherwise func() // reads the library call as it stands, when nobody calls the helper
 }
 
@@ -153,10 +162,15 @@ func (n *nodeScan) helper(f *jsFile, expr, options, given, verb, base, framework
 	}
 	params, written, body := n.jsParams(f, in)
 	expr = strings.TrimSpace(expr)
-	for i, p := range params {
-		if p == "" {
-			continue
+	// const url = `${base}${path}`; fetch(url, …)
+	if jsHelperName.MatchString(expr) && !slices.Contains(params, expr) && body > 0 && body < at {
+		re := regexp.MustCompile(`\b(?:const|let|var)\s+` + regexp.QuoteMeta(expr) + `\s*(?::[^=;\n]+)?=\s*`)
+		if all := re.FindAllStringIndex(f.text[body:at], -1); len(all) == 1 && !regexp.MustCompile(`(?:^|[^\w$.])`+regexp.QuoteMeta(expr)+`\s*\+?=[^=>]`).MatchString(f.text[body+all[0][1]:at]) {
+			expr = initializer(f.text, body+all[0][1])
 		}
+	}
+	for _, c := range helperParams(params, written, expr) {
+		i, p := c.arg, c.name
 		before := ""
 		switch {
 		case expr == p:
@@ -174,7 +188,7 @@ func (n *nodeScan) helper(f *jsFile, expr, options, given, verb, base, framework
 		if at > body && regexp.MustCompile(`(?:^|[^\w$.])`+regexp.QuoteMeta(p)+`\s*(?:\+)?=[^=>]`).MatchString(f.text[body:at]) {
 			return false
 		}
-		h := jsHelper{file: f.name, name: in.Name, arg: i, framework: framework, otherwise: otherwise}
+		h := jsHelper{file: f.name, name: in.Name, arg: i, prop: c.prop, framework: framework, otherwise: otherwise}
 		if before != "" && before != "``" {
 			v, _ := n.value(f, before, at, 0)
 			if v == "" {
@@ -201,11 +215,99 @@ func (n *nodeScan) helper(f *jsFile, expr, options, given, verb, base, framework
 		if options != "" {
 			given = options
 		}
-		h.methodSource(given, params, written)
+		if h.prop != "" {
+			h.methodField(given, params, written)
+		} else {
+			h.methodSource(given, params, written)
+		}
 		n.helpers = append(n.helpers, h)
 		return true
 	}
 	return false
+}
+
+// helperParam is a name a helper's caller gives a value.
+type helperParam struct {
+	name string // as the helper writes it: path, options.path
+	arg  int
+	prop string // of which field of the argument, "" for the argument itself
+}
+
+var jsEndField = regexp.MustCompile(`(?:^|[^\w$.])([A-Za-z_$][\w$]*)\.([A-Za-z_$][\w$]*)\s*(?:\}` + "`" + `)?$`)
+
+// helperParams are the names a URL in a helper may end in.
+func helperParams(params, written []string, expr string) []helperParam {
+	var out []helperParam
+	for i, p := range params {
+		if p != "" {
+			out = append(out, helperParam{p, i, ""})
+		}
+	}
+	if m := jsEndField.FindStringSubmatch(expr); m != nil {
+		if i := slices.Index(params, m[1]); i >= 0 && jsPathName.MatchString(m[2]) {
+			out = append(out, helperParam{m[1] + "." + m[2], i, m[2]})
+		}
+	}
+	for i, w := range written {
+		if w = strings.TrimSpace(w); strings.HasPrefix(w, "{") {
+			for local, original := range patternNames(w) {
+				if strings.HasSuffix(strings.TrimRight(expr, "`} "), local) {
+					out = append(out, helperParam{local, i, original})
+				}
+			}
+		}
+	}
+	return out
+}
+
+// methodField finds the field of a helper's object the method is in.
+func (h *jsHelper) methodField(options string, params, written []string) {
+	h.standard = "GET"
+	if h.method != "" {
+		return
+	}
+	expr, ok := rawProp(ownProps(options), "method")
+	if !ok {
+		if !regexp.MustCompile(`[{,]\s*method\s*[,}]`).MatchString(ownProps(options)) {
+			return
+		}
+		expr = "method"
+	}
+	if m := jsVerbWord.FindStringSubmatch(expr); m != nil {
+		h.standard = strings.ToUpper(m[1])
+	}
+	for _, word := range regexp.MustCompile(`[A-Za-z_$][\w$]*(?:\.[\w$]+)*`).FindAllString(expr, -1) {
+		if first, prop, ok := strings.Cut(word, "."); ok && slices.Index(params, first) == h.arg {
+			h.methodProp, _, _ = strings.Cut(prop, ".")
+			return
+		}
+		if i, original := destructured(written, word); i == h.arg && original != "" {
+			h.methodProp = original
+			return
+		}
+	}
+}
+
+// methodHelper reads a request whose URL is known and whose method is a
+// parameter of the function around it: it is sent with each method its
+// callers give.
+func (n *nodeScan) methodHelper(f *jsFile, options string, args []string, framework string, at int, whole func(string)) bool {
+	given := options
+	if given == "" && len(args) > 1 {
+		given = args[1]
+	}
+	in := n.enclosing(f.name, f.line(at))
+	if given == "" || in == nil || !jsHelperName.MatchString(in.Name) {
+		return false
+	}
+	params, written, _ := n.jsParams(f, in)
+	h := jsHelper{file: f.name, name: in.Name, arg: -1, framework: framework, whole: whole}
+	h.methodSource(given, params, written)
+	if len(h.from) == 0 {
+		return false
+	}
+	n.helpers = append(n.helpers, h)
+	return true
 }
 
 // helperCalls finds the calls to each helper: in its own file, and in the
@@ -214,6 +316,7 @@ func (n *nodeScan) helperCalls() {
 	for _, h := range n.helpers {
 		re := regexp.MustCompile(`(^|[^\w.$])(?:(\w+)\s*\.\s*)?` + regexp.QuoteMeta(h.name) + `\s*(?:<[^;(]*>)?\s*\(`)
 		found := false
+		sent := map[string]bool{}
 		for _, name := range n.order {
 			f := n.files[name]
 			if !strings.Contains(f.text, h.name) {
@@ -236,21 +339,42 @@ func (n *nodeScan) helperCalls() {
 					continue // its declaration
 				}
 				args, end := callArgs(f.text, loc[1], 12, jsString)
-				if len(args) <= h.arg || args[h.arg] == "" {
+				first := max(h.arg, 0)
+				if len(args) <= first || args[first] == "" {
 					continue
 				}
 				if next := strings.TrimLeft(f.text[min(end+1, len(f.text)):min(end+3, len(f.text))], " "); strings.HasPrefix(next, "{") && name == h.file {
 					continue // a method's declaration
 				}
-				if name == h.file && jsTypedParam.MatchString(args[h.arg]) {
+				if name == h.file && jsTypedParam.MatchString(args[first]) {
 					continue // request(url: string): Promise<X> {
 				}
-				found = true
-				url, literal := n.value(f, args[h.arg], at, 0)
 				methods, known := []string{h.method}, true
 				if h.method == "" {
 					methods, known = h.methods(args)
 				}
+				if h.whole != nil {
+					for _, m := range methods {
+						sent[m] = sent[m] || known
+					}
+					continue
+				}
+				raw := args[h.arg]
+				if h.prop != "" {
+					if raw, known = rawProp(args[h.arg], h.prop); !known {
+						if !regexp.MustCompile(`[{,]\s*` + h.prop + `\s*[,}]`).MatchString(args[h.arg]) {
+							continue
+						}
+						raw = h.prop
+					}
+					if h.method == "" {
+						methods, known = h.methodIn(args[h.arg])
+					} else {
+						known = true
+					}
+				}
+				found = true
+				url, literal := n.value(f, raw, at, 0)
 				if !known {
 					n.res.Gaps = append(n.res.Gaps, Gap{File: f.name, Line: f.line(at), Why: "a call whose method is not written out"})
 					continue
@@ -263,10 +387,41 @@ func (n *nodeScan) helperCalls() {
 				}
 			}
 		}
+		if h.whole != nil {
+			var all []string
+			for m, known := range sent {
+				if known {
+					all = append(all, m)
+				}
+			}
+			if len(all) == 0 {
+				all = append(all, h.standard)
+			}
+			sort.Strings(all)
+			for _, m := range all {
+				h.whole(m)
+			}
+			continue
+		}
 		if !found {
 			h.otherwise()
 		}
 	}
+}
+
+// methodIn is the method an object handed to the helper asks for.
+func (h *jsHelper) methodIn(object string) ([]string, bool) {
+	if h.methodProp == "" {
+		return []string{h.standard}, true
+	}
+	raw, ok := rawProp(ownProps(object), h.methodProp)
+	if !ok {
+		return []string{h.standard}, !regexp.MustCompile(`[{,]\s*` + regexp.QuoteMeta(h.methodProp) + `\s*[,}]`).MatchString(ownProps(object))
+	}
+	if m := jsVerbWord.FindStringSubmatch(raw); m != nil {
+		return []string{strings.ToUpper(m[1])}, true
+	}
+	return nil, false
 }
 
 // methods are the methods a call to the helper may use.

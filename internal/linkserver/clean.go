@@ -30,9 +30,9 @@ const (
 // characters (terminal escape sequences among them) and bidirectional
 // overrides are removed, tabs become spaces, and a line longer than
 // MaxLineRunes is cut to a window around near (the referenced name) with
-// "…" where it was cut.
+// "…" where it was cut. The secret in a webhook's URL is blanked.
 func CleanLine(s, near string) string {
-	s = stripControls(s)
+	s = boundary.MaskURLs(stripControls(s))
 	if utf8.RuneCountInString(s) <= MaxLineRunes {
 		return s
 	}
@@ -130,6 +130,7 @@ func (b *Bundle) validate() error {
 		if len(r.Key) > 1024 || stripControls(r.Key) != r.Key || len(r.File) > 1024 || stripControls(r.File) != r.File {
 			return fmt.Errorf("bundle field refs[%d] has a malformed key or file", i)
 		}
+		r.Key, r.Route = boundary.MaskKey(r.Target, r.Key), boundary.MaskKey(r.Target, r.Route)
 		perKey[r.Key]++
 		if perKey[r.Key] > MaxRefsPerKey {
 			return fmt.Errorf("bundle field refs has more than %d records of references to %s", MaxRefsPerKey, r.Key)
@@ -164,10 +165,10 @@ func (b *Bundle) validate() error {
 		}
 		for j := range d.Reaches {
 			o := &d.Reaches[j]
-			o.Key, o.Target, o.File = CleanName(o.Key, 1024), CleanName(o.Target, 256), CleanName(o.File, 1024)
+			o.Key, o.Target, o.File = CleanName(boundary.MaskKey(o.Target, o.Key), 1024), CleanName(o.Target, 256), CleanName(o.File, 1024)
 		}
 		if v := d.Setting; v != nil {
-			v.Host, v.Path, v.Workload = CleanName(v.Host, 256), CleanName(v.Path, 512), CleanName(v.Workload, 256)
+			v.Host, v.Path, v.Workload = CleanName(v.Host, 256), CleanName(boundary.MaskPath(v.Host, v.Path), 512), CleanName(v.Workload, 256)
 		}
 		if f := d.Forward; f != nil {
 			f.From, f.To, f.Target = CleanName(f.From, 1024), CleanName(f.To, 1024), CleanName(f.Target, 256)

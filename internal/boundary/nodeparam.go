@@ -156,11 +156,8 @@ func (n *nodeScan) agreed(f *jsFile, m jsMaker, arg int, id string, read func(g 
 	val := ""
 	n.asking++
 	defer func() { n.asking-- }()
-	for _, name := range n.order {
+	for _, name := range n.with(m.name) {
 		g := n.files[name]
-		if IsTestPath(name) || !strings.Contains(g.text, m.name) {
-			continue
-		}
 		if spec, imported := g.imports[m.name]; g != f && (!imported || !n.leadsTo(g, spec, m.name, f.name)) && !m.class {
 			continue
 		}

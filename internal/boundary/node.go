@@ -1,6 +1,7 @@
 package boundary
 
 import (
+	"maps"
 	"path"
 	"regexp"
 	"sort"
@@ -156,6 +157,7 @@ type jsFile struct {
 	looped             bool
 	renamed            map[string]string // see exportedAs
 	handsOn            [][]string        // see reExports
+	serves             map[string]bool   // see servers
 	extends            [][]int           // its classes that extend another, and where each ends
 }
 
@@ -214,6 +216,9 @@ type nodeScan struct {
 	makersAt  map[string]struct{ file, name string } // module and name -> where the function it exports so is declared
 	handed    map[string]string                      // file and name -> the address its callers give it
 	asking    int
+	naming    map[string][]string // name -> the files, tests left out, that have it in them
+	untested  []string            // the given files that are no tests
+	objects   int                 // fields being followed, see field
 	// axiosBase: a file sets axios.defaults.baseURL, so a path axios is
 	// given is not one of the page's own server.
 	axiosBase bool
@@ -231,7 +236,7 @@ func Node(files []string, packages func() []string, syms []Symbol, read func(fil
 // source files (NodeFiles); they are read only when a router of the given
 // files is mounted by none of them, to find the prefix it is mounted at.
 func NodePartial(files []string, others, packages func() []string, syms []Symbol, read func(file string) []string) Result {
-	n := &nodeScan{files: map[string]*jsFile{}, read: read, byFile: map[string][]*Symbol{}, mount: map[jsScope][]string{}, unsure: map[jsScope]bool{}, nest: map[string]string{}, handed: map[string]string{}, clientsOf: map[string]map[string][]jsClient{}, exports: map[string]jsClient{}, makersAt: map[string]struct{ file, name string }{}, seen: map[string]bool{}}
+	n := &nodeScan{files: map[string]*jsFile{}, read: read, byFile: map[string][]*Symbol{}, mount: map[jsScope][]string{}, unsure: map[jsScope]bool{}, nest: map[string]string{}, handed: map[string]string{}, clientsOf: map[string]map[string][]jsClient{}, naming: map[string][]string{}, exports: map[string]jsClient{}, makersAt: map[string]struct{ file, name string }{}, seen: map[string]bool{}}
 	for _, file := range files {
 		if !ReadsNode(file) {
 			continue
@@ -300,6 +305,29 @@ func (n *nodeScan) unmounted() bool {
 		}
 	}
 	return false
+}
+
+// with are the given files that have a name in them, tests left out.
+func (n *nodeScan) with(name string) []string {
+	if out, ok := n.naming[name]; ok {
+		return out
+	}
+	if n.untested == nil {
+		n.untested = []string{}
+		for _, file := range n.order {
+			if !IsTestPath(file) {
+				n.untested = append(n.untested, file)
+			}
+		}
+	}
+	var out []string
+	for _, file := range n.untested {
+		if strings.Contains(n.files[file].text, name) {
+			out = append(out, file)
+		}
+	}
+	n.naming[name] = out
+	return out
 }
 
 // module resolves a module name written in a file to a file of the
@@ -424,12 +452,25 @@ func (n *nodeScan) value(f *jsFile, expr string, at, depth int) (out string, lit
 	if v, lit, ok := n.returned(f, expr, depth); ok {
 		return v, lit
 	}
+	if s := jsSlashOff.ReplaceAllString(expr, ""); s != expr && !f.setsPath(s) && s != "" && !startsString(s[0]) && depth < 5 && len(plusTerms(s, jsString)) == 1 {
+		return n.value(f, s, at, depth+1) // env('ORDERS_URL').replace(/\/$/, '')
+	}
+	if jsOfCall.MatchString(expr) && strings.Contains(expr, ").") {
+		if v, lit, ok := n.field(f, expr, at); ok { // loadConfig().ordersUrl
+			return v, lit
+		}
+	}
 	var b strings.Builder
 	for i, term := range plusTerms(expr, jsString) {
 		if v, holes, end, ok := jsString(term, 0); ok && strings.TrimSpace(term[end:]) == "" || ok && strings.HasPrefix(strings.TrimSpace(term[end:]), ".") {
 			literal = literal || strings.Trim(v, "\x00") != ""
 			for h, hole := range holes {
 				sub := "{}"
+				if i == 0 && h == 0 && strings.HasPrefix(v, "\x00") && depth < 4 && strings.HasSuffix(strings.TrimSpace(hole), ")") {
+					if hv, _ := n.value(f, hole, at, depth+1); isAddress(hv) {
+						sub = hv // `${env('ORDERS_URL')}/orders`
+					}
+				}
 				if jsIdent.MatchString(hole) && depth < 4 {
 					hv, lit := n.variable(f, hole, at, depth+1)
 					switch {
@@ -545,6 +586,9 @@ func (n *nodeScan) variable(f *jsFile, name string, at, depth int) (string, bool
 	if !lit && (v == "" || strings.HasPrefix(v, "{}")) || v == "${"+name+"}" {
 		if got, ok := n.given(f, name, at); ok {
 			return got, !strings.HasPrefix(got, "${")
+		}
+		if got, lit, ok := n.field(f, name, at); ok {
+			return got, lit
 		}
 	}
 	return v, lit
@@ -732,16 +776,16 @@ func (n *nodeScan) property(f *jsFile, prop string, depth int) (v string, litera
 
 // servers are the names of a file that hold an application or a router.
 func (f *jsFile) servers() map[string]bool {
-	out := map[string]bool{}
-	for _, m := range jsServerNew.FindAllStringSubmatch(f.text, -1) {
-		out[m[1]] = true
+	if f.serves == nil {
+		f.serves = map[string]bool{}
+		for name := range f.made(false) {
+			f.serves[name] = true
+		}
+		for _, m := range jsServerArg.FindAllStringSubmatch(f.text, -1) {
+			f.serves[m[1]] = true
+		}
 	}
-	for _, m := range jsServerArg.FindAllStringSubmatch(f.text, -1) {
-		out[m[1]] = true
-	}
-	for name := range f.made(false) {
-		out[name] = true
-	}
+	out := maps.Clone(f.serves)
 	for name := range f.params {
 		out[name] = true
 	}
@@ -1200,12 +1244,16 @@ func (n *nodeScan) requestOf(f *jsFile, args []string, verb, base, framework str
 			url = "/" + url
 		}
 	}
-	if method == "" || method == "REQUEST" {
+	open := method == "" || method == "REQUEST"
+	if open {
 		method = "GET"
 	}
 	if base != "" && !strings.Contains(url, "://") && !strings.HasPrefix(url, "${") && !(base == unknownBase && strings.HasPrefix(url, "{}")) {
 		url = strings.TrimRight(base, "/") + "/" + strings.TrimLeft(url, "/")
 		literal = true
+	}
+	if open && helpers && n.methodHelper(f, options, args, framework, at, func(m string) { n.call(f, m, url, literal, framework, at) }) {
+		return
 	}
 	n.call(f, method, url, literal, framework, at)
 }
