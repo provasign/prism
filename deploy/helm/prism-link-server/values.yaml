@@ -132,6 +132,9 @@ server:
   # "Sizing and performance" in docs/LINK_SERVER.md before setting
   # resources.limits.memory. Needs a v2.16 image or later.
   cacheMB: ""
+  # The one repository a service map (prism-services.yaml) is taken from, as it
+  # is uploaded: git.example.org/platform/services. Needs a v2.21 image or later.
+  serviceMap: ""
   # Take client addresses from X-Forwarded-For (set behind an Ingress).
   trustProxy: false
   # "-" is stdout (one JSON line per request), "off" disables it.

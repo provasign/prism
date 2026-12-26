@@ -671,7 +671,8 @@ jackson-core took 11.0 s loaded and 10.4 s from nothing.
 
 - **Target resolution.** A call to `${ACCOUNTS_URL}/accounts/{id}` links only when Prism knows
   what `ACCOUNTS_URL` is. Expect many unresolved calls at first. A declared base-URL map per
-  organisation is the dependable fallback.
+  organisation is the dependable fallback. *Built for v2.21: addresses are read from deployment
+  files, also in another repository, and `prism-services.yaml` is the map.*
 - **Multi-hop precision.** In-repository reachability over-approximates through dependency
   injection and dynamic dispatch. A three-hop chain is a lead, not a proof, and such answers must
   not claim completeness.

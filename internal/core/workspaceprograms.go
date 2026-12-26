@@ -49,7 +49,7 @@ func (h *Handler) namedUses(ctx context.Context, server string, r servedRoute, o
 	}
 	rctx, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
-	resp, err := linkserver.AskConsumers(rctx, server, linkserver.ConsumersRequest{Keys: []string{r.Key}})
+	resp, err := consumersNamed(rctx, server, r.Key)
 	if err != nil {
 		return nil, nil, fmt.Sprintf("%s%s: server NOT REACHED (%v), not searched", what, r.Name, err)
 	}

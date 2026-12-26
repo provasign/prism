@@ -67,7 +67,16 @@ func Push(ctx context.Context, server string, b Bundle) error {
 // returns that format. A server from before format 3 refuses it; the
 // bundle is then sent again in format 2, without boundaries.
 func PushAny(ctx context.Context, server string, b Bundle) (format int, err error) {
-	var ack map[string]any
+	format, _, err = PushMap(ctx, server, b)
+	return format, err
+}
+
+// PushMap is PushAny, and says how much of the bundle's service map the
+// server did not take.
+func PushMap(ctx context.Context, server string, b Bundle) (format, ignored int, err error) {
+	var ack struct {
+		MapIgnored int `json:"mapIgnored"`
+	}
 	err = post(ctx, server, "/link/bundle", b, &ack)
 	if err != nil && b.Format > 2 && strings.Contains(err.Error(), "is newer than this server accepts") {
 		// The refusal names the newest format the server takes.
@@ -80,7 +89,7 @@ func PushAny(ctx context.Context, server string, b Bundle) (format int, err erro
 		b.Downgrade(accepted)
 		err = post(ctx, server, "/link/bundle", b, &ack)
 	}
-	return b.Format, err
+	return b.Format, ack.MapIgnored, err
 }
 
 var acceptsUpTo = regexp.MustCompile(`\(up to (\d+)\)`)

@@ -104,6 +104,7 @@ type Result struct {
 	Services  []Service // the named services that serve a route
 	Forwards  []Forward // the rules of a gateway this repository configures
 	Settings  []Setting // the addresses this repository gives settings
+	Map       []MapEntry
 }
 
 func (r *Result) sort() {

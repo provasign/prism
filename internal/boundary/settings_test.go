@@ -186,6 +186,7 @@ func TestCallsThroughASetting(t *testing.T) {
 	src := map[string]string{
 		"py/app.py": `import os, requests
 CART = os.getenv('CART_HOST', 'cart')
+AUTH = environ['AUTH_URL'] if environ.get('AUTH_URL') not in (None, '') else ''
 STOCK = os.getenv("STOCK_URL", "http://localhost:9000/api")
 def setup(app):
     app.config["LOGIN_URI"] = 'http://{}/login'.format(os.environ.get('USERS_ADDR'))
@@ -195,7 +196,8 @@ def use(app, id, user):
     requests.post(url=app.config["LOGIN_URI"], json={})
     requests.get('{}/{}'.format(app.config["USER_URI"], user))
     requests.delete('http://{cart}:8080/cart/{id}'.format(cart=CART, id=id))
-    requests.get(f"{STOCK}/items")`,
+    requests.get(f"{STOCK}/items")
+    requests.post(AUTH + "/verify")`,
 		"go/main.go": `package main
 type cfg struct {
 	Billing string ` + "`env:\"BILLING_URL\"`" + `
@@ -224,7 +226,7 @@ func users() {
 	fn := func(file, name string, from, to int) Symbol {
 		return Symbol{Kind: "function", Name: name, Qualified: name, File: file, Line: from, End: to}
 	}
-	syms := []Symbol{fn("py/app.py", "<top-level>", 1, 12), fn("py/app.py", "setup", 4, 7), fn("py/app.py", "use", 8, 12),
+	syms := []Symbol{fn("py/app.py", "<top-level>", 1, 14), fn("py/app.py", "setup", 5, 8), fn("py/app.py", "use", 9, 14),
 		fn("go/main.go", "load", 5, 5), fn("go/main.go", "quote", 6, 6), fn("go/main.go", "bill", 7, 7), fn("go/main.go", "users", 8, 11),
 		fn("rs/src/config.rs", "load", 1, 4), fn("rs/src/routes/ai.rs", "health", 1, 4)}
 	got := targets(Scripts(files, func() []string { return nil }, syms, func(f string) []string { return strings.Split(src[f], "\n") }))
@@ -235,6 +237,7 @@ POST /login -> ${USERS_ADDR}
 GET /users/{} -> ${USERS_ADDR}
 DELETE /cart/{} -> cart
 GET /api/items -> ${STOCK_URL}
+POST /verify -> ${AUTH_URL}
 GET /health -> ${AI_URL}`
 	if got != want {
 		t.Errorf("Go, Python, Rust:\n%s\nwant\n%s", got, want)
@@ -263,16 +266,19 @@ GET /bills -> ${BILLING_URL}`; got != want {
 public class A {
     @Value("http://${BALANCES_ADDR}/balances") String balances;
     @Value("${orders.url:http://localhost:80}") private String orders;
+    @Value("${tax.url:http://tax-service}/v1") private String tax;
     private final String stock;
     void a(String id) {
         String uri = balances + "/" + id;
         restTemplate.getForObject(uri, X.class); // ref: jvm:org.springframework.web.client#RestTemplate.getForObject
         restTemplate.getForObject(orders + "/orders", X.class); // ref: jvm:org.springframework.web.client#RestTemplate.getForObject
+        restTemplate.getForObject(tax + "/rates", X.class); // ref: jvm:org.springframework.web.client#RestTemplate.getForObject
         restTemplate.getForObject(stock + "/stock", X.class); // ref: jvm:org.springframework.web.client#RestTemplate.getForObject
     }
 }`)
 	if got, want := targets(java.run()), `GET /balances/{} -> ${BALANCES_ADDR}
 GET /orders -> ${orders.url}
+GET /v1/rates -> tax-service
 GET /stock -> ${stock}`; got != want {
 		t.Errorf("Java:\n%s\nwant\n%s", got, want)
 	}

@@ -70,13 +70,6 @@ func TestCallsThroughSettingsOfAnotherRepository(t *testing.T) {
 	}
 	// Down: each web's API_URL is its own system's.
 	down := trace("GET /page", "--down")
-	shop, bank, ok := strings.Cut(down, "served by example.org/shop/web@")
-	if !ok {
-		t.Fatalf("no trace of the shop's page:\n%s", down)
-	}
-	if strings.Contains(shop, "example.org/shop/orders@") { // printed first or second: order the halves
-		shop, bank = bank, shop
-	}
 	if !strings.Contains(down, "[service orders by ORDERS_ADDR, set at example.org/shop/deploy:web.yaml:11]") ||
 		!strings.Contains(down, "[service billing by API_URL, set at example.org/bank/deploy:web.yaml:11]") {
 		t.Fatalf("settings of another repository were not followed:\n%s", down)

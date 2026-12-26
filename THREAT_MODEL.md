@@ -25,7 +25,8 @@ buttons and does neither until one is pressed.
 - Linked repositories and link-server answers are content from other
   repositories: untrusted input, like the local tree.
 - A link server holds each uploaded repository's uses of other repositories'
-  symbols (one source line per use) and its signatures; no bodies, secrets or
+  symbols (one source line per use) and its signatures, and the addresses its
+  deployment files give settings (host and path only); no bodies, secrets or
   machine paths.
 
 ## Primary threats and controls

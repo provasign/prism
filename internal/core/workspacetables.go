@@ -82,12 +82,12 @@ func (h *Handler) tableUses(ctx context.Context, server string, routes []servedR
 		if !r.Table {
 			continue
 		}
-		resp, err := linkserver.AskConsumers(rctx, server, linkserver.ConsumersRequest{Keys: []string{r.Key}})
+		resp, err := consumersNamed(rctx, server, r.Key)
 		if err != nil {
 			names = append(names, fmt.Sprintf("other uses of %s: server NOT REACHED (%v), not searched", r.Name, err))
 			continue
 		}
-		made, err := linkserver.AskDefine(rctx, server, r.Key)
+		made, err := defineNamed(rctx, server, r.Key)
 		if err != nil {
 			names = append(names, fmt.Sprintf("who else creates %s: server NOT REACHED (%v), not searched", r.Name, err))
 		}
