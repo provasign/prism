@@ -19,7 +19,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
-      # REL-10: linux/arm64 and darwin/amd64 ship, so they are tested.
+      # REL-10: linux/arm64 and darwin/amd64 ship, so they are tested;
+      # darwin/arm64 by macos-arm64.yml.
       # The slowest machine shares its work: internal/core alone took the
       # Intel Mac 16 minutes (2026-12-26). See test-part.sh.
       # Dependabot's pull requests, updated with every push to main, leave the
@@ -27,7 +28,7 @@ jobs:
       matrix: >-
         ${{ fromJSON(github.event.pull_request.user.login == 'dependabot[bot]'
         && '{"os": ["ubuntu-latest", "ubuntu-24.04-arm", "windows-latest"]}'
-        || '{"os": ["ubuntu-latest", "ubuntu-24.04-arm", "macos-latest", "windows-latest"], "include": [
+        || '{"os": ["ubuntu-latest", "ubuntu-24.04-arm", "windows-latest"], "include": [
         {"os": "macos-15-intel", "part": "core-1"}, {"os": "macos-15-intel", "part": "core-2"},
         {"os": "macos-15-intel", "part": "others"}]}') }}
     env:
@@ -132,6 +133,8 @@ jobs:
         run: go run golang.org/x/vuln/cmd/govulncheck@v1.1.4 ./...
       - name: actionlint
         run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+      - name: What a release asks for
+        run: bash .github/scripts/passed_test.sh
       - name: Installers parse (shell)
         run: |
           bash -n install.sh uninstall.sh

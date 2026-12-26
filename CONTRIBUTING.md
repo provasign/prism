@@ -45,10 +45,16 @@ A release is a tag on a commit all of that passed on:
 
 ```sh
 sha=$(git rev-parse origin/main)
-.github/scripts/passed.sh "$sha"                                  # must say passed twice
+.github/scripts/test-here.sh "$sha"                               # on a Mac with Apple silicon, see below
+.github/scripts/passed.sh "$sha"                                  # must say passed three times
 git tag -a --cleanup=verbatim -F notes.md vX.Y.Z "$sha"           # the notes are the tag's message
 git push origin vX.Y.Z
 ```
+
+GitHub often has no Mac with Apple silicon free for hours. `test-here.sh` runs
+the same tests on yours, on a fresh checkout of the commit, and puts the result
+on the commit as a status. A release needs one of the two to have passed, and
+neither to have failed.
 
 The release workflow asks the same question and publishes nothing when the
 answer is no. It builds, signs and publishes; it tests nothing again. To rehearse

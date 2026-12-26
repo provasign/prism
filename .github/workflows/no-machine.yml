@@ -5,7 +5,7 @@ name: No machine
 # A run with any job that failed in earnest is left alone.
 on:
   workflow_run:
-    workflows: ["CI", "Engine invariants", "Release"]
+    workflows: ["CI", "macOS arm64", "Engine invariants", "Release"]
     types: [completed]
 permissions:
   contents: read

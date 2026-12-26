@@ -9,7 +9,8 @@ jobs=$(gh api --paginate "repos/$repo/actions/runs/$run/jobs?per_page=100" \
   --jq '.jobs[] | select(.conclusion != "success" and .conclusion != "skipped" and .conclusion != "neutral") | "\(.id) \(.name)"')
 [ -n "$jobs" ] || { echo "every job succeeded"; exit 1; }
 while read -r id name; do
-  if gh api "repos/$repo/check-runs/$id/annotations" --jq '.[].message' | grep -q 'not acquired by Runner'; then
+  said=$(gh api "repos/$repo/check-runs/$id/annotations" --jq '.[].message')
+  if [[ $said == *"not acquired by Runner"* ]]; then
     echo "no machine: $name"
   else
     echo "not for want of a machine: $name"; exit 1
