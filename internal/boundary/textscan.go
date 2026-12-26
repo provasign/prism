@@ -278,6 +278,16 @@ func (t *textScan) enclosing(file string, line int) *Symbol {
 	return best
 }
 
+// within is enclosing for what a name means: the code of a file outside
+// its functions, which the index records as a function of its own, is in
+// none.
+func (t *textScan) within(file string, line int) *Symbol {
+	if s := t.enclosing(file, line); s != nil && !strings.HasPrefix(s.Name, "<") {
+		return s
+	}
+	return nil
+}
+
 // handler finds the function a route names: in the file, then in its
 // directory, else the only one of that name in the same language.
 func (t *textScan) handler(f *textFile, expr string) *Symbol {
@@ -399,7 +409,12 @@ func (t *textScan) call(f *textFile, method, url string, literal bool, framework
 var (
 	txtFormat = regexp.MustCompile(`^(?:fmt\.Sprintf|format!)\s*\(`)
 	txtJoin   = regexp.MustCompile(`^(?:url\.JoinPath|path\.Join|urljoin|urllib\.parse\.urljoin)\s*\(`)
-	txtEnv    = regexp.MustCompile(`\b(?:os\.Getenv|os\.LookupEnv|os\.getenv|os\.environ\.get|os\.environ|env::var|std::env::var)\s*[(\[]\s*["'](\w+)["']`)
+	txtEnv    = regexp.MustCompile(`\b(?:os\.Getenv|os\.LookupEnv|os\.getenv|os\.environ\.get|os\.environ|env::var|env!|std::env::var|viper\.GetString|(?i:\w*get_?env\w*|env_or\w*|envOr\w*|must_?env\w*))\s*[(\[]\s*["']([\w.]+)["']\s*(?:,\s*["']([^"'\n]*)["'])?`)
+	// app.config["ORDERS_URI"], settings['orders_url']: a setting kept in a
+	// dictionary of the application's.
+	txtItem = regexp.MustCompile(`^[A-Za-z_][\w.]*\[\s*["'](\w+)["']\s*\]$`)
+	// a dictionary that holds settings, when nothing sets the item.
+	txtItemOf = regexp.MustCompile(`(?i)(?:config|settings|conf|env)\[`)
 	txtURL    = regexp.MustCompile(`["'](https?://[^"'\s]+)["']`)
 	txtVerb   = regexp.MustCompile(`%[+#\-0-9.]*[a-zA-Z]`)
 	txtHole   = regexp.MustCompile(`\{[^{}]*\}`)
@@ -425,8 +440,14 @@ func (t *textScan) value(f *textFile, expr string, at, depth int) (out string, l
 	fill := func(v string, parts []string) string {
 		for _, p := range parts {
 			sub, _ := t.value(f, p, at, depth+1)
-			if sub == "" || strings.HasPrefix(sub, "${") && !strings.HasPrefix(v, "\x00") {
+			// Of a setting, what names the other side is kept: the whole
+			// start of the URL, or its host ("http://%s/orders").
+			before, _, _ := strings.Cut(v, "\x00")
+			if sub == "" || strings.HasPrefix(sub, "${") && before != "" && before != "http://" && before != "https://" {
 				sub = "{}"
+			}
+			if before == "http://" || before == "https://" {
+				sub = strings.TrimPrefix(strings.TrimPrefix(sub, "http://"), "https://")
 			}
 			v = strings.Replace(v, "\x00", sub, 1)
 		}
@@ -493,7 +514,28 @@ func (t *textScan) value(f *textFile, expr string, at, depth int) (out string, l
 			return fill(v, holes), strings.Trim(v, "\x00") != ""
 		case strings.HasPrefix(rest, ".format(") && f.lang == "python":
 			args, _ := callArgs(rest, len(".format("), 20, f.str)
-			return fill(txtHole.ReplaceAllString(v, "\x00"), args), v != ""
+			byName := map[string]string{} // '{host}/x'.format(host=HOST)
+			var plain []string
+			for _, a := range args {
+				if name, value := keyword(a); name != "" {
+					byName[name] = value
+				} else {
+					plain = append(plain, a)
+				}
+			}
+			var parts []string
+			v = txtHole.ReplaceAllStringFunc(v, func(h string) string {
+				name, _, _ := strings.Cut(strings.Trim(h, "{}"), ":")
+				if e, ok := byName[name]; ok {
+					parts = append(parts, e)
+				} else if len(plain) > 0 {
+					parts, plain = append(parts, plain[0]), plain[1:]
+				} else {
+					parts = append(parts, "?")
+				}
+				return "\x00"
+			})
+			return fill(v, parts), v != ""
 		case strings.HasPrefix(rest, "%") && f.lang == "python":
 			inner := strings.Trim(strings.TrimSpace(rest[1:]), "()")
 			args, _ := callArgs(inner+")", 0, 20, f.str)
@@ -502,13 +544,27 @@ func (t *textScan) value(f *textFile, expr string, at, depth int) (out string, l
 	}
 	// A setting with a default: getEnv("ORDERS_URL", "http://orders:8080").
 	if m := txtURL.FindStringSubmatch(expr); m != nil && strings.ContainsAny(expr, "([") {
+		if env := txtEnv.FindStringSubmatch(expr); env != nil && localURL(m[1]) {
+			return settingAt(env[1], m[1]), false
+		}
 		return m[1], true
 	}
 	if m := jsEnv.FindStringSubmatch(expr); m != nil && f.lang == "js" {
 		return "${" + m[1] + "}", false
 	}
 	if m := txtEnv.FindStringSubmatch(expr); m != nil {
+		if d := m[2]; d != "" && !localURL("http://"+d) && serviceHost.MatchString(d) {
+			return d, true // os.getenv('CART_HOST', 'cart')
+		}
 		return "${" + m[1] + "}", false
+	}
+	if m := txtItem.FindStringSubmatch(expr); m != nil && f.lang == "python" {
+		if v, lit, ok := t.item(f, m[1], at, depth+1); ok {
+			return v, lit
+		}
+		if txtItemOf.MatchString(expr) {
+			return "${" + m[1] + "}", false
+		}
 	}
 	if txtIdent.MatchString(expr) {
 		if v, lit, ok := t.variable(f, expr, at, depth+1); ok {
@@ -533,12 +589,12 @@ func (t *textScan) variable(f *textFile, name string, at, depth int) (string, bo
 		re = assignment(f.lang, q)
 		t.assigns[f.lang+name] = re
 	}
-	fn := t.enclosing(f.name, f.line(at))
+	fn := t.within(f.name, f.line(at))
 	look := func(g *textFile, at int, own bool) (string, bool, bool) {
 		best := -1
 		locs := g.find(re)
 		for i, loc := range locs {
-			in := t.enclosing(g.name, g.line(loc[2]))
+			in := t.within(g.name, g.line(loc[2]))
 			switch {
 			case own && (in != fn || loc[2] > at):
 				continue // another function's variable
@@ -600,9 +656,41 @@ func (t *textScan) variable(f *textFile, name string, at, depth int) (string, bo
 	}
 	for _, other := range t.order {
 		if g := t.files[other]; g != f && g.lang == f.lang && path.Dir(other) == path.Dir(f.name) && strings.Contains(g.text, name) {
-			if v, lit, ok := from(g, len(g.text), false); ok && lit {
+			if v, lit, ok := from(g, len(g.text), false); ok && (lit || strings.HasPrefix(v, "${")) {
 				return v, lit, true
 			}
+		}
+	}
+	// A field of a settings object that another package of the module fills
+	// from the environment.
+	if field && addressName.MatchString(name) {
+		val := ""
+		for _, other := range t.order {
+			g := t.files[other]
+			if g == f || g.lang != f.lang || path.Dir(other) == path.Dir(f.name) || moduleRoot(other) != moduleRoot(f.name) || testDir.MatchString("/"+other) || !strings.Contains(g.text, name) {
+				continue
+			}
+			v, _, ok := from(g, len(g.text), false)
+			if !ok {
+				v, ok = t.keywordValue(g, name, depth)
+			}
+			if !ok || !strings.HasPrefix(v, "${") && !strings.Contains(v, "://") {
+				continue
+			}
+			if val != "" && v != val {
+				return "", false, false // two of them, with one name
+			}
+			val = v
+		}
+		if val != "" {
+			return val, !strings.HasPrefix(val, "${"), true
+		}
+	}
+	// A field filled from the environment by its tag, or by a function
+	// given its address.
+	if f.lang == "go" && field {
+		if v, ok := t.filled(f, name); ok {
+			return v, false, true
 		}
 	}
 	// SETTINGS.API_PREFIX: a constant's name that one file of the repository
@@ -621,6 +709,101 @@ func (t *textScan) variable(f *textFile, name string, at, depth int) (string, bo
 		}
 	}
 	return "", false, false
+}
+
+// keywordValue is what a name is given as an argument or in a literal,
+// inside a function: Config(ordersUrl=os.getenv("ORDERS_URL")),
+// let orders_url = env::var("ORDERS_URL").
+func (t *textScan) keywordValue(g *textFile, name string, depth int) (string, bool) {
+	re := t.assigns[g.lang+name]
+	if re == nil {
+		re = assignment(g.lang, regexp.QuoteMeta(name))
+		t.assigns[g.lang+name] = re
+	}
+	for _, loc := range g.find(re) {
+		args, _ := callArgs(g.text[:min(len(g.text), loc[2]+1500)], loc[2], 1, g.str)
+		if len(args) == 0 {
+			continue
+		}
+		init := args[0]
+		if g.lang != "rust" {
+			init = firstStatement(init, g.str)
+		}
+		if v, _ := t.value(g, init, loc[0], depth); strings.HasPrefix(v, "${") {
+			return v, true
+		}
+	}
+	return "", false
+}
+
+// item is the value a file, or another of the repository's, gives an item of
+// a dictionary: app.config["ORDERS_URI"] = …
+func (t *textScan) item(f *textFile, name string, at, depth int) (string, bool, bool) {
+	re := t.assigns["item "+name]
+	if re == nil {
+		re = regexp.MustCompile(`\[\s*["']` + regexp.QuoteMeta(name) + `["']\s*\]\s*=\s*([^=\s])`)
+		t.assigns["item "+name] = re
+	}
+	look := func(g *textFile) (string, bool, bool) {
+		for _, loc := range g.find(re) {
+			args, _ := g.args(loc[2], 1)
+			if len(args) == 0 {
+				continue
+			}
+			if v, lit := t.value(g, firstStatement(args[0], g.str), loc[0], depth); v != "{}" {
+				return v, lit, true
+			}
+		}
+		return "", false, false
+	}
+	if v, lit, ok := look(f); ok {
+		return v, lit, true
+	}
+	for _, other := range t.order {
+		if g := t.files[other]; g != f && g.lang == f.lang && moduleRoot(other) == moduleRoot(f.name) && strings.Contains(g.text, name) {
+			if v, lit, ok := look(g); ok {
+				return v, lit, true
+			}
+		}
+	}
+	return "", false, false
+}
+
+// moduleRoot is the first directory of a path below the ones that only
+// group: src/frontend/app/views.py is of src/frontend.
+func moduleRoot(file string) string {
+	parts := strings.Split(file, "/")
+	n := 0
+	for n < len(parts)-1 && (plainDir[parts[n]] || parts[n] == "services" || parts[n] == "apps" || parts[n] == "packages") {
+		n++
+	}
+	return strings.Join(parts[:min(n+1, len(parts)-1)], "/")
+}
+
+// filled is the setting a Go field is filled from: a tag
+// (`+"`"+`env:"ORDERS_URL"`+"`"+`), or a call that is given its address and the name.
+func (t *textScan) filled(f *textFile, name string) (string, bool) {
+	re := t.assigns["filled "+name]
+	if re == nil {
+		q := regexp.QuoteMeta(name)
+		re = regexp.MustCompile("\\b" + q + "\\s+string\\s+`[^`\n]*\\b(?:env|envconfig|mapstructure)\\s*:\\s*\"([\\w.]+)" +
+			`|(?i:\w*env\w*)\(\s*&(?:\w+\.)*` + q + `\s*,\s*"([\w.]+)"`)
+		t.assigns["filled "+name] = re
+	}
+	for _, other := range t.order {
+		g := t.files[other]
+		if g.lang != "go" || path.Dir(other) != path.Dir(f.name) && !strings.Contains(g.text, "env") {
+			continue
+		}
+		for _, loc := range g.find(re) {
+			for i := 2; i < len(loc); i += 2 {
+				if loc[i] >= 0 {
+					return "${" + g.text[loc[i]:loc[i+1]] + "}", true
+				}
+			}
+		}
+	}
+	return "", false
 }
 
 // assignment finds where a name is given a value.

@@ -248,6 +248,8 @@ func placeServices(res *Result, read func(string) []string) {
 		if svc.Name != "" {
 			e.Service = svc.Name
 			named[dir] = svc
+		} else if n := strings.ToLower(dir[strings.LastIndexByte(dir, '/')+1:]); serviceName.MatchString(n) && !plainDir[n] {
+			e.Called = n
 		}
 	}
 	for _, svc := range named {

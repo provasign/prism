@@ -27,6 +27,7 @@ type textHelper struct {
 	arg       int
 	verbArg   int // the parameter that is the method, -1 when it is fixed
 	prefix    string
+	baseArg   int // the parameter that goes before the URL, -1 for none
 	verb      string
 	framework string
 	depth     int
@@ -120,8 +121,12 @@ func (t *textScan) sendFrom(f *textFile, verb, verbExpr, urlExpr, base, framewor
 		t.call(f, verb, paramMark.ReplaceAllString(url, "{}"), lit, framework, at)
 	}
 	// base + path, both given: the first is where the request goes.
-	if at := paramMark.FindAllStringIndex(url, -1); len(at) > 1 && at[len(at)-1][1] == len(url) {
+	baseArg := -1
+	if at := paramMark.FindAllStringSubmatchIndex(url, -1); len(at) > 1 && at[len(at)-1][1] == len(url) {
 		last := at[len(at)-1][0]
+		if at[0][0] == 0 {
+			baseArg, _ = strconv.Atoi(url[at[0][2]:at[0][3]])
+		}
 		url = paramMark.ReplaceAllString(url[:last], "{}") + url[last:]
 	}
 	if m := paramAtEnd.FindStringSubmatch(url); m != nil && fn != nil && depth < helperDepth && (verb != "" || verbArg >= 0) {
@@ -136,7 +141,7 @@ func (t *textScan) sendFrom(f *textFile, verb, verbExpr, urlExpr, base, framewor
 			}
 		}
 		if !segment {
-			t.helpers = append(t.helpers, textHelper{fn: fn, lang: f.lang, arg: arg, verbArg: verbArg, prefix: m[1], verb: verb, framework: framework, depth: depth, otherwise: plain})
+			t.helpers = append(t.helpers, textHelper{fn: fn, lang: f.lang, arg: arg, verbArg: verbArg, prefix: m[1], baseArg: baseArg, verb: verb, framework: framework, depth: depth, otherwise: plain})
 			return
 		}
 	}
@@ -202,7 +207,14 @@ func (t *textScan) followHelpers() {
 					continue
 				}
 				found = true
-				t.sendUnder(f, h, verbExpr, arg, at)
+				use := h
+				if h.baseArg >= 0 && h.baseArg < len(args) && strings.HasPrefix(h.prefix, "{}") {
+					// What the caller gives for the start, when it is known.
+					if v, _ := t.value(f, args[h.baseArg], at, 0); strings.HasPrefix(v, "${") || strings.Contains(v, "://") && !strings.Contains(v, "{}") {
+						use.prefix = v + strings.TrimPrefix(h.prefix, "{}")
+					}
+				}
+				t.sendUnder(f, use, verbExpr, arg, at)
 			}
 		}
 		if !found {

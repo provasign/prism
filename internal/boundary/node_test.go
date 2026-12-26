@@ -219,7 +219,7 @@ export class UsersService {
 	calls http:POST /orders | POST /orders to orders | request | web/api/cart.js:20 order
 	calls http:GET /customers/{} | GET /customers/{} to ${USERS_URL} | request | web/api/cart.js:21 order
 	calls http:GET /api/products | GET /api/products | fetch | web/src/api.ts:9 load
-	calls http:GET /ai/health | GET /ai/health to localhost | fetch | web/src/api.ts:10 load
+	calls http:GET /ai/health | GET /ai/health to ${PRODUCT_SERVICE_URL} | fetch | web/src/api.ts:10 load
 	calls http:DELETE /orders/{} | DELETE /orders/{} to ${VITE_API_URL} | fetch | web/src/api.ts:11 load
 	calls http:GET /api/stock/{} | GET /api/stock/{} to inventory | axios | web/src/api.ts:12 load
 	calls http:POST /invoices | POST /invoices to billing.pay.svc.cluster.local | axios | web/src/api.ts:13 load

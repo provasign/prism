@@ -49,6 +49,7 @@ type javaFiles struct {
 	lines  map[string][]string
 	consts map[string]map[string]string
 	config map[string]map[string]string // module directory -> its Spring settings
+	values map[string]map[string]string // file -> what is injected into its Strings
 }
 
 func (x *javaFiles) file(f string) []string {
@@ -561,7 +562,7 @@ func javaCall(x *javaFiles, r Ref, byName map[[2]string]*Symbol, res *Result) {
 		res.Gaps = append(res.Gaps, Gap{r.File, r.Line, "the call to " + call + " could not be read"})
 		return
 	}
-	target, path, ok := x.url(r.File, arg)
+	target, path, ok := x.url(r.File, x.local(r.File, arg, r.Line))
 	if !ok {
 		res.Gaps = append(res.Gaps, Gap{r.File, r.Line, "the URL of the " + framework + " call is built at run time"})
 		return
@@ -595,7 +596,7 @@ func javaCall(x *javaFiles, r Ref, byName map[[2]string]*Symbol, res *Result) {
 func statement(lines []string, line int) string {
 	start := line
 	for start > 1 && line-start < 6 {
-		prev := strings.TrimSpace(lines[start-2])
+		prev := uncommented(lines[start-2])
 		if prev == "" || strings.HasSuffix(prev, ";") || strings.HasSuffix(prev, "{") || strings.HasSuffix(prev, "}") {
 			break
 		}
@@ -603,7 +604,7 @@ func statement(lines []string, line int) string {
 	}
 	var b strings.Builder
 	for i := start; i <= len(lines) && i < start+12; i++ {
-		t := strings.TrimSpace(lines[i-1])
+		t := uncommented(lines[i-1])
 		b.WriteString(t)
 		b.WriteByte(' ')
 		if i >= line && strings.HasSuffix(t, ";") {
@@ -611,6 +612,20 @@ func statement(lines []string, line int) string {
 		}
 	}
 	return b.String()
+}
+
+// uncommented is a line without a comment that ends it.
+func uncommented(line string) string {
+	for i := 0; ; {
+		j := strings.Index(line[i:], "//")
+		if j < 0 {
+			return strings.TrimSpace(line)
+		}
+		if i += j; strings.Count(strings.ReplaceAll(line[:i], `\"`, ""), `"`)%2 == 0 {
+			return strings.TrimSpace(line[:i])
+		}
+		i += 2 // inside a string: "http://"
+	}
 }
 
 // firstArgument returns the first argument of the call to name in stmt.
@@ -667,7 +682,11 @@ func (x *javaFiles) url(file, expr string) (target, path string, ok bool) {
 				b.WriteString(v)
 				literal = true
 			} else if i == 0 {
-				b.WriteString("${" + term + "}")
+				v, read := x.injected(file, term)
+				if literal = literal || read && !strings.HasSuffix(v, "}"); !read {
+					v = "${" + term + "}"
+				}
+				b.WriteString(v)
 			} else {
 				b.WriteString("{}")
 			}
@@ -686,6 +705,85 @@ func (x *javaFiles) url(file, expr string) (target, path string, ok bool) {
 		path = "/"
 	}
 	return target, path, true
+}
+
+// local is the expression a variable was given where it is used:
+//
+//	String uri = balancesUri + "/" + account;
+//	restTemplate.exchange(uri, HttpMethod.GET, …)
+func (x *javaFiles) local(file, expr string, line int) string {
+	expr = strings.TrimSpace(expr)
+	for step := 0; step < 3 && javaIdent.MatchString(expr) && !strings.Contains(expr, "."); step++ {
+		re := regexp.MustCompile(`\b(?:String|URI|var)\s+` + regexp.QuoteMeta(expr) + `\s*=\s*(.*)$`)
+		lines, found := x.file(file), ""
+		for n := min(line-1, len(lines)); n >= 1 && n > line-40; n-- {
+			if m := re.FindStringSubmatch(lines[n-1]); m != nil {
+				var b strings.Builder
+				b.WriteString(m[1])
+				for k := n; k < len(lines) && k < n+6 && !strings.Contains(b.String(), ";"); k++ {
+					b.WriteString(" " + strings.TrimSpace(lines[k]))
+				}
+				found, _, _ = strings.Cut(b.String(), ";")
+				line = n
+				break
+			}
+		}
+		if found == "" {
+			return expr
+		}
+		expr = strings.TrimSpace(found)
+	}
+	if m := javaURICreate.FindStringSubmatch(expr); m != nil {
+		return m[1]
+	}
+	return expr
+}
+
+var javaURICreate = regexp.MustCompile(`^(?:URI\s*\.\s*create|new\s+URI)\s*\((.*)\)$`)
+
+var (
+	javaValue  = regexp.MustCompile(`@Value\s*\(\s*"((?:[^"\\]|\\.)*)"\s*\)\s*(?:(?:private|protected|public|final|static)\s+)*String\s+(\w+)`)
+	javaTaken  = regexp.MustCompile(`\b(?:this\s*\.\s*)?(\w+)\s*=\s*(\w+)\s*;`)
+	javaGetEnv = regexp.MustCompile(`\bString\s+(\w+)\s*=\s*(?:System\s*\.\s*getenv|(?:\w+\s*\.\s*)*getProperty)\s*\(\s*"([\w.-]+)"`)
+)
+
+// injected is what Spring, or the environment, puts in a String of a file,
+// with the settings it holds: "http://${ORDERS_ADDR}/orders" of
+// @Value("http://${ORDERS_ADDR}/orders") String ordersUri, also when a
+// constructor hands it on to a field.
+func (x *javaFiles) injected(file, name string) (string, bool) {
+	name = name[strings.LastIndexByte(name, '.')+1:]
+	if x.values == nil {
+		x.values = map[string]map[string]string{}
+	}
+	held, ok := x.values[file]
+	if !ok {
+		held = map[string]string{}
+		text := strings.Join(x.file(file), "\n")
+		for _, m := range javaValue.FindAllStringSubmatch(text, -1) {
+			v := unquote(m[1])
+			// "${orders.url:http://localhost:8080}": see localURL.
+			if s := springSetting.FindStringSubmatch(v); s != nil && s[0] == v {
+				if v = "${" + s[1] + "}"; s[2] != "" && !localURL(s[2]) {
+					v = s[2]
+				}
+			}
+			held[m[2]] = v
+		}
+		for _, m := range javaGetEnv.FindAllStringSubmatch(text, -1) {
+			held[m[1]] = "${" + m[2] + "}"
+		}
+		if len(held) > 0 {
+			for _, m := range javaTaken.FindAllStringSubmatch(text, -1) {
+				if v, ok := held[m[2]]; ok && held[m[1]] == "" {
+					held[m[1]] = v
+				}
+			}
+		}
+		x.values[file] = held
+	}
+	v, ok := held[name]
+	return v, ok
 }
 
 // clientBase is the base URL of the file's WebClient or RestClient, when

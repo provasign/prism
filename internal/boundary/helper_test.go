@@ -112,8 +112,8 @@ func TestCSharpHelperClass(t *testing.T) {
     public Task Built() => _requestProvider.GetAsync<X>(Build());
 }
 `, "class OrderService 1 17", "method OrderService.Create 5 9", "method OrderService.One 10 14", "method OrderService.Cache 15 15", "method OrderService.Built 16 16")
-	want := `POST /api/orders to "" App/OrderService.cs:8 OrderService.Create
-GET /api/orders/{} to "" App/OrderService.cs:13 OrderService.One
+	want := `POST /api/orders to "${GatewayBase}" App/OrderService.cs:8 OrderService.Create
+GET /api/orders/{} to "${GatewayBase}" App/OrderService.cs:13 OrderService.One
 gap App/OrderService.cs:16 a URL built at run time
 gap App/RequestProvider.cs:18 a URL built at run time`
 	if got := callsOf(f.run()); got != want {

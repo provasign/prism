@@ -139,6 +139,7 @@ func (b *Bundle) validate() error {
 		}
 		r.Text = CleanLine(r.Text, keyLeaf(r.Key))
 		r.From = CleanName(r.From, 512)
+		r.Setting, r.SetIn = CleanName(r.Setting, 256), CleanName(r.SetIn, 1024)
 		r.Target, r.Via, r.Route = CleanName(r.Target, 256), CleanName(r.Via, 64), CleanName(r.Route, 1024)
 		if len(r.Reached) > boundary.MaxReachedFrom {
 			r.Reached = r.Reached[:boundary.MaxReachedFrom]
@@ -157,13 +158,16 @@ func (b *Bundle) validate() error {
 		d.Signature = CleanLine(d.Signature, "")
 		d.Symbol, d.Via = CleanName(d.Symbol, 1024), CleanName(d.Via, 64)
 		d.Request, d.Response = CleanName(d.Request, 256), CleanName(d.Response, 256)
-		d.Service = CleanName(d.Service, 256)
+		d.Service, d.Called = CleanName(d.Service, 256), CleanName(d.Called, 256)
 		if len(d.Reaches) > boundary.MaxReaches {
 			d.Reaches = d.Reaches[:boundary.MaxReaches]
 		}
 		for j := range d.Reaches {
 			o := &d.Reaches[j]
 			o.Key, o.Target, o.File = CleanName(o.Key, 1024), CleanName(o.Target, 256), CleanName(o.File, 1024)
+		}
+		if v := d.Setting; v != nil {
+			v.Host, v.Path, v.Workload = CleanName(v.Host, 256), CleanName(v.Path, 512), CleanName(v.Workload, 256)
 		}
 		if f := d.Forward; f != nil {
 			f.From, f.To, f.Target = CleanName(f.From, 1024), CleanName(f.To, 1024), CleanName(f.Target, 256)

@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -100,6 +101,7 @@ type tracer struct {
 	hidden   int
 	older    map[string]bool // repositories uploaded before reach was recorded
 	err      error
+	settings *settingResolver
 }
 
 // TraceRoute follows name ("POST /api/orders", "/api/orders",
@@ -218,6 +220,22 @@ func (t *tracer) define(key string) linkserver.DefineAnswer {
 	return ans
 }
 
+// deployedAs is the name a route's service is called by: the one it
+// registers, else the one it is likely deployed as.
+func deployedAs(d linkserver.Def) string {
+	if d.Service != "" {
+		return d.Service
+	}
+	return d.Called
+}
+
+func (t *tracer) settingValues() *settingResolver {
+	if t.settings == nil {
+		t.settings = newSettingResolver(t.define)
+	}
+	return t.settings
+}
+
 // serving lists the repositories that serve key, each as a node; only
 // repo when it is set.
 func (t *tracer) serving(key, repo string) []*TraceNode {
@@ -307,7 +325,7 @@ func (t *tracer) servers(from string, c linkserver.Reach) (nodes []*TraceNode, h
 	of := func(list []*TraceNode) (named, unnamed []*TraceNode) {
 		for _, n := range list {
 			switch service := strings.ToLower(n.def.Service); {
-			case service == name:
+			case service == name, service == "" && strings.ToLower(n.def.Called) == name:
 				named = append(named, n)
 			case service == "" || boundary.NamedByDirectory(n.def.Via):
 				unnamed = append(unnamed, n)
@@ -376,7 +394,14 @@ func (t *tracer) down(n *TraceNode, depth int, seen map[string]bool) {
 			return
 		}
 		call := &TraceCall{Repo: n.Repo, File: linkserver.CleanName(c.File, 1024), Line: c.Line, Key: linkserver.CleanName(c.Key, 1024), Target: linkserver.CleanName(c.Target, 256)}
+		by := ""
+		if name, a, ok := t.settingValues().address(n.Repo, c.File, c.Target); ok {
+			c.Target, c.Key = a.Target, boundary.UnderPath(a.Path, c.Key)
+			call.Target, call.Key = a.Target, c.Key
+			by = bySetting(linkserver.Site{Setting: name, SetIn: a.From.File + ":" + strconv.Itoa(a.From.Line)})
+		}
 		servers, how := t.servers(n.Repo, c)
+		how += by
 		if len(servers) == 0 {
 			note := notServed(call.Key)
 			if t.err != nil {
@@ -406,10 +431,14 @@ func (t *tracer) up(n *TraceNode, depth int, seen map[string]bool) {
 	if depth == 0 {
 		return
 	}
-	route := servedRoute{Key: n.Key, Name: n.Route, Service: n.def.Service, GRPC: strings.HasPrefix(n.Key, "grpc:"), Contract: grpcContract(n.def.Name)}
+	route := servedRoute{Key: n.Key, Name: n.Route, Service: deployedAs(n.def), GRPC: strings.HasPrefix(n.Key, "grpc:"), Contract: grpcContract(n.def.Name)}
 	req := linkserver.ConsumersRequest{Keys: keysCalled(n.Key)}
 	if k := serviceKeyOf(route); k != "" {
 		req.Keys = append(req.Keys, k)
+	}
+	settings := t.settingValues()
+	if !route.GRPC && !boundary.IsNamedKey(n.Key) {
+		req.Keys = append(req.Keys, settings.keysTo(route.Service)...)
 	}
 	public := map[string][]passage{}
 	if !route.GRPC && !boundary.IsNamedKey(n.Key) {
@@ -436,6 +465,7 @@ func (t *tracer) up(n *TraceNode, depth int, seen map[string]bool) {
 		if name != n.Repo {
 			sites = callsOut(sites)
 		}
+		sites = settings.settle(name, sites)
 		matched := matchRouteCalls(sites, []servedRoute{route})
 		addGatewayCalls(t.define, matched, sites, []servedRoute{route}, public)
 		for _, c := range matched[n.Key] {
@@ -445,7 +475,7 @@ func (t *tracer) up(n *TraceNode, depth int, seen map[string]bool) {
 			st := c.site
 			// A call that names another service is not a call to this
 			// one, though both serve the same method and path.
-			if other := boundary.ServiceName(st.Target); !route.GRPC && !c.named && c.via == nil && other != "" && route.Service != "" && other != strings.ToLower(route.Service) && !boundary.NamedByDirectory(n.def.Via) {
+			if other := boundary.ServiceName(st.Target); !route.GRPC && !c.named && c.via == nil && other != "" && n.def.Service != "" && other != strings.ToLower(route.Service) && !boundary.NamedByDirectory(n.def.Via) {
 				continue
 			}
 			if boundary.IsTableKey(n.Key) && !boundary.SameDatabase(n.def.Service, st.Target) {
@@ -468,6 +498,9 @@ func (t *tracer) up(n *TraceNode, depth int, seen map[string]bool) {
 				how = "service " + route.Service + ", under " + c.prefix
 			case c.named:
 				how = "service " + route.Service
+			}
+			if st.Setting != "" && c.named {
+				how += bySetting(st)
 			}
 			if repo.Format < linkserver.ReachFormat {
 				t.older[name] = true

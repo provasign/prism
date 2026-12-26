@@ -42,7 +42,9 @@ var (
 	jsCreate     = regexp.MustCompile(`\b(\w+)\s*=\s*(\w+)\s*\.\s*(?:create|extend)\s*\(`)
 	jsMethodProp = regexp.MustCompile(`\bmethod\s*:\s*['"` + "`" + `](\w+)['"` + "`" + `]`)
 	jsIdent      = regexp.MustCompile(`^[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*$`)
-	jsEnv        = regexp.MustCompile(`^(?:process\.env|import\.meta\.env)\.(\w+)$`)
+	jsEnv        = regexp.MustCompile(`^(?:process\.env|import\.meta\.env|Deno\.env|env)\.([A-Za-z_]\w*)$`)
+	jsEnvItem    = regexp.MustCompile(`^(?:process\.env|import\.meta\.env)\[\s*['"](\w+)['"]\s*\]$|^(?:\w+\.)*(?:configService|config)\.get(?:OrThrow)?\s*(?:<[^()]*>)?\(\s*['"]([\w.]+)['"]`)
+	jsEnvTaken   = regexp.MustCompile(`\b(?:const|let|var)\s+\{([^}]*)\}\s*=\s*(?:process\.env|import\.meta\.env)\b`)
 	jsFormat     = regexp.MustCompile(`^(?:util\.)?format\s*\(`)
 	nestVerb     = map[string]string{"Get": "GET", "Post": "POST", "Put": "PUT", "Delete": "DELETE", "Patch": "PATCH", "All": "*", "Head": "HEAD", "Options": "OPTIONS"}
 	jsHTTPLibs   = map[string]bool{"axios": true, "got": true, "ky": true, "superagent": true, "request": true, "request-promise": true,
@@ -352,6 +354,11 @@ func (n *nodeScan) value(f *jsFile, expr string, at, depth int) (out string, lit
 			for i, alt := range alts {
 				v, lit := n.value(f, alt, at, depth+1)
 				if lit {
+					// process.env.ORDERS_URL || "http://localhost:3000": what
+					// a developer starts by hand names no service.
+					if name, ok := settingName(first); ok && localURL(v) {
+						return settingAt(name, v), false
+					}
 					return v, true
 				}
 				if i == 0 {
@@ -378,6 +385,9 @@ func (n *nodeScan) value(f *jsFile, expr string, at, depth int) (out string, lit
 			}
 		}
 	}
+	if m := jsEnvItem.FindStringSubmatch(expr); m != nil {
+		return "${" + m[1] + m[2] + "}", false
+	}
 	var b strings.Builder
 	for i, term := range plusTerms(expr, jsString) {
 		if v, holes, end, ok := jsString(term, 0); ok && strings.TrimSpace(term[end:]) == "" || ok && strings.HasPrefix(strings.TrimSpace(term[end:]), ".") {
@@ -391,11 +401,17 @@ func (n *nodeScan) value(f *jsFile, expr string, at, depth int) (out string, lit
 						sub, literal = hv, true
 					case i == 0 && h == 0 && strings.HasPrefix(v, "\x00") && hv != "":
 						sub = hv
+					case i == 0 && h == 0 && (strings.HasPrefix(v, "http://\x00") || strings.HasPrefix(v, "https://\x00")) && strings.HasPrefix(hv, "${"):
+						sub = hv // `http://${process.env.ORDERS_HOST}/orders`
 					}
 				}
 				v = strings.Replace(v, "\x00", sub, 1)
 			}
 			b.WriteString(v)
+			continue
+		}
+		if m := jsEnvItem.FindStringSubmatch(term); m != nil && i == 0 {
+			b.WriteString("${" + m[1] + m[2] + "}")
 			continue
 		}
 		if jsIdent.MatchString(term) && depth < 4 {
@@ -513,6 +529,9 @@ func (n *nodeScan) variable(f *jsFile, name string, at, depth int) (string, bool
 		if v, lit, found := n.property(f, prop, depth); found {
 			return orUnknown(v, unknown), lit
 		}
+		if v, ok := n.settingNamed(f, prop, depth); ok {
+			return v, false
+		}
 		return unknown, false
 	} else if member {
 		// config.api.prefix: the property inside the one that holds it.
@@ -538,6 +557,23 @@ func (n *nodeScan) variable(f *jsFile, name string, at, depth int) (string, bool
 			}
 		}
 		return unknown, false
+	}
+	// const { ORDERS_URL = '' } = process.env
+	for _, m := range jsEnvTaken.FindAllStringSubmatch(f.text, -1) {
+		for _, part := range strings.Split(m[1], ",") {
+			part, def, _ := strings.Cut(part, "=")
+			key, local, renamed := strings.Cut(strings.TrimSpace(part), ":")
+			if !renamed {
+				local = key
+			}
+			if strings.TrimSpace(local) != name {
+				continue
+			}
+			if d := strings.Trim(strings.TrimSpace(def), "'\"`"); d != "" && !localURL(d) {
+				return d, true
+			}
+			return "${" + strings.TrimSpace(key) + "}", false
+		}
 	}
 	// A variable, or a field of a class: private base = "/api/users".
 	re := regexp.MustCompile(`\b(?:const|let|var|private|public|protected|readonly|static)\s+(?:readonly\s+)?` + regexp.QuoteMeta(name) + `\s*(?::[^=;]+)?=\s*`)
@@ -567,6 +603,31 @@ func orUnknown(v, unknown string) string {
 		return unknown
 	}
 	return v
+}
+
+// settingNamed is what the one other file of a package that takes a
+// property from the environment takes it from: config.ordersUrl, where
+// config is what a function returned.
+func (n *nodeScan) settingNamed(f *jsFile, prop string, depth int) (string, bool) {
+	if !addressName.MatchString(prop) || depth > 1 {
+		return "", false
+	}
+	val := ""
+	for _, name := range n.order {
+		g := n.files[name]
+		if g == f || !strings.Contains(g.text, prop) || !strings.Contains(g.text, "env") || sourceRoot(name) != sourceRoot(f.name) && !strings.HasPrefix(dirOf(name)+"/", dirOf(dirOf(f.name))+"/") {
+			continue
+		}
+		v, _, found := n.property(g, prop, depth)
+		if _, setting := settingName(v); !found || !setting {
+			continue
+		}
+		if val != "" && v != val {
+			return "", false
+		}
+		val = v
+	}
+	return val, val != ""
 }
 
 // nested is the value of a property written inside the objects its path
