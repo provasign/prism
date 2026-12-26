@@ -267,5 +267,11 @@ func TestDispatchableToolsAllDispatch(t *testing.T) {
 		if err != nil && strings.Contains(err.Error(), "unknown tool") {
 			t.Errorf("%s is listed as dispatchable but Invoke does not know it", name)
 		}
+		// Without an index a tool says so. A panic is caught, but on Windows
+		// not always: the system records a nil pointer on the goroutine's own
+		// stack, and Go ends the process when there is too little of it.
+		if err != nil && strings.Contains(err.Error(), "internal error") {
+			t.Errorf("%s panics without an index: %v", name, err)
+		}
 	}
 }
