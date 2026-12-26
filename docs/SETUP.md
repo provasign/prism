@@ -221,6 +221,22 @@ Prism analyzes the local working tree and stores its index locally. The default 
 
 Indexing Java (Maven/Gradle), TypeScript and Rust runs the repository's own build tools. Prism prints a one-time notice when it does; for a repository you do not trust, run `prism untrust .` (or set `PRISM_UNTRUSTED=1`): its build tools never run, analysis for those languages is name-based, and it links no other repository. `prism trust .` records the opposite and silences the notice.
 
+`prism index --untrusted` does the same for one repository without recording a decision: later commands that refresh that index keep its build tools off too, and say so, until one is run with `--trusted`.
+
+### Maven builds that need arguments or credentials
+
+To resolve library types, indexing asks Maven for the project's classpath. Some builds only work with more than a plain `mvn`:
+
+| The build needs | Give it as |
+|---|---|
+| A property its `pom.xml` leaves open (`<version>${revision}</version>`), the same for everyone | `maven_args: -Drevision=local` in `prism.yaml`, or a line in `.mvn/maven.config` |
+| Arguments of a CI job (`-s ci/settings.xml`, a commit hash) | `PRISM_MAVEN_ARGS`. `MAVEN_ARGS` and GitLab's `MAVEN_CLI_OPTS` are used too |
+| Credentials your own `~/.m2/settings.xml` reads as `${env.NAME}` | Nothing: the variables that file names are passed |
+| Credentials a settings file inside the repository reads | `PRISM_BUILD_ENV`: names or patterns, `REPO_USER, REPO_*` |
+| JVM options: a proxy, a trust store | `MAVEN_OPTS`, `GRADLE_OPTS` or `JAVA_TOOL_OPTIONS`, as for the build itself |
+
+A Maven or Gradle run gets no other variable of yours. `PRISM_BUILD_ENV` is read from the environment only, never from `prism.yaml`: a repository must not choose which of your secrets its build can read. It applies to Gradle as well. Options that would hide Maven's output (`-q`, `-l`, `-T`) and goals are left out.
+
 Text search and `read` withhold the contents of `.env`, key and credential files unless you pass `--include-sensitive`; `sensitive_paths:` in `prism.yaml` adds patterns. See [SECURITY.md](../SECURITY.md) and [THREAT_MODEL.md](../THREAT_MODEL.md) for reporting and trust-boundary details.
 
 ## Upgrading to 2.0

@@ -69,7 +69,13 @@ type TraceNode struct {
 
 	def    linkserver.Def
 	format int
+	// unasked: the server did not answer who calls it, so an empty
+	// CalledBy says nothing.
+	unasked bool
 }
+
+// notAnswered is the note of a node the server did not answer about.
+const notAnswered = "not known: the link server did not answer"
 
 // TraceResult is the answer to one trace.
 type TraceResult struct {
@@ -79,6 +85,9 @@ type TraceResult struct {
 	Up    bool         `json:"up"`   // who calls the route was followed
 	Roots []*TraceNode `json:"roots"`
 	Scope string       `json:"scope"`
+	// Incomplete is why part of the trace is missing: the server refused a
+	// question or stopped answering. What is listed holds; "none" does not.
+	Incomplete string `json:"incomplete,omitempty"`
 }
 
 type tracer struct {
@@ -136,9 +145,18 @@ func TraceRoute(ctx context.Context, server, name string, opts TraceOptions) (*T
 				n.Note = "asked for as " + routeOfKey(key) + ", " + how
 			}
 		}
+		if t.err != nil {
+			// Whether anybody serves it is the question: with no answer to
+			// that there is no trace, and "nobody" would be wrong.
+			return nil, fmt.Errorf("link server %s NOT REACHED (%w): %s was not looked up", server, t.err, name)
+		}
 		if len(roots) == 0 && len(keys) == 1 && up {
 			// Nobody uploaded serves it: it may still be called.
-			roots = []*TraceNode{{Route: name, Key: key, Note: notServed(key)}}
+			note := notServed(key)
+			if t.hidden > 0 {
+				note = strings.Replace(note, "no uploaded repository", "no uploaded repository this token may read", 1)
+			}
+			roots = []*TraceNode{{Route: name, Key: key, Note: note}}
 		}
 		for _, n := range roots {
 			if down && n.Repo != "" {
@@ -150,8 +168,8 @@ func TraceRoute(ctx context.Context, server, name string, opts TraceOptions) (*T
 			res.Roots = append(res.Roots, n)
 		}
 	}
-	if t.err != nil && len(res.Roots) == 0 {
-		return nil, t.err
+	if t.err != nil {
+		res.Incomplete = fmt.Sprintf("the link server stopped answering (%v)", t.err)
 	}
 	res.Scope = t.scope(depth)
 	return res, nil
@@ -182,7 +200,7 @@ func (t *tracer) scope(depth int) string {
 		s += fmt.Sprintf("; stopped after %d routes: ask again from a route further along", traceMaxNodes)
 	}
 	if t.err != nil {
-		s += fmt.Sprintf("; the link server stopped answering (%v): the trace is not whole", t.err)
+		s += fmt.Sprintf("; NOT WHOLE: the link server stopped answering (%v)", t.err)
 	}
 	return s
 }
@@ -360,7 +378,11 @@ func (t *tracer) down(n *TraceNode, depth int, seen map[string]bool) {
 		call := &TraceCall{Repo: n.Repo, File: linkserver.CleanName(c.File, 1024), Line: c.Line, Key: linkserver.CleanName(c.Key, 1024), Target: linkserver.CleanName(c.Target, 256)}
 		servers, how := t.servers(n.Repo, c)
 		if len(servers) == 0 {
-			n.Calls = append(n.Calls, &TraceNode{Route: routeOfKey(call.Key), Key: call.Key, Call: call, Note: notServed(call.Key)})
+			note := notServed(call.Key)
+			if t.err != nil {
+				note = notAnswered
+			}
+			n.Calls = append(n.Calls, &TraceNode{Route: routeOfKey(call.Key), Key: call.Key, Call: call, Note: note})
 			continue
 		}
 		for _, s := range servers {
@@ -400,6 +422,10 @@ func (t *tracer) up(n *TraceNode, depth int, seen map[string]bool) {
 	if err != nil {
 		if t.err == nil {
 			t.err = err
+		}
+		n.unasked = true
+		if n.Note == "" {
+			n.Note = "who calls it is " + notAnswered
 		}
 		return
 	}
@@ -511,7 +537,7 @@ func (r *TraceResult) Text() string {
 			fmt.Fprintf(&b, "%s: %s\n", n.Route, n.Note)
 		} else {
 			fmt.Fprintf(&b, "%s  %s by %s\n", n.Route, n.served(), n.where())
-			if n.Note != "" {
+			if n.Note != "" && !(n.unasked && strings.HasSuffix(n.Note, notAnswered)) {
 				fmt.Fprintf(&b, "  %s\n", n.Note)
 			}
 		}
@@ -525,6 +551,8 @@ func (r *TraceResult) Text() string {
 		}
 		switch {
 		case !r.Up:
+		case n.unasked:
+			fmt.Fprintf(&b, "  %s by: %s\n", n.called(), notAnswered)
 		case len(n.CalledBy) == 0:
 			fmt.Fprintf(&b, "  %s by: none recorded\n", n.called())
 		default:

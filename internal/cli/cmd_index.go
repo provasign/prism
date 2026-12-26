@@ -14,6 +14,14 @@ import (
 	"github.com/provasign/prism/v2/internal/workspace"
 )
 
+// noteUntrustedIndex says that the build tools stay off because of how the
+// repository was last indexed, and how to turn them on.
+func noteUntrustedIndex(root string) {
+	if trust.For(root).Source == trust.LastIndex {
+		fmt.Fprintln(os.Stderr, "prism: this repository was last indexed with --untrusted, so its build tools do not run now either; --trusted runs them")
+	}
+}
+
 func cmdIndex(args []string) int {
 	indexAnywhere = true // an explicit index may build anywhere (CON-11)
 	defer func() { indexAnywhere = false }()
@@ -69,6 +77,12 @@ func cmdIndex(args []string) int {
 	}
 	defer client.Shutdown()
 	workspace.Register(mustAbs(dir))
+	if flags["--untrusted"] || flags["--trusted"] {
+		if err := trust.RememberIndex(mustAbs(dir), flags["--untrusted"]); err != nil {
+			fmt.Fprintln(os.Stderr, "index:", err)
+		}
+	}
+	noteUntrustedIndex(mustAbs(dir))
 	_ = cfg
 	// No default deadline: a deadline cancels the index itself, and a first
 	// index of a never-built project compiles its dependencies once (grafana:

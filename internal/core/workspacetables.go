@@ -87,7 +87,10 @@ func (h *Handler) tableUses(ctx context.Context, server string, routes []servedR
 			names = append(names, fmt.Sprintf("other uses of %s: server NOT REACHED (%v), not searched", r.Name, err))
 			continue
 		}
-		made, _ := linkserver.AskDefine(rctx, server, r.Key)
+		made, err := linkserver.AskDefine(rctx, server, r.Key)
+		if err != nil {
+			names = append(names, fmt.Sprintf("who else creates %s: server NOT REACHED (%v), not searched", r.Name, err))
+		}
 		by := map[string]map[string]*tableFile{} // repo -> file
 		head := map[string]string{}
 		order := []string{}

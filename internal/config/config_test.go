@@ -75,3 +75,17 @@ func TestDefaultModelIsEmpty(t *testing.T) {
 		t.Errorf("Default ContextWindow with empty model = %d, want 200000", cfg.ContextWindow())
 	}
 }
+
+func TestMavenArgs(t *testing.T) {
+	for line, want := range map[string]string{
+		`maven_args: -Drevision=local -s ci/settings.xml   # for CI`: `-Drevision=local -s ci/settings.xml`,
+		`maven_args: "-Drevision=local"`:                             `-Drevision=local`,
+		`maven_args: -Dnote="a b"`:                                   `-Dnote="a b"`,
+		`maven_args: "-Da=1" "-Db=2"`:                                `"-Da=1" "-Db=2"`,
+	} {
+		c := Parse([]byte(line + "\n"))
+		if c.MavenArgs != want || len(c.Problems) != 0 {
+			t.Errorf("%s\n got %q %v\nwant %q", line, c.MavenArgs, c.Problems, want)
+		}
+	}
+}

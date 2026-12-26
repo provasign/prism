@@ -102,7 +102,7 @@ func Readiness(root string, native []string) []ReadinessIssue {
 					"install the JDK the project builds with (see its pom.xml/build.gradle) or set JAVA_HOME to it, then `prism index`")
 			case strings.Contains(reason, "Maven classpath not resolvable"):
 				add("java", "the project's Maven dependencies are not in the local repository, so types from libraries are unresolved",
-					"build the project once (`mvn -q -DskipTests compile` in "+root+"), then `prism index --force`")
+					"build the project once (`mvn -q -DskipTests compile` in "+root+")"+mavenHint(reason)+", then `prism index --force`")
 			case strings.Contains(reason, "Gradle classpath not resolvable"):
 				add("java", "the project's Gradle dependencies could not be resolved, so types from libraries are unresolved",
 					"build the project once (`./gradlew classes` in "+root+"), then `prism index --force`")
@@ -316,4 +316,15 @@ func goOutsideMainBuild(root, pkg string) bool {
 		}
 	}
 	return false
+}
+
+// mavenHint says how a build that works with more on its command line, or
+// in its environment, is given that here.
+func mavenHint(reason string) string {
+	hint := " or, when the build needs arguments of its own (a -D property, -s settings.xml), give them as maven_args in prism.yaml or in PRISM_MAVEN_ARGS"
+	if i := strings.Index(reason, "the repository's Maven settings read "); i >= 0 {
+		names, _, _ := strings.Cut(reason[i+len("the repository's Maven settings read "):], " from the environment")
+		hint += ", and name " + names + ", which its settings read from the environment, in PRISM_BUILD_ENV"
+	}
+	return hint
 }

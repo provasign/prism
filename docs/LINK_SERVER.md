@@ -202,13 +202,14 @@ both, under a key that is the same on each side:
 
 | Found | From |
 |---|---|
-| Served routes | Spring MVC and WebFlux annotations (`@RequestMapping`, `@GetMapping`, …, class prefix joined, constants of the same file resolved); JAX-RS (`@Path` with `@GET`, …) |
-| Served routes of a generated API | The repository's tracked OpenAPI or Swagger documents (YAML or JSON). An operation is recorded when exactly one method of a controller, or of a class implementing a generated `…Api` or `…ApiDelegate` interface, has the operation's name; the path goes under the document's first server path. Operations with no such handler are counted in one gap per document: a repository also keeps the documents of APIs it calls |
+| Served routes | Spring MVC and WebFlux annotations (`@RequestMapping`, `@GetMapping`, …, class prefix joined, constants of the same file resolved, `${setting:default}` filled in from the module's Spring configuration); JAX-RS (`@Path` with `@GET`, …), under `@ApplicationPath`. A controller that implements an interface from a library takes the annotations written there (v2.20): the Java compiler reads them from the jar, so the build must resolve it. A Feign client that only extends such an interface calls each of its methods |
+| Served routes, servlets (v2.20) | A class mapped in `web.xml` or with `@WebServlet`, one route for each of `doGet`, `doPost` and the like it or a superclass of the repository declares. `/x/*` is recorded as `/x` and one segment below. Struts 1 (`struts-config.xml`, under the pattern `web.xml` gives the `ActionServlet`, modules included) and Struts 2 (`struts.xml`). When `web.xml` maps Spring's `DispatcherServlet` or a JAX-RS servlet below the root, their routes go under that path |
+| Served routes of a generated API | The repository's tracked OpenAPI or Swagger documents (YAML or JSON). An operation is recorded for the method of a controller, or of a class implementing a generated `…Api` or `…ApiDelegate` interface, that has the operation's name. When several classes implement the same generated interface, as the controllers of two API versions do, it is recorded for each (v2.20), under the path its class is mapped at, else under the document's first server path. With a document for each version, a class goes with the document of the version its name or package says. Operations with no such handler are counted in one gap per document: a repository also keeps the documents of APIs it calls |
 | Calls | Feign clients; Spring HTTP interfaces (`@HttpExchange`, `@GetExchange`, …); `RestTemplate` and `WebClient`/`RestClient` calls. The last two need the Java compiler pass, so the build must resolve Spring's jars. When it does not, `workspace push` says those calls are not in the upload (v2.17) and uploads the rest |
 | Served routes, ASP.NET (v2.17) | Controllers: `[Route]` on the class joined with `[HttpGet("…")]` and the other verb attributes on the method, `[controller]` and `[action]` filled in; a controller with no route attribute is `/Controller/Action`. Minimal APIs: `MapGet`, `MapPost`, `MapPut`, `MapDelete`, `MapPatch`, under the `MapGroup("…")` they are declared on, with the handler method they name |
 | Calls, C# (v2.17) | `HttpClient`: `GetAsync`, `GetFromJsonAsync`, `PostAsJsonAsync` and the like, and `new HttpRequestMessage(HttpMethod.X, url)`. Refit interfaces (`[Get("/x")]`). The path is a literal, an interpolated string, or a variable or field of the same file that holds one. The target is the `BaseAddress` registered for the calling class (`AddHttpClient<CatalogService>(o => o.BaseAddress = new("http://catalog-api"))`) |
 
-| Served routes, Node (v2.17) | Express, Fastify, Koa router and Hono: `app.get("/x", handler)`, `router.route("/x").get(…)`, `fastify.route({ method, url, handler })`, under the prefix the router is mounted at (`app.use("/api", router)`, `register(plugin, { prefix })`, the directory under `routes/` for a Fastify plugin). NestJS: `@Controller("cats")` with `@Get(":id")` and the other verb decorators, under `setGlobalPrefix` |
+| Served routes, Node (v2.17) | Express, Fastify, Koa router and Hono: `app.get("/x", handler)`, `router.route("/x").get(…)`, `fastify.route({ method, url, handler })`, under the prefix the router is mounted at (`app.use("/api", router)`, `register(plugin, { prefix })`, the directory under `routes/` for a Fastify plugin). From v2.20 the mount is followed through a function that makes a router (`app.use("/orders", createOrdersRouter())`), one that is handed the application or a router, a list of `{ path, router }` mounted in a loop, index files and re-exports. A router mounted at two paths has both. NestJS: `@Controller("cats")` with `@Get(":id")` and the other verb decorators, under `setGlobalPrefix` |
 | Calls, JavaScript and TypeScript (v2.17) | `fetch`, axios (and instances from `axios.create({ baseURL })`), got, ky, superagent, request, needle, Angular's `HttpClient`, and jQuery's `$.ajax`, `$.get`, `$.post` and `$.getJSON` (v2.19). The URL is a literal, a template literal, a concatenation, a variable of the file, a property of a configuration module the file imports, or the `url` of an options object. `process.env.ORDERS_URL \|\| "http://orders:8080"` is the target `orders`; `process.env.ORDERS_URL` alone is the target `${ORDERS_URL}`. `.vue` files are read. A relative URL of a route the repository serves itself is a call to that route, and is not listed as one to another service with the same path (v2.19) |
 | Routes and calls, Go (v2.19) | `net/http` (with `GET /x` patterns; a handler that checks `r.Method` serves the methods it names), gorilla/mux, chi, gin, echo, fiber, httprouter, and a project's own router in one of those styles. Groups, sub-routers, mounts and routers passed to other functions are followed across packages. Calls: `net/http`, resty |
 | Routes and calls, Python (v2.19) | Flask and blueprints, FastAPI and included routers, Django's `urls.py` with `include`, functions and class views. Calls: `requests`, `httpx`, `aiohttp` |
@@ -221,11 +222,16 @@ both, under a key that is the same on each side:
   directory of its module (`services/orders/go.mod` is `orders`), or at the repository's root after
   the repository. Such a name can link a call to the service. It is never a reason to leave one out.
 
-Not found: Spring routes registered in code (functional routing), paths from configuration, ASP.NET
+- **Tests serve nothing (v2.20).** A route, consumer or table that only a test or a fixture declares
+  (`*.test.ts`, `src/test/`, `__fixtures__/`) is left out: a call to the same path is to somebody
+  else's. What tests call stays, marked `[test]`.
+
+Not found: Spring routes registered in code (functional routing), servlets registered in code, ASP.NET
 conventional routes of actions with no attribute, file-based routes (Next.js, Nuxt), Django REST
 framework routers, routes built in a loop or by a macro, a router of your own that adds a prefix
 itself, a prefix taken off by a dispatcher written by hand, and generated API clients. A route whose
-prefix is seen and not understood is a gap, not a guess. A gorilla `PathPrefix` route is recorded for
+prefix is seen and not understood is a gap, not a guess, and so is one on a router that nothing in
+the repository is seen to mount. A gorilla `PathPrefix` route is recorded for
 its path and one segment below. A call that names a host or a property matches a
 route only when both sides write the same path. The extraction runs in
 `prism workspace push` and `export`, never in `prism index`. A server older than v2.16 refuses
@@ -847,7 +853,7 @@ Suggested alerts:
 | Concurrent connections | `--max-conns` (512); further connections wait to be accepted |
 | Rate | `--rate` per token (50/s, burst 100). Requests with a bad token share a bucket per client address, so guessing is limited too. Over the limit: 429 with `Retry-After: 1` |
 | Upload size | `--max-bundle-mb` (64); larger gets 413 |
-| References per symbol | 20,000 per bundle; more is refused at upload |
+| References per symbol | 100,000 records per bundle; more is refused at upload. A symbol used more than 2,000 times (a test framework's functions, a logger, the annotations of generated code) has one record per file with all its lines (format 7, v2.20), and the server answers with every line. Before v2.20: 20,000 uses |
 | Text | Every uploaded line and signature is cleaned at upload and again before printing: control characters (terminal escapes) and bidirectional overrides removed, lines over 300 characters cut to a window around the referenced name |
 | Query bodies | 8 MiB (`consumers`), 1 MiB (`define`, admin) |
 
@@ -995,6 +1001,16 @@ jobs:
           PRISM_LINK_CA: ${{ runner.temp }}/corp-ca.pem       # only with a private CA
 ```
 
+A build that needs more than a plain `mvn` is given it in the CI job (v2.20):
+
+```yaml
+        env:
+          PRISM_MAVEN_ARGS: -Drevision=${{ github.sha }} -s ci/settings.xml
+          PRISM_BUILD_ENV: REPO_USER, REPO_TOKEN     # variables ci/settings.xml reads
+```
+
+See [Maven builds that need arguments or credentials](SETUP.md#maven-builds-that-need-arguments-or-credentials).
+
 `prism workspace push` options:
 
 | Option | Effect |
@@ -1002,6 +1018,7 @@ jobs:
 | `--server <url>` | Where to upload. Else `workspace_server:` from `prism.yaml` |
 | `--ref <branch>` | Record this branch instead of the checked-out one |
 | `--repo <name>` | Store under this name instead of the one derived from `origin` (the token must allow it) |
+| `--untrusted`, `--trusted` | Do not run, or run, the repository's build tools when the index is brought up to date (v2.20). With neither, it follows `prism trust`/`untrust`, then how the repository was last indexed |
 
 Keep `--repo` consistent: a repository uploaded under two names is listed twice. Exit codes: 0
 uploaded; 1 rejected (401, 403, uncommitted changes, unreachable, a format the server does not
@@ -1211,6 +1228,11 @@ What the lines say when a trace stops:
 | `calls: none recorded`, `called by: none recorded` | Nothing uploaded says otherwise. It is not proof that nothing does |
 | `uploaded before this was recorded, so not followed through: <repos>` | Those uploads are older than format 5. Push them again with v2.18 |
 
+A server that refuses or does not answer is not "none" (v2.20). When it cannot say who serves the
+route, the command prints the error and exits 1. When it stops answering later, what was found is
+printed, the missing parts say `not known: the link server did not answer`, `--json` has
+`incomplete`, and the exit code is 1.
+
 A trace reads the uploaded state of every repository, also of the one you are in: push first
 when your change is not uploaded.
 
@@ -1411,6 +1433,9 @@ but get no `unreadable` count and no pins for Java and Python.
 | `workspace push: 401 Unauthorized: missing, unknown, revoked or expired token` | Wrong, revoked or expired token; check `token list` |
 | `workspace push: 403 …: token "ci-app" may not upload "…"` | The repository name doesn't match the token's `--upload`; check `--repo` and the token |
 | `workspace push: 400 …: bundle format 2 is newer than this server accepts` | A v2.1+ client against an older server: upgrade the server |
+| `workspace push: 413 …` or `the link server's upload limit is lower than this repository needs` | Push with v2.20 or later, which folds heavily used symbols; else raise `--max-bundle-mb` on the server |
+| `workspace push: Java was indexed without its library classpath (…)` | The build tool could not resolve the dependencies. The reason is in the brackets; see [Maven builds that need arguments or credentials](SETUP.md#maven-builds-that-need-arguments-or-credentials) |
+| `workspace push: the Java library classpath resolved, but some of the code does not compile here (…)` | Usually sources the build generates: build the project, then `prism index --force` |
 | `workspace push: the tree has uncommitted changes …` | Commit, or push from a clean CI checkout |
 | `workspace push: HEAD is detached, so no branch is recorded …` | Add `--ref main` in CI |
 | `server … NOT REACHED (503 Service Unavailable: the access check did not answer; nothing was read)` | The server could not get an answer from its `--authz-url` endpoint. Check that endpoint and `prism_link_access_checks_total{result="failed"}` |

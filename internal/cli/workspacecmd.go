@@ -635,18 +635,32 @@ func workspaceTrace(args []string) int {
 	if format == formatJSON {
 		data, _ := json.MarshalIndent(res, "", " ")
 		fmt.Println(string(data))
-		return 0
+	} else {
+		fmt.Print(res.Text())
 	}
-	fmt.Print(res.Text())
+	if res.Incomplete != "" {
+		fmt.Fprintln(os.Stderr, "workspace trace: not whole:", res.Incomplete)
+		return 1
+	}
 	return 0
 }
 
 func workspaceExport(push bool, args []string) int {
 	var outFile, server, repo, ref string
-	it := newArgIter("workspace export", args)
+	name := "workspace export"
+	if push {
+		name = "workspace push"
+	}
+	it := newArgIter(name, args)
 	for it.next() {
 		var dst *string
 		switch it.Flag {
+		case "--trusted":
+			trust.SetOverride(trust.Trusted)
+			continue
+		case "--untrusted":
+			trust.SetOverride(trust.Untrusted)
+			continue
 		case "-o", "--output":
 			dst = &outFile
 		case "--server":
@@ -666,7 +680,7 @@ func workspaceExport(push bool, args []string) int {
 		*dst = v
 	}
 	if len(it.Pos) > 0 {
-		return rejectUnknownFlag("workspace export", it.Pos[0]) // it takes no positionals
+		return rejectUnknownFlag(name, it.Pos[0]) // it takes no positionals
 	}
 	root, _ := cliRoot("")
 	// A bundle names one commit, so it must describe exactly the git
@@ -677,6 +691,7 @@ func workspaceExport(push bool, args []string) int {
 	if top := gitToplevel("."); top != "" {
 		root = top
 	}
+	noteUntrustedIndex(root)
 	// The bundle must describe the tree on disk: bring the index up to date.
 	if err := grove.RefreshIndex(context.Background(), root); err != nil {
 		fmt.Fprintln(os.Stderr, "workspace: index:", err)
@@ -687,6 +702,7 @@ func workspaceExport(push bool, args []string) int {
 		fmt.Fprintln(os.Stderr, "workspace:", err)
 		return 1
 	}
+	b.Compact()
 	if !push {
 		data, _ := json.MarshalIndent(b, "", " ")
 		if outFile == "" {
@@ -697,7 +713,7 @@ func workspaceExport(push bool, args []string) int {
 			fmt.Fprintln(os.Stderr, "workspace export:", err)
 			return 1
 		}
-		fmt.Printf("wrote %s: %s@%s, %d reference(s), %d declaration(s)\n", outFile, b.Repo, shortSHA(b.SHA), len(b.Refs), len(b.Defs))
+		fmt.Printf("wrote %s: %s@%s, %d reference(s), %d declaration(s)\n", outFile, b.Repo, shortSHA(b.SHA), b.RefCount(), len(b.Defs))
 		return 0
 	}
 	if server == "" {
@@ -713,7 +729,8 @@ func workspaceExport(push bool, args []string) int {
 		fmt.Fprintln(os.Stderr, "workspace push: the tree has uncommitted changes, so its commit does not describe it; commit first")
 		return 1
 	}
-	if note := unresolvedJavaNote(b.Coverage); note != "" {
+	_, classpathNote, _ := grove.JavaClasspath(root)
+	if note := unresolvedJavaNote(b.Coverage, classpathNote); note != "" {
 		fmt.Fprintln(os.Stderr, "workspace push:", note)
 	}
 	if b.Ref == "" {
@@ -724,6 +741,9 @@ func workspaceExport(push bool, args []string) int {
 	sent, err := linkserver.PushAny(context.Background(), server, b)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "workspace push:", err)
+		if strings.Contains(err.Error(), "request body too large") {
+			fmt.Fprintln(os.Stderr, "workspace push: the link server's upload limit is lower than this repository needs; raise it with --max-bundle-mb on the server (default 64)")
+		}
 		return 1
 	}
 	var before linkserver.BoundarySummary
@@ -767,7 +787,7 @@ func workspaceExport(push bool, args []string) int {
 	if s := b.Boundaries; s != nil && s.Tables+s.Programs > 0 {
 		routes += fmt.Sprintf(", %d use(s) of a table, %d of a mainframe program", s.Tables, s.Programs)
 	}
-	fmt.Printf("pushed %s@%s (%s) to %s: %d reference(s), %d declaration(s)%s\n", b.Repo, shortSHA(b.SHA), branch, server, len(b.Refs), len(b.Defs), routes)
+	fmt.Printf("pushed %s@%s (%s) to %s: %d reference(s), %d declaration(s)%s\n", b.Repo, shortSHA(b.SHA), branch, server, b.RefCount(), len(b.Defs), routes)
 	return 0
 }
 
@@ -776,7 +796,10 @@ func workspaceExport(push bool, args []string) int {
 // found through resolved library references, so such an upload carries none
 // of them, and a route they call then looks as if nothing called it. The
 // upload still goes: routes, Feign clients and declarations are in it.
-func unresolvedJavaNote(cov []linkserver.Coverage) string {
+// classpathNote is why the classpath is missing or partial, "" when it
+// resolved: Java that then does not compile lacks something else (generated
+// sources, usually), and only the code around that is affected.
+func unresolvedJavaNote(cov []linkserver.Coverage, classpathNote string) string {
 	for _, c := range cov {
 		if c.Language != "java" || c.Files == 0 || (c.State != "partial" && c.State != "absent") {
 			continue
@@ -784,6 +807,10 @@ func unresolvedJavaNote(cov []linkserver.Coverage) string {
 		why := c.Detail
 		if why == "" {
 			why = "library types unresolved"
+		}
+		if classpathNote == "" && c.State == "partial" {
+			return "the Java library classpath resolved, but some of the code does not compile here (" + why + "): RestTemplate, WebClient and RestClient calls in that code may not be in this upload; " +
+				"sources generated by the build are the usual reason: build the project, run `prism index --force`, then push again"
 		}
 		return "Java was indexed without its library classpath (" + why + "), so RestTemplate, WebClient and RestClient calls are not in this upload; " +
 			"build the project so its dependencies resolve, run `prism index --force`, then push again"
