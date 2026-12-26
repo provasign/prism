@@ -1,15 +1,14 @@
 # Cross-repository boundaries at enterprise scale (plan, 2026-12-24)
 
 Status: M0 to M8 are released (v2.16.0 to v2.19.0); each has its own status section below. The text
-above those sections is the plan as it was written. Decisions marked **Open** are Topo's.
+above those sections is the plan as it was written. Decisions marked **Open** are not made.
 
 ## The ask
 
-An enterprise wants one Prism deployment for about 3,000 developers and 20,000 repositories on
-GitLab SaaS, with the server side on Azure. Agents run on laptops and in server containers. They
-want context from other repositories while coding, and while writing designs and requirements.
-Languages: Java, .NET, Node, mainframe (COBOL, JCL), Go, Rust and Python, with the common
-frameworks of each.
+One Prism deployment should serve an organisation with thousands of developers and tens of
+thousands of repositories. Agents run on laptops and in server containers. They need context from
+other repositories while coding, and while writing designs and requirements. The languages are those
+Prism reads, the mainframe's included, with the common frameworks of each.
 
 ## Principles
 
@@ -72,7 +71,7 @@ annotation text, constant values) for Java and one other language.
 | `grove.db` format | No change. No forced re-index | Same |
 | Answers with no `workspace_server` | Byte-identical | Free replay of recorded benchmark commands, old version against candidate, as done for v1.4.0 (57 commands) |
 | Answers with a server configured | `change-impact` on a route handler, gRPC method or consumer gains the resolved callers in other repositories | Changes what agents see, so it needs the paid A/B benchmark before release |
-| Query latency with a server | Boundary keys go in the request `change-impact` already makes. No extra round trip | Measured in the pilot |
+| Query latency with a server | Boundary keys go in the request `change-impact` already makes. No extra round trip | Measured on a real deployment |
 | Answer size | Multi-hop chains can be long, so they are not in `change-impact`. They are a separate request used for design | Token count per answer tracked in the A/B |
 | Agent tool menu and steering text | No new MCP operation and no steering change. One CLI command for design queries | Steering files compared in the replay |
 | Wording | No per-line confidence labels and no "N of M" in coding answers; unresolved calls are a count in the scope line | Existing agent-facing wording rule |
@@ -88,18 +87,18 @@ Each phase is released on its own only when its gate passes. Sizes are relative,
 
 | # | What | Touches | Laptop impact | Gate |
 |---|---|---|---|---|
-| 0 | **Measure, build nothing.** Pilot set of 50 to 100 related repositories. Record bundle sizes, CI index time, how services find each other (gateway, registry, config), share of calls through generated clients. Confirm the extraction pass is feasible off the index | Nothing | None | Numbers reviewed; go or no-go per later phase |
+| 0 | **Measure, build nothing.** A set of 50 to 100 related repositories. Record bundle sizes, CI index time, how services find each other (gateway, registry, config), share of calls through generated clients. Confirm the extraction pass is feasible off the index | Nothing | None | Numbers reviewed; go or no-go per later phase |
 | 1 | **Server scale.** Shared key index, access webhook, subgroup token patterns, load test at 20,000 repositories | Prism link server only | None | Answers from the index match a full scan; memory and latency at 20,000 published |
-| 2 | **HTTP and gRPC, with contracts.** Java (Spring, JAX-RS, Feign, RestTemplate, WebClient) first, then Node (Express, Nest, fetch, axios) and ASP.NET routes. OpenAPI and protobuf files as authoritative declarations | Push-time pass, bundle format 3, server, `change-impact` | Only with a server | Fixtures per framework; link precision measured on the pilot set; replay identical without a server; A/B |
+| 2 | **HTTP and gRPC, with contracts.** Java (Spring, JAX-RS, Feign, RestTemplate, WebClient) first, then Node (Express, Nest, fetch, axios) and ASP.NET routes. OpenAPI and protobuf files as authoritative declarations | Push-time pass, bundle format 3, server, `change-impact` | Only with a server | Fixtures per framework; link precision measured on real repositories; replay identical without a server; A/B |
 | 3 | **Reachability summaries and multi-hop.** Separate design query, capped in depth and fan-out | Push-time pass, server, one CLI command | None on coding answers | Three-hop fixture; summary size per repository published |
 | 4 | **Messaging, then tables.** Kafka, JMS, IBM MQ, cloud buses. Tables from ORM mappings, migrations and embedded SQL. Go, Rust and Python frameworks. COBOL: MQ calls, CICS programs, DB2 `EXEC SQL` | Same as 2 | Only with a server | Same as 2, per kind |
-| 5 | **Only if measured.** .NET shared-library references (needs a resolver Prism lacks). A cache of indexes for fresh containers | Grove engine | Possible | Decided from pilot numbers |
+| 5 | **Only if measured.** .NET shared-library references (needs a resolver Prism lacks). A cache of indexes for fresh containers | Grove engine | Possible | Decided from measurements |
 
 Order notes:
 - Phase 1 comes first because it is server-only, small, and needed whatever else is built.
 - ASP.NET routes do not need the missing C# resolver: route attributes are in the repository.
   Shared .NET libraries across repositories do, and stay unsupported until phase 5.
-- For a mainframe estate, MQ queues and DB2 tables are the links to the Java side. If the pilot
+- With a mainframe, MQ queues and DB2 tables are the links to the Java side. If measurement
   shows that, phase 4 moves ahead of phase 3.
 
 ## Milestones (approved 2026-12-24)
@@ -109,24 +108,24 @@ server byte-identical to v2.15.3 on the recorded commands; binary size reported,
 under 5% (v2.15.3 darwin-arm64: 54 MB).
 
 - **M0. Baseline, no feature code.** Replay baseline and binary size on v2.15.3. Confirm route
-  extraction can run outside `prism index` for Java and Node. Pilot request to the enterprise.
+  extraction can run outside `prism index` for Java and Node.
 - **M1. Server scale.** Shared key index; token patterns that cover GitLab subgroups; load test at
   20,000 repositories. Done when index answers match a full scan and memory and latency are
   published.
 - **M2. Access webhook.** `--authz-url`, deny on failure. **Release A** (server-only).
 - **M3. HTTP links for Java.** Boundary keys, bundle format 3; Spring, JAX-RS, OpenAPI; Feign,
   RestTemplate, WebClient; target resolution; resolved callers in `change-impact`. Done when link
-  precision is measured on the pilot set.
+  precision is measured on real repositories.
 - **M4. gRPC, Node, ASP.NET, contracts.** Paid A/B. **Release B.**
 - **M5. Multi-hop for design.** Push-time reachability summaries; a separate capped design query.
   **Release C.**
 - **M6. Messaging and remaining frameworks.** Kafka, JMS, IBM MQ, cloud buses; Go, Rust, Python.
 - **M7. Tables and mainframe.** ORM, migrations, embedded SQL; COBOL through MQ, CICS, DB2 with a
   ground truth. Paid A/B. **Release D.**
-- **M8. Decide from pilot numbers.** .NET shared-library references; an index cache.
+- **M8. Decide from measurements.** .NET shared-library references; an index cache.
 
-Staged releases are deliberate here: the pilot needs Release A deployed before later milestones
-can be measured. If the pilot shows MQ and DB2 connect the mainframe to Java, M7's mainframe part
+Staged releases are deliberate here: Release A has to be deployed before later milestones
+can be measured. If that shows MQ and DB2 connect the mainframe to Java, M7's mainframe part
 moves ahead of M5.
 
 ## M0 findings (2026-12-24)
@@ -154,7 +153,6 @@ Replay harness: `scripts/laptop-replay.sh <baseline> <candidate>` runs the comma
 print, byte for byte. The checkouts are the pinned ones `ci_invariants.py` fetches (Go, Java,
 TypeScript, Python). It is the gate for "laptop answers do not change" from M3 on.
 
-Pilot request for the enterprise: [cross-repo-pilot-request.md](cross-repo-pilot-request.md).
 
 ## M1 status (2026-12-24, branch `link-server-scale`)
 
@@ -210,7 +208,7 @@ differed from run to run in v2.15.3 (Grove picked suggestions in map order). Fix
 branch `fix/did-you-mean-order`; it reaches Prism with the next Grove release.
 
 **Not measured:** a real object store. The delay model has no bandwidth limit, no throttling and
-no slow outliers. Measure on Azure Blob in the pilot before quoting a figure for it.
+no slow outliers. Measure on real Azure Blob storage before quoting a figure for it.
 
 ## M2 status (2026-12-24, branch `link-server-scale`)
 
@@ -280,7 +278,7 @@ service is recorded under that name too, and a route is written under the contex
 module's own files set it. A call that names the service matches its route at the end of the
 called path. After that: 3 of 3 linked in piggymetrics, and across its 11 handlers no call is
 attached to a handler it does not reach. This is two small public projects, not a precision figure
-for enterprise code; the pilot set is still needed for that.
+for enterprise code; real repositories are still needed for that.
 
 Gates at this point: full suite green, replay against v2.15.3 37 of 37 identical, engine
 invariants held, binary +215 KB (0.38%) over main.
@@ -304,7 +302,7 @@ Not built yet, in M3:
 - **Linked checkouts** are not searched for HTTP calls; only uploads are.
 - **Targets that are not names.** A host or a `${property}` is recorded, not resolved; such a
   call matches by method and path only.
-- **Precision and recall.** Nothing is measured on real services. That needs the pilot set.
+- **Precision and recall.** Nothing is measured on real services. That needs real repositories and a list of their links.
 
 ## M4 status (2026-12-24, released as v2.17.0 on 2026-12-25): gRPC
 
@@ -438,7 +436,7 @@ only inside another one when asking from the service's side, gRPC messages from 
 
 ### A/B (2026-12-25)
 
-Topo approved a $40 cap; $6.99 was spent. Eight questions on five public systems, each split into
+The run cost $6.99. Eight questions on five public systems, each split into
 one repository per service (49 repositories on one link server). The reference arm is Claude Code
 with every repository of the system checked out side by side. The Prism arm has the one repository
 the question is asked from and the link server. Sonnet 5.5, two runs, caching off.
@@ -633,8 +631,8 @@ result shows the fix and not how Prism does on new code.
 
 ## M8 status (2026-12-25): C# libraries and a shared index
 
-The plan was to decide these from pilot numbers. Topo asked for them before a release, so they were
-measured on public code. The pilot's numbers can still change what comes next.
+The plan was to decide these from measurements on real repositories. They were built before a release
+and measured on public code. Later numbers can still change what comes next.
 
 **C# libraries.** An upload records each use of a type the repository does not declare, by name, and
 the namespaces each file sees. C# does not compile a simple name that two visible namespaces
@@ -664,7 +662,7 @@ jackson-core took 11.0 s loaded and 10.4 s from nothing.
 - Hosting source code or full indexes on the server, and server-side full-graph queries.
 - Text search across all repositories.
 - AI-written summaries of repositories.
-- Tickets, requirements and design documents. The enterprise's platform supplies those; Prism
+- Tickets, requirements and design documents. An organisation's own platform supplies those; Prism
   supplies what the code does and who is affected.
 
 ## Risks
@@ -680,20 +678,19 @@ jackson-core took 11.0 s loaded and 10.4 s from nothing.
   small, but each needs fixtures and a measured precision.
 - **COBOL accuracy** is not scored today. Boundary links from it need a ground truth first.
 - **20,000 CI jobs.** Every repository needs a build that resolves dependencies before
-  `prism index`. That roll-out is the enterprise's work and is likely the slowest part.
+  `prism index`. That roll-out is the organisation's work and is likely the slowest part.
 
 ## Not verified
 
 - Real Azure Blob Storage and a real AKS install (tested against emulators and rendered charts).
-- Whether design agents given boundary and summary data pick the right repositories. The pilot
-  must measure this before phase 3.
+- Whether design agents given boundary and summary data pick the right repositories.
+  This must be measured before phase 3.
 - Whether a design or requirements task benefits at all. Every Prism benchmark so far is a coding
   task.
 
 ## Open decisions
 
-1. ~~Who builds it.~~ **Decided 2026-12-24 (Topo): we build it**, all phases. The engineers'
-   briefs are input, not contributions.
+1. ~~Who builds it.~~ **Decided 2026-12-24:** all phases, here.
 2. **Extraction off the index path**, as recommended above.
 3. **Un-park MKT-04** for this use. The parking evidence was about laptop renames.
 4. **A/B spend** for phases 2 and 4, which change agent-visible answers.

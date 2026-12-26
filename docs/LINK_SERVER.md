@@ -443,7 +443,7 @@ settings. The two meet when a question is asked, so the deployment can be a repo
   TypeScript, JavaScript, Java, Python, Go and Rust: `ordersClient(env('ORDERS_URL'))`,
   `new OrdersClient({ baseUrl })`. It counts when every place that makes the client gives the same
   one. An application's own function for its settings is read (`env('ORDERS_URL')`,
-  `AppConfig.get("orders.url")`), and so is a method that puts the URL together
+  `Settings.get("orders.url")`), and so is a method that puts the URL together
   (`uris.order(id)`), Spring's `RestTemplate`, `WebClient` and `RestClient` beans, and .NET's named
   and typed clients. For a method every request goes through (`Http.post(url, body)`), the calls
   are its callers'.
