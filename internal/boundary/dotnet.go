@@ -36,6 +36,8 @@ var (
 	csCreated     = regexp.MustCompile(`\b(\w+)\s*=\s*[\w.]+\.CreateClient\s*\(`)
 	csHTTPCall    = regexp.MustCompile(`\b(\w+)\s*\.\s*(Get|Post|Put|Patch|Delete)(Async|StringAsync|StreamAsync|ByteArrayAsync|FromJsonAsync|AsJsonAsync|FromJsonAsAsyncEnumerable)\s*(?:<[^;(]*>)?\s*\(`)
 	csRequest     = regexp.MustCompile(`\bnew\s+HttpRequestMessage\s*\(\s*HttpMethod\.(\w+)\s*,`)
+	csNamedClient = regexp.MustCompile(`\bAddHttpClient\s*\(\s*"([^"]+)"\s*,?`)
+	csCreatedAs   = regexp.MustCompile(`\b(\w+)\s*=\s*[\w.]+\.CreateClient\s*\(\s*"([^"]+)"`)
 	csTypedClient = regexp.MustCompile(`\bAdd(?:Http|Refit)Client\s*<\s*([\w.]+)\s*(?:,\s*([\w.]+)\s*)?>\s*\(`)
 	csBaseAddress = regexp.MustCompile(`BaseAddress\s*=\s*new\s*(?:Uri\s*)?\(`)
 	csIdent       = regexp.MustCompile(`^(?:this\.)?[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*$`)
@@ -84,6 +86,8 @@ type dotnetScan struct {
 	byName map[string][]*Symbol
 	res    Result
 	typed  map[string]string // class -> the BaseAddress registered for its HttpClient
+	named  map[string]string // the name a client is registered under -> its BaseAddress
+	base   string            // of the client of the call being read, when it is one of those
 	ext    map[string]string // extension method -> the group prefix it is called under
 	// others lists the repository's C# files that were not given, when
 	// only some were (one file, on a laptop). They are read, once, only
@@ -119,7 +123,7 @@ func DotNet(files []string, projects func() []string, syms []Symbol, read func(f
 }
 
 func dotNet(files []string, others, projects func() []string, syms []Symbol, read func(file string) []string) Result {
-	d := &dotnetScan{syms: syms, byFile: map[string][]*Symbol{}, byName: map[string][]*Symbol{}, typed: map[string]string{}, ext: map[string]string{},
+	d := &dotnetScan{syms: syms, byFile: map[string][]*Symbol{}, byName: map[string][]*Symbol{}, typed: map[string]string{}, named: map[string]string{}, ext: map[string]string{},
 		others: others, read: read}
 	var sources []*csFile
 	for _, file := range files {
@@ -661,28 +665,27 @@ func (d *dotnetScan) enclosing(file string, line int, kinds ...string) *Symbol {
 // extension method is called under.
 func (d *dotnetScan) registrations(f *csFile) {
 	for _, loc := range csTypedClient.FindAllStringSubmatchIndex(f.text, -1) {
-		rest := f.text[loc[1]:]
-		if len(rest) > 600 {
-			rest = rest[:600]
-		}
-		if end := strings.Index(rest, ";"); end >= 0 {
-			rest = rest[:end]
-		}
-		m := csBaseAddress.FindStringIndex(rest)
-		if m == nil {
-			continue
-		}
-		args, _ := csArgs(rest, m[1], 1)
-		if len(args) == 0 {
-			continue
-		}
-		v, literal := f.value(args[0], loc[1]+m[1], 0)
-		if !literal {
+		v := f.baseIn(loc[1], csStatementEnd(f.text, loc[1]))
+		if v == "" {
 			continue
 		}
 		d.typed[lastSegment(f.text[loc[2]:loc[3]])] = v
 		if loc[4] >= 0 {
 			d.typed[lastSegment(f.text[loc[4]:loc[5]])] = v
+		}
+	}
+	// AddHttpClient("orders", c => { c.BaseAddress = …; })
+	for _, loc := range csNamedClient.FindAllStringSubmatchIndex(f.text, -1) {
+		if v := f.baseIn(loc[1], csStatementEnd(f.text, loc[1])); v != "" {
+			d.named[f.text[loc[2]:loc[3]]] = v
+		}
+	}
+	// A class that sets it on the client it is given.
+	for _, loc := range csBaseAddress.FindAllStringIndex(f.text, -1) {
+		if class := d.enclosing(f.name, f.line(loc[0]), "class", "record"); class != nil && d.typed[class.Name] == "" {
+			if v := f.baseIn(loc[0], loc[1]+400); v != "" {
+				d.typed[class.Name] = v
+			}
 		}
 	}
 	groups := d.groups(f)
@@ -691,6 +694,49 @@ func (d *dotnetScan) registrations(f *csFile) {
 			d.ext[f.text[loc[2]:loc[3]]] = p
 		}
 	}
+}
+
+// baseIn is the BaseAddress set in a part of the file, "" for none.
+func (f *csFile) baseIn(from, to int) string {
+	to = min(to, len(f.text))
+	m := csBaseAddress.FindStringIndex(f.text[from:to])
+	if m == nil {
+		return ""
+	}
+	args, _ := csArgs(f.text, from+m[1], 1)
+	if len(args) == 0 {
+		return ""
+	}
+	v, literal := f.value(args[0], from+m[1], 0)
+	if !literal {
+		return ""
+	}
+	return v
+}
+
+// csStatementEnd is where the statement ends that holds an offset inside
+// one bracket: past the lambdas in it, each with statements of its own.
+func csStatementEnd(s string, i int) int {
+	depth := 1
+	for j := i; j < len(s) && j < i+4000; j++ {
+		if startsString(s[j]) {
+			if _, _, e, ok := csString(s, j); ok {
+				j = e - 1
+				continue
+			}
+		}
+		switch s[j] {
+		case '(', '{', '[':
+			depth++
+		case ')', '}', ']':
+			depth--
+		case ';':
+			if depth <= 0 {
+				return j
+			}
+		}
+	}
+	return min(len(s), i+4000)
 }
 
 // groups are a file's route group variables with their prefixes:
@@ -844,7 +890,11 @@ func (d *dotnetScan) call(f *csFile, method, url string, literal bool, framework
 		class = d.enclosing(f.name, line, "class", "interface", "record", "struct")
 	}
 	if class != nil && target == "" {
-		if base, ok := d.typed[class.Name]; ok {
+		base, ok := d.typed[class.Name]
+		if d.base != "" {
+			base, ok = d.base, true
+		}
+		if ok {
 			var basePath string
 			target, basePath = SplitURL(base)
 			// A path with no leading slash goes under the base address's.
@@ -880,6 +930,10 @@ func (d *dotnetScan) calls(f *csFile) {
 	for _, m := range csCreated.FindAllStringSubmatch(f.text, -1) {
 		clients[m[1]] = true
 	}
+	created := map[string]string{} // a client's variable -> the name it is registered under
+	for _, m := range csCreatedAs.FindAllStringSubmatch(f.text, -1) {
+		created[m[1]] = m[2]
+	}
 	for _, loc := range csHTTPCall.FindAllStringSubmatchIndex(f.text, -1) {
 		recv, verb, form := f.text[loc[2]:loc[3]], f.text[loc[4]:loc[5]], f.text[loc[6]:loc[7]]
 		// GetAsync is what a repository or a cache also has: the receiver
@@ -894,7 +948,9 @@ func (d *dotnetScan) calls(f *csFile) {
 		expr, at := args[0], loc[0]
 		asIs := func() {
 			url, literal := f.value(expr, at, 0)
+			d.base = d.named[created[recv]]
 			d.call(f, strings.ToUpper(verb), url, literal, "httpclient", f.line(at), nil)
+			d.base = ""
 		}
 		if !d.helper(f, expr, strings.ToUpper(verb), at, asIs) {
 			asIs()

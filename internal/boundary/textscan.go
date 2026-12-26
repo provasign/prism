@@ -231,12 +231,15 @@ type textScan struct {
 
 	helpers  []textHelper
 	paramsOf map[*Symbol]map[string]int
-	marking  bool   // a parameter stands for itself in a value
+	marking  bool              // a parameter stands for itself in a value
+	marked   *Symbol           // of this function
+	handed   map[string]string // file, function and parameter -> the address its callers give it
+	asking   int
 	under    string // what a helper puts before the URL being read
 }
 
 func newTextScan(files []string, syms []Symbol, read func(string) []string) *textScan {
-	t := &textScan{files: map[string]*textFile{}, byFile: map[string][]*Symbol{}, byName: map[string][]*Symbol{}, seen: map[string]bool{}, assigns: map[string]*regexp.Regexp{}, held: map[string]heldValue{}, paramsOf: map[*Symbol]map[string]int{}}
+	t := &textScan{files: map[string]*textFile{}, byFile: map[string][]*Symbol{}, byName: map[string][]*Symbol{}, seen: map[string]bool{}, assigns: map[string]*regexp.Regexp{}, held: map[string]heldValue{}, paramsOf: map[*Symbol]map[string]int{}, handed: map[string]string{}}
 	for _, file := range files {
 		if routeLang(file) == "" || t.files[file] != nil {
 			continue
@@ -617,7 +620,16 @@ func (t *textScan) variable(f *textFile, name string, at, depth int) (string, bo
 		if g.lang != "rust" { // a statement ends with its line
 			init = firstStatement(init, g.str)
 		}
-		if init == "" || strings.TrimSpace(init) == name {
+		if strings.TrimSpace(init) == name { // Client{baseURL: baseURL}
+			in := t.within(g.name, g.line(locs[best][2]))
+			if i, ok := t.params(in)[name]; ok {
+				if v, ok := t.fromCallers(in, name, i); ok {
+					return v, !strings.HasPrefix(v, "${"), true
+				}
+			}
+			return "", false, false
+		}
+		if init == "" {
 			return "", false, false
 		}
 		v, lit := t.value(g, init, locs[best][0], depth)
@@ -645,8 +657,11 @@ func (t *textScan) variable(f *textFile, name string, at, depth int) (string, bo
 			return v, lit, true
 		}
 		if i, ok := t.params(fn)[name]; ok && !field {
-			if t.marking {
+			if t.marking && (t.marked == nil || t.marked == fn) {
 				return "\x01" + itoa(i) + "\x01", false, true
+			}
+			if v, ok := t.fromCallers(fn, name, i); ok {
+				return v, !strings.HasPrefix(v, "${"), true
 			}
 			return "{}", false, true
 		}
@@ -709,6 +724,74 @@ func (t *textScan) variable(f *textFile, name string, at, depth int) (string, bo
 		}
 	}
 	return "", false, false
+}
+
+// fromCallers is the address every call of a function gives one of its
+// parameters: OrdersClient(os.environ["ORDERS_URL"]) of an __init__(self,
+// base_url), NewClient(cfg.OrdersURL) of a func NewClient(base string).
+func (t *textScan) fromCallers(fn *Symbol, param string, arg int) (string, bool) {
+	id := fn.File + "\x00" + fn.Qualified + "\x00" + param
+	if v, ok := t.handed[id]; ok {
+		return v, v != ""
+	}
+	if t.asking > 2 || !addressName.MatchString(param) {
+		return "", false
+	}
+	t.handed[id] = ""
+	name := fn.Name
+	if name == "__init__" {
+		name = fn.Parent
+	}
+	if name == "" {
+		return "", false
+	}
+	call := `(?:^|[^\w.:])(?:\w+\.)?` + regexp.QuoteMeta(name) + `\s*\(`
+	if lang := routeLang(fn.File); lang == "rust" {
+		if fn.Parent == "" || fn.Name != "new" {
+			call = `(?:^|[^\w.])(?:\w+::)*` + regexp.QuoteMeta(name) + `\s*\(`
+		} else {
+			call = `\b` + regexp.QuoteMeta(fn.Parent) + `::new\s*\(`
+		}
+	} else if lang == "go" && fn.Parent != "" {
+		return "", false // a method: its receiver is what is made
+	}
+	marking := t.marking
+	t.marking = false
+	t.asking++
+	defer func() { t.marking = marking; t.asking-- }()
+	re := regexp.MustCompile(call)
+	val := ""
+	for _, file := range t.order {
+		g := t.files[file]
+		if g.lang != routeLang(fn.File) || testDir.MatchString("/"+file) || IsTestPath(file) || !strings.Contains(g.text, name) {
+			continue
+		}
+		for _, loc := range g.find(re) {
+			if in := t.enclosing(file, g.line(loc[1]-1)); in == fn && g.line(loc[1]-1) <= fn.Line+1 {
+				continue // its declaration
+			}
+			args, _ := g.args(loc[1], 30)
+			expr := ""
+			if g.lang == "python" {
+				expr = argNamed(args, param, arg)
+			} else if arg < len(args) {
+				expr = args[arg]
+			}
+			if expr == "" {
+				continue
+			}
+			v, _ := t.value(g, expr, loc[0], 1)
+			if !isAddress(v) {
+				continue
+			}
+			if val != "" && v != val {
+				return "", false // two of them, to two places
+			}
+			val = v
+		}
+	}
+	t.handed[id] = val
+	return val, val != ""
 }
 
 // keywordValue is what a name is given as an argument or in a literal,

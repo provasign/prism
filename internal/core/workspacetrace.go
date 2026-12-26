@@ -2,7 +2,9 @@ package core
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -70,13 +72,24 @@ type TraceNode struct {
 
 	def    linkserver.Def
 	format int
-	// unasked: the server did not answer who calls it, so an empty
-	// CalledBy says nothing.
-	unasked bool
+	// unasked is why the server did not answer who calls it, "" when it
+	// did: an empty CalledBy then says nothing.
+	unasked string
 }
 
 // notAnswered is the note of a node the server did not answer about.
 const notAnswered = "not known: the link server did not answer"
+
+// overLimit is the same when it refused for the number of requests.
+const overLimit = "not known: the link server limits this token's requests; ask again, or raise --rate on the server"
+
+// unanswered says why the server did not say.
+func unanswered(err error) string {
+	if errors.Is(err, linkserver.ErrRateLimited) {
+		return overLimit
+	}
+	return notAnswered
+}
 
 // TraceResult is the answer to one trace.
 type TraceResult struct {
@@ -102,6 +115,7 @@ type tracer struct {
 	older    map[string]bool // repositories uploaded before reach was recorded
 	err      error
 	settings *settingResolver
+	oneByOne bool // the server is one that answers one key at a time
 }
 
 // TraceRoute follows name ("POST /api/orders", "/api/orders",
@@ -166,6 +180,9 @@ func TraceRoute(ctx context.Context, server, name string, opts TraceOptions) (*T
 			}
 			if up {
 				t.up(n, depth, map[string]bool{n.Repo + "\x00" + n.Key: true})
+				if n.Repo == "" {
+					t.outsideRoot(n)
+				}
 			}
 			res.Roots = append(res.Roots, n)
 		}
@@ -234,6 +251,61 @@ func (t *tracer) settingValues() *settingResolver {
 		t.settings = newSettingResolver(t.define)
 	}
 	return t.settings
+}
+
+// ask gets the answers for keys that will be needed, in as few requests as
+// the server allows: a trace asks a few keys for every call it follows,
+// and one at a time they are more than a server lets a token ask.
+func (t *tracer) ask(keys []string) {
+	if t.oneByOne {
+		return
+	}
+	var need []string
+	for _, k := range keys {
+		if _, have := t.defs[k]; !have && k != "" && !slices.Contains(need, k) {
+			need = append(need, k)
+		}
+	}
+	for len(need) > 1 {
+		part := need[:min(len(need), linkserver.MaxDefineKeys)]
+		need = need[len(part):]
+		answers, many, err := linkserver.AskDefineMany(t.ctx, t.server, part)
+		if err != nil {
+			if t.err == nil {
+				t.err = err
+			}
+			return
+		}
+		if !many {
+			t.oneByOne = true
+			return
+		}
+		for _, k := range part {
+			ans := answers[k]
+			t.hidden = max(t.hidden, ans.Unreadable)
+			t.defs[k] = ans
+		}
+	}
+}
+
+// keysOfCall are the keys it takes to say where a call goes.
+func keysOfCall(key, target string) []string {
+	keys := append(keysServing(key), boundary.MapExternalKey)
+	if boundary.IsMessageKey(key) || boundary.IsTableKey(key) {
+		return append(keys, boundary.MapNameKey(key))
+	}
+	if name, ok := boundary.SettingOf(target); ok {
+		for _, n := range boundary.SettingNames(name) {
+			keys = append(keys, "setting:"+n)
+		}
+	}
+	if host, ok := boundary.PublicHost(target); ok {
+		keys = append(keys, boundary.MapHostKey(host))
+	}
+	if _, path, ok := strings.Cut(strings.TrimPrefix(key, "http:"), " "); ok && strings.HasPrefix(key, "http:") {
+		keys = append(keys, boundary.GatewayKeysFor(path)...)
+	}
+	return keys
 }
 
 // serving lists the repositories that serve key, each as a node; only
@@ -386,6 +458,13 @@ func (t *tracer) down(n *TraceNode, depth int, seen map[string]bool) {
 	if depth == 0 {
 		return
 	}
+	var keys []string
+	for _, c := range n.def.Reaches {
+		if !boundary.IsTableKey(c.Key) || t.tables {
+			keys = append(keys, keysOfCall(c.Key, c.Target)...)
+		}
+	}
+	t.ask(keys)
 	for _, c := range n.def.Reaches {
 		if boundary.IsTableKey(c.Key) && !t.tables {
 			continue
@@ -404,14 +483,18 @@ func (t *tracer) down(n *TraceNode, depth int, seen map[string]bool) {
 			c.Target, call.Target = svc, svc
 		}
 		servers, how := t.servers(n.Repo, c)
+		if how == "method and path" && boundary.OfEveryService(c.Key) {
+			servers = slices.DeleteFunc(slices.Clone(servers), func(s *TraceNode) bool { return s.Repo != n.Repo })
+		}
 		how += by
 		if len(servers) == 0 {
 			note := notServed(call.Key)
-			if at, out := t.settingValues().external(c.Target); out {
-				note = "outside the organisation: " + linkserver.CleanName(c.Target, 256) + ", as " + at + " says"
+			at, out := t.settingValues().external(c.Target)
+			if out {
+				note = outside(c.Target, at)
 			}
-			if t.err != nil {
-				note = notAnswered
+			if t.err != nil && !out {
+				note = unanswered(t.err)
 			}
 			n.Calls = append(n.Calls, &TraceNode{Route: routeOfKey(call.Key), Key: call.Key, Call: call, Note: note})
 			continue
@@ -429,6 +512,27 @@ func (t *tracer) down(n *TraceNode, depth int, seen map[string]bool) {
 			seen[id] = true
 			t.down(&child, depth-1, seen)
 		}
+	}
+}
+
+// outsideRoot says of a route that nobody serves and everybody asks an
+// outside host for that it is outside.
+func (t *tracer) outsideRoot(n *TraceNode) {
+	note := ""
+	for _, c := range n.CalledBy {
+		at, out := "", false
+		if c.Call != nil {
+			at, out = t.settingValues().external(c.Call.Target)
+		}
+		if !out {
+			return
+		}
+		if note == "" {
+			note = outside(c.Call.Target, at)
+		}
+	}
+	if note != "" {
+		n.Note = note
 	}
 }
 
@@ -462,13 +566,20 @@ func (t *tracer) up(n *TraceNode, depth int, seen map[string]bool) {
 		if t.err == nil {
 			t.err = err
 		}
-		n.unasked = true
+		n.unasked = unanswered(err)
 		if n.Note == "" {
-			n.Note = "who calls it is " + notAnswered
+			n.Note = "who calls it is " + n.unasked
 		}
 		return
 	}
 	renameSites(resp.Repos, n.Key, others)
+	var keys []string
+	for _, repo := range resp.Repos {
+		for _, st := range repo.Sites {
+			keys = append(append(keys, st.Reached...), keysOfCall(st.Key, st.Target)...)
+		}
+	}
+	t.ask(keys)
 	t.searched, t.hidden = max(t.searched, resp.Searched), max(t.hidden, resp.Unreadable)
 	for _, repo := range resp.Repos {
 		name := linkserver.CleanName(repo.Repo, 256)
@@ -581,7 +692,7 @@ func (r *TraceResult) Text() string {
 			fmt.Fprintf(&b, "%s: %s\n", n.Route, n.Note)
 		} else {
 			fmt.Fprintf(&b, "%s  %s by %s\n", n.Route, n.served(), n.where())
-			if n.Note != "" && !(n.unasked && strings.HasSuffix(n.Note, notAnswered)) {
+			if n.Note != "" && (n.unasked == "" || !strings.HasSuffix(n.Note, n.unasked)) {
 				fmt.Fprintf(&b, "  %s\n", n.Note)
 			}
 		}
@@ -595,8 +706,8 @@ func (r *TraceResult) Text() string {
 		}
 		switch {
 		case !r.Up:
-		case n.unasked:
-			fmt.Fprintf(&b, "  %s by: %s\n", n.called(), notAnswered)
+		case n.unasked != "":
+			fmt.Fprintf(&b, "  %s by: %s\n", n.called(), n.unasked)
 		case len(n.CalledBy) == 0:
 			fmt.Fprintf(&b, "  %s by: none recorded\n", n.called())
 		default:

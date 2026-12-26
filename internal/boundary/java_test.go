@@ -62,6 +62,14 @@ func (f *fixture) add(file, src string) {
 			f.refs = append(f.refs, Ref{Key: m[1], File: file, From: method, Line: n})
 		}
 	}
+	// A method goes on to the next one.
+	next := len(lines) + 1
+	for i := len(f.syms) - 1; i >= 0 && f.syms[i].File == file; i-- {
+		if s := &f.syms[i]; s.Kind == "method" {
+			s.End = max(s.Line, next-1)
+		}
+		next = f.syms[i].Line
+	}
 }
 
 func (f *fixture) run() Result {

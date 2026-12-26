@@ -54,7 +54,7 @@ func SettingFiles(root string) []string {
 		if strings.HasSuffix(base, ".json") && !strings.HasPrefix(base, "appsettings") {
 			continue
 		}
-		if kind := settingKind(rel); (kind == "spring" || kind == "yaml") && strings.Contains("/"+rel, "/.") || kind == "spring" && !springFile(rel) {
+		if kind := settingKind(rel); (kind == "spring" || kind == "yaml") && strings.Contains("/"+rel, "/.") || kind == "spring" && toolFile.MatchString(base) {
 			continue // a tool's own (.mvn, .github), a file of messages
 		}
 		if settingKind(rel) == "env-file" && (strings.Contains(base, "example") || strings.Contains(base, "sample") || strings.Contains(base, "template")) {
@@ -90,6 +90,12 @@ func settingKind(file string) string {
 	}
 	return ""
 }
+
+var (
+	// toolFile matches a .properties file of a tool, or of messages.
+	toolFile = regexp.MustCompile(`^(?:gradle|maven|sonar|log4j|logging|logback|commons-logging|jaxb|jasper|serenity|version|build|git|release|pom|checkstyle|project|local|junit|allure|selenium|generator|i18n|label|text|error|validation).*\.properties$|messages?[\w-]*\.properties$|_[a-z]{2}(?:_[a-z]{2})?\.properties$`)
+	ownURL   = regexp.MustCompile(`^\s*[\w.-]+\s*[=:]\s*https?://`)
+)
 
 // springFile reports whether a .properties file is Spring's: an
 // application's own, or one kept for a service in a directory of them.
@@ -136,7 +142,20 @@ func Settings(files []string, read func(string) []string) []Setting {
 				s.flat(file, n, "", ":", "appsettings", ProjectName(dir))
 			}
 		case "spring":
-			s.flat(file, readProperties(lines), "", ".", "spring", springOwner(file))
+			owner := springOwner(file)
+			if !springFile(file) {
+				owner = "" // its name is no service's
+				// An application's own file: of many things, addresses among
+				// them, and those say http.
+				own := make([]string, len(lines))
+				for i, l := range lines {
+					if ownURL.MatchString(l) {
+						own[i] = l
+					}
+				}
+				lines = own
+			}
+			s.flat(file, readProperties(lines), "", ".", "spring", owner)
 		case "yaml":
 			for _, n := range readYAML(lines) {
 				s.document(file, n)
@@ -218,7 +237,11 @@ func address(name, value string) (Setting, bool) {
 	x := Setting{Name: name}
 	value = strings.TrimSpace(value)
 	last := name[strings.LastIndexAny(name, ".:")+1:]
-	if value == "" || len(value) > 300 || notASetting.MatchString(last) || notAnHTTP.MatchString(name) && !strings.HasPrefix(value, "http") {
+	words := camel.ReplaceAllString(name, "${1}_$2") // databaseUrl is of a database
+	if notValue.MatchString(value) || notASetting.MatchString(name[:len(name)-len(last)]) {
+		return x, false // "unknown"; keyVault.secretNames.ordersUrl: the name of a secret
+	}
+	if value == "" || len(value) > 300 || notASetting.MatchString(last) || notAnHTTP.MatchString(words) && !strings.HasPrefix(value, "http") {
 		return x, false
 	}
 	value = envPort.ReplaceAllString(value, "")
@@ -253,10 +276,12 @@ func address(name, value string) (Setting, bool) {
 		if p != "" {
 			x.Path = "/" + p
 		}
-		// "true", "v1", "info": a word, unless a port or a dash or a name
-		// that says host makes it one.
-		if !strings.Contains(host, ":") && !strings.ContainsAny(x.Host, "-.") && !namesHost.MatchString(last) {
-			return x, false
+		port := strings.Contains(host, ":")
+		switch {
+		case p != "" && !port && !strings.Contains(x.Host, "."):
+			return x, false // "namespace/name", which is no address
+		case !port && !strings.Contains(x.Host, ".") && !namesHost.MatchString(last):
+			return x, false // "true", "v1", "orders-gateway": a word
 		}
 	}
 	if i := strings.IndexAny(x.Path, "?#"); i >= 0 {
@@ -265,6 +290,11 @@ func address(name, value string) (Setting, bool) {
 	x.Path = strings.TrimRight(x.Path, "/")
 	return x, plainHost.MatchString(x.Host)
 }
+
+var (
+	camel    = regexp.MustCompile(`([a-z0-9])([A-Z])`)
+	notValue = regexp.MustCompile(`(?i)^(?:unknown|none|null|nil|undefined|n/?a|tbd|todo|default|disabled|enabled|empty|example|placeholder|change[-_]?me|replace[-_]?me|dummy|fake|xxx+|your[-_].*)$`)
+)
 
 var namesHost = regexp.MustCompile(`(?i)(?:host|hostname|addr|address|url|uri|endpoint)s?$`)
 
@@ -527,10 +557,10 @@ func SettingName(name string) string {
 	}, name)
 }
 
-// settingNames are the names a setting read in code may be given a value
+// SettingNames are the names a setting read in code may be given a value
 // under: its own, without what a bundler makes it start with, and the last
 // part of a longer one (config.ordersUrl, Services:Orders:Url).
-func settingNames(name string) []string {
+func SettingNames(name string) []string {
 	out := []string{SettingName(name)}
 	for _, p := range []string{"VITE_", "NEXT_PUBLIC_", "REACT_APP_", "NUXT_PUBLIC_", "PUBLIC_"} {
 		if rest, ok := strings.CutPrefix(name, p); ok {
@@ -580,7 +610,7 @@ func addressOf(name string, caller []string, find func(name string) []Setting, d
 	if depth > 3 {
 		return Address{}, false
 	}
-	for _, n := range settingNames(name) {
+	for _, n := range SettingNames(name) {
 		list := find(n)
 		var own []Setting
 		for _, x := range list {

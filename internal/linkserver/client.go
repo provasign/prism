@@ -5,6 +5,7 @@ import (
 	"context"
 	"crypto/tls"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -21,14 +22,49 @@ import (
 // be committed by accident.
 func ClientToken() string { return strings.TrimSpace(os.Getenv("PRISM_LINK_TOKEN")) }
 
+// ErrRateLimited is in the chain of an error whose cause is the server's
+// limit on requests, after waiting as it asked did not help.
+var ErrRateLimited = errors.New("the link server limits how many requests this token may make")
+
+// rateLimitWaits is how often a request that is over the server's limit is
+// sent again, each time after the wait the server asks for.
+const rateLimitWaits = 8
+
 func post(ctx context.Context, server, path string, in, out any) error {
 	body, err := json.Marshal(in)
 	if err != nil {
 		return err
 	}
+	for try := 0; ; try++ {
+		wait, err := postOnce(ctx, server, path, body, out)
+		if wait == 0 || try == rateLimitWaits {
+			return err
+		}
+		t := time.NewTimer(wait)
+		select {
+		case <-ctx.Done():
+			t.Stop()
+			return err
+		case <-t.C:
+		}
+	}
+}
+
+// retryAfter is how long a refused request is to wait, at most 5 seconds.
+func retryAfter(h http.Header) time.Duration {
+	n, err := strconv.Atoi(strings.TrimSpace(h.Get("Retry-After")))
+	if err != nil || n < 1 {
+		n = 1
+	}
+	return min(time.Duration(n)*time.Second, 5*time.Second)
+}
+
+// postOnce sends one request; wait is set when the server is over its limit
+// for this token and says to send it again.
+func postOnce(ctx context.Context, server, path string, body []byte, out any) (wait time.Duration, err error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, strings.TrimRight(server, "/")+path, bytes.NewReader(body))
 	if err != nil {
-		return err
+		return 0, err
 	}
 	req.Header.Set("Content-Type", "application/json")
 	if t := ClientToken(); t != "" {
@@ -36,11 +72,11 @@ func post(ctx context.Context, server, path string, in, out any) error {
 	}
 	client, err := httpClient()
 	if err != nil {
-		return err
+		return 0, err
 	}
 	resp, err := client.Do(req)
 	if err != nil {
-		return err
+		return 0, err
 	}
 	defer resp.Body.Close()
 	data, _ := io.ReadAll(io.LimitReader(resp.Body, 256<<20))
@@ -52,9 +88,12 @@ func post(ctx context.Context, server, path string, in, out any) error {
 		if e.Error == "" {
 			e.Error = strings.TrimSpace(string(data))
 		}
-		return fmt.Errorf("%s: %s", resp.Status, e.Error)
+		if resp.StatusCode == http.StatusTooManyRequests {
+			return retryAfter(resp.Header), fmt.Errorf("%w (%s)", ErrRateLimited, resp.Status)
+		}
+		return 0, fmt.Errorf("%s: %s", resp.Status, e.Error)
 	}
-	return json.Unmarshal(data, out)
+	return 0, json.Unmarshal(data, out)
 }
 
 // Push uploads a bundle.
@@ -113,6 +152,22 @@ func AskDefine(ctx context.Context, server, key string) (DefineAnswer, error) {
 	var resp DefineAnswer
 	err := post(ctx, server, "/link/define", map[string]string{"key": key}, &resp)
 	return resp, err
+}
+
+// MaxDefineKeys is how many keys one define request may name.
+const MaxDefineKeys = 200
+
+// AskDefineMany asks a server where each of keys is declared, in one
+// request. many is false when the server, an older one, answers one key at
+// a time.
+func AskDefineMany(ctx context.Context, server string, keys []string) (answers map[string]DefineAnswer, many bool, err error) {
+	var resp struct {
+		Answers map[string]DefineAnswer `json:"answers"`
+	}
+	if err := post(ctx, server, "/link/define", map[string][]string{"keys": keys}, &resp); err != nil {
+		return nil, true, err
+	}
+	return resp.Answers, resp.Answers != nil, nil
 }
 
 // AskDefineName asks a server where a symbol with this name is declared.

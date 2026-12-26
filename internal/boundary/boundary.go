@@ -188,7 +188,13 @@ func SplitURL(u string) (target, path string) {
 	}
 	if strings.HasPrefix(u, "${") {
 		if j := strings.IndexByte(u, '}'); j >= 0 {
-			return u[:j+1], u[j+1:]
+			target, path = u[:j+1], u[j+1:]
+			// ${ORDERS_URL}${API_PREFIX}/orders: a prefix kept in a setting
+			// is nearly always the one of a gateway in front, or empty.
+			if k := strings.Index(path, "}/"); k > 0 && strings.HasPrefix(path, "${") && strings.Count(path[:k], "}") == 0 {
+				path = path[k+1:]
+			}
+			return target, path
 		}
 	}
 	return "", u

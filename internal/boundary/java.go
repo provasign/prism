@@ -1,6 +1,7 @@
 package boundary
 
 import (
+	"cmp"
 	"regexp"
 	"strings"
 )
@@ -17,6 +18,7 @@ import (
 func Java(syms []Symbol, refs []Ref, read func(file string) []string) Result {
 	var res Result
 	x := &javaFiles{read: read, lines: map[string][]string{}, consts: map[string]map[string]string{}}
+	x.learn(syms)
 	byName := map[[2]string]*Symbol{} // file, qualified name
 	for i := range syms {
 		byName[[2]string{syms[i].File, syms[i].Qualified}] = &syms[i]
@@ -38,6 +40,11 @@ func Java(syms []Symbol, refs []Ref, read func(file string) []string) Result {
 			javaCall(x, r, byName, &res)
 		}
 	}
+	if refs != nil { // not for one file's routes
+		for _, f := range x.addr.files {
+			x.sourceCalls(f, x.within, &res)
+		}
+	}
 	placeServices(&res, read)
 	res.sort()
 	return res
@@ -50,6 +57,9 @@ type javaFiles struct {
 	consts map[string]map[string]string
 	config map[string]map[string]string // module directory -> its Spring settings
 	values map[string]map[string]string // file -> what is injected into its Strings
+	texts  map[string]string
+	inFile map[string][]*Symbol // file -> its methods and constructors
+	addr   *javaAddr
 }
 
 func (x *javaFiles) file(f string) []string {
@@ -75,12 +85,47 @@ func (x *javaFiles) constant(f, name string) (string, bool) {
 		}
 		x.consts[f] = c
 	}
+	full := name
 	if i := strings.LastIndexByte(name, '.'); i >= 0 {
 		name = name[i+1:] // Routes.BY_ID, when Routes is declared in this file
 	}
-	v, ok := c[name]
+	if v, ok := c[name]; ok {
+		return v, ok
+	}
+	// One that is put together: String ONE = ROOT + "/{id}"
+	if !c0(c, name) {
+		re := regexp.MustCompile(`\bfinal\b[^;=]*\bString\s+` + regexp.QuoteMeta(name) + `\s*=\s*([^;]+);`)
+		if m := re.FindStringSubmatch(x.text(f)); m != nil {
+			c["\x00"+name] = "" // one made of itself has none
+			if v, ok := x.strings(f, strings.Join(strings.Fields(m[1]), " ")); ok && len(v) == 1 {
+				c[name] = v[0]
+				return v[0], true
+			}
+		}
+	}
+	id := "\x00\x00" + full
+	if _, none := c[id]; none {
+		return "", false
+	}
+	v, ok := x.elsewhere(f, full)
+	if !ok {
+		c[id] = ""
+	}
 	return v, ok
 }
+
+// within is the innermost method that holds a line.
+func (x *javaFiles) within(file string, line int) (best *Symbol) {
+	for _, s := range x.inFile[file] {
+		if s.Line <= line && line <= s.End && (best == nil || s.Line >= best.Line) {
+			best = s
+		}
+	}
+	return best
+}
+
+// c0 reports whether a constant is being, or was, put together.
+func c0(c map[string]string, name string) bool { _, ok := c["\x00"+name]; return ok }
 
 // annotation splits `GetMapping(path = "/x")` into its name and arguments.
 func annotation(a string) (name, args string) {
@@ -530,7 +575,7 @@ const (
 
 var (
 	webClientVerb = regexp.MustCompile(`\.\s*(get|post|put|delete|patch|head|options)\s*\(\s*\)`)
-	webClientBase = regexp.MustCompile(`(?:WebClient|RestClient)\s*\.\s*create\s*\(\s*("(?:[^"\\]|\\.)*"|[A-Za-z_][A-Za-z0-9_.]*)\s*\)|\.\s*baseUrl\s*\(\s*("(?:[^"\\]|\\.)*"|[A-Za-z_][A-Za-z0-9_.]*)\s*\)`)
+	webClientBase = regexp.MustCompile(`(?:WebClient|RestClient)\s*\.\s*create\s*\(\s*("(?:[^"\\]|\\.)*"|[A-Za-z_][A-Za-z0-9_.]*)\s*\)|\.\s*(?:baseUrl|rootUri)\s*\(\s*("(?:[^"\\]|\\.)*"|[A-Za-z_][A-Za-z0-9_.]*(?:\(\s*(?:"[^"]*")?\s*\))?)\s*\)`)
 	httpMethodArg = regexp.MustCompile(`HttpMethod\s*\.\s*(GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS)\b`)
 )
 
@@ -562,7 +607,19 @@ func javaCall(x *javaFiles, r Ref, byName map[[2]string]*Symbol, res *Result) {
 		res.Gaps = append(res.Gaps, Gap{r.File, r.Line, "the call to " + call + " could not be read"})
 		return
 	}
-	target, path, ok := x.url(r.File, x.local(r.File, arg, r.Line))
+	target, path, ok := x.address(r.File, arg, r.Line)
+	if !ok || target != "" && !fixedSegment(NormalPath(path)) {
+		e := Endpoint{Role: Calls, Method: cmp.Or(method, "*"), Framework: framework, File: r.File, Line: r.Line}
+		if m := webClientVerb.FindStringSubmatch(stmt); m != nil && framework != "resttemplate" {
+			e.Method = strings.ToUpper(m[1])
+		} else if m := httpMethodArg.FindStringSubmatch(stmt); m != nil && method == "" {
+			e.Method = m[1]
+		}
+		if calls, found := x.viaHelper(e, arg, x.within, 0); found {
+			res.Endpoints = append(res.Endpoints, calls...)
+			return
+		}
+	}
 	if !ok {
 		res.Gaps = append(res.Gaps, Gap{r.File, r.Line, "the URL of the " + framework + " call is built at run time"})
 		return
@@ -571,12 +628,25 @@ func javaCall(x *javaFiles, r Ref, byName map[[2]string]*Symbol, res *Result) {
 		if m := webClientVerb.FindStringSubmatch(stmt); m != nil {
 			method = strings.ToUpper(m[1])
 		}
-		if target == "" {
-			target = x.clientBase(r.File)
-		}
 	} else if method == "" {
 		if m := httpMethodArg.FindStringSubmatch(stmt); m != nil {
 			method = m[1]
+		}
+	}
+	if target == "" {
+		kind := map[string]string{"resttemplate": "RestTemplate", "webclient": "WebClient", "restclient": "RestClient"}[framework]
+		recv := javaReceiver
+		if framework == "resttemplate" {
+			recv = regexp.MustCompile(`(\w+)\s*\.\s*` + call + `\s*\(`)
+		}
+		name := ""
+		if m := recv.FindStringSubmatch(stmt); m != nil {
+			name = m[1]
+		}
+		if base := x.receiverBase(r.File, name, kind); base != "" {
+			var under string
+			target, under = SplitURL(base)
+			path = joinPath(strings.TrimRight(under, "/"), path)
 		}
 	}
 	e := Endpoint{Role: Calls, Method: method, Path: path, Key: Key(method, path), Target: target, Framework: framework,
@@ -671,7 +741,7 @@ func (x *javaFiles) url(file, expr string) (target, path string, ok bool) {
 		return "", "", false
 	}
 	var b strings.Builder
-	literal := false
+	literal, given := false, false // given: a setting, or what a field is handed
 	for i, term := range terms {
 		switch {
 		case len(term) >= 2 && term[0] == '"' && term[len(term)-1] == '"':
@@ -683,7 +753,11 @@ func (x *javaFiles) url(file, expr string) (target, path string, ok bool) {
 				literal = true
 			} else if i == 0 {
 				v, read := x.injected(file, term)
-				if literal = literal || read && !strings.HasSuffix(v, "}"); !read {
+				if !read {
+					v, read = x.handed(file, term)
+				}
+				literal, given = literal || read && !strings.HasSuffix(v, "}"), read
+				if !read {
 					v = "${" + term + "}"
 				}
 				b.WriteString(v)
@@ -692,12 +766,18 @@ func (x *javaFiles) url(file, expr string) (target, path string, ok bool) {
 			}
 		default:
 			if i == 0 {
-				return "", "", false
+				v, read := x.setting(file, term)
+				if !read {
+					return "", "", false
+				}
+				b.WriteString(v)
+				literal, given = !strings.HasSuffix(v, "}"), true
+				continue
 			}
 			b.WriteString("{}")
 		}
 	}
-	if !literal {
+	if !literal && !given {
 		return "", "", false // only variables: nothing here says where it goes
 	}
 	target, path = SplitURL(b.String())
@@ -800,8 +880,11 @@ func (x *javaFiles) clientBase(file string) string {
 		if expr == "" {
 			expr = m[2]
 		}
-		if t, _, ok := x.url(file, expr); ok && t != "" {
-			found[t] = true
+		if t, p, ok := x.url(file, x.local(file, expr, len(x.file(file)))); ok && t != "" {
+			if !strings.HasPrefix(t, "${") {
+				t = "http://" + t
+			}
+			found[t+strings.TrimRight(p, "/")] = true
 		}
 	}
 	if len(found) != 1 {
