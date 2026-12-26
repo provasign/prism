@@ -21,7 +21,16 @@ type jsHelper struct {
 	prefix     string // what the helper puts before it
 	method     string // the method when the helper fixes it, "" when its caller does
 	framework  string
-	otherwise  func() // reads the library call as it stands, when nobody calls the helper
+	// from are the arguments the method comes from when the caller fixes it:
+	// the options, or the method itself. The others (who is asking, a body)
+	// say nothing of it. nil when the helper's code does not show which.
+	from map[int]bool
+	// given: the method depends on whether the caller gives argument from
+	// (body ? 'POST' : 'GET'); this is it when it does, standard when not.
+	given string
+	// standard is the method when the caller gives none.
+	standard  string
+	otherwise func() // reads the library call as it stands, when nobody calls the helper
 }
 
 var (
@@ -31,10 +40,85 @@ var (
 	jsHelperName = regexp.MustCompile(`^[A-Za-z_$][\w$]*$`)
 )
 
-// jsParams are the names of a function's parameters; "" for a pattern.
-func (n *nodeScan) jsParams(f *jsFile, s *Symbol) (names []string, body int) {
+// methodSource finds where a helper's library call takes its method from.
+// options is the call's second argument as written, or the object it is
+// known to be; params and written are the helper's parameters.
+func (h *jsHelper) methodSource(options string, params, written []string) {
+	if h.method != "" {
+		return
+	}
+	uses := func(expr string) map[int]bool {
+		out := map[int]bool{}
+		for i, p := range params {
+			if p != "" && i != h.arg && regexp.MustCompile(`(?:^|[^\w$.]|\.\.\.)`+regexp.QuoteMeta(p)+`(?:$|[^\w$:])`).MatchString(expr) {
+				out[i] = true
+			}
+		}
+		return out
+	}
+	options = strings.TrimSpace(options)
+	h.standard = "GET"
+	if !strings.HasPrefix(options, "{") {
+		if from := uses(options); options == "" || len(from) > 0 && jsIdent.MatchString(options) {
+			h.from = from // fetch(url), fetch(url, init)
+		}
+		return
+	}
+	own := ownProps(options)
+	expr, ok := rawProp(options, "method")
+	if _, top := rawProp(own, "method"); !top {
+		ok = false
+	}
+	if !ok && regexp.MustCompile(`[{,]\s*method\s*[,}]`).MatchString(own) {
+		expr, ok = "method", true // { method, headers }
+	}
+	if !ok {
+		// No method of its own: what it spreads may have one.
+		spread := ""
+		for _, m := range jsSpread.FindAllStringSubmatch(own, -1) {
+			spread += " " + m[1]
+		}
+		if h.from = uses(spread); len(h.from) == 0 && spread != "" {
+			h.from = nil
+		}
+		return
+	}
+	if m := jsMethodIf.FindStringSubmatch(expr); m != nil {
+		if from := uses(m[1]); len(from) == 1 {
+			h.from, h.given, h.standard = from, strings.ToUpper(m[3]), strings.ToUpper(m[4])
+			if strings.HasPrefix(m[2], "=") { // body === undefined ? 'GET' : 'POST'
+				h.given, h.standard = h.standard, h.given
+			}
+		}
+		return
+	}
+	if strings.Contains(expr, "?") && !strings.Contains(strings.NewReplacer("??", "", "?.", "").Replace(expr), "?") || !strings.Contains(expr, "?") {
+		h.from = uses(expr)
+		if m := jsVerbWord.FindStringSubmatch(expr); m != nil {
+			h.standard = strings.ToUpper(m[1]) // init.method ?? 'POST'
+		}
+		for i := range h.from {
+			if _, def, ok := strings.Cut(written[i], "="); ok { // method = 'POST'
+				if m := jsVerbWord.FindStringSubmatch(def); m != nil {
+					h.standard = strings.ToUpper(m[1])
+				}
+			}
+		}
+		if len(h.from) == 0 {
+			h.from = nil // from something else: this.method
+		}
+	}
+}
+
+var jsMethodIf = regexp.MustCompile(`^\(?\s*([A-Za-z_$][\w$]*)\s*(?:([!=]==?)\s*(?:undefined|null)\s*)?\?\s*['"](\w+)['"]\s*:\s*['"](\w+)['"]\s*\)?$`)
+
+var jsSpread = regexp.MustCompile(`\.\.\.\s*\(?\s*([\w$.]+)`)
+
+// jsParams are the names of a function's parameters, "" for a pattern, and
+// the parameters as written.
+func (n *nodeScan) jsParams(f *jsFile, s *Symbol) (names, written []string, body int) {
 	if s.Line < 1 || s.Line > len(f.starts) {
-		return nil, 0
+		return nil, nil, 0
 	}
 	from := f.starts[s.Line-1]
 	// Past the name, so that a decorator or a type before it is not read.
@@ -43,7 +127,7 @@ func (n *nodeScan) jsParams(f *jsFile, s *Symbol) (names []string, body int) {
 	}
 	open := strings.IndexByte(f.text[from:], '(')
 	if open < 0 || open > 200 {
-		return nil, 0
+		return nil, nil, 0
 	}
 	args, end := callArgs(f.text, from+open+1, 12, jsString)
 	for _, a := range args {
@@ -54,17 +138,18 @@ func (n *nodeScan) jsParams(f *jsFile, s *Symbol) (names []string, body int) {
 			names = append(names, m[1])
 		}
 	}
-	return names, end
+	return names, args, end
 }
 
 // helper reads a library call whose URL is a parameter of the function
-// around it. expr is the URL as written.
-func (n *nodeScan) helper(f *jsFile, expr, options, verb, base, framework string, at int, otherwise func()) bool {
+// around it. expr is the URL as written, options the object with the
+// call's other settings, given what stands there in the call.
+func (n *nodeScan) helper(f *jsFile, expr, options, given, verb, base, framework string, at int, otherwise func()) bool {
 	in := n.enclosing(f.name, f.line(at))
 	if in == nil || !jsHelperName.MatchString(in.Name) {
 		return false
 	}
-	params, body := n.jsParams(f, in)
+	params, written, body := n.jsParams(f, in)
 	expr = strings.TrimSpace(expr)
 	for i, p := range params {
 		if p == "" {
@@ -108,6 +193,10 @@ func (n *nodeScan) helper(f *jsFile, expr, options, verb, base, framework string
 		} else if verb != "" && verb != "REQUEST" {
 			h.method = verb
 		}
+		if options != "" {
+			given = options
+		}
+		h.methodSource(given, params, written)
 		n.helpers = append(n.helpers, h)
 		return true
 	}
@@ -134,7 +223,7 @@ func (n *nodeScan) helperCalls() {
 				spec, imported := f.imports[local]
 				switch {
 				case imported && n.module(f, spec) == h.file:
-				case !imported && name == h.file && loc[4] < 0:
+				case !imported && name == h.file && (loc[4] < 0 || local == "this"):
 				default:
 					continue
 				}
@@ -152,7 +241,7 @@ func (n *nodeScan) helperCalls() {
 				url, literal := n.value(f, args[h.arg], at, 0)
 				methods, known := []string{h.method}, true
 				if h.method == "" {
-					methods, known = helperMethods(args, h.arg)
+					methods, known = h.methods(args)
 				}
 				if !known {
 					n.res.Gaps = append(n.res.Gaps, Gap{File: f.name, Line: f.line(at), Why: "a call whose method is not written out"})
@@ -170,6 +259,30 @@ func (n *nodeScan) helperCalls() {
 			h.otherwise()
 		}
 	}
+}
+
+// methods are the methods a call to the helper may use.
+func (h *jsHelper) methods(args []string) ([]string, bool) {
+	if h.from == nil {
+		return helperMethods(args, h.arg)
+	}
+	var of []string
+	for i, a := range args {
+		if h.from[i] && strings.TrimSpace(a) != "" {
+			of = append(of, a)
+		}
+	}
+	if h.given != "" {
+		if len(of) == 1 && of[0] != "undefined" && of[0] != "null" {
+			return []string{h.given}, true
+		}
+		return []string{h.standard}, true
+	}
+	methods, known := helperMethods(append([]string{""}, of...), 0)
+	if known && len(methods) == 1 && methods[0] == "GET" && !strings.Contains(strings.ToUpper(strings.Join(of, " ")), "GET") {
+		return []string{h.standard}, true
+	}
+	return methods, known
 }
 
 // helperMethods are the methods a call to a helper may use: those written

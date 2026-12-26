@@ -26,7 +26,12 @@ func Java(syms []Symbol, refs []Ref, read func(file string) []string) Result {
 		if s.Kind != "method" || !strings.HasSuffix(s.File, ".java") {
 			continue
 		}
-		javaAnnotated(x, s, byName[[2]string{s.File, s.Parent}], &res)
+		javaAnnotated(x, s, byName[[2]string{s.File, s.Parent}], 0, &res)
+	}
+	for i := range syms {
+		if s := &syms[i]; (s.Kind == "class" || s.Kind == "interface") && strings.HasSuffix(s.File, ".java") {
+			javaInheritedMembers(x, s, &res)
+		}
 	}
 	for _, r := range refs {
 		if strings.HasSuffix(r.File, ".java") {
@@ -43,6 +48,7 @@ type javaFiles struct {
 	read   func(string) []string
 	lines  map[string][]string
 	consts map[string]map[string]string
+	config map[string]map[string]string // module directory -> its Spring settings
 }
 
 func (x *javaFiles) file(f string) []string {
@@ -221,6 +227,12 @@ func (x *javaFiles) springMapping(file string, annotations []string) (m mapping,
 		}
 		if expr != "" {
 			m.paths, m.ok = x.strings(file, expr)
+			for i := range m.paths {
+				var known bool
+				if m.paths[i], known = x.settings(file, m.paths[i]); !known {
+					m.ok = false
+				}
+			}
 		}
 		if len(m.paths) == 0 {
 			m.paths = []string{""}
@@ -239,14 +251,138 @@ func (x *javaFiles) springMapping(file string, annotations []string) (m mapping,
 	return m, false
 }
 
-// javaAnnotated handles a method that carries a mapping annotation: a
-// served route, or a declared client call.
-func javaAnnotated(x *javaFiles, s, parent *Symbol, res *Result) {
-	if jaxrs(x, s, parent, res) {
+var springSetting = regexp.MustCompile(`\$\{([^{}:]+)(?::([^{}]*))?\}`)
+
+// settings fills the "${name:default}" of a mapping's path in from the
+// module's Spring configuration, else with the default: a generated
+// controller is mapped at "${openapi.orders.base-path:/v2}". ok is false
+// when one is not known here.
+func (x *javaFiles) settings(file, path string) (string, bool) {
+	for n := 0; n < 8 && strings.Contains(path, "${"); n++ { // a default may hold another
+		loc := springSetting.FindStringSubmatchIndex(path)
+		if loc == nil {
+			return path, false
+		}
+		name, value := path[loc[2]:loc[3]], ""
+		known := loc[4] >= 0
+		if known {
+			value = path[loc[4]:loc[5]]
+		}
+		if v, ok := x.moduleSettings(file)[strings.TrimSpace(name)]; ok {
+			value, known = v, true
+		}
+		if !known {
+			return path, false
+		}
+		path = path[:loc[0]] + value + path[loc[1]:]
+	}
+	return path, !strings.Contains(path, "${")
+}
+
+func (x *javaFiles) moduleSettings(file string) map[string]string {
+	dir, ok := moduleOf(file)
+	if !ok {
+		return nil
+	}
+	if s, ok := x.config[dir]; ok {
+		return s
+	}
+	if x.config == nil {
+		x.config = map[string]map[string]string{}
+	}
+	x.config[dir] = springSettings(dir, x.read)
+	return x.config[dir]
+}
+
+func isMapping(annotations []string) bool {
+	for _, a := range annotations {
+		name, args := annotation(a)
+		if _, spring := springMapping[name]; spring || name == "Path" || jaxrsVerb[name] && args == "" {
+			return true
+		}
+	}
+	return false
+}
+
+// withInherited is s with the mapping it takes from a library's supertype,
+// when it has none of its own: an annotation on the class or the method
+// itself is the one a framework reads.
+func withInherited(s *Symbol) *Symbol {
+	if s == nil || len(s.Inherited) == 0 || isMapping(s.Annotations) {
+		return s
+	}
+	for _, in := range s.Inherited {
+		if in.Member == "" && isMapping(in.Annotations) {
+			c := *s
+			c.Annotations = append(append([]string{}, s.Annotations...), in.Annotations...)
+			return &c
+		}
+	}
+	return s
+}
+
+// answersRequests reports whether an implementation of a mapped Spring
+// interface is a controller, and not a client or a service that has the
+// interface's methods.
+func answersRequests(class *Symbol) bool {
+	if class == nil || class.Kind != "class" {
+		return false
+	}
+	for _, a := range class.Annotations {
+		if name, _ := annotation(a); strings.HasSuffix(name, "Controller") {
+			return true
+		}
+	}
+	return false
+}
+
+// javaInheritedMembers handles the mapped methods a type has from a
+// library and does not write: every call of a Feign client that only
+// extends the interface, and the default methods of a controller's.
+func javaInheritedMembers(x *javaFiles, s *Symbol, res *Result) {
+	client := s.Kind == "interface" && hasAnnotation(s, "FeignClient")
+	if !client && !answersRequests(s) {
+		return
+	}
+	for _, in := range s.Inherited {
+		if in.Member == "" || !isMapping(in.Annotations) {
+			continue
+		}
+		m := *s
+		m.Kind, m.Name, m.Annotations, m.Inherited = "method", in.Member, in.Annotations, nil
+		javaAnnotated(x, &m, s, x.declarationLine(s), res)
+	}
+}
+
+// declarationLine is the line a declaration starts at, its annotations
+// passed over.
+func (x *javaFiles) declarationLine(s *Symbol) int {
+	lines := x.file(s.File)
+	depth := 0
+	for n := s.Line; n >= 1 && n <= s.End && n <= len(lines); n++ {
+		t := strings.TrimSpace(lines[n-1])
+		if depth == 0 && t != "" && t[0] != '@' && !strings.HasPrefix(t, "//") && !strings.HasPrefix(t, "*") && !strings.HasPrefix(t, "/*") {
+			return n
+		}
+		depth += strings.Count(t, "(") - strings.Count(t, ")") // an annotation over several lines
+	}
+	return s.Line
+}
+
+// javaAnnotated handles a method that carries a mapping annotation, or
+// takes one from a library's interface: a served route, or a declared
+// client call. at is the line to record, 0 for the annotation's.
+func javaAnnotated(x *javaFiles, s, parent *Symbol, at int, res *Result) {
+	own := s
+	s, parent = withInherited(s), withInherited(parent)
+	if s != own && (parent == nil || parent.Kind != "class" && !hasAnnotation(parent, "FeignClient")) {
+		return // an interface that narrows the library's serves nothing
+	}
+	if jaxrs(x, s, parent, at, res) {
 		return
 	}
 	m, found := x.springMapping(s.File, s.Annotations)
-	if !found {
+	if !found || s != own && !answersRequests(parent) && !(parent != nil && hasAnnotation(parent, "FeignClient")) {
 		return
 	}
 	if !m.ok {
@@ -254,7 +390,10 @@ func javaAnnotated(x *javaFiles, s, parent *Symbol, res *Result) {
 		return
 	}
 	role, framework, target := Serves, "spring-mvc", ""
-	line := x.annotationLine(s, m.name)
+	line := at
+	if line == 0 {
+		line = x.annotationLine(s, m.name)
+	}
 	prefixes := []string{""}
 	if parent != nil {
 		if pm, ok := x.springMapping(s.File, parent.Annotations); ok {
@@ -308,7 +447,7 @@ func javaAnnotated(x *javaFiles, s, parent *Symbol, res *Result) {
 
 // jaxrs handles a JAX-RS resource method: a verb annotation, with @Path on
 // the class, the method, or both.
-func jaxrs(x *javaFiles, s, parent *Symbol, res *Result) bool {
+func jaxrs(x *javaFiles, s, parent *Symbol, line int, res *Result) bool {
 	verb, path, hasPath := "", "", false
 	at := ""
 	for _, a := range s.Annotations {
@@ -349,8 +488,11 @@ func jaxrs(x *javaFiles, s, parent *Symbol, res *Result) bool {
 		return false // a verb annotation of something else
 	}
 	full := joinPath(prefix, path)
+	if line == 0 {
+		line = x.annotationLine(s, at)
+	}
 	res.Endpoints = append(res.Endpoints, Endpoint{Role: Serves, Method: verb, Path: full, Key: Key(verb, full),
-		Framework: "jax-rs", File: s.File, Line: x.annotationLine(s, at), From: s.Qualified, Symbol: s.Key})
+		Framework: "jax-rs", File: s.File, Line: line, From: s.Qualified, Symbol: s.Key})
 	return true
 }
 
@@ -367,7 +509,7 @@ func (x *javaFiles) annotationLine(s *Symbol, name string) int {
 			return n
 		}
 	}
-	return s.Line
+	return x.declarationLine(s) // the annotation is in a library
 }
 
 // RestTemplate methods and the HTTP method each one sends; "" is read from
