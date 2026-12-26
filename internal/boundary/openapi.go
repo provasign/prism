@@ -326,10 +326,10 @@ func versionIn(s string) string {
 	return ""
 }
 
-// handlerClasses are the classes that can hold a generated API's handlers:
+// apiClasses are the classes that can hold a generated API's handlers:
 // a controller, or an implementation of a generated Api or ApiDelegate
 // interface.
-func handlerClasses(syms []Symbol, read func(string) []string) map[[2]string]*apiClass {
+func apiClasses(syms []Symbol, read func(string) []string) map[[2]string]*apiClass {
 	out := map[[2]string]*apiClass{}
 	for i := range syms {
 		s := &syms[i]
@@ -405,7 +405,7 @@ type specDoc struct {
 // (SpecFiles); it is called only when syms hold a possible handler.
 func OpenAPI(specs func() []string, syms []Symbol, read func(file string) []string) Result {
 	var res Result
-	classes := handlerClasses(syms, read)
+	classes := apiClasses(syms, read)
 	if len(classes) == 0 {
 		return res
 	}
@@ -602,7 +602,7 @@ func (r *Result) OfFile(file string) {
 // MayHandleAPI reports whether syms hold a class that can handle an
 // operation of an OpenAPI document.
 func MayHandleAPI(syms []Symbol, read func(string) []string) bool {
-	return len(handlerClasses(syms, read)) > 0
+	return len(apiClasses(syms, read)) > 0
 }
 
 // Merge adds the routes of other that r does not already have for the
