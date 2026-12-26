@@ -2,6 +2,9 @@ name: Release
 on:
   push:
     tags: ["v*.*.*"]
+  # A rehearsal: the question whether the commit passed, and every build.
+  # Nothing is published.
+  workflow_dispatch:
 # REL-05: least privilege by default; only the publish job can write the
 # release, mint an OIDC token, or attest.
 permissions:
@@ -12,76 +15,20 @@ env:
   # REL-09: no local paths in the binary, VCS stamp on, fixed ldflags.
   LDFLAGS_BASE: "-s -w -X github.com/provasign/prism/v2/internal/version.Version=${{ github.ref_name }}"
 jobs:
-  # The two halves of the gate and every build start together. publish and
-  # image wait for both halves, so nothing is public before they pass.
-  gate-tests:
-    name: Gate (tests)
+  # A release tests nothing itself: everything ran on this commit when it was
+  # pushed to main (ci.yml, invariants.yml). This asks whether all of it
+  # passed. The builds start at once; nothing is public before the answer.
+  passed:
+    name: This commit passed on main
     runs-on: ubuntu-latest
-    env:
-      GOWORK: "off"
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
-        with:
-          go-version: ${{ env.GO_VERSION }}
-          cache: true
-      # As in ci.yml: the Java tests must not wait on Maven Central.
-      - name: Maven repository for the Java tests
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: ~/.m2/repository
-          key: m2-${{ runner.os }}-${{ runner.arch }}-v1
-      - name: Test (race detector, pinned Grove)
-        run: go test ./... -count=1 -race -timeout 900s
-
-  gate-invariants:
-    name: Gate (engine invariants)
-    runs-on: ubuntu-latest
-    env:
-      GOWORK: "off"
-      # The research repository's commit holding the invariant suite and its
-      # ground truth. Bump deliberately, like a dependency.
-      RESEARCH_SHA: "193af22a872b900ef242afae5bfc1586f25bf9eb"
-      ASTKIT_DECOY_VERSION: "v0.16.9"
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
-        with:
-          go-version: ${{ env.GO_VERSION }}
-          cache: true
-      - name: Build candidate
-        run: go build -o /tmp/prism-candidate ./cmd/prism
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          repository: provasign/research
-          ref: ${{ env.RESEARCH_SHA }}
-          path: research
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
-        with:
-          python-version: "3.12"
-      - name: Install decoy injector
-        run: GOBIN=/usr/local/bin go install github.com/provasign/astkit/cmd/decoy@${{ env.ASTKIT_DECOY_VERSION }}
-      - name: Restore invariant corpus
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: /tmp/ci-corpus
-          key: ci-corpus-${{ hashFiles('research/harness/scoring/ci_invariants.py', 'research/harness/ci_baseline.json') }}
-      - name: Drop empty corpus directories
-        # The harness treats any existing directory as already fetched; a
-        # cache entry holding an empty or partial checkout would pass a run
-        # that never indexed the code.
-        run: |
-          if [ -d /tmp/ci-corpus ]; then
-            for d in /tmp/ci-corpus/*/; do
-              [ -d "$d" ] || continue
-              if [ -z "$(find "$d" -type f -not -path '*/.git/*' -print -quit)" ]; then
-                echo "removing empty corpus dir $d"; rm -rf "$d"
-              fi
-            done
-          fi
-      - name: Engine invariants
-        working-directory: research
-        run: python3 harness/scoring/ci_invariants.py --corpus-root /tmp/ci-corpus --prism /tmp/prism-candidate --decoy-injector /usr/local/bin/decoy
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/passed.sh "$GITHUB_SHA"
 
   build-linux:
     name: Build linux/${{ matrix.goarch }}
@@ -191,7 +138,8 @@ jobs:
   # The Dockerfile cross-compiles from the runner's platform (a static cgo
   # build, like build-linux), so no QEMU is needed.
   image:
-    needs: [gate-tests, gate-invariants]
+    needs: [passed]
+    if: github.event_name == 'push'
     name: Container image (ghcr.io)
     runs-on: ubuntu-latest
     permissions:
@@ -231,7 +179,8 @@ jobs:
   # checksums.txt was not.
   publish:
     name: Publish release
-    needs: [gate-tests, gate-invariants, build-linux, build-darwin, build-windows]
+    needs: [passed, build-linux, build-darwin, build-windows]
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -266,10 +215,21 @@ jobs:
       - uses: sigstore/cosign-installer@398d4b0eeef1380460a10c8013a76f728fb906ac # v3
       - name: Sign checksums
         run: cosign sign-blob --yes --bundle dist/checksums.txt.sigstore.json dist/checksums.txt
+      # The notes are the tag's message, so a release is never public without
+      # them: git tag -a --cleanup=verbatim -F notes.md vX.Y.Z
+      - name: Release notes
+        run: |
+          git fetch --no-tags --force --depth=1 origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+          if [ "$(git cat-file -t "refs/tags/$GITHUB_REF_NAME")" != tag ]; then
+            echo "::error::$GITHUB_REF_NAME has no message: tag with -a and the release notes"; exit 1
+          fi
+          git tag -l --format='%(contents)' "$GITHUB_REF_NAME" > "$RUNNER_TEMP/notes.md"
+          cat "$RUNNER_TEMP/notes.md"
       - name: Create draft release
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3
         with:
           draft: true
+          body_path: ${{ runner.temp }}/notes.md
           files: |
             dist/*
             install.sh

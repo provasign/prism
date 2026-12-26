@@ -34,5 +34,25 @@ Keep each pull request narrowly scoped. Include the problem, intended behavior,
 tests run, compatibility impact, benchmark evidence for quality claims, and any
 security or data-retention impact.
 
+## Maintainers: main and releases
+
+Maintainers push to main. Every check runs there once: the tests on each
+platform, lint, the reproducible build, `prism ci` against the last release,
+and the engine invariants. When one is red, fix it on main; users install
+releases, never main. A large or risky change still goes through a pull request.
+
+A release is a tag on a commit all of that passed on:
+
+```sh
+sha=$(git rev-parse origin/main)
+.github/scripts/passed.sh "$sha"                                  # must say passed twice
+git tag -a --cleanup=verbatim -F notes.md vX.Y.Z "$sha"           # the notes are the tag's message
+git push origin vX.Y.Z
+```
+
+The release workflow asks the same question and publishes nothing when the
+answer is no. It builds, signs and publishes; it tests nothing again. To rehearse
+it: `gh workflow run release.yml`.
+
 By contributing, you agree that your contribution is licensed under the Apache
 License 2.0.

@@ -1,0 +1,30 @@
+name: No machine
+# GitHub gives up on a job that waited 15 minutes for a machine and calls it
+# cancelled: 4 in 10 on macos-latest from 2026-12-23 to 26. A release needs
+# every job to have passed, so such a job is started again, up to six times.
+# A run with any job that failed in earnest is left alone.
+on:
+  workflow_run:
+    workflows: ["CI", "Engine invariants", "Release"]
+    types: [completed]
+permissions:
+  contents: read
+  actions: write
+  checks: read
+jobs:
+  again:
+    name: Start again what had no machine
+    if: >-
+      github.event.workflow_run.conclusion != 'success' && github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.run_attempt < 7
+    runs-on: ubuntu-latest
+    steps:
+      # The default branch's own script, never one of the run's.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.event.workflow_run.id }}
+        run: |
+          bash .github/scripts/no-machine.sh "$RUN" || exit 0
+          sleep 300
+          gh run rerun "$RUN" --repo "$GITHUB_REPOSITORY" --failed

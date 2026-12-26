@@ -1,12 +1,12 @@
 name: Engine invariants
 # REL-01 / REL-06: a Grove bump changes the engine under every answer.
-# Pull requests that touch go.mod or go.sum run the same invariant suite
-# the release gate runs.
+# It runs on every push to main, and a release is made only of a commit it
+# passed on (release.yml). Pull requests run it when they touch go.mod or
+# go.sum.
 #
-# It also runs on every push to main, for the corpus cache: a cache saved by
-# a pull request or a tag can be read by nothing else, one saved on main by
-# every branch and tag. Without it each release fetched the corpus again
-# (25 minutes against 5, 2026-12-25).
+# Four jobs side by side: one after the other the corpora took 21 minutes.
+# Each has a cache of its own corpora, saved on main, where every branch can
+# read it.
 on:
   push:
     branches: [main]
@@ -18,14 +18,23 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
   GO_VERSION: "1.26.12"
   GOWORK: "off"
-  RESEARCH_SHA: "193af22a872b900ef242afae5bfc1586f25bf9eb"
+  RESEARCH_SHA: "c6df51e41df776a18158ceb2e669ae5da4ffbb03"
   ASTKIT_DECOY_VERSION: "v0.16.9"
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   invariants:
-    name: Ceiling regression + compile invariant
+    name: Engine (${{ matrix.shard }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # SHARDS in the research repository's ci_invariants.py, which refuses
+        # to run when a corpus is in none.
+        shard: [grafana-122750, grafana-120119, java, others]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
@@ -45,7 +54,7 @@ jobs:
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: /tmp/ci-corpus
-          key: ci-corpus-${{ hashFiles('research/harness/scoring/ci_invariants.py', 'research/harness/ci_baseline.json') }}
+          key: ci-corpus-${{ matrix.shard }}-${{ hashFiles('research/harness/scoring/ci_invariants.py', 'research/harness/ci_baseline.json') }}
       - name: Drop empty corpus directories
         run: |
           if [ -d /tmp/ci-corpus ]; then
@@ -55,4 +64,4 @@ jobs:
             done
           fi
       - working-directory: research
-        run: python3 harness/scoring/ci_invariants.py --corpus-root /tmp/ci-corpus --prism /tmp/prism-candidate --decoy-injector /usr/local/bin/decoy
+        run: python3 harness/scoring/ci_invariants.py --corpus-root /tmp/ci-corpus --prism /tmp/prism-candidate --decoy-injector /usr/local/bin/decoy --shard ${{ matrix.shard }}

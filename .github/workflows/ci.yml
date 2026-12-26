@@ -6,18 +6,27 @@ on:
     branches: [main]
 permissions:
   contents: read
+# A newer push stands in for the one before it.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
   GO_VERSION: "1.26.12"
 jobs:
   test:
-    name: Test (${{ matrix.os }})
+    name: Test (${{ matrix.os }}${{ matrix.part && format(', {0}', matrix.part) }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         # REL-10: linux/arm64 and darwin/amd64 ship, so they are tested.
-        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel, windows-latest]
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest]
+        # The slowest machine shares its work: 13 minutes in one job, of
+        # which internal/core alone is most (2026-12-26).
+        include:
+          - {os: macos-15-intel, part: core}
+          - {os: macos-15-intel, part: others}
     env:
       GOWORK: "off"
     steps:
@@ -73,7 +82,17 @@ jobs:
         # macos-15-intel runs internal/core in 8 to 13 minutes (473-766 s on
         # PRs #126-#129, past 900 s on #131's first run with no test stuck),
         # so the hang guard there is 30 minutes; elsewhere it stays at 15.
-        run: go test ./... -count=1 -timeout ${{ matrix.os == 'macos-15-intel' && '1800s' || '900s' }}
+        shell: bash
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          case "$PART" in
+            core) packages=$(go list ./internal/core) ;;
+            others) packages=$(go list ./... | grep -v '/internal/core$') ;;
+            *) packages=./... ;;
+          esac
+          # shellcheck disable=SC2086 # a list of packages
+          go test $packages -count=1 -timeout ${{ matrix.os == 'macos-15-intel' && '1800s' || '900s' }}
       - run: go build ./...
       # The SBOM and CBOM documents the tests pin are valid CycloneDX 1.6
       # (its own module, so prism's go.mod carries no schema library).
@@ -147,12 +166,13 @@ jobs:
           cmp /tmp/a/prism /tmp/b/prism
 
   gate:
-    # Dogfood the PR gate (MKT-01, REL-08): prism ci built from this PR's
-    # source fails the PR on a missed site or a new architecture violation
+    # Dogfood the gate (MKT-01, REL-08): prism ci built from this source
+    # fails on a missed site or a new architecture violation. A pull request
+    # is compared with its base, a push to main with the last release, so
+    # that what a red push left behind is still seen by the next.
     # (arch_deny rules in prism.yaml). It used to be a non-blocking report.
     name: prism ci (gate)
     runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request'
     env:
       GOWORK: "off"
     steps:
@@ -168,5 +188,11 @@ jobs:
       # are required, not advisory.
       - name: Architecture rules
         run: /tmp/prism arch .
-      - name: Gate this PR against its base
-        run: /tmp/prism ci . --base "origin/${{ github.base_ref }}" --format github
+      - name: Gate against the base, or the last release
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          base="origin/$BASE_REF"
+          [ -n "$BASE_REF" ] || base=$(git describe --tags --abbrev=0 --match 'v*' HEAD)
+          echo "against $base"
+          /tmp/prism ci . --base "$base" --format github
