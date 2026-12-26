@@ -333,10 +333,33 @@ func (srv *Server) handleConsumers(w http.ResponseWriter, r *http.Request, c *ca
 
 func (srv *Server) handleDefine(w http.ResponseWriter, r *http.Request, c *call) {
 	var req struct {
-		Key  string `json:"key"`
-		Name string `json:"name"`
+		Key  string   `json:"key"`
+		Name string   `json:"name"`
+		Keys []string `json:"keys"`
 	}
 	if !decode(w, r, 1<<20, c, &req) {
+		return
+	}
+	if len(req.Keys) > 0 {
+		if len(req.Keys) > MaxDefineKeys {
+			reply(w, http.StatusBadRequest, map[string]string{"error": fmt.Sprintf("a request may name %d keys; this one has %d", MaxDefineKeys, len(req.Keys))})
+			return
+		}
+		answers := make(map[string]DefineAnswer, len(req.Keys))
+		found := map[string]bool{}
+		for _, k := range req.Keys {
+			if r.Context().Err() != nil {
+				return
+			}
+			repos, hidden := srv.store.DefineFor(r.Context(), k, "", c.p.CanRead)
+			answers[k] = DefineAnswer{Repos: repos, Unreadable: hidden}
+			c.unreadable = max(c.unreadable, hidden)
+			for _, x := range repos {
+				found[x.Repo] = true
+			}
+		}
+		c.repos = len(found)
+		reply(w, http.StatusOK, map[string]any{"answers": answers})
 		return
 	}
 	repos, hidden := srv.store.DefineFor(r.Context(), req.Key, req.Name, c.p.CanRead)

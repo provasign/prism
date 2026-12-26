@@ -315,3 +315,47 @@ func TestApplySettings(t *testing.T) {
 		t.Fatalf("recorded settings: %+v", r.Settings)
 	}
 }
+
+// What looks like an address and is none is not uploaded.
+func TestWhatIsNoAddress(t *testing.T) {
+	for _, x := range [][2]string{
+		{"keyVault.secretNames.databaseUrl", "team-orders-db"},
+		{"keyVault.secretNames.ordersUrl", "team-orders-url"},
+		{"vault.secretName.host", "orders-host"},
+		{"databaseUrl", "orders-db:5432"},
+		{"virtualservice.gateway", "istio-ingress/public-gateway"},
+		{"ingress.gateway", "public-gateway"},
+		{"orders.host", "unknown"},
+		{"ORDERS_URL", "changeme"},
+		{"ORDERS_URL", "your-orders-host"},
+	} {
+		if a, ok := address(x[0], x[1]); ok {
+			t.Errorf("%s: %s is read as the address %s%s", x[0], x[1], a.Host, a.Path)
+		}
+	}
+	for _, x := range [][2]string{
+		{"ORDERS_URL", "http://orders:8080/api"},
+		{"ORDERS_HOST", "orders-api"},
+		{"ORDERS_ADDR", "orders:8080"},
+		{"orders.url", "orders.shop.svc.cluster.local/api"},
+	} {
+		if _, ok := address(x[0], x[1]); !ok {
+			t.Errorf("%s: %s is not read as an address", x[0], x[1])
+		}
+	}
+	files := map[string]string{
+		"src/main/resources/batch.properties":      "orders.url=http://orders/v2\nname=batch\nother.host=not-said\n",
+		"src/main/resources/messages.properties":   "help.url=http://help\n",
+		"src/main/resources/labels_fr.properties":  "help.url=http://help\n",
+		"gradle/wrapper/gradle-wrapper.properties": "distributionUrl=https://services.gradle.org/x.zip\n",
+	}
+	got := settingsText(map[string]string{"src/main/resources/batch.properties": files["src/main/resources/batch.properties"]})
+	if got != "orders.url = orders/v2 [] src/main/resources/batch.properties:1" {
+		t.Errorf("an application's own file: %s", got)
+	}
+	for f := range files {
+		if read := !toolFile.MatchString(f[strings.LastIndexByte(f, '/')+1:]); read != strings.Contains(f, "batch") {
+			t.Errorf("%s is read: %v", f, read)
+		}
+	}
+}

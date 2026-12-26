@@ -32,6 +32,7 @@ type jsScope struct{ file, fn, name string }
 type jsFunc struct {
 	name       string
 	params     []string
+	written    []string
 	start, end int // offsets, from its name to its last brace
 }
 
@@ -79,7 +80,7 @@ func (f *jsFile) functions() []jsFunc {
 		if open < 0 {
 			return
 		}
-		fn := jsFunc{name: f.text[loc[2]:loc[3]], start: loc[2], end: jsCloses(f.text, end+1+open)}
+		fn := jsFunc{name: f.text[loc[2]:loc[3]], written: args, start: loc[2], end: jsCloses(f.text, end+1+open)}
 		for _, a := range args {
 			p := ""
 			if m := jsParamName.FindStringSubmatch(strings.TrimSpace(a)); m != nil {

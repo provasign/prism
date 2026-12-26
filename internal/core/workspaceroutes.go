@@ -936,6 +936,15 @@ func matchRouteCalls(sites []linkserver.Site, routes []servedRoute) map[string][
 			out[r.Key] = append(out[r.Key], routeCall{site: st, named: true, prefix: prefix})
 		}
 	}
+	for key, calls := range out {
+		if boundary.OfEveryService(key) {
+			if calls = slices.DeleteFunc(calls, func(c routeCall) bool { return !c.named }); len(calls) == 0 {
+				delete(out, key)
+				continue
+			}
+			out[key] = calls
+		}
+	}
 	return out
 }
 

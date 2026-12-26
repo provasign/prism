@@ -37,6 +37,7 @@ var (
 	jsVerbWord   = regexp.MustCompile(`['"` + "`" + `](GET|POST|PUT|DELETE|PATCH|HEAD|get|post|put|delete|patch|head)['"` + "`" + `]`)
 	jsParamName  = regexp.MustCompile(`^\.{0,3}([A-Za-z_$][\w$]*)`)
 	jsPathName   = regexp.MustCompile(`(?i)(?:path|url|uri|endpoint|route)$`)
+	jsTypedParam = regexp.MustCompile(`^(?:(?:public|private|protected|readonly)\s+)*[A-Za-z_$][\w$]*\s*\??\s*:`)
 	jsHelperName = regexp.MustCompile(`^[A-Za-z_$][\w$]*$`)
 )
 
@@ -178,6 +179,9 @@ func (n *nodeScan) helper(f *jsFile, expr, options, given, verb, base, framework
 			if v == "" {
 				v = "{}"
 			}
+			if strings.ContainsAny(v, "?#") {
+				return false // `/users?id=${id}`: the path is whole
+			}
 			// "/users/" + id ends in a segment of a path, not in a path;
 			// "/v1/" + path says what it is.
 			_, path := SplitURL(strings.TrimPrefix(v, "{}"))
@@ -236,6 +240,9 @@ func (n *nodeScan) helperCalls() {
 				}
 				if next := strings.TrimLeft(f.text[min(end+1, len(f.text)):min(end+3, len(f.text))], " "); strings.HasPrefix(next, "{") && name == h.file {
 					continue // a method's declaration
+				}
+				if name == h.file && jsTypedParam.MatchString(args[h.arg]) {
+					continue // request(url: string): Promise<X> {
 				}
 				found = true
 				url, literal := n.value(f, args[h.arg], at, 0)

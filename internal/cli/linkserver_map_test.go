@@ -1,9 +1,14 @@
 package cli
 
 import (
+	"bytes"
+	"io"
+	"net/http"
 	"net/http/httptest"
 	"path/filepath"
+	"strconv"
 	"strings"
+	"sync/atomic"
 	"testing"
 
 	"github.com/provasign/prism/v2/internal/linkserver"
@@ -116,3 +121,128 @@ queues:
 		"to orders, this service by orders.example.com, set at example.org/platform/services:prism-services.yaml:4",
 		"to orders, this service by LEGACY_HOST, set at example.org/platform/services:prism-services.yaml:5")
 }
+
+// A server that takes few requests is waited for, nothing is told to have
+// no answer, a proxy is no call, and a client that is handed its address
+// goes where the deployment says.
+func TestTraceUnderARateLimit(t *testing.T) {
+	testtool.Require(t, "git")
+	base, _ := filepath.EvalSymlinks(t.TempDir())
+	t.Setenv("PRISM_STATE_DIR", filepath.Join(base, "state"))
+	t.Setenv("PRISM_LINK_TOKEN", "s3cret")
+	store, err := linkserver.Open(filepath.Join(base, "store"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var refused, asked, single atomic.Int64
+	oldServer := atomic.Bool{}
+	h := linkserver.NewServer(store, linkserver.ServerOptions{ServiceMap: "example.org/platform/map"}).Handler()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		asked.Add(1)
+		if oldServer.Load() && r.URL.Path == "/link/define" { // one key at a time
+			body, _ := io.ReadAll(r.Body)
+			body = bytes.Replace(body, []byte(`"keys"`), []byte(`"unread"`), 1)
+			r.Body, r.ContentLength = io.NopCloser(bytes.NewReader(body)), int64(len(body))
+			single.Add(1)
+		}
+		rec := &statusOf{ResponseWriter: w}
+		h.ServeHTTP(rec, r)
+		if rec.code == http.StatusTooManyRequests {
+			refused.Add(1)
+		}
+	}))
+	defer srv.Close()
+	push := func(name string, files map[string]string) {
+		t.Helper()
+		dir := filepath.Join(base, strings.ReplaceAll(name, "/", "_"))
+		writeCLIFile(t, dir, ".gitignore", ".grove/\n.prism/\n")
+		writeCLIFile(t, dir, "prism.yaml", "version: 2\nworkspace_server: "+srv.URL+"\n")
+		for rel, src := range files {
+			writeCLIFile(t, dir, rel, src)
+		}
+		commitAll(t, dir)
+		gitIn(t, dir, "remote", "add", "origin", "https://example.org/"+name+".git")
+		t.Chdir(dir)
+		rc := 1
+		said := captureStderr(func() { captureStdout(func() { cmdIndex([]string{dir}); rc = workspaceExport(true, nil) }) })
+		if rc != 0 {
+			t.Fatalf("push %s: %s", name, said)
+		}
+	}
+	const server = "const app = require('express')();\n"
+	push("shop/orders", map[string]string{"package.json": `{ "name": "orders" }`, "app.js": server +
+		"app.get('/', function root(req, res) { res.end(); });\napp.get('/health', function health(req, res) { res.end(); });\napp.get('/v2/orders', function list(req, res) { res.end(); });\n"})
+	push("shop/deploy", map[string]string{"web.yaml": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: web\nspec:\n  template:\n    spec:\n      containers:\n        - name: web\n          env:\n            - name: ORDERS_URL\n              value: http://orders:8080\n"})
+	push("platform/map", map[string]string{"prism-services.yaml": "services:\n  billing:\n    hosts: [billing.example.com]\nexternal: [\"*.partner.com\"]\n"})
+	calls := ""
+	for i := range 12 {
+		calls += "  await fetch('https://api.partner.com/pay" + strconv.Itoa(i) + "');\n"
+	}
+	push("shop/web", map[string]string{"package.json": `{ "name": "web" }`,
+		"env.js":    "export function env(name) { const v = process.env[name]; if (!v) throw new Error(name); return v; }\n",
+		"client.js": "export function ordersClient(url) {\n  return { list: () => fetch(`${url}/v2/orders`) };\n}\n",
+		"app.js": "import { ProxyAgent, setGlobalDispatcher } from 'undici';\nimport { ordersClient } from './client';\nimport { env } from './env';\n" + server +
+			"setGlobalDispatcher(new ProxyAgent(process.env.HTTPS_PROXY));\nconst orders = ordersClient(env('ORDERS_URL'));\n" +
+			"app.get('/page', async function page(req, res) {\n" + calls + "  await fetch(`${process.env.OTHER_URL}/health`);\n});\n"})
+	trace := func(args ...string) string {
+		t.Helper()
+		rc := 1
+		out := captureStdout(func() { rc = workspaceTrace(append(args, "--server", srv.URL)) })
+		if rc != 0 {
+			t.Fatalf("trace %v rc=%d\n%s", args, rc, out)
+		}
+		return out
+	}
+	// An older application: its own class for its settings, the whole URL in
+	// one of them, and Java's own client.
+	push("old/batch", map[string]string{"src/main/java/com/acme/Batch.java": `package com.acme;
+import java.net.HttpURLConnection;
+import java.net.URL;
+public class Batch {
+    void run() throws Exception {
+        URL url = new URL(Settings.get("batch.orders.url"));
+        HttpURLConnection c = (HttpURLConnection) url.openConnection();
+        c.getResponseCode();
+    }
+}
+`, "src/main/resources/partners.properties": "batch.orders.url=http://orders:8080/v2/orders\n"})
+	h = linkserver.NewServer(store, linkserver.ServerOptions{ServiceMap: "example.org/platform/map", Rate: 4}).Handler()
+	asked.Store(0)
+	down := trace("GET /page", "--down")
+	if n := strings.Count(down, "outside the organisation: api.partner.com"); n != 12 || strings.Contains(down, "not known") || strings.Contains(down, "example.org/shop/orders") {
+		t.Fatalf("%d of 12 calls are outside; none is unknown, and none to another service's /health:\n%s", n, down)
+	}
+	if n := asked.Load() - refused.Load(); n > 12 {
+		t.Errorf("a trace of 13 calls asked the server %d times", n)
+	}
+	if up := trace("GET /", "--up"); strings.Contains(up, "shop/web") {
+		t.Fatalf("a proxy is a call of every service's root:\n%s", up)
+	}
+	if up := trace("GET /health", "--up"); strings.Contains(up, "shop/web") {
+		t.Fatalf("a call to some service's /health is not to this one:\n%s", up)
+	}
+	if up := trace("GET /v2/orders", "--up"); !strings.Contains(up, "<- example.org/shop/web:client.js:2") || !strings.Contains(up, "by ORDERS_URL, set at example.org/shop/deploy:web.yaml:") {
+		t.Fatalf("a client that is handed its address:\n%s", up)
+	} else if !strings.Contains(up, "<- example.org/old/batch:src/main/java/com/acme/Batch.java:6") {
+		t.Fatalf("a call whose whole URL is a setting:\n%s", up)
+	}
+	if up := trace("GET /pay1", "--up"); !strings.Contains(up, "outside the organisation: api.partner.com") {
+		t.Fatalf("up, a route of somebody else's:\n%s", up)
+	}
+	// An older server answers one key at a time, to the same end.
+	oldServer.Store(true)
+	h = linkserver.NewServer(store, linkserver.ServerOptions{ServiceMap: "example.org/platform/map"}).Handler()
+	if again := trace("GET /page", "--down"); again != down || single.Load() < 5 {
+		t.Errorf("an older server, %d requests:\n%s\nwant\n%s", single.Load(), again, down)
+	}
+	if refused.Load() == 0 {
+		t.Error("the server refused nothing: the limit was not tried")
+	}
+}
+
+type statusOf struct {
+	http.ResponseWriter
+	code int
+}
+
+func (s *statusOf) WriteHeader(code int) { s.code = code; s.ResponseWriter.WriteHeader(code) }

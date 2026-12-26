@@ -112,6 +112,11 @@ func (s *settingResolver) external(target string) (at string, ok bool) {
 	return "", false
 }
 
+// outside is the note of a call to a host that is somebody else's.
+func outside(host, at string) string {
+	return "outside the organisation: " + linkserver.CleanName(host, 256) + ", as " + at + " says"
+}
+
 // otherNames are the keys of the other names a map gives a queue, a topic
 // or a table.
 func (s *settingResolver) otherNames(key string) []string {

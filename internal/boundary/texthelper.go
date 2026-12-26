@@ -97,9 +97,9 @@ func (t *textScan) sendFrom(f *textFile, verb, verbExpr, urlExpr, base, framewor
 			verb = strings.ToUpper(v)
 		}
 	}
-	t.marking = true
+	t.marking, t.marked = true, fn
 	url, lit := t.value(f, urlExpr, at, 0)
-	t.marking = false
+	t.marking, t.marked = false, nil
 	if under := t.under; under != "" { // what the helper puts before it
 		t.under = ""
 		if !strings.HasSuffix(under, "/") && !strings.HasPrefix(url, "/") && !strings.HasPrefix(url, "\x01") {

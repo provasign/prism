@@ -205,7 +205,7 @@ both, under a key that is the same on each side:
 | Served routes | Spring MVC and WebFlux annotations (`@RequestMapping`, `@GetMapping`, …, class prefix joined, constants of the same file resolved, `${setting:default}` filled in from the module's Spring configuration); JAX-RS (`@Path` with `@GET`, …), under `@ApplicationPath`. A controller that implements an interface from a library takes the annotations written there (v2.20): the Java compiler reads them from the jar, so the build must resolve it. A Feign client that only extends such an interface calls each of its methods |
 | Served routes, servlets (v2.20) | A class mapped in `web.xml` or with `@WebServlet`, one route for each of `doGet`, `doPost` and the like it or a superclass of the repository declares. `/x/*` is recorded as `/x` and one segment below. Struts 1 (`struts-config.xml`, under the pattern `web.xml` gives the `ActionServlet`, modules included) and Struts 2 (`struts.xml`). When `web.xml` maps Spring's `DispatcherServlet` or a JAX-RS servlet below the root, their routes go under that path |
 | Served routes of a generated API | The repository's tracked OpenAPI or Swagger documents (YAML or JSON). An operation is recorded for the method of a controller, or of a class implementing a generated `…Api` or `…ApiDelegate` interface, that has the operation's name. When several classes implement the same generated interface, as the controllers of two API versions do, it is recorded for each (v2.20), under the path its class is mapped at, else under the document's first server path. With a document for each version, a class goes with the document of the version its name or package says. Operations with no such handler are counted in one gap per document: a repository also keeps the documents of APIs it calls |
-| Calls | Feign clients; Spring HTTP interfaces (`@HttpExchange`, `@GetExchange`, …); `RestTemplate` and `WebClient`/`RestClient` calls. The last two need the Java compiler pass, so the build must resolve Spring's jars. When it does not, `workspace push` says those calls are not in the upload (v2.17) and uploads the rest |
+| Calls | Feign clients; Spring HTTP interfaces (`@HttpExchange`, `@GetExchange`, …); `RestTemplate` and `WebClient`/`RestClient` calls; `HttpURLConnection`, `java.net.http`, Apache HttpClient, OkHttp and the JAX-RS client, read from the source. `RestTemplate` and `WebClient` need the Java compiler pass, so the build must resolve Spring's jars. When it does not, `workspace push` says those calls are not in the upload (v2.17) and uploads the rest |
 | Served routes, ASP.NET (v2.17) | Controllers: `[Route]` on the class joined with `[HttpGet("…")]` and the other verb attributes on the method, `[controller]` and `[action]` filled in; a controller with no route attribute is `/Controller/Action`. Minimal APIs: `MapGet`, `MapPost`, `MapPut`, `MapDelete`, `MapPatch`, under the `MapGroup("…")` they are declared on, with the handler method they name |
 | Calls, C# (v2.17) | `HttpClient`: `GetAsync`, `GetFromJsonAsync`, `PostAsJsonAsync` and the like, and `new HttpRequestMessage(HttpMethod.X, url)`. Refit interfaces (`[Get("/x")]`). The path is a literal, an interpolated string, or a variable or field of the same file that holds one. The target is the `BaseAddress` registered for the calling class (`AddHttpClient<CatalogService>(o => o.BaseAddress = new("http://catalog-api"))`) |
 
@@ -420,7 +420,7 @@ settings. The two meet when a question is asked, so the deployment can be a repo
 | | Read from |
 |---|---|
 | The setting's name | `process.env`, `import.meta.env`, NestJS's `config.get`; Python's `os.environ`, `os.getenv` and an application's `config["…"]`; Go's `os.Getenv`, viper, `env:"…"` tags; Rust's `env::var`; Spring's `@Value`, `System.getenv`; .NET's `configuration["…"]`, `GetValue` and options classes. A default of `localhost` names no service, so the setting is kept |
-| Its value | Kubernetes ConfigMaps and the `env` of workloads (with `envFrom` and `configMapKeyRef` followed), Helm values and templates, Compose files, `.env` files, a Dockerfile's `ENV`, Spring's `application` files and a directory of them for each service, .NET's `appsettings` |
+| Its value | Kubernetes ConfigMaps and the `env` of workloads (with `envFrom` and `configMapKeyRef` followed), Helm values and templates, Compose files, `.env` files, a Dockerfile's `ENV`, Spring's `application` files and a directory of them for each service, URLs in an application's own `.properties` files, .NET's `appsettings` |
 
 - **Whose value.** One name has a value in each place it is deployed, and `API_URL` means something
   else in every team. A value from another repository counts when it is given to a workload named
@@ -431,9 +431,19 @@ settings. The two meet when a question is asked, so the deployment can be a repo
   line. Never the line itself, user names, passwords or queries in a URL, a setting named as a
   secret, or anything of a Kubernetes `Secret`. The host names of your services are then on the
   server: treat it as you treat the deployment repository.
+- **An address handed to a client** when it is made is followed to where it is made, in
+  TypeScript, JavaScript, Java, Python, Go and Rust: `ordersClient(env('ORDERS_URL'))`,
+  `new OrdersClient({ baseUrl })`. It counts when every place that makes the client gives the same
+  one. An application's own function for its settings is read (`env('ORDERS_URL')`,
+  `AppConfig.get("orders.url")`), and so is a method that puts the URL together
+  (`uris.order(id)`), Spring's `RestTemplate`, `WebClient` and `RestClient` beans, and .NET's named
+  and typed clients. For a method every request goes through (`Http.post(url, body)`), the calls
+  are its callers'.
+- **A prefix in a setting of its own** (`${ORDERS_URL}${API_PREFIX}/orders`) is left out of the path.
 - **Not read:** Terraform, Bicep, values a pipeline sets, a template that computes a host name, and
-  an address handed to a client object when it is made (`new OrderClient({ baseUrl })`), as well as
   RestEase and other generated clients. Such a call is matched by its method and path.
+- **A route every service has,** its root or `/health`, is matched only when the call says which
+  service it is to, never by its method and path alone.
 
 **A service map (format 8, v2.21).** For what no file says, one repository can hold a map:
 
@@ -915,7 +925,7 @@ Suggested alerts:
 | Idle keep-alive | 2 min |
 | Header size | 1 MiB |
 | Concurrent connections | `--max-conns` (512); further connections wait to be accepted |
-| Rate | `--rate` per token (50/s, burst 100). Requests with a bad token share a bucket per client address, so guessing is limited too. Over the limit: 429 with `Retry-After: 1` |
+| Rate | `--rate` per token (50/s, burst 100). Requests with a bad token share a bucket per client address, so guessing is limited too. Over the limit: 429 with `Retry-After: 1`. Prism waits and asks again, up to eight times, and a trace asks for up to 200 keys in one request |
 | Upload size | `--max-bundle-mb` (64); larger gets 413 |
 | References per symbol | 100,000 records per bundle; more is refused at upload. A symbol used more than 2,000 times (a test framework's functions, a logger, the annotations of generated code) has one record per file with all its lines (format 7, v2.20), and the server answers with every line. Before v2.20: 20,000 uses |
 | Text | Every uploaded line and signature is cleaned at upload and again before printing: control characters (terminal escapes) and bidirectional overrides removed, lines over 300 characters cut to a window around the referenced name |

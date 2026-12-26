@@ -292,6 +292,19 @@ func Under(called, served string) (prefix string, ok bool) {
 	return prefix, !strings.Contains(prefix, "{}")
 }
 
+// everyService are paths that say nothing of whose they are.
+var everyService = map[string]bool{"/": true, "/health": true, "/healthz": true, "/healthcheck": true, "/health-check": true, "/health/live": true, "/health/ready": true,
+	"/livez": true, "/readyz": true, "/live": true, "/ready": true, "/liveness": true, "/readiness": true, "/ping": true, "/status": true, "/version": true, "/info": true,
+	"/metrics": true, "/actuator": true, "/actuator/health": true, "/actuator/info": true, "/actuator/prometheus": true, "/favicon.ico": true, "/robots.txt": true}
+
+// OfEveryService reports whether nearly every service answers to a route:
+// its root, a health check. A call to it that names no service could be to
+// any of them, and its method and path link it to none.
+func OfEveryService(key string) bool {
+	_, path, ok := splitKey(key)
+	return ok && (everyService[path] || !fixedSegment(path))
+}
+
 func fixedSegment(path string) bool {
 	for _, seg := range strings.Split(path, "/") {
 		if seg != "" && seg != "{}" {
