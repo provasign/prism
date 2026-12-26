@@ -344,13 +344,22 @@ func (n *nodeScan) argument(f *jsFile, args, params, written []string, raw strin
 func destructured(written []string, name string) (int, string) {
 	for i, w := range written {
 		if w = strings.TrimSpace(w); strings.HasPrefix(w, "{") {
-			body, _ := callArgs(w, 1, 20, jsString)
-			if original, ok := jsNames(strings.Join(body, ","))[name]; ok {
+			if original, ok := patternNames(w)[name]; ok {
 				return i, original
 			}
 		}
 	}
 	return -1, ""
+}
+
+// patternNames are the names a pattern takes out of an object, with what
+// the object calls them: { path, method: verb = 'GET' }.
+func patternNames(pattern string) map[string]string {
+	body, _ := callArgs(pattern, 1, 20, jsString)
+	for i, part := range body {
+		body[i], _, _ = strings.Cut(part, "=")
+	}
+	return jsNames(strings.Join(body, ","))
 }
 
 // argumentValue is an argument of a call, or a property of it.

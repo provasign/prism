@@ -45,7 +45,7 @@ func (s *settingResolver) values(name string) []boundary.Setting {
 			if d.Kind != "setting" || d.Setting == nil {
 				continue
 			}
-			x := boundary.Setting{Name: linkserver.CleanName(d.Name, 256), Host: linkserver.CleanName(d.Setting.Host, 256), Path: linkserver.CleanName(d.Setting.Path, 512),
+			x := boundary.Setting{Name: linkserver.CleanName(d.Name, 256), Host: linkserver.CleanName(d.Setting.Host, 256), Path: linkserver.CleanName(boundary.MaskPath(d.Setting.Host, d.Setting.Path), 512),
 				Workload: linkserver.CleanName(d.Setting.Workload, 256), Via: linkserver.CleanName(d.Via, 64), File: linkserver.CleanName(r.Repo, 256) + ":" + linkserver.CleanName(d.File, 1024), Line: d.Line}
 			out = append(out, x)
 		}
@@ -196,33 +196,11 @@ func (s *settingResolver) address(repo, file, target string) (name string, a bou
 	if m == nil {
 		return "", a, false
 	}
-	caller := callerNames(repo, file)
-	is := map[string]bool{}
-	for _, n := range caller {
-		is[n] = true
+	caller, find := s.valuesFor(repo, file)
+	a, ok = boundary.AddressOf(m[1], caller, find)
+	if !ok {
+		a, ok = s.agreed(boundary.AddressesOf(m[1], caller, find))
 	}
-	group := repo[:strings.LastIndexByte(repo, '/')+1]
-	a, ok = boundary.AddressOf(m[1], caller, func(n string) []boundary.Setting {
-		var list, near []boundary.Setting
-		for _, x := range s.values(n) {
-			if short := serviceEnd.ReplaceAllString(x.Workload, ""); is[short] && !is[x.Workload] {
-				x.Workload = short
-			}
-			if !is[x.Workload] && !namedAfter(x) && x.Via != boundary.ServiceMapVia {
-				continue
-			}
-			list = append(list, x)
-			if group != "" && strings.HasPrefix(x.File, group) {
-				near = append(near, x)
-			}
-		}
-		// Two systems may each have a "frontend": the one beside the caller
-		// is meant.
-		if len(near) > 0 {
-			return near
-		}
-		return list
-	})
 	if ok {
 		if svc, at, mapped := s.hostService(a.Target); mapped {
 			a.Target = svc
@@ -233,6 +211,124 @@ func (s *settingResolver) address(repo, file, target string) (name string, a bou
 		}
 	}
 	return m[1], a, ok
+}
+
+// agreed is where the addresses a setting has in different environments
+// lead, when that is one place: one service, hosts that are all somebody
+// else's, or one host but for the environment in its name. It is
+// production's, or the first that says.
+func (s *settingResolver) agreed(all []boundary.Address) (boundary.Address, bool) {
+	if len(all) < 2 {
+		return boundary.Address{}, false
+	}
+	var first boundary.Address
+	service, several, outside, same := "", false, 0, 0
+	for _, a := range all {
+		svc := strings.ToLower(boundary.ServiceName(a.Target))
+		if svc == "" {
+			svc, _, _ = s.hostService(a.Target)
+		}
+		if _, out := s.external(a.Target); out {
+			outside++
+		}
+		if boundary.SameButForEnvironment(all[0].Target, a.Target) {
+			same++
+		}
+		switch {
+		case svc == "":
+		case service == "":
+			service, first = svc, a
+		case service != svc:
+			several = true
+		}
+	}
+	switch {
+	case same == len(all) && (service == "" || several):
+		return all[0], true
+	case several:
+		return first, false
+	case service != "":
+		return first, outside == 0
+	}
+	return all[0], outside == len(all)
+}
+
+// places are the hosts a setting has in different environments, with where
+// each is set, when they lead to different places.
+func (s *settingResolver) places(repo, file, target string) string {
+	m := settingTarget.FindStringSubmatch(strings.TrimSpace(target))
+	if m == nil {
+		return ""
+	}
+	caller, find := s.valuesFor(repo, file)
+	all := boundary.AddressesOf(m[1], caller, find)
+	if len(all) < 2 {
+		return ""
+	}
+	var out []string
+	for _, a := range all {
+		out = append(out, linkserver.CleanName(a.Target, 256)+" ("+a.From.File+":"+strconv.Itoa(a.From.Line)+")")
+	}
+	return linkserver.CleanName(m[1], 256) + " leads to different places: " + strings.Join(out, ", ")
+}
+
+// hostKeys are the keys it takes to say whose the hosts of a setting are.
+func (s *settingResolver) hostKeys(repo, file, target string) []string {
+	m := settingTarget.FindStringSubmatch(strings.TrimSpace(target))
+	if m == nil {
+		return nil
+	}
+	caller, find := s.valuesFor(repo, file)
+	var out []string
+	for _, a := range boundary.AddressesOf(m[1], caller, find) {
+		if host, public := boundary.PublicHost(a.Target); public {
+			out = append(out, boundary.MapHostKey(host))
+		}
+	}
+	return out
+}
+
+// valuesFor are the names a caller goes by, and the values that settings
+// have for it.
+func (s *settingResolver) valuesFor(repo, file string) (caller []string, find func(string) []boundary.Setting) {
+	caller = callerNames(repo, file)
+	is := map[string]bool{}
+	for _, n := range caller {
+		is[n] = true
+	}
+	group := repo[:strings.LastIndexByte(repo, '/')+1]
+	return caller, func(n string) []boundary.Setting {
+		var list, near, mine []boundary.Setting
+		given := false // to the caller, or by the organisation's map
+		for _, x := range s.values(n) {
+			if short := serviceEnd.ReplaceAllString(x.Workload, ""); is[short] && !is[x.Workload] {
+				x.Workload = short
+			}
+			if is[x.Workload] || x.Via == boundary.ServiceMapVia {
+				given = true
+			} else if strings.HasPrefix(x.File, repo+":") {
+				mine = append(mine, x)
+				continue
+			} else if !namedAfter(x) {
+				continue
+			}
+			list = append(list, x)
+			if group != "" && strings.HasPrefix(x.File, group) {
+				near = append(near, x)
+			}
+		}
+		// The caller's own files, one for each environment, say more than a
+		// setting of that name elsewhere.
+		if !given && len(mine) > 0 {
+			return mine
+		}
+		// Two systems may each have a "frontend": the one beside the caller
+		// is meant.
+		if len(near) > 0 {
+			return near
+		}
+		return list
+	}
 }
 
 // namedAfter reports whether a setting is named after the service it leads

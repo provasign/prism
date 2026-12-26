@@ -666,7 +666,7 @@ func addBoundaries(b *Bundle, res boundary.Result, read func(file string) []stri
 				d.Symbol = "#" + e.From // no key across repositories, but a name
 			}
 			for _, o := range e.Reaches {
-				d.Reaches = append(d.Reaches, Reach{Key: o.Key, Target: o.Target, File: o.File, Line: o.Line, Own: o.Own})
+				d.Reaches = append(d.Reaches, Reach{Key: boundary.MaskKey(o.Target, o.Key), Target: o.Target, File: o.File, Line: o.Line, Own: o.Own})
 			}
 			if message {
 				d.Kind, d.Name = "message-consumer", e.Path
@@ -696,6 +696,7 @@ func addBoundaries(b *Bundle, res boundary.Result, read func(file string) []stri
 		if !message {
 			sum.Calls++
 		}
+		e.Key = boundary.MaskKey(e.Target, e.Key)
 		site := Site{Key: e.Key, File: e.File, From: e.From, Line: e.Line, Text: text, Test: isTestPath(e.File),
 			Target: e.Target, Via: e.Framework, Reached: e.ReachedFrom, Own: own(e), Setting: e.Setting, SetIn: e.SetIn}
 		b.Refs = append(b.Refs, site)
