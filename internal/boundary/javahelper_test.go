@@ -12,47 +12,47 @@ func TestJavaSettingsClass(t *testing.T) {
 import java.net.HttpURLConnection;
 public class Sender {
     void send(String body) throws Exception {
-        URL url = new URL(AppConfig.get_OrderPostUrl());
+        URL url = new URL(Env.get_InvoiceUrl());
         HttpURLConnection c = (HttpURLConnection) url.openConnection();
         c.setRequestMethod("POST");
     }
 }`
-	const setting = "POST / -> ${OrderFile.PostUrl}"
+	const setting = "POST / -> ${billing.invoice.url}"
 	for name, c := range map[string]struct{ want, body string }{
 		"filled by init()": {setting, `    public static void init() {
-        label = resolve("Order.Label");
-        orderPostUrl = resolve("OrderFile.PostUrl");
+        label = resolve("billing.label");
+        invoiceUrl = resolve("billing.invoice.url");
     }
     private static String resolve(String key) {
         return props.getProperty(key);
     }`},
 		"cleared when it fails": {setting, `    public static void init() {
         try {
-            AppConfig.orderPostUrl = resolve("OrderFile.PostUrl");
-        } catch (Exception e) { orderPostUrl = null; }
+            Env.invoiceUrl = resolve("billing.invoice.url");
+        } catch (Exception e) { invoiceUrl = null; }
     }
     private static String resolve(String key) {
         String v = System.getenv(key);
         if (v == null) { v = props.getProperty(key); }
         return v;
     }`},
-		"a lookup that does more": {setting, `    static { orderPostUrl = resolve("OrderFile.PostUrl").trim(); }
+		"a lookup that does more": {setting, `    static { invoiceUrl = resolve("billing.invoice.url").trim(); }
     private static String resolve(String key) {
         String v = props.getProperty(prefix + key);
         if (v == null) return "";
         return Vault.decode(v);
     }`},
-		"filled twice": {"POST / -> ${_OrderPostUrl}", `    static void init(boolean old) {
-        if (old) orderPostUrl = resolve("OrderFile.OldUrl");
-        orderPostUrl = resolve("OrderFile.PostUrl");
-        orderPostUrl = resolve("OrderFile.NewUrl");
+		"filled twice": {"POST / -> ${_InvoiceUrl}", `    static void init(boolean old) {
+        if (old) invoiceUrl = resolve("billing.old.url");
+        invoiceUrl = resolve("billing.invoice.url");
+        invoiceUrl = resolve("billing.new.url");
     }
     private static String resolve(String key) {
         return props.getProperty(key);
     }`},
 	} {
 		f := fixture{refs: []Ref{}}
-		f.add("src/com/acme/AppConfig.java", "package com.acme;\npublic class AppConfig {\n    private static String orderPostUrl;\n"+c.body+"\n    public static String get_OrderPostUrl() {\n        return orderPostUrl;\n    }\n}")
+		f.add("src/com/acme/Env.java", "package com.acme;\npublic class Env {\n    private static String invoiceUrl;\n"+c.body+"\n    public static String get_InvoiceUrl() {\n        return invoiceUrl;\n    }\n}")
 		f.add("src/com/acme/Sender.java", sender)
 		if got := targets(f.run()); got != c.want {
 			t.Errorf("%s: got %q, want %q", name, got, c.want)

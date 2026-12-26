@@ -382,6 +382,10 @@ type Reach struct {
 	// Path is the path of an HTTP call as written, when the key, in lower
 	// case, does not show it.
 	Path string `json:"path,omitempty"`
+	// Setting is the setting the address comes from when this repository
+	// says what it is, and SetIn where ("file:line").
+	Setting string `json:"setting,omitempty"`
+	SetIn   string `json:"setIn,omitempty"`
 }
 
 // Def is one symbol a repository declares that others can reference.
@@ -669,7 +673,7 @@ func addBoundaries(b *Bundle, res boundary.Result, read func(file string) []stri
 				d.Symbol = "#" + e.From // no key across repositories, but a name
 			}
 			for _, o := range e.Reaches {
-				d.Reaches = append(d.Reaches, Reach{Key: boundary.MaskKey(o.Target, o.Key), Target: o.Target, File: o.File, Line: o.Line, Own: o.Own, Path: o.Path})
+				d.Reaches = append(d.Reaches, Reach{Key: boundary.MaskKey(o.Target, o.Key), Target: o.Target, File: o.File, Line: o.Line, Own: o.Own, Path: o.Path, Setting: o.Setting, SetIn: o.SetIn})
 			}
 			if message {
 				d.Kind, d.Name = "message-consumer", e.Path

@@ -24,6 +24,8 @@ type Outcall struct {
 	Line   int
 	Own    bool   // to this repository itself, see OwnCalls
 	Path   string // the path of an HTTP call as written, "" when its key has it so
+	// Setting and SetIn are the call's own, see Endpoint.
+	Setting, SetIn string
 }
 
 // PathAsWritten is the path of a call when its key, which is in lower case,
@@ -135,7 +137,8 @@ func Reach(res *Result, syms []Symbol, read func(file string) []string, callersO
 		e := &res.Endpoints[r]
 		seen := map[Outcall]bool{}
 		for _, c := range cs {
-			o := Outcall{Key: res.Endpoints[c].Key, Target: res.Endpoints[c].Target, File: res.Endpoints[c].File, Line: res.Endpoints[c].Line, Own: own(res.Endpoints[c]), Path: res.Endpoints[c].PathAsWritten()}
+			o := Outcall{Key: res.Endpoints[c].Key, Target: res.Endpoints[c].Target, File: res.Endpoints[c].File, Line: res.Endpoints[c].Line, Own: own(res.Endpoints[c]), Path: res.Endpoints[c].PathAsWritten(),
+				Setting: res.Endpoints[c].Setting, SetIn: res.Endpoints[c].SetIn}
 			if !seen[o] {
 				seen[o] = true
 				e.Reaches = append(e.Reaches, o)

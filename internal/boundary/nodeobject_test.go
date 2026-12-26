@@ -57,7 +57,7 @@ func TestNodeMethodFromTheCaller(t *testing.T) {
 
 func TestEnvironmentsOfASetting(t *testing.T) {
 	for file, want := range map[string]int{"config/PROD.properties": 0, "example.org/live/x:conf/app.properties": 1, "appsettings.Production.json": 0, "app-nonprod.yml": 3, "app-non-prod.yml": 3,
-		"env/DR1.properties": 2, "prod-dr/values.yaml": 2, "values-uat2.yaml": 3, "products/values.yaml": 1} {
+		"env/DR2.properties": 2, "prod-dr/values.yaml": 2, "values-uat2.yaml": 3, "products/values.yaml": 1} {
 		if got := environment(file); got != want {
 			t.Errorf("environment(%q) = %d, want %d", file, got, want)
 		}

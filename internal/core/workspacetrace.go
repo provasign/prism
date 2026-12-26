@@ -491,6 +491,9 @@ func (t *tracer) down(n *TraceNode, depth int, seen map[string]bool) {
 			by = bySetting(linkserver.Site{Setting: c.Target, SetIn: at})
 			c.Target, call.Target = svc, svc
 		}
+		if by == "" && c.Setting != "" {
+			by = bySetting(linkserver.Site{Setting: c.Setting, SetIn: n.Repo + ":" + c.SetIn})
+		}
 		servers, how := t.servers(n.Repo, c)
 		if how == "method and path" && boundary.OfEveryService(c.Key) {
 			servers = slices.DeleteFunc(slices.Clone(servers), func(s *TraceNode) bool { return s.Repo != n.Repo })

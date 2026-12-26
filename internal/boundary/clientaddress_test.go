@@ -140,12 +140,12 @@ import java.net.HttpURLConnection;
 import org.apache.http.client.methods.*;
 public class Old {
     void a() {
-        URL url = new URL(AppConfig.getInstance().getProperty("orders.url") + "/orders");
+        URL url = new URL(Settings.getInstance().getProperty("orders.url") + "/orders");
         HttpURLConnection c = (HttpURLConnection) url.openConnection();
         c.setRequestMethod("PUT");
     }
     void b(String id) {
-        String u = AppConfig.get(Keys.TAX);
+        String u = Settings.get(Keys.TAX);
         HttpPost post = new HttpPost(u);
         HttpGet get = new HttpGet("http://stock:8080/items/" + id);
         HttpGet no = new HttpGet(build(id));

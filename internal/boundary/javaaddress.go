@@ -10,7 +10,7 @@ import (
 //
 //	@Bean RestTemplate orders(@Value("${orders.url}") String url, RestTemplateBuilder b) { return b.rootUri(url).build(); }
 //	new OrdersClient(http, props.getOrdersUrl())
-//	AppConfig.get("orders.url")
+//	Settings.get("orders.url")
 //
 // and older code sends them with java.net, Apache's client or OkHttp, whose
 // calls are read from the source.
@@ -21,7 +21,7 @@ var (
 	javaRoot      = regexp.MustCompile(`(?:\.\s*(?:rootUri|baseUrl)|\bnew\s+(?:Default)?Uri(?:Builder|Template)\w*|(?:WebClient|RestClient)\s*\.\s*create)\s*\(`)
 	javaQualified = regexp.MustCompile(`@Qualifier\s*\(\s*"([\w.-]+)"\s*\)\s*(?:(?:private|protected|public|final)\s+)*(?:RestTemplate|WebClient|RestClient)\s+(\w+)`)
 	javaReceiver  = regexp.MustCompile(`(\w+)\s*\.\s*(?:get|post|put|delete|patch|head|options|method)\s*\(`)
-	// AppConfig.get("orders.url"), Config.getInstance().getProperty(Keys.URL, "")
+	// Settings.get("orders.url"), Config.getInstance().getProperty(Keys.URL, "")
 	javaGetter = regexp.MustCompile(`^(?:\w+\s*(?:\(\s*\))?\s*\.\s*)*(?:get\w*|value|property|lookup|read\w*|resolve\w*)\s*\(\s*([^(),]+?)\s*(?:,\s*([^()]*?)\s*)?\)$`)
 	// props.getOrdersUrl(), props.ordersUrl(), config.orders().url()
 	javaTyped = regexp.MustCompile(`^(?:\w+\s*(?:\(\s*\))?\s*\.\s*)+(?:get)?(\w+)\s*\(\s*\)$`)

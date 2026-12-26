@@ -53,15 +53,15 @@ func TestSettingsPerEnvironment(t *testing.T) {
   portal:
     settings:
       PORTAL_API_URL: /portal/v1
-external: ["*.partner.com", "*.lender.net"]
+external: ["*.partner.com", "*.courier.net"]
 `})
 	env := func(notice, status, orders, mixed, rates string) string {
 		return "partner.notice.url=" + notice + "\npartner.status.url=" + status + "\norders.url=" + orders + "\nmixed.url=" + mixed + "\nrates.url=" + rates + "\n"
 	}
 	push("shop/desk", map[string]string{"package.json": `{ "name": "desk" }`,
-		"config/env/PROD.properties": env("https://notice.partner.com/notices/N1", "https://status.lender.net/s", "https://orders.example.com", "https://a.example.net", "https://rates.example.net/r"),
+		"config/env/PROD.properties": env("https://notice.partner.com/notices/N1", "https://status.courier.net/s", "https://orders.example.com", "https://a.example.net", "https://rates.example.net/r"),
 		"config/env/UAT.properties":  env("https://uat-notice.partner.com/notices/N1", "https://uat.partner.com/s", "https://orders-uat.example.com", "https://b.example.org", "https://rates-uat.example.net/r"),
-		"config/env/DR1.properties":  env("https://dr1.partner.com/notices/N1", "https://dr.lender.net/s", "https://orders.example.com", "https://a.example.net", "https://rates-dr1.example.net/r"),
+		"config/env/DR.properties":   env("https://dr.partner.com/notices/N1", "https://dr.courier.net/s", "https://orders.example.com", "https://a.example.net", "https://rates-dr.example.net/r"),
 		"app.js": server + `const config = require('config');
 app.get('/desk', async function desk(req, res) {
   await fetch(config.get('partner.notice.url'), { method: 'POST' });
@@ -77,6 +77,17 @@ app.get('/desk', async function desk(req, res) {
 	values := func(orders, hook string) string {
 		return "generic-service:\n  env:\n    ORDERS_API_URL: " + orders + "\n    CHAT_WEBHOOK_URL: " + hook + "\n"
 	}
+	// A placeholder where an environment has no address says nothing, and
+	// does not stand in the way of production's.
+	push("shop/packing", map[string]string{"package.json": `{ "name": "packing" }`,
+		"config/packing.properties":      "labels.url=https://unknown\n",
+		"config/DR/packing.properties":   "labels.url=https://unknown\n",
+		"config/PROD/packing.properties": "labels.url=https://labels.partner.com/print/Batch\n",
+		"app.js": server + `const config = require('config');
+app.get('/packing', async function packing(req, res) {
+  await fetch(config.get('labels.url'), { method: 'POST' });
+});
+`})
 	const secret = "aBcD1234efGH5678ijKL9012"
 	push("shop/site", map[string]string{"package.json": `{ "name": "site" }`,
 		"helm_deploy/values-dev.yaml":  values("https://orders-dev.example.com", "https://hooks.chat.example/services/T01ABCDEF/"+secret),
@@ -112,11 +123,13 @@ app.get('/desk', async function desk(req, res) {
 	const prod = "set at example.org/shop/desk:config/env/PROD.properties:"
 	requireLines(t, down,
 		"-> POST /notices/N1  called at example.org/shop/desk:app.js:4: outside the organisation: notice.partner.com, as example.org/platform/map:prism-services.yaml:7 says; by partner.notice.url, "+prod+"1",
-		"-> POST /s  called at example.org/shop/desk:app.js:5: outside the organisation: status.lender.net,",
+		"-> POST /s  called at example.org/shop/desk:app.js:5: outside the organisation: status.courier.net,",
 		"-> GET /v1/orders  called at example.org/shop/desk:app.js:6  [service orders by orders.url, set at example.org/platform/map:prism-services.yaml:3]",
 		"mixed.url leads to different places: a.example.net (example.org/shop/desk:config/env/PROD.properties:4), b.example.org (example.org/shop/desk:config/env/UAT.properties:4)",
 		"-> POST /r  called at example.org/shop/desk:app.js:8: no uploaded repository serves it; it goes to rates.example.net by rates.url, "+prod+"5",
 		"-> GET /portal/v1/jobs  called at example.org/shop/desk:app.js:9  [service portal by PORTAL_API_URL, set at example.org/platform/map:prism-services.yaml:6]")
+	requireLines(t, trace("GET /packing", "--down"),
+		"-> POST /print/Batch  called at example.org/shop/packing:app.js:4: outside the organisation: labels.partner.com, as example.org/platform/map:prism-services.yaml:7 says; by labels.url, set at example.org/shop/packing:config/PROD/packing.properties:1")
 	requireLines(t, trace("GET /site", "--down"),
 		"-> GET /v1/orders  called at example.org/shop/site:app.js:3  [service orders by ORDERS_API_URL, set at example.org/platform/map:prism-services.yaml:3]",
 		"-> POST /services/{}/{}", "-> GET /Print/{}/Now", "no uploaded repository serves it; it goes to printer")

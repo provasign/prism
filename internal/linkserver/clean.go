@@ -165,6 +165,7 @@ func (b *Bundle) validate() error {
 		}
 		for j := range d.Reaches {
 			o := &d.Reaches[j]
+			o.Setting, o.SetIn = CleanName(o.Setting, 256), CleanName(o.SetIn, 1024)
 			o.Path = CleanName(boundary.MaskPath(o.Target, o.Path), 1024)
 			o.Key, o.Target, o.File = CleanName(boundary.MaskKey(o.Target, o.Key), 1024), CleanName(o.Target, 256), CleanName(o.File, 1024)
 		}

@@ -328,6 +328,9 @@ func TestWhatIsNoAddress(t *testing.T) {
 		{"orders.host", "unknown"},
 		{"ORDERS_URL", "changeme"},
 		{"ORDERS_URL", "your-orders-host"},
+		{"ORDERS_URL", "https://unknown"},
+		{"orders.url", "http://TBD:8080/orders"},
+		{"orders.url", "https://changeme/v1"},
 	} {
 		if a, ok := address(x[0], x[1]); ok {
 			t.Errorf("%s: %s is read as the address %s%s", x[0], x[1], a.Host, a.Path)

@@ -296,7 +296,8 @@ func address(name, value string) (Setting, bool) {
 	} else {
 		x.Path = MaskPath(x.Host, x.Path)
 	}
-	return x, plainHost.MatchString(x.Host)
+	// https://unknown: a placeholder is no less one for being in a URL.
+	return x, plainHost.MatchString(x.Host) && !notValue.MatchString(x.Host)
 }
 
 var (
