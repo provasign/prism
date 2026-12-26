@@ -191,6 +191,9 @@ func (c *Client) Shutdown() {
 }
 
 func (c *Client) engine() *groveeng.Engine {
+	if c == nil { // no index was opened
+		return nil
+	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	return c.eng
