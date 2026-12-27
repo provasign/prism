@@ -109,11 +109,6 @@ func (h *Handler) typeReferenceSites(ctx context.Context, r *grove.ChangeImpactR
 			}
 		}
 	}
-	// Past the compact form's bound finish() drops the whole list; keep the
-	// declaration-only list rather than lose it.
-	if c.count()+len(add) > editSitesFileMax {
-		return
-	}
 	for _, s := range add {
 		c.add(s.file, s.line, s.col, leaf)
 	}

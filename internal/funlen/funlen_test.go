@@ -24,7 +24,7 @@ const maxLines = 150
 var overLimit = map[string]int{
 	"internal/cli.cmdSearch":                              156,
 	"internal/core.Handler.compactSearchBodiesLegacyWith": 171,
-	"internal/core.Handler.impactOtherMentions":           156,
+	"internal/core.Handler.impactOtherMentions":           153,
 	"internal/core.Handler.partitionLocalFamiliesCapped":  189,
 	"internal/core.Handler.readRanges":                    174,
 	"internal/core.Handler.rootConsumers":                 165,
@@ -33,7 +33,7 @@ var overLimit = map[string]int{
 	"internal/core.fitTextPresentation":                   203,
 	"internal/core.planTraverse":                          163,
 	"internal/core.renderChangeImpactLayout":              217,
-	"internal/core.renderOneSearchText":                   220,
+	"internal/core.renderOneSearchText":                   205,
 	"internal/core.renderTestPlanAsText":                  151,
 	"internal/ranking.Select":                             164,
 	"internal/view.build":                                 152,

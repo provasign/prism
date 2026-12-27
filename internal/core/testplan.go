@@ -9,7 +9,6 @@ import (
 	"go/printer"
 	"go/token"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -85,39 +84,28 @@ func planSymbol(s grove.SymbolRecord) testPlanSymbol {
 	return testPlanSymbol{ID: s.ID, Name: displayQN(s), File: normalizePath(s.FilePath), Line: s.Span.Start, Language: s.Language, Kind: s.Kind}
 }
 
-// Use NUL-delimited paths and disable rename detection: both sides of a move
-// participate, and unusual Git path names do not get quoted or split on lines.
-func testPlanChanges(ctx context.Context, root, base string) (map[string]string, error) {
-	if !validGitBase(base) {
-		return nil, fmt.Errorf("invalid git base ref")
+// testPlanChanges is what changed since base, by file: git's letter for it,
+// A for a file that is new. Both sides of a move take part. gaps names what
+// changed and has no file here.
+func testPlanChanges(ctx context.Context, root, base string) (at *gitBase, changes map[string]string, gaps []string, err error) {
+	if at, err = openGitBase(ctx, root, base); err != nil {
+		return nil, nil, nil, err
 	}
-	out, err := exec.CommandContext(ctx, "git", "-C", root, "diff", "--name-status", "-z", "--no-renames", "--end-of-options", base, "--", ".").Output()
+	c, err := at.changes(ctx)
 	if err != nil {
-		return nil, gitDiffError(root, base, err)
+		return nil, nil, nil, err
 	}
-	prefix := gitPrefix(root)
-	changes := map[string]string{}
-	parts := strings.Split(string(out), "\x00")
-	for i := 0; i+1 < len(parts); i += 2 {
-		changes[strings.TrimPrefix(parts[i+1], prefix)] = parts[i]
+	for _, m := range c.notCompared() {
+		gaps = append(gaps, m+"; tests that depend on it are not selected")
 	}
-	out, err = exec.CommandContext(ctx, "git", "-C", root, "ls-files", "--others", "--exclude-standard", "-z", "--", ".").Output()
-	if err != nil {
-		return nil, fmt.Errorf("git untracked files: %w", err)
-	}
-	for _, p := range strings.Split(string(out), "\x00") {
-		if p != "" {
-			changes[strings.TrimPrefix(p, prefix)] = "A"
-		}
-	}
-	for p := range changes {
+	for p := range c.status {
 		// Bytecode caches are build output, not changes (an unignored
 		// __pycache__ listed .pyc files as changed tests).
 		if p == ".grove" || strings.HasPrefix(p, ".grove/") || strings.Contains("/"+p, "/__pycache__/") || strings.HasSuffix(p, ".pyc") {
-			delete(changes, p)
+			delete(c.status, p)
 		}
 	}
-	return changes, nil
+	return at, c.status, gaps, nil
 }
 
 // Go's syntax tree without comments avoids selecting tests for formatting and
@@ -153,7 +141,7 @@ func (h *Handler) toolTestPlan(ctx context.Context, args map[string]any) (any, e
 		}
 	}
 	base := stringArg(args, "base", "HEAD")
-	changes, err := testPlanChanges(ctx, h.Root, base)
+	at, changes, submodules, err := testPlanChanges(ctx, h.Root, base)
 	if err != nil {
 		return nil, err
 	}
@@ -162,6 +150,7 @@ func (h *Handler) toolTestPlan(ctx context.Context, args map[string]any) (any, e
 		r.ChangedFiles = append(r.ChangedFiles, p)
 	}
 	sort.Strings(r.ChangedFiles)
+	r.Gaps = append(r.Gaps, submodules...)
 	if len(changes) == 0 {
 		return testPlanMap(r), nil
 	}
@@ -202,9 +191,8 @@ func (h *Handler) toolTestPlan(ctx context.Context, args map[string]any) (any, e
 		var old []byte
 		if status != "A" {
 			var e error
-			old, e = exec.CommandContext(ctx, "git", "-C", h.Root, "show", "--end-of-options", base+":"+gitPrefix(h.Root)+p).Output()
-			if e != nil {
-				r.Gaps = append(r.Gaps, p+": cannot read base content: "+e.Error())
+			if old, e = at.showAsNow(ctx, p); e != nil {
+				r.Gaps = append(r.Gaps, "cannot read base content: "+e.Error())
 				continue
 			}
 			before, e = h.Grove.PreviewFileSymbols(p, old)

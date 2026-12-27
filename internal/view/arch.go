@@ -38,8 +38,9 @@ func ParseRule(s string) (Rule, error) {
 	return r, nil
 }
 
-// ParseRules parses a rule list, collecting every error (a bad rule must
-// fail loudly, not silently weaken the gate).
+// ParseRules parses a rule list. The rules that could be read come back with
+// the error that names every one that could not: a bad rule must fail loudly,
+// and must not take the good ones down with it.
 func ParseRules(raw []string) ([]Rule, error) {
 	var rules []Rule
 	var errs []string
@@ -52,7 +53,7 @@ func ParseRules(raw []string) ([]Rule, error) {
 		rules = append(rules, r)
 	}
 	if len(errs) > 0 {
-		return nil, fmt.Errorf("%s", strings.Join(errs, "; "))
+		return rules, fmt.Errorf("%s", strings.Join(errs, "; "))
 	}
 	return rules, nil
 }

@@ -88,11 +88,7 @@ func (h *Handler) impactOtherMentions(ctx context.Context, r *grove.ChangeImpact
 			continue
 		}
 		ext := strings.ToLower(filepath.Ext(file))
-		text := strings.TrimSpace(hit.Text)
-		if len(text) > 140 {
-			text = cutUTF8(text, 140) + "…"
-		}
-		m := mentionLine{file, hit.Line, text}
+		m := mentionLine{file, hit.Line, mentionText(hit.Text)}
 		if _, ok := superLines[fmt.Sprintf("%s:%d", file, hit.Line)]; ok {
 			related = append(related, m)
 			continue
@@ -166,6 +162,7 @@ func (h *Handler) impactOtherMentions(ctx context.Context, r *grove.ChangeImpact
 		out = append(out, fmt.Sprintf("Every line naming %s in this repository (whole word, %d): %d in editSites above, %d unconfirmed (receiver not typed), %d code line(s) %s, %d string literal(s), %d comment/doc line(s). In test files: %d, %d, %d, %d and %d of those.",
 			leaf, total, edits, len(unconfirmed), len(code), codeKind, len(strs), len(comments), editTests, inTests(unconfirmed), inTests(code), inTests(strs), inTests(comments)))
 	}
+	out[0] += h.mentionGaps(ctx, leaf, res.Unreadable)
 	if len(related) > 0 {
 		out[0] += fmt.Sprintf(" %d of them declare a super contract of the queried symbol, listed as related below.", len(related))
 	}
@@ -196,6 +193,22 @@ func (h *Handler) impactOtherMentions(ctx context.Context, r *grove.ChangeImpact
 	out = append(out, renderMentionGroup("string literals naming "+leaf+" (a string may be a use the graph cannot see: generated code, getattr, reflection; decide per line)", strs, nil)...)
 	out = append(out, renderMentionGroup("comments/docs naming "+leaf, comments, nil)...)
 	return out
+}
+
+func mentionText(text string) string {
+	if text = strings.TrimSpace(text); len(text) > 140 {
+		return cutUTF8(text, 140) + "…"
+	}
+	return text
+}
+
+// mentionGaps names the files the count of lines does not cover.
+func (h *Handler) mentionGaps(ctx context.Context, leaf string, unreadable []string) string {
+	gaps := h.searchGaps(ctx, wordPattern(leaf), textsearch.Options{Regex: true, CaseSensitive: true}, unreadable)
+	if gaps == "" {
+		return ""
+	}
+	return " Not among them: " + gaps + "."
 }
 
 func renderMentionGroup(title string, lines []mentionLine, decl map[string]string) []string {

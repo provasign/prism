@@ -23,7 +23,7 @@ func TestRunLineToolMarksPartialOutputTimedOut(t *testing.T) {
 		r, ok := runLineTool(ctx, root, os.Args[0],
 			[]string{"-test.run=^TestRunLineToolPartialOutputHelper$"},
 			[]string{"PRISM_LINE_TOOL_TEST_HELPER=1", "PRISM_LINE_TOOL_TEST_MARKER=" + marker}, "",
-			Options{MaxHits: 10, MaxPerFile: 10})
+			Options{MaxHits: 10, MaxPerFile: 10}, nil)
 		results <- result{r, ok}
 	}()
 

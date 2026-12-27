@@ -24,6 +24,16 @@ type verifySeed struct {
 	// blank identifier compiles unchanged.
 	changedResults []int
 	results        int
+	// movedTo: the symbol is unchanged and declared somewhere else now. Its
+	// callers owe nothing if they reach it there.
+	movedTo []grove.SymbolRecord
+	// gone: the symbol is no longer where it was, moved or removed. A call to
+	// it owes nothing when it has a target all the same.
+	gone bool
+	// goneOwner: the member went with its whole type, named here. Where it
+	// implemented something that is still there, only who used the type
+	// itself has something to change.
+	goneOwner string
 }
 
 // verifyAddedMember is a member added to an interface's body. Every type
@@ -39,11 +49,12 @@ type verifyAddedMember struct {
 // seed stage, its per-kind checks and its report.
 type verifyState struct {
 	h       *Handler
-	base    string
+	git     *gitBase
 	changed map[string][]lineRange
 
 	seeds             []verifySeed
 	unverifiedSeeds   []string
+	partial           map[string][]string // note on incomplete callers -> the symbols it is for
 	addedMembers      []verifyAddedMember
 	contentAdvisories []string
 	// testCoverage answers a DIFFERENT question than the seeds above: not
@@ -65,12 +76,21 @@ type verifyState struct {
 	seen      map[string]bool
 	staleSeen map[string]bool
 
-	// files are the diff's changed and added files; declared caches what
-	// each one declares now (movedWithinPackage).
-	files    []string
-	declared map[string][]grove.SymbolRecord
+	// files are the diff's changed and added files; baseFiles caches the
+	// base's version of them, added what is new in them, moves how many
+	// symbols went from one to another inside a package (verify_moves.go),
+	// renamed what a symbol of the base is called in the same file now.
+	files                    []string
+	baseFiles                map[string]*baseSide
+	added                    []grove.SymbolRecord
+	addedByName, addedByCall map[string][]grove.SymbolRecord
+	moves                    map[[2]string]int
+	renamed                  map[string]grove.SymbolRecord
+	// graph is the whole graph as it is now, read once.
+	graph *verifyGraph
 	// lines caches the working-tree text of files a call line is read from.
 	lines map[string][]string
+	texts map[string]string
 }
 
 // callTouched reports whether the diff touched the call that starts on a
@@ -83,6 +103,13 @@ func (s *verifyState) callTouched(file string, line int) bool {
 		return true
 	}
 	end := callEnd(func(n int) string { return s.sourceLine(file, n) }, line)
+	for _, r := range s.changed[file] {
+		// An argument on its own line that was taken out leaves an empty
+		// range between two lines of the call.
+		if r.end < r.start && r.start > line && r.start <= end {
+			return true
+		}
+	}
 	for n := line + 1; n <= end; n++ {
 		if lineTouched(s.changed, file, n) {
 			return true
@@ -120,60 +147,39 @@ func callEnd(lineAt func(n int) string, line int) int {
 
 // sourceLine is one line of a file as it is on disk now, "" when unread.
 func (s *verifyState) sourceLine(file string, line int) string {
-	if s.lines == nil {
-		s.lines = map[string][]string{}
-	}
-	text, ok := s.lines[file]
-	if !ok {
-		data, _ := os.ReadFile(filepath.Join(s.h.Root, filepath.FromSlash(file)))
-		text = strings.Split(string(data), "\n")
-		s.lines[file] = text
-	}
+	text := s.fileLines(file)
 	if line < 1 || line > len(text) {
 		return ""
 	}
 	return text[line-1]
 }
 
-// movedWithinPackage reports whether sym, gone from file f, is declared
-// with the same name, kind and signature in another file of the diff in
-// the same directory. In Go and Java a directory is the package, so that
-// is a move: every caller still compiles, and nothing was removed. Without
-// this, moving two methods to a new file of the same package failed the
-// gate with a "removed" finding for each of their callers (2026-12-24).
-//
-// A move to another directory, or in a language where the file is the
-// module (a Python or TypeScript importer names the file), stays a removal.
-func (s *verifyState) movedWithinPackage(ctx context.Context, f string, sym grove.SymbolRecord) bool {
-	if lang := languageOfFile(f); lang != "go" && lang != "java" {
-		return false
+func (s *verifyState) fileLines(file string) []string {
+	if s.lines == nil {
+		s.lines = map[string][]string{}
 	}
-	if sym.QualifiedName == "" || sym.Signature == "" {
-		return false
+	text, ok := s.lines[file]
+	if !ok {
+		text = strings.Split(s.fileText(file), "\n")
+		s.lines[file] = text
 	}
-	dir := filepath.ToSlash(filepath.Dir(f))
-	for _, other := range s.files {
-		if other == f || filepath.ToSlash(filepath.Dir(other)) != dir || languageOfFile(other) != languageOfFile(f) {
-			continue
-		}
-		if isTestFilePath(other) && !isTestFilePath(f) {
-			continue // a test file is not part of the package other code builds against
-		}
-		now, ok := s.declared[other]
-		if !ok {
-			now, _ = s.h.Grove.FileSymbols(ctx, other)
-			if s.declared == nil {
-				s.declared = map[string][]grove.SymbolRecord{}
-			}
-			s.declared[other] = now
-		}
-		for _, c := range now {
-			if c.QualifiedName == sym.QualifiedName && c.Kind == sym.Kind && c.Signature == sym.Signature {
-				return true
-			}
-		}
+	return text
+}
+
+// fileText is a file as it is on disk now, "" when it is not there.
+func (s *verifyState) fileText(file string) string {
+	if s.texts == nil {
+		s.texts = map[string]string{}
 	}
-	return false
+	text, ok := s.texts[file]
+	if !ok {
+		if abs, _, err := safePathWithinRoot(s.h.Root, file); err == nil {
+			data, _ := os.ReadFile(abs)
+			text = string(data)
+		}
+		s.texts[file] = text
+	}
+	return text
 }
 
 // verifyCollectSeeds is the seed stage: which changed symbols altered their
@@ -192,6 +198,7 @@ func (s *verifyState) verifyCollectSeeds(ctx context.Context, changedFiles, dele
 	for _, f := range deletedFiles {
 		s.verifySeedDeletedFile(ctx, f)
 	}
+	s.notes = append(s.notes, s.moveNotes()...)
 }
 
 // verifyAddSeed records a contract change. Symbols in test files are NOT
@@ -239,33 +246,39 @@ func (s *verifyState) verifyAddSeed(sym grove.SymbolRecord, before *grove.Symbol
 // index and seeds its contract changes, renames and removals.
 func (s *verifyState) verifySeedChangedFile(ctx context.Context, f string) {
 	h := s.h
-	baseContent := gitShow(h.Root, s.base, f)
-	if baseContent == nil {
-		return // new file: nothing had callers under the old contract
-	}
+	base := s.baseFile(ctx, f)
 	// Unsupported file types return (nil, nil) from the parser; an error
 	// here is a real analysis failure. A changed file whose contracts
 	// could not be diffed must degrade the verdict, not silently pass.
-	before, err := h.Grove.PreviewFileSymbols(f, baseContent)
-	if err != nil {
+	if base.err != nil {
 		s.unverifiedSeeds = append(s.unverifiedSeeds,
-			f+" — base version could not be parsed ("+err.Error()+"); its contract changes were NOT checked")
+			f+" — "+base.err.Error()+"; its contract changes were NOT checked")
 		return
 	}
-	fd, err := h.Grove.DiffFile(ctx, before, f)
+	if base.content == nil {
+		return // new file: nothing had callers under the old contract
+	}
+	fd, err := h.Grove.DiffFile(ctx, base.syms, f)
 	if err != nil {
 		s.unverifiedSeeds = append(s.unverifiedSeeds,
 			f+" — contract diff failed ("+err.Error()+"); its contract changes were NOT checked")
 		return
 	}
 	for _, c := range fd.Changed {
-		s.verifySeedChange(f, c)
+		s.verifySeedChange(ctx, f, c)
 	}
 	s.verifyTestCoverageFor(ctx, f, fd.Changed)
 	for _, c := range fd.Renamed {
-		if c.After != nil {
-			s.verifyAddSeed(*c.After, c.Before, displayQN(*c.After)+" renamed")
+		if c.After == nil {
+			continue
 		}
+		if c.Before != nil {
+			if s.renamed == nil {
+				s.renamed = map[string]grove.SymbolRecord{}
+			}
+			s.renamed[siteIdentity(*c.Before)] = *c.After
+		}
+		s.verifyAddSeed(*c.After, c.Before, displayQN(*c.After)+" renamed")
 	}
 	// REMOVED symbols are contract changes too — the strongest kind. A
 	// deleted method breaks every caller, yet fd.Removed was never read,
@@ -274,16 +287,12 @@ func (s *verifyState) verifySeedChangedFile(ctx context.Context, f string) {
 	// its own "before": change_impact resolves the callers that must
 	// change.
 	for _, rem := range fd.Removed {
-		removed := rem
-		if s.movedWithinPackage(ctx, f, removed) {
-			continue
-		}
-		s.verifyAddSeed(removed, &removed, displayQN(removed)+" removed")
+		s.verifySeedGone(ctx, f, rem, "removed")
 	}
 }
 
 // verifySeedChange seeds one changed symbol of a changed file.
-func (s *verifyState) verifySeedChange(f string, c grove.SymbolChange) {
+func (s *verifyState) verifySeedChange(ctx context.Context, f string, c grove.SymbolChange) {
 	if goUnexportedStringConstValueOnly(c.Before, c.After) {
 		s.contentAdvisories = append(s.contentAdvisories,
 			fmt.Sprintf("%s:%d %s — string content changed; verify does not assess its behavior; run relevant tests",
@@ -291,7 +300,7 @@ func (s *verifyState) verifySeedChange(f string, c grove.SymbolChange) {
 		return
 	}
 	if signatureChanged(c) && c.After != nil {
-		s.verifySeedSignatureChange(f, c)
+		s.verifySeedSignatureChange(ctx, f, c)
 		return
 	}
 	// A pure declaration block (Go/TS interface, type alias) holds
@@ -305,13 +314,13 @@ func (s *verifyState) verifySeedChange(f string, c grove.SymbolChange) {
 	if c.BodyChanged && c.After != nil {
 		switch c.After.Kind {
 		case "interface", "type", "trait", "protocol":
-			s.verifySeedDeclarationBlock(f, c)
+			s.verifySeedDeclarationBlock(ctx, f, c)
 		}
 	}
 }
 
 // verifySeedSignatureChange seeds a symbol whose signature line changed.
-func (s *verifyState) verifySeedSignatureChange(f string, c grove.SymbolChange) {
+func (s *verifyState) verifySeedSignatureChange(ctx context.Context, f string, c grove.SymbolChange) {
 	// Go callers are still valid when the only signature edit adds
 	// an optional trailing variadic parameter, so requiring every
 	// old call to change produced false missed sites. The change is
@@ -333,8 +342,8 @@ func (s *verifyState) verifySeedSignatureChange(f string, c grove.SymbolChange) 
 	// body, so it skipped the added-member check below and
 	// stayed UNVERIFIED. Diff its members here too.
 	if c.After.Kind == "interface" && c.Before != nil && !isTestFilePath(c.After.FilePath) {
-		beforeBlock := splitInlineBody(blockText(s.h.Root, s.base, f, c.Before, true))
-		afterBlock := splitInlineBody(blockText(s.h.Root, "", f, c.After, false))
+		beforeBlock := splitInlineBody(blockText(c.Before, s.baseText(ctx, f)))
+		afterBlock := splitInlineBody(blockText(c.After, s.fileText(f)))
 		added, removed := memberAdditionsRemovals(beforeBlock, afterBlock)
 		if len(added) > 0 && len(removed) == 0 && len(memberContractChanges(beforeBlock, afterBlock)) == 0 {
 			for _, name := range added {
@@ -368,9 +377,9 @@ func (s *verifyState) verifySeedSignatureChange(f string, c grove.SymbolChange) 
 // implementation and caller of the OLD member contract. Falls back to the
 // unverified-block seed when nothing extractable changed (fail-closed,
 // measured: typeorm held at review/0% without this).
-func (s *verifyState) verifySeedDeclarationBlock(f string, c grove.SymbolChange) {
-	beforeBlock := blockText(s.h.Root, s.base, f, c.Before, true)
-	afterBlock := blockText(s.h.Root, "", f, c.After, false)
+func (s *verifyState) verifySeedDeclarationBlock(ctx context.Context, f string, c grove.SymbolChange) {
+	beforeBlock := blockText(c.Before, s.baseText(ctx, f))
+	afterBlock := blockText(c.After, s.fileText(f))
 	members := memberContractChanges(beforeBlock, afterBlock)
 	added, removed := memberAdditionsRemovals(beforeBlock, afterBlock)
 	if !isTestFilePath(c.After.FilePath) && c.After.Kind == "interface" {
@@ -447,23 +456,14 @@ func (s *verifyState) verifyTestCoverageFor(ctx context.Context, f string, chang
 
 // verifySeedDeletedFile seeds every symbol a deleted file declared.
 func (s *verifyState) verifySeedDeletedFile(ctx context.Context, f string) {
-	baseContent := gitShow(s.h.Root, s.base, f)
-	if baseContent == nil {
-		return
-	}
-	gone, err := s.h.Grove.PreviewFileSymbols(f, baseContent)
-	if err != nil {
-		// Unsupported file type: nothing to parse, but a deletion we
-		// could not analyze must not read as verified.
+	base := s.baseFile(ctx, f)
+	if base.err != nil {
+		// A deletion that could not be analyzed must not read as verified.
 		s.unverifiedSeeds = append(s.unverifiedSeeds,
-			f+" was deleted and could not be parsed — review its references manually")
+			f+" was deleted — "+base.err.Error()+"; review its references manually")
 		return
 	}
-	for _, sym := range gone {
-		sym := sym
-		if s.movedWithinPackage(ctx, f, sym) {
-			continue
-		}
-		s.verifyAddSeed(sym, &sym, displayQN(sym)+" removed with file "+f)
+	for _, sym := range base.syms {
+		s.verifySeedGone(ctx, f, sym, "removed with file "+f)
 	}
 }

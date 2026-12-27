@@ -427,11 +427,30 @@ func (r *resolveOutcome) merge(deps, sdeps []grove.ResolvedDependency, unlocked 
 	r.npmPublic = make(map[string]bool)
 	lr.npmPublic = r.npmPublic
 	r.licenses = map[string][]string{}
+	answered := map[[2]string]bool{} // scope and name of the Python packages the copy lists
+	for _, d := range sdeps {
+		if d.Ecosystem == "pypi" && r.taken[unitKey{d.Scope, "pypi"}] {
+			answered[[2]string{d.Scope, d.Name}] = true
+		}
+	}
 	var merged []grove.ResolvedDependency
+	left := map[string][]string{} // build file -> packages the tool was not asked about
 	for _, d := range deps {
 		if !r.dropped[unitKey{d.Scope, d.Ecosystem}] {
 			merged = append(merged, d)
+			continue
 		}
+		// A Python project can have two build files: uv reads pyproject.toml,
+		// and what only the requirements.txt beside it names is not in the
+		// answer. It was listed before the question, and stays.
+		if d.Ecosystem == "pypi" && !d.Local && !heldAbove(answered, d.Scope, d.Name) {
+			merged = append(merged, d)
+			left[d.Source] = append(left[d.Source], d.Name)
+		}
+	}
+	for file, names := range left {
+		r.gaps = append(r.gaps, grove.DependencyGraphGap{File: file, Reason: fmt.Sprintf("names %d package(s) that %s was not asked about (%s): what they depend on is not in the graph",
+			len(names), resolveTools["pypi"].name, namesUpTo(uniqueSorted(names), 3))})
 	}
 	for _, d := range sdeps {
 		k := unitKey{d.Scope, d.Ecosystem}
@@ -464,6 +483,21 @@ func (r *resolveOutcome) merge(deps, sdeps []grove.ResolvedDependency, unlocked 
 		}
 	}
 	r.unlocked = still
+}
+
+// heldAbove: name is in the list of scope or of a directory above it.
+func heldAbove(names map[[2]string]bool, scope, name string) bool {
+	for s := scope; ; s = path.Dir(s) {
+		if s == "." {
+			s = ""
+		}
+		if names[[2]string{s, name}] {
+			return true
+		}
+		if s == "" {
+			return false
+		}
+	}
 }
 
 // lockAt is the path of the first of names found in dir or a directory

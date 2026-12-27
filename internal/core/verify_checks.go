@@ -3,6 +3,8 @@ package core
 import (
 	"context"
 	"fmt"
+	"maps"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -21,7 +23,18 @@ import (
 func verifySignatureChanges(seeds []verifySeed) []map[string]any {
 	var sigChanges []map[string]any
 	deletedFileSyms := map[string]int{}
+	// What moved from one file to another together is one line as well.
+	type fromTo struct{ from, to string }
+	moved := map[fromTo]int{}
 	for _, sd := range seeds {
+		if len(sd.movedTo) > 0 {
+			moved[fromTo{sd.sym.FilePath, sd.movedTo[0].FilePath}]++
+		}
+	}
+	for _, sd := range seeds {
+		if len(sd.movedTo) > 0 && moved[fromTo{sd.sym.FilePath, sd.movedTo[0].FilePath}] > 1 {
+			continue
+		}
 		if strings.Contains(sd.reason, " removed with file ") {
 			deletedFileSyms[sd.sym.FilePath]++
 			continue
@@ -29,6 +42,21 @@ func verifySignatureChanges(seeds []verifySeed) []map[string]any {
 		sigChanges = append(sigChanges, map[string]any{
 			"symbol": displayQN(sd.sym), "file": sd.sym.FilePath, "line": sd.sym.Span.Start,
 			"reason": sd.reason,
+		})
+	}
+	moves := make([]fromTo, 0, len(moved))
+	for m, n := range moved {
+		if n > 1 {
+			moves = append(moves, m)
+		}
+	}
+	sort.Slice(moves, func(i, j int) bool {
+		return moves[i].from < moves[j].from || moves[i].from == moves[j].from && moves[i].to < moves[j].to
+	})
+	for _, m := range moves {
+		sigChanges = append(sigChanges, map[string]any{
+			"file":   m.from,
+			"reason": fmt.Sprintf("%d function(s) moved to %s", moved[m], m.to),
 		})
 	}
 	delFiles := make([]string, 0, len(deletedFileSyms))
@@ -52,7 +80,7 @@ func verifySignatureChanges(seeds []verifySeed) []map[string]any {
 // their implementations. The missed sites come out sorted by file and line.
 func (s *verifyState) verifyCheckSeeds(ctx context.Context, changedFiles, deletedFiles []string) {
 	baseImpacts, baseFailures := s.verifyBaseImpacts(ctx, changedFiles, deletedFiles)
-	baseSites := newBaseSiteProjector(s.h, s.changed, deletedFiles)
+	baseSites := newBaseSiteProjector(s, deletedFiles)
 	for seedIndex, sd := range s.seeds {
 		var bc *grove.ChangeImpactResult
 		if seedIndex < len(baseImpacts) {
@@ -63,6 +91,11 @@ func (s *verifyState) verifyCheckSeeds(ctx context.Context, changedFiles, delete
 		}
 		s.verifyCheckContractSeed(ctx, sd, bc, baseSites)
 	}
+	// The same sentence for every function of a Python change is one line.
+	for _, note := range slices.Sorted(maps.Keys(s.partial)) {
+		s.unverifiedSeeds = append(s.unverifiedSeeds, namesUpTo(uniqueSorted(s.partial[note]), 10)+": "+note)
+	}
+	s.unverifiedSeeds = append(s.unverifiedSeeds, baseSites.similarCalls()...)
 	for _, am := range s.addedMembers {
 		s.verifyCheckAddedMember(ctx, am)
 	}
@@ -83,7 +116,14 @@ func (s *verifyState) verifyBaseImpacts(ctx context.Context, changedFiles, delet
 	}
 	files := make(map[string][]byte, len(changedFiles)+len(deletedFiles))
 	for _, f := range append(append([]string{}, changedFiles...), deletedFiles...) {
-		files[f] = gitShow(s.h.Root, s.base, f)
+		base := s.baseFile(ctx, f)
+		if base.content == nil && base.err != nil {
+			// Left out, the file would count as new and the base graph would
+			// be missing everything in it.
+			s.unverifiedSeeds = append(s.unverifiedSeeds, "base-contract coverage unavailable: "+base.err.Error())
+			return nil, nil
+		}
+		files[f] = base.content
 	}
 	queries := make([][2]string, len(s.seeds))
 	for i, sd := range s.seeds {
@@ -134,7 +174,10 @@ func (s *verifyState) verifyCheckContractSeed(ctx context.Context, sd verifySeed
 		s.notes = append(s.notes, displayQN(sd.sym)+": impact completeness is "+impact.Completeness)
 	}
 	if coverage, note := impactCoverage(impact); coverage == "partial" || impactCallerCoverage(impact) == "partial" {
-		s.unverifiedSeeds = append(s.unverifiedSeeds, displayQN(sd.sym)+": "+note)
+		if s.partial == nil {
+			s.partial = map[string][]string{}
+		}
+		s.partial[note] = append(s.partial[note], displayQN(sd.sym))
 	}
 	if impact.HasHeuristicRefs {
 		s.notes = append(s.notes, displayQN(sd.sym)+": required set includes name-derived "+
@@ -152,20 +195,25 @@ func (s *verifyState) verifyCheckContractSeed(ctx context.Context, sd verifySeed
 			}
 		}
 	}
-	var required []grove.SymbolRecord
+	var required []requiredSite
 	if impact != bc {
-		required = impactSites(impact, false)
+		for _, site := range impactSites(impact, false) {
+			required = append(required, requiredSite{sym: site})
+		}
 	}
 	// Augment a non-empty post-edit set with base-contract survivors the
 	// severed graph no longer links to the seed (Java overload families:
 	// measured 3/30 file catch on jackson-serialize without this).
 	if bc != nil {
-		projected, gaps := baseSites.project(ctx, bc, sd.sym.Name)
+		projected, gaps := baseSites.project(ctx, bc, sd)
 		required = append(required, projected...)
 		s.unverifiedSeeds = append(s.unverifiedSeeds, gaps...)
 	}
+	settled := s.owesNothing(ctx, sd, bc)
 	for _, site := range required {
-		s.verifyCheckRequiredSite(sd, impact, site)
+		if !settled[siteIdentity(site.sym)] {
+			s.verifyCheckRequiredSite(ctx, sd, impact, site)
+		}
 	}
 }
 
@@ -206,9 +254,14 @@ func (s *verifyState) verifyCheckStaleRefs(ctx context.Context, sd verifySeed) {
 
 // verifyCheckRequiredSite reports one required-set site of a seed when the
 // diff did not touch it.
-func (s *verifyState) verifyCheckRequiredSite(sd verifySeed, impact *grove.ChangeImpactResult, site grove.SymbolRecord) {
+func (s *verifyState) verifyCheckRequiredSite(ctx context.Context, sd verifySeed, impact *grove.ChangeImpactResult, req requiredSite) {
+	site := req.sym
 	if site.FilePath == sd.sym.FilePath && site.Span.Start == sd.sym.Span.Start {
 		return // the seed itself
+	}
+	if req.was != "" {
+		s.verifyCheckRelocatedSite(ctx, sd, req)
+		return
 	}
 	// Line-precise: the caller's recorded call lines naming the seed.
 	var callLines []int
@@ -222,7 +275,7 @@ func (s *verifyState) verifyCheckRequiredSite(sd verifySeed, impact *grove.Chang
 			return
 		}
 		for _, ln := range callLines {
-			if !s.callTouched(site.FilePath, ln) {
+			if !s.callTouched(site.FilePath, ln) && !(sd.gone && s.hasTarget(ctx, site, sd.sym.Name, ln)) {
 				if len(sd.changedResults) > 0 && goCallDiscards(s.sourceLine(site.FilePath, ln), sd.sym.Name, sd.changedResults, sd.results) {
 					continue // the changed results are discarded here
 				}
@@ -260,6 +313,38 @@ func (s *verifyState) verifyCheckRequiredSite(sd verifySeed, impact *grove.Chang
 			File: site.FilePath, Line: site.Span.Start, Kind: site.Kind,
 			BecauseOf: sd.reason,
 			Detail:    "in the required change set — file region not touched by the diff",
+		})
+	}
+}
+
+// verifyCheckRelocatedSite reports the calls a renamed or moved caller still
+// makes as it made them before the seed changed.
+func (s *verifyState) verifyCheckRelocatedSite(ctx context.Context, sd verifySeed, req requiredSite) {
+	name := sd.sym.Name
+	if sd.before != nil {
+		name = sd.before.Name
+	}
+	if sd.callsStayValid {
+		return
+	}
+	for _, ln := range req.stale {
+		if sd.gone && s.hasTarget(ctx, req.sym, name, ln) {
+			continue
+		}
+		file := req.sym.FilePath
+		if len(sd.changedResults) > 0 && goCallDiscards(s.sourceLine(file, ln), name, sd.changedResults, sd.results) {
+			continue
+		}
+		key := fmt.Sprintf("%s:%d:%s", file, ln, name)
+		if s.seen[key] || s.staleSeen[key] {
+			continue
+		}
+		s.seen[key] = true
+		s.missed = append(s.missed, missedSite{
+			Symbol: req.sym.Name, QualifiedName: displayQN(req.sym),
+			File: file, Line: ln, Kind: req.sym.Kind,
+			BecauseOf: sd.reason,
+			Detail:    fmt.Sprintf("calls %s at line %d — the same call %s made before the diff renamed or moved it", name, ln, req.was),
 		})
 	}
 }

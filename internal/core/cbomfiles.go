@@ -9,6 +9,7 @@ import (
 	"crypto/ed25519"
 	"crypto/rsa"
 	"crypto/x509"
+	"crypto/x509/pkix"
 	"encoding/asn1"
 	"encoding/base64"
 	"encoding/binary"
@@ -321,49 +322,99 @@ func scanScopedFiles(root string, noTests bool, files []string, skips map[string
 	return mats, sets, named
 }
 
-var rePEMBegin = regexp.MustCompile(`^[\s"'>|,+-]*-----BEGIN ([A-Z0-9 .]+)-----`)
+var rePEMBegin = regexp.MustCompile(`-----BEGIN ([A-Z0-9 .]+)-----`)
 
-// cbomPEMBlocks reads the PEM blocks of a file, wherever they start on
-// their lines: a block inside YAML or a string is indented or quoted, and
-// each of its lines is read without what surrounds the base64.
+const pemMaxLines = 4000
+
+// cbomPEMBlocks reads the PEM blocks of a file, wherever they start: a block
+// inside YAML or a string is indented or quoted, one in JSON is a single line
+// with its line ends written "\n" (a cloud service account's private_key),
+// and each line is read without what surrounds the base64.
 func cbomPEMBlocks(rel string, data []byte) []CBOMMaterial {
 	var out []CBOMMaterial
 	lines := strings.Split(string(data), "\n")
 	for i := 0; i < len(lines); i++ {
-		m := rePEMBegin.FindStringSubmatch(lines[i])
-		if m == nil {
-			continue
-		}
-		kind := m[1]
-		end := "-----END " + kind + "-----"
-		var body []string
-		j := i + 1
-		for ; j < len(lines) && j-i < 4000; j++ {
-			if strings.Contains(lines[j], end) {
+		rest := lines[i]
+		for {
+			at := rePEMBegin.FindStringSubmatchIndex(rest)
+			if at == nil {
 				break
 			}
-			body = append(body, pemBodyLine(lines[j]))
-		}
-		if j >= len(lines) || j-i >= 4000 {
-			continue // no end line: the text names a block, it does not hold one
-		}
-		line := i + 1
-		i = j
-		if strings.HasPrefix(kind, "PGP ") {
-			if mat, ok := cbomPGPBlock(rel, line, kind); ok {
-				out = append(out, mat)
+			kind := rest[at[2]:at[3]]
+			rest = rest[at[1]:]
+			end := "-----END " + kind + "-----"
+			if body, after, ok := strings.Cut(rest, end); ok {
+				if mat, ok := cbomPEMText(rel, i+1, kind, pemEscapes.Replace(body)); ok {
+					out = append(out, mat)
+				}
+				rest = after
+				continue
 			}
-			continue
-		}
-		block, _ := pem.Decode([]byte("-----BEGIN " + kind + "-----\n" + strings.Join(body, "\n") + "\n" + end + "\n"))
-		if block == nil {
-			continue
-		}
-		if mat, ok := cbomPEMBlock(rel, line, block); ok {
-			out = append(out, mat)
+			body := []string{pemBodyLine(rest)}
+			j := i + 1
+			for ; j < len(lines) && j-i < pemMaxLines; j++ {
+				if strings.Contains(lines[j], end) || strings.Contains(lines[j], "-----BEGIN ") {
+					break
+				}
+				body = append(body, pemBodyLine(lines[j]))
+			}
+			if j < len(lines) && strings.Contains(lines[j], end) {
+				if mat, ok := cbomPEMText(rel, i+1, kind, strings.Join(body, "\n")); ok {
+					out = append(out, mat)
+					i = j
+				}
+			}
+			break // with no end line the text names a block, it does not hold one
 		}
 	}
 	return out
+}
+
+// pemEscapes undoes a string literal's line ends: `\n`, and `\\n` where the
+// JSON is itself inside a string.
+var pemEscapes = strings.NewReplacer(`\\r`, "", `\\n`, "\n", `\r`, "", `\n`, "\n", `\/`, "/", `\u002b`, "+", `\u002B`, "+", `\u003d`, "=", `\u003D`, "=")
+
+// cbomPEMText reads one block from the text between its markers.
+func cbomPEMText(rel string, line int, kind, body string) (CBOMMaterial, bool) {
+	if strings.HasPrefix(kind, "PGP ") {
+		return cbomPGPBlock(rel, line, kind)
+	}
+	block, _ := pem.Decode([]byte("-----BEGIN " + kind + "-----\n" + strings.TrimSpace(body) + "\n-----END " + kind + "-----\n"))
+	if block == nil {
+		return CBOMMaterial{}, false
+	}
+	if mat, ok := cbomPEMBlock(rel, line, block); ok {
+		return mat, true
+	}
+	return cbomUnparsedPEM(rel, line, block)
+}
+
+// cbomUnparsedPEM lists a certificate or key this build cannot parse (a
+// negative serial number, which OpenSSL takes and Go does not). It is there,
+// so leaving it out would call the inventory whole. A block that is not even
+// encoded data is a placeholder.
+func cbomUnparsedPEM(rel string, line int, b *pem.Block) (CBOMMaterial, bool) {
+	m := CBOMMaterial{File: rel, Line: line, Format: "PEM"}
+	switch b.Type {
+	case "CERTIFICATE", "TRUSTED CERTIFICATE", "X509 CERTIFICATE":
+		m.Kind, m.Name = "certificate", "certificate"
+	case "CERTIFICATE REQUEST", "NEW CERTIFICATE REQUEST":
+		m.Kind, m.Name = "certificate-request", "certificate request"
+	case "PUBLIC KEY", "RSA PUBLIC KEY":
+		m.Kind, m.Name = "public-key", "public key"
+	case "OPENSSH PRIVATE KEY":
+		m.Kind, m.Name, m.Format = "private-key", "private key", "OpenSSH"
+	case "DH PARAMETERS", "X9.42 DH PARAMETERS":
+		m.Kind, m.Name = "parameters", "Diffie-Hellman parameters"
+	default:
+		return m, false
+	}
+	var seq asn1.RawValue
+	if rest, err := asn1.Unmarshal(b.Bytes, &seq); m.Format == "PEM" && (err != nil || len(rest) > 0 || seq.Tag != asn1.TagSequence) {
+		return m, false
+	}
+	m.Unread = "this build cannot parse it, so its algorithm is not known"
+	return m, true
 }
 
 // pemBodyLine is a line of a PEM block without what a string literal
@@ -679,11 +730,48 @@ func cbomDER(rel string, data []byte) (CBOMMaterial, bool) {
 		m.Kind = "public-key"
 	} else if cbomExplicitECKey(&m, data, true) {
 		m.Kind = "private-key"
+	} else if certificateShape(data) {
+		m.Kind, m.Name = "certificate", "certificate"
+		m.Unread = "this build cannot parse it, so its algorithm is not known"
+		return m, true
+	} else if encryptedPKCS8(data) {
+		m.Kind, m.Encrypted = "private-key", true
+		m.Unread = "the key is stored under a password; its algorithm is inside"
 	} else {
 		return m, false
 	}
 	m.Name = cbomKeyName(m)
 	return m, true
+}
+
+// certificateShape recognises an X.509 certificate by its outer structure:
+// the signed part opens with an explicit version, which a request and a
+// revocation list do not have.
+func certificateShape(data []byte) bool {
+	var c struct {
+		Signed    asn1.RawValue
+		Algorithm pkix.AlgorithmIdentifier
+		Signature asn1.BitString
+	}
+	rest, err := asn1.Unmarshal(data, &c)
+	return err == nil && len(rest) == 0 && len(c.Signed.Bytes) > 0 && c.Signed.Bytes[0] == 0xa0
+}
+
+// encryptedPKCS8 recognises a private key stored under a password: the
+// password scheme's identifier (PKCS #5 or #12), then the encrypted bytes.
+func encryptedPKCS8(data []byte) bool {
+	var p struct {
+		Scheme struct {
+			ID     asn1.ObjectIdentifier
+			Params asn1.RawValue `asn1:"optional"`
+		}
+		Data []byte
+	}
+	if rest, err := asn1.Unmarshal(data, &p); err != nil || len(rest) > 0 || len(p.Data) == 0 {
+		return false
+	}
+	id := p.Scheme.ID.String()
+	return strings.HasPrefix(id, "1.2.840.113549.1.5.") || strings.HasPrefix(id, "1.2.840.113549.1.12.1.")
 }
 
 // sshReader reads the length-prefixed fields of the SSH wire format.

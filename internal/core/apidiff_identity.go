@@ -3,10 +3,10 @@ package core
 import (
 	"bufio"
 	"bytes"
+	"context"
 	"encoding/json"
 	"encoding/xml"
 	"os"
-	"os/exec"
 	"path"
 	"regexp"
 	"strings"
@@ -31,17 +31,16 @@ var apiIdentityManifests = map[string]struct {
 	"pyproject.toml": {"Python project name", pyprojectName},
 }
 
-// apiIdentityChanges compares the identity each changed manifest declares at
-// base with the one in the working tree. A manifest new since base or one
-// that declares no identity on either side is not a change.
-func apiIdentityChanges(root, base string, files []string) []APIChange {
-	var out []APIChange
+// identities compares the identity each changed manifest declares at base with
+// the one in the working tree. A manifest new since base or one that declares
+// no identity on either side is not a change.
+func (d *apiDiffer) identities(ctx context.Context, files []string) {
 	for _, f := range files {
 		m, ok := apiIdentityManifests[path.Base(f)]
 		if !ok {
 			continue
 		}
-		abs, _, err := safePathWithinRoot(root, f)
+		abs, _, err := safePathWithinRoot(d.h.Root, f)
 		if err != nil {
 			continue
 		}
@@ -49,13 +48,17 @@ func apiIdentityChanges(root, base string, files []string) []APIChange {
 		if err != nil {
 			continue
 		}
-		before, after := m.parse(gitShow(root, base, f)), m.parse(now)
+		old, err := d.diff.git.show(ctx, f)
+		if err != nil {
+			d.res.Unverified = append(d.res.Unverified, err.Error())
+			continue
+		}
+		before, after := m.parse(old), m.parse(now)
 		if before == "" || after == "" || before == after {
 			continue
 		}
-		out = append(out, APIChange{Kind: "identity", Symbol: m.what, File: f, Before: before, After: after})
+		d.res.Breaking = append(d.res.Breaking, APIChange{Kind: "identity", Symbol: m.what, File: f, Before: before, After: after})
 	}
-	return out
 }
 
 var goModuleLine = regexp.MustCompile(`(?m)^\s*module\s+"?([^\s"/]+[^\s"]*)"?\s*(//.*)?$`)
@@ -134,19 +137,4 @@ func tomlSectionString(b []byte, section, key string) string {
 		return ""
 	}
 	return ""
-}
-
-// gitUntrackedFiles lists files git does not track and does not ignore.
-func gitUntrackedFiles(root string) map[string]bool {
-	out, err := exec.Command("git", "-C", root, "ls-files", "--others", "--exclude-standard", "-z").Output()
-	if err != nil {
-		return nil
-	}
-	set := map[string]bool{}
-	for _, name := range strings.Split(string(out), "\x00") {
-		if name != "" {
-			set[normalizePath(name)] = true
-		}
-	}
-	return set
 }

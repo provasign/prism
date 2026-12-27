@@ -13,7 +13,7 @@
 package textsearch
 
 import (
-	"bufio"
+	"bytes"
 	"context"
 	"os"
 	"os/exec"
@@ -86,6 +86,9 @@ type Result struct {
 	// one directory to the whole tree returns plausible hits from the wrong
 	// place, which is worse than an error.
 	RejectedPaths []string `json:"rejectedPaths,omitempty"`
+	// Unreadable are files the search could not open: it does not know what
+	// they hold. LargeFiles gives the ones left out for their size.
+	Unreadable []string `json:"unreadable,omitempty"`
 }
 
 // Options bound a search. Zero values get safe defaults.
@@ -137,6 +140,8 @@ type Options struct {
 	// it looks complete. Pair with FilesOnly or Paths unless thousands of
 	// lines are genuinely wanted.
 	Exhaustive bool
+	// AnySize reads files over sizeLimit too (LargeFiles).
+	AnySize bool
 	// FilesOnly is honoured by the CALLER, not by this package: rg
 	// --files-with-matches and grep -l emit bare paths, which breaks the
 	// path:line:text parse every backend shares. The delivery layer drops
@@ -309,30 +314,36 @@ func DefaultExcludedPresent(root string) []ExcludedDir {
 // grep/native fallbacks search MORE than rg would — never less — so the
 // failure mode is extra hits, not silent absence. `prism doctor` reports
 // which backend is active.
-func gitignoreDirs(root string) []string {
+//
+// anywhere are names ignored at any depth; anchored are paths ignored only
+// from the root ("/prism", "build/out"), as git reads a pattern with a slash
+// in it: "/prism", a binary at the root, used to hide cmd/prism as well.
+func gitignoreDirs(root string) (anywhere []string, anchored map[string]bool) {
 	var data []byte
 	for _, name := range []string{".gitignore", ".groveignore"} {
 		if b, err := os.ReadFile(filepath.Join(root, name)); err == nil {
 			data = append(append(data, b...), '\n')
 		}
 	}
-	if len(data) == 0 {
-		return nil
-	}
-	var out []string
+	anchored = map[string]bool{}
 	for _, l := range strings.Split(string(data), "\n") {
 		l = strings.TrimSpace(l)
 		if l == "" || strings.HasPrefix(l, "#") || strings.HasPrefix(l, "!") {
 			continue
 		}
-		l = strings.TrimSuffix(strings.TrimPrefix(l, "/"), "/")
+		l = strings.TrimSuffix(l, "/")
 		// Only plain directory names: a real glob needs a matcher, and
 		// guessing at one would skip files the agent asked about.
-		if l != "" && !strings.ContainsAny(l, "*?[]") {
-			out = append(out, l)
+		name := strings.TrimPrefix(l, "/")
+		switch {
+		case name == "" || strings.ContainsAny(name, "*?[]"):
+		case strings.Contains(l, "/"):
+			anchored[name] = true
+		default:
+			anywhere = append(anywhere, name)
 		}
 	}
-	return out
+	return anywhere, anchored
 }
 
 // maxLineLen truncates pathological lines (minified JS) so one hit cannot
@@ -439,7 +450,7 @@ func search(ctx context.Context, root, pattern string, opts Options) Result {
 			return Result{
 				Backend: counted.Backend, TotalHits: 0, FilesMatched: 0,
 				CountComplete: true, ResultsComplete: len(counted.RejectedPaths) == 0,
-				RejectedPaths: counted.RejectedPaths,
+				RejectedPaths: counted.RejectedPaths, Unreadable: counted.Unreadable,
 			}
 		}
 	}
@@ -547,14 +558,7 @@ func heavyDirs(root string, opts Options) []HeavyDir {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 	defer cancel()
-	args := []string{"--no-config", "--files", "--no-require-git", "--hidden", "--max-filesize", "2M"}
-	for _, d := range searchExcludes(opts) {
-		args = append(args, "--glob", "!"+d+"/")
-	}
-	args = append(args, groveIgnoreArgs(root)...)
-	for _, g := range opts.Glob {
-		args = append(args, "--glob", g)
-	}
+	args := append([]string{"--no-config", "--files", "--no-require-git", "--hidden", "--max-filesize", sizeLimitFlag}, rgScope(root, opts)...)
 	operands, _ := scopeArgs(root, opts.Paths)
 	if len(operands) == 0 {
 		return nil
@@ -827,7 +831,7 @@ func attachContext(root string, hits []Hit, n int) {
 // (not "no matches") and the caller should fall back.
 func runRg(ctx context.Context, root, pattern string, opts Options) (Result, bool) {
 	args := []string{
-		"--no-config", "--line-number", "--no-heading", "--color=never",
+		"--no-config", "--line-number", "--null", "--no-heading", "--color=never",
 		caseFlagRg(opts),
 		// Force the filename onto every line. With a SINGLE FILE operand rg
 		// (and grep) omit it, emitting "988:text" instead of
@@ -855,7 +859,9 @@ func runRg(ctx context.Context, root, pattern string, opts Options) (Result, boo
 		// anchor sets on identical inputs).
 		"--max-count", strconv.Itoa(opts.MaxPerFile),
 		"--max-columns", strconv.Itoa(maxLineLen), "--max-columns-preview",
-		"--max-filesize", "2M",
+	}
+	if !opts.AnySize {
+		args = append(args, "--max-filesize", sizeLimitFlag)
 	}
 	if !regexUsable(pattern, opts) {
 		args = append(args, "--fixed-strings")
@@ -863,21 +869,14 @@ func runRg(ctx context.Context, root, pattern string, opts Options) (Result, boo
 	if opts.Word {
 		args = append(args, "--word-regexp")
 	}
-	// --hidden would otherwise descend into the VCS dir and prism's state.
-	for _, d := range searchExcludes(opts) {
-		args = append(args, "--glob", "!"+d+"/")
-	}
-	args = append(args, groveIgnoreArgs(root)...)
-	for _, g := range opts.Glob {
-		args = append(args, "--glob", g)
-	}
+	args = append(args, rgScope(root, opts)...)
 	operands, rejected := scopeArgs(root, opts.Paths)
 	if len(operands) == 0 {
 		return Result{Backend: "rg", RejectedPaths: rejected}, true
 	}
 	args = append(args, "-e", pattern, "--")
 	args = append(args, operands...)
-	r, ok := runLineTool(ctx, root, bin("rg"), args, nil, "", opts)
+	r, ok := runLineTool(ctx, root, bin("rg"), args, nil, "", opts, nil)
 	r.RejectedPaths = rejected
 	return r, ok
 }
@@ -897,30 +896,43 @@ func runGrep(ctx context.Context, root, pattern string, opts Options) (Result, b
 	if regexUsable(pattern, opts) {
 		mode = "-E"
 	}
-	args := []string{"-rnHI", mode, "--max-count", strconv.Itoa(opts.MaxPerFile)}
+	args := []string{"-rnHI", "--null", mode, "--max-count", strconv.Itoa(opts.MaxPerFile)}
 	if !opts.CaseSensitive {
 		args = append(args, "-i")
 	}
 	if opts.Word {
 		args = append(args, "-w")
 	}
-	for _, d := range append(append([]string{}, searchExcludes(opts)...), gitignoreDirs(root)...) {
+	scope, operands, rejected := grepScope(root, opts)
+	args = append(args, scope...)
+	if len(operands) == 0 {
+		return Result{Backend: "grep", RejectedPaths: rejected}, true
+	}
+	how, stdin := grepPattern(pattern)
+	args = append(append(args, how...), "--")
+	args = append(args, operands...)
+	r, ok := runLineTool(ctx, root, bin("grep"), args, []string{"LC_ALL=C"}, stdin, opts, grepKeeps(root, opts))
+	r.RejectedPaths = rejected
+	return r, ok
+}
+
+// grepScope is the part of a grep command line that selects files, for the
+// line and the count pass alike: what grep can express of the excluded
+// directories and the globs, and the places to search. grepKeeps applies the
+// rest to what comes back.
+func grepScope(root string, opts Options) (args, operands, rejected []string) {
+	anywhere, anchored := gitignoreDirs(root)
+	for _, d := range append(append([]string{}, searchExcludes(opts)...), anywhere...) {
 		args = append(args, "--exclude-dir="+d)
 	}
 	// grep --include matches base names only. A path-shaped glob
 	// ("**/types.py", "tests/**") narrows by its last segment here and is
-	// applied exactly to the parsed hits below; one that has no usable last
-	// segment disables --include so nothing it selects is dropped.
-	pathGlobs := false
+	// applied exactly afterwards; one that has no usable last segment
+	// disables --include so nothing it selects is dropped.
 	var includes []string
 	for _, g := range opts.Glob {
-		if !strings.Contains(g, "/") {
-			includes = append(includes, g)
-			continue
-		}
-		pathGlobs = true
 		last := path.Base(strings.TrimSuffix(g, "/"))
-		if last == "**" || strings.HasSuffix(g, "/") {
+		if strings.Contains(g, "/") && (last == "**" || strings.HasSuffix(g, "/")) {
 			includes = nil
 			break
 		}
@@ -929,25 +941,49 @@ func runGrep(ctx context.Context, root, pattern string, opts Options) (Result, b
 	for _, g := range includes {
 		args = append(args, "--include="+g)
 	}
-	operands, rejected := scopeArgs(root, opts.Paths)
-	if len(operands) == 0 {
-		return Result{Backend: "grep", RejectedPaths: rejected}, true
-	}
-	how, stdin := grepPattern(pattern)
-	args = append(append(args, how...), "--")
-	args = append(args, operands...)
-	r, ok := runLineTool(ctx, root, bin("grep"), args, []string{"LC_ALL=C"}, stdin, opts)
-	r.RejectedPaths = rejected
-	if ok && pathGlobs {
-		kept := r.Hits[:0]
-		for _, h := range r.Hits {
-			if MatchAnyGlob(opts.Glob, h.File) {
-				kept = append(kept, h)
+	operands, rejected = scopeArgs(root, opts.Paths)
+	// --exclude-dir matches a name at any depth, so a directory ignored only
+	// at the root is left out by naming the others.
+	if len(operands) == 1 && operands[0] == "." && len(anchored) > 0 {
+		if entries, err := os.ReadDir(root); err == nil && len(entries) < 1000 {
+			skip := map[string]bool{}
+			for _, d := range append(append([]string{}, searchExcludes(opts)...), anywhere...) {
+				skip[d] = true
+			}
+			var named []string
+			for _, e := range entries {
+				// grep -r follows no link it finds, and every link it is given.
+				if e.Type()&os.ModeSymlink != 0 || e.IsDir() && (skip[e.Name()] || anchored[e.Name()]) {
+					continue
+				}
+				named = append(named, "./"+e.Name())
+			}
+			if len(named) > 0 {
+				operands = named
 			}
 		}
-		r.Hits = kept
 	}
-	return r, ok
+	return args, operands, rejected
+}
+
+// grepKeeps is the rest of the scope: whole-path globs, and directories
+// ignored from the root. A path the caller names is searched either way.
+func grepKeeps(root string, opts Options) func(file string) bool {
+	var dirs []string
+	if len(opts.Paths) == 0 {
+		_, anchored := gitignoreDirs(root)
+		for d := range anchored {
+			dirs = append(dirs, d+"/")
+		}
+	}
+	return func(file string) bool {
+		for _, d := range dirs {
+			if strings.HasPrefix(file, d) {
+				return false
+			}
+		}
+		return len(opts.Glob) == 0 || MatchAnyGlob(opts.Glob, file)
+	}
 }
 
 // grepPatternOnStdin: grep gets its pattern on standard input, not on the
@@ -967,11 +1003,13 @@ func grepPattern(pattern string) (args []string, stdin string) {
 	return []string{"-e", pattern}, ""
 }
 
-// runLineTool runs an external searcher emitting `path:line:text` lines and
-// parses them into Hits. Exit code 1 with empty output is "no matches", a
-// success. Anything else that produced no parseable output is a failure and
-// the caller falls back to the native scanner.
-func runLineTool(ctx context.Context, root, bin string, args, extraEnv []string, stdin string, opts Options) (Result, bool) {
+// runLineTool runs an external searcher emitting `path NUL line:text` lines
+// and parses them into Hits. Exit code 1 with empty output is "no matches", a
+// success, and exit code 2 may only say that some file could not be read.
+// Anything else that produced no parseable output is a failure and the caller
+// falls back to the native scanner. keep, when given, drops files before any
+// cap counts them.
+func runLineTool(ctx context.Context, root, bin string, args, extraEnv []string, stdin string, opts Options, keep func(string) bool) (Result, bool) {
 	cmd := exec.CommandContext(ctx, bin, args...)
 	cmd.Dir = root
 	if stdin != "" {
@@ -980,23 +1018,35 @@ func runLineTool(ctx context.Context, root, bin string, args, extraEnv []string,
 	if extraEnv != nil {
 		cmd.Env = append(cmd.Environ(), extraEnv...)
 	}
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
 	out, err := cmd.Output()
 	res := Result{Backend: filepath.Base(bin)}
-	sc := bufio.NewScanner(strings.NewReader(string(out)))
-	sc.Buffer(make([]byte, 1024*1024), 1024*1024)
 	files := map[string]bool{}
-	for sc.Scan() {
-		parts := strings.SplitN(sc.Text(), ":", 3)
-		if len(parts) != 3 {
+	for len(out) > 0 {
+		row, rest, _ := bytes.Cut(out, []byte("\n"))
+		out = rest
+		// The name ends at the NUL: it may hold a ":" itself.
+		name, tail, ok := strings.Cut(string(row), "\x00")
+		if !ok {
+			if name, tail, ok = strings.Cut(string(row), ":"); !ok {
+				continue
+			}
+		}
+		number, text, ok := strings.Cut(tail, ":")
+		if !ok {
 			continue
 		}
-		ln, aerr := strconv.Atoi(parts[1])
+		ln, aerr := strconv.Atoi(number)
 		if aerr != nil || ln < 1 {
 			continue
 		}
 		// Scoped operands such as './.' can produce '././file'; graph paths
 		// use the canonical repo-relative spelling, not a single-prefix trim.
-		file := filepath.ToSlash(filepath.Clean(parts[0]))
+		file := filepath.ToSlash(filepath.Clean(name))
+		if keep != nil && !keep(file) {
+			continue
+		}
 		// Count EVERY match, then keep the first MaxHits. The loop used to
 		// break at the cap, so a truncated result reported `truncated: true`
 		// with no denominator -- an agent could not tell 22-of-25 from
@@ -1005,7 +1055,7 @@ func runLineTool(ctx context.Context, root, bin string, args, extraEnv []string,
 		// is the one thing this package is not allowed to do.
 		res.TotalHits++
 		files[file] = true
-		res.Hits = append(res.Hits, Hit{File: file, Line: ln, Text: truncateLine(parts[2])})
+		res.Hits = append(res.Hits, Hit{File: file, Line: ln, Text: truncateLine(text)})
 	}
 	// The searcher emits files in completion order (rg runs unsorted for
 	// speed; grep -r follows directory order). Sort in rg's --sort path
@@ -1025,6 +1075,12 @@ func runLineTool(ctx context.Context, root, bin string, args, extraEnv []string,
 	// A searcher can emit partial output before the deadline kills it. Those
 	// hits are useful, but they must never look like a complete inventory.
 	res.TimedOut = ctx.Err() != nil
+	if err != nil {
+		if unread, ok := readFailures(stderr.String()); ok {
+			res.Unreadable = unread
+			return res, true
+		}
+	}
 	if err != nil && len(res.Hits) == 0 {
 		if ee, ok := err.(*exec.ExitError); ok && ee.ExitCode() == 1 {
 			return res, true // exit 1 = no matches: a real, empty answer

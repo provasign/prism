@@ -36,6 +36,7 @@ var searchTextFields = map[string]bool{
 	"countComplete":    true,
 	"caseSensitive":    true,
 	"notSearched":      true,
+	"searchGaps":       true,
 	"resultsComplete":  true,
 	"inlineBodies":     true,
 	"searchLeads":      true,
@@ -275,25 +276,37 @@ func renderContextHits(b *strings.Builder, file string, hits []any, seen map[str
 	return dup, true
 }
 
-// Returns false on any field it does not know how to render, so the caller
-// falls back to JSON rather than silently dropping content.
-func renderOneSearchText(b *strings.Builder, m map[string]any, seen map[string]bool) bool {
+// writeSearchCoverage says how much of the repository an answer speaks for:
+// how many matches there are when that is known, and what was not searched.
+func writeSearchCoverage(b *strings.Builder, m map[string]any) {
 	if complete, _ := m["resultsComplete"].(bool); complete {
 		if total, ok := m["totalHits"].(int); ok && total > 0 {
 			files, _ := m["filesMatched"].(int)
-			// "exact" only when case was matched exactly (BUG-10).
 			// "exact" only for a case-sensitive search (BUG-10); the default
 			// ignores case and says plain "matches".
 			kind := "matches"
 			if cs, _ := m["caseSensitive"].(bool); cs {
 				kind = "exact matches"
 			}
-			fmt.Fprintf(b, "// COMPLETE — %d %s across %d %s\n", total, kind, files, textMatchFileWord(files))
+			head := "COMPLETE — "
+			if hasKey(m, "searchGaps") {
+				head = "in the files searched: " // the next line names the others
+			}
+			fmt.Fprintf(b, "// %s%d %s across %d %s\n", head, total, kind, files, textMatchFileWord(files))
 		}
+	}
+	if gaps, _ := m["searchGaps"].(string); gaps != "" {
+		fmt.Fprintf(b, "// %s\n", gaps)
 	}
 	if ns := notSearchedLine(m["notSearched"]); ns != "" {
 		fmt.Fprintf(b, "// %s\n", ns)
 	}
+}
+
+// Returns false on any field it does not know how to render, so the caller
+// falls back to JSON rather than silently dropping content.
+func renderOneSearchText(b *strings.Builder, m map[string]any, seen map[string]bool) bool {
+	writeSearchCoverage(b, m)
 	// The graph's one-line reading of the term comes FIRST. It used to trail
 	// the hit list; measured 2026-09-05 (dubbo retest transcript): the
 	// field→type headline sat at byte 3399 of a 5292-byte result, after 170

@@ -355,8 +355,9 @@ var commandTable = []*command{
                                   renamed, interface gained a member, added, and a
                                   changed package identity (Go module path, npm
                                   name, Maven coordinates, crate or Python project
-                                  name); a verdict (breaking | additions-only |
-                                  compatible) with in-repo callers. Exit 1 if breaking.
+                                  name); a verdict (breaking | unverified |
+                                  additions-only | compatible) with in-repo callers.
+                                  Exit 1 if breaking, 3 if a file could not be compared.
                                   Untracked files are left out; [--include-untracked]
                                   [--format text|json] ([--json] = --format json)
 `},
@@ -492,8 +493,9 @@ var commandTable = []*command{
                                   against --base REF; facts with site lists, no LLM.
                                   [--format text|github|sarif|json] [--json] [--untrusted|--trusted]
                                   Exits 1 on a finding in ci_fail_on (prism.yaml of the BASE
-                                  revision; default missed_sites, arch), 3 when compiler-backed
-                                  analysis did not run
+                                  revision; default missed_sites, arch; also unverified, none),
+                                  3 when compiler-backed analysis did not run. What it could
+                                  not verify is listed (verdict review)
 `},
 	{name: "trust", run: cmdTrustCommand, help: `  prism trust [dir]               Let indexing run this repository's own build tools
                                   (Maven/Gradle, its typescript, rust-analyzer, go toolchain)

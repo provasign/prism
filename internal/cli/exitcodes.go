@@ -26,7 +26,8 @@ const exitCodesHelp = `prism exit codes
   1   finding: verify incomplete, arch violation, rename-plan collision
   2   usage error (bad flag, missing argument, not a git repository,
       an invalid search --regex pattern)
-  3   degraded: answered, but compiler-backed analysis did not run (index)
+  3   degraded: answered, but compiler-backed analysis did not run (index, ci),
+      or part of the change could not be compared (api-diff)
   4   not found: no symbol, file or component by that name
       (lookup, node, resolve, edges, references, read, change-impact,
       missing-implementations, rename-plan, map --component)

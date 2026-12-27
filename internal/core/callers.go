@@ -18,6 +18,8 @@ const (
 	callersDefaultDepth = 3
 	callersMaxDepth     = 6
 	callersMaxNodes     = 200
+	callPathMaxHops     = 12
+	callPathMaxNodes    = 20000
 	precisionTier       = 0.9 // edge confidence at or above: resolved
 )
 
@@ -231,10 +233,8 @@ func (h *Handler) toolCallers(ctx context.Context, args map[string]any) (any, er
 	if name == "" {
 		return nil, errors.New("name is required")
 	}
-	depth := intArg(args, "depth", callersDefaultDepth)
-	if depth < 1 {
-		depth = 1
-	}
+	asked := intArg(args, "depth", callersDefaultDepth)
+	depth := max(asked, 1)
 	if depth > callersMaxDepth {
 		depth = callersMaxDepth
 	}
@@ -280,10 +280,18 @@ func (h *Handler) toolCallers(ctx context.Context, args map[string]any) (any, er
 		frontier = next
 	}
 	out := map[string]any{"name": label, "file": file, "line": line, "depth": depth, "nodes": nodes, "count": len(nodes)}
-	if capped {
+	// Every limit reached is said: a list that ends at one reads as all of
+	// the callers otherwise.
+	switch {
+	case capped:
 		out["note"] = fmt.Sprintf("stopped at %d callers; narrow with --depth", callersMaxNodes)
-	} else if len(frontier) > 0 && depth < callersMaxDepth {
-		out["note"] = fmt.Sprintf("stopped at depth %d; --depth %d walks one level further", depth, min(depth+1, callersMaxDepth))
+	case len(frontier) > 0 && depth < callersMaxDepth:
+		out["note"] = fmt.Sprintf("stopped at depth %d; --depth %d walks one level further", depth, depth+1)
+	case len(frontier) > 0:
+		out["note"] = fmt.Sprintf("stopped at depth %d, the most this walks; run prism callers on one of the last to go further", depth)
+	}
+	if note, _ := out["note"].(string); asked > callersMaxDepth && note != "" && !capped {
+		out["note"] = fmt.Sprintf("--depth %d was asked for: %s", asked, note)
 	}
 	return out, nil
 }
@@ -311,8 +319,8 @@ func (h *Handler) toolCallPath(ctx context.Context, args map[string]any) (any, e
 	prev := map[string]hop{toID: {}}
 	frontier := []string{toID}
 	found := fromID == toID
-	visited := 0
-	for d := 0; d < callersMaxDepth*2 && len(frontier) > 0 && !found; d++ {
+	capped := false
+	for d := 0; d < callPathMaxHops && len(frontier) > 0 && !found && !capped; d++ {
 		var next []string
 		for _, id := range frontier {
 			edges, via, err := h.incomingCalls(ctx, id)
@@ -327,14 +335,13 @@ func (h *Handler) toolCallPath(ctx context.Context, args map[string]any) (any, e
 					continue
 				}
 				prev[e.ID] = hop{rec: e, parent: id, via: via[e.ID]}
-				visited++
 				if e.ID == fromID {
 					found = true
 					break
 				}
 				next = append(next, e.ID)
 			}
-			if found || visited > callersMaxNodes*10 {
+			if capped = len(prev) > callPathMaxNodes; found || capped {
 				break
 			}
 		}
@@ -343,7 +350,15 @@ func (h *Handler) toolCallPath(ctx context.Context, args map[string]any) (any, e
 	out := map[string]any{"from": fromLabel, "to": toLabel}
 	if !found {
 		out["path"] = []map[string]any{}
-		out["note"] = fmt.Sprintf("no resolved call path from %s to %s within %d hops", fromLabel, toLabel, callersMaxDepth*2)
+		note := fmt.Sprintf("no resolved call path from %s to %s", fromLabel, toLabel)
+		switch {
+		case capped:
+			// Not "there is none": the search did not finish.
+			note = fmt.Sprintf("no call path from %s to %s found among the first %d functions that reach %s; the search stopped there, so there may be one", fromLabel, toLabel, callPathMaxNodes, toLabel)
+		case len(frontier) > 0:
+			note += fmt.Sprintf(" within %d hops, the most this follows", callPathMaxHops)
+		}
+		out["note"] = note
 		return out, nil
 	}
 	var chain []map[string]any
@@ -370,8 +385,10 @@ func renderCallersText(out map[string]any) string {
 	var b strings.Builder
 	nodes, _ := out["nodes"].([]callerNode)
 	fmt.Fprintf(&b, "// %v — %d transitive caller(s), depth %v\n", out["name"], len(nodes), out["depth"])
-	if note, _ := out["note"].(string); note != "" {
-		fmt.Fprintf(&b, "// %s\n", note)
+	for _, k := range []string{"note", "staleWarning"} {
+		if note, _ := out[k].(string); note != "" {
+			fmt.Fprintf(&b, "// %s\n", note)
+		}
 	}
 	children := map[string][]callerNode{}
 	for _, n := range nodes {
@@ -412,6 +429,9 @@ func renderCallersText(out map[string]any) string {
 func renderCallPathText(out map[string]any) string {
 	var b strings.Builder
 	chain, _ := out["path"].([]map[string]any)
+	if note, _ := out["staleWarning"].(string); note != "" {
+		fmt.Fprintf(&b, "// %s\n", note)
+	}
 	if len(chain) == 0 {
 		fmt.Fprintf(&b, "// %v -> %v: %v\n", out["from"], out["to"], out["note"])
 		return b.String()

@@ -290,7 +290,7 @@ func TestTestPlanEnclosingAndHeuristicFallback(t *testing.T) {
 
 func TestTestPlanInterfaces(t *testing.T) {
 	for _, base := range []string{"--output=x", "", "HEAD\n--stat"} {
-		if _, err := testPlanChanges(t.Context(), t.TempDir(), base); err == nil {
+		if _, _, _, err := testPlanChanges(t.Context(), t.TempDir(), base); err == nil {
 			t.Fatalf("accepted base %q", base)
 		}
 	}

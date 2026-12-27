@@ -28,18 +28,24 @@ func (h *Handler) toolReferences(ctx context.Context, args map[string]any) (any,
 		if file != "" {
 			ciArgs["file"] = file
 		}
-		ci, err := h.toolChangeImpact(ctx, ciArgs)
+		siteCtx, sites := withEditSites(ctx)
+		ci, err := h.toolChangeImpact(siteCtx, ciArgs)
 		if err != nil {
 			return nil, err
 		}
 		if m, ok := ci.(map[string]any); ok {
-			if rows := anySlice(m["editSites"]); len(rows) > 0 {
+			// One row per site however many there are: change-impact's own rows
+			// become one per file past editSitesMax, and a kind cannot be read
+			// off those.
+			rows := make([]any, 0, len(*sites))
+			for _, e := range *sites {
+				rows = append(rows, editSiteText(e))
+			}
+			if len(rows) > 0 {
+				m["editSites"] = rows
 				rows = append(rows, h.typeUseRows(ctx, m)...)
 				kinds := referenceKinds(m, rows)
-				count := impactEditSiteCount(m)
-				if extra := len(rows) - len(anySlice(m["editSites"])); extra > 0 {
-					count += extra
-				}
+				count := len(rows)
 				if want := referenceKindFilter(args); len(want) > 0 {
 					var kept []any
 					for _, r := range rows {

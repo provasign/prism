@@ -16,203 +16,20 @@ package core
 // is the deterministic check of it. Verdict: complete | incomplete | clean.
 
 import (
-	"bufio"
 	"context"
-	"errors"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"sort"
-	"strconv"
 	"strings"
 	"unicode"
 
+	"github.com/provasign/prism/v2/internal/config"
 	"github.com/provasign/prism/v2/internal/grove"
 	"github.com/provasign/prism/v2/internal/textsearch"
 	"github.com/provasign/prism/v2/internal/view"
 )
-
-type lineRange struct{ start, end int }
-
-// gitRefRe constrains a caller-supplied git base to characters that appear in
-// real revision specifiers (branches, tags, SHAs, HEAD~3, origin/main,
-// v1.2.3^{commit}). It deliberately EXCLUDES a leading '-' and the '=' and
-// whitespace that git-diff option injection needs.
-var gitRefRe = regexp.MustCompile(`^[A-Za-z0-9_./^~@{}:-]+$`)
-
-// validGitBase rejects a base ref before it is placed on a git command line.
-// `base` is an agent/MCP-controlled parameter (prism_verify / prism_prepare);
-// without this, a value like "--output=/path" is parsed by `git diff` as an
-// option (it sits before the "--" separator) and truncates/overwrites an
-// arbitrary file — an arbitrary-write primitive from untrusted input. The
-// leading-'-' rejection is the load-bearing check; the charset is hardening.
-func validGitBase(base string) bool {
-	return base != "" && !strings.HasPrefix(base, "-") && gitRefRe.MatchString(base)
-}
-
-// gitPrefix returns the work-root's path relative to the git repository root
-// ("" when they coincide). Diff and show paths are repo-root-relative; every
-// symbol path Prism holds is work-root-relative — a corpus rooted in a
-// subdirectory (guava/guava) silently mismatches every path without this
-// (measured: verify passed "complete" on guava with 38 forgotten files
-// because gitShow returned nil for every changed file).
-func gitPrefix(root string) string {
-	out, err := exec.Command("git", "-C", root, "rev-parse", "--show-prefix").Output()
-	if err != nil {
-		return ""
-	}
-	return strings.TrimSpace(string(out))
-}
-
-// gitChangedRanges parses `git diff --unified=0 <base>` into after-side
-// changed line ranges per file (work-root-relative paths), then adds untracked
-// non-ignored files as whole-file ranges. A pure deletion is recorded as an
-// empty range between the two after-side lines it sat between.
-// gitDiffError names why a git diff against base failed. Outside a
-// repository git diff falls back to --no-index and exits 129 with its
-// usage text; an unknown ref exits 128. Both used to surface as a bare
-// "exit status N" (BUG-16).
-func gitDiffError(root, base string, err error) error {
-	var ee *exec.ExitError
-	if !errors.As(err, &ee) {
-		return fmt.Errorf("git diff %s: %w", base, err)
-	}
-	if out, rerr := exec.Command("git", "-C", root, "rev-parse", "--is-inside-work-tree").Output(); rerr != nil || strings.TrimSpace(string(out)) != "true" {
-		return fmt.Errorf("not a git repository: %s (verify and test-plan compare the working tree with a git ref)", root)
-	}
-	if ee.ExitCode() == 128 {
-		if verr := exec.Command("git", "-C", root, "rev-parse", "--verify", "--quiet", "--end-of-options", base+"^{commit}").Run(); verr != nil {
-			return fmt.Errorf("unknown revision %q: pass a branch, tag or commit with --base", base)
-		}
-	}
-	msg := strings.TrimSpace(string(ee.Stderr))
-	if i := strings.IndexByte(msg, '\n'); i >= 0 {
-		msg = msg[:i]
-	}
-	if msg == "" {
-		msg = err.Error()
-	}
-	return fmt.Errorf("git diff %s: %s", base, msg)
-}
-
-func gitChangedRanges(root, base string) (map[string][]lineRange, error) {
-	if !validGitBase(base) {
-		return nil, fmt.Errorf("invalid git base ref")
-	}
-	// --end-of-options: belt-and-suspenders so a ref that slipped the charset
-	// check can never be parsed as a git-diff option (arbitrary-write via
-	// --output=). validGitBase is the primary guard; this is defense in depth.
-	cmd := exec.Command("git", "-C", root, "diff", "--unified=0", "--no-color", "--no-ext-diff", "--no-textconv", "--end-of-options", base, "--", ".")
-	out, err := cmd.Output()
-	if err != nil {
-		return nil, gitDiffError(root, base, err)
-	}
-	prefix := gitPrefix(root)
-	changed := map[string][]lineRange{}
-	var cur string
-	sc := bufio.NewScanner(strings.NewReader(string(out)))
-	sc.Buffer(make([]byte, 1024*1024), 1024*1024)
-	for sc.Scan() {
-		line := sc.Text()
-		switch {
-		case strings.HasPrefix(line, "+++ b/"):
-			cur = strings.TrimPrefix(strings.TrimPrefix(line, "+++ b/"), prefix)
-		case strings.HasPrefix(line, "+++ /dev/null"):
-			cur = "" // deleted file: no after side to touch-check
-		case strings.HasPrefix(line, "@@ ") && cur != "":
-			// @@ -l[,s] +c[,d] @@
-			fields := strings.Fields(line)
-			for _, f := range fields[1:] {
-				if !strings.HasPrefix(f, "+") {
-					continue
-				}
-				nums := strings.SplitN(strings.TrimPrefix(f, "+"), ",", 2)
-				c, _ := strconv.Atoi(nums[0])
-				d := 1
-				if len(nums) == 2 {
-					d, _ = strconv.Atoi(nums[1])
-				}
-				if d == 0 {
-					// Pure deletion after line c: an empty range between
-					// c and c+1. No line was edited, so lineTouched never
-					// matches it; a span that holds both c and c+1 (a
-					// deletion inside a body) still overlaps it. Marking
-					// line c itself hid an untouched caller on the line
-					// above a removed function (C# and Kotlin fixtures,
-					// GAP-11, 2026-11-28).
-					if c < 0 {
-						c = 0
-					}
-					changed[cur] = append(changed[cur], lineRange{c + 1, c})
-				} else {
-					changed[cur] = append(changed[cur], lineRange{c, c + d - 1})
-				}
-				break
-			}
-		}
-	}
-	untracked, err := exec.Command("git", "-C", root, "ls-files", "--others",
-		"--exclude-standard", "-z", "--", ".").Output()
-	if err != nil {
-		return nil, fmt.Errorf("git ls-files --others: %w", err)
-	}
-	for _, name := range strings.Split(string(untracked), "\x00") {
-		if name == "" {
-			continue
-		}
-		rel := strings.TrimPrefix(name, prefix)
-		if rel == ".grove" || strings.HasPrefix(rel, ".grove/") {
-			continue // verifier/index state, created by the refresh above
-		}
-		content, readErr := os.ReadFile(filepath.Join(root, filepath.FromSlash(rel)))
-		if readErr != nil {
-			return nil, fmt.Errorf("read untracked file %s: %w", rel, readErr)
-		}
-		end := strings.Count(string(content), "\n") + 1
-		changed[rel] = []lineRange{{start: 1, end: end}}
-	}
-	return changed, nil
-}
-
-// gitDeletedFiles lists files removed relative to base (work-root-relative).
-//
-// gitChangedRanges cannot see them: a deletion's after-side is /dev/null, so
-// the file never becomes a key in its map. That made a deletion-only change
-// read as verdict "clean" with exit 0 (measured: deleting a file whose
-// functions were still called verified clean), and it hid the old path of a
-// moved file, so `git mv` + a signature change was entirely unverified.
-func gitDeletedFiles(root, base string) []string {
-	if !validGitBase(base) {
-		return nil
-	}
-	out, err := exec.Command("git", "-C", root, "diff", "--name-only",
-		"--diff-filter=D", "--no-color", "--end-of-options", base, "--", ".").Output()
-	if err != nil {
-		return nil
-	}
-	prefix := gitPrefix(root)
-	var files []string
-	for _, l := range strings.Split(strings.TrimSpace(string(out)), "\n") {
-		if l = strings.TrimSpace(l); l != "" {
-			files = append(files, strings.TrimPrefix(l, prefix))
-		}
-	}
-	sort.Strings(files)
-	return files
-}
-
-func gitShow(root, base, relPath string) []byte {
-	if !validGitBase(base) {
-		return nil
-	}
-	out, err := exec.Command("git", "-C", root, "show", "--end-of-options", base+":"+gitPrefix(root)+relPath).Output()
-	if err != nil {
-		return nil // new file at base, or not tracked
-	}
-	return out
-}
 
 func touched(changed map[string][]lineRange, file string, span grove.SpanInfo) bool {
 	for _, r := range changed[file] {
@@ -262,7 +79,7 @@ func missedSiteMaps(ms []missedSite) []map[string]any {
 }
 
 func (h *Handler) toolVerify(ctx context.Context, args map[string]any) (any, error) {
-	base := stringArg(args, "base", "HEAD")
+	baseName := stringArg(args, "base", "HEAD")
 	strict := boolArg(args, "strict")
 
 	// FAST PATH — removed_symbols: a cheap mid-loop residual-reference
@@ -292,13 +109,18 @@ func (h *Handler) toolVerify(ctx context.Context, args map[string]any) (any, err
 		refreshErrors = indexed.Errors
 	}
 
-	changed, deletedFiles, err := verifyDiff(h.Root, base)
+	base, err := openGitBase(ctx, h.Root, baseName)
 	if err != nil {
 		return nil, err
 	}
-	if len(changed) == 0 && len(deletedFiles) == 0 {
-		return map[string]any{"verdict": "clean", "base": base,
-			"gateFailure": false, "note": "no changes vs " + base}, nil
+	diff, err := verifyDiff(ctx, base)
+	if err != nil {
+		return nil, err
+	}
+	changed, deletedFiles := diff.ranges, diff.deleted()
+	if len(diff.status) == 0 && len(diff.notCompared()) == 0 {
+		return map[string]any{"verdict": "clean", "base": baseName,
+			"gateFailure": false, "note": "no changes vs " + baseName}, nil
 	}
 	changedFiles := make([]string, 0, len(changed))
 	for f := range changed {
@@ -312,8 +134,10 @@ func (h *Handler) toolVerify(ctx context.Context, args map[string]any) (any, err
 		staleNote = "index refresh incomplete: " + strings.Join(errs, "; ")
 	}
 
-	s := &verifyState{h: h, base: base, changed: changed,
+	s := &verifyState{h: h, git: base, changed: changed,
 		seen: map[string]bool{}, staleSeen: map[string]bool{}}
+	s.unverifiedSeeds = append(s.unverifiedSeeds, diff.notCompared()...)
+	s.unverifiedSeeds = append(s.unverifiedSeeds, base.notSeen(ctx, diff)...)
 	// 1) Seed stage: which changed symbols altered their contract?
 	s.verifyCollectSeeds(ctx, changedFiles, deletedFiles)
 
@@ -341,7 +165,8 @@ func (s *verifyState) verifyReport(ctx context.Context, strict bool, changedFile
 	// file-level — a pre-existing edge elsewhere in a touched file must not
 	// fire). No base-graph comparison is performed, so these are candidates
 	// for review, never asserted as "introduced".
-	newDeps, archStatus, archIntroduced, depErr := h.verifyDependencies(ctx, s.changed)
+	newDeps, archStatus, archIntroduced, archProblems, depErr := s.verifyDependencies(ctx)
+	s.unverifiedSeeds = append(s.unverifiedSeeds, archProblems...)
 	if depErr != nil {
 		// FAIL CLOSED: without the graph, neither new cross-component
 		// dependencies nor arch rules were checked. Silently reporting
@@ -364,7 +189,7 @@ func (s *verifyState) verifyReport(ctx context.Context, strict bool, changedFile
 	result := map[string]any{
 		"verdict":           verdict,
 		"gateFailure":       verdict == "incomplete" || (strict && (verdict == "review" || linkedOut["linkedVerdict"] != nil)),
-		"base":              s.base,
+		"base":              s.git.name,
 		"changedFiles":      changedFiles,
 		"signatureChanges":  sigChanges,
 		"missedSites":       missedSiteMaps(s.missed),
@@ -462,31 +287,18 @@ func methodLeafInSig(sig string) string {
 }
 
 // blockText returns a declaration block's source text: the symbol's RawText
-// when the record carries it, else the span lines sliced from the base
-// version (git show) or the working tree.
-func blockText(root, base, relPath string, sym *grove.SymbolRecord, fromBase bool) string {
+// when the record carries it, else its lines of the file's text.
+func blockText(sym *grove.SymbolRecord, content string) string {
 	if sym == nil {
 		return ""
 	}
 	if sym.RawText != "" {
 		return sym.RawText
 	}
-	var content []byte
-	if fromBase {
-		content = gitShow(root, base, relPath)
-	} else {
-		// os.ReadFile through the root check, not `cat` (unix-only, and
-		// empty on Windows; SEC-07).
-		if abs, _, err := safePathWithinRoot(root, relPath); err == nil {
-			if out, err := os.ReadFile(abs); err == nil {
-				content = out
-			}
-		}
-	}
-	if content == nil {
+	if content == "" {
 		return ""
 	}
-	lines := strings.Split(string(content), "\n")
+	lines := strings.Split(content, "\n")
 	s, e := sym.Span.Start-1, sym.Span.End
 	if s < 0 || s >= len(lines) {
 		return ""
@@ -926,7 +738,10 @@ func (h *Handler) verifyRemovedSymbols(ctx context.Context, syms []string) (any,
 		// final identifier instead and say so; some of its lines may name a
 		// different symbol of the same name.
 		needle := removedSymbolIdentifier(s)
-		r := textsearch.Search(ctx, h.Root, needle, textsearch.Options{Exhaustive: true})
+		r := textsearch.Search(ctx, h.Root, needle, textsearch.Options{Exhaustive: true, AnySize: true})
+		if len(r.Unreadable) > 0 {
+			return nil, fmt.Errorf("removed-symbol check for %q is incomplete: could not read %s", s, namesUpTo(r.Unreadable, searchGapsShown))
+		}
 		// Exhaustive search still has a 10,000-hit per-file cap, a 100,000-hit
 		// total cap, and a deadline. A file at the per-file cap may hide an
 		// exact mention after thousands of longer-name matches.
@@ -998,43 +813,19 @@ func (h *Handler) verifyRemovedSymbols(ctx context.Context, syms []string) (any,
 	if clean == len(syms) {
 		verdict = "clean — no exact identifier mentions remain"
 	}
-	// Linked repositories: the same whole-identifier pass, counted per
-	// repository. A removal that is clean here and still named by a
-	// consumer is not clean.
-	var linkedLines []string
-	linkedMentions := 0
-	if h.Workspace != nil {
-		for _, r := range h.Workspace.Roots {
-			if why := r.Unusable(); why != "" {
-				linkedLines = append(linkedLines, fmt.Sprintf("%s (%s): NOT SEARCHED: %s", r.ID, h.Workspace.DisplayPath(r), shortReason(why)))
-			}
-		}
-		for _, r := range h.Workspace.Linked() {
-			var parts []string
-			for _, sym := range syms {
-				c := textsearch.Count(ctx, r.Path, `\b`+regexp.QuoteMeta(removedSymbolIdentifier(sym))+`\b`,
-					textsearch.Options{Regex: true, CaseSensitive: true})
-				if c.TotalHits > 0 {
-					linkedMentions += c.TotalHits
-					parts = append(parts, fmt.Sprintf("%s %d line(s) in %d file(s)", sym, c.TotalHits, c.FilesMatched))
-				}
-			}
-			if len(parts) > 0 {
-				linkedLines = append(linkedLines, fmt.Sprintf("%s (%s): %s", r.ID, h.Workspace.DisplayPath(r), strings.Join(parts, "; ")))
-			}
-		}
-		if linkedMentions > 0 {
-			if clean == len(syms) {
-				verdict = "clean in this repository; linked repositories still name the removed identifiers"
-			} else {
-				verdict += "; linked repositories name them too"
-			}
-		}
+	linked := h.removedInLinked(ctx, syms)
+	switch {
+	case linked.mentions > 0 && clean == len(syms):
+		verdict = "clean in this repository; linked repositories still name the removed identifiers"
+	case linked.mentions > 0:
+		verdict += "; linked repositories name them too"
+	case linked.unread > 0:
+		verdict += "; linked repositories were NOT all searched"
 	}
 	result := map[string]any{
 		"mode":        "removed_symbols",
 		"verdict":     verdict,
-		"gateFailure": clean != len(syms) || linkedMentions > 0,
+		"gateFailure": clean != len(syms) || linked.mentions > 0 || linked.unread > 0,
 		"clean":       clean,
 		"checked":     len(syms),
 		"residuals":   out,
@@ -1042,10 +833,48 @@ func (h *Handler) verifyRemovedSymbols(ctx context.Context, syms []string) (any,
 			"Mentions are not proof of live code references; inspect reported sites. Full verify is optional when " +
 			"build/typecheck does not cover affected callers.",
 	}
-	if len(linkedLines) > 0 {
-		result["linked"] = linkedLines
+	if len(linked.lines) > 0 {
+		result["linked"] = linked.lines
 	}
 	return result, nil
+}
+
+type removedLinked struct {
+	lines            []string
+	mentions, unread int
+}
+
+// removedInLinked is the same whole-identifier pass over the linked
+// repositories, counted per repository. A removal that is clean here and
+// still named by a consumer is not clean.
+func (h *Handler) removedInLinked(ctx context.Context, syms []string) (out removedLinked) {
+	if h.Workspace == nil {
+		return out
+	}
+	for _, r := range h.Workspace.Roots {
+		if why := r.Unusable(); why != "" {
+			out.lines = append(out.lines, fmt.Sprintf("%s (%s): NOT SEARCHED: %s", r.ID, h.Workspace.DisplayPath(r), shortReason(why)))
+		}
+	}
+	for _, r := range h.Workspace.Linked() {
+		var parts []string
+		for _, sym := range syms {
+			c := textsearch.Count(ctx, r.Path, `\b`+regexp.QuoteMeta(removedSymbolIdentifier(sym))+`\b`,
+				textsearch.Options{Regex: true, CaseSensitive: true, AnySize: true})
+			if !c.Complete || len(c.Unreadable) > 0 {
+				out.unread++
+				parts = append(parts, sym+": NOT fully searched")
+			}
+			if c.TotalHits > 0 {
+				out.mentions += c.TotalHits
+				parts = append(parts, fmt.Sprintf("%s %d line(s) in %d file(s)", sym, c.TotalHits, c.FilesMatched))
+			}
+		}
+		if len(parts) > 0 {
+			out.lines = append(out.lines, fmt.Sprintf("%s (%s): %s", r.ID, h.Workspace.DisplayPath(r), strings.Join(parts, "; ")))
+		}
+	}
+	return out
 }
 
 // removedSymbolIdentifier returns the identifier a removed symbol is written
@@ -1135,15 +964,16 @@ type testCoverageEntry struct {
 // a touched file must not fire). No base-graph comparison is performed, so
 // these are candidates for review, never asserted as "introduced". Then the
 // declared architecture rules, for violations the diff touches. An error
-// means neither check ran (archStatus "unchecked").
-func (h *Handler) verifyDependencies(ctx context.Context, changed map[string][]lineRange) (newDeps []map[string]any, archStatus string, archIntroduced []view.Violation, err error) {
-	symbols, edges, err := h.Grove.SnapshotGraph(ctx)
+// means neither check ran (archStatus "unchecked"); archProblems names rules
+// that could not be read.
+func (s *verifyState) verifyDependencies(ctx context.Context) (newDeps []map[string]any, archStatus string, archIntroduced []view.Violation, archProblems []string, err error) {
+	h, changed, g := s.h, s.changed, s.currentGraph(ctx)
 	archStatus = "no-rules"
-	if err != nil {
-		return nil, "unchecked", nil, err
+	if g.err != nil {
+		return nil, "unchecked", nil, nil, g.err
 	}
 	{
-		v := view.Build(symbols, edges, view.Options{MaxSites: 1 << 30})
+		v := view.Build(g.symbols, g.edges, view.Options{MaxSites: 1 << 30})
 		for _, e := range v.Edges {
 			all := len(e.Sites) > 0
 			for _, s := range e.Sites {
@@ -1164,33 +994,39 @@ func (h *Handler) verifyDependencies(ctx context.Context, changed map[string][]l
 				})
 			}
 		}
-		if len(h.Cfg.ArchDeny) > 0 {
-			if rules, rerr := view.ParseRules(h.Cfg.ArchDeny); rerr == nil {
-				archStatus = "pass"
-				for _, viol := range v.CheckRules(rules) {
-					// Only violations this diff touches; pre-existing debt is
-					// prism arch's job, not the diff verdict's.
-					introduced := false
-					for _, s := range viol.Edge.Sites {
-						if lineTouched(changed, s.FromFile, s.FromLine) || touched(changed, s.FromFile, grove.SpanInfo{Start: s.FromLine, End: s.FromLine}) {
-							introduced = true
-							break
-						}
+		rules, rerr := view.ParseRules(h.Cfg.ArchDeny)
+		if rerr != nil {
+			// It was skipped, and every other rule with it, and the answer
+			// was "no-rules" (a rule written "lib => app").
+			archProblems = append(archProblems, "architecture rules that could not be read were NOT checked: "+rerr.Error())
+		}
+		if len(rules) > 0 {
+			archStatus = "pass"
+			for _, viol := range v.CheckRules(rules) {
+				// Only violations this diff touches; pre-existing debt is
+				// prism arch's job, not the diff verdict's.
+				introduced := false
+				for _, s := range viol.Edge.Sites {
+					if lineTouched(changed, s.FromFile, s.FromLine) || touched(changed, s.FromFile, grove.SpanInfo{Start: s.FromLine, End: s.FromLine}) {
+						introduced = true
+						break
 					}
-					if introduced {
-						archIntroduced = append(archIntroduced, viol)
-						if viol.MinTier != "heuristic" {
-							archStatus = "fail"
-						} else if archStatus == "pass" {
-							archStatus = "review"
-						}
+				}
+				if introduced {
+					archIntroduced = append(archIntroduced, viol)
+					if viol.MinTier != "heuristic" {
+						archStatus = "fail"
+					} else if archStatus == "pass" {
+						archStatus = "review"
 					}
 				}
 			}
+		} else if rerr != nil {
+			archStatus = "unchecked"
 		}
 	}
 
-	return newDeps, archStatus, archIntroduced, nil
+	return newDeps, archStatus, archIntroduced, archProblems, nil
 }
 
 // verifyVerdict is fail-closed: incomplete beats review beats complete. A
@@ -1243,24 +1079,33 @@ func (h *Handler) verifyLinkedConsumers(ctx context.Context, seeds []grove.Symbo
 	return out
 }
 
-// verifyDiff is the change verify checks: the changed line ranges and the
-// deleted files since base, without the files prism init owns (the forced
-// probe reported "8 changed files" for a one-file edit, 2026-09-29).
-func verifyDiff(root, base string) (map[string][]lineRange, []string, error) {
-	changed, err := gitChangedRanges(root, base)
+// verifyDiff is the change verify checks: what changed since base, without
+// the files prism init owns (the forced probe reported "8 changed files" for
+// a one-file edit, 2026-09-29).
+func verifyDiff(ctx context.Context, base *gitBase) (*gitChanges, error) {
+	c, err := base.changes(ctx)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
-	for f := range changed {
+	for f := range c.status {
 		if prismOwnedFile(f) {
-			delete(changed, f)
+			delete(c.status, f)
+			delete(c.ranges, f)
 		}
 	}
-	var deleted []string
-	for _, f := range gitDeletedFiles(root, base) {
-		if !prismOwnedFile(f) {
-			deleted = append(deleted, f)
-		}
+	return c, nil
+}
+
+// SettingsAt reads prism.yaml as base has it; nil when base has none. A gate
+// takes its settings from there: the change under review must not set them.
+func SettingsAt(ctx context.Context, root, base string) (*config.Config, error) {
+	b, err := openGitBase(ctx, root, base)
+	if err != nil {
+		return nil, err
 	}
-	return changed, deleted, nil
+	data, err := b.show(ctx, "prism.yaml")
+	if err != nil || data == nil {
+		return nil, err
+	}
+	return config.Parse(data), nil
 }

@@ -33,10 +33,15 @@ func (h *Handler) toolChangeImpactDiff(ctx context.Context, args map[string]any)
 		out["changes"] = []map[string]any{}
 		return out, nil
 	}
-	changed, err := gitChangedRanges(h.Root, base)
+	at, err := openGitBase(ctx, h.Root, base)
 	if err != nil {
 		return nil, err
 	}
+	diff, err := at.changes(ctx)
+	if err != nil {
+		return nil, err
+	}
+	state := &verifyState{h: h, git: at, changed: diff.ranges}
 	var changes []map[string]any
 	seen := map[string]bool{}
 	for _, sc := range anyMaps(v["signatureChanges"]) {
@@ -48,36 +53,32 @@ func (h *Handler) toolChangeImpactDiff(ctx context.Context, args map[string]any)
 		}
 		seen[key] = true
 		entry := map[string]any{"symbol": name, "file": file, "line": sc["line"], "kind": "contract", "reason": sc["reason"]}
-		ci, cerr := h.toolChangeImpact(ctx, map[string]any{"query": name, "file": file})
+		siteCtx, sites := withEditSites(ctx)
+		ci, cerr := h.toolChangeImpact(siteCtx, map[string]any{"query": name, "file": file})
 		if cerr != nil {
 			entry["error"] = cerr.Error()
 			changes = append(changes, entry)
 			continue
 		}
 		cm, _ := ci.(map[string]any)
-		var touchedRows, untouched []string
+		var touchedSites, untouched []editSite
 		dirs := map[string]bool{}
-		for _, r := range anySlice(cm["editSites"]) {
-			row := fmt.Sprint(r)
-			f, line := splitSiteRow(row)
-			if f == "" {
-				continue
-			}
-			dirs[path.Dir(f)] = true
-			if lineTouched(changed, f, line) {
-				touchedRows = append(touchedRows, row)
+		for _, e := range *sites {
+			dirs[path.Dir(e.file)] = true
+			if state.callTouched(e.file, e.line) {
+				touchedSites = append(touchedSites, e)
 			} else {
-				untouched = append(untouched, row)
+				untouched = append(untouched, e)
 			}
 		}
 		// verify's missed sites come from the base revision's callers: a
 		// call the edit broke no longer resolves in the current code, so
 		// change-impact alone missed it (docPath's untouched caller).
 		have := map[string]bool{}
-		for _, r := range untouched {
-			f, l := splitSiteRow(r)
-			have[fmt.Sprintf("%s:%d", f, l)] = true
+		for _, e := range untouched {
+			have[fmt.Sprintf("%s:%d", e.file, e.line)] = true
 		}
+		var missed []string
 		for _, ms := range anyMaps(v["missedSites"]) {
 			if ms["becauseOf"] != sc["reason"] {
 				continue
@@ -88,12 +89,15 @@ func (h *Handler) toolChangeImpactDiff(ctx context.Context, args map[string]any)
 				continue
 			}
 			have[k] = true
-			untouched = append(untouched, fmt.Sprintf("%s:%v: %v (%v)", f, ms["line"], ms["symbol"], ms["detail"]))
+			missed = append(missed, fmt.Sprintf("%s:%v: %v (%v)", f, ms["line"], ms["symbol"], ms["detail"]))
 			dirs[path.Dir(f)] = true
 		}
-		sort.Strings(untouched)
-		entry["touched"] = touchedRows
-		entry["untouched"] = untouched
+		rows := append(editSiteRows(untouched), missed...)
+		sort.Strings(rows)
+		entry["touched"] = editSiteRows(touchedSites)
+		entry["untouched"] = rows
+		entry["touchedCount"] = len(touchedSites)
+		entry["untouchedCount"] = len(untouched) + len(missed)
 		entry["completeness"] = cm["completeness"]
 		entry["components"] = otherComponents(dirs, file)
 		changes = append(changes, entry)
@@ -152,22 +156,6 @@ func (h *Handler) toolChangeImpactDiff(ctx context.Context, args map[string]any)
 	return out, nil
 }
 
-// splitSiteRow parses "path:line:col: text" or "path:line: text".
-func splitSiteRow(row string) (string, int) {
-	parts := strings.SplitN(row, ":", 3)
-	if len(parts) < 2 {
-		return "", 0
-	}
-	n := 0
-	for _, c := range parts[1] {
-		if c < '0' || c > '9' {
-			return "", 0
-		}
-		n = n*10 + int(c-'0')
-	}
-	return normalizePath(parts[0]), n
-}
-
 func otherComponents(dirs map[string]bool, own string) []string {
 	ownDir := path.Dir(normalizePath(own))
 	var out []string
@@ -213,8 +201,7 @@ func renderImpactDiffText(out map[string]any) string {
 		}
 		if c["kind"] == "contract" {
 			untouched := anySlice(c["untouched"])
-			touched := anySlice(c["touched"])
-			fmt.Fprintf(&b, "  completeness: %v; %d site(s) the diff touched, %d it did not\n", c["completeness"], len(touched), len(untouched))
+			fmt.Fprintf(&b, "  completeness: %v; %v site(s) the diff touched, %v it did not\n", c["completeness"], c["touchedCount"], c["untouchedCount"])
 			if len(untouched) > 0 {
 				b.WriteString("  not touched by the diff:\n")
 				for _, r := range untouched {
@@ -249,4 +236,20 @@ func renderImpactDiffText(out map[string]any) string {
 		fmt.Fprintf(&b, ", %v transitive, %v for safety; prism test-plan lists them\n", t["transitive"], t["safetyFiles"])
 	}
 	return b.String()
+}
+
+// splitSiteRow parses "path:line:col: text" or "path:line: text".
+func splitSiteRow(row string) (string, int) {
+	parts := strings.SplitN(row, ":", 3)
+	if len(parts) < 2 {
+		return "", 0
+	}
+	n := 0
+	for _, c := range parts[1] {
+		if c < '0' || c > '9' {
+			return "", 0
+		}
+		n = n*10 + int(c-'0')
+	}
+	return normalizePath(parts[0]), n
 }

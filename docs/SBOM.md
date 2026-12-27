@@ -84,8 +84,17 @@ and the reason, when:
 - a lockfile cannot be read, or names packages it does not hold, as one cut short does; or a
   `go.mod` does not parse;
 - the repository uses a package manager Prism does not read: Ruby (`Gemfile.lock`), Dart
-  (`pubspec.yaml`), Elixir, Erlang, Bazel modules, Haskell, Deno, Nix, Zig, R, Perl, .NET tools.
-  The file is named and its packages are not listed.
+  (`pubspec.yaml`), Elixir, Erlang, Bazel modules, Haskell, Conda, Deno, Nix, Zig, R, Perl, .NET
+  tools. The file is named and its packages are not listed;
+- a Python build file names packages that are not listed: a second requirements file
+  (`requirements-dev.txt`), `requirements.txt` beside a lockfile that does not hold them, `setup.py` or
+  `setup.cfg`. `setup.py` is not run, so what it works out as it runs is said to be unknown;
+- an entry of `requirements.txt` is a URL or a directory that does not say which package it is;
+- Python, JavaScript, TypeScript or Rust code imports packages and the repository has no build file for
+  them. The packages are named. Test files do not count.
+
+`requirements.txt` is read with the files it includes (`-r base.txt`). A package installed from a URL
+(`corp @ git+https://…`) is listed without a version.
 
 Not checked: a range changed in `Cargo.toml`, `composer.json` or `pyproject.toml` while the
 package stays in the lockfile; Bun's lockfile; a member of an npm workspace against the root

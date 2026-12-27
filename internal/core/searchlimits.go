@@ -72,7 +72,7 @@ func searchResultPartial(m map[string]any) bool {
 			return true
 		}
 	}
-	if len(anySlice(m["rejectedPaths"])) > 0 || len(anySlice(m["failedTerms"])) > 0 {
+	if hasKey(m, "searchGaps") || len(anySlice(m["rejectedPaths"])) > 0 || len(anySlice(m["failedTerms"])) > 0 {
 		return true
 	}
 	if results, ok := m["results"].([]map[string]any); ok {

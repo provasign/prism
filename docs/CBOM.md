@@ -248,6 +248,7 @@ The inventory can miss or omit:
 - Suites selected through a cipher-string keyword such as `HIGH`
 - An algorithm named only in a string interpreted by an unsupported library
 - PEM encoding and decoding calls
+- A key or certificate that is encoded once more, such as one in base64 in a Kubernetes secret
 - Kotlin code
 
 Check the CycloneDX `compositions` and `prism:*:incomplete` properties for gaps in the inventory.

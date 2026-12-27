@@ -23,7 +23,7 @@ inputs:
     default: "auto"
 outputs:
   verdict:
-    description: pass, fail or degraded
+    description: pass, review (something could not be verified), fail, degraded or error
     value: ${{ steps.gate.outputs.verdict }}
 runs:
   using: composite
@@ -82,9 +82,7 @@ runs:
         rc=$?
         cat "$summary" >> "$GITHUB_STEP_SUMMARY"
         case $rc in
-          0) verdict=pass ;;
-          1) verdict=fail ;;
-          3) verdict=degraded ;;
+          0|1|3) verdict=$(sed -n 's/^## prism ci: //p' "$summary" | head -n 1) ;;
           *) verdict=error ;;
         esac
         echo "verdict=$verdict" >> "$GITHUB_OUTPUT"
@@ -111,7 +109,7 @@ runs:
         RC: ${{ steps.gate.outputs.rc }}
       run: |
         # Exit codes (prism help exit-codes): 1 finding, 3 degraded, 70 failure.
-        # 0 pass, 3 degraded (answered without compiler-backed analysis) pass;
+        # 0 pass or review, 3 degraded (answered without compiler-backed analysis) pass;
         # 1 finding, 2 usage, 70 failure fail the job.
         case "$RC" in
           0|3) ;;

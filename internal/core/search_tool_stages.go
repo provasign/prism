@@ -277,7 +277,7 @@ func (h *Handler) searchOneText(ctx context.Context, q string, limit int, regex 
 		CaseSensitive: sc.caseSensitive(q, regex), Word: sc.word, NoDefaultExcludes: sc.noDefaultExcludes,
 		ShowSensitive: sc.includeSensitive,
 	}
-	r := textsearch.Search(ctx, h.Root, q, opts)
+	r, gaps := h.searchText(ctx, q, opts)
 	out := map[string]any{
 		"textHits":      h.renderedTextSearchHits(ctx, r, sc.exhaustive, sc.contextAsked),
 		"textBackend":   r.Backend,
@@ -288,6 +288,10 @@ func (h *Handler) searchOneText(ctx context.Context, q string, limit int, regex 
 		out["notSearched"] = ns
 	}
 	attachTextSearchCompleteness(out, r)
+	if gaps != "" {
+		out["searchGaps"] = gaps
+		dropCompleteNote(out["textHits"])
+	}
 	if r.Truncated {
 		// Truncation always carries a denominator. Without one the agent
 		// cannot tell a complete answer from a 2% sample, and the failure
@@ -354,7 +358,7 @@ func (h *Handler) searchOneText(ctx context.Context, q string, limit int, regex 
 		delete(out, "textHits")
 		out["fileCount"] = len(files)
 		out["files"] = files
-		if sc.exhaustive || r.ResultsComplete {
+		if (sc.exhaustive || r.ResultsComplete) && gaps == "" {
 			out["note"] = strconv.Itoa(len(files)) + " files match — COMPLETE exact path inventory; no directory counts or path expansion required"
 		}
 	}
@@ -498,7 +502,7 @@ func (h *Handler) searchOneMergedText(ctx context.Context, out map[string]any, q
 		CaseSensitive: sc.caseSensitive(q, regex), Word: sc.word, NoDefaultExcludes: sc.noDefaultExcludes,
 		ShowSensitive: sc.includeSensitive,
 	}
-	r := textsearch.Search(ctx, h.Root, q, opts)
+	r, gaps := h.searchText(ctx, q, opts)
 	out["textHits"] = h.renderedTextSearchHits(ctx, r, sc.exhaustive, sc.contextAsked)
 	out["textBackend"] = r.Backend
 	out["caseSensitive"] = opts.CaseSensitive
@@ -506,6 +510,10 @@ func (h *Handler) searchOneMergedText(ctx context.Context, out map[string]any, q
 		out["notSearched"] = ns
 	}
 	attachTextSearchCompleteness(out, r)
+	if gaps != "" {
+		out["searchGaps"] = gaps
+		dropCompleteNote(out["textHits"])
+	}
 	if r.Truncated {
 		out["truncated"] = true
 		out["totalHits"] = r.TotalHits

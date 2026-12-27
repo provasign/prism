@@ -480,6 +480,7 @@ func SBOM(ctx context.Context, root string, opts SBOMOptions) (SBOMReport, error
 		gaps = append(gaps, "not resolved: "+f)
 	}
 	gaps = append(gaps, sbomLanguageGaps(root, rep.Coverage, javaNote, javaRecorded, gradleRead)...)
+	gaps = append(gaps, unnamedImportGaps(root, imports, scope, byRef, unlocked)...)
 	if opts.FetchLicenses || opts.Vulnerabilities {
 		comps := make([]*SBOMComponent, 0, len(byRef))
 		for _, c := range byRef {

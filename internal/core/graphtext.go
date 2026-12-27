@@ -658,6 +658,10 @@ func renderVerifyAsText(out map[string]any) (string, bool) {
 			if !ok {
 				return "", false
 			}
+			if sm["line"] == nil { // a whole file's symbols, on one line
+				fmt.Fprintf(&b, "  %v  %v\n", sm["file"], sm["reason"])
+				continue
+			}
 			fmt.Fprintf(&b, "  %v:%v  %v\n", sm["file"], sm["line"], sm["reason"])
 		}
 	}
@@ -694,7 +698,7 @@ func renderVerifyAsText(out map[string]any) (string, bool) {
 				dm["from"], dm["to"], dm["weight"], dm["minTier"])
 		}
 	}
-	if as, _ := out["archStatus"].(string); as == "fail" || as == "review" {
+	if as, _ := out["archStatus"].(string); (as == "fail" || as == "review") && len(anySlice(out["archIntroduced"])) > 0 {
 		fmt.Fprintf(&b, "\narch rules touched by this diff: %s\n", as)
 		for _, v := range anySlice(out["archIntroduced"]) {
 			fmt.Fprintf(&b, "  %v\n", v)

@@ -106,6 +106,16 @@ prism verify . --base main
 - `prism verify` checks the current diff for missed impact sites, new component dependencies,
   and introduced architecture violations.
 
+What `prism verify` compares, and what it answers:
+
+- **The base:** `--base` takes a branch, tag or commit. It also takes `main...HEAD`, the changes since the
+  branch left `main`. The other side is always the working tree, with files git does not track yet.
+- **`complete`:** every place the change needs was changed too. **`incomplete`:** some were not, and they are
+  listed; exit code 1. **`review`:** a change could not be checked, and it is named; exit code 0, or 1 with
+  `--strict`.
+- **Moved code** is no removal. A caller is fine when it reaches the function where it is now, and is listed
+  when its import still names the old place.
+
 ### API changes between releases
 
 ```sh
@@ -115,7 +125,8 @@ prism api-diff --base v1.2.0
 - **Lists** the exported-API changes since that revision: removed, signature changed, no longer
   exported, renamed, an interface that gained a member, added.
 - **Gives a verdict** (`breaking`, `additions-only` or `compatible`) with semver advice, and exits 1
-  when the change is breaking.
+  when the change is breaking. The verdict is `unverified`, with exit code 3, when some changed file
+  could not be compared.
 - **Names the in-repository callers** of each breaking change.
 - **A changed package identity is breaking too:** the Go module path, npm package name, Maven
   coordinates, or crate or Python project name, since every importer must change.
@@ -130,9 +141,13 @@ prism ci . --base origin/main --format github
 ```
 
 - Fails on a missed site or a new architecture violation, and annotates the lines.
+- **Names what it could not verify.** The verdict is then `review`, not `pass`, and the exit code is 0.
+- **`ci_fail_on:`** in `prism.yaml` says what fails the gate: `missed_sites`, `arch` and `unverified`, or
+  `none`. Without it, the first two do.
+- **Settings come from the base revision,** so a pull request cannot switch its own gate off. An
+  architecture rule the pull request deletes is still checked: remove the rule in a change of its own first.
 - The composite action in [`.github/actions/prism-ci`](../.github/actions/prism-ci/action.yml) runs it
-  in GitHub Actions and can post one sticky comment. Configure it with `ci_fail_on:` and
-  `ci_comment:` in `prism.yaml`.
+  in GitHub Actions. It can post one sticky comment, with `ci_comment: true`.
 
 ## Working across repositories
 
@@ -183,7 +198,7 @@ Exit codes are the same for every command (`prism help exit-codes`):
 | 0 | Answered |
 | 1 | Finding |
 | 2 | Usage error |
-| 3 | Degraded |
+| 3 | Degraded: answered without compiler-backed analysis, or without comparing every file (`api-diff`) |
 | 4 | Not found |
 | 5 | Ambiguous |
 | 70 | Internal failure |

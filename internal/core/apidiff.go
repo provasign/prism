@@ -30,7 +30,7 @@ type APIChange struct {
 // APIDiffResult is the verdict and the changes behind it.
 type APIDiffResult struct {
 	Base       string      `json:"base"`
-	Verdict    string      `json:"verdict"` // breaking, additions-only, compatible
+	Verdict    string      `json:"verdict"` // breaking, unverified, additions-only, compatible
 	Semver     string      `json:"semver"`  // advice only
 	Breaking   []APIChange `json:"breaking,omitempty"`
 	Added      []APIChange `json:"added,omitempty"`
@@ -74,88 +74,150 @@ func (h *Handler) APIDiffWith(ctx context.Context, base string, opts APIDiffOpti
 	if base == "" {
 		base = "HEAD"
 	}
-	changed, deleted, err := verifyDiff(h.Root, base)
+	at, err := openGitBase(ctx, h.Root, base)
 	if err != nil {
 		return nil, err
 	}
-	res := &APIDiffResult{Base: base}
+	diff, err := verifyDiff(ctx, at)
+	if err != nil {
+		return nil, err
+	}
+	res := &APIDiffResult{Base: base, Unverified: append(diff.notCompared(), at.unparsed(diff)...)}
 	if !opts.IncludeUntracked {
-		for f := range gitUntrackedFiles(h.Root) {
-			if _, ok := changed[f]; ok {
-				delete(changed, f)
+		untracked, err := gitUntracked(ctx, h.Root)
+		if err != nil {
+			return nil, err
+		}
+		for _, f := range untracked {
+			if _, ok := diff.ranges[f]; ok {
+				delete(diff.ranges, f)
+				delete(diff.status, f)
+				if diff.untracked[f] {
+					diff.status[f] = "D" // git rm --cached: a release has it no more
+					continue
+				}
 				res.SkippedUntracked++
 			}
 		}
 	}
 	// Callers come from the index: bring it up to the working tree first.
-	if stale := h.refreshIndexBestEffort(ctx); stale != "" {
-		res.Unverified = append(res.Unverified, stale)
-	}
-	files := make([]string, 0, len(changed))
-	for f := range changed {
+	stale := h.refreshIndexBestEffort(ctx)
+	files := make([]string, 0, len(diff.ranges))
+	for f := range diff.ranges {
 		files = append(files, f)
 	}
 	sort.Strings(files)
-	sort.Strings(deleted)
-	for _, f := range deleted {
+	d := &apiDiffer{h: h, res: res, moved: map[string]bool{},
+		diff: &verifyState{h: h, git: at, changed: diff.ranges, files: files}}
+	for _, f := range diff.deleted() {
 		if !apiPublicFile(f) {
 			continue
 		}
-		content := gitShow(h.Root, base, f)
-		if goMainPackage(f, content) {
+		before := d.diff.baseFile(ctx, f)
+		if before.err != nil {
+			res.Unverified = append(res.Unverified, f+": "+before.err.Error())
 			continue
 		}
-		before, err := h.Grove.PreviewFileSymbols(f, content)
-		if err != nil {
-			res.Unverified = append(res.Unverified, f+": base version could not be parsed ("+err.Error()+")")
+		if goMainPackage(f, before.content) {
 			continue
 		}
-		for _, s := range before {
-			if s.Exports {
-				res.Breaking = append(res.Breaking, APIChange{Kind: "removed", Symbol: displayQN(s), File: f, Before: s.Signature})
-			}
+		for _, s := range before.syms {
+			d.gone(ctx, f, s)
 		}
 	}
-	res.Breaking = append(res.Breaking, apiIdentityChanges(h.Root, base, files)...)
+	d.identities(ctx, files)
 	for _, f := range files {
 		if apiPublicFile(f) {
-			h.apiDiffFile(ctx, base, f, res)
+			d.file(ctx, f)
 		}
 	}
+	res.Breaking = d.withoutMoved(res.Breaking)
+	res.Added = d.withoutMoved(res.Added)
 	for i := range res.Breaking {
 		h.apiDiffConsumers(ctx, &res.Breaking[i])
 	}
 	switch {
 	case len(res.Breaking) > 0:
 		res.Verdict, res.Semver = "breaking", "major (minor before 1.0)"
+	case len(res.Unverified) > 0:
+		// A file that could not be compared is not a compatible one.
+		res.Verdict, res.Semver = "unverified", "unknown: some changed files could not be compared"
 	case len(res.Added) > 0:
 		res.Verdict, res.Semver = "additions-only", "minor"
 	default:
 		res.Verdict, res.Semver = "compatible", "patch"
 	}
+	if stale != "" { // it feeds the callers listed, not the verdict
+		res.Unverified = append(res.Unverified, stale)
+	}
 	return res, nil
 }
 
-func (h *Handler) apiDiffFile(ctx context.Context, base, f string, res *APIDiffResult) {
+// apiDiffer compares one diff's files.
+type apiDiffer struct {
+	h    *Handler
+	res  *APIDiffResult
+	diff *verifyState // the base's files, and where a symbol went
+	// moved holds file and symbol of what another file of the same package
+	// declared at the base: it is not new.
+	moved map[string]bool
+}
+
+// gone records an exported symbol its file no longer has. Another file of
+// the same package may have it now: importers see no difference then, or
+// only the new signature.
+func (d *apiDiffer) gone(ctx context.Context, f string, s grove.SymbolRecord) {
+	if !s.Exports {
+		return
+	}
+	if m := d.diff.movedTo(ctx, f, s); m != nil && m.samePackage && (m.sameSignature || len(m.to) == 1) && m.to[0].Exports {
+		to := m.to[0]
+		d.moved[to.FilePath+"\x00"+displayQN(to)] = true
+		if m.sameSignature {
+			return
+		}
+		if c := (grove.SymbolChange{Before: &s, After: &to, SignatureChanged: true}); signatureChanged(c) {
+			d.res.Breaking = append(d.res.Breaking, APIChange{Kind: "signature", Symbol: displayQN(to), File: to.FilePath,
+				Line: to.Span.Start, Before: s.Signature, After: to.Signature})
+		}
+		return
+	}
+	d.res.Breaking = append(d.res.Breaking, APIChange{Kind: "removed", Symbol: displayQN(s), File: f, Before: s.Signature})
+}
+
+func (d *apiDiffer) withoutMoved(in []APIChange) []APIChange {
+	var out []APIChange
+	for _, c := range in {
+		if (c.Kind == "added" || c.Kind == "interface-member") && d.moved[c.File+"\x00"+c.Symbol] {
+			continue
+		}
+		out = append(out, c)
+	}
+	return out
+}
+
+func (d *apiDiffer) file(ctx context.Context, f string) {
+	h, res := d.h, d.res
 	abs, _, err := safePathWithinRoot(h.Root, f)
 	if err != nil {
+		res.Unverified = append(res.Unverified, f+": "+err.Error())
 		return
 	}
 	content, err := os.ReadFile(abs)
 	if err != nil {
+		res.Unverified = append(res.Unverified, f+": could not be read ("+err.Error()+")")
 		return
 	}
-	baseContent := gitShow(h.Root, base, f)
+	base := d.diff.baseFile(ctx, f)
+	if base.err != nil {
+		res.Unverified = append(res.Unverified, f+": "+base.err.Error())
+		return
+	}
+	baseContent := base.content
 	if goMainPackage(f, content) && (baseContent == nil || goMainPackage(f, baseContent)) {
 		return
 	}
-	var before []grove.SymbolRecord
-	if baseContent != nil {
-		if before, err = h.Grove.PreviewFileSymbols(f, baseContent); err != nil {
-			res.Unverified = append(res.Unverified, f+": base version could not be parsed ("+err.Error()+")")
-			return
-		}
-	}
+	before := base.syms
 	fd, err := h.Grove.DiffFileContent(before, f, content)
 	if err != nil {
 		res.Unverified = append(res.Unverified, f+": diff failed ("+err.Error()+")")
@@ -171,9 +233,7 @@ func (h *Handler) apiDiffFile(ctx context.Context, base, f string, res *APIDiffR
 		}
 	}
 	for _, s := range fd.Removed {
-		if s.Exports {
-			res.Breaking = append(res.Breaking, APIChange{Kind: "removed", Symbol: displayQN(s), File: f, Before: s.Signature})
-		}
+		d.gone(ctx, f, s)
 	}
 	for _, c := range fd.Renamed {
 		if c.Before != nil && c.After != nil && c.Before.Exports {

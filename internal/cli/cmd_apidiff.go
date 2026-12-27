@@ -9,7 +9,8 @@ import (
 )
 
 // cmdAPIDiff reports the exported-API difference between a git base and the
-// working tree (MKT-07). Exit 1 when the change is breaking.
+// working tree (MKT-07). Exit 1 when the change is breaking, 3
+// when part of it could not be compared.
 func cmdAPIDiff(args []string) int {
 	dir, dirSet := ".", false
 	base, jsonOut := "HEAD", false
@@ -64,8 +65,11 @@ func cmdAPIDiff(args []string) int {
 	} else {
 		fmt.Print(core.APIDiffText(res))
 	}
-	if res.Verdict == "breaking" {
-		return 1
+	switch res.Verdict {
+	case "breaking":
+		return exitFinding
+	case "unverified":
+		return exitDegraded
 	}
 	return 0
 }

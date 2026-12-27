@@ -194,6 +194,9 @@ type MemberAccess struct {
 	Access        string `json:"access"`             // decl | read | write | init | call
 	Evidence      string `json:"evidence,omitempty"` // confirming evidence, or the ambiguity reason
 	Text          string `json:"text,omitempty"`
+	// Cols are the 0-based columns of the member's name on the line that
+	// this access covers.
+	Cols []int `json:"-"`
 }
 
 // MissingImplementationsResult answers "which types claiming this contract do

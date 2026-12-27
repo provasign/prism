@@ -792,7 +792,7 @@ func convertMemberAccesses(in []groveeng.MemberAccess) []MemberAccess {
 		}
 		out = append(out, MemberAccess{
 			FilePath: a.FilePath, Line: a.Line, Enclosing: qn, EnclosingKind: string(a.Enclosing.Kind),
-			Access: a.Access, Evidence: a.Evidence, Text: a.Text,
+			Access: a.Access, Evidence: a.Evidence, Text: a.Text, Cols: a.Cols,
 		})
 	}
 	return out

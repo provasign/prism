@@ -355,8 +355,10 @@ func parseInto(c *Config, data []byte) {
 		}
 	}
 	for _, k := range c.CIFailOn {
-		if k != "missed_sites" && k != "arch" {
-			c.Problems = append(c.Problems, fmt.Sprintf("ci_fail_on: unknown kind %q (missed_sites, arch)", k))
+		switch k {
+		case "missed_sites", "missed_site", "arch", "unverified", "none":
+		default:
+			c.Problems = append(c.Problems, fmt.Sprintf("ci_fail_on: unknown kind %q (missed_sites, arch, unverified, none)", k))
 		}
 	}
 	sort.Strings(c.Problems)

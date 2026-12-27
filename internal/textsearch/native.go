@@ -1,15 +1,10 @@
 package textsearch
 
 import (
-	"bufio"
-	"bytes"
 	"context"
-	"io/fs"
-	"os"
 	"path/filepath"
 	"runtime"
 	"sort"
-	"strings"
 	"sync"
 )
 
@@ -27,78 +22,11 @@ func nativeSearch(ctx context.Context, root, pattern string, opts Options) Resul
 	// Same rule as the shelled-out engines: skip what the PROJECT says to
 	// skip, not what prism assumes. Hidden paths are searched (grep -r
 	// semantics, matching runRg's --hidden); only prism state, the VCS dir,
-	// and root-.gitignore directory names are excluded.
-	skip := map[string]bool{}
-	for _, d := range append(append([]string{}, searchExcludes(opts)...), gitignoreDirs(root)...) {
-		skip[d] = true
-	}
-
-	// Collect candidate files first (cheap), then scan in parallel.
-	// Resolve root once so the symlink containment check below compares
-	// against the real tree (macOS: /tmp is itself a symlink to /private/tmp
-	// and would otherwise reject every in-root target).
-	resolvedRoot := root
-	if rr, rerr := filepath.EvalSymlinks(root); rerr == nil {
-		resolvedRoot = rr
-	}
-	// Honour Paths here too. If the native scanner ignored the scope while
-	// rg respected it, the same query would return different results on a
-	// machine without ripgrep -- and the wider answer is the dangerous one,
-	// because it looks like a successful search of the directory asked for.
-	roots, rejected := scopeArgs(root, opts.Paths)
+	// and root-.gitignore directory names are excluded. Paths narrow it as
+	// they do rg: a wider answer looks like a successful search of the
+	// directory asked for. Candidates first (cheap), then a parallel scan.
+	files, _, rejected := walkFiles(ctx, root, opts)
 	res.RejectedPaths = rejected
-	globs := opts.Glob
-
-	var files []string
-	walk := func(scanRoot string) {
-		_ = filepath.WalkDir(scanRoot, func(path string, d fs.DirEntry, err error) error {
-			if err != nil {
-				return nil
-			}
-			if ctx.Err() != nil {
-				return filepath.SkipAll
-			}
-			name := d.Name()
-			if d.IsDir() {
-				if path != root && skip[name] {
-					return filepath.SkipDir
-				}
-				return nil
-			}
-			// A symlinked FILE entry can point anywhere; WalkDir already refuses
-			// to descend into symlinked directories, but without this check a
-			// repository symlink would expose external file contents through
-			// search results. Reject any entry whose resolved target escapes root
-			// (same containment rule as Grove's indexer).
-			if d.Type()&fs.ModeSymlink != 0 {
-				resolved, rerr := filepath.EvalSymlinks(path)
-				if rerr != nil {
-					return nil
-				}
-				if r, rerr := filepath.Rel(resolvedRoot, resolved); rerr != nil || r == ".." ||
-					strings.HasPrefix(r, ".."+string(filepath.Separator)) {
-					return nil
-				}
-			}
-			if info, ierr := d.Info(); ierr != nil || info.Size() > 2<<20 {
-				return nil // unreadable or >2MB: same cap as the rg invocation
-			}
-			if len(globs) > 0 {
-				rel, rerr := filepath.Rel(root, path)
-				if rerr != nil {
-					rel = name
-				}
-				if !MatchAnyGlob(globs, rel) {
-					return nil
-				}
-			}
-			files = append(files, path)
-			return nil
-		})
-	}
-	for _, r := range roots {
-		walk(filepath.Join(root, filepath.FromSlash(strings.TrimPrefix(r, "./"))))
-	}
 
 	var (
 		mu      sync.Mutex
@@ -120,11 +48,18 @@ func nativeSearch(ctx context.Context, root, pattern string, opts Options) Resul
 		go func(idx int, path string) {
 			defer wg.Done()
 			defer func() { <-sem }()
-			hits := scanFile(path, root, match, opts.MaxPerFile)
-			if len(hits) == 0 {
+			hits, err := scanFile(path, root, match, opts.MaxPerFile)
+			if len(hits) == 0 && err == nil {
 				return
 			}
 			mu.Lock()
+			if err != nil {
+				rel, relErr := filepath.Rel(root, path)
+				if relErr != nil {
+					rel = path
+				}
+				res.Unreadable = append(res.Unreadable, filepath.ToSlash(rel))
+			}
 			results = append(results, fileHits{idx, hits})
 			total += len(hits)
 			mu.Unlock()
@@ -136,6 +71,7 @@ func nativeSearch(ctx context.Context, root, pattern string, opts Options) Resul
 	if ctx.Err() != nil {
 		res.TimedOut = true
 	}
+	sort.Strings(res.Unreadable)
 	sortFileHits(results)
 	for _, fh := range results {
 		for _, h := range fh.hits {
@@ -158,44 +94,20 @@ func sortFileHits(fhs []fileHits) {
 	sort.Slice(fhs, func(i, j int) bool { return fhs[i].idx < fhs[j].idx })
 }
 
-// scanFile returns up to maxPerFile case-insensitive substring hits in one
-// file, skipping binaries (NUL byte in the first 1KB).
-func scanFile(path, root string, match func(string) bool, maxPerFile int) []Hit {
-	f, err := os.Open(path)
-	if err != nil {
-		return nil
-	}
-	defer f.Close()
-
-	head := make([]byte, 1024)
-	n, _ := f.Read(head)
-	if bytes.IndexByte(head[:n], 0) >= 0 {
-		return nil // binary
-	}
-	if _, err := f.Seek(0, 0); err != nil {
-		return nil
-	}
-
+// scanFile returns up to maxPerFile hits in one file, and the error when it
+// could not be read.
+func scanFile(path, root string, match func(string) bool, maxPerFile int) ([]Hit, error) {
 	rel, err := filepath.Rel(root, path)
 	if err != nil {
 		rel = path
 	}
 	rel = filepath.ToSlash(rel)
-
 	var hits []Hit
-	sc := bufio.NewScanner(f)
-	sc.Buffer(make([]byte, 1024*1024), 1024*1024)
-	ln := 0
-	for sc.Scan() {
-		ln++
-		line := sc.Text()
-		if !match(line) {
-			continue
+	err = eachLine(path, func(n int, line string) bool {
+		if match(line) {
+			hits = append(hits, Hit{File: rel, Line: n, Text: truncateLine(line)})
 		}
-		hits = append(hits, Hit{File: rel, Line: ln, Text: truncateLine(line)})
-		if len(hits) >= maxPerFile {
-			break
-		}
-	}
-	return hits
+		return len(hits) < maxPerFile
+	})
+	return hits, err
 }

@@ -29,6 +29,10 @@ const editSitesMax = 150
 // compile-and-fix and grep (2026-10-18 A/B, 3 of 3 such cells lost or tied).
 const editSitesFileMax = 2000
 
+// Past editSitesFileMax the rows are counts per file. The list used to be
+// left out without a word there, in an answer that still called itself
+// complete.
+
 type editSite struct {
 	file string
 	line int
@@ -88,11 +92,11 @@ func (c *editCollector) add(path string, line, col int, name string) {
 func (c *editCollector) addDecl(d grove.SymbolRecord) {
 	path := normalizePath(d.FilePath)
 	src := c.lines(path)
-	l := declNameLine(src, d.Span.Start, d.Name)
+	l, col := declNamePosition(src, d)
 	if l <= 0 {
 		return
 	}
-	c.add(path, l, 0, d.Name)
+	c.add(path, l, col, d.Name)
 	if !tsFamilyLanguage(d.Language) {
 		return
 	}
@@ -146,10 +150,11 @@ func tsSignatureLineEnds(line string) bool {
 	return strings.HasSuffix(t, ";") || strings.HasSuffix(t, "(") || strings.HasSuffix(t, ",")
 }
 
-// finish renders the rows: path:line:col: text up to editSitesMax, else one
-// row per file listing line:col positions. keys holds every file:line.
+// finish renders the rows: path:line:col: text up to editSitesMax, then one
+// row per file listing line:col positions, then one per file with their
+// number. keys holds every file:line.
 func (c *editCollector) finish() (rows []string, keys map[string]bool) {
-	if len(c.out) == 0 || len(c.out) > editSitesFileMax {
+	if len(c.out) == 0 {
 		return nil, nil
 	}
 	sort.Slice(c.out, func(i, j int) bool {
@@ -166,27 +171,50 @@ func (c *editCollector) finish() (rows []string, keys map[string]bool) {
 	for _, s := range c.out {
 		keys[s.file+":"+strconv.Itoa(s.line)] = true
 	}
-	if len(c.out) <= editSitesMax {
-		rows = make([]string, 0, len(c.out))
-		for _, s := range c.out {
-			text := strings.TrimSpace(s.text)
-			if len(text) > 160 {
-				text = cutUTF8(text, 160) + "…"
-			}
-			rows = append(rows, fmt.Sprintf("%s:%d:%d: %s", s.file, s.line, s.col, text))
+	return editSiteRows(c.out), keys
+}
+
+// editSiteRows renders sites sorted by file.
+func editSiteRows(sites []editSite) (rows []string) {
+	if len(sites) <= editSitesMax {
+		rows = make([]string, 0, len(sites))
+		for _, s := range sites {
+			rows = append(rows, editSiteText(s))
 		}
-		return rows, keys
+		return rows
 	}
-	for i := 0; i < len(c.out); {
+	for i := 0; i < len(sites); {
 		j := i
 		var pos []string
-		for ; j < len(c.out) && c.out[j].file == c.out[i].file; j++ {
-			pos = append(pos, fmt.Sprintf("%d:%d", c.out[j].line, c.out[j].col))
+		for ; j < len(sites) && sites[j].file == sites[i].file; j++ {
+			pos = append(pos, fmt.Sprintf("%d:%d", sites[j].line, sites[j].col))
 		}
-		rows = append(rows, fmt.Sprintf("%s (%d): %s", c.out[i].file, j-i, strings.Join(pos, " ")))
+		row := fmt.Sprintf("%s (%d)", sites[i].file, j-i)
+		if len(sites) <= editSitesFileMax {
+			row += ": " + strings.Join(pos, " ")
+		}
+		rows = append(rows, row)
 		i = j
 	}
-	return rows, keys
+	return rows
+}
+
+func editSiteText(s editSite) string {
+	text := strings.TrimSpace(s.text)
+	if len(text) > 160 {
+		text = cutUTF8(text, 160) + "…"
+	}
+	return fmt.Sprintf("%s:%d:%d: %s", s.file, s.line, s.col, text)
+}
+
+// editSitesKey, set on a context, receives the sites behind the rows of the
+// change-impact answer asked for with it: change-impact --diff sorts them by
+// whether the diff touched them, and the rows have three shapes.
+type editSitesKey struct{}
+
+func withEditSites(ctx context.Context) (context.Context, *[]editSite) {
+	var sites []editSite
+	return context.WithValue(ctx, editSitesKey{}, &sites), &sites
 }
 
 // count is the number of occurrences collected.
@@ -248,7 +276,14 @@ func (h *Handler) memberEditSites(r *grove.ChangeImpactResult, leaf string) (*ed
 		c.addDecl(d)
 	}
 	for _, a := range r.Accesses {
-		c.add(normalizePath(a.FilePath), a.Line, 0, leaf)
+		// Every place on the line that is this member (`e.count = e.count + 1`
+		// has two), and not a namesake beside it.
+		for _, col := range a.Cols {
+			c.add(normalizePath(a.FilePath), a.Line, col+1, leaf)
+		}
+		if len(a.Cols) == 0 {
+			c.add(normalizePath(a.FilePath), a.Line, 0, leaf)
+		}
 	}
 	unsure := map[string]bool{}
 	for _, a := range r.AmbiguousAccesses {
@@ -265,6 +300,9 @@ func (h *Handler) attachEditSites(ctx context.Context, out map[string]any, r *gr
 	rows, keys := c.finish()
 	if len(rows) == 0 {
 		return
+	}
+	if into, ok := ctx.Value(editSitesKey{}).(*[]editSite); ok {
+		*into = c.out
 	}
 	out["editSites"] = rows
 	out["editSiteCount"] = c.count()
@@ -366,7 +404,11 @@ func formatEditSitesText(out map[string]any) string {
 	var b strings.Builder
 	if rows := anySlice(out["editSites"]); len(rows) > 0 {
 		if n := impactEditSiteCount(out); n > len(rows) {
-			fmt.Fprintf(&b, "editSites (%d in %d files; every occurrence this change touches, by file as path (count): line:col ...):\n", n, len(rows))
+			shape := "by file as path (count): line:col ..."
+			if n > editSitesFileMax {
+				shape = "too many to give each position, so by file as path (count)"
+			}
+			fmt.Fprintf(&b, "editSites (%d in %d files; every occurrence this change touches, %s):\n", n, len(rows), shape)
 			for _, l := range rows {
 				fmt.Fprintf(&b, "  %v\n", l)
 			}
@@ -444,24 +486,6 @@ func parsePosition(p string) (int, int) {
 	line, _ := strconv.Atoi(strings.TrimRight(l, "t"))
 	col, _ := strconv.Atoi(c)
 	return line, col
-}
-
-// declNameLine finds the line holding a declaration's name at or just after
-// its span start (decorators and annotations come first).
-func declNameLine(src []string, start int, name string) int {
-	if name == "" {
-		return 0
-	}
-	for l := start; l > 0 && l <= len(src) && l < start+8; l++ {
-		t := strings.TrimSpace(src[l-1])
-		if strings.HasPrefix(t, "@") || strings.HasPrefix(t, "//") || strings.HasPrefix(t, "#") || strings.HasPrefix(t, "*") {
-			continue
-		}
-		if wordIndex(src[l-1], name) >= 0 {
-			return l
-		}
-	}
-	return 0
 }
 
 var (

@@ -404,9 +404,9 @@ func (h *Handler) InvokeContext(parent context.Context, name string, args map[st
 		return h.toolChangeImpactDiff(ctx, args)
 	case "prism_callers":
 		// CLI-only (GAP-03): not in any tool schema.
-		return h.toolCallers(ctx, args)
+		return h.freshened(ctx, func() (any, error) { return h.toolCallers(ctx, args) })
 	case "prism_call_path":
-		return h.toolCallPath(ctx, args)
+		return h.freshened(ctx, func() (any, error) { return h.toolCallPath(ctx, args) })
 	default:
 		return nil, fmt.Errorf("unknown tool: %s", name)
 	}

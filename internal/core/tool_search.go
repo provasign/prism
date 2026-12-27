@@ -443,7 +443,7 @@ func filesOnlySearchResult(out map[string]any, exhaustive bool) map[string]any {
 	}
 	res := map[string]any{"files": files, "fileCount": len(files)}
 	for _, key := range []string{"warning", "truncated", "totalHits", "filesMatched", "timedOut",
-		"rejectedPaths", "symbolsTruncated", "countComplete", "resultsComplete"} {
+		"rejectedPaths", "searchGaps", "symbolsTruncated", "countComplete", "resultsComplete"} {
 		if v, ok := out[key]; ok {
 			res[key] = v
 		}
