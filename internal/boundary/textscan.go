@@ -228,6 +228,13 @@ type textScan struct {
 	assigns map[string]*regexp.Regexp
 	// held caches the values of names outside functions, by file and name.
 	held map[string]heldValue
+	// elsewhere and tags cache what a field is given outside its own package
+	// and by a tag; having caches the files a name is in. Each is asked again for every use of a name such as
+	// URL, and asks for other names in turn: uncached, the work multiplies
+	// with every step, and a large repository was never done.
+	elsewhere map[string]heldValue
+	tags      map[string]heldValue
+	having    map[string][]*textFile
 
 	helpers  []textHelper
 	paramsOf map[*Symbol]map[string]int
@@ -679,26 +686,10 @@ func (t *textScan) variable(f *textFile, name string, at, depth int) (string, bo
 	// A field of a settings object that another package of the module fills
 	// from the environment.
 	if field && addressName.MatchString(name) {
-		val := ""
-		for _, other := range t.order {
-			g := t.files[other]
-			if g == f || g.lang != f.lang || path.Dir(other) == path.Dir(f.name) || moduleRoot(other) != moduleRoot(f.name) || testDir.MatchString("/"+other) || !strings.Contains(g.text, name) {
-				continue
-			}
-			v, _, ok := from(g, len(g.text), false)
-			if !ok {
-				v, ok = t.keywordValue(g, name, depth)
-			}
-			if !ok || !strings.HasPrefix(v, "${") && !strings.Contains(v, "://") {
-				continue
-			}
-			if val != "" && v != val {
-				return "", false, false // two of them, with one name
-			}
-			val = v
-		}
-		if val != "" {
-			return val, !strings.HasPrefix(val, "${"), true
+		if v, ok := t.givenElsewhere(f, name, depth, from); ok {
+			return v, !strings.HasPrefix(v, "${"), true
+		} else if v != "" {
+			return "", false, false // two of them, with one name
 		}
 	}
 	// A field filled from the environment by its tag, or by a function
@@ -712,8 +703,8 @@ func (t *textScan) variable(f *textFile, name string, at, depth int) (string, bo
 	// gives a value.
 	if name == strings.ToUpper(name) && len(name) > 3 {
 		val, n := "", 0
-		for _, other := range t.order {
-			if g := t.files[other]; g != f && g.lang == f.lang && strings.Contains(g.text, name) && !testDir.MatchString("/"+other) {
+		for _, g := range t.filesHaving(name) {
+			if g != f && g.lang == f.lang && !testDir.MatchString("/"+g.name) {
 				if v, lit, ok := from(g, len(g.text), false); ok && lit && v != val {
 					val, n = v, n+1
 				}
@@ -794,6 +785,60 @@ func (t *textScan) fromCallers(fn *Symbol, param string, arg int) (string, bool)
 	return val, val != ""
 }
 
+// filesHaving returns the files whose text has name in it, in order.
+func (t *textScan) filesHaving(name string) []*textFile {
+	if list, ok := t.having[name]; ok {
+		return list
+	}
+	var list []*textFile
+	for _, file := range t.order {
+		if g := t.files[file]; strings.Contains(g.text, name) {
+			list = append(list, g)
+		}
+	}
+	if t.having == nil {
+		t.having = map[string][]*textFile{}
+	}
+	t.having[name] = list
+	return list
+}
+
+// givenElsewhere returns the setting or address the other packages of f's
+// module give a field called name. Without ok, a value means that two of
+// them give it different ones. from reads the field's value outside the
+// functions of a file.
+func (t *textScan) givenElsewhere(f *textFile, name string, depth int, from func(g *textFile, at int, own bool) (string, bool, bool)) (string, bool) {
+	// The depth is part of it: near the limit a value can be cut short.
+	id := f.lang + "\x00" + path.Dir(f.name) + "\x00" + name + "\x00" + itoa(depth)
+	if v, ok := t.elsewhere[id]; ok {
+		return v.text, v.ok
+	}
+	if t.elsewhere == nil {
+		t.elsewhere = map[string]heldValue{}
+	}
+	t.elsewhere[id] = heldValue{} // a value that needs itself has none
+	val := ""
+	for _, g := range t.filesHaving(name) {
+		if g == f || g.lang != f.lang || path.Dir(g.name) == path.Dir(f.name) || moduleRoot(g.name) != moduleRoot(f.name) || testDir.MatchString("/"+g.name) {
+			continue
+		}
+		v, _, ok := from(g, len(g.text), false)
+		if !ok {
+			v, ok = t.keywordValue(g, name, depth)
+		}
+		if !ok || !strings.HasPrefix(v, "${") && !strings.Contains(v, "://") {
+			continue
+		}
+		if val != "" && v != val {
+			t.elsewhere[id] = heldValue{text: v}
+			return v, false
+		}
+		val = v
+	}
+	t.elsewhere[id] = heldValue{text: val, ok: val != ""}
+	return val, val != ""
+}
+
 // keywordValue is what a name is given as an argument or in a literal,
 // inside a function: Config(ordersUrl=os.getenv("ORDERS_URL")),
 // let orders_url = env::var("ORDERS_URL").
@@ -866,16 +911,24 @@ func moduleRoot(file string) string {
 // filled is the setting a Go field is filled from: a tag
 // (`+"`"+`env:"ORDERS_URL"`+"`"+`), or a call that is given its address and the name.
 func (t *textScan) filled(f *textFile, name string) (string, bool) {
-	re := t.assigns["filled "+name]
-	if re == nil {
-		q := regexp.QuoteMeta(name)
-		re = regexp.MustCompile("\\b" + q + "\\s+string\\s+`[^`\n]*\\b(?:env|envconfig|mapstructure)\\s*:\\s*\"([\\w.]+)" +
-			`|(?i:\w*env\w*)\(\s*&(?:\w+\.)*` + q + `\s*,\s*"([\w.]+)"`)
-		t.assigns["filled "+name] = re
+	id := path.Dir(f.name) + "\x00" + name
+	v, ok := t.tags[id]
+	if !ok {
+		v.text, v.ok = t.findFilled(f, name)
+		if t.tags == nil {
+			t.tags = map[string]heldValue{}
+		}
+		t.tags[id] = v
 	}
-	for _, other := range t.order {
-		g := t.files[other]
-		if g.lang != "go" || path.Dir(other) != path.Dir(f.name) && !strings.Contains(g.text, "env") {
+	return v.text, v.ok
+}
+
+func (t *textScan) findFilled(f *textFile, name string) (string, bool) {
+	q := regexp.QuoteMeta(name)
+	re := regexp.MustCompile("\\b" + q + "\\s+string\\s+`[^`\n]*\\b(?:env|envconfig|mapstructure)\\s*:\\s*\"([\\w.]+)" +
+		`|(?i:\w*env\w*)\(\s*&(?:\w+\.)*` + q + `\s*,\s*"([\w.]+)"`)
+	for _, g := range t.filesHaving(name) {
+		if g.lang != "go" || path.Dir(g.name) != path.Dir(f.name) && !strings.Contains(g.text, "env") {
 			continue
 		}
 		for _, loc := range g.find(re) {
