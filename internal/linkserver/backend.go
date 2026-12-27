@@ -205,9 +205,11 @@ func (b *FSBlob) List(_ context.Context, prefix string) ([]string, error) {
 			return nil, err
 		}
 	}
-	err := filepath.WalkDir(start, func(p string, d fs.DirEntry, err error) error {
-		if err != nil && p == start && !(start != b.dir && errors.Is(err, fs.ErrNotExist)) {
-			return err // the store itself: an empty list would say it holds nothing
+	visit := func(p string, d fs.DirEntry, err error) error {
+		// Of the store itself, an empty list would say it holds nothing; of
+		// a directory another writer holds, that its repository is gone.
+		if err != nil && (p == start && !(start != b.dir && errors.Is(err, fs.ErrNotExist)) || lockedByAnother(runtime.GOOS, err)) {
+			return err
 		}
 		if err != nil || d.IsDir() {
 			return nil
@@ -225,6 +227,10 @@ func (b *FSBlob) List(_ context.Context, prefix string) ([]string, error) {
 			out = append(out, key)
 		}
 		return nil
+	}
+	err := retryWhileLocked(func() error {
+		out = nil
+		return filepath.WalkDir(start, visit)
 	})
 	sort.Strings(out)
 	return out, err
@@ -304,8 +310,14 @@ func heldOnWindows(goos string, err error) bool {
 	if errors.Is(err, fs.ErrPermission) {
 		return true
 	}
+	return lockedByAnother(goos, err)
+}
+
+// lockedByAnother is heldOnWindows without "access denied", which can also
+// be for good: a system folder at the root of a drive.
+func lockedByAnother(goos string, err error) bool {
 	var errno syscall.Errno
-	return errors.As(err, &errno) && (errno == 32 || errno == 33)
+	return goos == "windows" && errors.As(err, &errno) && (errno == 32 || errno == 33)
 }
 
 // readFileShared reads a file another store may be replacing.
