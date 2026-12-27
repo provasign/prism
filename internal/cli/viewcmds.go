@@ -213,14 +213,36 @@ func renderArchText(m map[string]any) {
 	review := asSliceAny(m["needsReview"])
 	if len(review) > 0 {
 		fmt.Println("\nheuristic-tier evidence — review, not an automatic failure" +
-			" (interface dispatch can attribute a call across the boundary;" +
-			" --strict escalates):")
+			" (matched by name, not resolved; --strict escalates):")
 		renderViolations(review, "NEEDS REVIEW")
 	}
 	if status == "pass" {
 		fmt.Println("no violations")
 	}
+	if runtime := asSliceAny(m["runtimeOnly"]); len(runtime) > 0 {
+		fmt.Printf("\nno dependency, so no violation: %d denied pair(s) are crossed only by calls whose"+
+			" code does not name the target (interface methods, callbacks):\n", len(runtime))
+		for _, viol := range runtime {
+			vm, _ := viol.(map[string]any)
+			renderRuntimeLine(vm["edge"])
+		}
+	}
 	fmt.Println(m["completeness"])
+}
+
+// renderRuntimeLine prints one group of runtime calls with its first site.
+func renderRuntimeLine(edge any) {
+	em, _ := edge.(map[string]any)
+	if em == nil {
+		return
+	}
+	line := fmt.Sprintf("  %v -> %v  %v", em["from"], em["to"], em["weight"])
+	if sites := asSliceAny(em["sites"]); len(sites) > 0 {
+		if sm, _ := sites[0].(map[string]any); sm != nil {
+			line += fmt.Sprintf("  e.g. %s:%v  %s -> %s", sm["fromFile"], sm["fromLine"], sm["fromSymbol"], sm["toSymbol"])
+		}
+	}
+	fmt.Println(line)
 }
 
 func renderViolations(list []any, label string) {
@@ -335,19 +357,10 @@ func renderMapText(m map[string]any) {
 		return
 	}
 	// Expansion result: one edge, full sites.
-	if edge, ok := m["edge"].(map[string]any); ok {
-		fmt.Printf("%s -> %s  weight %v  [%s]\n", edge["from"], edge["to"],
-			edge["weight"], tierLine(edge["tiers"]))
-		for _, s := range asSliceAny(edge["sites"]) {
-			site, _ := s.(map[string]any)
-			if site == nil {
-				continue
-			}
-			fmt.Printf("  %s:%v  %s -> %s  (%s, %s)\n", site["fromFile"],
-				site["fromLine"], site["fromSymbol"], site["toSymbol"],
-				site["kind"], site["tier"])
-		}
-		fmt.Println(m["completeness"])
+	edge, _ := m["edge"].(map[string]any)
+	runtime, _ := m["runtimeCalls"].(map[string]any)
+	if edge != nil || runtime != nil {
+		renderExpansion(edge, runtime, m["completeness"])
 		return
 	}
 
@@ -395,6 +408,11 @@ func renderMapText(m map[string]any) {
 			em["weight"], kindLine(em["kinds"]), tierLine(em["tiers"]))
 	}
 
+	renderRuntimeCalls(asSliceAny(m["runtimeCalls"]))
+	if n, _ := m["ruledOut"].(float64); n > 0 {
+		fmt.Printf("\nleft out: %d link(s) between Go packages where the first does not import the second, directly or through others (a type that fits its interface, a name that matches)\n", int(n))
+	}
+
 	renderCrossRepoText(m)
 
 	cycles := asSliceAny(m["cycles"])
@@ -411,6 +429,55 @@ func renderMapText(m map[string]any) {
 		}
 	}
 	fmt.Println(m["completeness"])
+}
+
+// renderExpansion prints every site of one component pair: the dependency,
+// then the calls that are none.
+func renderExpansion(edge, runtime map[string]any, completeness any) {
+	sites := func(em map[string]any) {
+		for _, s := range asSliceAny(em["sites"]) {
+			site, _ := s.(map[string]any)
+			if site == nil {
+				continue
+			}
+			fmt.Printf("  %s:%v  %s -> %s  (%s, %s)\n", site["fromFile"],
+				site["fromLine"], site["fromSymbol"], site["toSymbol"],
+				site["kind"], site["tier"])
+		}
+	}
+	if edge != nil {
+		fmt.Printf("%s -> %s  weight %v  [%s]\n", edge["from"], edge["to"],
+			edge["weight"], tierLine(edge["tiers"]))
+		sites(edge)
+	}
+	if runtime != nil {
+		if edge == nil {
+			fmt.Printf("%s does not depend on %s\n", runtime["from"], runtime["to"])
+		}
+		fmt.Printf("may call at runtime, not a dependency (interface methods, callbacks): %v\n", runtime["weight"])
+		sites(runtime)
+	}
+	if completeness != nil {
+		fmt.Println(completeness)
+	}
+}
+
+// maxRuntimeLines keeps the runtime section of a map short: a large
+// repository has thousands of pairs, and --component or --expand names them.
+const maxRuntimeLines = 10
+
+func renderRuntimeCalls(pairs []any) {
+	if len(pairs) == 0 {
+		return
+	}
+	fmt.Printf("\nmay call at runtime, not dependencies (interface methods, callbacks): %d pair(s)\n", len(pairs))
+	for i, p := range pairs {
+		if i == maxRuntimeLines {
+			fmt.Printf("  %d more: --component <name> narrows, --format json lists all\n", len(pairs)-i)
+			break
+		}
+		renderRuntimeLine(p)
+	}
 }
 
 func renderCyclesText(m map[string]any) {

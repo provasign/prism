@@ -815,3 +815,48 @@ func TestPendingServerRunFailed(t *testing.T) {
 		t.Errorf("got %s", b)
 	}
 }
+
+// A call the caller does not name its target of is drawn as that, not as a
+// plain call: between two directories it read as a dependency.
+func TestRuntimeCallsAreLabelled(t *testing.T) {
+	scan := sym("low/scan.go", "Scan", "function", 3)
+	protos := sym("high/lists.go", "lists.Protos", "method", 7)
+	for reason, want := range map[string]string{"dispatch": dispatchKind, "func-field": callbackKind, "": "calls"} {
+		e := edge(scan, protos, "calls")
+		e.Reason = reason
+		g := mustGraph(t, BuildModel("/r", []grove.SymbolRecord{scan, protos}, []grove.Edge{e}), "", Options{})
+		if len(g.Links) != 1 || g.Links[0].Kinds[want] != 1 || g.Links[0].Sites[0].Kind != want {
+			t.Errorf("reason %q: links %+v, want kind %q", reason, g.Links, want)
+		}
+	}
+}
+
+// A Go type satisfies an interface of a package it does not import. That
+// link leads from the method to its callers; a name matched in a package
+// that is not imported leads nowhere.
+func TestGoImplementationOutlivesTheImportRule(t *testing.T) {
+	get := sym("store/s.go", "Store.Get", "method", 3)
+	use := sym("app/a.go", "Lookup", "function", 5)
+	impl := sym("mem/m.go", "Cache.Get", "method", 7)
+	other := sym("other/o.go", "Get", "function", 2)
+	as := func(e grove.Edge, reason string) grove.Edge { e.Source, e.Reason = "heuristic", reason; return e }
+	m := BuildModel("/r", []grove.SymbolRecord{get, use, impl, other}, []grove.Edge{
+		{From: "file:app/a.go", To: "file:store/s.go", Type: "imports", Source: "native"},
+		edge(use, get, "calls"),
+		as(edge(impl, get, "implements"), "method-set"),
+		as(edge(use, other, "uses-type"), "type-ref"),
+	})
+	g := mustGraph(t, m, "s:"+impl.ID, Options{})
+	found := false
+	for _, l := range g.Links {
+		found = found || l.From == "s:"+use.ID && l.Kinds[dispatchKind] > 0
+	}
+	if !found {
+		t.Fatalf("the caller through the interface is gone: %+v", g.Links)
+	}
+	for _, l := range mustGraph(t, m, "s:"+use.ID, Options{}).Links {
+		if l.To == "s:"+other.ID {
+			t.Fatalf("a package app does not import is drawn: %+v", l)
+		}
+	}
+}

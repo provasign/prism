@@ -131,7 +131,10 @@ var commandTable = []*command{
 `},
 	{name: "map", flags: "--depth= --component= --tests --expand= --json --format= --max-sites= --all-components --no-repos", run: cmdMap, help: `  prism map [dir]                 Component-level architecture map: directories,
                                   induced dependency edges (weights + evidence
-                                  tiers), cycles. Production shape by default
+                                  tiers), cycles. Production shape by default.
+                                  Calls through an interface or a passed function
+                                  are listed apart: they may run code there, and
+                                  are not dependencies
                                   ([--depth N] [--component X] [--tests]
                                   [--expand 'A->B'] [--json | --format text|json])
                                   [--max-sites N]  cited sites per edge (default 5)
@@ -162,7 +165,9 @@ var commandTable = []*command{
 	{name: "arch", aliases: []string{"arch-check"}, flags: "--deny= --depth= --tests --strict --json --format=", run: cmdArch, help: `  prism arch [dir]                Validate declared architecture rules
                                   (arch_deny: "<from> -> <to>" in prism.yaml)
                                   against the component view; violations cite
-                                  file:line sites; exit 1 on violation — a CI
+                                  file:line sites; a call through an interface or
+                                  a passed function is no dependency and breaks
+                                  no rule; exit 1 on violation — a CI
                                   gate ([--deny 'A -> B'] [--depth N] [--tests] [--strict]
                                   [--json | --format text|json])
 `},

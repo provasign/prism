@@ -36,7 +36,7 @@ var overLimit = map[string]int{
 	"internal/core.renderOneSearchText":                   220,
 	"internal/core.renderTestPlanAsText":                  151,
 	"internal/ranking.Select":                             164,
-	"internal/view.build":                                 164,
+	"internal/view.build":                                 152,
 }
 
 func TestFunctionLength(t *testing.T) {

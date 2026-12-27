@@ -167,6 +167,7 @@ type dep struct {
 	from, to int32
 	kind     string
 	tier     string
+	shown    string // what a view calls the link, when not kind (a runtime call)
 }
 
 // Model is an immutable, indexed projection of one graph snapshot.
@@ -251,6 +252,7 @@ func BuildModel(root string, symbols []grove.SymbolRecord, edges []grove.Edge) *
 	sort.Strings(m.files)
 	m.buildDirs()
 
+	goImports := view.NewGoImports(edges, true)
 	for _, e := range edges {
 		from, okF := m.byID[e.From]
 		to, okT := m.byID[e.To]
@@ -273,7 +275,18 @@ func BuildModel(root string, symbols []grove.SymbolRecord, edges []grove.Edge) *
 			// assigned, to be called later through it.
 			kind = valueKind
 		}
-		m.deps = append(m.deps, dep{from: from, to: to, kind: kind, tier: view.TierOf(e.Source)})
+		d := dep{from: from, to: to, kind: kind, tier: view.TierOf(e.Source)}
+		if view.IsRuntimeCall(e) {
+			d.shown = dispatchKind
+			if e.Reason == "func-field" {
+				d.shown = callbackKind
+			}
+		} else if e.Type != "implements" && e.Type != "overrides" && goImports.RulesOut(e, m.syms[from].FilePath, m.syms[to].FilePath) {
+			// A Go type implements an interface it does not import: no
+			// dependency, but the way to its callers (dispatchCallers).
+			continue
+		}
+		m.deps = append(m.deps, d)
 	}
 	// Symbols are sorted by file and line, so index order is site order.
 	sort.Slice(m.deps, func(i, j int) bool {
@@ -524,15 +537,19 @@ func (b *builder) link(from, to string, d dep) {
 		l = &Link{From: from, To: to, Kinds: map[string]int{}, Tiers: map[string]int{}}
 		b.links[k] = l
 	}
+	kind := d.kind
+	if d.shown != "" {
+		kind = d.shown
+	}
 	l.Weight++
-	l.Kinds[d.kind]++
+	l.Kinds[kind]++
 	l.Tiers[d.tier]++
 	if len(l.Sites) < maxSitesPerLink {
 		f, t := &b.m.syms[d.from], &b.m.syms[d.to]
 		l.Sites = append(l.Sites, Site{
 			FromID: "s:" + f.ID, FromSymbol: symLabel(f), FromFile: f.FilePath, FromLine: f.Span.Start,
 			ToID: "s:" + t.ID, ToSymbol: symLabel(t), ToFile: t.FilePath, ToLine: t.Span.Start,
-			Kind: d.kind, Tier: d.tier,
+			Kind: kind, Tier: d.tier,
 		})
 	}
 }
@@ -874,6 +891,10 @@ func (m *Model) symbolGraph(sym int32, o Options) *Graph {
 // dispatchKind labels a call that reaches a method through the interface
 // or base method it implements.
 const dispatchKind = "calls via interface"
+
+// callbackKind labels a call through a parameter or field that holds a
+// function: the caller does not name what runs.
+const callbackKind = "calls a passed function"
 
 // valueKind labels a function or method used as a value by another symbol.
 const valueKind = "takes as a value"

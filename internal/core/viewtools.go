@@ -44,23 +44,26 @@ func (h *Handler) toolMap(ctx context.Context, args map[string]any) (any, error)
 		if err != nil {
 			return nil, err
 		}
-		e := v.Edge(expandFrom, expandTo)
-		if e == nil {
+		e, runtime := v.Edge(expandFrom, expandTo), v.Runtime(expandFrom, expandTo)
+		if e == nil && runtime == nil {
 			return nil, fmt.Errorf("no induced edge %s -> %s at depth %d", expandFrom, expandTo, depth)
 		}
 		h.Ledger.RecordCall("prism_map")
-		return map[string]any{
-			"edge":         e,
-			"minTier":      view.MinTier(e.Tiers),
-			"completeness": completenessAtTier(e.Tiers),
-		}, nil
+		out := map[string]any{}
+		if e != nil {
+			out["edge"], out["minTier"], out["completeness"] = e, view.MinTier(e.Tiers), completenessAtTier(e.Tiers)
+		}
+		if runtime != nil {
+			out["runtimeCalls"] = runtime
+		}
+		return out, nil
 	}
 
 	v, err := h.buildViewOpts(ctx, view.Options{Depth: depth, MaxSites: maxSites, IncludeTests: includeTests, ExcludeAuxiliary: excludeAux})
 	if err != nil {
 		return nil, err
 	}
-	edges := v.Edges
+	edges, runtime := v.Edges, v.RuntimeCalls
 	if component != "" {
 		// An unknown component used to print the whole map with no edges
 		// and succeed (BUG-21).
@@ -78,13 +81,7 @@ func (h *Handler) toolMap(ctx context.Context, args map[string]any) (any, error)
 			}
 			return nil, fmt.Errorf("no component %q at depth %d; components: %s", component, v.Depth, strings.Join(names, ", "))
 		}
-		filtered := edges[:0:0]
-		for _, e := range edges {
-			if e.From == component || e.To == component {
-				filtered = append(filtered, e)
-			}
-		}
-		edges = filtered
+		edges, runtime = touching(edges, component), touching(runtime, component)
 	}
 	cycles := v.Cycles()
 	cycleSummary := make([][]string, 0, len(cycles))
@@ -100,6 +97,8 @@ func (h *Handler) toolMap(ctx context.Context, args map[string]any) (any, error)
 		"auxiliaryExcluded": v.AuxiliaryExcluded,
 		"components":        v.Components,
 		"edges":             edges,
+		"runtimeCalls":      runtime,
+		"ruledOut":          v.RuledOut,
 		"cycles":            cycleSummary,
 		"tierSummary":       v.TierSummary,
 		"minTier":           view.MinTier(v.TierSummary),
@@ -125,6 +124,17 @@ func (h *Handler) toolMap(ctx context.Context, args map[string]any) (any, error)
 		}
 	}
 	return res, nil
+}
+
+// touching keeps the edges into or out of component.
+func touching(edges []view.InducedEdge, component string) []view.InducedEdge {
+	var out []view.InducedEdge
+	for _, e := range edges {
+		if e.From == component || e.To == component {
+			out = append(out, e)
+		}
+	}
+	return out
 }
 
 // crossEdge expands one cross-repository edge with every site; nil when
@@ -212,10 +222,10 @@ func (h *Handler) toolArchCheck(ctx context.Context, args map[string]any) (any, 
 	h.Ledger.RecordCall("prism_arch_check")
 
 	// Tier-aware gating: a violation whose ONLY evidence is heuristic-tier
-	// (e.g. an interface-dispatch call attributed to a concrete type across
-	// the boundary — the dependency-inversion pattern read backwards) is a
-	// review item, not an automatic build break. Structural or stronger
-	// evidence fails the gate. strict=true escalates review items to fail.
+	// (a name matched, nothing resolved) is a review item, not an automatic
+	// build break. Structural or stronger evidence fails the gate.
+	// strict=true escalates review items to fail. A runtime call (interface
+	// method, callback) is no dependency and is only named (runtimeOnly).
 	strict := boolArg(args, "strict")
 	var violations, needsReview []view.Violation
 	for _, viol := range all {
@@ -241,6 +251,7 @@ func (h *Handler) toolArchCheck(ctx context.Context, args map[string]any) (any, 
 		"rules":        ruleStrs,
 		"violations":   violations,
 		"needsReview":  needsReview,
+		"runtimeOnly":  v.CheckRuntime(rules),
 		"checkedEdges": len(v.Edges),
 		"scope":        scopeLine(v),
 		"completeness": completenessAtTier(v.TierSummary),

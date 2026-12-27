@@ -636,7 +636,7 @@ prism-links:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   script:
     - mvn -B -q -DskipTests compile          # so that the jars are there
-    - curl -fsSL https://raw.githubusercontent.com/provasign/prism/v2.24.0/install.sh | VERSION=v2.24.0 bash
+    - curl -fsSL https://raw.githubusercontent.com/provasign/prism/v2.24.1/install.sh | VERSION=v2.24.1 bash
     - export PATH="$HOME/bin:$PATH"
     - prism index .
     - prism workspace push --server "$PRISM_LINK_SERVER" --ref "$CI_COMMIT_BRANCH"
@@ -660,7 +660,7 @@ jobs:
       - uses: actions/setup-go@v5        # or setup-node / setup-java: what the build needs
         with: { go-version-file: go.mod }
       - run: go mod download
-      - run: curl -fsSL https://raw.githubusercontent.com/provasign/prism/v2.24.0/install.sh | VERSION=v2.24.0 bash
+      - run: curl -fsSL https://raw.githubusercontent.com/provasign/prism/v2.24.1/install.sh | VERSION=v2.24.1 bash
       - run: prism index .
       - run: prism workspace push --server "$PRISM_LINK_SERVER" --ref main
         env:

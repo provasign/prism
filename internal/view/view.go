@@ -66,18 +66,6 @@ func tierOf(source string) string {
 	}
 }
 
-// edgeTier is an edge's evidence tier. An interface call reaching a type in
-// another component is runtime dispatch, not a dependency: the caller cannot
-// name that type. Native analysis marks it precise because the call may reach
-// it (linkserver's Audit.Write reached cli's io.Writers through VTA), so it is
-// gated as heuristic.
-func edgeTier(e grove.Edge) string {
-	if e.Reason == "dispatch" {
-		return "heuristic"
-	}
-	return tierOf(e.Source)
-}
-
 // TierOf is tierOf for other packages that present edge evidence.
 func TierOf(source string) string { return tierOf(source) }
 
@@ -177,6 +165,15 @@ type View struct {
 	// TestFilesExcluded counts distinct test files left out of the view
 	// (0 when IncludeTests is true). Exclusion is reported, never silent.
 	TestFilesExcluded int `json:"testFilesExcluded"`
+	// RuntimeCalls are the calls that may reach another component while the
+	// program runs, though the calling code does not name it (IsRuntimeCall),
+	// grouped as Edges are. They are not dependencies: Edges, fan-in,
+	// fan-out, cycles and architecture rules leave them out.
+	RuntimeCalls []InducedEdge `json:"runtimeCalls,omitempty"`
+	// RuledOut counts the links between Go packages left out because the
+	// first does not import the second, directly or through others: a type
+	// that happens to fit its interface, or a name matched (GoImports).
+	RuledOut int `json:"ruledOut"`
 	// AuxiliaryExcluded names the components Options.ExcludeAuxiliary
 	// left out.
 	AuxiliaryExcluded []string `json:"auxiliaryExcluded,omitempty"`
@@ -370,6 +367,9 @@ func build(symbols []grove.SymbolRecord, edges []grove.Edge, opts Options, skip 
 	// to indexed, partitioned symbols (external targets are out of scope for
 	// a project-local view); only crossings (A != B).
 	induced := map[[2]string]*InducedEdge{}
+	runtime := map[[2]string]*InducedEdge{}
+	goImports := NewGoImports(edges, opts.IncludeTests)
+	ruledOut := 0
 	// File endpoints ("file:path"): the engine records imports between
 	// files, which are not symbols. They were dropped here, so the view
 	// held no import at all and an import-only dependency (a package used
@@ -409,14 +409,21 @@ func build(symbols []grove.SymbolRecord, edges []grove.Edge, opts Options, skip 
 			}
 			importSeen[k] = true
 		}
+		group := induced
+		if IsRuntimeCall(e) {
+			group = runtime
+		} else if goImports.RulesOut(e, from.sym.FilePath, to.sym.FilePath) {
+			ruledOut++
+			continue
+		}
 		key := [2]string{from.comp, to.comp}
-		ie := induced[key]
+		ie := group[key]
 		if ie == nil {
 			ie = &InducedEdge{From: from.comp, To: to.comp,
 				Kinds: map[string]int{}, Tiers: map[string]int{}}
-			induced[key] = ie
+			group[key] = ie
 		}
-		tier := edgeTier(e)
+		tier := tierOf(e.Source)
 		ie.Weight++
 		ie.Kinds[e.Type]++
 		ie.Tiers[tier]++
@@ -428,25 +435,13 @@ func build(symbols []grove.SymbolRecord, edges []grove.Edge, opts Options, skip 
 	}
 
 	v := &View{TierSummary: map[string]int{}, Depth: opts.Depth,
-		IncludeTests: opts.IncludeTests, TestFilesExcluded: len(excludedTestFiles)}
+		IncludeTests: opts.IncludeTests, TestFilesExcluded: len(excludedTestFiles), RuledOut: ruledOut}
 
-	// Deterministic ordering + site capping.
+	v.Edges = orderedEdges(induced, maxSites)
+	v.RuntimeCalls = orderedEdges(runtime, maxSites)
 	fanIn := map[string]map[string]bool{}
 	fanOut := map[string]map[string]bool{}
-	for _, ie := range induced {
-		sort.Slice(ie.Sites, func(i, j int) bool {
-			a, b := ie.Sites[i], ie.Sites[j]
-			if a.FromFile != b.FromFile {
-				return a.FromFile < b.FromFile
-			}
-			if a.FromLine != b.FromLine {
-				return a.FromLine < b.FromLine
-			}
-			return a.ToSymbol < b.ToSymbol
-		})
-		if len(ie.Sites) > maxSites {
-			ie.Sites = ie.Sites[:maxSites]
-		}
+	for _, ie := range v.Edges {
 		for t, n := range ie.Tiers {
 			v.TierSummary[t] += n
 		}
@@ -458,17 +453,7 @@ func build(symbols []grove.SymbolRecord, edges []grove.Edge, opts Options, skip 
 		}
 		fanOut[ie.From][ie.To] = true
 		fanIn[ie.To][ie.From] = true
-		v.Edges = append(v.Edges, *ie)
 	}
-	sort.Slice(v.Edges, func(i, j int) bool {
-		if v.Edges[i].Weight != v.Edges[j].Weight {
-			return v.Edges[i].Weight > v.Edges[j].Weight
-		}
-		if v.Edges[i].From != v.Edges[j].From {
-			return v.Edges[i].From < v.Edges[j].From
-		}
-		return v.Edges[i].To < v.Edges[j].To
-	})
 
 	for comp, cs := range stats {
 		v.Components = append(v.Components, Component{
@@ -482,6 +467,38 @@ func build(symbols []grove.SymbolRecord, edges []grove.Edge, opts Options, skip 
 	return v
 }
 
+// orderedEdges lists grouped edges by weight, then name, each with at most
+// maxSites of its sites in file order.
+func orderedEdges(group map[[2]string]*InducedEdge, maxSites int) []InducedEdge {
+	var out []InducedEdge
+	for _, ie := range group {
+		sort.Slice(ie.Sites, func(i, j int) bool {
+			a, b := ie.Sites[i], ie.Sites[j]
+			if a.FromFile != b.FromFile {
+				return a.FromFile < b.FromFile
+			}
+			if a.FromLine != b.FromLine {
+				return a.FromLine < b.FromLine
+			}
+			return a.ToSymbol < b.ToSymbol
+		})
+		if len(ie.Sites) > maxSites {
+			ie.Sites = ie.Sites[:maxSites]
+		}
+		out = append(out, *ie)
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].Weight != out[j].Weight {
+			return out[i].Weight > out[j].Weight
+		}
+		if out[i].From != out[j].From {
+			return out[i].From < out[j].From
+		}
+		return out[i].To < out[j].To
+	})
+	return out
+}
+
 func displayName(s *grove.SymbolRecord) string {
 	if s.QualifiedName != "" {
 		return s.QualifiedName
@@ -490,10 +507,15 @@ func displayName(s *grove.SymbolRecord) string {
 }
 
 // Edge returns the induced edge from one component to another, or nil.
-func (v *View) Edge(from, to string) *InducedEdge {
-	for i := range v.Edges {
-		if v.Edges[i].From == from && v.Edges[i].To == to {
-			return &v.Edges[i]
+func (v *View) Edge(from, to string) *InducedEdge { return findEdge(v.Edges, from, to) }
+
+// Runtime returns the runtime calls from one component to another, or nil.
+func (v *View) Runtime(from, to string) *InducedEdge { return findEdge(v.RuntimeCalls, from, to) }
+
+func findEdge(edges []InducedEdge, from, to string) *InducedEdge {
+	for i := range edges {
+		if edges[i].From == from && edges[i].To == to {
+			return &edges[i]
 		}
 	}
 	return nil

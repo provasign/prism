@@ -85,11 +85,26 @@ type Violation struct {
 // and the verdict's confidence is bounded by the weakest evidence tier of
 // each violating edge (a heuristic-tier violation deserves a look, not an
 // automatic build break — the caller decides).
-func (v *View) CheckRules(rules []Rule) []Violation {
+func (v *View) CheckRules(rules []Rule) []Violation { return matchRules(v.Edges, rules) }
+
+// CheckRuntime lists the denied pairs that no dependency crosses and a
+// runtime call may (IsRuntimeCall). They break no rule, and are named so
+// that a pass does not read as "nothing gets there".
+func (v *View) CheckRuntime(rules []Rule) []Violation {
+	var only []InducedEdge
+	for _, e := range v.RuntimeCalls {
+		if v.Edge(e.From, e.To) == nil {
+			only = append(only, e)
+		}
+	}
+	return matchRules(only, rules)
+}
+
+func matchRules(edges []InducedEdge, rules []Rule) []Violation {
 	var out []Violation
 	for _, r := range rules {
-		for i := range v.Edges {
-			e := &v.Edges[i]
+		for i := range edges {
+			e := &edges[i]
 			if matchComponent(r.From, e.From) && matchComponent(r.To, e.To) {
 				out = append(out, Violation{
 					Rule: r.Raw, Edge: *e, MinTier: MinTier(e.Tiers),

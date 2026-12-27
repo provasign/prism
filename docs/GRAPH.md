@@ -33,6 +33,9 @@ step it is on.
 | Check whether the code calls a function an advisory names | **Vulnerability**, then the library and the function |
 | Download the SBOM or CBOM (the CycloneDX files `prism sbom` and `prism cbom` write) | **SBOM** or **CBOM**, top right |
 
+A link marked **calls via interface** or **calls a passed function** is code that may run there, not
+a dependency: the caller does not name it.
+
 ## Change impact
 
 In the Prism repository, search for `parseBOMArgs`, choose **Change impact**, enable **Tests**, and select **+1 hop**. Open **Edit sites** to see the lines in each file.

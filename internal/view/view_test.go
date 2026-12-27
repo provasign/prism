@@ -270,21 +270,84 @@ func TestComponentOf(t *testing.T) {
 	}
 }
 
-// An interface call into another component is dispatch, not a dependency:
-// even from native analysis it is gated as heuristic (linkserver Audit.Write
-// reaching cli's io.Writers, 2026-11-28).
-func TestDispatchEdgeIsHeuristic(t *testing.T) {
+// An interface call and a call through a passed function reach code the
+// caller does not name: calls that may happen, not dependencies. Counted as
+// dependencies they made a cycle of packages Go would refuse, and failed an
+// architecture rule nobody broke (boundary -> core, 2026-12-27).
+func TestRuntimeCallsAreNotDependencies(t *testing.T) {
 	syms := []grove.SymbolRecord{
-		{ID: "a", Name: "finish", FilePath: "internal/linkserver/server.go", Kind: "method"},
-		{ID: "b", Name: "Write", FilePath: "internal/cli/w.go", Kind: "method"},
+		{ID: "a", Name: "GRPC", FilePath: "internal/boundary/grpc.go", Kind: "function"},
+		{ID: "b", Name: "Protos", FilePath: "internal/core/routes.go", Kind: "method"},
 	}
-	v := Build(syms, []grove.Edge{{From: "a", To: "b", Type: "calls", Source: "native", Reason: "dispatch"}}, Options{})
-	for _, e := range v.Edges {
-		if e.Tiers["precise"] > 0 || e.Tiers["heuristic"] != 1 {
-			t.Fatalf("dispatch edge tiers %v", e.Tiers)
+	for _, reason := range []string{"dispatch", "func-field"} {
+		edges := []grove.Edge{
+			{From: "b", To: "a", Type: "calls", Source: "native"},
+			{From: "a", To: "b", Type: "calls", Source: "native", Reason: reason},
+		}
+		v := Build(syms, edges, Options{})
+		if v.Edge("internal/boundary", "internal/core") != nil || v.Edge("internal/core", "internal/boundary") == nil {
+			t.Fatalf("%s: edges %+v", reason, v.Edges)
+		}
+		if r := v.Runtime("internal/boundary", "internal/core"); r == nil || r.Weight != 1 || len(r.Sites) != 1 {
+			t.Fatalf("%s: runtime calls %+v", reason, v.RuntimeCalls)
+		}
+		if c := v.Cycles(); len(c) != 0 {
+			t.Fatalf("%s: cycles %+v", reason, c)
+		}
+		for _, c := range v.Components {
+			if c.Name == "internal/boundary" && (c.FanOut != 0 || c.FanIn != 1) {
+				t.Fatalf("%s: fan-in/out %+v", reason, c)
+			}
+		}
+		rules, err := ParseRules([]string{"internal/boundary -> internal/core"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := v.CheckRules(rules); len(got) != 0 {
+			t.Fatalf("%s: violations %+v", reason, got)
+		}
+		if got := v.CheckRuntime(rules); len(got) != 1 {
+			t.Fatalf("%s: runtime crossings %+v", reason, got)
 		}
 	}
-	if len(v.Edges) == 0 {
-		t.Fatal("no induced edge")
+}
+
+// A Go package reaches others only through imports: a name matched in a
+// package outside them is a wrong guess, and one inside is kept. What the
+// compiler resolved is kept, as are other languages and an index with no Go
+// imports to hold a guess against.
+func TestGoImportsRuleOutGuesses(t *testing.T) {
+	syms := []grove.SymbolRecord{
+		{ID: "a", Name: "Use", FilePath: "a/a.go", Kind: "function"},
+		{ID: "b", Name: "B", FilePath: "b/b.go", Kind: "function"},
+		{ID: "c", Name: "Context", FilePath: "c/c.go", Kind: "struct"},
+		{ID: "d", Name: "Context", FilePath: "d/d.go", Kind: "struct"},
+		{ID: "t", Name: "x", FilePath: "a/a_test.go", Kind: "function"},
+		{ID: "p", Name: "Context", FilePath: "py/p.py", Kind: "class"},
+	}
+	guess := func(to string) grove.Edge {
+		return grove.Edge{From: "a", To: to, Type: "uses-type", Source: "heuristic", Reason: "type-ref"}
+	}
+	imports := []grove.Edge{
+		{From: "file:a/a.go", To: "file:b/b.go", Type: "imports", Source: "native"},
+		{From: "file:b/b.go", To: "file:c/c.go", Type: "imports", Source: "native"},
+		{From: "file:a/a_test.go", To: "file:d/d.go", Type: "imports", Source: "native"},
+	}
+	v := Build(syms, append([]grove.Edge{guess("c"), guess("d"), guess("p")}, imports...), Options{})
+	if v.Edge("a", "c") == nil || v.Edge("a", "py") == nil {
+		t.Fatalf("a possible dependency was dropped: %+v", v.Edges)
+	}
+	if v.Edge("a", "d") != nil || v.RuledOut != 1 {
+		t.Fatalf("a -> d stands on a test file's import: %+v, ruled out %d", v.Edges, v.RuledOut)
+	}
+	if v := Build(syms, append([]grove.Edge{guess("d")}, imports...), Options{IncludeTests: true}); v.Edge("a", "d") == nil {
+		t.Fatal("with tests, their imports count")
+	}
+	resolved := grove.Edge{From: "a", To: "d", Type: "calls", Source: "native"}
+	if v := Build(syms, append([]grove.Edge{resolved}, imports...), Options{}); v.Edge("a", "d") == nil {
+		t.Fatal("a call the compiler resolved was dropped")
+	}
+	if v := Build(syms, []grove.Edge{guess("d")}, Options{}); v.Edge("a", "d") == nil {
+		t.Fatal("dropped with no imports to rule it out")
 	}
 }

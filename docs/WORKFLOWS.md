@@ -98,6 +98,10 @@ prism verify . --base main
 
 - `prism map` draws the component-level map: directories, the dependency edges between them
   with weights and evidence, and cycles.
+- **What counts as a dependency:** what a component's own code names. A call through an interface or
+  a passed function can run code in another component that the caller does not name. `prism map`
+  lists those apart ("may call at runtime"), and they break no `arch` rule. In Go, a component also
+  cannot depend on a package it does not import, directly or through others.
 - `prism arch` reports the concrete `file:line` evidence for each forbidden component edge.
 - `prism verify` checks the current diff for missed impact sites, new component dependencies,
   and introduced architecture violations.
