@@ -61,8 +61,18 @@ func TestNoTokenInWhatIsPrintedOfAURL(t *testing.T) {
 	}
 	t.Setenv("XDG_CACHE_HOME", t.TempDir())
 	t.Setenv("HOME", t.TempDir())
-	_, _, err := FetchClone("file://svc:PLANTED@localhost"+filepath.ToSlash(src), "nosuchref")
-	if err == nil || strings.Contains(err.Error(), "PLANTED") {
-		t.Errorf("a ref that is not there: %v", err)
+	at := filepath.ToSlash(src)
+	if !strings.HasPrefix(at, "/") {
+		at = "/" + at // C:/...
+	}
+	for _, repo := range []string{
+		"file://svc:PLANTED@localhost" + at,          // the ref is not there
+		"file://svc:PLANTED@localhost" + at + "-not", // nor is the repository, and git says so itself
+		"https://svc:PLANTED@127.0.0.1:1/x.git",
+	} {
+		_, _, err := FetchClone(repo, "nosuchref")
+		if err == nil || strings.Contains(err.Error(), "PLANTED") {
+			t.Errorf("%s: %v", repo, err)
+		}
 	}
 }

@@ -218,27 +218,26 @@ func ConfirmLinks(root string, cfg *config.Config) {
 
 // RedactURL removes a user name and password from a URL for display.
 func RedactURL(raw string) string {
-	u, err := url.Parse(raw)
-	if err == nil {
-		if u.User == nil {
-			return raw
-		}
-		u.User = nil
-		return u.String()
+	if user := userInfo(raw); user != "" {
+		return strings.Replace(raw, user+"@", "", 1)
 	}
-	// A password with a bare % does not parse, and is still a password.
-	scheme, rest, ok := strings.Cut(raw, "://")
+	return raw
+}
+
+// userInfo is the "user:password" of a URL as it is written; "" without one.
+// Read by hand: a password with a bare % is one url.Parse refuses.
+func userInfo(raw string) string {
+	_, rest, ok := strings.Cut(raw, "://")
 	if !ok {
-		return raw
+		return ""
 	}
-	end := strings.IndexAny(rest, "/?#")
-	if end < 0 {
-		end = len(rest)
+	if end := strings.IndexAny(rest, "/?#"); end >= 0 {
+		rest = rest[:end]
 	}
-	if at := strings.LastIndexByte(rest[:end], '@'); at >= 0 {
-		rest = rest[at+1:]
+	if at := strings.LastIndexByte(rest, '@'); at >= 0 {
+		return rest[:at]
 	}
-	return scheme + "://" + rest
+	return ""
 }
 
 // IsGitURL reports whether a `workspace add` argument names a remote
@@ -334,11 +333,20 @@ func gitRun(dir string, args ...string) (string, error) {
 	cmd.Env = append(os.Environ(), "GIT_TERMINAL_PROMPT=0")
 	out, err := cmd.CombinedOutput()
 	if err != nil {
+		said := string(out)
 		shown := make([]string, len(args))
 		for i, a := range args {
 			shown[i] = RedactURL(a)
+			// git repeats the address in some of its messages, and not
+			// always whole ("'//user:token@host/...' does not appear").
+			if user := userInfo(a); user != "" {
+				said = strings.ReplaceAll(said, user+"@", "")
+				if _, password, ok := strings.Cut(user, ":"); ok && len(password) > 3 {
+					said = strings.ReplaceAll(said, password, "***")
+				}
+			}
 		}
-		return "", fmt.Errorf("git %s: %v: %s", strings.Join(shown, " "), err, strings.TrimSpace(string(out)))
+		return "", fmt.Errorf("git %s: %v: %s", strings.Join(shown, " "), err, strings.TrimSpace(said))
 	}
 	return strings.TrimSpace(string(out)), nil
 }

@@ -134,7 +134,7 @@
             "line": 10,
             "offset": 10,
             "symbol": "node:crypto.randomBytes",
-            "additionalContext": "nonce arguments: [\"12\"] function: generate"
+            "additionalContext": "nonce function: generate"
           }
         ]
       }
