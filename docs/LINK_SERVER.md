@@ -34,10 +34,10 @@ lists those places next to the local ones, each at its commit.
 The server is a program of its own, `prism-link-server`. It holds no parser, no index and no source
 files, and uses only Go's standard library. Laptops and CI run `prism`, which reads the code.
 
-> **This page describes v2.24.** Up to v2.23 the server is part of `prism`: write `prism link-server` where
-> this page says `prism-link-server`, and use the `ghcr.io/provasign/prism` image. Those versions have no
+> **On v2.23 or older,** the server is part of `prism`: write `prism link-server` where this page says
+> `prism-link-server`, and use the `ghcr.io/provasign/prism` image. Those versions have no
 > `/health?ready=1`, `prism_link_storage_up` or compressed uploads, and `push` does not try again when the
-> server is down.
+> server is down. See [Upgrading](#upgrading).
 
 ## Quick start on one machine
 
@@ -636,7 +636,7 @@ prism-links:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   script:
     - mvn -B -q -DskipTests compile          # so that the jars are there
-    - curl -fsSL https://raw.githubusercontent.com/provasign/prism/v2.23.2/install.sh | VERSION=v2.23.2 bash
+    - curl -fsSL https://raw.githubusercontent.com/provasign/prism/v2.24.0/install.sh | VERSION=v2.24.0 bash
     - export PATH="$HOME/bin:$PATH"
     - prism index .
     - prism workspace push --server "$PRISM_LINK_SERVER" --ref "$CI_COMMIT_BRANCH"
@@ -660,7 +660,7 @@ jobs:
       - uses: actions/setup-go@v5        # or setup-node / setup-java: what the build needs
         with: { go-version-file: go.mod }
       - run: go mod download
-      - run: curl -fsSL https://raw.githubusercontent.com/provasign/prism/v2.23.2/install.sh | VERSION=v2.23.2 bash
+      - run: curl -fsSL https://raw.githubusercontent.com/provasign/prism/v2.24.0/install.sh | VERSION=v2.24.0 bash
       - run: prism index .
       - run: prism workspace push --server "$PRISM_LINK_SERVER" --ref main
         env:

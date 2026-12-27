@@ -1,7 +1,7 @@
 # Prism link server. Guide: docs/LINK_SERVER.md in the Prism repository.
 
 image:
-  repository: ghcr.io/provasign/prism
+  repository: ghcr.io/provasign/prism-link-server
   # Empty: the chart's appVersion.
   tag: ""
   pullPolicy: IfNotPresent
