@@ -353,7 +353,7 @@ func (s *Store) PutContext(ctx context.Context, b Bundle) error {
 	unlock() // retention edits refs under the same lock
 	locked = false
 	if s.keep > 0 {
-		if _, err := s.Prune(ctx, b.Repo, s.keep); err != nil {
+		if _, err := s.prune(ctx, b.Repo, s.keep, false); err != nil {
 			return fmt.Errorf("stored, but retention failed: %w", err)
 		}
 	}
@@ -385,6 +385,14 @@ func (s *Store) refsOf(repo string) refsFile {
 // before history was recorded (v1.3.x) are listed from the backend and
 // counted as oldest.
 func (s *Store) Prune(ctx context.Context, repo string, keep int) ([]string, error) {
+	return s.prune(ctx, repo, keep, true)
+}
+
+// prune is Prune; unlisted says whether bundles the history does not name
+// go too. After an upload they must not: another upload's bundle is stored
+// before its history entry is, by this replica or by another, and looks the
+// same until then.
+func (s *Store) prune(ctx context.Context, repo string, keep int, unlisted bool) ([]string, error) {
 	if keep <= 0 {
 		return nil, nil
 	}
@@ -415,7 +423,7 @@ func (s *Store) Prune(ctx context.Context, repo string, keep int) ([]string, err
 		if name == "refs.json" || !strings.HasSuffix(name, ".json") {
 			continue
 		}
-		if sha := strings.TrimSuffix(name, ".json"); !inHistory[sha] {
+		if sha := strings.TrimSuffix(name, ".json"); unlisted && !inHistory[sha] {
 			order = append(order, sha) // pre-history bundle: oldest
 		}
 	}
