@@ -302,18 +302,32 @@ func (srv *Server) handleUpload(w http.ResponseWriter, r *http.Request, c *call)
 	}
 	out := map[string]any{"stored": b.Repo + "@" + b.SHA, "refs": len(b.Refs), "defs": len(b.Defs)}
 	if err := srv.store.PutContext(r.Context(), b); err != nil {
-		code := http.StatusBadRequest
-		if !isClientError(err) {
-			code = http.StatusInternalServerError
-			srv.opt.Log.Error("upload failed", "repo", c.repo, "sha", c.sha, "err", err)
+		if isClientError(err) {
+			reply(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+			return
 		}
-		reply(w, code, map[string]string{"error": err.Error()})
+		srv.storageFailed(w, c, "upload", err)
 		return
 	}
 	if ignored > 0 {
 		out["mapIgnored"] = ignored
 	}
 	reply(w, http.StatusOK, out)
+}
+
+// storageFailed answers a request the storage failed. What it said goes to
+// the log: it can name paths, hosts and, in an address, a credential.
+func (srv *Server) storageFailed(w http.ResponseWriter, c *call, what string, err error) {
+	srv.opt.Log.Error(what+" failed", "repo", c.repo, "sha", c.sha, "err", err)
+	reply(w, http.StatusInternalServerError, map[string]string{"error": what + " failed: the server's storage did not take it; its log says why"})
+}
+
+func (srv *Server) deleteFailed(w http.ResponseWriter, c *call, err error) {
+	if msg := err.Error(); strings.HasPrefix(msg, "no repository ") || strings.HasPrefix(msg, "no commit ") {
+		reply(w, http.StatusNotFound, map[string]string{"error": msg})
+		return
+	}
+	srv.storageFailed(w, c, "delete", err)
 }
 
 // isClientError tells a bad bundle (400) from a storage failure (500).
@@ -422,7 +436,7 @@ func (srv *Server) handleDelete(w http.ResponseWriter, r *http.Request, c *call)
 	}
 	if req.SHA != "" {
 		if err := srv.store.DeleteCommit(r.Context(), req.Repo, req.SHA); err != nil {
-			reply(w, http.StatusNotFound, map[string]string{"error": err.Error()})
+			srv.deleteFailed(w, c, err)
 			return
 		}
 		reply(w, http.StatusOK, map[string]any{"deleted": req.Repo + "@" + req.SHA})
@@ -430,7 +444,7 @@ func (srv *Server) handleDelete(w http.ResponseWriter, r *http.Request, c *call)
 	}
 	n, err := srv.store.DeleteRepo(r.Context(), req.Repo)
 	if err != nil {
-		reply(w, http.StatusNotFound, map[string]string{"error": err.Error()})
+		srv.deleteFailed(w, c, err)
 		return
 	}
 	reply(w, http.StatusOK, map[string]any{"deleted": req.Repo, "objects": n})
@@ -464,7 +478,7 @@ func (srv *Server) handlePrune(w http.ResponseWriter, r *http.Request, c *call) 
 	for _, repo := range repos {
 		d, err := srv.store.Prune(r.Context(), repo, req.Keep)
 		if err != nil {
-			reply(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+			srv.storageFailed(w, c, "prune", err)
 			return
 		}
 		if len(d) > 0 {

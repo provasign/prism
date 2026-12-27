@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -62,9 +63,37 @@ func cmdUninstall(args []string) int {
 	return exitOK
 }
 
+// manifestTarget is the file an entry names. The manifest is a file of the
+// repository, which can come with one of its own making: only what init
+// writes is followed, a top-level file or one in an agent's directory, and
+// not through a link that leaves the repository.
+func manifestTarget(root, file string) (string, error) {
+	rel := filepath.FromSlash(file)
+	if !filepath.IsLocal(rel) || strings.HasPrefix(filepath.ToSlash(filepath.Clean(rel)), ".git/") {
+		return "", fmt.Errorf("not a file prism init writes; left alone")
+	}
+	top, _, nested := strings.Cut(filepath.ToSlash(filepath.Clean(rel)), "/")
+	if nested && !slices.Contains(installDirs, top) {
+		return "", fmt.Errorf("not a file prism init writes; left alone")
+	}
+	p := filepath.Join(root, rel)
+	real, err := filepath.EvalSymlinks(p)
+	if err != nil {
+		return p, nil // not there: the caller says so
+	}
+	base, err := filepath.EvalSymlinks(root)
+	if err != nil || !isWithin(base, real) {
+		return "", fmt.Errorf("leads out of the repository; left alone")
+	}
+	return p, nil
+}
+
 // undoEntry reverses one manifest entry and says what it removed.
 func undoEntry(root string, e manifestEntry, dry bool) (string, error) {
-	p := filepath.Join(root, filepath.FromSlash(e.File))
+	p, err := manifestTarget(root, e.File)
+	if err != nil {
+		return "", err
+	}
 	raw, err := os.ReadFile(p)
 	if os.IsNotExist(err) {
 		return "", nil

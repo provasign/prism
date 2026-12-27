@@ -22,6 +22,7 @@ import (
 	"github.com/provasign/prism/v2/internal/linkbundle"
 	"github.com/provasign/prism/v2/internal/linkserver"
 	"github.com/provasign/prism/v2/internal/version"
+	"github.com/provasign/prism/v2/internal/workspace"
 )
 
 // An index is made of what is in the files and nothing of the machine: a
@@ -211,6 +212,7 @@ func LoadIndex(ctx context.Context, root, from string, replace bool) (SavedIndex
 	if err != nil {
 		return s, err
 	}
+	from = shownAddress(from) // from here on it is only named
 	defer src.Close()
 	z, err := gzip.NewReader(bufio.NewReader(src))
 	if err != nil {
@@ -326,17 +328,31 @@ func SavedIndexAddress(pattern, root string) string {
 
 // openSaved opens a file, or an address with the token of
 // PRISM_INDEX_CACHE_TOKEN.
+// shownAddress is a file or an address as a message names it: a build log
+// keeps what it is given, and an address can carry a password or a signed
+// query.
+func shownAddress(from string) string {
+	if !strings.Contains(from, "://") {
+		return from
+	}
+	from = workspace.RedactURL(from)
+	if i := strings.IndexAny(from, "?#"); i >= 0 {
+		from = from[:i]
+	}
+	return from
+}
+
 func openSaved(ctx context.Context, from string) (io.ReadCloser, error) {
 	if !strings.Contains(from, "://") {
 		return os.Open(from)
 	}
 	u, err := url.Parse(from)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("%s is not an address", shownAddress(from))
 	}
 	local := u.Hostname() == "localhost" || u.Hostname() == "127.0.0.1"
 	if u.Scheme != "https" && !(u.Scheme == "http" && local) {
-		return nil, fmt.Errorf("%s: a saved index is fetched over https", u.Redacted())
+		return nil, fmt.Errorf("%s: a saved index is fetched over https", shownAddress(from))
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, from, nil)
 	if err != nil {
@@ -359,11 +375,15 @@ func openSaved(ctx context.Context, from string) (io.ReadCloser, error) {
 	}}
 	resp, err := client.Do(req)
 	if err != nil {
-		return nil, err
+		var ue *url.Error
+		if errors.As(err, &ue) {
+			err = ue.Err // the outer error quotes the whole address
+		}
+		return nil, fmt.Errorf("%s: %w", shownAddress(from), err)
 	}
 	if resp.StatusCode != http.StatusOK {
 		resp.Body.Close()
-		return nil, fmt.Errorf("%s: %s", u.Redacted(), resp.Status)
+		return nil, fmt.Errorf("%s: %s", shownAddress(from), resp.Status)
 	}
 	return resp.Body, nil
 }

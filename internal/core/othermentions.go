@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/sensitive"
 	"github.com/provasign/prism/v2/internal/textsearch"
 )
 
@@ -75,7 +76,7 @@ func (h *Handler) impactOtherMentions(ctx context.Context, r *grove.ChangeImpact
 	var code, comments, strs, unconfirmed, related []mentionLine
 	edits := 0
 	for _, hit := range res.Hits {
-		if !word.MatchString(hit.Text) {
+		if !hit.Withheld && !word.MatchString(hit.Text) {
 			continue
 		}
 		file := normalizePath(filepath.ToSlash(hit.File))
@@ -276,6 +277,9 @@ func isCommentLineExt(line, ext string) bool {
 // after a trailing comment marker it is a comment, inside quotes a string,
 // else code.
 func mentionKind(line, leaf, ext string) string {
+	if line == sensitive.Withheld {
+		return "string" // a setting's name, most likely; its line is not shown
+	}
 	i := strings.Index(line, leaf)
 	if i < 0 {
 		return "code"

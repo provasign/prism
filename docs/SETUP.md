@@ -220,7 +220,9 @@ Grove is embedded in the Prism binary. Prism users do not need to install or run
 
 Prism analyzes the local working tree and stores its index locally. The default MCP transport is stdio. The optional HTTP server and `prism graph` bind to loopback and require a per-run token.
 
-Indexing Java (Maven/Gradle), TypeScript and Rust runs the repository's own build tools. Prism prints a one-time notice when it does; for a repository you do not trust, run `prism untrust .` (or set `PRISM_UNTRUSTED=1`): its build tools never run, analysis for those languages is name-based, and it links no other repository. `prism trust .` records the opposite and silences the notice.
+Indexing Java (Maven/Gradle), TypeScript and Rust runs the repository's own build tools. Prism prints a one-time notice when it does; for a repository you do not trust, run `prism untrust .` (or set `PRISM_UNTRUSTED=1`): its build tools never run, analysis for those languages is name-based, and it links no other repository. It holds for every directory below the one you name and for the repository's other git work trees. `prism trust .` records the opposite and silences the notice.
+
+rust-analyzer runs a crate's build scripts and proc macros, and gets no secret of your environment. A build that needs a variable (sqlx's `DATABASE_URL`) is given it by name: `PRISM_BUILD_ENV=DATABASE_URL`.
 
 `prism index --untrusted` does the same for one repository without recording a decision: later commands that refresh that index keep its build tools off too, and say so, until one is run with `--trusted`.
 

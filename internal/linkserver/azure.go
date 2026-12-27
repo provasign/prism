@@ -132,12 +132,21 @@ func (b *AzureBlob) do(ctx context.Context, method string, u *url.URL, body []by
 	}
 	resp, err := b.client.Do(req)
 	if err != nil {
+		// The error quotes the address, and a SAS token is in its query:
+		// it reads, writes and deletes the whole container.
+		var ue *url.Error
+		if errors.As(err, &ue) {
+			err = fmt.Errorf("Azure %s %s: %w", method, withoutQuery(u), ue.Err)
+		}
 		return nil, nil, err
 	}
 	defer resp.Body.Close()
 	data, err := io.ReadAll(io.LimitReader(resp.Body, 1<<30))
 	return resp, data, err
 }
+
+// withoutQuery is an address as a message may show it.
+func withoutQuery(u *url.URL) string { return u.Scheme + "://" + u.Host + u.Path }
 
 func azureError(resp *http.Response, data []byte) error {
 	var e struct {

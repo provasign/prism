@@ -89,8 +89,11 @@ You do, inside your organization, like an internal package registry. Provasign d
   takes and gives
 - the addresses that deployment files give settings: host and path only
 
-No function bodies, whole files, history, secrets or paths of the uploading machine. The lines and
-signatures are still source code: give read tokens only to people who may read those repositories. Run
+No function bodies, whole files, history or paths of the uploading machine. In the lines and signatures,
+Prism blanks user names, passwords and query values in URLs, strings given to something named as a
+password, token or key, and every string in a call to a cryptography library. A secret written any other
+way in such a line is uploaded with it. They are still source code: give read tokens only to people who
+may read those repositories. Run
 `prism workspace export -o bundle.json` to see exactly what a repository would send.
 [Every field](LINK_SERVER_API.md#upload-format)
 
@@ -636,7 +639,7 @@ prism-links:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   script:
     - mvn -B -q -DskipTests compile          # so that the jars are there
-    - curl -fsSL https://raw.githubusercontent.com/provasign/prism/v2.24.1/install.sh | VERSION=v2.24.1 bash
+    - curl -fsSL https://raw.githubusercontent.com/provasign/prism/v2.24.2/install.sh | VERSION=v2.24.2 bash
     - export PATH="$HOME/bin:$PATH"
     - prism index .
     - prism workspace push --server "$PRISM_LINK_SERVER" --ref "$CI_COMMIT_BRANCH"
@@ -660,7 +663,7 @@ jobs:
       - uses: actions/setup-go@v5        # or setup-node / setup-java: what the build needs
         with: { go-version-file: go.mod }
       - run: go mod download
-      - run: curl -fsSL https://raw.githubusercontent.com/provasign/prism/v2.24.1/install.sh | VERSION=v2.24.1 bash
+      - run: curl -fsSL https://raw.githubusercontent.com/provasign/prism/v2.24.2/install.sh | VERSION=v2.24.2 bash
       - run: prism index .
       - run: prism workspace push --server "$PRISM_LINK_SERVER" --ref main
         env:

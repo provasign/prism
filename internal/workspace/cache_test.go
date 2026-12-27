@@ -1,6 +1,7 @@
 package workspace
 
 import (
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -36,5 +37,32 @@ func TestCacheSlugIsAValidPathEverywhere(t *testing.T) {
 	}
 	if cacheSlug("file:/a/lib") == cacheSlug("file:/b/lib") {
 		t.Error("two local repositories with one name share a cache directory")
+	}
+}
+
+// A URL is printed when a repository is fetched, and when it cannot be.
+func TestNoTokenInWhatIsPrintedOfAURL(t *testing.T) {
+	for in, want := range map[string]string{
+		"https://svc:PLANTED@git.example.org/team/lib.git": "https://git.example.org/team/lib.git",
+		"https://PLANTED@git.example.org/team/lib.git":     "https://git.example.org/team/lib.git",
+		"https://svc:PLAN%TED@git.example.org/lib.git?a=b": "https://git.example.org/lib.git?a=b",
+		"https://git.example.org/team/lib.git":             "https://git.example.org/team/lib.git",
+		"git@git.example.org:team/lib.git":                 "git@git.example.org:team/lib.git",
+	} {
+		if got := RedactURL(in); got != want {
+			t.Errorf("RedactURL(%s) = %s, want %s", in, got, want)
+		}
+	}
+	src := filepath.Join(t.TempDir(), "lib")
+	for _, args := range [][]string{{"init", "-q", src}, {"-C", src, "-c", "user.name=t", "-c", "user.email=t@example.org", "commit", "-q", "--allow-empty", "-m", "x"}} {
+		if out, err := exec.Command("git", args...).CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v %s", args, err, out)
+		}
+	}
+	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+	t.Setenv("HOME", t.TempDir())
+	_, _, err := FetchClone("file://svc:PLANTED@localhost"+filepath.ToSlash(src), "nosuchref")
+	if err == nil || strings.Contains(err.Error(), "PLANTED") {
+		t.Errorf("a ref that is not there: %v", err)
 	}
 }

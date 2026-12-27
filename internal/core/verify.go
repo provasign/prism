@@ -104,7 +104,7 @@ func gitChangedRanges(root, base string) (map[string][]lineRange, error) {
 	// --end-of-options: belt-and-suspenders so a ref that slipped the charset
 	// check can never be parsed as a git-diff option (arbitrary-write via
 	// --output=). validGitBase is the primary guard; this is defense in depth.
-	cmd := exec.Command("git", "-C", root, "diff", "--unified=0", "--no-color", "--end-of-options", base, "--", ".")
+	cmd := exec.Command("git", "-C", root, "diff", "--unified=0", "--no-color", "--no-ext-diff", "--no-textconv", "--end-of-options", base, "--", ".")
 	out, err := cmd.Output()
 	if err != nil {
 		return nil, gitDiffError(root, base, err)
@@ -978,6 +978,9 @@ func (h *Handler) verifyRemovedSymbols(ctx context.Context, syms []string) (any,
 				if end < len(lines[hit.Line-1]) {
 					line += "…"
 				}
+			}
+			if hit.Withheld {
+				line = hit.Text
 			}
 			res.Sites = append(res.Sites, map[string]any{
 				"file": hit.File, "line": hit.Line, "text": line})

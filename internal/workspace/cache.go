@@ -219,11 +219,26 @@ func ConfirmLinks(root string, cfg *config.Config) {
 // RedactURL removes a user name and password from a URL for display.
 func RedactURL(raw string) string {
 	u, err := url.Parse(raw)
-	if err != nil || u.User == nil {
+	if err == nil {
+		if u.User == nil {
+			return raw
+		}
+		u.User = nil
+		return u.String()
+	}
+	// A password with a bare % does not parse, and is still a password.
+	scheme, rest, ok := strings.Cut(raw, "://")
+	if !ok {
 		return raw
 	}
-	u.User = nil
-	return u.String()
+	end := strings.IndexAny(rest, "/?#")
+	if end < 0 {
+		end = len(rest)
+	}
+	if at := strings.LastIndexByte(rest[:end], '@'); at >= 0 {
+		rest = rest[at+1:]
+	}
+	return scheme + "://" + rest
 }
 
 // IsGitURL reports whether a `workspace add` argument names a remote
@@ -361,7 +376,7 @@ func FetchClone(repo, ref string) (dir, sha string, err error) {
 	}
 	sha, err = gitRun(bare, "rev-parse", "--verify", "--quiet", "--end-of-options", target+"^{commit}")
 	if err != nil || sha == "" {
-		return "", "", fmt.Errorf("%s has no commit named %q", repo, target)
+		return "", "", fmt.Errorf("%s has no commit named %q", RedactURL(repo), target)
 	}
 	dir = filepath.Join(home, "@"+sha)
 	if _, statErr := os.Stat(dir); statErr == nil {

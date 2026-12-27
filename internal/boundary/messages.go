@@ -275,6 +275,11 @@ func (m *msgScan) names(f *textFile, expr string, at int) []string {
 		return out
 	}
 	// bindings = @QueueBinding(value = @Queue("q"), exchange = @Exchange("x"))
+	if strings.HasPrefix(expr, "@") && !strings.Contains(expr, "(") {
+		// value = @Queue: a queue the broker names. With no arguments to
+		// read, the code below read the annotation itself again, for ever.
+		return nil
+	}
 	if strings.HasPrefix(expr, "@QueueBinding") {
 		var out []string
 		args, _ := callArgs(expr, strings.IndexByte(expr, '(')+1, 6, f.str)

@@ -134,7 +134,9 @@ installed, which versions it would install now: `npm install --package-lock-only
 `swift package resolve`, `go list -m all`. It runs in a temporary copy of the build files with
 install scripts and plugins off (SwiftPM and `dotnet` evaluate the project's own manifest, as a
 build does). The repository is not written to and nothing is installed. The
-package manager contacts the registries the project is configured for. The packages are marked
+package manager contacts the registries the project is configured for: their settings (`.npmrc`, `uv.toml`,
+`.cargo/config.toml`, `nuget.config`) are copied too. When only another tool reads the setting (a registry in
+`.yarnrc.yml`, a Poetry source), the unit is not asked about, and the output says so. The packages are marked
 `resolved` with the date, and the SBOM stays incomplete: a later install can choose other
 versions. A package manager that is missing or fails is named. Nothing runs for a repository
 marked untrusted.
@@ -153,7 +155,7 @@ vector and the components affected. Prism suggests a fix only for a matching pac
 affected version interval it can evaluate. Verify fixes against the advisory.
 
 Both public lookups
-skip local and versionless packages, npm packages without a confirmed public registry URL
+skip local packages (built from a directory or a file, as the lockfile states) and versionless ones, npm packages without a confirmed public registry URL
 for every installation, and Go modules covered by `GOPRIVATE`, `GONOPROXY` or `GONOSUMDB`.
 `prism:vulnerabilities:lookup` records
 when OSV was asked and about how many packages, and `prism:vulnerabilities:not-asked` what was

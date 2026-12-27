@@ -1,10 +1,13 @@
 package trust
 
 import (
+	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime"
 	"strings"
+	"sync"
 	"testing"
 )
 
@@ -111,5 +114,110 @@ func TestRememberIndex(t *testing.T) {
 		if d := remember(state == Trusted); d.Untrusted != (state == Untrusted) || d.Source != "trust file" {
 			t.Fatalf("an explicit %s was changed by a flag: %v", state, d)
 		}
+	}
+}
+
+// A repository picks where its prism.yaml is, and so which directory is
+// asked about. What the user said of the whole covers every part of it, its
+// other work trees, and its path in another letter case.
+func TestUntrustedCoversWhatIsInside(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	t.Setenv("PRISM_UNTRUSTED", "")
+	base, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	repo, inner, tree := filepath.Join(base, "Repo"), filepath.Join(base, "Repo", "packages", "app"), filepath.Join(base, "tree")
+	for _, d := range []string{inner, tree, filepath.Join(repo, ".git", "worktrees", "tree"), filepath.Join(base, "other")} {
+		if err := os.MkdirAll(d, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(filepath.Join(tree, ".git"), []byte("gitdir: "+filepath.Join(repo, ".git", "worktrees", "tree")+"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := Set(repo, Untrusted); err != nil {
+		t.Fatal(err)
+	}
+	for _, d := range []string{repo, inner, tree} {
+		if !For(d).Untrusted {
+			t.Errorf("%s is trusted: %s", d, For(d))
+		}
+	}
+	if For(filepath.Join(base, "other")).Untrusted {
+		t.Error("a neighbour is untrusted")
+	}
+	lower := filepath.Join(base, "repo")
+	if _, err := os.Stat(lower); err == nil && !For(lower).Untrusted {
+		t.Error("the same directory in another letter case is trusted")
+	}
+	if err := Set(inner, Trusted); err != nil {
+		t.Fatal(err)
+	}
+	if For(inner).Untrusted || !For(repo).Untrusted {
+		t.Error("the nearer decision does not win")
+	}
+	// The .git file is the checkout's own: it can bring a refusal along,
+	// and no trust.
+	if err := Set(repo, Trusted); err != nil {
+		t.Fatal(err)
+	}
+	if d := For(tree); d.Source != "default" {
+		t.Errorf("a work tree takes trust from the repository its .git file names: %s", d)
+	}
+}
+
+func TestADamagedTrustFileTrustsNothing(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	t.Setenv("PRISM_UNTRUSTED", "")
+	repo := t.TempDir()
+	if err := Set(repo, Untrusted); err != nil {
+		t.Fatal(err)
+	}
+	b, _ := os.ReadFile(Path())
+	half := b[:len(b)/2]
+	if err := os.WriteFile(Path(), half, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if !For(repo).Untrusted || !For(t.TempDir()).Untrusted {
+		t.Error("trusted by default although the decisions cannot be read")
+	}
+	if err := Set(repo, Trusted); err == nil {
+		t.Error("the file was written over, and what it held is lost")
+	}
+	if now, _ := os.ReadFile(Path()); string(now) != string(half) {
+		t.Errorf("the file changed: %q", now)
+	}
+}
+
+func TestDecisionsMadeAtOnceAreAllKept(t *testing.T) {
+	if dir := os.Getenv("PRISM_TEST_TRUST_ONE"); dir != "" {
+		if err := Set(dir, Untrusted); err != nil {
+			t.Fatal(err)
+		}
+		return
+	}
+	cfg, base := t.TempDir(), t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", cfg)
+	const n = 24
+	var wg sync.WaitGroup
+	for i := 0; i < n; i++ {
+		dir := filepath.Join(base, fmt.Sprint(i))
+		if err := os.Mkdir(dir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		cmd := exec.Command(os.Args[0], "-test.run=^TestDecisionsMadeAtOnceAreAllKept$")
+		cmd.Env = append(os.Environ(), "PRISM_TEST_TRUST_ONE="+dir)
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if out, err := cmd.CombinedOutput(); err != nil {
+				t.Errorf("%v %s", err, out)
+			}
+		}()
+	}
+	wg.Wait()
+	if got := len(Roots()); got != n {
+		t.Errorf("%d of %d decisions are recorded", got, n)
 	}
 }

@@ -12,6 +12,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -19,6 +20,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 )
 
 // State values stored per root.
@@ -63,22 +65,40 @@ type file struct {
 	Roots map[string]string `json:"roots"`
 }
 
-func load() file {
+// errDamaged: the trust file is there and cannot be read as one. Nothing
+// is known then, "untrusted" included, so nothing is trusted.
+type errDamaged struct{ why error }
+
+func (e errDamaged) Error() string {
+	return fmt.Sprintf("the trust file %s cannot be read (%v): every repository is treated as untrusted until it is repaired or removed", Path(), e.why)
+}
+
+func load() (file, error) {
 	f := file{Roots: map[string]string{}}
 	p := Path()
 	if p == "" {
-		return f
+		return f, nil
 	}
-	if b, err := os.ReadFile(p); err == nil {
-		_ = json.Unmarshal(b, &f)
-		if f.Roots == nil {
-			f.Roots = map[string]string{}
-		}
+	b, err := os.ReadFile(p)
+	if errors.Is(err, os.ErrNotExist) {
+		return f, nil
 	}
-	return f
+	if err == nil {
+		err = json.Unmarshal(b, &f)
+	}
+	if err != nil {
+		return file{Roots: map[string]string{}}, errDamaged{err}
+	}
+	if f.Roots == nil {
+		f.Roots = map[string]string{}
+	}
+	return f, nil
 }
 
-func save(f file) error {
+// update changes the trust file under a lock: two commands at once each
+// wrote the file from what they had read, and one decision was lost.
+// change reports whether there is something to write.
+func update(change func(file) bool) error {
 	p := Path()
 	if p == "" {
 		return fmt.Errorf("no home directory for the trust file")
@@ -86,12 +106,57 @@ func save(f file) error {
 	if err := os.MkdirAll(filepath.Dir(p), 0o700); err != nil {
 		return err
 	}
-	b, _ := json.MarshalIndent(f, "", "  ")
-	tmp := p + ".tmp"
-	if err := os.WriteFile(tmp, append(b, '\n'), 0o600); err != nil {
+	unlock, err := lock(p + ".lock")
+	if err != nil {
 		return err
 	}
-	return os.Rename(tmp, p)
+	defer unlock()
+	f, err := load()
+	if err != nil {
+		return err // writing would drop the decisions it held
+	}
+	if !change(f) {
+		return nil
+	}
+	b, _ := json.MarshalIndent(f, "", "  ")
+	tmp, err := os.CreateTemp(filepath.Dir(p), "trusted-*.tmp") // 0600
+	if err != nil {
+		return err
+	}
+	_, err = tmp.Write(append(b, '\n'))
+	if cerr := tmp.Close(); err == nil {
+		err = cerr
+	}
+	if err == nil {
+		err = os.Rename(tmp.Name(), p)
+	}
+	if err != nil {
+		_ = os.Remove(tmp.Name())
+	}
+	return err
+}
+
+// lock holds name for one short write. One left by a process that died is
+// taken over after ten seconds.
+func lock(name string) (func(), error) {
+	for start := time.Now(); ; time.Sleep(5 * time.Millisecond) {
+		f, err := os.OpenFile(name, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
+		if err == nil {
+			_ = f.Close()
+			return func() { _ = os.Remove(name) }, nil
+		}
+		// Windows says "access denied" for a file being deleted.
+		if !os.IsExist(err) && !os.IsPermission(err) {
+			return nil, err
+		}
+		if fi, serr := os.Stat(name); serr == nil && time.Since(fi.ModTime()) > 10*time.Second {
+			_ = os.Remove(name)
+			continue
+		}
+		if time.Since(start) > 15*time.Second {
+			return nil, fmt.Errorf("the trust file is locked by %s: %w", name, err)
+		}
+	}
 }
 
 func key(root string) string {
@@ -113,19 +178,20 @@ const LastIndex = "last index used --untrusted"
 func RememberIndex(root string, untrusted bool) error {
 	mu.Lock()
 	defer mu.Unlock()
-	f := load()
 	k := key(root)
-	switch was := f.Roots[k]; {
-	case was == Trusted || was == Untrusted:
-		return nil
-	case untrusted && was != UntrustedIndex:
-		f.Roots[k] = UntrustedIndex
-	case !untrusted && was == UntrustedIndex:
-		f.Roots[k] = TrustedDefault
-	default:
-		return nil
-	}
-	return save(f)
+	return update(func(f file) bool {
+		switch was := f.Roots[k]; {
+		case was == Trusted || was == Untrusted:
+			return false
+		case untrusted && was != UntrustedIndex:
+			f.Roots[k] = UntrustedIndex
+		case !untrusted && was == UntrustedIndex:
+			f.Roots[k] = TrustedDefault
+		default:
+			return false
+		}
+		return true
+	})
 }
 
 // Decision is the effective trust for a root and why.
@@ -157,24 +223,108 @@ func For(root string) Decision {
 	}
 	mu.Lock()
 	defer mu.Unlock()
-	switch load().Roots[key(root)] {
-	case Untrusted:
-		return Decision{true, "trust file"}
-	case UntrustedIndex:
-		return Decision{true, LastIndex}
-	case Trusted:
-		return Decision{false, "trust file"}
+	f, err := load()
+	if err != nil {
+		warnDamaged.Do(func() { fmt.Fprintln(os.Stderr, "prism:", err) })
+		return Decision{true, "trust file cannot be read"}
+	}
+	k := key(root)
+	if d, ok := f.decided(k); ok {
+		return d
+	}
+	// A work tree is the repository it was made from. Only a refusal is
+	// taken from there: the file that names it is in the checkout.
+	if main := mainWorkTree(k); main != "" && main != k {
+		if d, ok := f.decided(main); ok && d.Untrusted {
+			return d
+		}
 	}
 	return Decision{false, "default"}
+}
+
+var warnDamaged sync.Once
+
+// decided is what the user said of dir, or of the nearest directory above
+// it they said anything of. A repository chooses where its prism.yaml is,
+// and with it which directory is asked about here; it does not choose what
+// is above.
+func (f file) decided(dir string) (Decision, bool) {
+	for d := dir; ; {
+		switch f.state(d) {
+		case Untrusted:
+			return Decision{true, "trust file"}, true
+		case UntrustedIndex:
+			return Decision{true, LastIndex}, true
+		case Trusted:
+			return Decision{false, "trust file"}, true
+		}
+		parent := filepath.Dir(d)
+		if parent == d {
+			return Decision{}, false
+		}
+		d = parent
+	}
+}
+
+// state is the record of dir, under whatever letter case it was made: on
+// macOS and Windows both name one directory.
+func (f file) state(dir string) string {
+	if s, ok := f.Roots[dir]; ok {
+		return s
+	}
+	for r, s := range f.Roots {
+		if !strings.EqualFold(r, dir) {
+			continue
+		}
+		a, aerr := os.Stat(r)
+		b, berr := os.Stat(dir)
+		if aerr == nil && berr == nil && os.SameFile(a, b) {
+			return s
+		}
+	}
+	return ""
+}
+
+// mainWorkTree is the checkout a git work tree at or above dir belongs to;
+// "" when dir is in none. The .git of a work tree is a file, "gitdir:
+// <main>/.git/worktrees/<name>".
+func mainWorkTree(dir string) string {
+	for d := dir; ; {
+		git := filepath.Join(d, ".git")
+		if fi, err := os.Lstat(git); err == nil {
+			if !fi.Mode().IsRegular() || fi.Size() > 4096 {
+				return ""
+			}
+			b, err := os.ReadFile(git)
+			at, ok := strings.CutPrefix(strings.TrimSpace(string(b)), "gitdir:")
+			if err != nil || !ok {
+				return ""
+			}
+			at = filepath.FromSlash(strings.TrimSpace(at))
+			if !filepath.IsAbs(at) {
+				at = filepath.Join(d, at)
+			}
+			if filepath.Base(filepath.Dir(at)) != "worktrees" {
+				return "" // a submodule's
+			}
+			return key(filepath.Dir(filepath.Dir(filepath.Dir(at))))
+		}
+		parent := filepath.Dir(d)
+		if parent == d {
+			return ""
+		}
+		d = parent
+	}
 }
 
 // Set records root as trusted or untrusted.
 func Set(root, state string) error {
 	mu.Lock()
 	defer mu.Unlock()
-	f := load()
-	f.Roots[key(root)] = state
-	return save(f)
+	return update(func(f file) bool {
+		f.Roots[key(root)] = state
+		return true
+	})
 }
 
 // NoticeOnce returns the one-time notice for a root indexed with default
@@ -191,7 +341,7 @@ func NoticeOnce(root string) string {
 	}
 	mu.Lock()
 	defer mu.Unlock()
-	f := load()
+	f, _ := load()
 	k := key(root)
 	if _, seen := f.Roots[k]; seen {
 		return ""
@@ -208,8 +358,13 @@ func NoticeOnce(root string) string {
 		}
 		shownTemp[k] = true
 	} else {
-		f.Roots[k] = TrustedDefault
-		_ = save(f)
+		_ = update(func(f file) bool {
+			if _, seen := f.Roots[k]; seen {
+				return false
+			}
+			f.Roots[k] = TrustedDefault
+			return true
+		})
 	}
 	return "prism: indexing " + k + " runs this repository's own build tools (its Maven or Gradle build, its typescript, rust-analyzer build scripts and proc macros, a pinned go toolchain).\n" +
 		"       For a repository you do not trust, run `prism untrust " + k + "` (or set PRISM_UNTRUSTED=1); `prism trust` silences this note."
@@ -249,7 +404,7 @@ func underTemp(root string) bool {
 func Roots() [][2]string {
 	mu.Lock()
 	defer mu.Unlock()
-	f := load()
+	f, _ := load()
 	out := make([][2]string, 0, len(f.Roots))
 	for k, v := range f.Roots {
 		out = append(out, [2]string{k, v})

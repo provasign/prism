@@ -12,6 +12,7 @@ import (
 	"github.com/provasign/prism/v2/internal/compression"
 	"github.com/provasign/prism/v2/internal/grove"
 	"github.com/provasign/prism/v2/internal/ranking"
+	"github.com/provasign/prism/v2/internal/sensitive"
 )
 
 // Source delivery for prism_query: the same budgeted selection, delivered the
@@ -338,7 +339,23 @@ func groupPickedByFile(picked []ranking.BudgetedSymbol) []fileGroup {
 
 func clampSourceLine(l string) string { return ranking.ClampLines(l) }
 
+// allDocuments reports whether a file is delivered for its prose alone: a
+// source file named secrets.go is code, and its functions are answers.
+func allDocuments(syms []ranking.BudgetedSymbol) bool {
+	for _, s := range syms {
+		if s.Symbol.Kind != "document" {
+			return false
+		}
+	}
+	return true
+}
+
 func (h *Handler) renderFileSection(fg fileGroup) (string, func(), bool) {
+	if sensitive.Match(fg.path) && allDocuments(fg.symbols) {
+		// Indexed as prose (private/notes.txt under sensitive_paths): the
+		// file is named, its text is not.
+		return fmt.Sprintf("**`%s`**\n%s\n", fg.path, sensitive.Withheld), func() {}, true
+	}
 	abs := filepath.Join(h.Root, filepath.FromSlash(fg.path))
 	data, err := os.ReadFile(abs)
 	if err != nil {

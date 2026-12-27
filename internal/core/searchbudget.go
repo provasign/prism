@@ -509,7 +509,7 @@ func (h *Handler) attachInventoryBestLines(ctx context.Context, results []map[st
 		sctx, cancel := context.WithTimeout(ctx, searchBudgetBestLineWait)
 		res := textsearch.Search(sctx, h.Root, q, textsearch.Options{
 			MaxHits: len(missing) * 20, MaxPerFile: 20, Timeout: searchBudgetBestLineWait,
-			Regex: b.regex, Paths: missing,
+			Regex: b.regex, Paths: missing, ShowSensitive: b.sc.includeSensitive,
 		})
 		cancel()
 		byFile := map[string][]map[string]any{}

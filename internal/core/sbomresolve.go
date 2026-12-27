@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"path"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 	"time"
@@ -49,17 +50,65 @@ var resolveFiles = map[string]bool{
 	"pyproject.toml": true, "Pipfile": true, "Pipfile.lock": true, "poetry.lock": true, "uv.lock": true,
 	"setup.py": true, "setup.cfg": true, ".python-version": true,
 	"packages.lock.json": true, "packages.config": true, "Directory.Packages.props": true, "Directory.Build.props": true,
-	"Directory.Build.targets": true, "nuget.config": true, "NuGet.Config": true, "global.json": true,
+	"Directory.Build.targets": true, "global.json": true,
 	"Package.swift": true, "Package.resolved": true, "Podfile": true, "Podfile.lock": true, "Cartfile": true,
 	"Cartfile.resolved": true, "conanfile.txt": true, "conanfile.py": true, "conan.lock": true, "vcpkg.json": true,
 	"vcpkg-configuration.json": true, "go.mod": true, "go.sum": true,
 	"pom.xml": true, "build.gradle": true, "build.gradle.kts": true, "settings.gradle": true, "settings.gradle.kts": true,
 	"gradle.lockfile": true,
+	// Where the packages come from. Without its own registry a private
+	// package's name is asked for at the public one, which tells the name
+	// and takes what anyone published there under it.
+	"uv.toml": true, "auth.json": true, ".yarnrc.yml": true, ".yarnrc": true, "bunfig.toml": true,
 }
 
+// resolveSubFiles are build files a tool reads from a directory of its own
+// beside the others.
+var resolveSubFiles = []string{".cargo/config.toml", ".cargo/config"}
+
+// foreignRegistry says why a unit cannot be asked about: its registry is set
+// for a package manager other than the one that would be run, which would ask
+// the public registry instead. "" when nothing says so.
+func foreignRegistry(shadow, dir, eco string) string {
+	for d := dir; ; d = filepath.Dir(d) {
+		text := func(name string) string {
+			b, _ := os.ReadFile(filepath.Join(d, name))
+			return string(b)
+		}
+		switch eco {
+		case "npm":
+			if strings.Contains(strings.ToLower(text(".npmrc")), "registry") {
+				return ""
+			}
+			for _, f := range []string{".yarnrc.yml", ".yarnrc", "bunfig.toml"} {
+				if strings.Contains(strings.ToLower(text(f)), "registry") {
+					return "the registry is set in " + f + ", which npm does not read: private names would be asked for at the public registry"
+				}
+			}
+		case "pypi":
+			if strings.Contains(text("pyproject.toml"), "[[tool.uv.index]]") || text("uv.toml") != "" {
+				return ""
+			}
+			for _, f := range []string{"pyproject.toml", "Pipfile"} {
+				for _, m := range pySource.FindAllStringSubmatch(text(f), -1) {
+					if !strings.Contains(m[1], "://pypi.org/") && !strings.Contains(m[1], "://pypi.python.org/") {
+						return "the package index is set in " + f + " for another tool than uv: private names would be asked for at the public index"
+					}
+				}
+			}
+		}
+		if d == shadow || d == filepath.Dir(d) {
+			return ""
+		}
+	}
+}
+
+// pySource is the address of a Poetry source or a Pipfile one.
+var pySource = regexp.MustCompile(`(?s)\[\[(?:tool\.poetry\.)?source\]\][^\[]*?url\s*=\s*["']([^"']+)`)
+
 func resolveFile(name string) bool {
-	if resolveFiles[name] {
-		return true
+	if resolveFiles[name] || strings.EqualFold(name, "nuget.config") {
+		return true // NuGet takes its file in any letter case
 	}
 	ext := filepath.Ext(name)
 	// MSBuild files a project imports (a shared .props or .targets).
@@ -341,6 +390,10 @@ func runResolvers(ctx context.Context, shadow string, units []unitKey, had map[s
 		if lock := lockAt(shadow, dir, tool.locks); lock != "" && !had[lock] {
 			continue
 		}
+		if why := foreignRegistry(shadow, dir, k.eco); why != "" {
+			failedWhy[k] = "not asked: " + why
+			continue
+		}
 		if _, err := exec.LookPath(tool.name); err != nil {
 			failedWhy[k] = tool.name + " is not installed"
 			continue
@@ -470,6 +523,19 @@ func copyBuildFiles(root, shadow string) error {
 		entries, err := os.ReadDir(dir)
 		if err != nil {
 			continue
+		}
+		for _, name := range resolveSubFiles {
+			from := filepath.Join(dir, filepath.FromSlash(name))
+			if info, err := os.Lstat(from); err != nil || !info.Mode().IsRegular() || info.Size() > 1<<20 {
+				continue
+			}
+			to := filepath.Join(shadow, rel, filepath.FromSlash(name))
+			if err := os.MkdirAll(filepath.Dir(to), 0o700); err != nil {
+				return err
+			}
+			if err := copyFile(from, to); err != nil {
+				return err
+			}
 		}
 		for _, e := range entries {
 			if !e.Type().IsRegular() || !resolveFile(e.Name()) {

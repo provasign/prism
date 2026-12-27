@@ -40,6 +40,7 @@ func buildHelpText() string {
 
 // Run is the CLI entry point. Returns the exit code.
 func Run(args []string) int {
+	withoutFSMonitor()
 	if len(args) < 1 {
 		fmt.Print(helpText)
 		return 0

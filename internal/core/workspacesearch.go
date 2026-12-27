@@ -41,6 +41,8 @@ func linkedSearchArgs(args map[string]any) (terms []string, opts textsearch.Opti
 		Paths:      stringsArg(args, "path"),
 		Glob:       stringsArg(args, "glob"),
 		Exhaustive: boolArg(args, "exhaustive"),
+
+		ShowSensitive: boolArg(args, "include_sensitive"),
 	}
 	if n := intArg(args, "limit", 0); n > 0 {
 		opts.MaxHits = n

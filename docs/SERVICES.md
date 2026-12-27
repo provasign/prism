@@ -229,7 +229,9 @@ the deployment files can live in a repository of their own:
   a Kubernetes `Secret`. A path segment that may be a secret, as in a webhook's URL, is recorded as
   `{}`. The names of your internal hosts are then on the server: treat it as you treat the deployment
   repository.
-- **Versions before v2.23 uploaded webhook URLs in full.** Push such a repository again, and remove its
+- **Older versions uploaded more.** Before v2.23, webhook URLs in full. Before v2.24.2, the query of an address
+  after a `${...}` with a default, a secret one `.env` setting took from another, passwords in gateway addresses,
+  and keys written in crypto calls. Push such a repository again, and remove its
   older uploads with `prism-link-server delete --repo <repo> --sha <sha>`.
 - **Not read:** Terraform, Bicep, values a pipeline sets, and templates that compute a host name.
 

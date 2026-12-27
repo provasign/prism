@@ -11,8 +11,9 @@ import (
 // would be a parameter, and is recorded as one.
 
 var (
-	pathToken = regexp.MustCompile(`^[\w@%+=.~!$-]{16,}$`)
-	urlInText = regexp.MustCompile("(?i)\\bhttps?://([\\w.-]+(?::\\d+)?)(/[^\\s\"'`<>|\\\\?#)]*)")
+	pathToken = regexp.MustCompile(`^[\w@%+=.~!$:-]{16,}$`)
+	// scheme, user, host, path, query
+	urlInText = regexp.MustCompile("(?i)\\b([a-z][a-z0-9+.-]*://)([^\\s/\"'`<>|\\\\?#]*@)?([\\w.-]+(?::\\d+)?)?(/[^\\s\"'`<>|\\\\?#)]*)?(\\?[^\\s\"'`<>|\\\\)]*)?")
 	hookNamed = regexp.MustCompile(`(?i)(?:^|[^a-z])hooks?(?:$|[^a-z])|webhook`)
 )
 
@@ -57,13 +58,63 @@ func MaskKey(host, key string) string {
 	return method + " " + MaskPath(host, path)
 }
 
-// MaskURLs is MaskPath for every URL in a line of text.
+// MaskURLs blanks what may be a credential in every URL of a line of text:
+// the user name and password, the secrets in the path (MaskPath), and the
+// values of the query (?api_key=...), those filled in when the code runs
+// excepted.
 func MaskURLs(text string) string {
 	if !strings.Contains(text, "://") {
 		return text
 	}
 	return urlInText.ReplaceAllStringFunc(text, func(u string) string {
-		m := urlInText.FindStringSubmatchIndex(u)
-		return u[:m[4]] + MaskPath(u[m[2]:m[3]], u[m[4]:])
+		m := urlInText.FindStringSubmatch(u)
+		scheme, user, host, path, query := m[1], m[2], m[3], m[4], m[5]
+		if user != "" && (strings.Contains(user, ":") || !strings.Contains(strings.ToLower(scheme), "ssh")) {
+			user = "" // "git@" of an ssh address is no secret
+		}
+		return scheme + user + host + MaskPath(host, path) + maskQuery(query)
 	})
+}
+
+func maskQuery(q string) string {
+	if q == "" {
+		return ""
+	}
+	parts := strings.Split(q[1:], "&")
+	for i, p := range parts {
+		if name, value, ok := strings.Cut(p, "="); ok && value != "" && !strings.ContainsAny(value, "{}$%") {
+			parts[i] = name + "={}"
+		}
+	}
+	return "?" + strings.Join(parts, "&")
+}
+
+var (
+	secretName = `[\w.-]*(?:password|passwd|pwd|passphrase|secret|token|credential|api[_-]?key|private[_-]?key|access[_-]?key)[\w.-]*`
+	// password = "x", "token": 'x', setSecret("x"), .header("X-Api-Key", "x")
+	secretValue = regexp.MustCompile("(?i)(" + secretName + "[\"'`]?\\s*(?::=|=>|[:=,(])\\s*[bBfFrRuU@$]{0,2})(\"[^\"]+\"|'[^']+'|`[^`]+`)")
+	literal     = regexp.MustCompile("\"(?:[^\"\\\\]|\\\\.)+\"|'(?:[^'\\\\]|\\\\.)+'|`[^`]+`")
+	// cryptoLibrary: packages whose calls take a key or a password.
+	cryptoLibrary = regexp.MustCompile(`(?i)crypto|cipher|hmac|hashlib|bcrypt|scrypt|argon|pbkdf|jwt|jsonwebtoken|jose|nacl|sodium|fernet|passlib|javax?\.security|keyvault|secrets?manager`)
+)
+
+// MaskSecrets blanks the string given to something named as a secret
+// (password = "...", withToken("...")) in a line of source.
+func MaskSecrets(text string) string {
+	return secretValue.ReplaceAllStringFunc(text, func(s string) string {
+		m := secretValue.FindStringSubmatch(s)
+		if v := m[2][1 : len(m[2])-1]; strings.ContainsAny(v, "{}$") || strings.Contains(v, "://") {
+			return s // a reference (${DB_PASSWORD}), or a URL, which has its own rule
+		}
+		return m[1] + m[2][:1] + "…" + m[2][len(m[2])-1:]
+	})
+}
+
+// MaskCryptoCall blanks every string of a line that uses a cryptography
+// library: which of them is the key, only the library knows.
+func MaskCryptoCall(key, text string) string {
+	if !cryptoLibrary.MatchString(key) {
+		return text
+	}
+	return literal.ReplaceAllStringFunc(text, func(s string) string { return s[:1] + "…" + s[len(s)-1:] })
 }

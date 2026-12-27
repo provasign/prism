@@ -36,11 +36,13 @@ type CBOMOptions struct {
 // CBOMSite is one reference into a cryptography API and what the catalog
 // decided about it.
 type CBOMSite struct {
-	Key  string   `json:"key"`
-	File string   `json:"file"`
-	Line int      `json:"line"`
-	Col  int      `json:"col,omitempty"`
-	From string   `json:"from,omitempty"`
+	Key  string `json:"key"`
+	File string `json:"file"`
+	Line int    `json:"line"`
+	Col  int    `json:"col,omitempty"`
+	From string `json:"from,omitempty"`
+	// Args: the constant argument that named the algorithm, in its place;
+	// the others are left empty (cbomShownArgs).
 	Args []string `json:"args,omitempty"`
 	Test bool     `json:"test,omitempty"`
 	// Decision: asset, operation, not-asset, unclassified, or forwarded:
@@ -280,7 +282,6 @@ func CBOM(ctx context.Context, root string, opts CBOMOptions) (CBOMReport, error
 	listed := map[string]bool{}
 	for i, w := range b.work {
 		s := w.site
-		s.Args = cbomShownArgs(w.args, -1, "")
 		switch {
 		case b.signatureOption(s):
 			s.Decision, s.Why = "not-asset", "padding included in the enclosing signature"
@@ -311,14 +312,8 @@ func CBOM(ctx context.Context, root string, opts CBOMOptions) (CBOMReport, error
 					}
 				}
 				x := s
-				shown := -1
-				if w.rule.Kind == cryptoByArg {
-					shown = w.rule.Arg
-				}
-				x.Args = cbomShownArgs(w.args, shown, o.value.text)
-				if o.asset.Unresolved && strings.HasPrefix(x.Key, "py:hashlib#") {
-					// A rejected selector is arbitrary user data.
-					x.Args = nil
+				if w.rule.Kind == cryptoByArg && !o.asset.Unresolved {
+					x.Args = cbomShownArgs(len(w.args), w.rule.Arg, o.value.text)
 				}
 				if at := o.value.at; at != nil {
 					x.File, x.Line, x.Col, x.From = at.file, at.line, at.col, o.value.from
@@ -602,28 +597,17 @@ func cbomComplete(cov []DepsCoverage) (bool, string) {
 	return false, strings.Join(gaps, ", ")
 }
 
-// cbomShownArgs is a site's arguments as a reader sees them: a constant
-// as written; an argument recorded by its origin as the value it was
-// resolved to (argument resolved, 0-based), else empty.
-func cbomShownArgs(args []string, resolved int, value string) []string {
-	if len(args) == 0 {
+// cbomShownArgs is a site's arguments as a reader sees them: the one that
+// named the algorithm (argument named, 0-based, whose value is text), and
+// the others as empty places. The rest of a crypto call's constants are the
+// key, the password and the JWT secret as often as not, and this list goes
+// into a file people hand on (jwt.sign(claims, "secret", ...), 2026-12-27).
+func cbomShownArgs(n, named int, text string) []string {
+	if text == "" || named < 0 {
 		return nil
 	}
-	out := make([]string, len(args))
-	any := false
-	for i, a := range args {
-		switch {
-		case i == resolved && value != "":
-			out[i] = value
-		case strings.ContainsAny(a, "\x01\x02"):
-		default:
-			out[i] = a
-		}
-		any = any || out[i] != ""
-	}
-	if !any {
-		return nil
-	}
+	out := make([]string, max(n, named+1))
+	out[named] = text
 	return out
 }
 

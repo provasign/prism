@@ -157,7 +157,21 @@ func serveToken(root, tokenFile string) (token, path string, err error) {
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return "", "", err
 	}
-	if err := os.WriteFile(path, []byte(token+"\n"), 0o600); err != nil {
+	// A new file put in place of what is there: written into it, the token
+	// followed a link the repository came with, or kept the file's mode.
+	f, err := os.CreateTemp(filepath.Dir(path), "serve-token-*") // 0600
+	if err != nil {
+		return "", "", err
+	}
+	_, err = f.WriteString(token + "\n")
+	if cerr := f.Close(); err == nil {
+		err = cerr
+	}
+	if err == nil {
+		err = os.Rename(f.Name(), path)
+	}
+	if err != nil {
+		_ = os.Remove(f.Name())
 		return "", "", err
 	}
 	return token, path, nil

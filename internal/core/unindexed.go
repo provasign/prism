@@ -46,7 +46,7 @@ func (h *Handler) unindexedMentions(ctx context.Context, leaf string) []string {
 	seen := map[string]bool{}
 	var files []string
 	for _, hit := range res.Hits {
-		if _, ok := unindexedCodeLanguages[strings.ToLower(filepath.Ext(hit.File))]; !ok || seen[hit.File] || !word.MatchString(hit.Text) {
+		if _, ok := unindexedCodeLanguages[strings.ToLower(filepath.Ext(hit.File))]; !ok || seen[hit.File] || !hit.Withheld && !word.MatchString(hit.Text) {
 			continue
 		}
 		seen[hit.File] = true

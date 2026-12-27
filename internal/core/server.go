@@ -18,6 +18,7 @@ import (
 	"github.com/provasign/prism/v2/internal/compression"
 	"github.com/provasign/prism/v2/internal/grove"
 	"github.com/provasign/prism/v2/internal/ranking"
+	"github.com/provasign/prism/v2/internal/sensitive"
 )
 
 const enclosingBodiesHeader = "// Exact source for bounded enclosing hits selected by evidence rank; other matches remain locators, and inventory completeness is reported above:"
@@ -786,7 +787,7 @@ func (h *Handler) compactSearchBodiesLegacyWith(ctx context.Context, out map[str
 	}
 	// add reports whether a new region was picked for this hit.
 	add := func(file string, hit int, sym *grove.SymbolRecord) bool {
-		if file == "" || hit < 1 || full() {
+		if file == "" || hit < 1 || full() || sensitive.Match(file) {
 			return false
 		}
 		visitedHits++

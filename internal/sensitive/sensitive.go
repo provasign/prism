@@ -6,6 +6,7 @@ package sensitive
 
 import (
 	"path"
+	"slices"
 	"strings"
 	"sync"
 )
@@ -28,7 +29,7 @@ func Add(patterns ...string) {
 	mu.Lock()
 	defer mu.Unlock()
 	for _, p := range patterns {
-		if p = strings.TrimSpace(p); p != "" {
+		if p = strings.TrimSpace(p); p != "" && !slices.Contains(extra, p) {
 			extra = append(extra, p)
 		}
 	}

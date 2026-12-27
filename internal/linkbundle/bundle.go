@@ -8,6 +8,7 @@ import (
 	"context"
 	"os"
 	"os/exec"
+	"path"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -115,7 +116,7 @@ func BuildAttributed(ctx context.Context, root, repo, ref string, attr Attributo
 			s.Dep, s.Own = a.Site(ref.Key, ref.File, ref.Line, ref.Col)
 		}
 		if ref.Line >= 1 && ref.Line <= len(src) {
-			s.Text = linkserver.CleanLine(strings.TrimSpace(strings.TrimRight(src[ref.Line-1], "\r")), linkserver.KeyLeaf(ref.Key))
+			s.Text = linkserver.CleanLine(boundary.MaskCryptoCall(ref.Key, strings.TrimSpace(strings.TrimRight(src[ref.Line-1], "\r"))), linkserver.KeyLeaf(ref.Key))
 		}
 		b.Refs = append(b.Refs, s)
 	}
@@ -134,7 +135,7 @@ func BuildAttributed(ctx context.Context, root, repo, ref string, attr Attributo
 		key, ok := groveeng.SymbolKey(root, s)
 		if ok {
 			b.Defs = append(b.Defs, linkserver.Def{Key: key, Kind: string(s.Kind), Name: s.QualifiedName,
-				Signature: linkserver.CleanLine(s.Signature, ""), File: s.FilePath, Line: s.Span.Start})
+				Signature: linkserver.CleanSignature(s.Signature), File: s.FilePath, Line: s.Span.Start})
 		}
 		if !seenFile[s.FilePath] {
 			seenFile[s.FilePath] = true
@@ -207,7 +208,7 @@ func BuildAttributed(ctx context.Context, root, repo, ref string, attr Attributo
 	for _, ref := range boundary.CSharpRefs(csharp, func() []string { return boundary.ProjectFiles(root) }, bsyms, read) {
 		s := linkserver.Site{Key: ref.Key, File: ref.File, From: ref.From, Line: ref.Line, Test: boundary.IsTestPath(ref.File)}
 		if src := read(ref.File); ref.Line >= 1 && ref.Line <= len(src) && !strings.HasPrefix(ref.Key, "csns:") && !s.Test {
-			s.Text = linkserver.CleanLine(strings.TrimSpace(strings.TrimRight(src[ref.Line-1], "\r")), linkserver.KeyLeaf(ref.Key))
+			s.Text = linkserver.CleanLine(boundary.MaskCryptoCall(ref.Key, strings.TrimSpace(strings.TrimRight(src[ref.Line-1], "\r"))), linkserver.KeyLeaf(ref.Key))
 		}
 		b.Refs = append(b.Refs, s)
 	}
@@ -326,10 +327,7 @@ func addBoundaries(b *linkserver.Bundle, res boundary.Result, read func(file str
 		}
 	}
 	for _, svc := range res.Services {
-		text := ""
-		if src := read(svc.File); svc.Line >= 1 && svc.Line <= len(src) {
-			text = linkserver.CleanLine(strings.TrimSpace(strings.TrimRight(src[svc.Line-1], "\r")), "")
-		}
+		text := lineText(read, svc.File, svc.Line)
 		sum.Services = append(sum.Services, svc.Name)
 		b.Defs = append(b.Defs, linkserver.Def{Key: boundary.ServiceKey(svc.Name), Kind: "http-service", Name: svc.Name, Signature: text,
 			File: svc.File, Line: svc.Line, Via: "spring-boot"})
@@ -340,8 +338,10 @@ func addBoundaries(b *linkserver.Bundle, res boundary.Result, read func(file str
 		}
 		sum.Forwards++
 		text := ""
-		if src := read(f.File); f.Line >= 1 && f.Line <= len(src) {
-			text = linkserver.CleanLine(strings.TrimSpace(strings.TrimRight(src[f.Line-1], "\r")), "")
+		if codeFile(f.File) {
+			// A route in a deployment file is described by its name; the
+			// line may hold more (uri: http://user:password@orders).
+			text = lineText(read, f.File, f.Line)
 		}
 		public, inside := f.From, f.To
 		if f.Rest {
@@ -419,4 +419,24 @@ func gitOut(dir string, args ...string) string {
 		return ""
 	}
 	return strings.TrimSpace(string(out))
+}
+
+// lineText is a source line as it is uploaded; "" when the file has none.
+func lineText(read func(string) []string, file string, line int) string {
+	src := read(file)
+	if line < 1 || line > len(src) {
+		return ""
+	}
+	return linkserver.CleanLine(strings.TrimSpace(strings.TrimRight(src[line-1], "\r")), "")
+}
+
+// codeFile reports whether a gateway's rule is written in code (a Java route
+// locator), whose lines are uploaded, and not in a deployment file, whose
+// lines are not.
+func codeFile(file string) bool {
+	switch strings.ToLower(path.Ext(file)) {
+	case ".java", ".kt", ".go", ".js", ".ts", ".mjs", ".cjs", ".cs", ".py", ".rs":
+		return true
+	}
+	return false
 }

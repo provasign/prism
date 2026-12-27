@@ -275,9 +275,9 @@ func (h *Handler) searchOneText(ctx context.Context, q string, limit int, regex 
 		Paths: sc.paths, Glob: sc.glob, FilesOnly: sc.filesOnly,
 		Exhaustive: sc.exhaustive, Context: sc.context, Adaptive: sc.adaptive,
 		CaseSensitive: sc.caseSensitive(q, regex), Word: sc.word, NoDefaultExcludes: sc.noDefaultExcludes,
+		ShowSensitive: sc.includeSensitive,
 	}
 	r := textsearch.Search(ctx, h.Root, q, opts)
-	withholdSensitive(&r, sc.includeSensitive)
 	out := map[string]any{
 		"textHits":      h.renderedTextSearchHits(ctx, r, sc.exhaustive, sc.contextAsked),
 		"textBackend":   r.Backend,
@@ -496,9 +496,9 @@ func (h *Handler) searchOneMergedText(ctx context.Context, out map[string]any, q
 		Paths: sc.paths, Glob: sc.glob, FilesOnly: sc.filesOnly,
 		Exhaustive: sc.exhaustive, Context: sc.context, Adaptive: sc.adaptive,
 		CaseSensitive: sc.caseSensitive(q, regex), Word: sc.word, NoDefaultExcludes: sc.noDefaultExcludes,
+		ShowSensitive: sc.includeSensitive,
 	}
 	r := textsearch.Search(ctx, h.Root, q, opts)
-	withholdSensitive(&r, sc.includeSensitive)
 	out["textHits"] = h.renderedTextSearchHits(ctx, r, sc.exhaustive, sc.contextAsked)
 	out["textBackend"] = r.Backend
 	out["caseSensitive"] = opts.CaseSensitive

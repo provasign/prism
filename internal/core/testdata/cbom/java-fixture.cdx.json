@@ -222,7 +222,7 @@
             "line": 16,
             "offset": 66,
             "symbol": "javax.crypto.spec.GCMParameterSpec.GCMParameterSpec",
-            "additionalContext": "Crypto.seal arguments: [\"128\",\"\"]"
+            "additionalContext": "Crypto.seal"
           }
         ]
       },

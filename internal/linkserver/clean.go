@@ -30,9 +30,10 @@ const (
 // characters (terminal escape sequences among them) and bidirectional
 // overrides are removed, tabs become spaces, and a line longer than
 // MaxLineRunes is cut to a window around near (the referenced name) with
-// "…" where it was cut. The secret in a webhook's URL is blanked.
+// "…" where it was cut. Credentials in a URL and strings given to something
+// named as a secret are blanked.
 func CleanLine(s, near string) string {
-	s = boundary.MaskURLs(stripControls(s))
+	s = boundary.MaskSecrets(boundary.MaskURLs(stripControls(s)))
 	if utf8.RuneCountInString(s) <= MaxLineRunes {
 		return s
 	}
@@ -61,6 +62,11 @@ func CleanLine(s, near string) string {
 	}
 	return out
 }
+
+// CleanSignature is CleanLine for a declaration. One with its body on the
+// same line (def tag(d): return hmac.new(b"key", d)) is judged by what it
+// calls.
+func CleanSignature(s string) string { return CleanLine(boundary.MaskCryptoCall(s, s), "") }
 
 func stripControls(s string) string {
 	clean := true
@@ -138,7 +144,7 @@ func (b *Bundle) validate() error {
 		if err := checkAlso(i, r); err != nil {
 			return err
 		}
-		r.Text = CleanLine(r.Text, keyLeaf(r.Key))
+		r.Text = CleanLine(boundary.MaskCryptoCall(r.Key, r.Text), keyLeaf(r.Key))
 		r.From = CleanName(r.From, 512)
 		r.Setting, r.SetIn = CleanName(r.Setting, 256), CleanName(r.SetIn, 1024)
 		r.Target, r.Via, r.Route = CleanName(r.Target, 256), CleanName(r.Via, 64), CleanName(r.Route, 1024)
@@ -156,7 +162,7 @@ func (b *Bundle) validate() error {
 		}
 		d.Name = CleanName(d.Name, 512)
 		d.Kind = CleanName(d.Kind, 64)
-		d.Signature = CleanLine(d.Signature, "")
+		d.Signature = CleanSignature(d.Signature)
 		d.Symbol, d.Via = CleanName(d.Symbol, 1024), CleanName(d.Via, 64)
 		d.Request, d.Response = CleanName(d.Request, 256), CleanName(d.Response, 256)
 		d.Service, d.Called = CleanName(d.Service, 256), CleanName(d.Called, 256)

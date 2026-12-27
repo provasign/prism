@@ -528,7 +528,7 @@ func fetchAndIndexClone(repo, ref string, trusted bool) (workspace.CacheLink, er
 		return workspace.CacheLink{}, fmt.Errorf("record trust for %s: %w", dir, err)
 	}
 	if _, statErr := os.Stat(filepath.Join(dir, ".grove", "grove.db")); statErr != nil {
-		fmt.Fprintf(os.Stderr, "indexing %s at %s (once per commit)\n", repo, shortSHA(sha))
+		fmt.Fprintf(os.Stderr, "indexing %s at %s (once per commit)\n", workspace.RedactURL(repo), shortSHA(sha))
 		if err := grove.RefreshIndex(context.Background(), dir); err != nil {
 			return workspace.CacheLink{}, fmt.Errorf("index %s: %w", dir, err)
 		}

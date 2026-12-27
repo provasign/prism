@@ -942,7 +942,18 @@ func convertSymbols(in []groveeng.Symbol) []SymbolRecord {
 	return out
 }
 
+// WithheldText, when set, is what stands in place of a file's text that is
+// not to be shown (a secret file), "" for one that is. core sets it: this
+// package wraps the engine and depends on no other of Prism's.
+var WithheldText func(file string) string
+
 func convertSymbol(s groveeng.Symbol) SymbolRecord {
+	if string(s.Kind) == "document" && WithheldText != nil {
+		// The whole text of a prose file is in its record.
+		if text := WithheldText(s.FilePath); text != "" {
+			s.Signature, s.Docstring, s.RawText = text, text, text
+		}
+	}
 	calls := make([]CallSite, 0, len(s.CallSites))
 	for _, cs := range s.CallSites {
 		calls = append(calls, CallSite{Callee: cs.Callee, Line: cs.Line, Col: cs.Col, Argc: cs.Argc})

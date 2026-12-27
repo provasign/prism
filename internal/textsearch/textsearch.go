@@ -28,6 +28,7 @@ import (
 	"time"
 
 	"github.com/provasign/prism/v2/internal/ranking"
+	"github.com/provasign/prism/v2/internal/sensitive"
 )
 
 // Hit is one matching line. File is root-relative with forward slashes.
@@ -41,6 +42,9 @@ type Hit struct {
 	// for why.
 	Before []string `json:"before,omitempty"`
 	After  []string `json:"after,omitempty"`
+	// Withheld: the file is a sensitive one and Text is sensitive.Withheld
+	// in place of the line (Options.ShowSensitive).
+	Withheld bool `json:"withheld,omitempty"`
 }
 
 // Result is the outcome of one search.
@@ -121,6 +125,11 @@ type Options struct {
 	// .claude, .cursor, ...) that are skipped by default. .git and .grove
 	// stay excluded.
 	NoDefaultExcludes bool
+	// ShowSensitive keeps the text of matches in sensitive files (.env,
+	// keys, credentials). Without it the match counts and shows its path
+	// and line, as ripgrep would, and not the line itself (SEC-03). The
+	// rule is here and not at each caller: five of them printed the text.
+	ShowSensitive bool
 	// Exhaustive removes both caps: every match, from every file. The agent
 	// declares this -- prism does not guess. A "where is X" question wants a
 	// sample and a count; "rewrite every .format() call" wants all 1,024
@@ -386,6 +395,19 @@ func Backend() string {
 // Result. Engine failures fall back to the native scanner rather than
 // erroring: a text search that sometimes fails is a tool agents route around.
 func Search(ctx context.Context, root, pattern string, opts Options) Result {
+	res := search(ctx, root, pattern, opts)
+	if opts.ShowSensitive {
+		return res
+	}
+	for i := range res.Hits {
+		if h := &res.Hits[i]; sensitive.Match(h.File) {
+			h.Text, h.Before, h.After, h.Withheld = sensitive.Withheld, nil, nil, true
+		}
+	}
+	return res
+}
+
+func search(ctx context.Context, root, pattern string, opts Options) Result {
 	opts = opts.withDefaults()
 	if opts.Exhaustive {
 		// Large rather than unlimited: a runaway pattern on a monorepo must

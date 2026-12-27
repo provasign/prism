@@ -251,12 +251,12 @@ func address(name, value string) (Setting, bool) {
 	if m := aliasOnly.FindStringSubmatch(value); m != nil {
 		if m[2] != "" && !localURL(m[2]) { // "${ORDERS_URL:http://orders:8080}"
 			if y, ok := address(name, m[2]); ok {
-				y.alias, y.Path = m[1], y.Path+strings.TrimRight(m[3], "/")
+				y.alias, y.Path = m[1], settingPath(words, y.Host, y.Path+m[3])
 				return y, true
 			}
 		}
 		if hostName.MatchString(last) || strings.Contains(value, "://") {
-			x.alias, x.Path = m[1], strings.TrimRight(m[3], "/")
+			x.alias, x.Path = m[1], settingPath(words, "", m[3])
 			return x, true
 		}
 		return x, false
@@ -287,17 +287,21 @@ func address(name, value string) (Setting, bool) {
 			return x, false // "true", "v1", "orders-gateway": a word
 		}
 	}
-	if i := strings.IndexAny(x.Path, "?#"); i >= 0 {
-		x.Path = x.Path[:i]
-	}
-	x.Path = strings.TrimRight(x.Path, "/")
-	if hookNamed.MatchString(words) {
-		x.Path = MaskPath("hooks", x.Path)
-	} else {
-		x.Path = MaskPath(x.Host, x.Path)
-	}
+	x.Path = settingPath(words, x.Host, x.Path)
 	// https://unknown: a placeholder is no less one for being in a URL.
 	return x, plainHost.MatchString(x.Host) && !notValue.MatchString(x.Host)
+}
+
+// settingPath is the path of an address as it is recorded: without its
+// query, and with what may be a secret in it blanked.
+func settingPath(words, host, path string) string {
+	if i := strings.IndexAny(path, "?#"); i >= 0 {
+		path = path[:i]
+	}
+	if hookNamed.MatchString(words) {
+		host = "hooks"
+	}
+	return MaskPath(host, strings.TrimRight(path, "/"))
 }
 
 var (
@@ -306,6 +310,10 @@ var (
 )
 
 var namesHost = regexp.MustCompile(`(?i)(?:host|hostname|addr|address|url|uri|endpoint)s?$`)
+
+// blankedValue stands for a secret one setting takes from another
+// (URL=https://api.example.com/$API_KEY/v1): MaskPath makes it {}.
+const blankedValue = "blanked0000value0000"
 
 func (s *settingScan) envFile(file string, lines []string, workload string) {
 	vars := map[string]string{}
@@ -316,11 +324,20 @@ func (s *settingScan) envFile(file string, lines []string, workload string) {
 		}
 		name, value = strings.TrimSpace(name), yamlScalar(strings.TrimSpace(value))
 		value = envRef.ReplaceAllStringFunc(value, func(r string) string {
-			if v, ok := vars[strings.Trim(r, "${}")]; ok {
+			ref := strings.Trim(r, "${}")
+			if v, ok := vars[ref]; ok {
+				if notASetting.MatchString(ref) {
+					return blankedValue
+				}
 				return v
 			}
 			return r
 		})
+		// Doubled line by line (B=$A$A), a few names fill the memory.
+		// No address is as long as this.
+		if len(value) > 1000 {
+			value = ""
+		}
 		vars[name] = value
 		s.add(name, value, workload, "env-file", file, i+1)
 	}

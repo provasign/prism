@@ -20,128 +20,6 @@ if (-not $InstallDir) { $InstallDir = "$env:USERPROFILE\bin" }
 function ok($msg)   { Write-Host "✅ $msg" -ForegroundColor Green }
 function info($msg) { Write-Host "==> $msg" -ForegroundColor Blue }
 
-# ── JSON helpers ──────────────────────────────────────────────────────────────
-
-function Remove-JsonServerEntry {
-  param(
-    [string]$Path,
-    [string]$Key,
-    [string]$Name
-  )
-  if (-not (Test-Path $Path)) { return }
-  try {
-    $raw = Get-Content $Path -Raw
-    if (-not $raw) { return }
-    $doc = $raw | ConvertFrom-Json
-    $changed = $false
-    if ($doc.PSObject.Properties.Name -contains $Key) {
-      $v = $doc.$Key
-      if ($v -is [System.Collections.IDictionary]) {
-        if ($v.PSObject.Properties.Name -contains $Name) {
-          $v.PSObject.Properties.Remove($Name)
-          $changed = $true
-        }
-      } elseif ($v -is [System.Collections.IEnumerable] -and -not ($v -is [string])) {
-        $newItems = @($v | Where-Object { -not (($_ -is [psobject]) -and ($_.PSObject.Properties.Name -contains "name") -and ($_.name -eq $Name)) })
-        if ($newItems.Count -ne @($v).Count) {
-          $doc | Add-Member -NotePropertyName $Key -NotePropertyValue $newItems -Force
-          $changed = $true
-        }
-      }
-    }
-    if ($changed) {
-      $doc | ConvertTo-Json -Depth 20 | Set-Content $Path
-      ok "removed $Name from $Path"
-    }
-  } catch {
-    Write-Verbose "could not clean ${Path}: $_"
-  }
-}
-
-# Delete a config file if the given key is now empty (no entries remain).
-function Remove-IfEmptyMcpConfig {
-  param([string]$Path, [string]$Key)
-  if (-not (Test-Path $Path)) { return }
-  try {
-    $doc = (Get-Content $Path -Raw) | ConvertFrom-Json
-    if ($doc.PSObject.Properties.Name -contains $Key) {
-      $v = $doc.$Key
-      $count = 0
-      if ($v -is [System.Collections.IEnumerable] -and -not ($v -is [string])) {
-        $count = @($v).Count
-      } elseif ($null -ne $v) {
-        $count = @($v.PSObject.Properties).Count
-      }
-      if ($count -eq 0) {
-        Remove-Item $Path -Force
-        ok "removed empty $Path"
-      }
-    }
-  } catch {
-    Write-Verbose "could not check ${Path}: $_"
-  }
-}
-
-function Remove-CodexMCPEntries {
-  $path = Join-Path $env:USERPROFILE ".codex\config.toml"
-  if (-not (Test-Path $path)) { return }
-  $lines = Get-Content $path
-  $out = New-Object System.Collections.Generic.List[string]
-  for ($i = 0; $i -lt $lines.Count; ) {
-    $line = $lines[$i].Trim()
-    if ($line -eq "[mcp_servers.prism]") {
-      $i++
-      while ($i -lt $lines.Count -and -not $lines[$i].TrimStart().StartsWith("[")) { $i++ }
-      continue
-    }
-    if ($line -eq "[[mcp_servers]]") {
-      $j = $i + 1
-      $name = ""
-      while ($j -lt $lines.Count -and -not $lines[$j].TrimStart().StartsWith("[")) {
-        if ($lines[$j] -match '^\s*name\s*=\s*"([^"]+)"') { $name = $Matches[1] }
-        $j++
-      }
-      if ($name -eq "prism") {
-        $i = $j
-        continue
-      }
-      for ($k = $i; $k -lt $j; $k++) { $out.Add($lines[$k]) }
-      $i = $j
-      continue
-    }
-    $out.Add($lines[$i])
-    $i++
-  }
-  Set-Content $path $out
-  ok "cleaned Codex MCP entries in $path"
-}
-
-# ── Steering helper ───────────────────────────────────────────────────────────
-
-# Remove the "## Prism — context delivery" section from an agent instruction
-# file. If the file contained only that section it is deleted entirely.
-function Remove-SteeringSection {
-  param([string]$Path)
-  if (-not (Test-Path $Path)) { return }
-  $marker = "## Prism — context delivery"
-  $content = Get-Content $Path -Raw -Encoding UTF8 -ErrorAction SilentlyContinue
-  if (-not $content -or -not $content.Contains($marker)) { return }
-
-  # Section starts at the marker — always at start of file or preceded by newline.
-  $idx = $content.IndexOf("`n" + $marker)
-  if ($idx -lt 0 -and $content.StartsWith($marker)) { $idx = 0 }
-  if ($idx -lt 0) { return }
-
-  $before = $content.Substring(0, $idx).TrimEnd([char]"`r", [char]"`n")
-  if (-not $before) {
-    Remove-Item $Path -Force
-    ok "removed $Path (was only prism steering)"
-  } else {
-    [System.IO.File]::WriteAllText($Path, $before + "`n", [System.Text.Encoding]::UTF8)
-    ok "removed prism steering section from $Path"
-  }
-}
-
 # ── PATH helper ───────────────────────────────────────────────────────────────
 
 # Remove InstallDir from the User-scope PATH in the registry.
@@ -189,83 +67,7 @@ if (Test-ShouldKillMCPs) {
 info "Removing PATH entry…"
 Remove-PathEntry -Dir $InstallDir
 
-info "Deregistering prism from global AI tool configs…"
-Remove-JsonServerEntry -Path (Join-Path $env:USERPROFILE ".claude.json") -Key "mcpServers" -Name "prism"
-Remove-JsonServerEntry -Path (Join-Path $env:USERPROFILE ".cursor\mcp.json") -Key "mcpServers" -Name "prism"
-Remove-JsonServerEntry -Path (Join-Path $env:USERPROFILE ".windsurf\mcp.json") -Key "mcpServers" -Name "prism"
-Remove-JsonServerEntry -Path (Join-Path $env:USERPROFILE ".codeium\windsurf\mcp_config.json") -Key "mcpServers" -Name "prism"
-Remove-JsonServerEntry -Path (Join-Path $env:USERPROFILE ".continue\config.json") -Key "mcpServers" -Name "prism"
-Remove-JsonServerEntry -Path (Join-Path $env:USERPROFILE ".config\zed\settings.json") -Key "context_servers" -Name "prism"
-Remove-CodexMCPEntries
-
-# Remove global MCP config files that are now empty
-Remove-IfEmptyMcpConfig -Path (Join-Path $env:USERPROFILE ".claude.json") -Key "mcpServers"
-Remove-IfEmptyMcpConfig -Path (Join-Path $env:USERPROFILE ".cursor\mcp.json") -Key "mcpServers"
-Remove-IfEmptyMcpConfig -Path (Join-Path $env:USERPROFILE ".windsurf\mcp.json") -Key "mcpServers"
-
-# Remove prism from Claude Code's enabledMcpjsonServers
-$claudeSettings = Join-Path $env:USERPROFILE ".claude\settings.json"
-if (Test-Path $claudeSettings) {
-  try {
-    $settings = (Get-Content $claudeSettings -Raw) | ConvertFrom-Json
-    $servers = @($settings.enabledMcpjsonServers)
-    if ($servers -contains "prism") {
-      $settings.enabledMcpjsonServers = @($servers | Where-Object { $_ -ne "prism" })
-      $settings | ConvertTo-Json -Depth 20 | Set-Content $claudeSettings
-      ok "removed prism from enabledMcpjsonServers"
-    }
-  } catch {
-    Write-Verbose "could not update ${claudeSettings}: $_"
-  }
-}
-
-# ── Project-local cleanup ─────────────────────────────────────────────────────
-
-if ($Project) {
-  info "Removing prism from project in $Project…"
-
-  # MCP config files
-  Remove-JsonServerEntry -Path "$Project\.mcp.json" -Key "mcpServers" -Name "prism"
-  Remove-JsonServerEntry -Path "$Project\.cursor\mcp.json" -Key "mcpServers" -Name "prism"
-  Remove-JsonServerEntry -Path "$Project\.windsurf\mcp.json" -Key "mcpServers" -Name "prism"
-  Remove-JsonServerEntry -Path "$Project\.vscode\mcp.json" -Key "servers" -Name "prism"
-  Remove-JsonServerEntry -Path "$Project\.kiro\settings\mcp.json" -Key "mcpServers" -Name "prism"
-
-  # Remove project MCP config files that are now empty
-  Remove-IfEmptyMcpConfig -Path "$Project\.mcp.json" -Key "mcpServers"
-  Remove-IfEmptyMcpConfig -Path "$Project\.cursor\mcp.json" -Key "mcpServers"
-  Remove-IfEmptyMcpConfig -Path "$Project\.windsurf\mcp.json" -Key "mcpServers"
-  Remove-IfEmptyMcpConfig -Path "$Project\.vscode\mcp.json" -Key "servers"
-  Remove-IfEmptyMcpConfig -Path "$Project\.kiro\settings\mcp.json" -Key "mcpServers"
-
-  # Steering instruction files
-  info "Removing prism steering instructions from agent files…"
-  Remove-SteeringSection -Path "$Project\CLAUDE.md"
-  Remove-SteeringSection -Path "$Project\AGENTS.md"
-  Remove-SteeringSection -Path "$Project\GEMINI.md"
-  Remove-SteeringSection -Path "$Project\.cursorrules"
-  Remove-SteeringSection -Path "$Project\.windsurfrules"
-  Remove-SteeringSection -Path "$Project\.clinerules"
-  Remove-SteeringSection -Path "$Project\.github\copilot-instructions.md"
-  Remove-SteeringSection -Path "$Project\.devin\instructions.md"
-  # .kiro/steering/prism.md is a prism-owned file — delete it entirely
-  $kiroSteering = "$Project\.kiro\steering\prism.md"
-  if (Test-Path $kiroSteering) {
-    Remove-Item $kiroSteering -Force
-    ok "removed $kiroSteering"
-  }
-
-  # prism.yaml
-  $prismYaml = "$Project\prism.yaml"
-  if (Test-Path $prismYaml) {
-    Remove-Item $prismYaml -Force
-    ok "removed $prismYaml"
-  }
-}
-
-# ── Binary ────────────────────────────────────────────────────────────────────
-
-# Auto-detect binary location if not in InstallDir
+# Find the program before it is removed: it takes out what it put in.
 if (-not (Test-Path $prismExe)) {
   $detected = Get-Command prism -ErrorAction SilentlyContinue
   if ($detected) {
@@ -273,6 +75,31 @@ if (-not (Test-Path $prismExe)) {
     info "Found prism at $prismExe (not in default InstallDir)"
   }
 }
+
+# ── Agent configuration ───────────────────────────────────────────────────────
+
+# This script edits no configuration file. They hold far more than Prism's
+# entry (.claude.json has the sign-in and every project's history), and
+# prism itself removes exactly its own part of them. A file is never deleted
+# here, and what could not be removed is named.
+if (Test-Path $prismExe) {
+  info "Deregistering prism from global AI tool configs…"
+  & $prismExe cleanup-global
+  if ($LASTEXITCODE -ne 0) {
+    info "Not removed: a 'prism' MCP server may still be named in your user-level agent settings (the message above says where)"
+  }
+  if ($Project) {
+    info "Removing prism from project in $Project…"
+    & $prismExe uninstall $Project
+    if ($LASTEXITCODE -ne 0) {
+      info "Not removed, in ${Project}: the block from '## Prism' to '<!-- prism:end -->' in CLAUDE.md, AGENTS.md and the like, the 'prism' MCP server in .mcp.json and the like, and prism.yaml"
+    }
+  }
+} else {
+  info "Not removed: agent settings that name prism; its program, which takes them out, was not found"
+}
+
+# ── Binary ────────────────────────────────────────────────────────────────────
 
 if (Test-Path $prismExe) {
   Remove-Item $prismExe -Force

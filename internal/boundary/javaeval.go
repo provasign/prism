@@ -311,8 +311,11 @@ func (x *javaFiles) methodsNamed(file, name string, n int) []javaDecl {
 		_, stop := javaArgs(text, end+1+open+1)
 		d := javaDecl{file: file, open: end + 1 + open + 1, stop: min(stop, len(text))}
 		for _, p := range params {
-			f := strings.Fields(p)
-			d.params = append(d.params, f[len(f)-1])
+			name := "" // send(String a, ) is being typed
+			if f := strings.Fields(p); len(f) > 0 {
+				name = f[len(f)-1]
+			}
+			d.params = append(d.params, name)
 		}
 		out = append(out, d)
 	}

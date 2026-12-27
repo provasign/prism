@@ -11,7 +11,6 @@ import (
 	"unicode"
 
 	"github.com/provasign/prism/v2/internal/grove"
-	"github.com/provasign/prism/v2/internal/sensitive"
 	"github.com/provasign/prism/v2/internal/textsearch"
 )
 
@@ -302,21 +301,6 @@ type searchScope struct {
 	notSearched []textsearch.ExcludedDir
 	// includeSensitive: show the text of matches in sensitive files.
 	includeSensitive bool
-}
-
-// withholdSensitive replaces the text of hits in sensitive files (.env,
-// keys, credentials) unless asked: the match still counts and shows its
-// path and line, as ripgrep would, but not the secret (SEC-03).
-func withholdSensitive(r *textsearch.Result, include bool) {
-	if include {
-		return
-	}
-	for i := range r.Hits {
-		if sensitive.Match(r.Hits[i].File) {
-			r.Hits[i].Text = sensitive.Withheld
-			r.Hits[i].Before, r.Hits[i].After = nil, nil
-		}
-	}
 }
 
 // caseSensitive applies the case mode to one term.

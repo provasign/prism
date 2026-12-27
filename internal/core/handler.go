@@ -77,11 +77,17 @@ type Handler struct {
 // paths a fresh file takes (hash drift, a full read).
 const sessionFileCacheLimit = 4000
 
+func init() {
+	grove.WithheldText = func(file string) string {
+		if sensitive.Match(file) {
+			return sensitive.Withheld
+		}
+		return ""
+	}
+}
+
 // NewHandler constructs a handler with sensible defaults.
 func NewHandler(cfg *config.Config, root string, client *grove.Client) *Handler {
-	if cfg != nil {
-		sensitive.Add(cfg.SensitivePaths...)
-	}
 	return NewHandlerWithLedger(cfg, root, client, nil)
 }
 
@@ -97,6 +103,9 @@ func NewHandlerWithReady(cfg *config.Config, root string, client *grove.Client, 
 
 // NewHandlerWithLedger constructs a handler and optionally reuses an existing ledger.
 func NewHandlerWithLedger(cfg *config.Config, root string, client *grove.Client, ledger *session.Ledger) *Handler {
+	// Here, where every constructor passes: the MCP server and pkg/kit use
+	// the other two, and ignored sensitive_paths.
+	sensitive.Add(cfg.SensitivePaths...)
 	tr := session.NewTracker(cfg.MaxCacheFiles)
 	if ledger == nil {
 		ledger = session.NewLedger(time.Now().Format("20060102-150405"))
@@ -128,6 +137,7 @@ func (h *Handler) reloadWorkspace() {
 	if err != nil {
 		return
 	}
+	sensitive.Add(cfg.SensitivePaths...)
 	if h.Cfg != nil {
 		h.Cfg.WorkspaceRepos, h.Cfg.WorkspaceServer = cfg.WorkspaceRepos, cfg.WorkspaceServer
 	}

@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/sensitive"
 )
 
 // searchEvidenceRun carries the state shared by the stages of
@@ -78,7 +79,8 @@ func (r *searchEvidenceRun) searchEvidenceReadFile(file string) *evidenceFile {
 	if entry, ok := r.files[file]; ok {
 		return entry
 	}
-	if file == "" || len(r.files) >= 24 {
+	if file == "" || len(r.files) >= 24 || sensitive.Match(file) {
+		// A window around a withheld line would show it.
 		return nil
 	}
 	data, err := os.ReadFile(filepath.Join(r.h.Root, filepath.FromSlash(file)))
