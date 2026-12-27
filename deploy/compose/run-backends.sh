@@ -6,7 +6,7 @@
 #
 #   deploy/compose/run-backends.sh                 # all backends
 #   BACKENDS="azure gcs" deploy/compose/run-backends.sh
-#   PRISM_BIN=/path/prism IMAGE=prism:tag SKIP_BUILD=1 deploy/compose/run-backends.sh
+#   PRISM_BIN=/path/prism SERVER_BIN=/path/prism-link-server IMAGE=prism:tag SKIP_BUILD=1 deploy/compose/run-backends.sh
 #
 # Backends: s3-versitygw s3-seaweedfs s3-localstack azure gcs. Needs Docker,
 # curl, git, Go. Containers are named prism-e2e-* and removed at the end.
@@ -18,6 +18,7 @@ IMAGE=${IMAGE:-prism-e2e-image:backends}
 NET=prism-e2e-net
 WORK=$(mktemp -d)
 P=${PRISM_BIN:-$WORK/prism}
+S=${SERVER_BIN:-$WORK/prism-link-server}
 AZ_KEY='Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw=='
 PASSES=0 FAILS=0
 declare -a RESULTS=()
@@ -35,8 +36,9 @@ trap cleanup EXIT
 
 if [ "${SKIP_BUILD:-0}" != 1 ]; then
 	(cd "$ROOT" && GOWORK=off go build -o "$WORK/prism" ./cmd/prism) || { echo "host build failed"; exit 2; }
-	P=$WORK/prism
-	docker build -q -f "$ROOT/deploy/docker/Dockerfile" --build-arg VERSION=backends-e2e -t "$IMAGE" "$ROOT" >/dev/null || { echo "image build failed"; exit 2; }
+	(cd "$ROOT" && GOWORK=off CGO_ENABLED=0 go build -o "$WORK/prism-link-server" ./cmd/prism-link-server) || { echo "host build failed"; exit 2; }
+	P=$WORK/prism S=$WORK/prism-link-server
+	docker build -q -f "$ROOT/deploy/docker/Dockerfile.link-server" --build-arg VERSION=backends-e2e -t "$IMAGE" "$ROOT" >/dev/null || { echo "image build failed"; exit 2; }
 fi
 docker network create $NET >/dev/null 2>&1
 
@@ -114,10 +116,10 @@ run_backend() {
 	if [ $up != 1 ]; then fail "$b: storage emulator ready" "no bucket after 150 s"; return; fi
 	pass "$b: storage emulator ready, bucket created"
 	if [ "$b" = s3-localstack ]; then
-		out=$(docker run --rm --network $NET "${env[@]}" "$IMAGE" link-server "${flags[@]}" --no-auth 2>&1)
+		out=$(docker run --rm --network $NET "${env[@]}" "$IMAGE" "${flags[@]}" --no-auth 2>&1)
 		if echo "$out" | grep -q 'ignores conditional writes'; then pass "$b: the server refuses a store that ignores conditional writes"; else
 			fail "$b: refuses a store without conditional writes" "$out"; fi
-		docker run -d --name prism-e2e-lsa --network $NET "${env[@]}" "$IMAGE" link-server "${flags[@]}" --no-auth --single-replica >/dev/null
+		docker run -d --name prism-e2e-lsa --network $NET "${env[@]}" "$IMAGE" "${flags[@]}" --no-auth --single-replica >/dev/null
 		sleep 4
 		out=$(docker logs prism-e2e-lsa 2>&1)
 		docker rm -f prism-e2e-lsa >/dev/null 2>&1
@@ -129,11 +131,11 @@ run_backend() {
 
 	local T=$WORK/$b-tokens; rm -rf "$T"; mkdir -p "$T"; chmod 755 "$T"
 	local CI READER OUTSIDER TEMP ADMIN
-	CI=$("$P" link-server token create --tokens "$T/tokens.json" --name ci-app --upload example.com/acme/app 2>/dev/null)
-	READER=$("$P" link-server token create --tokens "$T/tokens.json" --name reader --read 'example.com/acme/*' 2>/dev/null)
-	OUTSIDER=$("$P" link-server token create --tokens "$T/tokens.json" --name outsider --read 'other.org/*' 2>/dev/null)
-	TEMP=$("$P" link-server token create --tokens "$T/tokens.json" --name temp --read '*' 2>"$WORK/temp.err")
-	ADMIN=$("$P" link-server token create --tokens "$T/tokens.json" --name ops --admin --read '*' 2>/dev/null)
+	CI=$("$S" token create --tokens "$T/tokens.json" --name ci-app --upload example.com/acme/app 2>/dev/null)
+	READER=$("$S" token create --tokens "$T/tokens.json" --name reader --read 'example.com/acme/*' 2>/dev/null)
+	OUTSIDER=$("$S" token create --tokens "$T/tokens.json" --name outsider --read 'other.org/*' 2>/dev/null)
+	TEMP=$("$S" token create --tokens "$T/tokens.json" --name temp --read '*' 2>"$WORK/temp.err")
+	ADMIN=$("$S" token create --tokens "$T/tokens.json" --name ops --admin --read '*' 2>/dev/null)
 	local TEMP_ID; TEMP_ID=$(sed -n 's/^created token \([0-9a-f]*\) .*/\1/p' "$WORK/temp.err")
 	chmod 644 "$T/tokens.json" # the container's non-root user reads the mounted copy
 
@@ -141,7 +143,7 @@ run_backend() {
 	for i in a b; do
 		local port=$([ $i = a ] && echo 18901 || echo 18902) ops=$([ $i = a ] && echo 19901 || echo 19902)
 		docker run -d --name prism-e2e-ls$i --network $NET -p 127.0.0.1:$port:8890 -p 127.0.0.1:$ops:9890 \
-			-v "$T:/etc/prism/tokens:ro" "${env[@]}" "$IMAGE" link-server "${flags[@]}" \
+			-v "$T:/etc/prism/tokens:ro" "${env[@]}" "$IMAGE" "${flags[@]}" \
 			--tokens /etc/prism/tokens/tokens.json --refresh 2s --keep 2 --ops-addr :9890 >/dev/null
 	done
 	local A=http://127.0.0.1:18901 B=http://127.0.0.1:18902
@@ -172,7 +174,7 @@ run_backend() {
 	local code
 	code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $TEMP" -X POST -d '{"keys":[]}' $B/link/consumers)
 	[ "$code" = 200 ] || fail "$b: temp token works before revocation" "$code"
-	"$P" link-server token revoke --tokens "$T/tokens.json" "$TEMP_ID" >/dev/null
+	"$S" token revoke --tokens "$T/tokens.json" "$TEMP_ID" >/dev/null
 	chmod 644 "$T/tokens.json"
 	local revoked=0
 	for _ in $(seq 1 40); do
@@ -188,7 +190,7 @@ run_backend() {
 		(cd "$d/app" && printf 'package main\n\nvar v%d = %d\n' $n $n >"v$n.go" && g add -A && g commit -q -m "c$n" && "$P" index . >/dev/null 2>&1 &&
 			PRISM_LINK_TOKEN="$CI" "$P" workspace push --server $B --repo example.com/acme/app --ref main >/dev/null 2>&1)
 	done
-	out=$(env "${hostenv[@]}" "$P" link-server check "${hostflags[@]}" 2>&1)
+	out=$(env "${hostenv[@]}" "$S" check "${hostflags[@]}" 2>&1)
 	if echo "$out" | grep -q '^1 repositories, 2 bundles, 0 problems'; then pass "$b: retention keeps 2 commits; check reports 0 problems"; else fail "$b: retention and check" "$out"; fi
 	# The uploads went through B; A sees them after its next refresh (2 s).
 	head=$(cd "$d/app" && git rev-parse HEAD)
@@ -207,10 +209,21 @@ run_backend() {
 
 	# Backup out of this backend, restore into a directory, check it.
 	rm -rf "$WORK/$b-backup" "$WORK/$b-restored"
-	if env "${hostenv[@]}" "$P" link-server backup "${hostflags[@]}" --to "$WORK/$b-backup" >/dev/null 2>&1 &&
-		"$P" link-server restore --dir "$WORK/$b-restored" --from "$WORK/$b-backup" >/dev/null 2>&1 &&
-		"$P" link-server check --dir "$WORK/$b-restored" | grep -q '^1 repositories, 2 bundles, 0 problems'; then
+	if env "${hostenv[@]}" "$S" backup "${hostflags[@]}" --to "$WORK/$b-backup" >/dev/null 2>&1 &&
+		"$S" restore --dir "$WORK/$b-restored" --from "$WORK/$b-backup" >/dev/null 2>&1 &&
+		"$S" check --dir "$WORK/$b-restored" | grep -q '^1 repositories, 2 bundles, 0 problems'; then
 		pass "$b: backup to a directory and restore; the copy checks clean"; else fail "$b: backup and restore" "see $WORK"; fi
+	# The storage goes away under running servers.
+	local ready
+	ready=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:19901/health?ready=1")
+	docker stop -t 1 prism-e2e-emu >/dev/null
+	local down=0
+	for _ in $(seq 1 100); do
+		[ "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:19901/health?ready=1")" = 503 ] && { down=1; break; }
+		sleep 1
+	done
+	local alive; alive=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:19901/health")
+	if [ "$ready/$down/$alive" = 200/1/200 ]; then pass "$b: storage gone: not ready, still alive"; else fail "$b: storage gone: not ready, still alive" "ready before $ready, 503 seen $down, alive $alive"; fi
 	docker rm -f prism-e2e-emu prism-e2e-lsa prism-e2e-lsb >/dev/null 2>&1
 }
 

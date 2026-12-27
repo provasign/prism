@@ -175,8 +175,8 @@ A change to a shared library reaches services you don't have checked out. The li
 | **Languages** | Go, Java, TypeScript / JavaScript (compiler-resolved); Kotlin (typed by the classpath); Python, Rust, PHP (import-scoped). C# references are not uploaded |
 
 ```sh
-prism link-server token create --tokens tokens.json --name ci-payments --upload github.com/acme/payments-api
-prism link-server --s3 s3://acme-prism-links/prod --tokens tokens.json --tls-cert tls.pem --tls-key tls-key.pem
+prism-link-server token create --tokens tokens.json --name ci-payments --upload github.com/acme/payments-api
+prism-link-server --s3 s3://acme-prism-links/prod --tokens tokens.json --tls-cert tls.pem --tls-key tls-key.pem
 prism workspace push --server https://links.acme.internal --ref main      # in each consumer's CI
 echo 'workspace_server: https://links.acme.internal' >> prism.yaml       # in the library; then change-impact as usual
 ```

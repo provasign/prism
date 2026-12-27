@@ -14,6 +14,7 @@ import (
 
 	"github.com/provasign/prism/v2/internal/boundary"
 	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/linkbundle"
 	"github.com/provasign/prism/v2/internal/linkserver"
 	"github.com/provasign/prism/v2/internal/textsearch"
 )
@@ -229,7 +230,7 @@ func (l *routeLists) readInherited(ctx context.Context) {
 	}
 	l.inherited = make(map[string][]boundary.Inherited, len(all))
 	for id, list := range all {
-		l.inherited[id] = linkserver.BoundaryInherited(list)
+		l.inherited[id] = linkbundle.BoundaryInherited(list)
 	}
 }
 
@@ -415,7 +416,7 @@ func (h *Handler) routesOfFile(ctx context.Context, file string, referring []str
 		// The name the callers' settings lead to, when it registers none.
 		if e := &found.Endpoints[i]; e.Role == boundary.Serves && e.Service == "" && strings.HasPrefix(e.Key, "http:") {
 			if e.Service = e.Called; e.Service == "" {
-				repo := linkserver.LocalRepoName(h.Root)
+				repo := linkbundle.LocalRepoName(h.Root)
 				e.Service = boundary.ServiceName(repo[strings.LastIndexByte(repo, '/')+1:])
 			}
 		}
@@ -542,7 +543,7 @@ func (h *Handler) scriptRoutes(ctx context.Context, file string, bsyms []boundar
 		add(same)
 	}
 	found := boundary.Scripts(files, func() []string { return boundary.ModuleFiles(h.Root) }, syms, read)
-	repo := linkserver.LocalRepoName(h.Root)
+	repo := linkbundle.LocalRepoName(h.Root)
 	for i := range found.Endpoints {
 		if e := &found.Endpoints[i]; e.Role == boundary.Serves && e.Service == "" {
 			e.Service = boundary.ServiceName(repo[strings.LastIndexByte(repo, '/')+1:])
@@ -708,7 +709,7 @@ func (h *Handler) routeCallers(ctx context.Context, server string, routes []serv
 	var defErr error
 	define := cachedDefine(rctx, server, &defErr)
 	settings := newSettingResolver(define)
-	if svc := settings.repoService(linkserver.LocalRepoName(h.Root)); svc != "" {
+	if svc := settings.repoService(linkbundle.LocalRepoName(h.Root)); svc != "" {
 		routes = slices.Clone(routes)
 		for i := range routes {
 			if !routes[i].GRPC && !boundary.IsNamedKey(routes[i].Key) {
@@ -758,7 +759,7 @@ func (h *Handler) routeCallers(ctx context.Context, server string, routes []serv
 	if resp.Boundaries == nil {
 		return nil, nil, fmt.Sprintf("%s%s: not searched, this link server does not record %s (upgrade it)", what, names, records)
 	}
-	self := linkserver.LocalRepoName(h.Root)
+	self := linkbundle.LocalRepoName(h.Root)
 	calls, with := 0, 0
 	printed := map[string]bool{}
 	matched := make([]map[string][]routeCall, len(resp.Repos))

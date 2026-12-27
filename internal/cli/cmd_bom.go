@@ -76,8 +76,8 @@ func parseBOMArgs(cmd string, args []string) (bomArgs, int) {
 			}
 			b.vulnerabilities = true
 		case "--format":
-			v, err := choiceFlag(cmd, it.args, it.i, "cyclonedx", "text", "json")
-			it.i++
+			v, err := choiceFlag(cmd, it.Args, it.I, "cyclonedx", "text", "json")
+			it.I++
 			if err != nil {
 				return b, usageError(err)
 			}

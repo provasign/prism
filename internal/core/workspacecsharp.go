@@ -9,6 +9,7 @@ import (
 
 	"github.com/provasign/prism/v2/internal/boundary"
 	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/linkbundle"
 	"github.com/provasign/prism/v2/internal/linkserver"
 )
 
@@ -58,7 +59,7 @@ func (h *Handler) csharpUses(ctx context.Context, server string, targets []linkT
 	if err != nil {
 		return nil, nil, fmt.Sprintf("link server NOT REACHED (%v): C# uses in other repositories not searched", err)
 	}
-	self := linkserver.LocalRepoName(h.Root)
+	self := linkbundle.LocalRepoName(h.Root)
 	total := 0
 	for _, repo := range resp.Repos {
 		if repo.Repo == self {

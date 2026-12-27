@@ -202,8 +202,8 @@ func (b *Bundle) validate() error {
 		for i := range s.Services {
 			s.Services[i] = CleanName(s.Services[i], 256)
 		}
-		if len(s.Gaps) > maxBoundaryGaps {
-			s.Gaps = s.Gaps[:maxBoundaryGaps]
+		if len(s.Gaps) > MaxBoundaryGaps {
+			s.Gaps = s.Gaps[:MaxBoundaryGaps]
 		}
 		for i := range s.Gaps {
 			s.Gaps[i].File, s.Gaps[i].Why = CleanName(s.Gaps[i].File, 1024), CleanName(s.Gaps[i].Why, 512)

@@ -102,6 +102,10 @@ Deployment so every render goes through it.
 {{- end }}
 {{- end }}
 
+{{/*
+The leading link-server is what the prism image needs; prism-link-server's
+own accepts it, so an image.repository set to either works.
+*/}}
 {{- define "prism-link-server.args" -}}
 - link-server
 {{- if eq .Values.storage.mode "s3" }}

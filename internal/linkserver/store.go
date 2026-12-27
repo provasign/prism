@@ -30,6 +30,8 @@ type Store struct {
 	ranges     rangeCache    // ranges read from keyed objects (keys.go)
 	reads      chan struct{} // bounds ranged reads in flight
 
+	storageDown atomic.Bool // health.go
+
 	mu      sync.RWMutex
 	repos   map[string]*repoEntry // slug -> refs
 	bundles map[string]*indexed   // object key -> parsed bundle
@@ -256,7 +258,8 @@ func (s *Store) PutContext(ctx context.Context, b Bundle) error {
 	// refs: once refs name this upload's digest, readers look for the keyed
 	// object. It is named by that digest, so writing it disturbs no reader
 	// of an earlier upload of the same commit.
-	ix := parseBundle(data)
+	ix := indexBundle(b, data)
+	b.Refs, b.Defs = nil, nil // ix has them; the rest of b is small
 	var sm *summary
 	keyed := make(chan error, 1)
 	keyed <- nil
@@ -677,6 +680,7 @@ func (s *Store) load(ctx context.Context, key string) *indexed {
 	}
 	data, _, err := s.blob.Get(ctx, key, "")
 	if err != nil {
+		noteReadError(ctx, err)
 		return nil
 	}
 	if ix = parseBundle(data); ix == nil {
@@ -698,10 +702,16 @@ func (s *Store) load(ctx context.Context, key string) *indexed {
 // parseBundle reads a stored bundle and builds its lookup maps; nil when
 // it is not a bundle.
 func parseBundle(data []byte) *indexed {
-	ix := &indexed{size: len(data), digest: etagOf(data), byKey: map[string][]int32{}, defs: map[string][]int32{}, byName: map[string][]int32{}}
-	if json.Unmarshal(data, &ix.bundle) != nil {
+	var b Bundle
+	if json.Unmarshal(data, &b) != nil {
 		return nil
 	}
+	return indexBundle(b, data)
+}
+
+// indexBundle is parseBundle for a bundle in hand; data is its JSON.
+func indexBundle(b Bundle, data []byte) *indexed {
+	ix := &indexed{size: len(data), digest: etagOf(data), bundle: b, byKey: map[string][]int32{}, defs: map[string][]int32{}, byName: map[string][]int32{}}
 	// Repeated strings (keys, files, enclosing symbols) share one copy.
 	intern := map[string]string{}
 	in := func(v string) string {

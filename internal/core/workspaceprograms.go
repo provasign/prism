@@ -8,7 +8,7 @@ import (
 
 	"github.com/provasign/prism/v2/internal/boundary"
 	"github.com/provasign/prism/v2/internal/grove"
-	"github.com/provasign/prism/v2/internal/linkserver"
+	"github.com/provasign/prism/v2/internal/linkbundle"
 )
 
 // changedPrograms are the COBOL programs among the changed symbols. A
@@ -53,7 +53,7 @@ func (h *Handler) namedUses(ctx context.Context, server string, r servedRoute, o
 	if err != nil {
 		return nil, nil, fmt.Sprintf("%s%s: server NOT REACHED (%v), not searched", what, r.Name, err)
 	}
-	self := linkserver.LocalRepoName(h.Root)
+	self := linkbundle.LocalRepoName(h.Root)
 	sites := 0
 	for _, repo := range resp.Repos {
 		calls := matchRouteCalls(repo.Sites, nil)[r.Key]

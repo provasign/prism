@@ -9,19 +9,20 @@ import (
 	"strings"
 
 	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/linkbundle"
 	"github.com/provasign/prism/v2/internal/linkserver"
 )
 
 // BundleAttribution is the dependency attribution a format 2 bundle
-// carries (linkserver.Attributor): the same as `prism deps` gives for the
+// carries (linkbundle.Attributor): the same as `prism deps` gives for the
 // index under root, so a server answers with the versions the repository
 // builds against without its jars, environments or lockfiles.
-func BundleAttribution(ctx context.Context, root string) (linkserver.Attribution, error) {
+func BundleAttribution(ctx context.Context, root string) (linkbundle.Attribution, error) {
 	refs, imports, err := grove.ReadAllExternalRefs(ctx, root)
 	if err != nil {
-		return linkserver.Attribution{}, err
+		return linkbundle.Attribution{}, err
 	}
-	var out linkserver.Attribution
+	var out linkbundle.Attribution
 	cov, _ := depsCoverageOf(ctx, root, imports)
 	for _, c := range cov {
 		out.Coverage = append(out.Coverage, linkserver.Coverage{Language: c.Language, Files: c.Files, State: c.State, Detail: portableText(c.Detail, root)})

@@ -42,7 +42,7 @@ prism workspace discover [--link]   related checkouts found in manifests, with t
 prism workspace fetch               re-resolve cache clones' branches
 prism workspace prune               delete cache clones nothing links to
 prism workspace export | push       write or upload this repository's link bundle
-prism link-server --dir <store>     serve uploaded bundles
+prism-link-server --dir <store>     serve uploaded bundles
 ```
 
 A plain folder that holds several checkouts can declare them once: run
@@ -194,8 +194,8 @@ linked checkout, as `go build` does, not against the version its `go.mod` pins.
 For consumers that are not on the machine at all.
 
 ```
-prism link-server token create --tokens tokens.json --name ci-app --upload github.com/acme/app   # once per pipeline
-prism link-server --dir /var/lib/prism-links --tokens tokens.json --port 8890                    # on a shared host (or --s3, replicas)
+prism-link-server token create --tokens tokens.json --name ci-app --upload github.com/acme/app   # once per pipeline
+prism-link-server --dir /var/lib/prism-links --tokens tokens.json --port 8890                    # on a shared host (or --s3, replicas)
 prism index . && PRISM_LINK_TOKEN=... prism workspace push --server https://links.example --ref main  # in each repository's CI
 workspace_server: https://links.example        # in prism.yaml of a repository that should ask it
 ```

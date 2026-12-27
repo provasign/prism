@@ -43,6 +43,7 @@ type Server struct {
 	store   *Store
 	opt     ServerOptions
 	limiter *limiter
+	uploads gate // by uncompressed size, in the works at once
 	Metrics *Metrics
 	auditMu sync.Mutex
 }
@@ -58,7 +59,7 @@ func NewServer(s *Store, o ServerOptions) *Server {
 	if o.Log == nil {
 		o.Log = slog.New(slog.NewTextHandler(io.Discard, nil))
 	}
-	srv := &Server{store: s, opt: o, Metrics: newMetrics(s)}
+	srv := &Server{store: s, opt: o, Metrics: newMetrics(s), uploads: gate{max: max(o.MaxBundleBytes, 64<<20)}}
 	srv.Metrics.access = o.AccessChecks
 	if o.Rate > 0 {
 		srv.limiter = newLimiter(o.Rate, math.Max(1, 2*o.Rate))
@@ -75,14 +76,10 @@ func AcceptedFormats() []int {
 	return out
 }
 
-func healthHandler(w http.ResponseWriter, _ *http.Request) {
-	reply(w, http.StatusOK, map[string]any{"status": "ok", "service": "prism-link", "formats": AcceptedFormats()})
-}
-
 // Handler is the public API.
 func (srv *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /health", healthHandler)
+	mux.HandleFunc("GET /health", srv.health)
 	mux.Handle("POST /link/bundle", srv.api("upload", srv.handleUpload))
 	mux.Handle("POST /link/consumers", srv.api("consumers", srv.handleConsumers))
 	mux.Handle("POST /link/define", srv.api("define", srv.handleDefine))
@@ -96,7 +93,7 @@ func (srv *Server) Handler() http.Handler {
 // credentials: bind it to a private address.
 func (srv *Server) OpsHandler() http.Handler {
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /health", healthHandler)
+	mux.HandleFunc("GET /health", srv.health)
 	mux.HandleFunc("GET /metrics", srv.Metrics.serve)
 	return mux
 }
@@ -116,7 +113,11 @@ type recorder struct {
 	http.ResponseWriter
 	code  int
 	bytes int64
+	gzip  bool // the client reads a compressed answer
 }
+
+// Unwrap is for http.ResponseController.
+func (r *recorder) Unwrap() http.ResponseWriter { return r.ResponseWriter }
 
 func (r *recorder) WriteHeader(code int) { r.code = code; r.ResponseWriter.WriteHeader(code) }
 func (r *recorder) Write(b []byte) (int, error) {
@@ -158,7 +159,7 @@ func (srv *Server) api(endpoint string, h apiFunc) http.Handler {
 			id = newRequestID()
 		}
 		w.Header().Set("X-Request-Id", id)
-		rec := &recorder{ResponseWriter: w}
+		rec := &recorder{ResponseWriter: w, gzip: takesGzip(r)}
 		c := &call{}
 		addr := srv.clientAddr(r)
 		defer func() {
@@ -282,9 +283,14 @@ func decode(w http.ResponseWriter, r *http.Request, limit int64, c *call, v any)
 
 func (srv *Server) handleUpload(w http.ResponseWriter, r *http.Request, c *call) {
 	var b Bundle
-	if !decode(w, r, srv.opt.MaxBundleBytes, c, &b) {
+	leave, ok := srv.readUpload(w, r, c, &b)
+	if !ok {
 		return
 	}
+	defer func() {
+		b = Bundle{}
+		leave()
+	}()
 	c.repo, c.sha = b.Repo, b.SHA
 	if !c.p.CanUpload(b.Repo) {
 		reply(w, http.StatusForbidden, map[string]string{"error": fmt.Sprintf("token %q may not upload %q", c.p.Name, b.Repo)})
@@ -294,16 +300,16 @@ func (srv *Server) handleUpload(w http.ResponseWriter, r *http.Request, c *call)
 	if srv.opt.ServiceMap == "" || !strings.EqualFold(b.Repo, srv.opt.ServiceMap) {
 		ignored = b.DropMap()
 	}
+	out := map[string]any{"stored": b.Repo + "@" + b.SHA, "refs": len(b.Refs), "defs": len(b.Defs)}
 	if err := srv.store.PutContext(r.Context(), b); err != nil {
 		code := http.StatusBadRequest
 		if !isClientError(err) {
 			code = http.StatusInternalServerError
-			srv.opt.Log.Error("upload failed", "repo", b.Repo, "sha", b.SHA, "err", err)
+			srv.opt.Log.Error("upload failed", "repo", c.repo, "sha", c.sha, "err", err)
 		}
 		reply(w, code, map[string]string{"error": err.Error()})
 		return
 	}
-	out := map[string]any{"stored": b.Repo + "@" + b.SHA, "refs": len(b.Refs), "defs": len(b.Defs)}
 	if ignored > 0 {
 		out["mapIgnored"] = ignored
 	}
@@ -326,7 +332,11 @@ func (srv *Server) handleConsumers(w http.ResponseWriter, r *http.Request, c *ca
 	if !decode(w, r, 8<<20, c, &req) {
 		return
 	}
-	resp := srv.store.ConsumersFor(r.Context(), req, c.p.CanRead)
+	ctx, unread := collectReadErrors(r.Context())
+	resp := srv.store.ConsumersFor(ctx, req, c.p.CanRead)
+	if srv.failed(w, c, unread) {
+		return
+	}
 	c.repos, c.unreadable = len(resp.Repos), resp.Unreadable
 	reply(w, http.StatusOK, resp)
 }
@@ -340,6 +350,7 @@ func (srv *Server) handleDefine(w http.ResponseWriter, r *http.Request, c *call)
 	if !decode(w, r, 1<<20, c, &req) {
 		return
 	}
+	ctx, unread := collectReadErrors(r.Context())
 	if len(req.Keys) > 0 {
 		if len(req.Keys) > MaxDefineKeys {
 			reply(w, http.StatusBadRequest, map[string]string{"error": fmt.Sprintf("a request may name %d keys; this one has %d", MaxDefineKeys, len(req.Keys))})
@@ -351,18 +362,24 @@ func (srv *Server) handleDefine(w http.ResponseWriter, r *http.Request, c *call)
 			if r.Context().Err() != nil {
 				return
 			}
-			repos, hidden := srv.store.DefineFor(r.Context(), k, "", c.p.CanRead)
+			repos, hidden := srv.store.DefineFor(ctx, k, "", c.p.CanRead)
 			answers[k] = DefineAnswer{Repos: repos, Unreadable: hidden}
 			c.unreadable = max(c.unreadable, hidden)
 			for _, x := range repos {
 				found[x.Repo] = true
 			}
 		}
+		if srv.failed(w, c, unread) {
+			return
+		}
 		c.repos = len(found)
 		reply(w, http.StatusOK, map[string]any{"answers": answers})
 		return
 	}
-	repos, hidden := srv.store.DefineFor(r.Context(), req.Key, req.Name, c.p.CanRead)
+	repos, hidden := srv.store.DefineFor(ctx, req.Key, req.Name, c.p.CanRead)
+	if srv.failed(w, c, unread) {
+		return
+	}
 	c.repos, c.unreadable = len(repos), hidden
 	out := map[string]any{"repos": repos}
 	if hidden > 0 {

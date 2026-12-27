@@ -129,9 +129,11 @@ spec:
             periodSeconds: 20
             timeoutSeconds: 5
             failureThreshold: 3
+          # 503 while the storage does not answer; an image from before v2.24
+          # ignores the parameter.
           readinessProbe:
             httpGet:
-              path: /health
+              path: /health?ready=1
               port: ops
             periodSeconds: 10
             timeoutSeconds: 5

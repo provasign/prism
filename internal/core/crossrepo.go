@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/linkbundle"
 	"github.com/provasign/prism/v2/internal/linkserver"
 	"github.com/provasign/prism/v2/internal/view"
 )
@@ -118,7 +119,7 @@ func (h *Handler) CrossRepoMap(ctx context.Context, depth, maxSites int, include
 	if !h.workspaceConfigured() {
 		return nil, nil
 	}
-	self, err := linkserver.Build(ctx, h.Root, "", "")
+	self, err := linkbundle.Build(ctx, h.Root, "", "")
 	if err != nil {
 		return nil, fmt.Errorf("this repository's index: %w", err)
 	}
@@ -152,7 +153,7 @@ func (h *Handler) CrossRepoMap(ctx context.Context, depth, maxSites int, include
 			if stale != "" {
 				info.State, info.Note = "stale", stale
 			}
-			b, err := linkserver.Build(ctx, root.Path, root.ID, "")
+			b, err := linkbundle.Build(ctx, root.Path, root.ID, "")
 			if err != nil {
 				info.State, info.Note = "unread", err.Error()
 				out.Repos = append(out.Repos, info)

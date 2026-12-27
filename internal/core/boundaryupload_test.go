@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/linkbundle"
 	"github.com/provasign/prism/v2/internal/linkserver"
 )
 
@@ -33,7 +34,7 @@ func TestUploadCarriesHTTPBoundaries(t *testing.T) {
 			t.Fatalf("index: %v", err)
 		}
 		gc.Shutdown()
-		b, err := linkserver.BuildAttributed(ctx, root, "gitlab.example.com/pay/"+name, "main", BundleAttribution)
+		b, err := linkbundle.BuildAttributed(ctx, root, "gitlab.example.com/pay/"+name, "main", BundleAttribution)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -125,7 +126,11 @@ func TestPushToAnOlderServerDropsOnlyBoundaries(t *testing.T) {
 	old := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		data, _ := io.ReadAll(r.Body)
 		var b linkserver.Bundle
-		_ = json.Unmarshal(data, &b)
+		if err := json.Unmarshal(data, &b); err != nil { // compressed: it never reads that
+			w.WriteHeader(http.StatusBadRequest)
+			_ = json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+			return
+		}
 		got = append(got, b)
 		if b.Format > 2 {
 			w.WriteHeader(http.StatusBadRequest)

@@ -11,6 +11,7 @@ import (
 
 	"github.com/provasign/prism/v2/internal/boundary"
 	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/linkbundle"
 	"github.com/provasign/prism/v2/internal/linkserver"
 )
 
@@ -295,7 +296,7 @@ func (h *Handler) serverRoute(ctx context.Context, name string) string {
 	}
 	rctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
-	self := linkserver.LocalRepoName(h.Root)
+	self := linkbundle.LocalRepoName(h.Root)
 	var lines []string
 	hidden := 0
 	var defErr error

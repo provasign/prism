@@ -13,6 +13,7 @@ LDFLAGS := -X github.com/provasign/prism/v2/internal/version.Version=$(VERSION)
 build:
 	@mkdir -p bin
 	go build -ldflags "$(LDFLAGS)" -o $(BIN) ./cmd/prism
+	CGO_ENABLED=0 go build -ldflags "$(LDFLAGS)" -o bin/prism-link-server ./cmd/prism-link-server
 
 test:
 	go test ./... -count=1

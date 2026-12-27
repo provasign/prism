@@ -1,8 +1,9 @@
 # syntax=docker/dockerfile:1
 #
-# Prism image: a static `prism` binary on distroless, non-root. Its main use
-# is the link server (`prism link-server`, see docs/LINK_SERVER.md). The same
-# binary also runs `prism index` and `prism workspace push` in CI.
+# Prism image: a static `prism` binary on distroless, non-root, for `prism
+# index` and `prism workspace push` in CI. The link server has an image of its
+# own, deploy/docker/Dockerfile.link-server; `link-server` here still works,
+# for deployments from before it had one.
 #
 # Build from the repository root (the build context must be the root):
 #
@@ -24,9 +25,8 @@
 # cross-compiles with a Debian cross gcc, so a multi-arch build needs no QEMU.
 #
 # Run it:
-#   docker run --rm prism:v1.4.0                       # prints `prism link-server help`
-#   docker run -p 8890:8890 -p 9890:9890 -v store:/data -v ./tokens:/etc/prism:ro prism:v1.4.0 \
-#     link-server --dir /data --tokens /etc/prism/tokens.json --ops-addr :9890
+#   docker run --rm prism:v1.4.0                       # prints `prism help`
+#   docker run --rm -v "$PWD:/src" -w /src prism:v1.4.0 index .
 
 ARG GO_VERSION=1.26.12
 
@@ -57,14 +57,14 @@ RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache
     esac; \
     CGO_ENABLED=1 GOOS=linux GOARCH="${TARGETARCH}" CC="${cc}" \
     go build -trimpath -buildvcs=false -tags netgo \
-      -ldflags="-s -w -X github.com/provasign/prism/internal/version.Version=${VERSION} -extldflags \"-static\"" \
+      -ldflags="-s -w -X github.com/provasign/prism/v2/internal/version.Version=${VERSION} -extldflags \"-static\"" \
       -o /out/prism ./cmd/prism; \
     mkdir -p /out/data
 
 FROM gcr.io/distroless/static-debian12:nonroot
 ARG VERSION=dev
 LABEL org.opencontainers.image.title="prism" \
-      org.opencontainers.image.description="Prism code-context CLI and link server" \
+      org.opencontainers.image.description="Prism code-context CLI" \
       org.opencontainers.image.source="https://github.com/provasign/prism" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.licenses="Apache-2.0"
@@ -75,4 +75,4 @@ USER 65532:65532
 # 8890: the link server API. 9890: --ops-addr (/health, /metrics) by convention.
 EXPOSE 8890 9890
 ENTRYPOINT ["prism"]
-CMD ["link-server", "help"]
+CMD ["help"]

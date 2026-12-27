@@ -136,9 +136,12 @@ func buildKeys(ix *indexed) ([]byte, *keyTable) {
 	if err != nil {
 		return nil, nil
 	}
-	siteJSON := make([][]byte, len(ix.bundle.Refs))
+	// A declaration is written up to three times, under its key and its
+	// names; a site once, so its text is not kept.
 	defJSON := make([][]byte, len(ix.bundle.Defs))
 	var out bytes.Buffer
+	// About what it takes, so that it is not copied as it grows.
+	out.Grow(ix.size*9/4 + 12*len(t.hashes))
 	out.WriteString(keysMagic)
 	var word [8]byte
 	binary.LittleEndian.PutUint32(word[:4], uint32(len(t.hashes)))
@@ -168,17 +171,24 @@ func buildKeys(ix *indexed) ([]byte, *keyTable) {
 				if j > 0 && pos[j-1] == p {
 					continue
 				}
-				if cache[p] == nil {
-					cache[p], _ = json.Marshal(item(p))
+				var text []byte
+				if cache != nil {
+					text = cache[p]
+				}
+				if text == nil {
+					text, _ = json.Marshal(item(p))
+					if cache != nil {
+						cache[p] = text
+					}
 				}
 				if !first {
 					out.WriteByte(',')
 				}
 				first = false
-				out.Write(cache[p])
+				out.Write(text)
 			}
 		}
-		write(g.sites, siteJSON, func(p int32) any { return ix.bundle.Refs[p] })
+		write(g.sites, nil, func(p int32) any { return ix.bundle.Refs[p] })
 		write(g.defs, defJSON, func(p int32) any { return ix.bundle.Defs[p] })
 		out.WriteByte(']')
 	}

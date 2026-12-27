@@ -525,7 +525,7 @@ func TestTestPaths(t *testing.T) {
 		"src/latest/a.go": false, "src/contest/Entry.java": false, "src/Shop/Contests.cs": false,
 		"src/attestation/a.go": false, "src/main/java/a/Protest.java": false, "src/Shop/Orders.cs": false,
 	} {
-		if got := isTestPath(p); got != want {
+		if got := boundary.IsTestPath(p); got != want {
 			t.Errorf("isTestPath(%q) = %v, want %v", p, got, want)
 		}
 	}

@@ -1,6 +1,6 @@
 # Link server: compose stack and end-to-end test
 
-Two `prism link-server` replicas share one S3 bucket. A TLS proxy sits in front of them. The
+Two `prism-link-server` replicas share one S3 bucket. A TLS proxy sits in front of them. The
 stack runs on a laptop with Docker, and `run-e2e.sh` tests it from the host.
 
 ```
@@ -16,7 +16,7 @@ stack runs on a laptop with Docker, and `run-e2e.sh` tests it from the host.
 | Container | Image | Host port (127.0.0.1) |
 |---|---|---|
 | `prism-e2e-s3` | `versity/versitygw:latest` | 17070 (S3 API) |
-| `prism-e2e-lsa` | `prism-e2e-image:dev`, built from `deploy/docker/Dockerfile` | 18891 (API), 19891 (ops) |
+| `prism-e2e-lsa` | `prism-e2e-image:dev`, built from `deploy/docker/Dockerfile.link-server` | 18891 (API), 19891 (ops) |
 | `prism-e2e-lsb` | same | 18892 (API), 19892 (ops) |
 | `prism-e2e-proxy` | `caddy:2` | 18443 (HTTPS) |
 | `prism-e2e-rate` (started by the script) | same | 18893 (HTTPS + mTLS), 19893 (ops) |
@@ -30,12 +30,12 @@ every capability.
 ```sh
 deploy/compose/run-e2e.sh                  # build, start, test, tear down
 KEEP_STACK=1 deploy/compose/run-e2e.sh     # leave everything up afterwards
-PRISM_BIN=/path/to/prism SKIP_BUILD=1 deploy/compose/run-e2e.sh   # reuse binaries
+PRISM_BIN=/path/to/prism SERVER_BIN=/path/to/prism-link-server SKIP_BUILD=1 deploy/compose/run-e2e.sh   # reuse binaries
 ```
 
 You need Docker, `openssl`, `curl`, `python3`, `git` and Go. The script:
 
-1. Builds the image and a host `prism`.
+1. Builds the image and a host `prism` and `prism-link-server`.
 2. Generates a throwaway CA plus server and client certificates in `.e2e/certs`.
 3. Creates tokens in `.e2e/tokens/tokens.json`:
    - `admin` (admin, uploads and reads everything);
@@ -54,13 +54,13 @@ What is checked:
 
 | Area | Checks |
 |---|---|
-| Image | runs as 65532, prints `link-server help` by default |
+| Image | runs as 65532, prints the server's help by default |
 | TLS | a push without `PRISM_LINK_CA` is refused; with it, it succeeds through the proxy |
 | Scopes | the CI token pushing another repository gets 403; no token or an unknown token gets 401 |
 | Replicas | an upload to replica A is served by replica B within one refresh; both answer with the branch head |
 | Reads | `change-impact` in `lib` lists the `app` and `svc` sites; a token that cannot read them gets `NOT READABLE` and no sites |
-| Revocation | `prism link-server token revoke` on the mounted file takes effect on both replicas in about a second |
-| Retention | after 6 uploads with `--keep 2`, S3 holds 2 `app` bundles, including the head; `prism link-server check --s3` reports 0 problems |
+| Revocation | `prism-link-server token revoke` on the mounted file takes effect on both replicas in about a second |
+| Retention | after 6 uploads with `--keep 2`, S3 holds 2 `app` bundles, including the head; `prism-link-server check --s3` reports 0 problems |
 | Audit | JSON lines on both replicas with token name, repository, 403 and 401 (no token id); no secret in any container log; the forwarded client address is recorded, not the proxy's |
 | Metrics | ops-port `/metrics` counts the uploads, the 403, auth failures and rate-limited requests; `/metrics` is not on the API port |
 | Rate limit and mTLS | a replica with `--rate 2` and `--client-ca`: no client certificate is refused, `PRISM_LINK_CLIENT_CERT/KEY` works, 20 rapid requests get 429 with `Retry-After`, another token is unaffected |

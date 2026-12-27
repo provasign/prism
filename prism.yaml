@@ -17,6 +17,11 @@ arch_deny: internal/ranking -> internal/core  # ranking must not know the engine
 arch_deny: internal/ranking -> internal/mcp  # or the server
 arch_deny: internal/core -> internal/mcp    # the engine does not know its transport
 arch_deny: internal/* -> internal/cli      # nothing imports the CLI
+arch_deny: internal/linkserver -> internal/grove       # the server has no engine
+arch_deny: internal/linkserver -> internal/linkbundle  # and does not build uploads
+arch_deny: internal/linkservercmd -> internal/core     # nor does its command line
+arch_deny: internal/linkservercmd -> internal/grove
+arch_deny: internal/linkservercmd -> internal/linkbundle
 interface: "cli"
 workspace_repo: grove=../grove
 workspace_repo: mason=../mason

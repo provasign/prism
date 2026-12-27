@@ -3,8 +3,9 @@ package cli
 import (
 	"fmt"
 	"os"
-	"strconv"
 	"strings"
+
+	"github.com/provasign/prism/v2/internal/flagiter"
 )
 
 // Flag-value parsing shared by every subcommand parser. A flag whose value is
@@ -15,26 +16,12 @@ import (
 // usage error instead; parsers return usageError(err), exit 2 like an unknown
 // flag, before any index is opened.
 
-// flagValue returns the value after the flag at args[i]. A missing value, an
-// empty one, or the next --flag in its place is an error.
-func flagValue(cmd string, args []string, i int) (string, error) {
-	if i+1 >= len(args) || args[i+1] == "" || strings.HasPrefix(args[i+1], "--") {
-		return "", fmt.Errorf("%s: %s requires a value", cmd, args[i])
-	}
-	return args[i+1], nil
-}
+// The ones prism-link-server needs too are in internal/flagiter.
 
-// positiveIntFlag returns the value after args[i] as an integer >= 1.
+func flagValue(cmd string, args []string, i int) (string, error) { return flagiter.Value(cmd, args, i) }
+
 func positiveIntFlag(cmd string, args []string, i int) (int, error) {
-	v, err := flagValue(cmd, args, i)
-	if err != nil {
-		return 0, fmt.Errorf("%s: %s requires a positive integer", cmd, args[i])
-	}
-	n, err := strconv.Atoi(v)
-	if err != nil || n < 1 {
-		return 0, fmt.Errorf("%s: %s requires a positive integer, got %q", cmd, args[i], v)
-	}
-	return n, nil
+	return flagiter.PositiveInt(cmd, args, i)
 }
 
 // listFlag returns the comma-separated values after args[i]; at least one
@@ -105,98 +92,45 @@ func takeFormat(cmd string, args []string) ([]string, outputFormat, int) {
 	return rest, format, 0
 }
 
-// argIter walks one command's arguments for its parser: next stops at each
-// flag, collecting positionals on the way, and everything after "--" is
-// positional. The value methods are the helpers above applied to the current
-// flag, and consume its value, so a parser is a switch on it.Flag with no
-// index arithmetic (ENG-03), and the messages stay those of the helpers.
-type argIter struct {
-	cmd  string
-	args []string
-	i    int
-	// Flag is the flag next stopped at.
-	Flag string
-	// Pos holds the positional arguments seen so far, in order.
-	Pos []string
-}
+// argIter is flagiter.Iter with the values only prism's own commands take.
+type argIter struct{ *flagiter.Iter }
 
-func newArgIter(cmd string, args []string) *argIter {
-	return &argIter{cmd: cmd, args: args, i: -1}
-}
+func newArgIter(cmd string, args []string) *argIter { return &argIter{flagiter.New(cmd, args)} }
 
-// next advances to the next flag and reports whether there is one.
-func (it *argIter) next() bool {
-	for it.i++; it.i < len(it.args); it.i++ {
-		a := it.args[it.i]
-		if a == "--" {
-			it.Pos = append(it.Pos, it.args[it.i+1:]...)
-			it.i = len(it.args)
-			return false
-		}
-		if strings.HasPrefix(a, "-") {
-			it.Flag = a
-			return true
-		}
-		it.Pos = append(it.Pos, a)
-	}
-	return false
-}
+func (it *argIter) next() bool { return it.Next() }
 
 // unknown reports the current flag as unknown and returns exit code 2.
-func (it *argIter) unknown() int { return rejectUnknownFlag(it.cmd, it.Flag) }
+func (it *argIter) unknown() int { return rejectUnknownFlag(it.Cmd, it.Flag) }
 
-// value returns the current flag's value (flagValue).
-func (it *argIter) value() (string, error) {
-	v, err := flagValue(it.cmd, it.args, it.i)
-	it.i++
-	return v, err
-}
+func (it *argIter) value() (string, error) { return it.Value() }
 
-// rawValue returns the argument after the current flag as written, even
-// empty or flag-shaped, and false when there is none. For parsers with their
-// own message for a missing value.
-func (it *argIter) rawValue() (string, bool) {
-	if it.i+1 >= len(it.args) {
-		it.i++
-		return "", false
-	}
-	it.i++
-	return it.args[it.i], true
-}
+func (it *argIter) rawValue() (string, bool) { return it.Raw() }
 
-// positiveInt returns the current flag's value as an integer >= 1.
-func (it *argIter) positiveInt() (int, error) {
-	n, err := positiveIntFlag(it.cmd, it.args, it.i)
-	it.i++
-	return n, err
-}
+func (it *argIter) positiveInt() (int, error) { return it.PositiveInt() }
 
 // list returns the current flag's comma-separated values.
 func (it *argIter) list() ([]string, error) {
-	items, err := listFlag(it.cmd, it.args, it.i)
-	it.i++
+	items, err := listFlag(it.Cmd, it.Args, it.I)
+	it.I++
 	return items, err
 }
 
 // choice returns the current flag's value when it is one of choices.
 func (it *argIter) choice(choices ...string) (string, error) {
-	v, err := choiceFlag(it.cmd, it.args, it.i, choices...)
-	it.i++
+	v, err := choiceFlag(it.Cmd, it.Args, it.I, choices...)
+	it.I++
 	return v, err
 }
 
 // format parses the current --format flag's value.
 func (it *argIter) format() (outputFormat, error) {
-	f, err := formatFlag(it.cmd, it.args, it.i)
-	it.i++
+	f, err := formatFlag(it.Cmd, it.Args, it.I)
+	it.I++
 	return f, err
 }
 
 // usageError prints a flag-value error and returns the usage exit code.
-func usageError(err error) int {
-	fmt.Fprintln(os.Stderr, err)
-	return 2
-}
+func usageError(err error) int { return flagiter.UsageError(err) }
 
 // positionalDir records the one positional directory a command takes; a
 // second positional used to replace the first in silence.

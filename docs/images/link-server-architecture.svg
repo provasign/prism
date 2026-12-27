@@ -57,7 +57,7 @@
   <rect x="444" y="184" width="348" height="168" rx="10" fill="#161b22" stroke="#273241"/>
   <rect x="434" y="176" width="348" height="168" rx="10" fill="#161b22" stroke="#273241"/>
   <rect x="424" y="168" width="348" height="168" rx="10" fill="#1b2430" stroke="#38d996" stroke-opacity="0.8"/>
-  <text x="442" y="196" fill="#e6edf3" font-size="16" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">prism link-server</text>
+  <text x="442" y="196" fill="#e6edf3" font-size="16" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">prism-link-server</text>
   <text x="757" y="196" fill="#38d996" font-size="13" font-weight="600" text-anchor="end">× N replicas</text>
   <text x="442" y="224" fill="#e6edf3" font-size="13">• per-token access: upload · read · admin, expiry</text>
   <text x="442" y="246" fill="#e6edf3" font-size="13">• answers from memory: p99 under 25 ms at</text>

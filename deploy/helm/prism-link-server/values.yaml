@@ -79,7 +79,7 @@ storage:
 auth:
   tokens:
     # A Secret holding the token file (create it with
-    # `prism link-server token create --tokens tokens.json ...`, then
+    # `prism-link-server token create --tokens tokens.json ...`, then
     # `kubectl create secret generic prism-link-tokens --from-file=tokens.json`).
     # The whole Secret is mounted as a directory, so edits to the Secret reach
     # running pods without a restart (kubelet sync, then the server re-reads
@@ -195,14 +195,14 @@ securityContext:
   capabilities:
     drop: [ALL]
 
-# Memory: plan about 5x the size of the repositories' current bundles
-# (prism_link_cached_bytes); docs/LINK_SERVER.md, "Sizing and performance".
+# Memory: about 0.8 GB for the largest uploads, plus an index of about 85 KB
+# per repository; docs/LINK_SERVER.md, "Sizing and performance".
 resources:
   requests:
     cpu: 100m
     memory: 256Mi
   limits:
-    memory: 1Gi
+    memory: 2Gi
 
 # GOMEMLIMIT for the Go runtime. "auto": 80% of resources.limits.memory (Mi or
 # Gi), so the heap is collected before the container is killed. "" leaves it

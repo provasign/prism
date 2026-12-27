@@ -15,6 +15,7 @@ import (
 	"github.com/provasign/prism/v2/internal/config"
 	"github.com/provasign/prism/v2/internal/core"
 	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/linkbundle"
 	"github.com/provasign/prism/v2/internal/linkserver"
 	"github.com/provasign/prism/v2/internal/trust"
 	"github.com/provasign/prism/v2/internal/workspace"
@@ -698,7 +699,7 @@ func workspaceExport(push bool, args []string) int {
 		fmt.Fprintln(os.Stderr, "workspace: index:", err)
 		return 1
 	}
-	b, err := linkserver.BuildAttributed(context.Background(), root, repo, ref, core.BundleAttribution)
+	b, err := linkbundle.BuildAttributed(context.Background(), root, repo, ref, core.BundleAttribution)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "workspace:", err)
 		return 1
@@ -739,7 +740,9 @@ func workspaceExport(push bool, args []string) int {
 		// main/master; an upload with no branch counts only as the latest.
 		fmt.Fprintln(os.Stderr, "workspace push: HEAD is detached, so no branch is recorded and answers keep using the repository's main branch; pass --ref <branch> (for example --ref main in CI)")
 	}
-	sent, ignored, err := linkserver.PushMap(context.Background(), server, b)
+	sent, ignored, err := linkserver.PushMap(context.Background(), server, b, func(retry string) {
+		fmt.Fprintln(os.Stderr, "workspace push:", retry)
+	})
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "workspace push:", err)
 		if strings.Contains(err.Error(), "request body too large") {

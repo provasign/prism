@@ -16,7 +16,7 @@ Check it:
 
 Tokens live in Secret {{ include "prism-link-server.tokensSecret" . }} (key {{ .Values.auth.tokens.key }}). To add or revoke one,
 edit the file locally and update the Secret; pods pick it up after the kubelet sync, with no restart:
-  prism link-server token create --tokens tokens.json --name ci-app --upload github.com/acme/app
+  prism-link-server token create --tokens tokens.json --name ci-app --upload github.com/acme/app
   kubectl -n {{ .Release.Namespace }} create secret generic {{ include "prism-link-server.tokensSecret" . }} \
     --from-file={{ .Values.auth.tokens.key }}=tokens.json --dry-run=client -o yaml | kubectl apply -f -
 {{- else }}

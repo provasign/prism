@@ -6,8 +6,9 @@ Prism is a local code-indexing and context-delivery tool. It reads repositories,
 stores a Grove graph and delivery metadata, exposes CLI/MCP/optional loopback
 HTTP surfaces, and may modify coding-tool configuration during `prism init`.
 Optionally it reads other repositories linked to this one (local checkouts or
-read-only clones) and asks a link server that the organization hosts; `prism
-link-server` is that server. `prism sbom` contacts a public service only when
+read-only clones) and asks a link server that the organization hosts:
+`prism-link-server`, a separate program with no parser, no index and no
+third-party module. `prism sbom` contacts a public service only when
 a flag asks for it: `--fetch-licenses` (deps.dev), `--vulnerabilities` (OSV),
 and `--resolve`, which runs the project's package managers against the
 registries the project is configured for. `prism graph` offers the last two as

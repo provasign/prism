@@ -251,7 +251,11 @@ func TestPushToAFormat4ServerSaysReachWasLeftOut(t *testing.T) {
 	old := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		data, _ := io.ReadAll(r.Body)
 		var b linkserver.Bundle
-		_ = json.Unmarshal(data, &b)
+		if err := json.Unmarshal(data, &b); err != nil { // compressed: it never reads that
+			w.WriteHeader(http.StatusBadRequest)
+			_ = json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+			return
+		}
 		got = append(got, b)
 		if b.Format > 4 {
 			w.WriteHeader(http.StatusBadRequest)

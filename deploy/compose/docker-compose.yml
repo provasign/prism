@@ -5,7 +5,7 @@
 # S3 service and the self-signed certificate for a real one.
 #
 #   s3      versitygw, an S3-compatible gateway over a local directory
-#   lsa,lsb prism link-server replicas, same bucket, --refresh 2s
+#   lsa,lsb prism-link-server replicas, same bucket, --refresh 2s
 #   proxy   Caddy: TLS termination, round-robin over lsa and lsb
 #
 # run-e2e.sh writes ${E2E_DIR}/tokens/tokens.json and ${E2E_DIR}/certs before
@@ -16,7 +16,7 @@ x-link-server: &link-server
   image: ${PRISM_IMAGE:-prism-e2e-image:dev}
   build:
     context: ../..
-    dockerfile: deploy/docker/Dockerfile
+    dockerfile: deploy/docker/Dockerfile.link-server
     args:
       VERSION: ${PRISM_VERSION:-dev}
   depends_on:
@@ -36,7 +36,6 @@ x-link-server: &link-server
   security_opt: ["no-new-privileges:true"]
   restart: unless-stopped
   command:
-    - link-server
     - --s3
     - s3://${S3_BUCKET:-prism-e2e}/link
     - --s3-endpoint

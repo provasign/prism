@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/linkbundle"
 	"github.com/provasign/prism/v2/internal/linkserver"
 	"github.com/provasign/prism/v2/internal/version"
 )
@@ -100,7 +101,7 @@ func SaveIndex(ctx context.Context, root, file string) (SavedIndex, error) {
 	}); err != nil {
 		return s, err
 	}
-	s = SavedIndex{Format: savedIndexFormat, Repo: linkserver.LocalRepoName(root), Head: st.Head, Ref: st.Ref, Resolver: st.Resolver,
+	s = SavedIndex{Format: savedIndexFormat, Repo: linkbundle.LocalRepoName(root), Head: st.Head, Ref: st.Ref, Resolver: st.Resolver,
 		Prism: version.Version, Created: time.Now().UTC().Format(time.RFC3339)}
 	in, err := os.Open(copied)
 	if err != nil {
@@ -225,8 +226,8 @@ func LoadIndex(ctx context.Context, root, from string, replace bool) (SavedIndex
 		return s, fmt.Errorf("%s was saved by a newer Prism (%s)", from, s.Prism)
 	case s.Resolver != grove.ResolverVersion:
 		return s, fmt.Errorf("%s was saved by Prism %s, whose resolver differs from this one's: nothing of it could be kept", from, s.Prism)
-	case s.Repo != linkserver.LocalRepoName(root):
-		return s, fmt.Errorf("%s is the index of %s, and this is %s", from, linkserver.CleanName(s.Repo, 256), linkserver.LocalRepoName(root))
+	case s.Repo != linkbundle.LocalRepoName(root):
+		return s, fmt.Errorf("%s is the index of %s, and this is %s", from, linkserver.CleanName(s.Repo, 256), linkbundle.LocalRepoName(root))
 	case s.Size <= 0 || s.Size > maxSavedIndex:
 		return s, fmt.Errorf("%s says it holds %d bytes", from, s.Size)
 	}
@@ -314,7 +315,7 @@ func checkSaved(ctx context.Context, file string) error {
 // is read from the environment and not from prism.yaml: a repository must
 // not be able to say where its reader's token is sent.
 func SavedIndexAddress(pattern, root string) string {
-	repo := linkserver.LocalRepoName(root)
+	repo := linkbundle.LocalRepoName(root)
 	if strings.Contains(pattern, "://") {
 		repo = url.PathEscape(repo)
 	} else {

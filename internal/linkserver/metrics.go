@@ -116,6 +116,11 @@ func (m *Metrics) serve(w http.ResponseWriter, _ *http.Request) {
 	m.mu.Unlock()
 	st := m.store.Stats()
 	fmt.Fprintf(&b, "# HELP prism_link_repositories Repositories in the catalog.\n# TYPE prism_link_repositories gauge\nprism_link_repositories %d\n", st.Repositories)
+	up := 1
+	if m.store.storageDown.Load() {
+		up = 0
+	}
+	fmt.Fprintf(&b, "# HELP prism_link_storage_up 1 while the storage answers.\n# TYPE prism_link_storage_up gauge\nprism_link_storage_up %d\n", up)
 	fmt.Fprintf(&b, "# HELP prism_link_cached_bundles Bundles held in memory.\n# TYPE prism_link_cached_bundles gauge\nprism_link_cached_bundles %d\n", st.CachedBundles)
 	fmt.Fprintf(&b, "# HELP prism_link_cached_bytes Size of the bundles held in memory, as stored.\n# TYPE prism_link_cached_bytes gauge\nprism_link_cached_bytes %d\n", st.CachedBytes)
 	fmt.Fprintf(&b, "# HELP prism_link_indexed_repositories Repositories whose default bundle is in the key index.\n# TYPE prism_link_indexed_repositories gauge\nprism_link_indexed_repositories %d\n", st.Indexed)

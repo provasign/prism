@@ -8,6 +8,7 @@ import (
 
 	"github.com/provasign/prism/v2/internal/boundary"
 	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/linkbundle"
 	"github.com/provasign/prism/v2/internal/linkserver"
 )
 
@@ -43,7 +44,7 @@ func (h *Handler) messageEnds(ctx context.Context, server string, routes []serve
 	var names []string
 	rctx, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
-	self := linkserver.LocalRepoName(h.Root)
+	self := linkbundle.LocalRepoName(h.Root)
 	for _, r := range routes {
 		if !r.Message {
 			continue

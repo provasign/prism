@@ -1,0 +1,52 @@
+# syntax=docker/dockerfile:1
+#
+# The link server's image: a static `prism-link-server` on distroless,
+# non-root (docs/LINK_SERVER.md). It holds no parser and no index, and links
+# nothing but Go's standard library, so it builds without a C compiler. The
+# image with `prism` itself, for `prism index` and `prism workspace push` in
+# CI, is deploy/docker/Dockerfile.
+#
+# Build from the repository root (the build context must be the root):
+#
+#   docker build -f deploy/docker/Dockerfile.link-server --build-arg VERSION=v2.24.0 -t prism-link-server:v2.24.0 .
+#
+# Build arguments: VERSION and GO_VERSION, as in deploy/docker/Dockerfile.
+#
+# Run it:
+#   docker run --rm prism-link-server:v2.24.0          # prints the help
+#   docker run -p 8890:8890 -p 9890:9890 -v store:/data -v ./tokens:/etc/prism:ro prism-link-server:v2.24.0 \
+#     --dir /data --tokens /etc/prism/tokens.json --ops-addr :9890
+#
+# A leading `link-server`, as the prism image needs it, is accepted too.
+
+ARG GO_VERSION=1.26.12
+
+FROM --platform=$BUILDPLATFORM golang:${GO_VERSION}-bookworm AS build
+ARG TARGETARCH
+WORKDIR /src
+ENV GOWORK=off GOFLAGS=-mod=readonly
+COPY . .
+ARG VERSION=dev
+RUN --mount=type=cache,target=/root/.cache/go-build \
+    set -eux; \
+    CGO_ENABLED=0 GOOS=linux GOARCH="${TARGETARCH}" \
+    go build -trimpath -buildvcs=false \
+      -ldflags="-s -w -X github.com/provasign/prism/v2/internal/version.Version=${VERSION}" \
+      -o /out/prism-link-server ./cmd/prism-link-server; \
+    mkdir -p /out/data
+
+FROM gcr.io/distroless/static-debian12:nonroot
+ARG VERSION=dev
+LABEL org.opencontainers.image.title="prism-link-server" \
+      org.opencontainers.image.description="Prism link server: which repositories use a symbol, route or queue" \
+      org.opencontainers.image.source="https://github.com/provasign/prism" \
+      org.opencontainers.image.version="${VERSION}" \
+      org.opencontainers.image.licenses="Apache-2.0"
+COPY --from=build /out/prism-link-server /usr/local/bin/prism-link-server
+# A writable, nonroot-owned default for `--dir /data`. Mount a volume here.
+COPY --from=build --chown=65532:65532 /out/data /data
+USER 65532:65532
+# 8890: the link server API. 9890: --ops-addr (/health, /metrics) by convention.
+EXPOSE 8890 9890
+ENTRYPOINT ["prism-link-server"]
+CMD ["help"]

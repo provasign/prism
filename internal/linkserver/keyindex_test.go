@@ -11,8 +11,6 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
-
-	groveeng "github.com/provasign/grove/pkg/grove"
 )
 
 // scanConsumers answers a ConsumersRequest the way the server did before the
@@ -143,7 +141,7 @@ const testKeys, testNames = 30, 12
 func randomBundle(rng *rand.Rand, repo int, sha, ref string) Bundle {
 	b := Bundle{Format: 1 + rng.Intn(2), Repo: fmt.Sprintf("example.org/g%d/r%02d", repo%3, repo), SHA: sha, Ref: ref,
 		Created:  "2026-12-24T00:00:00Z",
-		Packages: []groveeng.ManifestPackage{{Ecosystem: "go", Name: fmt.Sprintf("example.org/r%02d", repo)}},
+		Packages: []Package{{Ecosystem: "go", Name: fmt.Sprintf("example.org/r%02d", repo)}},
 		Requires: []Require{{Ecosystem: "go", Name: "example.org/lib", Version: fmt.Sprintf("v1.%d.0", rng.Intn(4))}}}
 	for i, n := 0, rng.Intn(12); i < n; i++ {
 		k := rng.Intn(testKeys)

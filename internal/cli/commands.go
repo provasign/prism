@@ -7,6 +7,7 @@ import (
 	"os"
 	"strings"
 
+	"github.com/provasign/prism/v2/internal/flagiter"
 	"github.com/provasign/prism/v2/internal/version"
 )
 
@@ -241,6 +242,5 @@ func prefixOnce(op string, err error) string {
 // asked, and gives no indication why. 18 of 19 parsers still did this after
 // the audit; now none do.
 func rejectUnknownFlag(cmd, flag string) int {
-	fmt.Fprintf(os.Stderr, "%s: unknown flag %q (see prism help)\n", cmd, flag)
-	return 2
+	return flagiter.Unknown(cmd, flag, "prism help")
 }

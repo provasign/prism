@@ -13,6 +13,7 @@ import (
 	"testing"
 
 	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/linkbundle"
 	"github.com/provasign/prism/v2/internal/linkserver"
 )
 
@@ -155,7 +156,7 @@ func TestMixedVersionUploadMatchesLocal(t *testing.T) {
 		t.Fatalf("local sites = %v", localSites)
 	}
 
-	b, err := linkserver.BuildAttributed(ctx, app, "example.org/app", "main", BundleAttribution)
+	b, err := linkbundle.BuildAttributed(ctx, app, "example.org/app", "main", BundleAttribution)
 	if err != nil {
 		t.Fatal(err)
 	}

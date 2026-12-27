@@ -201,10 +201,14 @@ func (b *FSBlob) List(_ context.Context, prefix string) ([]string, error) {
 		}
 		start = filepath.Dir(sub)
 		if _, err := os.Stat(start); errors.Is(err, fs.ErrNotExist) {
-			return nil, nil
+			_, err := os.Stat(b.dir) // nothing there yet, or no store
+			return nil, err
 		}
 	}
 	err := filepath.WalkDir(start, func(p string, d fs.DirEntry, err error) error {
+		if err != nil && p == start && !(start != b.dir && errors.Is(err, fs.ErrNotExist)) {
+			return err // the store itself: an empty list would say it holds nothing
+		}
 		if err != nil || d.IsDir() {
 			return nil
 		}

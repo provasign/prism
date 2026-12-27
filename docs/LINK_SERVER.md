@@ -40,6 +40,7 @@ v1.3.x are marked; see also [Upgrading from v1.3](#upgrading-from-v13).
 - [Sizing and performance](#sizing-and-performance)
 - [Security model](#security-model)
 - [Limits](#limits)
+- [Upgrading to 2.24](#upgrading-to-224)
 - [Upgrading to 2.1 or later](#upgrading-to-21-or-later)
 - [Upgrading from v1.3](#upgrading-from-v13)
 - [Troubleshooting](#troubleshooting)
@@ -54,7 +55,7 @@ The same flow in text:
 ```
  consumer repositories (CI, on each merge to main)          shared host(s)
  ┌──────────────┐  prism index .                           ┌──────────────────────────────┐
- │ app          │  prism workspace push ── POST /link/bundle ──▶ prism link-server        │
+ │ app          │  prism workspace push ── POST /link/bundle ──▶ prism-link-server        │
  │ svc          │  (one bundle per commit,                 │   token file: who may do what │
  └──────────────┘   a token scoped to the repository)      │   store: a directory, or an   │
                                                            │   S3 bucket shared by replicas│
@@ -79,11 +80,11 @@ The same flow in text:
 
 ```sh
 # 1. Credentials: one token per CI pipeline, one for readers
-prism link-server token create --tokens tokens.json --name ci-app --upload github.com/acme/app > ci-app.token
-prism link-server token create --tokens tokens.json --name readers --read 'github.com/acme/*' > readers.token
+prism-link-server token create --tokens tokens.json --name ci-app --upload github.com/acme/app > ci-app.token
+prism-link-server token create --tokens tokens.json --name readers --read 'github.com/acme/*' > readers.token
 
 # 2. Start a server
-prism link-server --dir ./link-store --tokens tokens.json --addr 127.0.0.1 --port 8890
+prism-link-server --dir ./link-store --tokens tokens.json --addr 127.0.0.1 --port 8890
 
 # 3. In each consumer, index and upload (normally a CI step)
 cd app && prism index . && PRISM_LINK_TOKEN=$(cat ../ci-app.token) prism workspace push --server http://127.0.0.1:8890
@@ -109,8 +110,11 @@ A consumer that builds the library from a local directory (a Go `replace => ../l
 ## Who runs it
 
 You do. Provasign does not host a link server. It is self-hosted inside your organization, like an
-internal package registry. It is the same `prism` binary, started as `prism link-server`, and is
-also published as a container image with a Helm chart.
+internal package registry. The server is a program of its own, `prism-link-server`: it holds no
+parser, no index and no source, and links nothing but Go's standard library. It is published as a
+container image with a Helm chart, and as a binary on the release page. Laptops and CI run `prism`,
+which reads the code. Before v2.24 the server was started as `prism link-server`; see
+[Upgrading to 2.24](#upgrading-to-224).
 
 | Who | What they do |
 |---|---|
@@ -437,7 +441,7 @@ settings. The two meet when a question is asked, so the deployment can be a repo
   secret, or anything of a Kubernetes `Secret`. In the path of a URL, a segment that may be a secret,
   as a webhook's is, is recorded as `{}` (v2.23), also in a source line that quotes the URL. Earlier
   versions sent it: push such a repository again, and remove its older uploads with
-  `prism link-server delete --repo <repo> --sha <sha>`. The host names of your services are then on the
+  `prism-link-server delete --repo <repo> --sha <sha>`. The host names of your services are then on the
   server: treat it as you treat the deployment repository.
 - **An address handed to a client** when it is made is followed to where it is made, in
   TypeScript, JavaScript, Java, Python, Go and Rust: `ordersClient(env('ORDERS_URL'))`,
@@ -558,11 +562,11 @@ A `*` stays inside one path segment, so `gitlab.com/acme/*` does not cover
 read it as `*`.)
 
 ```sh
-prism link-server token create --tokens tokens.json --name ci-app --upload github.com/acme/app --expires 365d
-prism link-server token create --tokens tokens.json --name team-payments --read 'github.com/acme/pay-*' --read 'github.com/acme/ledger'
-prism link-server token create --tokens tokens.json --name ops --admin --read '*'
-prism link-server token list   --tokens tokens.json
-prism link-server token revoke --tokens tokens.json <id>
+prism-link-server token create --tokens tokens.json --name ci-app --upload github.com/acme/app --expires 365d
+prism-link-server token create --tokens tokens.json --name team-payments --read 'github.com/acme/pay-*' --read 'github.com/acme/ledger'
+prism-link-server token create --tokens tokens.json --name ops --admin --read '*'
+prism-link-server token list   --tokens tokens.json
+prism-link-server token revoke --tokens tokens.json <id>
 ```
 
 - `token create` prints the secret once, on stdout (`plk_<id>_<random>`). The file stores only
@@ -602,7 +606,7 @@ is your Git host or your internal platform. `--authz-url` makes the server ask i
 
 ```sh
 PRISM_AUTHZ_TOKEN=<the server's own credential to the endpoint> \
-prism link-server --azure https://acct.blob.core.windows.net/prism-links \
+prism-link-server --azure https://acct.blob.core.windows.net/prism-links \
     --tokens /etc/prism/tokens.json --authz-url https://platform.acme.internal/prism/access
 ```
 
@@ -662,7 +666,7 @@ each group from `GET /api/v4/groups?min_access_level=20`. Prism does not ship th
 ## Running the server
 
 ```sh
-prism link-server <storage> [options]
+prism-link-server <storage> [options]
 ```
 
 Storage is one of `--dir`, `--s3`, `--azure` or `--gcs`; see [Storage and replicas](#storage-and-replicas).
@@ -686,7 +690,7 @@ Storage is one of `--dir`, `--s3`, `--azure` or `--gcs`; see [Storage and replic
 | `--rate N` | 50 | Requests per second per token (burst 2N); 0 turns it off |
 | `--max-conns N` | 512 | Concurrent connections |
 | `--service-map <repo>` | none | The one repository a service map (`prism-services.yaml`) is taken from (v2.21) |
-| `--max-bundle-mb N` | 64 | Upload size limit (real bundles are 0.4–2 MB) |
+| `--max-bundle-mb N` | 64 | Upload size limit, counted uncompressed. A service is usually under 1 MB; a large library or monorepo reached 24 to 61 MB (see [Sizing](#sizing-and-performance)) |
 | `--keep N` | 20 | Commits kept per repository; 0 keeps all |
 | `--refresh D` | 10s | How often to read other replicas' changes |
 | `--cache-mb N` | 256 | Memory for recently read parts of bundles, so a key asked about again needs no storage read; 0 for no limit. The key index is held on top of it (see [Sizing](#sizing-and-performance)) |
@@ -757,7 +761,7 @@ between any two of them.
 
 ```sh
 AWS_ACCESS_KEY_ID=... AWS_SECRET_ACCESS_KEY=... \
-prism link-server --s3 s3://prism-links/prod --s3-region us-east-1 --tokens tokens.json ...
+prism-link-server --s3 s3://prism-links/prod --s3-region us-east-1 --tokens tokens.json ...
 ```
 
 | Option | Meaning |
@@ -782,7 +786,7 @@ prism link-server --s3 s3://prism-links/prod --s3-region us-east-1 --tokens toke
 ### Azure Blob Storage (`--azure`)
 
 ```sh
-prism link-server --azure https://acmelinks.blob.core.windows.net/prism-links/prod --tokens tokens.json ...
+prism-link-server --azure https://acmelinks.blob.core.windows.net/prism-links/prod --tokens tokens.json ...
 ```
 
 | Option | Meaning |
@@ -809,7 +813,7 @@ Credentials, from the environment; the first that is set wins:
 ### Google Cloud Storage (`--gcs`)
 
 ```sh
-prism link-server --gcs gs://acme-prism-links/prod --tokens tokens.json ...
+prism-link-server --gcs gs://acme-prism-links/prod --tokens tokens.json ...
 ```
 
 | Option | Meaning |
@@ -861,8 +865,8 @@ Any number of server processes can share one S3 store behind a load balancer:
 ## TLS and mTLS
 
 ```sh
-prism link-server ... --tls-cert server.pem --tls-key server-key.pem            # HTTPS
-prism link-server ... --tls-cert server.pem --tls-key server-key.pem --client-ca clients-ca.pem   # mTLS
+prism-link-server ... --tls-cert server.pem --tls-key server-key.pem            # HTTPS
+prism-link-server ... --tls-cert server.pem --tls-key server-key.pem --client-ca clients-ca.pem   # mTLS
 ```
 
 - TLS 1.2 or later. The certificate and key are re-read when the files change, so a rotation
@@ -901,7 +905,7 @@ One JSON line per API request, to stdout by default or to `--audit-log <file>`:
 | `tokenId`, `tokenName` | The credential used. Absent on authentication failures. **The secret is never logged** |
 | `repo`, `sha` | Uploads and deletions |
 | `repos`, `unreadable` | Reads: repositories answered, and those the token could not read |
-| `bytesIn`, `bytesOut`, `ms` | Sizes and latency |
+| `bytesIn`, `bytesOut`, `ms` | Sizes as sent, so compressed when they were (v2.24), and latency |
 
 To rotate a file log, move it and send SIGHUP: the server reopens the path (logrotate
 `postrotate kill -HUP <pid>`). In containers, keep the default stdout and let the platform collect
@@ -922,17 +926,28 @@ it to a private address.
 | `prism_link_auth_failures_total` | counter | Missing, unknown, revoked or expired tokens |
 | `prism_link_rate_limited_total` | counter | Requests refused with 429 |
 | `prism_link_access_checks_total{result}` | counter | With `--authz-url`: requests `allowed` or `denied` by your endpoint, `failed` (no usable answer; refused with 503), `cached` (an earlier answer reused) |
+| `prism_link_storage_up` | gauge | 1 while the storage answers, 0 after three failed checks ten seconds apart (v2.24) |
 | `prism_link_repositories` | gauge | Repositories in the catalog |
 | `prism_link_cached_bundles`, `prism_link_cached_bytes` | gauge | Whole bundles held in memory, and the bytes held of bundles and of parts read by range (capped by `--cache-mb`) |
 | `prism_link_indexed_repositories`, `prism_link_index_keys` | gauge | Repositories in the key index, and the distinct keys and names it holds |
 | `prism_link_heap_inuse_bytes` | gauge | Go heap in use |
 | `prism_link_uptime_seconds` | gauge | Seconds since start |
 
-`GET /health` returns `{"service":"prism-link","status":"ok","formats":[0,1,2]}` on both the public
-port (no token needed) and the ops port. `formats` lists the bundle formats the server accepts.
+`GET /health` returns `{"service":"prism-link","status":"ok","storage":"ok","formats":[0,1,2]}` on
+both the public port (no token needed) and the ops port. `formats` lists the bundle formats the
+server accepts. It answers 200 as long as the process runs, so use it for liveness: a storage
+outage is not a reason to restart the server.
+
+`GET /health?ready=1` (v2.24) answers 503 while the storage does not answer, for readiness probes
+and load balancers. The Helm chart uses it. `status` is then `degraded` and `storage` `failing`.
+
+A question the server cannot read its storage for gets 503, and Prism reports the server as `NOT
+REACHED`. Before v2.24 the repositories it could not read were left out of the answer without a
+word.
 
 Suggested alerts:
-- `rate(prism_link_uploads_total{result="error"}[15m]) > 0`: storage failing.
+- `prism_link_storage_up == 0`, or `rate(prism_link_uploads_total{result="error"}[15m]) > 0`: storage
+  failing.
 - A rise in `prism_link_auth_failures_total`: a leaked or expired CI token, or guessing.
 - Any `prism_link_access_checks_total{result="failed"}`: your access endpoint is down, slow or
   answering something else. Readers are refused while it lasts.
@@ -944,12 +959,13 @@ Suggested alerts:
 |---|---|
 | Read header | 10 s |
 | Read whole request | 5 min (large uploads) |
-| Write response | 2 min |
+| Write response | 2 min; 5 min for an upload |
+| Uploads in the works | As many as fit in the upload size limit together, counted uncompressed; the others wait up to 90 s, then get 503 with `Retry-After` (v2.24) |
 | Idle keep-alive | 2 min |
 | Header size | 1 MiB |
 | Concurrent connections | `--max-conns` (512); further connections wait to be accepted |
 | Rate | `--rate` per token (50/s, burst 100). Requests with a bad token share a bucket per client address, so guessing is limited too. Over the limit: 429 with `Retry-After: 1`. Prism waits and asks again, up to eight times, and a trace asks for up to 200 keys in one request |
-| Upload size | `--max-bundle-mb` (64); larger gets 413 |
+| Upload size | `--max-bundle-mb` (64), counted uncompressed; larger gets 413 |
 | References per symbol | 100,000 records per bundle; more is refused at upload. A symbol used more than 2,000 times (a test framework's functions, a logger, the annotations of generated code) has one record per file with all its lines (format 7, v2.20), and the server answers with every line. Before v2.20: 20,000 uses |
 | Text | Every uploaded line and signature is cleaned at upload and again before printing: control characters (terminal escapes) and bidirectional overrides removed, lines over 300 characters cut to a window around the referenced name |
 | Query bodies | 8 MiB (`consumers`), 1 MiB (`define`, admin) |
@@ -961,15 +977,15 @@ repository and deletes older ones. Commits a branch points at, and the latest up
 deleted. To run it by hand or across every repository:
 
 ```sh
-prism link-server prune --dir <store> [--repo github.com/acme/app] --keep 10
+prism-link-server prune --dir <store> [--repo github.com/acme/app] --keep 10
 curl -X POST https://links/link/prune -H "Authorization: Bearer $ADMIN" -d '{"keep":10}'
 ```
 
 **Deletion**, for example after a secret was committed and uploaded:
 
 ```sh
-prism link-server delete --dir <store> --repo github.com/acme/app --sha <commit>   # one commit
-prism link-server delete --dir <store> --repo github.com/acme/app                  # the repository
+prism-link-server delete --dir <store> --repo github.com/acme/app --sha <commit>   # one commit
+prism-link-server delete --dir <store> --repo github.com/acme/app                  # the repository
 curl -X POST https://links/link/delete -H "Authorization: Bearer $ADMIN" -d '{"repo":"github.com/acme/app","sha":"<commit>"}'
 ```
 
@@ -979,7 +995,7 @@ repository's other branches or its latest remaining upload.
 **Integrity.**
 
 ```sh
-prism link-server check --dir <store> [--json]
+prism-link-server check --dir <store> [--json]
 ```
 
 It reads every object. It reports unreadable refs or bundles, bundles stored under the wrong
@@ -989,9 +1005,9 @@ repository, and branches or `latest` pointing at missing commits. It exits 1 whe
 and S3:
 
 ```sh
-prism link-server backup  --s3 s3://prism-links/prod --to /backups/links-2026-11-27
-prism link-server restore --dir /var/lib/prism-links --from /backups/links-2026-11-27
-prism link-server check   --dir /var/lib/prism-links
+prism-link-server backup  --s3 s3://prism-links/prod --to /backups/links-2026-11-27
+prism-link-server restore --dir /var/lib/prism-links --from /backups/links-2026-11-27
+prism-link-server check   --dir /var/lib/prism-links
 ```
 
 Bundles are copied before refs, so an interrupted copy never has refs pointing at commits it
@@ -1000,11 +1016,12 @@ rebuild, too: every consumer's next CI run uploads again.
 
 ## Deploying
 
-The repository ships three ways to run it under `deploy/`:
+The repository ships these ways to run it under `deploy/`:
 
 | Path | What it is |
 |---|---|
-| `deploy/docker/Dockerfile` | Static binary on a distroless, non-root image. Published as `ghcr.io/provasign/prism:<version>` (linux/amd64, linux/arm64) |
+| `deploy/docker/Dockerfile.link-server` | The server: a static binary on a distroless, non-root image. Published as `ghcr.io/provasign/prism-link-server:<version>` (linux/amd64, linux/arm64) from v2.24 |
+| `deploy/docker/Dockerfile` | `prism` itself, for `prism index` and `prism workspace push` in CI. Published as `ghcr.io/provasign/prism:<version>` |
 | `deploy/helm/prism-link-server/` | Helm chart: Deployment, Service, token-file and TLS Secrets, storage on a PVC, S3, Azure or GCS, cloud identity through service-account annotations (IRSA, AKS workload identity, GKE workload identity), probes on the ops port, a PodDisruptionBudget, an optional Ingress and ServiceMonitor, and `GOMEMLIMIT` from the memory limit. More than one replica requires S3, Azure or GCS |
 | `deploy/compose/` | Docker Compose: an S3 store, two replicas and a TLS proxy, with `run-e2e.sh`, which checks the whole stack |
 
@@ -1053,7 +1070,7 @@ Without Kubernetes, a systemd unit works the same way:
 [Service]
 User=prism-link
 EnvironmentFile=/etc/prism-link.env          # AWS_* for S3, if used
-ExecStart=/usr/local/bin/prism link-server --dir /var/lib/prism-links --tokens /etc/prism-link/tokens.json \
+ExecStart=/usr/local/bin/prism-link-server --dir /var/lib/prism-links --tokens /etc/prism-link/tokens.json \
   --tls-cert /etc/prism-link/tls.pem --tls-key /etc/prism-link/tls-key.pem --ops-addr 127.0.0.1:9890 \
   --audit-log /var/log/prism-link/audit.log
 ExecReload=/bin/kill -HUP $MAINPID
@@ -1140,6 +1157,15 @@ See [Maven builds that need arguments or credentials](SETUP.md#maven-builds-that
 Keep `--repo` consistent: a repository uploaded under two names is listed twice. Exit codes: 0
 uploaded; 1 rejected (401, 403, uncommitted changes, unreachable, a format the server does not
 accept); 2 no server given.
+
+**When the server is down** (v2.24), push tries five more times over about 30 seconds, and says so
+on stderr. That covers a restart. It then exits 1. If an outage of the link server must not turn
+your pipeline red, let this job fail (`allow_failure: true` in GitLab, `continue-on-error: true` in
+GitHub Actions): the next merge uploads again. A refused token or a certificate that is not trusted
+is reported at once.
+
+Uploads are compressed (v2.24), to about a tenth of their size. A server from before v2.24 does not
+read that, and gets the upload uncompressed.
 
 ## Asking the server
 
@@ -1396,12 +1422,14 @@ classpath.
 
 Every endpoint except `/health` needs `Authorization: Bearer <token>`. Errors are
 `{"error": "..."}` with the HTTP status. Every response carries `X-Request-Id`. With `--authz-url`,
-any endpoint answers `503` with `Retry-After` when the access check got no usable answer.
+any endpoint answers `503` with `Retry-After` when the access check got no usable answer. So do
+`consumers` and `define` when the storage could not be read. Answers are compressed for a client
+that sends `Accept-Encoding: gzip`.
 
 | Method and path | Right | Request | Response |
 |---|---|---|---|
-| `GET /health` | none | | `{"service","status","formats"}` |
-| `POST /link/bundle` | upload | A bundle (up to `--max-bundle-mb`) | `{"stored":"<repo>@<sha>","refs":N,"defs":N}`; 400 bad bundle or newer format, 403 not allowed, 413 too large |
+| `GET /health` | none | | `{"service","status","storage","formats"}`; with `?ready=1`, 503 while the storage does not answer |
+| `POST /link/bundle` | upload | A bundle (up to `--max-bundle-mb`) | `{"stored":"<repo>@<sha>","refs":N,"defs":N}`; 400 bad bundle or newer format, 403 not allowed, 413 too large, 415 an encoding other than gzip, 503 busy or storage failing |
 | `POST /link/consumers` | read | `{"keys":[...], "excludePackages":[...], "packages":[...], "refs":{"<repo>":"<branch>"}}` | `{"repos":[{"repo","sha","ref","created","requires","sites":[...]}], "searched":N, "unreadable":N}`; a repository uploaded in format 2 also has `"dependencies","index","coverage"` |
 | `POST /link/define` | read | `{"key":"go:…#Name"}` or `{"name":"Name"}` | `{"repos":[{"repo","sha","ref","defs":[...]}], "unreadable":N}` |
 | `GET /link/repos` | read | | `{"repos":[{"repo","refs","latest","commits"}]}`, readable ones only |
@@ -1442,6 +1470,22 @@ of 20 repositories shares its declaration names (`-symbols` at 20 per repository
 `-name-share 20`). v2.15.3 holds every bundle in memory, about four times its stored size, so it
 was not run at 20,000 repositories on this machine.
 
+**Real repositories,** measured on 2026-12-26 on the same laptop: 70 service repositories of eight
+public systems, and three large ones. Sizes are of the JSON; it is sent compressed, at about a
+tenth.
+
+| | Upload | Building and sending it |
+|---|---|---|
+| Service, median (25 files) | 49 KB | 0.13 s |
+| Service, mean and largest | 193 KB, 4.9 MB | up to 3.7 s |
+| Django | 24 MB | 7 s |
+| Guava | 47 MB | 7 s |
+| Grafana (21,000 files) | 61 MB | 73 s |
+
+An upload takes about ten times its size in memory while it is stored. The server works on as many
+at once as fit in `--max-bundle-mb` together: eight uploads of 61 MB sent at the same moment took it
+to 0.8 GB (v2.24; 5.1 GB before). Add that to the memory below.
+
 - **Memory** grows with the number of distinct keys per repository, not with bundle size: about
   85 KB of heap per synthetic repository. Plan the memory limit at twice the heap you measure, and
   set `GOMEMLIMIT` to about 80% of it. The Helm chart does this from the container's memory limit.
@@ -1477,6 +1521,8 @@ tests and the two-replica test pass on S3, Azure Blob and GCS emulators.
 
 ## Security model
 
+- **The server does not read code.** It is a separate program with no parser, no index and no
+  third-party module; a test fails if one comes back.
 - **Per-token rights:** CI tokens upload one repository; read tokens see only their repositories.
   Answers count what was hidden but do not name it.
 - **Secrets are stored hashed** (SHA-256, file mode 0600), compared in constant time, never logged.
@@ -1518,6 +1564,19 @@ tests and the two-replica test pass on S3, Azure Blob and GCS emulators.
   Storage or Google Cloud Storage.
 - S3 credentials: static keys or web identity; not EC2 or ECS instance credentials. GCS:
   metadata server or service-account keys; not `external_account` federation files.
+
+## Upgrading to 2.24
+
+The server is now its own program, `prism-link-server`, with an image of its own,
+`ghcr.io/provasign/prism-link-server`. Nothing else changed: the options, the store, the token file,
+the HTTP API and the upload format are the same, so switch when it suits you, server or clients
+first, and back again if you need to.
+
+- **Scripts and systemd units:** replace `prism link-server` with `prism-link-server`.
+- **Containers:** change the image name. The arguments can stay: the new image accepts a leading
+  `link-server`.
+- **Not switching yet:** `prism link-server` and the `ghcr.io/provasign/prism` image still run the
+  server, and say on start-up that it has moved. A later release removes that.
 
 ## Upgrading to 2.1 or later
 
@@ -1600,7 +1659,7 @@ On 2026-11-27, on macOS:
 - **The earlier v1.3.5 checks:** branch selection, local links not repeated, `verify`, `test-plan`
   and `lookup`, the `NOT REACHED` cases, `--addr` limiting to loopback.
 - **Load:** the table above, on the filesystem and on two replicas sharing an S3 bucket.
-- **Every backend through the container image** (`deploy/compose/run-backends.sh`, 51 checks,
+- **Every backend through the container image** (`deploy/compose/run-backends.sh`, 55 checks,
   all passing). Each backend ran as two replicas on one store: VersityGW and SeaweedFS (S3),
   Azurite (Azure Blob Storage) and fake-gcs-server (Google Cloud Storage). The checks covered:
   - uploads with a scoped CI token, 403 for another repository, and `NOT READABLE` for a token

@@ -8,6 +8,7 @@
 #
 # Environment:
 #   PRISM_BIN   host prism binary (default: built from this checkout)
+#   SERVER_BIN  host prism-link-server binary (the same)
 #   E2E_DIR     work directory (default: deploy/compose/.e2e)
 #   SKIP_BUILD  1 = reuse the prism-e2e-image:dev image
 #
@@ -82,12 +83,17 @@ if [ -z "${PRISM_BIN:-}" ]; then
 	PRISM_BIN="$E2E_DIR/prism"
 fi
 P="$PRISM_BIN"
+if [ -z "${SERVER_BIN:-}" ]; then
+	(cd "$ROOT" && GOWORK=off CGO_ENABLED=0 go build -o "$E2E_DIR/prism-link-server" ./cmd/prism-link-server) || { echo "host build failed"; exit 2; }
+	SERVER_BIN="$E2E_DIR/prism-link-server"
+fi
+S="$SERVER_BIN"
 if [ "${SKIP_BUILD:-0}" != 1 ]; then
 	log "building $IMAGE"
-	docker build -q -f "$ROOT/deploy/docker/Dockerfile" --build-arg VERSION=e2e -t "$IMAGE" "$ROOT" >/dev/null || { echo "image build failed"; exit 2; }
+	docker build -q -f "$ROOT/deploy/docker/Dockerfile.link-server" --build-arg VERSION=e2e -t "$IMAGE" "$ROOT" >/dev/null || { echo "image build failed"; exit 2; }
 fi
 check "image runs as non-root" test "$(docker image inspect "$IMAGE" --format '{{.Config.User}}')" = "65532:65532"
-check "image prints link-server help by default" bash -c "docker run --rm --name prism-e2e-help $IMAGE | grep -q 'prism link-server token create'"
+check "image prints the server's help by default" bash -c "docker run --rm --name prism-e2e-help $IMAGE | grep -q 'prism-link-server token create'"
 
 # ---------------------------------------------------------------- certificates
 log "generating a throwaway CA, server and client certificates"
@@ -114,7 +120,7 @@ T="$E2E_DIR/tokens/tokens.json"
 mint() {
 	local name=$1; shift
 	local err="$E2E_DIR/$name.err" out
-	out=$("$P" link-server token create --tokens "$T" --name "$name" "$@" 2>"$err") || true
+	out=$("$S" token create --tokens "$T" --name "$name" "$@" 2>"$err") || true
 	sed -n 's/^created token \([0-9a-f]*\) .*/\1/p' "$err" >"$E2E_DIR/$name.id"
 	echo "$out"
 }
@@ -123,11 +129,11 @@ CI=$(mint ci-app --upload "$APP")
 READER=$(mint reader --read 'example.com/acme/*')
 OUTSIDER=$(mint outsider --read 'other.org/*')
 TEMP=$(mint temp --read '*')
-pass "prism link-server token create"
+pass "prism-link-server token create"
 for s in "$ADMIN" "$CI" "$READER" "$OUTSIDER" "$TEMP"; do
 	case "$s" in plk_*) ;; *) echo "token mint failed: $s"; cat "$E2E_DIR"/*.err; exit 2 ;; esac
 done
-check "token list shows 5 tokens, no secrets" bash -c "out=\$('$P' link-server token list --tokens '$T'); [ \$(echo \"\$out\" | wc -l) -eq 6 ] && ! echo \"\$out\" | grep -q plk_"
+check "token list shows 5 tokens, no secrets" bash -c "out=\$('$S' token list --tokens '$T'); [ \$(echo \"\$out\" | wc -l) -eq 6 ] && ! echo \"\$out\" | grep -q plk_"
 SECRETS=("$ADMIN" "$CI" "$READER" "$OUTSIDER" "$TEMP")
 
 # ---------------------------------------------------------------- stack
@@ -238,7 +244,7 @@ fi
 log "revocation"
 c1=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $TEMP" "$LSA/link/repos")
 check "temp token works before revoke" test "$c1" = 200
-"$P" link-server token revoke --tokens "$T" "$(cat "$E2E_DIR/temp.id")" >/dev/null
+"$S" token revoke --tokens "$T" "$(cat "$E2E_DIR/temp.id")" >/dev/null
 start=$(python3 -c 'import time; print(time.time())')
 gone=""
 for _ in $(seq 1 40); do
@@ -274,13 +280,13 @@ app_bundles=$(echo "$keys" | grep -c '^link/example.com~acme~app/[0-9a-f]\{40\}\
 echo "  S3 objects under link/:"; echo "$keys" | sed 's/^/    /'
 check "app keeps 2 bundles in S3 after 6 uploads" test "$app_bundles" = 2
 check "the branch head's bundle is kept" bash -c "echo '$keys' | grep -q 'link/example.com~acme~app/$HEAD_SHA.json'"
-out=$(AWS_ACCESS_KEY_ID=$S3_ACCESS_KEY AWS_SECRET_ACCESS_KEY=$S3_SECRET_KEY "$P" link-server check --s3 "s3://$BUCKET/link" --s3-endpoint "$S3_URL" --s3-path-style 2>&1 </dev/null)
+out=$(AWS_ACCESS_KEY_ID=$S3_ACCESS_KEY AWS_SECRET_ACCESS_KEY=$S3_SECRET_KEY "$S" check --s3 "s3://$BUCKET/link" --s3-endpoint "$S3_URL" --s3-path-style 2>&1 </dev/null)
 rc=$?
 echo "  check: $out"
 if [ $rc = 0 ] && echo "$out" | grep -q "^2 repositories, 3 bundles, 0 problems"; then
-	pass "prism link-server check --s3: 2 repositories, 3 bundles, 0 problems"
+	pass "prism-link-server check --s3: 2 repositories, 3 bundles, 0 problems"
 else
-	fail "prism link-server check --s3" "rc=$rc $out"
+	fail "prism-link-server check --s3" "rc=$rc $out"
 fi
 # Uploads alternate between the replicas, so the one that did not take the
 # last upload answers with its own last commit until its next refresh (2s).
@@ -342,7 +348,7 @@ docker run -d --name prism-e2e-rate --read-only --cap-drop ALL --security-opt no
 	--tmpfs /data:uid=65532,gid=65532,mode=0700 \
 	-v "$E2E_DIR/tokens:/etc/prism:ro" -v "$C:/certs:ro" \
 	-p 127.0.0.1:18893:8890 -p 127.0.0.1:19893:9890 "$IMAGE" \
-	link-server --dir /data --tokens /etc/prism/tokens.json --rate 2 --ops-addr :9890 \
+	--dir /data --tokens /etc/prism/tokens.json --rate 2 --ops-addr :9890 \
 	--tls-cert /certs/server.crt --tls-key /certs/server.key --client-ca /certs/ca.crt >/dev/null
 check "rate replica healthy" wait_http "$RATE_OPS/health"
 MTLS=(--cacert "$C/ca.crt" --cert "$C/client.crt" --key "$C/client.key")

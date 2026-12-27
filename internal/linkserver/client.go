@@ -2,13 +2,16 @@ package linkserver
 
 import (
 	"bytes"
+	"compress/gzip"
 	"context"
 	"crypto/tls"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"regexp"
 	"strconv"
@@ -35,19 +38,165 @@ func post(ctx context.Context, server, path string, in, out any) error {
 	if err != nil {
 		return err
 	}
+	if err := unreachable.known(server); err != nil {
+		return err
+	}
+	r := request{server: server, path: path, body: body}
 	for try := 0; ; try++ {
-		wait, err := postOnce(ctx, server, path, body, out)
+		wait, err := r.send(ctx, out)
 		if wait == 0 || try == rateLimitWaits {
+			unreachable.note(server, err)
 			return err
 		}
-		t := time.NewTimer(wait)
-		select {
-		case <-ctx.Done():
-			t.Stop()
+		if !sleep(ctx, wait) {
 			return err
-		case <-t.C:
 		}
 	}
+}
+
+// sleep waits, and reports false when ctx ended first.
+func sleep(ctx context.Context, d time.Duration) bool {
+	t := time.NewTimer(d)
+	defer t.Stop()
+	select {
+	case <-ctx.Done():
+		return false
+	case <-t.C:
+		return true
+	}
+}
+
+// uploadRetries are the waits before an upload is sent again after a
+// failure that may pass: a server that restarts, a proxy without a backend,
+// storage that does not answer. Storing a bundle twice is harmless.
+var uploadRetries = []time.Duration{time.Second, 2 * time.Second, 4 * time.Second, 8 * time.Second, 15 * time.Second}
+
+// upload posts a bundle, compressed when the server reads that. notify,
+// when set, is told of every retry; plain is set for a server that does not.
+func upload(ctx context.Context, server string, b Bundle, out any, notify func(string), plain *bool) error {
+	body, err := json.Marshal(b)
+	if err != nil {
+		return err
+	}
+	r := request{server: server, path: "/link/bundle", body: body, timeout: uploadTime}
+	if !*plain {
+		r.body, r.gzip = compressed(body), true
+	}
+	limited, failed := 0, 0
+	for {
+		wait, err := r.send(ctx, out)
+		switch {
+		case err == nil:
+			return nil
+		case r.gzip && refusesGzip(err):
+			// A server from before v2.24.
+			r.body, r.gzip, *plain = body, false, true
+			continue
+		case wait > 0 && limited < rateLimitWaits:
+			limited++
+		case mayPass(err) && failed < len(uploadRetries):
+			wait = uploadRetries[failed]
+			failed++
+			if notify != nil {
+				notify(fmt.Sprintf("%v; trying again in %s (%d of %d)", err, wait, failed, len(uploadRetries)))
+			}
+		default:
+			return err
+		}
+		if !sleep(ctx, wait) {
+			return err
+		}
+	}
+}
+
+func compressed(body []byte) []byte {
+	var small bytes.Buffer
+	zw := gzip.NewWriter(&small)
+	_, _ = zw.Write(body)
+	_ = zw.Close()
+	return small.Bytes()
+}
+
+// statusError is an answer other than 200.
+type statusError struct {
+	code int
+	text string
+}
+
+func (e *statusError) Error() string { return e.text }
+
+func refusesGzip(err error) bool {
+	var st *statusError
+	if !errors.As(err, &st) {
+		return false
+	}
+	// Read as JSON, a compressed body fails at its first byte.
+	return st.code == http.StatusUnsupportedMediaType || st.code == http.StatusBadRequest && strings.Contains(st.text, `invalid character '\x1f'`)
+}
+
+// mayPass reports whether the same request may succeed a little later.
+func mayPass(err error) bool {
+	var st *statusError
+	if errors.As(err, &st) {
+		return st.code == http.StatusInternalServerError || st.code == http.StatusBadGateway || st.code == http.StatusServiceUnavailable || st.code == http.StatusGatewayTimeout
+	}
+	var cert *tls.CertificateVerificationError
+	var name *net.DNSError
+	var op *net.OpError
+	switch {
+	case errors.Is(err, context.Canceled), errors.As(err, &cert):
+		return false
+	case errors.As(err, &name):
+		return !name.IsNotFound
+	case errors.As(err, &op) && op.Op == "remote error":
+		return false // the server refused the TLS handshake: a client certificate
+	}
+	var sent *url.Error
+	return errors.As(err, &sent)
+}
+
+// dialTimeout is how long connecting may take. An address that never
+// answers used to hold every question for 15 seconds.
+const dialTimeout = 3 * time.Second
+
+// unreachableFor is how long a server whose address did not answer is not
+// asked again by this process.
+const unreachableFor = 30 * time.Second
+
+var unreachable downServers
+
+type downServers struct {
+	mu sync.Mutex
+	at map[string]downServer
+}
+
+type downServer struct {
+	since time.Time
+	err   error
+}
+
+func (d *downServers) known(server string) error {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if v, ok := d.at[server]; ok && time.Since(v.since) < unreachableFor {
+		return v.err
+	}
+	return nil
+}
+
+// note remembers a connection that timed out. One that is refused costs
+// nothing to try again.
+func (d *downServers) note(server string, err error) {
+	var op *net.OpError
+	if !errors.As(err, &op) || op.Op != "dial" || !op.Timeout() {
+		return
+	}
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if d.at == nil {
+		d.at = map[string]downServer{}
+	}
+	d.at[server] = downServer{time.Now(), err}
 }
 
 // retryAfter is how long a refused request is to wait, at most 5 seconds.
@@ -59,14 +208,25 @@ func retryAfter(h http.Header) time.Duration {
 	return min(time.Duration(n)*time.Second, 5*time.Second)
 }
 
-// postOnce sends one request; wait is set when the server is over its limit
-// for this token and says to send it again.
-func postOnce(ctx context.Context, server, path string, body []byte, out any) (wait time.Duration, err error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, strings.TrimRight(server, "/")+path, bytes.NewReader(body))
+// request is one question or upload, sent until it is answered.
+type request struct {
+	server, path string
+	body         []byte
+	gzip         bool          // body is compressed
+	timeout      time.Duration // for one attempt; 0 for the client's
+}
+
+// send sends it once; wait is set when the server is over its limit for
+// this token and says to send it again.
+func (q *request) send(ctx context.Context, out any) (wait time.Duration, err error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, strings.TrimRight(q.server, "/")+q.path, bytes.NewReader(q.body))
 	if err != nil {
 		return 0, err
 	}
 	req.Header.Set("Content-Type", "application/json")
+	if q.gzip {
+		req.Header.Set("Content-Encoding", "gzip")
+	}
 	if t := ClientToken(); t != "" {
 		req.Header.Set("Authorization", "Bearer "+t)
 	}
@@ -74,12 +234,17 @@ func postOnce(ctx context.Context, server, path string, body []byte, out any) (w
 	if err != nil {
 		return 0, err
 	}
+	if q.timeout > 0 {
+		c := *client
+		c.Timeout = q.timeout
+		client = &c
+	}
 	resp, err := client.Do(req)
 	if err != nil {
 		return 0, err
 	}
 	defer resp.Body.Close()
-	data, _ := io.ReadAll(io.LimitReader(resp.Body, 256<<20))
+	data, readErr := io.ReadAll(io.LimitReader(resp.Body, 256<<20))
 	if resp.StatusCode != http.StatusOK {
 		var e struct {
 			Error string `json:"error"`
@@ -91,7 +256,10 @@ func postOnce(ctx context.Context, server, path string, body []byte, out any) (w
 		if resp.StatusCode == http.StatusTooManyRequests {
 			return retryAfter(resp.Header), fmt.Errorf("%w (%s)", ErrRateLimited, resp.Status)
 		}
-		return 0, fmt.Errorf("%s: %s", resp.Status, e.Error)
+		return 0, &statusError{resp.StatusCode, resp.Status + ": " + e.Error}
+	}
+	if readErr != nil {
+		return 0, readErr
 	}
 	return 0, json.Unmarshal(data, out)
 }
@@ -106,17 +274,19 @@ func Push(ctx context.Context, server string, b Bundle) error {
 // returns that format. A server from before format 3 refuses it; the
 // bundle is then sent again in format 2, without boundaries.
 func PushAny(ctx context.Context, server string, b Bundle) (format int, err error) {
-	format, _, err = PushMap(ctx, server, b)
+	format, _, err = PushMap(ctx, server, b, nil)
 	return format, err
 }
 
 // PushMap is PushAny, and says how much of the bundle's service map the
-// server did not take.
-func PushMap(ctx context.Context, server string, b Bundle) (format, ignored int, err error) {
+// server did not take. notify, when set, is told when a failed upload is
+// about to be sent again.
+func PushMap(ctx context.Context, server string, b Bundle, notify func(string)) (format, ignored int, err error) {
 	var ack struct {
 		MapIgnored int `json:"mapIgnored"`
 	}
-	err = post(ctx, server, "/link/bundle", b, &ack)
+	plain := false
+	err = upload(ctx, server, b, &ack, notify, &plain)
 	if err != nil && b.Format > 2 && strings.Contains(err.Error(), "is newer than this server accepts") {
 		// The refusal names the newest format the server takes.
 		accepted := 2
@@ -126,7 +296,7 @@ func PushMap(ctx context.Context, server string, b Bundle) (format, ignored int,
 			}
 		}
 		b.Downgrade(accepted)
-		err = post(ctx, server, "/link/bundle", b, &ack)
+		err = upload(ctx, server, b, &ack, notify, &plain)
 	}
 	return b.Format, ack.MapIgnored, err
 }
@@ -209,6 +379,7 @@ func httpClient() (*http.Client, error) {
 		}
 		tr := http.DefaultTransport.(*http.Transport).Clone()
 		tr.TLSClientConfig = cfg
+		tr.DialContext = (&net.Dialer{Timeout: dialTimeout, KeepAlive: 30 * time.Second}).DialContext
 		clientVal = &http.Client{Timeout: 60 * time.Second, Transport: tr}
 	})
 	return clientVal, clientErr

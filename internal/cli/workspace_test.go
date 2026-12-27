@@ -1372,7 +1372,7 @@ func TestLinkServerAddrNeedsAHost(t *testing.T) {
 	for _, bad := range []string{"", "http://127.0.0.1", "a b"} {
 		var rc int
 		out := captureStderr(func() { rc = cmdLinkServer([]string{"--dir", dir, "--addr", bad}) })
-		if rc != 2 || !strings.Contains(out, "--addr needs a host") {
+		if rc != 2 || !strings.Contains(out, "--addr needs a host") || !strings.Contains(out, "a program of its own, prism-link-server") {
 			t.Fatalf("--addr %q: rc=%d %s", bad, rc, out)
 		}
 	}

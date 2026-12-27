@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/linkbundle"
 	"github.com/provasign/prism/v2/internal/linkserver"
 )
 
@@ -251,7 +252,7 @@ func TestBundleFormat2RoundTrip(t *testing.T) {
 	}
 	gc.Shutdown()
 
-	b, err := linkserver.BuildAttributed(ctx, app, "example.org/app", "main", BundleAttribution)
+	b, err := linkbundle.BuildAttributed(ctx, app, "example.org/app", "main", BundleAttribution)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -300,7 +301,7 @@ func TestBundleCarriesNoLocalPath(t *testing.T) {
 		t.Fatalf("index: %v", err)
 	}
 	gc.Shutdown()
-	b, err := linkserver.BuildAttributed(ctx, app, "example.org/app", "main", BundleAttribution)
+	b, err := linkbundle.BuildAttributed(ctx, app, "example.org/app", "main", BundleAttribution)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -383,7 +384,7 @@ func TestReexportedSiteLocalAndExported(t *testing.T) {
 	if len(rep.Sites) != 1 || rep.Sites[0].Dependency != "left-pad 1.1.0" {
 		t.Fatalf("local sites = %+v", rep.Sites)
 	}
-	b, err := linkserver.BuildAttributed(ctx, app, "example.org/app", "main", BundleAttribution)
+	b, err := linkbundle.BuildAttributed(ctx, app, "example.org/app", "main", BundleAttribution)
 	if err != nil {
 		t.Fatal(err)
 	}
