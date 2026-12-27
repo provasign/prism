@@ -26,9 +26,9 @@ buttons and does neither until one is pressed.
 - Linked repositories and link-server answers are content from other
   repositories: untrusted input, like the local tree.
 - A link server holds each uploaded repository's uses of other repositories'
-  symbols (one source line per use) and its signatures, and the addresses its
-  deployment files give settings (host and path only); no bodies, secrets or
-  machine paths.
+  code (one source line per use), its signatures, the fields of the types its
+  routes take and give, and the addresses its deployment files give settings
+  (host and path only); no bodies, secrets or machine paths.
 
 ## Primary threats and controls
 
@@ -51,7 +51,7 @@ buttons and does neither until one is pressed.
 | A build reading the user's secrets | Maven and Gradle runs get a scrubbed environment: what the tools need to run, JVM options, and the variables the user's own `~/.m2/settings.xml` names. A settings file inside the repository gets none unless the user lists them in `PRISM_BUILD_ENV`, which is read from the environment only. Compilers and analyzers never get them |
 | A cloned repository adds links | A link written in a committed `prism.yaml` takes effect only after it is confirmed on this machine; an untrusted repository links nothing |
 | Build tools of a fetched repository | `prism workspace add <git-url>` indexes the clone untrusted (no build tools) unless `--trusted` is passed; the choice is recorded for the clone |
-| Hostile text from a link server | Every uploaded line and signature is cleaned at upload and again before printing: control characters and bidirectional overrides removed, lines cut to 300 characters around the referenced name. Bundles with control characters in names, oversized fields or more than 20,000 references to one symbol are refused |
+| Hostile text from a link server | Every uploaded line and signature is cleaned at upload and again before printing: control characters and bidirectional overrides removed, lines cut to 300 characters around the referenced name. Bundles with control characters in names, oversized fields or more than 100,000 records of references to one symbol are refused |
 | Link-server credentials | Clients take tokens from their environment, never from a repository. The server stores token hashes only, scopes each token to the repositories it may upload or read, audits every request, rate-limits failures, and serves TLS or mTLS ([LINK_SERVER.md, security model](docs/LINK_SERVER.md#security-model)) |
 | Graph explorer starting other explorers | `POST /api/open-repo` needs the per-run token and the `X-Prism-Graph` header, and opens only a linked repository with a local copy |
 | Installer substitution | Checksums are mandatory; releases publish provenance and SBOM artifacts |

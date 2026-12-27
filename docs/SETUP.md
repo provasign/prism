@@ -2,7 +2,7 @@
 
 # Set up Prism
 
-[Installation](../README.md#install) · [Agent setup](#quick-start) · [CLI or MCP](#cli-or-mcp) · [Troubleshooting](#help-and-diagnosis) · [Upgrades](#upgrading-to-20)
+[Installation](../README.md#install) · [Agent setup](#quick-start) · [CLI or MCP](#cli-or-mcp) · [Troubleshooting](#help-and-diagnosis) · [Upgrades](#upgrading-from-1x)
 
 ## Installation options
 
@@ -112,7 +112,7 @@ Review the diff, then omit `--dry-run` to apply the configuration.
   in the same syntax. Nested `.groveignore` files apply to their directory.
 - Search skips those paths too, so exclude only what agents never need to find.
 
-### Sharing an index (v2.19)
+### Sharing an index
 
 The first index of a large repository runs its compilers and can take minutes. An index depends only
 on what is in the files, so one built in CI serves every checkout of the repository: a laptop starts
@@ -161,7 +161,7 @@ The hook denies a native `Read` of a line range Prism already delivered earlier 
 session, and points the agent back at what it already has instead of paying for it twice.
 
 - Off by default. Claude Code only, because hooks are a Claude Code mechanism.
-- The benchmark above did not use it.
+- The published benchmark did not use it.
 - Both flags are standalone: neither runs the rest of `init` or asks which agents to configure.
 
 **When a delivered range stops counting.** As soon as its file may have changed:
@@ -196,8 +196,9 @@ Kotlin, Objective-C, COBOL, and JCL, through the embedded Grove engine.
 - COBOL and JCL are structural and heuristic only, with no published accuracy oracle yet.
 - References into other repositories and dependencies: compiler-resolved for Go, Java and
   TypeScript; typed by the build's classpath for Kotlin; import-scoped for Python, Rust and PHP;
-  not supported for C# (change-impact falls back to a labelled name search). See
-  [docs/MULTI_REPO.md](MULTI_REPO.md#what-is-recorded-per-language).
+  matched by name for C#. See [what is recorded](MULTI_REPO.md#what-is-recorded-per-language).
+- Calls between services (HTTP, gRPC, queues, tables) are found through a link server. See
+  [Calls between services](SERVICES.md).
 - `prism doctor` reports each language's indexing and resolution tier and its limitations
   (Grove's own capability manifest) under its `languages` key, alongside index and engine status.
 - TypeScript and JavaScript are analyzed in a Node process. Its heap limit is half the machine's
@@ -210,8 +211,8 @@ Kotlin, Objective-C, COBOL, and JCL, through the embedded Grove engine.
 - **CLI:** local interactive use and CI
 - **MCP over stdio:** Claude Code, Cursor, VS Code, Codex, Gemini, OpenCode, GitHub Copilot CLI, Kiro, and other MCP clients
 - **Browser:** `prism graph` — interactive graph explorer on localhost
-- **HTTP:** `prism serve --port 8888`; see [docs/HTTP_API.md](HTTP_API.md)
-- **Go library:** see [docs/GO_KIT.md](GO_KIT.md)
+- **HTTP:** `prism serve --port 8888`; see [HTTP API](HTTP_API.md)
+- **Go library:** see [Go library](GO_KIT.md)
 
 Grove is embedded in the Prism binary. Prism users do not need to install or run a separate graph service.
 
@@ -239,35 +240,27 @@ A Maven or Gradle run gets no other variable of yours. `PRISM_BUILD_ENV` is read
 
 Text search and `read` withhold the contents of `.env`, key and credential files unless you pass `--include-sensitive`; `sensitive_paths:` in `prism.yaml` adds patterns. See [SECURITY.md](../SECURITY.md) and [THREAT_MODEL.md](../THREAT_MODEL.md) for reporting and trust-boundary details.
 
-## Upgrading to 2.0
+## Upgrading from 1.x
 
-2.0 gives the same answers as 1.9.1 with two fixes: change-impact no longer rewrites `prism_*` names inside the source lines it quotes, and a renamed or dropped Go parameter name is no longer a signature change for `verify`, `test-plan` and `api-diff`. It removes compatibility paths and changes how a few commands read their arguments. Everything that changed for scripts and setups since 1.0, newest first:
+Homebrew and the installers need nothing special. Check these if you have scripts, a Go import or an old
+setup:
 
-**In 2.1**
-
-- **`prism workspace push` uploads bundle format 2**, which carries each build unit's resolved dependency versions and per-language coverage. A link server older than 2.1.0 refuses it ("bundle format 2 is newer than this server accepts"), so upgrade the server before consumers' CI. A 2.1 server still reads formats 0 and 1.
-- **C# references into other repositories need a link server.** `workspace push` uploads them (v2.19) and `change-impact` lists them, matched by namespace and name. For a linked checkout without a server, `change-impact` falls back to a labelled name search.
-
-**In 2.0**
-
-- **The Go module is `github.com/provasign/prism/v2`.** Change `pkg/kit` imports to `github.com/provasign/prism/v2/pkg/kit`, and `go install github.com/provasign/prism/v2/cmd/prism@latest`. Homebrew and the installers are unaffected.
-- **`search`, `lookup` and `read` take the directory only from `--dir`.** Every positional argument is a term, a name or a file: `prism search alpha internal` searches for two terms even though `internal` is a directory. An argument that can only be a directory exits 2 and names `--dir`: for `lookup`, anything written as a path (`.`, `../app`, an absolute path); for `search`, such a path when the directory exists (so `/health` is still a term); for `read`, any directory. Other commands keep their `[dir]` argument.
-- **The MCP server has one tool, `prism` (op + args).** `prism mcp --legacy` and the six separate `prism_*` MCP tools are gone; `--legacy` now exits 2 as an unknown flag. `--compact` is accepted and ignored. The `prism_*` names stay routes of the HTTP API and names for `pkg/kit`.
-- **`prism_savings` is removed** from the HTTP API and `pkg/kit`'s `Invoke`. `Kit.Savings()` still reads the ledger.
-- **`PRISM_SEARCH_SHAPE` is removed.** Search answers are grep-shaped, the default since October 2026; `--context N` and `--include-bodies` bring the windows and bodies back.
-- **`mcp_surface` in `prism.yaml` is retired.** Old files load; `prism init` removes the key.
-- **`prism init` no longer migrates 0.x setups:** Prism sections in `.cursorrules` and `.windsurfrules`, a Prism entry in `.windsurf/mcp.json`, and read-guard files from v0.84 and v0.87.4. To upgrade from 0.x, run `prism init` with 1.9.1 first, or remove them by hand.
-
-**In 1.3**
-
-- **Text is the default output of every command.** A script that parsed JSON from a command whose default was JSON must pass `--format json`.
-- **Exit codes are one table** (`prism help exit-codes`): 4 for a name that does not exist, 5 for an ambiguous name, 70 for a failure.
-- **The first index prints a trust notice** when the repository's build tools will run; `prism trust .` silences it.
-- **A query in a directory that is no project** (no `.git`, `prism.yaml`, `.grove` or build manifest) exits 2; `prism index <dir>` still builds there.
-- **Committed MCP configs name plain `prism`.** `prism doctor` flags one that names an absolute path; `prism init --refresh` rewrites it.
-- **`prism.yaml` typos are reported** with the nearest known key.
-- **Secret files are withheld** from search and read; `--include-sensitive` shows them.
-
-**In 1.2**
-
+- **The Go module is `github.com/provasign/prism/v2`.** Change `pkg/kit` imports to
+  `github.com/provasign/prism/v2/pkg/kit`, and run
+  `go install github.com/provasign/prism/v2/cmd/prism@latest`.
+- **Text is the default output of every command.** A script that parses JSON must pass `--format json`.
+- **Exit codes are one table** (`prism help exit-codes`): 4 for a name that does not exist, 5 for an
+  ambiguous name, 70 for a failure.
+- **`search`, `lookup` and `read` take the directory only from `--dir`.** Every positional argument is a
+  term, a name or a file.
+- **The MCP server has one tool, `prism` (op + args).** `prism mcp --legacy` is gone. The `prism_*` names
+  stay routes of the [HTTP API](HTTP_API.md) and names for `pkg/kit`, except `prism_savings`.
 - **New setups default to the CLI interface.** Existing setups keep MCP unless you pass `--interface cli`.
+- **MCP configs name plain `prism`.** `prism doctor` flags one that names an absolute path, and
+  `prism init --refresh` rewrites it.
+- **Secret files are withheld** from search and read. `--include-sensitive` shows them.
+- **`PRISM_SEARCH_SHAPE` and `mcp_surface` do nothing now.** `prism init` removes the key.
+- **From 0.x:** run `prism init` with 1.9.1 first, which migrates the old files, or remove them by hand.
+
+To upgrade a link server, see [its own notes](LINK_SERVER.md#upgrading). What each release changed is in
+the [release notes](https://github.com/provasign/prism/releases).

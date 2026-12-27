@@ -1,3 +1,5 @@
+[Prism](../README.md) / Go library
+
 # Go library (`pkg/kit`)
 
 `github.com/provasign/prism/v2/pkg/kit` embeds Prism's engine in a Go program —

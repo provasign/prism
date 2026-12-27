@@ -35,7 +35,7 @@ See [installer checks and options](docs/SETUP.md#standalone-installer) for check
 
 </details>
 
-Prism ships as a single binary with [Grove](https://github.com/provasign/grove) built in. [Release notes](https://github.com/provasign/prism/releases) · [Upgrade from 1.x](docs/SETUP.md#upgrading-to-20)
+Prism ships as a single binary with [Grove](https://github.com/provasign/grove) built in. [Release notes](https://github.com/provasign/prism/releases) · [Upgrade from 1.x](docs/SETUP.md#upgrading-from-1x)
 
 ## Quick start
 
@@ -96,9 +96,23 @@ Check coverage before interpreting a missing result. The reports describe the ch
 
 ## Working across repositories
 
-Link local checkouts to include consumers of a shared library. For repositories you don’t have on disk, their CI can upload references to a self-hosted link server. Results identify the commits searched and any gaps.
+**Who else uses this function, or calls this route?** Link the checkouts on your machine, and the same commands list their call sites.
 
-[Link local repositories](docs/MULTI_REPO.md) · [Deploy the link server](docs/LINK_SERVER.md) · [Architecture diagram](docs/images/link-server-architecture.svg)
+```sh
+prism workspace add ../app
+prism change-impact Client.Send --format text
+```
+
+For repositories nobody has checked out, run a **link server** inside your organization. Each repository’s CI uploads where it uses other repositories’ code. Every developer and coding agent can then see who is affected, including services that call each other over HTTP, gRPC or a queue.
+
+```sh
+prism lookup "POST /api/orders"                # who serves it, what it takes and gives
+prism workspace trace "GET /checkout/{id}"     # follow the request from service to service
+```
+
+Answers name the commit of each repository and say what they could not cover.
+
+[Link local repositories](docs/MULTI_REPO.md) · [Run a link server](docs/LINK_SERVER.md) · [Calls between services](docs/SERVICES.md)
 
 ## Benchmark
 
@@ -117,6 +131,7 @@ The index stays local. The browser and HTTP server use loopback and a per-run to
 | See callers, tests and dependency paths | [Graph explorer](docs/GRAPH.md) |
 | Check language support or a missing toolchain | [Languages](docs/SETUP.md#language-support) · [Diagnostics](docs/SETUP.md#help-and-diagnosis) |
 | Review a pull request or enforce architecture rules | [Workflows and CI](docs/WORKFLOWS.md#architecture-and-ci) |
+| See who uses my code in other repositories | [Linked repositories](docs/MULTI_REPO.md) · [Link server](docs/LINK_SERVER.md) · [Calls between services](docs/SERVICES.md) |
 | Integrate Prism into a tool | [HTTP API](docs/HTTP_API.md) · [Go library](docs/GO_KIT.md) |
 
 ## Contributing

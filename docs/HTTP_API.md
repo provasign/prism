@@ -1,3 +1,5 @@
+[Prism](../README.md) / HTTP API
+
 # HTTP API
 
 `prism serve` exposes the same tools as the MCP server over plain HTTP, for
@@ -62,22 +64,21 @@ POST /prism_edges        POST /prism_arch_check
 This is the dispatch surface (21 tools). Agents see one MCP tool, `prism`,
 whose `op` covers search, query, read, lookup, change_impact, verify and
 missing_implementations; the other routes are CLI and operator tools kept off
-the agent's menu, callable by name here. `prism_savings` was removed in
-v2.0.0.
+the agent's menu, callable by name here.
 
 ## Request / response contract
 
 - **Request body**: a single JSON object holding the tool's arguments. The
   argument names and types are each tool's schema in
-  `internal/core/schema_tools.go` (since 2.0, MCP `tools/list` shows only the
-  `prism` tool, not these). An empty body is allowed for tools with no
+  `internal/core/schema_tools.go` (MCP `tools/list` shows only the `prism`
+  tool, not these). An empty body is allowed for tools with no
   required arguments.
 - **Responses**:
   - `200` — tool result as JSON (shape identical to the MCP result payload)
   - `400` — request body was not valid JSON: `{"error":"..."}`
   - `500` — the tool returned an error (bad arguments included):
     `{"error":"..."}`
-  - `401`, `403`, `415` — refused by the security checks below, as plain text:
+  - `401`, `403`, `415` — refused by the [security checks](#security), as plain text:
     a missing or wrong bearer token, a non-loopback `Host` or foreign
     `Origin`, or a `POST` that is not `Content-Type: application/json`.
 

@@ -89,12 +89,3 @@ It needs Docker, curl, git and Go; its containers are named `prism-e2e-*` and re
   never reach the server.
 - Keep the ops ports (`--ops-addr`) off the public network. They serve `/health` and `/metrics`
   without authentication.
-
-## Bugs this test found (fixed in v1.4.0)
-
-- `prism link-server token create`, `delete`, `backup`, `restore`, `prune --repo` and
-  `check --json` were rejected with `unknown flag`: the shared flag check ran before the
-  subcommand saw its arguments.
-- `prism workspace push` in a repository nested inside another checkout uploaded the outer
-  repository's bundle under the inner one's name. Push and export now use the git top level of
-  the current directory.

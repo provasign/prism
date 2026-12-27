@@ -2,7 +2,7 @@
 
 # Review a change with Prism
 
-[Commands](#command-reference) · [CI](#architecture-and-ci) · [Linked repositories](#working-across-repositories) · [Link server](#link-server-change-impact-across-your-whole-organization) · [Exit codes](#exit-codes)
+[Commands](#command-reference) · [CI](#architecture-and-ci) · [Linked repositories](#working-across-repositories) · [Your organization](#across-your-whole-organization) · [Exit codes](#exit-codes)
 
 In the [Prism source tree](https://github.com/provasign/prism), try a signature change to the argument parser shared by two commands. Start with the existing function and inspect the returned sites before editing.
 
@@ -150,38 +150,25 @@ prism workspace discover               # related checkouts found in go.mod, pack
 - **Trust:** a link written in a cloned `prism.yaml` takes effect only after you confirm it on your
   machine, and an untrusted repository links nothing.
 - **Repositories you don't have checked out** are covered by the
-  [link server](#link-server-change-impact-across-your-whole-organization), which their CI uploads to.
+  [link server](#across-your-whole-organization), which their CI uploads to.
 
-Guides: [docs/MULTI_REPO.md](MULTI_REPO.md) for linking, and
-[docs/LINK_SERVER.md](LINK_SERVER.md) for running a link server.
+Guide: [Working across repositories](MULTI_REPO.md)
 
-## Link server: change impact across your whole organization
+## Across your whole organization
 
-A change to a shared library reaches services you don't have checked out. The link server closes that gap:
-
-1. **Each consumer's CI uploads a link bundle** on merge: where the repository uses other repositories' symbols (compiler-resolved, one line each) and its own signatures. No function bodies, no machine paths.
-2. **The server keeps them**, on one host or as replicas on shared storage.
-3. **Developers and coding agents ask it** from the library: `change-impact`, `verify`, `test-plan` and `lookup` list every readable consumer site next to the local callers. Each site is pinned to the consumer's commit, and the answer says what it could not cover.
-
-![Prism link server architecture: consumer repositories' CI uploads link bundles with per-repository tokens; the self-hosted link server runs as replicas behind HTTPS on AWS S3, Azure Blob Storage, Google Cloud Storage, a private data centre's S3-compatible store or a local disk; developers and agents ask it from the library and get every readable consumer site with coverage](images/link-server-architecture.svg)
-
-| Feature | Details |
-|---|---|
-| **Access control** | Per-token rights: CI tokens upload one repository, read tokens see only their teams' repositories, admin tokens manage the store. Expiry and instant revocation |
-| **Storage** | AWS S3 · Azure Blob Storage · Google Cloud Storage · S3-compatible stores in your data centre (MinIO, Ceph, …) · a local disk |
-| **Scale** | Any number of replicas on shared storage; p99 under 25 ms at 1,000 repositories and about a million references |
-| **Security** | TLS and mTLS, an audit log of every request, rate limits, no secrets or source bodies stored |
-| **Operations** | Container image and Helm chart, Prometheus metrics, retention, integrity check, backup and restore |
-| **Languages** | Go, Java, TypeScript / JavaScript (compiler-resolved); Kotlin (typed by the classpath); Python, Rust, PHP (import-scoped). C# references are not uploaded |
+A change to a shared library or a route reaches services you don't have checked out. Each repository's
+CI uploads where it uses other repositories' code to a [link server](LINK_SERVER.md) your organization
+runs, and the same commands then list those places too:
 
 ```sh
-prism-link-server token create --tokens tokens.json --name ci-payments --upload github.com/acme/payments-api
-prism-link-server --s3 s3://acme-prism-links/prod --tokens tokens.json --tls-cert tls.pem --tls-key tls-key.pem
-prism workspace push --server https://links.acme.internal --ref main      # in each consumer's CI
-echo 'workspace_server: https://links.acme.internal' >> prism.yaml       # in the library; then change-impact as usual
+echo 'workspace_server: https://links.acme.internal' >> prism.yaml   # and PRISM_LINK_TOKEN, a read token
+prism change-impact Client.Send                    # every readable consumer, each at its commit
+prism lookup "POST /api/orders"                    # who serves a route, and what it takes and gives
+prism workspace trace "GET /checkout/{id}"         # follow a request from service to service
 ```
 
-Guide: [docs/LINK_SERVER.md](LINK_SERVER.md), which covers deployment on AWS, Azure, Google Cloud and in private data centres, credentials, CI setup, the HTTP API, sizing and what was tested.
+Every answer says which repositories it could not cover. Guides: [Link server](LINK_SERVER.md) to run
+one, [Calls between services](SERVICES.md) for HTTP, gRPC, queues and tables.
 
 ## Exit codes
 

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Render a ci_invariants.py log as the published engine benchmark (MKT-03).
+"""Render a ci_invariants.py log as the published engine benchmark.
 
 Engine-only track: no LLM. change-impact's recall and precision against
 committed ground truth, per case and per language, plus the structural
 invariants. Pins come from the log (corpus commits) and the arguments.
 
-usage: engine_benchmark.py LOG --prism-commit SHA --research-commit SHA > ENGINE.md
+usage: engine_benchmark.py LOG --prism-commit SHA --research-commit SHA --date DAY > ENGINE.md
 """
 import argparse
 import re
@@ -34,6 +34,7 @@ def main():
     ap.add_argument("log")
     ap.add_argument("--prism-commit", required=True)
     ap.add_argument("--research-commit", required=True)
+    ap.add_argument("--date", required=True, help="the day the log was made, YYYY-MM-DD")
     a = ap.parse_args()
     cases, fetches, sections = [], [], defaultdict(list)
     section = ""
@@ -43,7 +44,7 @@ def main():
         if line.startswith("=== "):
             section = line.strip("= ").strip()
             continue
-        if "All invariants held." in line:
+        if line.startswith("All invariants held"):
             held = True
         m = FETCH.match(line)
         if m:
@@ -63,12 +64,12 @@ def main():
     w = out.append
     w("# Engine benchmark: change-impact completeness")
     w("")
-    w("Engine-only track (MKT-03): no model is involved. For each case, change-impact's sites are scored against")
+    w("Engine-only track: no model is involved. For each case, change-impact's sites are scored against")
     w("committed ground truth: every site the merged upstream change had to touch. Recall is the share of")
     w("required sites reported. Precision is the share of reported non-test sites that are required; sites in")
     w("test files are neutral (harness/scoring/score.py).")
     w("")
-    w(f"- prism commit: `{a.prism_commit}`")
+    w(f"- measured: {a.date}, prism commit `{a.prism_commit}`")
     w(f"- invariant suite: `provasign/research` at `{a.research_commit}`, `harness/scoring/ci_invariants.py`")
     w(f"- result: {'all invariants held' if held else 'NOT all invariants held'}")
     w("")
@@ -120,7 +121,7 @@ def main():
     w(f"git -C research checkout {a.research_commit}")
     w("python3 harness/scoring/ci_invariants.py --corpus-root /tmp/ci-corpus --prism ./prism \\")
     w("  --decoy-injector $(go env GOPATH)/bin/decoy > ci.log")
-    w(f"python3 scripts/engine_benchmark.py ci.log --prism-commit {a.prism_commit} --research-commit {a.research_commit}")
+    w(f"python3 scripts/engine_benchmark.py ci.log --prism-commit {a.prism_commit} --research-commit {a.research_commit} --date {a.date}")
     w("```")
     w("")
     w("Use a fresh corpus root: the harness treats any existing corpus directory as already fetched.")

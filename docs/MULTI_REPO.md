@@ -1,4 +1,8 @@
+[Prism](../README.md) / Working across repositories
+
 # Working across repositories
+
+[Quick start](#quick-start) · [Commands](#commands) · [Strength of an answer](#how-strong-each-answer-is) · [Languages](#what-is-recorded-per-language) · [Link server](#link-server) · [Limits](#limits)
 
 Prism answers for one repository. Linking other repositories to it lets the same commands cover
 them: `lookup` and `read` reach their source, `search` counts and lists their matches, and
@@ -42,7 +46,7 @@ prism workspace discover [--link]   related checkouts found in manifests, with t
 prism workspace fetch               re-resolve cache clones' branches
 prism workspace prune               delete cache clones nothing links to
 prism workspace export | push       write or upload this repository's link bundle
-prism-link-server --dir <store>     serve uploaded bundles
+prism workspace trace <route>       follow a request across services (needs a link server)
 ```
 
 A plain folder that holds several checkouts can declare them once: run
@@ -157,16 +161,16 @@ skipped because its manifest does not require the package, stale, not searched.
 | Kotlin | library types named, and members reached through values of those types, typed by the build's classpath (a source pass, not kotlinc) | `jvm:<package>#<Type>.<member>`; a top-level or extension function `jvm:<package>#<name>` |
 | Rust | calls through `use` paths | `rs:<crate>#<path>` |
 | PHP | calls through `use` imports | `php:<Namespace>#<Class>.<member>` |
-| C# | not supported: name matches only, with the reason in the header | — |
+| C# | linked checkout: name matches only, with the reason in the header. Through a link server: uses by name and imported namespace | `csuse:<Type.Member>` |
 | C/C++, Ruby, Swift | name matches only | — |
 
 Kotlin was measured against compiled bytecode on a 69k-line repository not used while writing the
 pass: 90% of its library references found, 95% of the sites it records correct. A lambda over a
-standard-library generic call (`list.sumOf { it.x() }`) is not followed. C# references need
-restored NuGet packages and a resolver Prism does not have; the fixture found one site in three,
-so for a linked checkout they are not reported: change-impact searches for the name, and `prism deps`
-lists C# as `unsupported`. Through a link server they are, from v2.19: an upload records uses by
-name and what each file imports (see LINK_SERVER.md, "C# libraries").
+standard-library generic call (`list.sumOf { it.x() }`) is not followed.
+
+C# uses in a linked checkout are not compiler-resolved, because that needs restored NuGet packages and a
+resolver Prism does not have. `change-impact` searches for the name there, and `prism deps` lists C# as
+`unsupported`. An upload to a link server [records them from source](SERVICES.md#c-libraries).
 
 Overloads share a key. TypeScript needs the dependency resolvable (`node_modules`); a package
 whose types come from DefinitelyTyped is keyed by the shape of those types, which may differ from
@@ -191,28 +195,15 @@ linked checkout, as `go build` does, not against the version its `go.mod` pins.
 
 ## Link server
 
-For consumers that are not on the machine at all.
+For repositories that are not on the machine at all. Each one's CI runs `prism workspace push`, and the
+repository that asks has one line in its `prism.yaml`:
 
-```
-prism-link-server token create --tokens tokens.json --name ci-app --upload github.com/acme/app   # once per pipeline
-prism-link-server --dir /var/lib/prism-links --tokens tokens.json --port 8890                    # on a shared host (or --s3, replicas)
-prism index . && PRISM_LINK_TOKEN=... prism workspace push --server https://links.example --ref main  # in each repository's CI
-workspace_server: https://links.example        # in prism.yaml of a repository that should ask it
+```yaml
+workspace_server: https://links.example
 ```
 
-A push uploads where the repository references other repositories' symbols, one source line per
-reference, and its declarations' signatures, at its commit. Since v2.1 it also uploads the
-dependency versions each build unit resolves and per-language coverage (bundle format 2, which
-needs a v2.1 or later server); `prism deps --symbol '<key>' --server .` then lists every uploaded
-site of one symbol with the version each repository uses. No source bodies, no machine paths.
-A tree with uncommitted changes is refused. Answers from the server are marked with the
-repository's commit and upload date. A repository linked locally is not listed again. Answers say
-how many uploaded repositories the token may not read. A server that cannot be reached, or
-rejects the token, is reported as not covered.
-
-The full guide covers who runs it, per-token credentials, S3 storage and replicas, TLS and mTLS,
-the audit log, metrics, retention and backup, deployment (container image, Helm chart, compose),
-CI setup, the HTTP API, sizing and troubleshooting: [docs/LINK_SERVER.md](LINK_SERVER.md).
+It also connects what no compiler can: HTTP and gRPC calls, messages and shared tables between
+services. Guides: [Link server](LINK_SERVER.md), [Calls between services](SERVICES.md).
 
 ## Cache clones in detail
 
@@ -246,9 +237,8 @@ agent.
 ## Limits
 
 - Repositories that are neither linked nor uploaded are not covered, and the answer says so.
-- Calls between services (HTTP, gRPC, queues), reflection and dependency injection are not found.
-- The link server answers from each repository's `main` (or `master`, or latest upload), and has
-  no single sign-on yet: operators issue its tokens.
+- Calls between services (HTTP, gRPC, queues) need a [link server](SERVICES.md): linked checkouts are not
+  searched for them. Reflection and dependency injection between repositories are not found.
 - Cache clones have no size cap; prune them by hand. A clone has no dependencies installed, so
   TypeScript and Java consumers in a clone are name-matched.
 - The graph explorer shows one repository's index: other repositories are single nodes (and
