@@ -185,12 +185,12 @@ func TestLargeAnswersTakeTurns(t *testing.T) {
 	for k := range 8 {
 		key := fmt.Sprint("go:x/app#D", k)
 		keys = append(keys, key)
-		for i := range 3000 {
+		for i := range 1300 { // each symbol's are over smallAnswer
 			b.Defs = append(b.Defs, Def{Key: key, Kind: "function", Name: fmt.Sprint("D", k), Signature: strings.Repeat("s", 200), File: fmt.Sprint(i, ".go")})
 		}
 	}
 	mustPut(t, s, b)
-	s.answers.max = 3 << 20 // room for about four of the eight
+	s.answers.max = 1300 << 10 // room for about four of the eight
 	h := s.Handler("")
 	body, _ := json.Marshal(map[string]any{"keys": keys})
 	var wg sync.WaitGroup
@@ -198,7 +198,7 @@ func TestLargeAnswersTakeTurns(t *testing.T) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			if code, out := ask(h, "", "/link/define", string(body)); code != 200 || strings.Count(out, `"file"`) != 24000 {
+			if code, out := ask(h, "", "/link/define", string(body)); code != 200 || strings.Count(out, `"file"`) != 8*1300 {
 				t.Errorf("%d, %d declarations", code, strings.Count(out, `"file"`))
 			}
 		}()
@@ -350,7 +350,7 @@ func TestUploadsThatDoNotArrive(t *testing.T) {
 		go func() { _, _ = pw.Write(make([]byte, 2*smallBody)) }()
 	}
 	time.Sleep(50 * time.Millisecond)
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), bodyStall*2/3) // before the stuck ones are given up
 	defer cancel()
 	small := `{"repo":"x/y","sha":"c1"}`
 	large := small + strings.Repeat(" ", 2*smallBody)
@@ -448,22 +448,46 @@ func TestAnUploadThatStops(t *testing.T) {
 	}
 }
 
+// unread is a client that takes nothing of its answer until it is let go.
+type unread struct {
+	*httptest.ResponseRecorder
+	once         sync.Once
+	sending, off chan struct{}
+}
+
+func (u *unread) Write(b []byte) (int, error) {
+	u.once.Do(func() { close(u.sending) })
+	<-u.off
+	return u.ResponseRecorder.Write(b)
+}
+
 // One who does not read an answer keeps no one else from theirs.
 func TestAnAnswerNobodyReads(t *testing.T) {
 	s := mustStore(t, mustFS(t), Options{})
 	b := Bundle{Format: FormatVersion, Repo: "x/app", SHA: "c1", Ref: "main"}
-	for i := range 90_000 {
+	for i := range 6000 {
 		b.Refs = append(b.Refs, Site{Key: libF, File: fmt.Sprint(i, ".go"), Text: strings.Repeat("lib.F ", 40)})
 	}
 	mustPut(t, s, b)
+	s.answers.max = smallAnswer + 1 // room for one such answer at a time
 	h := s.Handler("")
 	q := `{"keys":["` + libF + `"],"folded":true}`
-	c := onTheWire(t, h)
-	fmt.Fprintf(c, "POST /link/consumers HTTP/1.1\r\nHost: x\r\nContent-Length: %d\r\n\r\n%s", len(q), q)
-	time.Sleep(1500 * time.Millisecond)
-	at := time.Now()
-	if code, out := ask(h, "", "/link/consumers", q); code != 200 || time.Since(at) > 10*time.Second {
-		t.Errorf("another asker: %d after %s %.100s", code, time.Since(at), out)
+	u := &unread{ResponseRecorder: httptest.NewRecorder(), sending: make(chan struct{}), off: make(chan struct{})}
+	first := make(chan struct{})
+	go func() {
+		defer close(first)
+		h.ServeHTTP(u, httptest.NewRequest("POST", "/link/consumers", strings.NewReader(q)))
+	}()
+	defer func() { close(u.off); <-first }()
+	select {
+	case <-u.sending:
+	case <-first:
+		t.Fatalf("no answer was sent: %d", u.Code)
+	}
+	// The first is held until this test ends, so an answer here did not wait
+	// for it, however long it took.
+	if code, out := ask(h, "", "/link/consumers", q); code != 200 || len(out) <= sendPiece {
+		t.Errorf("another asker: %d, %d bytes %.100s", code, len(out), out)
 	}
 }
 
