@@ -171,7 +171,7 @@ Python sites are read through the names a file imports
 (`hashlib`, `hmac`, `ssl`, `secrets`, `cryptography`, PyCryptodome, PyNaCl, pyOpenSSL, bcrypt,
 argon2, `ecdsa`, `rsa`, paramiko, passlib, itsdangerous, pyotp, and the crypto modules of Werkzeug and
 Django), which is less exact; a document with Python sites says so and is marked
-incomplete. An index an older engine wrote may lack sites and is rebuilt first.
+incomplete. An index an older engine wrote, or one whose last run was not finished, may lack sites and is brought up to date first.
 
 ### Libraries and helpers
 

@@ -61,6 +61,12 @@ func integrityResult(root string) (map[string]any, []string) {
 		warnings = append(warnings, fmt.Sprintf("index was built by another engine version (extractor %s, resolver %s; this build writes %s, %s); the next prism index rebuilds it",
 			orNone(r.ExtractorVersion), orNone(r.ResolverVersion), r.WantExtractorVersion, r.WantResolverVersion))
 	}
+	if r.Unfinished {
+		if out["status"] == "ok" {
+			out["status"] = "unfinished"
+		}
+		warnings = append(warnings, "the last index run stopped before it was done, or is still going, so callers may be missing; the next prism index finishes it")
+	}
 	return out, warnings
 }
 

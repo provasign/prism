@@ -108,6 +108,9 @@ func linkedStaleReason(r workspace.Root, state grove.IndexState) string {
 	if state.Resolver != grove.ResolverVersion {
 		return "its index was written by another Prism version, so cross-repository references may be missing from it"
 	}
+	if state.Unfinished {
+		return "its last index run was not finished, so callers and references may be missing from it"
+	}
 	if state.Linked != grove.LinkedDigest(workspace.RootsOf(root)) {
 		return "the repositories linked to it changed since it was indexed"
 	}

@@ -87,7 +87,7 @@ func BuildAttributed(ctx context.Context, root, repo, ref string, attr Attributo
 	}
 	st := r.State(ctx)
 	b.Index = &linkserver.IndexIdentity{Head: st.Head, Ref: st.Ref, Built: st.Finished, Resolver: st.Resolver,
-		Stale: st.Head != "" && b.SHA != "" && st.Head != b.SHA}
+		Stale: st.Unfinished || st.Head != "" && b.SHA != "" && st.Head != b.SHA}
 	var a Attribution
 	if attr != nil {
 		if a, err = attr(ctx, root); err != nil {

@@ -112,6 +112,19 @@ Review the diff, then omit `--dry-run` to apply the configuration.
   in the same syntax. Nested `.groveignore` files apply to their directory.
 - Search skips those paths too, so exclude only what agents never need to find.
 
+### When indexing is stopped or fails
+
+- **Stopped halfway** (Ctrl-C, a time limit in CI or in an agent): the next command works through the
+  same files again and finishes the index. `prism doctor --integrity` says `unfinished` until then.
+- **A compiler fails or runs out of time**, for example while a file imports a package that is not
+  written yet: its earlier results stay, and the changed files are analyzed again with the next change
+  or when a retry is due. `prism index` names what is still missing.
+- **Several processes**: a running MCP server, `prism watch` and commands can use one index. Each sees
+  what the others indexed.
+
+`prism index --force` does everything again. It is needed only after a repair outside the repository
+that nothing in it shows, such as a login for the registry its build downloads from.
+
 ### Sharing an index
 
 The first index of a large repository runs its compilers and can take minutes. An index depends only

@@ -182,7 +182,7 @@ is not on its classpath.
 An index describes the tree that was on disk when it was written, and records that commit and
 branch. Before answering from a linked checkout, Prism compares that with what is checked out now,
 including uncommitted files, and with the Prism version and the set of linked repositories the
-index was built with. If they differ it runs the ordinary incremental index there, within 20
+index was built with. If they differ, or the last index run there was not finished, it runs the ordinary incremental index there, within 20
 seconds (`PRISM_WORKSPACE_REFRESH=<duration>` or `off`). If that cannot finish, the header leads
 with `STALE` and both commits, and a row is shown only while its line on disk still names the
 symbol.

@@ -128,9 +128,18 @@ var cbomLanguages = map[string]bool{"go": true, "java": true, "typescript": true
 // API.
 // StaleIndexError: the index was written by a different resolver version
 // than this build's; `prism index` rewrites it.
-type StaleIndexError struct{ Have, Want string }
+//
+// Unfinished: the last index run stopped before it was done, or is still
+// going, which leaves records out just the same.
+type StaleIndexError struct {
+	Have, Want string
+	Unfinished bool
+}
 
 func (e *StaleIndexError) Error() string {
+	if e.Unfinished {
+		return "the last index run is not finished, so records may be missing. Run `prism index` to finish it"
+	}
 	have := e.Have
 	if have == "" {
 		have = "an unrecorded version"
@@ -245,6 +254,9 @@ func CBOM(ctx context.Context, root string, opts CBOMOptions) (CBOMReport, error
 	}
 	if state.Resolver != grove.ResolverVersion {
 		return rep, &StaleIndexError{Have: state.Resolver, Want: grove.ResolverVersion}
+	}
+	if state.Unfinished {
+		return rep, &StaleIndexError{Have: state.Resolver, Want: grove.ResolverVersion, Unfinished: true}
 	}
 	caps, err := grove.ReadCapabilityRefs(ctx, root)
 	if err != nil {

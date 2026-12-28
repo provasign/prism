@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"database/sql"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -31,6 +32,20 @@ func TestDoctorIntegrity(t *testing.T) {
 	}
 
 	db := filepath.Join(dir, ".grove", "grove.db")
+	conn, err := sql.Open("sqlite", db)
+	if err == nil {
+		_, err = conn.Exec(`UPDATE meta SET value = '{"all":true}' WHERE key = 'index-unfinished'`)
+		conn.Close()
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, m = doctor()
+	integrity, _ = m["integrity"].(map[string]any)
+	if integrity["status"] != "unfinished" || !strings.Contains(strings.Join(warningsOf(m), "\n"), "the next prism index finishes it") {
+		t.Fatalf("an index cut short: %v %v", m["integrity"], m["warnings"])
+	}
+
 	data, err := os.ReadFile(db)
 	if err != nil {
 		t.Fatal(err)

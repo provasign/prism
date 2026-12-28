@@ -75,6 +75,9 @@ func SaveIndex(ctx context.Context, root, file string) (SavedIndex, error) {
 	if err != nil {
 		return s, err
 	}
+	if st.Unfinished {
+		return s, fmt.Errorf("the index under %s is not finished; run prism index first", root)
+	}
 	dir, err := os.MkdirTemp(filepath.Dir(mustAbsolute(file)), ".prism-index-")
 	if err != nil {
 		return s, err

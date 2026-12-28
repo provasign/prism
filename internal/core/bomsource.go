@@ -81,7 +81,7 @@ func BOMStamp(root string) string {
 		}
 	}
 	state, err := grove.ReadIndexState(context.Background(), root)
-	if err != nil || state.Resolver != grove.ResolverVersion {
+	if err != nil || state.Resolver != grove.ResolverVersion || state.Unfinished {
 		return ""
 	}
 	fmt.Fprint(h, state.Head, state.Finished)
