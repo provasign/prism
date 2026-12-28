@@ -11,9 +11,11 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"maps"
 	"net"
 	"os"
 	"os/signal"
+	"slices"
 	"strconv"
 	"strings"
 	"syscall"
@@ -71,7 +73,8 @@ serve options:
   --refresh D            re-read other replicas' uploads every D (default 10s)
   --cache-mb N           memory for recently read parts of bundles (default 256; 0 = no limit);
                          the key index is held on top of it
-  --trust-proxy          take client addresses from X-Forwarded-For
+  --trust-proxy          take client addresses from X-Forwarded-For, as your proxy added them
+  --proxy-hops N         with --trust-proxy: how many of your proxies a request passes (default 1)
   --single-replica       run on a shared store that ignores conditional writes (start-up checks
                          them and refuses such a store otherwise); never run a second replica on it
 Guide: docs/LINK_SERVER.md`
@@ -184,7 +187,7 @@ func serve(args []string) int {
 	auditPath := "-"
 	trustProxy, singleReplica := false, false
 	serviceMap := ""
-	rate, keep, maxMB, cacheMB := 50.0, linkserver.DefaultKeep, 64, 256
+	rate, keep, maxMB, cacheMB, hops := 50.0, linkserver.DefaultKeep, 64, 256, 1
 	refresh := 10 * time.Second
 	it := flagiter.New("link-server", args)
 	for it.Next() {
@@ -212,7 +215,7 @@ func serve(args []string) int {
 				return flagiter.UsageError(err)
 			}
 			port = p
-		case "--audit-log", "--tls-cert", "--tls-key", "--client-ca", "--ops-addr", "--rate", "--max-conns", "--max-bundle-mb", "--keep", "--refresh", "--cache-mb":
+		case "--audit-log", "--tls-cert", "--tls-key", "--client-ca", "--ops-addr", "--rate", "--max-conns", "--max-bundle-mb", "--keep", "--refresh", "--cache-mb", "--proxy-hops":
 			flag := it.Flag
 			v, err := it.Value()
 			if err != nil {
@@ -246,7 +249,7 @@ func serve(args []string) int {
 				if err != nil || n < 0 || (n == 0 && flag != "--keep" && flag != "--cache-mb") {
 					return usageErr(flag + " needs a whole number")
 				}
-				*map[string]*int{"--max-conns": &lc.MaxConns, "--max-bundle-mb": &maxMB, "--keep": &keep, "--cache-mb": &cacheMB}[flag] = n
+				*map[string]*int{"--max-conns": &lc.MaxConns, "--max-bundle-mb": &maxMB, "--keep": &keep, "--cache-mb": &cacheMB, "--proxy-hops": &hops}[flag] = n
 			}
 		case "--service-map":
 			v, err := it.Value()
@@ -264,6 +267,9 @@ func serve(args []string) int {
 	}
 	if len(it.Pos) > 0 {
 		return flagiter.Unknown("link-server", it.Pos[0], prog+" help")
+	}
+	if hops != 1 && !trustProxy {
+		return usageErr("--proxy-hops needs --trust-proxy")
 	}
 	if lc.ClientCA != "" && lc.TLSCert == "" {
 		return usageErr("--client-ca needs --tls-cert and --tls-key")
@@ -294,7 +300,7 @@ func serve(args []string) int {
 		return rc
 	}
 	srv := linkserver.NewServer(store, linkserver.ServerOptions{Auth: auth, Audit: audit, Log: logger, Rate: rate,
-		MaxBundleBytes: int64(maxMB) << 20, TrustProxy: trustProxy, AccessChecks: checks, ServiceMap: serviceMap})
+		MaxBundleBytes: int64(maxMB) << 20, TrustProxy: trustProxy, ProxyHops: hops, AccessChecks: checks, ServiceMap: serviceMap})
 	go store.Run(ctx, refresh, func(err error) { logger.Error("catalog refresh failed", "err", err) })
 
 	go store.Watch(ctx, logger)
@@ -458,6 +464,13 @@ func admin(sub string, args []string) int {
 		}
 	}
 	ctx := context.Background()
+	if sf.dir != "" && sub != "restore" {
+		// Not created here: a mistyped store would be reported as an empty one.
+		if _, err := linkserver.OpenExistingFS(sf.dir); err != nil {
+			fmt.Fprintln(os.Stderr, "link-server "+sub+":", err)
+			return 1
+		}
+	}
 	blob, err := sf.open(ctx)
 	if err != nil {
 		return usageErr(err.Error())
@@ -483,7 +496,7 @@ func admin(sub string, args []string) int {
 		if from == "" {
 			return usageErr("restore needs --from <dir>")
 		}
-		src, err := linkserver.OpenFS(from)
+		src, err := linkserver.OpenExistingFS(from)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "link-server restore:", err)
 			return 1
@@ -540,29 +553,38 @@ func admin(sub string, args []string) int {
 		fmt.Printf("deleted %s (%d objects)\n", repo, n)
 		return 0
 	case "prune":
-		repos := []string{repo}
-		if repo == "" {
-			repos = nil
-			for _, r := range store.Repos() {
-				repos = append(repos, r.Repo)
-			}
-		}
-		total := 0
-		for _, r := range repos {
-			d, err := store.Prune(ctx, r, keep)
-			if err != nil {
-				fmt.Fprintln(os.Stderr, "link-server prune:", err)
-				return 1
-			}
-			if len(d) > 0 {
-				fmt.Printf("%s: deleted %d commits\n", r, len(d))
-			}
-			total += len(d)
-		}
-		fmt.Printf("pruned %d commits across %d repositories (keeping %d per repository)\n", total, len(repos), keep)
-		return 0
+		return prune(ctx, store, repo, keep)
 	}
 	return usageErr("")
+}
+
+// prune runs retention on one repository, or with repo "" on all.
+func prune(ctx context.Context, store *linkserver.Store, repo string, keep int) int {
+	deleted, repos := map[string][]string{}, 1
+	var err error
+	if repo == "" {
+		repos = len(store.Repos())
+		deleted, err = store.PruneAll(ctx, keep)
+	} else {
+		deleted[repo], err = store.Prune(ctx, repo, keep)
+	}
+	if err != nil && repo != "" {
+		fmt.Fprintln(os.Stderr, "link-server prune:", err)
+		return 1
+	}
+	total := 0
+	for _, r := range slices.Sorted(maps.Keys(deleted)) {
+		if n := len(deleted[r]); n > 0 {
+			fmt.Printf("%s: deleted %d commits\n", r, n)
+			total += n
+		}
+	}
+	fmt.Printf("pruned %d commits across %d repositories (keeping %d per repository)\n", total, repos, keep)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "link-server prune:", err)
+		return 1
+	}
+	return 0
 }
 
 // authFlags select who may call the server.

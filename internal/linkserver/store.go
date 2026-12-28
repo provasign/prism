@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"sort"
 	"strings"
 	"sync"
@@ -29,8 +30,15 @@ type Store struct {
 	tick       atomic.Int64  // cache use clock
 	ranges     rangeCache    // ranges read from keyed objects (keys.go)
 	reads      chan struct{} // bounds ranged reads in flight
+	bigLoads   gate          // whole bundles over smallObject being read
+	answers    gate          // large answers in the works, by stored size (answers.go)
+	expansions gate          // folded sites being written out, by size
 
 	storageDown atomic.Bool // health.go
+	damaged     sync.Map    // object keys found missing or unreadable, for the log
+	badRefs     sync.Map    // places whose refs are unreadable and were never read
+	// Log receives what the store finds wrong with itself; nil discards.
+	Log *slog.Logger
 
 	mu      sync.RWMutex
 	repos   map[string]*repoEntry // slug -> refs
@@ -56,14 +64,7 @@ type Store struct {
 	// refsMu serialises refs edits inside this process, so one replica is
 	// safe even on a store without conditional writes; across replicas,
 	// compare-and-swap on the store does it.
-	refsMu sync.Map // slug -> *sync.Mutex
-}
-
-func (s *Store) lockRefs(repo string) func() {
-	m, _ := s.refsMu.LoadOrStore(slug(repo), &sync.Mutex{})
-	mu := m.(*sync.Mutex)
-	mu.Lock()
-	return mu.Unlock
+	refsMu sync.Map // place -> *sync.Mutex; lockRefs
 }
 
 // repoEntry is one repository in the catalog. It is replaced, not edited,
@@ -145,6 +146,7 @@ func OpenStore(ctx context.Context, b Blob, o Options) (*Store, error) {
 		bundleCap = 1
 	}
 	s := &Store{blob: b, keep: o.Keep, cacheBytes: bundleCap, ranges: rangeCache{max: rangeCap}, reads: make(chan struct{}, maxStoreReads),
+		bigLoads: gate{max: maxBigLoads}, answers: gate{max: maxAnswer}, expansions: gate{max: maxAnswer},
 		repos: map[string]*repoEntry{}, bundles: map[string]*indexed{}, ids: map[string]uint32{},
 		fullEvery: o.FullRefresh, logSeen: map[string]bool{},
 		idx: keyIndex{one: map[uint64]uint32{}}}
@@ -152,35 +154,6 @@ func OpenStore(ctx context.Context, b Blob, o Options) (*Store, error) {
 		return nil, err
 	}
 	return s, nil
-}
-
-func slug(repo string) string {
-	var b strings.Builder
-	for _, r := range repo {
-		switch {
-		case r >= 'a' && r <= 'z', r >= 'A' && r <= 'Z', r >= '0' && r <= '9', r == '.', r == '-', r == '_':
-			b.WriteRune(r)
-		default:
-			b.WriteByte('~')
-		}
-	}
-	return b.String()
-}
-
-func refsKey(repo string) string        { return slug(repo) + "/refs.json" }
-func bundleKey(repo, sha string) string { return slug(repo) + "/" + slug(sha) + ".json" }
-
-type refsFile struct {
-	Repo   string            `json:"repo"`
-	Refs   map[string]string `json:"refs"`   // branch -> sha
-	Latest string            `json:"latest"` // sha of the most recent upload
-	// History lists uploaded commits, newest first; retention trims it.
-	History []string `json:"history,omitempty"`
-	// Digests holds, per commit in History, a digest of the bundle as last
-	// uploaded. A commit can be uploaded again with other content (the
-	// pipeline re-run with a newer Prism); the digest is how another
-	// replica learns that the bundle it holds is no longer the stored one.
-	Digests map[string]string `json:"digests,omitempty"`
 }
 
 // Describe names the backend and the number of repositories.
@@ -215,350 +188,6 @@ func (s *Store) Warm(ctx context.Context) {
 	wg.Wait()
 }
 
-// Put stores a bundle and moves its branch to it. The refs update is a
-// compare-and-swap, retried when another writer moved them first.
-func (s *Store) Put(b Bundle) error { return s.PutContext(context.Background(), b) }
-
-// PutContext is Put with a context.
-func (s *Store) PutContext(ctx context.Context, b Bundle) error {
-	if b.Repo == "" || b.SHA == "" {
-		return errors.New("bundle needs repo and sha")
-	}
-	if b.Dirty {
-		return errors.New("bundle was exported from a tree with uncommitted changes; its sha does not describe it")
-	}
-	if b.Format > FormatVersion {
-		return fmt.Errorf("bundle format %d is newer than this server accepts (up to %d); upgrade the link server", b.Format, FormatVersion)
-	}
-	if err := b.validate(); err != nil {
-		return err
-	}
-	if slug(b.Repo)+"/" == logPrefix {
-		return fmt.Errorf("repository name %q is reserved", b.Repo)
-	}
-	key := bundleKey(b.Repo, b.SHA)
-	if b.Ref == "" {
-		// A detached-HEAD upload (most CI checkouts) of a commit already
-		// stored from a branch keeps that branch: the commit is the same,
-		// and answers name the branch they come from.
-		if data, _, err := s.blob.Get(ctx, key, ""); err == nil {
-			var prev struct {
-				Ref string `json:"ref"`
-			}
-			if json.Unmarshal(data, &prev) == nil {
-				b.Ref = prev.Ref
-			}
-		}
-	}
-	data, err := json.Marshal(b)
-	if err != nil {
-		return err
-	}
-	// The bundle and its keyed object are written together, both before
-	// refs: once refs name this upload's digest, readers look for the keyed
-	// object. It is named by that digest, so writing it disturbs no reader
-	// of an earlier upload of the same commit.
-	ix := indexBundle(b, data)
-	b.Refs, b.Defs = nil, nil // ix has them; the rest of b is small
-	var sm *summary
-	keyed := make(chan error, 1)
-	keyed <- nil
-	if ix != nil {
-		if obj, tab := buildKeys(ix); obj != nil {
-			kk := keysKey(b.Repo, b.SHA, ix.digest)
-			<-keyed
-			go func() { keyed <- s.blob.Put(ctx, kk, obj) }()
-			sm = summarise(&ix.bundle, tab, kk, nil)
-		} else {
-			sm = summarise(&ix.bundle, nil, "", ix)
-		}
-	}
-	err = s.blob.Put(ctx, key, data)
-	if kerr := <-keyed; err == nil {
-		err = kerr
-	}
-	if err != nil {
-		return err
-	}
-	var refs refsFile
-	var etag, prevDigest string
-	unlock, locked := s.lockRefs(b.Repo), true
-	defer func() {
-		if locked {
-			unlock()
-		}
-	}()
-	for attempt := 0; ; attempt++ {
-		cur, tag, err := s.blob.Get(ctx, refsKey(b.Repo), "")
-		refs = refsFile{}
-		switch {
-		case errors.Is(err, ErrNotFound):
-			tag = ""
-		case err != nil:
-			return err
-		default:
-			if json.Unmarshal(cur, &refs) != nil {
-				return fmt.Errorf("refs for %s are unreadable; run prism link-server check", b.Repo)
-			}
-			if refs.Repo != "" && refs.Repo != b.Repo {
-				return fmt.Errorf("repository name %q is stored under the same key as %q; rename one with --repo", b.Repo, refs.Repo)
-			}
-		}
-		refs.Repo = b.Repo
-		if refs.Refs == nil {
-			refs.Refs = map[string]string{}
-		}
-		if b.Ref != "" {
-			refs.Refs[b.Ref] = b.SHA
-		}
-		refs.Latest = b.SHA
-		refs.History = append([]string{b.SHA}, without(refs.History, b.SHA)...)
-		if refs.Digests == nil {
-			refs.Digests = map[string]string{}
-		}
-		prevDigest = refs.Digests[b.SHA]
-		refs.Digests[b.SHA] = etagOf(data)
-		out, _ := json.MarshalIndent(refs, "", "  ")
-		etag, err = s.blob.PutIf(ctx, refsKey(b.Repo), out, tag)
-		if err == nil {
-			break
-		}
-		if !errors.Is(err, ErrConflict) || attempt >= 20 {
-			return err
-		}
-		time.Sleep(time.Duration(attempt+1) * 10 * time.Millisecond)
-	}
-	// The bundle is in hand: index it now, so the first query after an
-	// upload does not read it back. An upload of another branch leaves the
-	// default commit's summary alone. The bundle itself is kept in memory
-	// only when it has no keyed object to answer from.
-	s.mu.Lock()
-	s.uncacheLocked(key)
-	s.setEntryLocked(slug(b.Repo), refs, etag, key != defaultKey(refs))
-	if e := s.repos[slug(b.Repo)]; ix != nil {
-		if sm.tab == nil {
-			ix.used.Store(s.tick.Add(1))
-			s.bundles[key] = ix
-			s.cached += ix.size
-			s.evictLocked(key)
-		}
-		if e.cur == key && e.sum.Load() == nil {
-			s.indexLocked(e, sm)
-		}
-	}
-	s.mu.Unlock()
-	s.note(ctx, slug(b.Repo))
-	if prevDigest != "" && prevDigest != etagOf(data) {
-		// The commit was uploaded before with other content. A replica
-		// still answering from that keyed object falls back to the bundle.
-		_ = s.blob.Delete(ctx, keysKey(b.Repo, b.SHA, prevDigest))
-	}
-	unlock() // retention edits refs under the same lock
-	locked = false
-	if s.keep > 0 {
-		if _, err := s.prune(ctx, b.Repo, s.keep, false); err != nil {
-			return fmt.Errorf("stored, but retention failed: %w", err)
-		}
-	}
-	return nil
-}
-
-func without(list []string, x string) []string {
-	out := make([]string, 0, len(list))
-	for _, v := range list {
-		if v != x {
-			out = append(out, v)
-		}
-	}
-	return out
-}
-
-// refsOf returns a repository's refs from the catalog.
-func (s *Store) refsOf(repo string) refsFile {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-	if e := s.repos[slug(repo)]; e != nil {
-		return e.refs
-	}
-	return refsFile{}
-}
-
-// Prune deletes a repository's commits beyond the newest keep that no
-// branch points at, and returns the commits it deleted. Bundles stored
-// before history was recorded (v1.3.x) are listed from the backend and
-// counted as oldest.
-func (s *Store) Prune(ctx context.Context, repo string, keep int) ([]string, error) {
-	return s.prune(ctx, repo, keep, true)
-}
-
-// prune is Prune; unlisted says whether bundles the history does not name
-// go too. After an upload they must not: another upload's bundle is stored
-// before its history entry is, by this replica or by another, and looks the
-// same until then.
-func (s *Store) prune(ctx context.Context, repo string, keep int, unlisted bool) ([]string, error) {
-	if keep <= 0 {
-		return nil, nil
-	}
-	refs := s.refsOf(repo)
-	if refs.Repo == "" {
-		return nil, fmt.Errorf("no repository %q", repo)
-	}
-	pinned := map[string]bool{}
-	for _, sha := range refs.Refs {
-		pinned[sha] = true
-	}
-	pinned[refs.Latest] = true
-	order := append([]string{}, refs.History...)
-	inHistory := map[string]bool{}
-	for _, sha := range order {
-		inHistory[sha] = true
-	}
-	keys, err := s.blob.List(ctx, slug(repo)+"/")
-	if err != nil {
-		return nil, err
-	}
-	keyed := map[string][]string{} // commit slug -> its keyed objects
-	for _, k := range keys {
-		name := strings.TrimPrefix(k, slug(repo)+"/")
-		if c, ok := keysOfCommit(name); ok {
-			keyed[c] = append(keyed[c], k)
-		}
-		if name == "refs.json" || !strings.HasSuffix(name, ".json") {
-			continue
-		}
-		if sha := strings.TrimSuffix(name, ".json"); unlisted && !inHistory[sha] {
-			order = append(order, sha) // pre-history bundle: oldest
-		}
-	}
-	var deleted []string
-	kept := 0
-	for _, sha := range order {
-		if pinned[sha] {
-			continue
-		}
-		if kept < keep-countPinned(pinned) {
-			kept++
-			continue
-		}
-		if err := s.blob.Delete(ctx, bundleKey(repo, sha)); err != nil {
-			return deleted, err
-		}
-		for _, k := range keyed[slug(sha)] {
-			_ = s.blob.Delete(ctx, k)
-		}
-		deleted = append(deleted, sha)
-	}
-	if len(deleted) > 0 {
-		if err := s.editRefs(ctx, repo, func(r *refsFile) {
-			for _, sha := range deleted {
-				r.History = without(r.History, sha)
-				delete(r.Digests, sha)
-			}
-		}); err != nil {
-			return deleted, err
-		}
-	}
-	return deleted, nil
-}
-
-func countPinned(p map[string]bool) int {
-	n := 0
-	for sha := range p {
-		if sha != "" {
-			n++
-		}
-	}
-	return n
-}
-
-// editRefs applies fn to a repository's refs with compare-and-swap.
-func (s *Store) editRefs(ctx context.Context, repo string, fn func(*refsFile)) error {
-	defer s.lockRefs(repo)()
-	for attempt := 0; ; attempt++ {
-		cur, tag, err := s.blob.Get(ctx, refsKey(repo), "")
-		if err != nil {
-			return err
-		}
-		var r refsFile
-		if err := json.Unmarshal(cur, &r); err != nil {
-			return err
-		}
-		fn(&r)
-		out, _ := json.MarshalIndent(r, "", "  ")
-		etag, err := s.blob.PutIf(ctx, refsKey(repo), out, tag)
-		if err == nil {
-			s.mu.Lock()
-			s.setEntryLocked(slug(repo), r, etag, true)
-			s.mu.Unlock()
-			s.note(ctx, slug(repo))
-			return nil
-		}
-		if !errors.Is(err, ErrConflict) || attempt >= 20 {
-			return err
-		}
-		time.Sleep(time.Duration(attempt+1) * 10 * time.Millisecond)
-	}
-}
-
-// DeleteRepo removes everything stored for a repository.
-func (s *Store) DeleteRepo(ctx context.Context, repo string) (int, error) {
-	keys, err := s.blob.List(ctx, slug(repo)+"/")
-	if err != nil {
-		return 0, err
-	}
-	if len(keys) == 0 {
-		return 0, fmt.Errorf("no repository %q", repo)
-	}
-	// refs last, so a crash leaves a repository that still lists commits.
-	sort.SliceStable(keys, func(i, j int) bool {
-		return !strings.HasSuffix(keys[i], "/refs.json") && strings.HasSuffix(keys[j], "/refs.json")
-	})
-	for _, k := range keys {
-		if err := s.blob.Delete(ctx, k); err != nil {
-			return 0, err
-		}
-	}
-	s.mu.Lock()
-	s.dropEntryLocked(slug(repo))
-	s.mu.Unlock()
-	s.note(ctx, slug(repo))
-	return len(keys), nil
-}
-
-// DeleteCommit removes one commit's bundle. Branches that pointed at it
-// are removed too, so answers fall back to the repository's other branches
-// or its latest remaining upload.
-func (s *Store) DeleteCommit(ctx context.Context, repo, sha string) error {
-	if _, _, err := s.blob.Get(ctx, bundleKey(repo, sha), ""); err != nil {
-		return fmt.Errorf("no commit %s in %q", sha, repo)
-	}
-	if err := s.editRefs(ctx, repo, func(r *refsFile) {
-		for ref, v := range r.Refs {
-			if v == sha {
-				delete(r.Refs, ref)
-			}
-		}
-		r.History = without(r.History, sha)
-		delete(r.Digests, sha)
-		if r.Latest == sha {
-			r.Latest = ""
-			if len(r.History) > 0 {
-				r.Latest = r.History[0]
-			}
-		}
-	}); err != nil {
-		return err
-	}
-	if keys, err := s.blob.List(ctx, slug(repo)+"/"); err == nil {
-		for _, k := range keys {
-			if c, ok := keysOfCommit(strings.TrimPrefix(k, slug(repo)+"/")); ok && c == slug(sha) {
-				_ = s.blob.Delete(ctx, k)
-			}
-		}
-	}
-	return s.blob.Delete(ctx, bundleKey(repo, sha))
-}
-
 // Problem is one integrity finding from Check.
 type Problem struct {
 	Repo, Key, Issue string
@@ -591,6 +220,15 @@ func (s *Store) Check(ctx context.Context) (repos, bundles int, problems []Probl
 			problems = append(problems, Problem{Key: sl + "/refs.json", Issue: "refs missing or unreadable"})
 			continue
 		}
+		if r.leaving() {
+			problems = append(problems, Problem{Repo: r.Repo, Key: sl + "/refs.json", Issue: "the repository is being deleted; if nothing is deleting it now, delete it again"})
+			continue
+		}
+		for c, m := range r.Removing {
+			if !m.live() {
+				problems = append(problems, Problem{Repo: r.Repo, Key: sl + "/refs.json", Issue: fmt.Sprintf("the deletion of commit %s was not finished; prune finishes it", c)})
+			}
+		}
 		repos++
 		stored := map[string]bool{}
 		for _, n := range names {
@@ -622,35 +260,6 @@ func (s *Store) Check(ctx context.Context) (repos, bundles int, problems []Probl
 	return repos, bundles, problems, nil
 }
 
-// Copy copies every object from src to dst: backup, restore, and moving a
-// store between backends. It returns the number of objects copied.
-func Copy(ctx context.Context, src, dst Blob) (int, error) {
-	keys, err := src.List(ctx, "")
-	if err != nil {
-		return 0, err
-	}
-	// Bundles before refs, so a partial copy never has refs pointing at
-	// commits it lacks.
-	sort.SliceStable(keys, func(i, j int) bool {
-		return !strings.HasSuffix(keys[i], "/refs.json") && strings.HasSuffix(keys[j], "/refs.json")
-	})
-	n := 0
-	for _, k := range keys {
-		if strings.HasPrefix(k, logPrefix) {
-			continue // change markers describe the source's recent uploads, not its content
-		}
-		data, _, err := src.Get(ctx, k, "")
-		if err != nil {
-			return n, fmt.Errorf("%s: %w", k, err)
-		}
-		if err := dst.Put(ctx, k, data); err != nil {
-			return n, fmt.Errorf("%s: %w", k, err)
-		}
-		n++
-	}
-	return n, nil
-}
-
 // Stats is what the metrics endpoint reports about the store.
 type Stats struct {
 	Repositories, CachedBundles, CachedBytes int
@@ -678,12 +287,14 @@ func (s *Store) load(ctx context.Context, key string) *indexed {
 		ix.used.Store(s.tick.Add(1))
 		return ix
 	}
-	data, _, err := s.blob.Get(ctx, key, "")
+	data, leave, err := s.readBundle(ctx, key)
 	if err != nil {
-		noteReadError(ctx, err)
+		noteReadError(ctx, key, err)
 		return nil
 	}
+	defer leave()
 	if ix = parseBundle(data); ix == nil {
+		noteReadError(ctx, key, errNotABundle)
 		return nil
 	}
 	ix.used.Store(s.tick.Add(1))
@@ -697,6 +308,31 @@ func (s *Store) load(ctx context.Context, key string) *indexed {
 	s.evictLocked(key)
 	s.mu.Unlock()
 	return ix
+}
+
+var errNotABundle = errors.New("the stored object is not a bundle")
+
+// smallObject is the size up to which a bundle is read without waiting.
+const smallObject = 1 << 20
+
+// maxBigLoads is how many larger ones are read and parsed at once: each
+// takes several times its size while it is.
+const maxBigLoads = 2
+
+// readBundle reads a stored bundle. leave is to be called when it is parsed.
+func (s *Store) readBundle(ctx context.Context, key string) (data []byte, leave func(), err error) {
+	data, err = s.blob.GetRange(ctx, key, 0, smallObject)
+	if err != nil || len(data) < smallObject {
+		return data, func() {}, err
+	}
+	if leave, err = s.bigLoads.enter(ctx, 1); err != nil {
+		return nil, nil, err
+	}
+	if data, _, err = s.blob.Get(ctx, key, ""); err != nil {
+		leave()
+		return nil, nil, err
+	}
+	return data, leave, nil
 }
 
 // parseBundle reads a stored bundle and builds its lookup maps; nil when
@@ -752,6 +388,10 @@ type ConsumersRequest struct {
 	// its pin, also where the symbol key's package and the manifest's
 	// artifact are named differently (jvm:com.acme.lib vs maven:com.acme:lib).
 	Packages []string `json:"packages,omitempty"`
+	// Folded says the asker reads Site.Also: the sites of a heavily used
+	// symbol are then sent as they are stored, one record per file, instead
+	// of one per line.
+	Folded bool `json:"folded,omitempty"`
 }
 
 // RepoSites is one repository's answer.
@@ -782,6 +422,9 @@ type ConsumersResponse struct {
 	Repos      []RepoSites `json:"repos"`
 	Searched   int         `json:"searched"`
 	Unreadable int         `json:"unreadable,omitempty"`
+	// Damaged is how many of the Unreadable are so because the server's
+	// storage does not have what they uploaded.
+	Damaged int `json:"damaged,omitempty"`
 	// Boundaries is set when the request names a boundary key.
 	Boundaries *BoundaryCoverage `json:"boundaries,omitempty"`
 }
@@ -801,7 +444,15 @@ func (s *Store) Consumers(req ConsumersRequest) ConsumersResponse {
 }
 
 // ConsumersFor answers from the repositories allow permits.
-func (s *Store) ConsumersFor(ctx context.Context, req ConsumersRequest, allow Allow) ConsumersResponse {
+func (s *Store) ConsumersFor(ctx context.Context, req ConsumersRequest, allow Allow) (resp ConsumersResponse) {
+	req.Keys = distinct(req.Keys)
+	damaged := s.settled(ctx, func(ctx context.Context) { resp = s.consumers(ctx, req, allow) })
+	resp.Damaged = damaged
+	resp.Unreadable += damaged
+	return resp
+}
+
+func (s *Store) consumers(ctx context.Context, req ConsumersRequest, allow Allow) ConsumersResponse {
 	exclude := map[string]bool{}
 	for _, p := range req.ExcludePackages {
 		exclude[p] = true
@@ -864,49 +515,67 @@ direct:
 	if len(direct) > 0 {
 		sort.SliceStable(picks, func(i, j int) bool { return picks[i].repo < picks[j].repo })
 	}
-	answers := make([]*RepoSites, len(picks))
+	var size int64
+	for _, p := range picks {
+		size += p.storedSize(hashes)
+	}
+	if !admitAnswer(ctx, s, size) {
+		return resp
+	}
+	answers := make([]repoAnswer, len(picks))
 	inParallel(len(picks), func(i int) { answers[i] = s.repoSites(ctx, picks[i], req) })
-	for _, rs := range answers {
-		if rs != nil {
-			resp.Repos = append(resp.Repos, *rs)
+	for _, a := range answers {
+		if a.lost {
+			resp.Searched-- // counted by its summary, and then not there
+		} else if a.found {
+			resp.Repos = append(resp.Repos, a.RepoSites)
+		}
+	}
+	if !req.Folded && admitExpansion(ctx, s, resp.Repos) {
+		for i := range resp.Repos {
+			resp.Repos[i].expand()
 		}
 	}
 	return resp
 }
 
-// repoSites is one repository's answer to req, nil when it has no site.
-// It reads the matching ranges of the bundle's keyed object, or the bundle
-// when that is not possible.
-func (s *Store) repoSites(ctx context.Context, p pick, req ConsumersRequest) *RepoSites {
-	var head *Bundle
+// repoAnswer is what one repository has to say to a request.
+type repoAnswer struct {
+	RepoSites
+	found bool // it has a site
+	lost  bool // the bundle could not be read
+}
+
+// repoSites reads one repository's answer to req: the matching ranges of
+// the bundle's keyed object, or the bundle when that is not possible. What it
+// returns holds on to neither.
+func (s *Store) repoSites(ctx context.Context, p pick, req ConsumersRequest) repoAnswer {
 	sites, keyed := s.keyedSites(ctx, p.sm, req.Keys)
 	if keyed && len(sites) == 0 {
-		return nil // the hash matched another key
+		return repoAnswer{} // the hash matched another key
 	}
 	if keyed {
-		head, keyed = s.keyedHead(ctx, p.sm)
-	}
-	if !keyed {
-		ix := s.load(ctx, p.key)
-		if ix == nil {
-			return nil
-		}
-		head, sites = &ix.bundle, nil
-		for _, k := range req.Keys {
-			sites = append(sites, ix.sites(k)...)
-		}
-		if len(sites) == 0 {
-			return nil
+		if head, ok := s.keyedHead(ctx, p.sm); ok {
+			return repoAnswer{RepoSites: answerOf(head, sites, req), found: true}
 		}
 	}
-	sites = expandSites(sites)
-	sort.SliceStable(sites, func(i, j int) bool {
-		if sites[i].File != sites[j].File {
-			return sites[i].File < sites[j].File
-		}
-		return sites[i].Line < sites[j].Line
-	})
-	rs := &RepoSites{
+	ix := s.load(ctx, p.key)
+	if ix == nil {
+		return repoAnswer{lost: true}
+	}
+	sites = nil
+	for _, k := range req.Keys {
+		sites = append(sites, ix.sites(k)...)
+	}
+	if len(sites) == 0 {
+		return repoAnswer{}
+	}
+	return repoAnswer{RepoSites: answerOf(&ix.bundle, sites, req), found: true}
+}
+
+func answerOf(head *Bundle, sites []Site, req ConsumersRequest) RepoSites {
+	sortSites(sites)
+	rs := RepoSites{
 		Repo: head.Repo, SHA: head.SHA, Ref: head.Ref, Created: head.Created,
 		Requires: pinFor(*head, req.Keys, req.Packages), Sites: sites, Format: head.Format,
 	}
@@ -915,6 +584,35 @@ func (s *Store) repoSites(ctx context.Context, p pick, req ConsumersRequest) *Re
 		rs.Dependencies, rs.Sites = answerDependencies(head.Dependencies, sites)
 	}
 	return rs
+}
+
+// expand writes folded sites out, one for each line.
+func (rs *RepoSites) expand() {
+	if sites := expandSites(rs.Sites); len(sites) > len(rs.Sites) {
+		sortSites(sites)
+		rs.Sites = sites
+	}
+}
+
+func sortSites(sites []Site) {
+	sort.SliceStable(sites, func(i, j int) bool {
+		if sites[i].File != sites[j].File {
+			return sites[i].File < sites[j].File
+		}
+		return sites[i].Line < sites[j].Line
+	})
+}
+
+func distinct(list []string) []string {
+	seen := make(map[string]bool, len(list))
+	out := make([]string, 0, len(list))
+	for _, v := range list {
+		if !seen[v] {
+			seen[v] = true
+			out = append(out, v)
+		}
+	}
+	return out
 }
 
 // answerDependencies re-indexes sites' instances into the list of those
@@ -984,25 +682,84 @@ type RepoDefs struct {
 
 // Define returns the declarations of key across repositories.
 func (s *Store) Define(key string) []RepoDefs {
-	out, _ := s.DefineFor(context.Background(), key, "", nil)
+	out, _, _ := s.DefineFor(context.Background(), key, "", nil)
 	return out
 }
 
 // DefineName returns the declarations whose qualified name, or last name
 // segment, is name: for a caller that has a name but no package for it.
 func (s *Store) DefineName(name string) []RepoDefs {
-	out, _ := s.DefineFor(context.Background(), "", name, nil)
+	out, _, _ := s.DefineFor(context.Background(), "", name, nil)
 	return out
 }
 
 // DefineFor answers Define (key) or DefineName (name) from the
-// repositories allow permits, and counts those it hid.
-func (s *Store) DefineFor(ctx context.Context, key, name string, allow Allow) ([]RepoDefs, int) {
-	h := keyHash(kindDef, key)
-	if key == "" {
-		h = keyHash(kindName, name)
+// repositories allow permits. unreadable counts those not searched: hidden
+// by allow, and the damaged ones, whose upload the storage does not have.
+func (s *Store) DefineFor(ctx context.Context, key, name string, allow Allow) (out []RepoDefs, unreadable, damaged int) {
+	a := s.defineAll(ctx, []defQuery{{key, name}}, allow)[0]
+	return a.Repos, a.Unreadable, a.Damaged
+}
+
+// DefineMany is DefineFor for several keys.
+func (s *Store) DefineMany(ctx context.Context, keys []string, allow Allow) map[string]DefineAnswer {
+	keys = distinct(keys)
+	queries := make([]defQuery, len(keys))
+	for i, k := range keys {
+		queries[i].key = k
 	}
-	picks, _, _, hidden, _ := s.candidates(ctx, nil, allow, nil, []uint64{h})
+	out := make(map[string]DefineAnswer, len(keys))
+	for i, a := range s.defineAll(ctx, queries, allow) {
+		out[keys[i]] = a
+	}
+	return out
+}
+
+type defQuery struct{ key, name string } // by name when key is ""
+
+func (q defQuery) hash() uint64 {
+	if q.key == "" {
+		return keyHash(kindName, q.name)
+	}
+	return keyHash(kindDef, q.key)
+}
+
+func (s *Store) defineAll(ctx context.Context, queries []defQuery, allow Allow) []DefineAnswer {
+	out := make([]DefineAnswer, len(queries))
+	damaged := s.settled(ctx, func(ctx context.Context) {
+		picks := make([][]pick, len(queries))
+		var size int64
+		for i, q := range queries {
+			if ctx.Err() != nil {
+				return
+			}
+			h := []uint64{q.hash()}
+			picks[i], _, _, out[i].Unreadable, _ = s.candidates(ctx, nil, allow, nil, h)
+			for _, p := range picks[i] {
+				size += p.storedSize(h)
+			}
+		}
+		if !admitAnswer(ctx, s, size) {
+			return
+		}
+		for i, q := range queries {
+			if ctx.Err() != nil {
+				return
+			}
+			out[i].Repos = s.define(ctx, q.key, q.name, picks[i])
+		}
+	})
+	for i := range out {
+		if out[i].Repos == nil {
+			out[i].Repos = []RepoDefs{}
+		}
+		out[i].Damaged = damaged
+		out[i].Unreadable += damaged
+	}
+	return out
+}
+
+func (s *Store) define(ctx context.Context, key, name string, picks []pick) []RepoDefs {
 	answers := make([]*RepoDefs, len(picks))
 	inParallel(len(picks), func(i int) {
 		p := picks[i]
@@ -1030,5 +787,5 @@ func (s *Store) DefineFor(ctx context.Context, key, name string, allow Allow) ([
 			out = append(out, *rd)
 		}
 	}
-	return out, hidden
+	return out
 }

@@ -24,6 +24,10 @@ const MaxLineRunes = 300
 const (
 	MaxRefsPerKey        = 100000
 	maxRefsPerKeyBefore7 = 20000
+	// MaxLinesPerKey and MaxLines cap the lines of folded records
+	// (Site.Also), for one symbol and in all.
+	MaxLinesPerKey = 1_000_000
+	MaxLines       = 5_000_000
 )
 
 // CleanLine makes text from another repository safe to print: control
@@ -130,7 +134,7 @@ func (b *Bundle) validate() error {
 			return fmt.Errorf("bundle field %s is malformed (control characters or longer than %d)", name, v.max)
 		}
 	}
-	perKey := map[string]int{}
+	perKey, linesOf, lines := map[string]int{}, map[string]int{}, 0
 	for i := range b.Refs {
 		r := &b.Refs[i]
 		if len(r.Key) > 1024 || stripControls(r.Key) != r.Key || len(r.File) > 1024 || stripControls(r.File) != r.File {
@@ -143,6 +147,13 @@ func (b *Bundle) validate() error {
 		}
 		if err := checkAlso(i, r); err != nil {
 			return err
+		}
+		if n := len(r.Also); n > 0 {
+			lines += n
+			if linesOf[r.Key] += n; linesOf[r.Key] > MaxLinesPerKey || lines > MaxLines {
+				return fmt.Errorf("bundle field refs has too many lines: %d references to %s (at most %d), %d in all (at most %d)",
+					linesOf[r.Key], r.Key, MaxLinesPerKey, lines, MaxLines)
+			}
 		}
 		r.Text = CleanLine(boundary.MaskCryptoCall(r.Key, r.Text), keyLeaf(r.Key))
 		r.From = CleanName(r.From, 512)

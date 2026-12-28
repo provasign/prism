@@ -38,17 +38,7 @@ func TestS3BlobAgainstARealServer(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	blobContract(t, b)
-
-	// Two replicas on one bucket: each sees the other's upload after a
-	// refresh, and concurrent uploads to one repository lose no branch.
-	s1, err := OpenStore(ctx, b, Options{Keep: 5})
-	if err != nil {
-		t.Fatal(err)
-	}
-	s2, err := OpenStore(ctx, b, Options{Keep: 5})
-	if err != nil {
-		t.Fatal(err)
-	}
-	replicaContract(t, s1, s2)
+	gone := *b
+	gone.bucket = "prism-no-such-bucket"
+	serverContract(t, b, &gone)
 }

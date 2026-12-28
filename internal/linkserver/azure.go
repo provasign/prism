@@ -235,6 +235,8 @@ func (b *AzureBlob) PutIf(ctx context.Context, key string, data []byte, ifMatch 
 		return resp.Header.Get("ETag"), nil
 	case http.StatusPreconditionFailed, http.StatusConflict: // 409 BlobAlreadyExists for If-None-Match: *
 		return "", ErrConflict
+	case http.StatusNotFound: // it was deleted since it was read
+		return "", ErrConflict
 	}
 	return "", azureError(resp, body)
 }

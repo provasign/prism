@@ -239,7 +239,8 @@ Storage is one of `--dir`, `--s3`, `--azure` or `--gcs`; see [Storage and replic
 | `--keep N` | 20 | Commits kept per repository; 0 keeps all |
 | `--refresh D` | 10s | How often to read other replicas' changes |
 | `--cache-mb N` | 256 | Memory for recently read parts of bundles, so a key asked about again needs no storage read; 0 for no limit. The key index is held on top of it (see [Sizing](#sizing-and-performance)) |
-| `--trust-proxy` | off | Take the client address from `X-Forwarded-For` (only behind your proxy) |
+| `--trust-proxy` | off | Take the client address from `X-Forwarded-For` (only behind your proxy): the last one in it, which your proxy added. What is before it is the caller's own word |
+| `--proxy-hops N` | 1 | With `--trust-proxy`: how many of your proxies a request passes. With a CDN in front of a load balancer it is 2 |
 | `--single-replica` | off | Run on a shared store that ignores conditional writes (refused otherwise); never with a second replica |
 
 Server events go to stderr as JSON lines. The audit log is separate (see [Audit log](#audit-log)).
@@ -439,7 +440,7 @@ One JSON line per API request, to stdout by default or to `--audit-log <file>`:
 |---|---|
 | `request` | Request id, also returned as the `X-Request-Id` header (a client's own id is kept if it sends one) |
 | `endpoint`, `method`, `path`, `status` | What was asked and the HTTP status |
-| `client` | Peer address, or the first `X-Forwarded-For` hop with `--trust-proxy` |
+| `client` | Peer address, or with `--trust-proxy` the address your proxy added to `X-Forwarded-For` (see `--proxy-hops`) |
 | `tokenId`, `tokenName` | The credential used. Absent on authentication failures. **The secret is never logged** |
 | `repo`, `sha` | Uploads and deletions |
 | `repos`, `unreadable` | Reads: repositories answered, and those the token could not read |
@@ -501,17 +502,22 @@ Suggested alerts:
 | Idle keep-alive | 2 min |
 | Header size | 1 MiB |
 | Concurrent connections | `--max-conns` (512); further connections wait to be accepted |
-| Rate | `--rate` per token (50/s, burst 100). Requests with a bad token share a bucket per client address, so guessing is limited too. Over the limit: 429 with `Retry-After: 1`. Prism waits and asks again, up to eight times, and a trace asks for up to 200 keys in one request |
-| Upload size | `--max-bundle-mb` (64), counted uncompressed; larger gets 413 |
-| References per symbol | 100,000 records per bundle; more is refused at upload. A symbol used more than 2,000 times (a test framework's functions, a logger, the annotations of generated code) has one record per file with all its lines, and the server answers with every line |
+| Rate | `--rate` per token (50/s, burst 100). Requests with a bad token share a bucket per client address, so guessing is limited too: once it is empty, a token from that address is refused without being checked, unless it was accepted within the last hour. Over the limit: 429 with `Retry-After: 1`. Prism waits and asks again, up to eight times, and a trace asks for up to 200 keys in one request |
+| Upload size | `--max-bundle-mb` (64), counted uncompressed; larger gets 413. So does one with more than a record for each 128 bytes of that limit (real uploads have one for 200 and more) |
+| Uploads being received | 4 times the upload size limit together, as sent, and half of that for one token; the others wait as above. Those under 1 MB as sent do not count. One that sends nothing for 30 s is ended |
+| References per symbol | 100,000 records per bundle; more is refused at upload. A symbol used more than 2,000 times (a test framework's functions, a logger, the annotations of generated code) has one record per file with all its lines, at most 1,000,000 for one symbol and 5,000,000 in all, and an answer has every line |
+| Answers | 32 MB of stored places; a question that needs more gets 413. Larger ones take turns, up to 32 MB together; one that waits longer than 30 s gets 503. For Prism before v2.26, which is sent a site for each line, the 32 MB count what is written out |
 | Text | Every uploaded line and signature is cleaned at upload and again before printing: control characters (terminal escapes) and bidirectional overrides removed, lines over 300 characters cut to a window around the referenced name |
-| Query bodies | 8 MiB (`consumers`), 1 MiB (`define`, admin) |
+| Query bodies | 8 MiB and 20,000 keys (`consumers`; those over 512 KB one at a time), 1 MiB (`define`, admin) |
 
 ## Retention, deletion, integrity, backup
 
 **Retention.** After each upload, the server keeps the newest `--keep` commits (20) of that
 repository and deletes older ones. Commits a branch points at, and the latest upload, are never
-deleted. To run it by hand or across every repository:
+deleted. Retention, deletions and uploads may run at the same time, on different replicas or from the
+command line: a removal goes by the repository's refs as they are stored, and an upload that meets a
+removal of the same commit waits 3 s and is then told to come back, which Prism does. What a removal
+could not delete, the next retention or `prune` deletes. To run retention by hand or across every repository:
 
 ```sh
 prism-link-server prune --dir <store> [--repo github.com/acme/app] --keep 10
@@ -536,7 +542,9 @@ prism-link-server check --dir <store> [--json]
 ```
 
 It reads every object. It reports unreadable refs or bundles, bundles stored under the wrong
-repository, and branches or `latest` pointing at missing commits. It exits 1 when it finds any.
+repository, branches or `latest` pointing at missing commits, and deletions that did not
+finish. It exits 1 when it finds any. An answer says how many repositories it could not cover because
+their upload is missing or unreadable, and the server's log names the object, once.
 
 **Backup and restore** work with any storage, so they also move a store between the filesystem
 and S3:
@@ -547,8 +555,10 @@ prism-link-server restore --dir /var/lib/prism-links --from /backups/links-2026-
 prism-link-server check   --dir /var/lib/prism-links
 ```
 
+A backup can be taken while the server runs: each repository is copied as it was at one moment.
 Bundles are copied before refs, so an interrupted copy never has refs pointing at commits it
-lacks. On S3 you can rely on bucket versioning and replication instead. A store is cheap to
+lacks. What the store itself lacks is reported at the end, with the rest copied. Restore with the
+server stopped. On S3 you can rely on bucket versioning and replication instead. A store is cheap to
 rebuild, too: every consumer's next CI run uploads again.
 
 ## Deploying
@@ -639,7 +649,7 @@ prism-links:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   script:
     - mvn -B -q -DskipTests compile          # so that the jars are there
-    - curl -fsSL https://raw.githubusercontent.com/provasign/prism/v2.25.2/install.sh | VERSION=v2.25.2 bash
+    - curl -fsSL https://raw.githubusercontent.com/provasign/prism/v2.26.0/install.sh | VERSION=v2.26.0 bash
     - export PATH="$HOME/bin:$PATH"
     - prism index .
     - prism workspace push --server "$PRISM_LINK_SERVER" --ref "$CI_COMMIT_BRANCH"
@@ -663,7 +673,7 @@ jobs:
       - uses: actions/setup-go@v5        # or setup-node / setup-java: what the build needs
         with: { go-version-file: go.mod }
       - run: go mod download
-      - run: curl -fsSL https://raw.githubusercontent.com/provasign/prism/v2.25.2/install.sh | VERSION=v2.25.2 bash
+      - run: curl -fsSL https://raw.githubusercontent.com/provasign/prism/v2.26.0/install.sh | VERSION=v2.26.0 bash
       - run: prism index .
       - run: prism workspace push --server "$PRISM_LINK_SERVER" --ref main
         env:
@@ -790,7 +800,7 @@ are before compression, which takes them to about a tenth:
 |---|---|
 | Start | One listing, then two per repository, 64 at a time |
 | A query | One per repository in the answer, 32 at a time, and one more the first time |
-| An upload | Four writes and one read |
+| An upload | Four writes and two reads, for a new repository two and three more; retention adds a listing, two reads, five writes and two deletions |
 
 With a fixed delay added to every storage request, at 20,000 repositories and about 50 repositories in
 an answer:
@@ -814,7 +824,14 @@ answered from memory while it is in the `--cache-mb` cache.
 - **Revocation and expiry** take effect within a second, without a restart.
 - **Transport:** HTTPS with TLS 1.2+, optional mTLS. Or a private network behind your proxy.
 - **Every request is audited**, including authentication failures.
-- **Rate limits apply to bad tokens too,** per client address.
+- **Rate limits apply to bad tokens too,** per client address, before a token is looked at. A token that
+  worked within the last hour is still checked, so one bad client does not lock out others behind the
+  same address.
+- **A repository cannot write to another's data.** Whose name is stored where is checked before an
+  upload writes anything, and of two names stored in the same form (`a/b` and `a:b`) the second has a
+  place of its own.
+- **Memory is bounded.** What an upload would take in memory is counted before it is read into it, and
+  large answers wait for each other (see [Limits and timeouts](#limits-and-timeouts)).
 - **No bodies and no machine paths are stored.** Each reference keeps its one source line, and
   each declaration its signature.
 - **Of deployment files, only addresses are stored:** the host and path of a setting that is
@@ -854,7 +871,19 @@ answered from memory while it is in the `--cache-mb` cache.
 ## Upgrading
 
 A server reads every older upload and store, so upgrade the server first, then `prism` in CI. Upgrade all
-replicas of one store together. [What each upload format added](LINK_SERVER_API.md#format-versions)
+replicas of one store together, and run no `prune` or `delete` until all are: a replica older than v2.26
+does not wait for a removal. [What each upload format added](LINK_SERVER_API.md#format-versions)
+
+**To v2.26.** Upgrade the server for this one; clients can follow.
+
+- **Behind more than one proxy** (a CDN in front of a load balancer), add `--proxy-hops 2`. With
+  `--trust-proxy` the client address is now the one your proxy added to `X-Forwarded-For`, not the first
+  one in it, so without the option all clients share the outer proxy's address, and its rate limit for bad
+  tokens.
+- **Storage that was mounted or replaced under a running server** is reported as away unless it holds
+  repositories the server knows: `/health?ready=1` answers 503 and the log says why. Restart the server if
+  you replaced it on purpose.
+- **Very large uploads and answers** have limits they did not have: see [Limits and timeouts](#limits-and-timeouts).
 
 **To v2.24.** The server is now `prism-link-server`, with its own image,
 `ghcr.io/provasign/prism-link-server`. The options, the store, the token file and the API are the same,
@@ -883,6 +912,8 @@ and old and new clients and servers work together.
 | `workspace push: the tree has uncommitted changes …` | Commit, or push from a clean CI checkout |
 | `workspace push: HEAD is detached, so no branch is recorded …` | Add `--ref main` in CI |
 | `server … NOT REACHED (503 Service Unavailable: the access check did not answer; nothing was read)` | The server could not get an answer from its `--authz-url` endpoint. Check that endpoint and `prism_link_access_checks_total{result="failed"}` |
+| `… NOT SEARCHED: the server has lost their upload, push them again` in an answer | The storage lacks a bundle its refs name, or it is unreadable. The server's log names it, and `check` lists all. Run those repositories' CI again |
+| `413 … the answer is too large` | Update Prism, which is sent heavily used symbols by file; else ask about fewer symbols |
 | `… NOT READABLE with this token, not searched` in an answer | Your read token doesn't cover those repositories; ask for a wider one if you need them |
 | `server … NOT REACHED (… x509: certificate signed by unknown authority)` | Set `PRISM_LINK_CA` to your CA's PEM |
 | `server … NOT REACHED (… tls: certificate required)` | The server requires mTLS: set `PRISM_LINK_CLIENT_CERT` and `PRISM_LINK_CLIENT_KEY` |

@@ -112,6 +112,7 @@ type tracer struct {
 	nodes    int
 	searched int
 	hidden   int
+	damaged  int
 	older    map[string]bool // repositories uploaded before reach was recorded
 	err      error
 	settings *settingResolver
@@ -169,8 +170,10 @@ func TraceRoute(ctx context.Context, server, name string, opts TraceOptions) (*T
 		if len(roots) == 0 && len(keys) == 1 && up {
 			// Nobody uploaded serves it: it may still be called.
 			note := notServed(key)
-			if t.hidden > 0 {
+			if t.hidden > t.damaged {
 				note = strings.Replace(note, "no uploaded repository", "no uploaded repository this token may read", 1)
+			} else if t.damaged > 0 {
+				note = strings.Replace(note, "no uploaded repository", "no uploaded repository that could be searched", 1)
 			}
 			roots = []*TraceNode{{Route: name, Key: key, Note: note}}
 		}
@@ -212,9 +215,7 @@ func (t *tracer) scope(depth int) string {
 		sort.Strings(names)
 		s += "; uploaded before this was recorded, so not followed through: " + strings.Join(names, ", ") + " (push them again with this prism)"
 	}
-	if t.hidden > 0 {
-		s += fmt.Sprintf("; %d uploaded repositories NOT READABLE with this token, not searched", t.hidden)
-	}
+	s += notSearched(t.hidden, t.damaged)
 	if t.nodes >= traceMaxNodes {
 		s += fmt.Sprintf("; stopped after %d routes: ask again from a route further along", traceMaxNodes)
 	}
@@ -232,7 +233,7 @@ func (t *tracer) define(key string) linkserver.DefineAnswer {
 	if err != nil && t.err == nil {
 		t.err = err
 	}
-	t.hidden = max(t.hidden, ans.Unreadable)
+	t.hidden, t.damaged = max(t.hidden, ans.Unreadable), max(t.damaged, ans.Damaged)
 	t.defs[key] = ans
 	return ans
 }
@@ -282,7 +283,7 @@ func (t *tracer) ask(keys []string) {
 		}
 		for _, k := range part {
 			ans := answers[k]
-			t.hidden = max(t.hidden, ans.Unreadable)
+			t.hidden, t.damaged = max(t.hidden, ans.Unreadable), max(t.damaged, ans.Damaged)
 			t.defs[k] = ans
 		}
 	}
@@ -599,7 +600,7 @@ func (t *tracer) up(n *TraceNode, depth int, seen map[string]bool) {
 		}
 	}
 	t.ask(keys)
-	t.searched, t.hidden = max(t.searched, resp.Searched), max(t.hidden, resp.Unreadable)
+	t.searched, t.hidden, t.damaged = max(t.searched, resp.Searched), max(t.hidden, resp.Unreadable), max(t.damaged, resp.Damaged)
 	for _, repo := range resp.Repos {
 		name := linkserver.CleanName(repo.Repo, 256)
 		sites := repo.Sites

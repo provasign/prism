@@ -218,6 +218,8 @@ func (b *GCSBlob) PutIf(ctx context.Context, key string, data []byte, ifMatch st
 		return generationOf(body), nil
 	case http.StatusPreconditionFailed, http.StatusConflict:
 		return "", ErrConflict
+	case http.StatusNotFound: // it was deleted since it was read
+		return "", ErrConflict
 	}
 	return "", gcsError(resp, body)
 }

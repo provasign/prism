@@ -83,8 +83,11 @@ func BundleAttribution(ctx context.Context, root string) (linkbundle.Attribution
 func FormatServerDeps(key, server string, resp linkserver.ConsumersResponse) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "// %s across repositories uploaded to %s: %d of %d searched reference it\n", key, server, len(resp.Repos), resp.Searched)
-	if resp.Unreadable > 0 {
-		fmt.Fprintf(&b, "// %d repositories were not searched: this credential may not read them\n", resp.Unreadable)
+	if n := resp.Unreadable - resp.Damaged; n > 0 {
+		fmt.Fprintf(&b, "// %d repositories were not searched: this credential may not read them\n", n)
+	}
+	if resp.Damaged > 0 {
+		fmt.Fprintf(&b, "// %d repositories were not searched: the server has lost their upload; push them again\n", resp.Damaged)
 	}
 	for _, r := range resp.Repos {
 		head := fmt.Sprintf("%s@%s", r.Repo, shortHash(r.SHA))

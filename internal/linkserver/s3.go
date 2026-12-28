@@ -206,6 +206,8 @@ func (b *S3Blob) PutIf(ctx context.Context, key string, data []byte, ifMatch str
 		return resp.Header.Get("ETag"), nil
 	case http.StatusPreconditionFailed, http.StatusConflict:
 		return "", ErrConflict
+	case http.StatusNotFound: // it was deleted since it was read
+		return "", ErrConflict
 	}
 	return "", s3Error(resp, body)
 }

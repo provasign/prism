@@ -132,8 +132,6 @@ func (h *Handler) csharpUses(ctx context.Context, server string, targets []linkT
 	if resp.Boundaries != nil && resp.Boundaries.Without > 0 {
 		scope += fmt.Sprintf("; %d of them uploaded without C# uses (an older prism), not searched", resp.Boundaries.Without)
 	}
-	if resp.Unreadable > 0 {
-		scope += fmt.Sprintf("; %d uploaded repositories NOT READABLE with this token, not searched", resp.Unreadable)
-	}
+	scope += notSearched(resp.Unreadable, resp.Damaged)
 	return lines, repos, scope
 }

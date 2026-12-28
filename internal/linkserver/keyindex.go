@@ -186,7 +186,7 @@ func summarise(head *Bundle, tab *keyTable, keys string, ix *indexed) *summary {
 func (s *Store) readSummary(ctx context.Context, e *repoEntry) *summary {
 	sha := defaultSHA(e.refs)
 	if dg := e.refs.Digests[sha]; dg != "" {
-		kk := keysKey(e.refs.Repo, sha, dg)
+		kk := keysKey(e.slug, sha, dg)
 		if tab, head := s.keysStart(ctx, kk); tab != nil {
 			return summarise(head, tab, kk, nil)
 		}
@@ -199,7 +199,7 @@ func (s *Store) readSummary(ctx context.Context, e *repoEntry) *summary {
 	if obj == nil {
 		return summarise(&ix.bundle, nil, "", ix)
 	}
-	kk := keysKey(e.refs.Repo, sha, ix.digest)
+	kk := keysKey(e.slug, sha, ix.digest)
 	if err := s.blob.Put(ctx, kk, obj); err != nil {
 		return summarise(&ix.bundle, nil, "", ix) // answered from the bundle
 	}
@@ -209,9 +209,9 @@ func (s *Store) readSummary(ctx context.Context, e *repoEntry) *summary {
 // defaultKey is the object key of the bundle a query reads for a
 // repository unless it names a branch: main, else master, else the most
 // recent upload. "" when nothing is uploaded.
-func defaultKey(refs refsFile) string {
+func defaultKey(sl string, refs refsFile) string {
 	if sha := defaultSHA(refs); sha != "" {
-		return bundleKey(refs.Repo, sha)
+		return bundleKey(sl, sha)
 	}
 	return ""
 }
@@ -229,13 +229,13 @@ func defaultSHA(refs refsFile) string {
 
 // liveKeys are the object keys of the bundles a repository's refs point at:
 // the only ones a query reads, so the only ones that can be cached.
-func liveKeys(refs refsFile) map[string]bool {
+func liveKeys(sl string, refs refsFile) map[string]bool {
 	live := map[string]bool{}
 	for _, sha := range refs.Refs {
-		live[bundleKey(refs.Repo, sha)] = true
+		live[bundleKey(sl, sha)] = true
 	}
 	if refs.Latest != "" {
-		live[bundleKey(refs.Repo, refs.Latest)] = true
+		live[bundleKey(sl, refs.Latest)] = true
 	}
 	return live
 }
@@ -254,7 +254,7 @@ func (s *Store) setEntryLocked(sl string, refs refsFile, etag string, keep bool)
 		s.slugs = append(s.slugs, sl)
 		s.byID = append(s.byID, nil)
 	}
-	e := &repoEntry{slug: sl, id: id, refs: refs, etag: etag, cur: defaultKey(refs)}
+	e := &repoEntry{slug: sl, id: id, refs: refs, etag: etag, cur: defaultKey(sl, refs)}
 	old := s.repos[sl]
 	if old != nil {
 		sha := defaultSHA(refs)
@@ -269,8 +269,8 @@ func (s *Store) setEntryLocked(sl string, refs refsFile, etag string, keep bool)
 				s.unindexLocked(sm, id)
 			}
 		}
-		live := liveKeys(refs)
-		for k := range liveKeys(old.refs) {
+		live := liveKeys(sl, refs)
+		for k := range liveKeys(sl, old.refs) {
 			if !live[k] {
 				s.uncacheLocked(k)
 			}
@@ -315,7 +315,7 @@ func (s *Store) dropEntryLocked(sl string) {
 	if sm := old.sum.Load(); sm != nil {
 		s.unindexLocked(sm, old.id)
 	}
-	for k := range liveKeys(old.refs) {
+	for k := range liveKeys(sl, old.refs) {
 		s.uncacheLocked(k)
 	}
 	delete(s.repos, sl)
@@ -432,10 +432,10 @@ func (s *Store) candidates(ctx context.Context, want map[string]string, allow Al
 			if sha == "" {
 				continue // asked for a branch this repository never uploaded
 			}
-			if k := bundleKey(e.refs.Repo, sha); k != e.cur {
+			if k := bundleKey(e.slug, sha); k != e.cur {
 				p := pick{repo: e.refs.Repo, key: k}
 				if dg := e.refs.Digests[sha]; dg != "" {
-					p.keys = keysKey(e.refs.Repo, sha, dg)
+					p.keys = keysKey(e.slug, sha, dg)
 				}
 				direct = append(direct, p)
 				continue

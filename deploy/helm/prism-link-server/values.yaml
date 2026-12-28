@@ -137,6 +137,9 @@ server:
   serviceMap: ""
   # Take client addresses from X-Forwarded-For (set behind an Ingress).
   trustProxy: false
+  # With trustProxy: how many of your proxies a request passes; empty = one.
+  # Needs a v2.26 image or later.
+  proxyHops: ""
   # "-" is stdout (one JSON line per request), "off" disables it.
   auditLog: "-"
   extraArgs: []

@@ -56,8 +56,9 @@ var (
 // processes of one machine but not across machines sharing a network file
 // system. Several replicas need the S3 backend.
 type FSBlob struct {
-	dir string
-	mu  sync.Mutex // serialises PutIf inside this process
+	dir    string
+	opened os.FileInfo // dir as it was at open, for Ping
+	mu     sync.Mutex  // serialises PutIf inside this process
 }
 
 // OpenFS returns a filesystem backend rooted at dir, creating it.
@@ -65,7 +66,22 @@ func OpenFS(dir string) (*FSBlob, error) {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return nil, err
 	}
-	return &FSBlob{dir: dir}, nil
+	st, err := statDir(dir)
+	if err != nil {
+		return nil, err
+	}
+	return &FSBlob{dir: dir, opened: st}, nil
+}
+
+// OpenExistingFS is OpenFS for a directory that is to be there: a mistyped
+// one would be created, and be an empty store.
+func OpenExistingFS(dir string) (*FSBlob, error) {
+	if st, err := os.Stat(dir); err != nil {
+		return nil, err
+	} else if !st.IsDir() {
+		return nil, fmt.Errorf("%s is not a directory", dir)
+	}
+	return OpenFS(dir)
 }
 
 func (b *FSBlob) Describe() string { return "dir " + b.dir }
@@ -236,12 +252,22 @@ func (b *FSBlob) List(_ context.Context, prefix string) ([]string, error) {
 	return out, err
 }
 
-func (b *FSBlob) Delete(_ context.Context, key string) error {
+func (b *FSBlob) Delete(ctx context.Context, key string) error {
 	p, err := b.path(key)
 	if err != nil {
 		return err
 	}
-	if err := retryWhileLocked(func() error { return os.Remove(p) }); err != nil && !errors.Is(err, fs.ErrNotExist) {
+	unlock := func() {}
+	if strings.HasSuffix(key, "/refs.json") {
+		// The one kind of object that is swapped: a swap that had compared
+		// it already would bring it back.
+		if unlock, err = lockFile(ctx, p+".lock"); err != nil {
+			return err
+		}
+	}
+	err = retryWhileLocked(func() error { return os.Remove(p) })
+	unlock()
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return err
 	}
 	// Drop the repository directory once it is empty.
@@ -249,11 +275,25 @@ func (b *FSBlob) Delete(_ context.Context, key string) error {
 	return nil
 }
 
-func writeFileAtomic(path string, data []byte) error {
-	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
-		return err
+// inDirOf creates path's directory and runs op, again when the directory was
+// removed in between: Delete drops one that is empty.
+func inDirOf(path string, op func() error) error {
+	for attempt := 0; ; attempt++ {
+		if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil && !errors.Is(err, fs.ErrNotExist) {
+			return err
+		}
+		if err := op(); !errors.Is(err, fs.ErrNotExist) || attempt >= 50 {
+			return err
+		}
 	}
-	f, err := os.CreateTemp(filepath.Dir(path), filepath.Base(path)+".*.tmp")
+}
+
+func writeFileAtomic(path string, data []byte) error {
+	var f *os.File
+	err := inDirOf(path, func() (err error) {
+		f, err = os.CreateTemp(filepath.Dir(path), filepath.Base(path)+".*.tmp")
+		return err
+	})
 	if err != nil {
 		return err
 	}
@@ -329,12 +369,13 @@ func readFileShared(path string) (data []byte, err error) {
 // lockFile takes an exclusive lock by creating path; a lock older than 30 s
 // is taken to belong to a crashed process and is broken.
 func lockFile(ctx context.Context, path string) (func(), error) {
-	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
-		return nil, err
-	}
 	deadline := time.Now().Add(10 * time.Second)
 	for {
-		f, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
+		var f *os.File
+		err := inDirOf(path, func() (err error) {
+			f, err = os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
+			return err
+		})
 		if err == nil {
 			f.Close()
 			return func() { os.Remove(path) }, nil

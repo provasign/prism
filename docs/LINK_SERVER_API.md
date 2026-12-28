@@ -28,9 +28,9 @@ sends `Accept-Encoding: gzip`, and uploads may be compressed with `Content-Encod
 |---|---|
 | 400 | A bad bundle, or one in a newer format than the server accepts |
 | 401, 403 | An unknown token; a repository the token may not upload |
-| 413, 415 | An upload over the size limit; an encoding other than gzip |
+| 413, 415 | An upload over the size limit, or an answer over its own; an encoding other than gzip |
 | 429 | Over the rate limit, with `Retry-After` |
-| 503 | The storage could not be read, the access check gave no usable answer, or uploads are waiting for room. With `Retry-After` |
+| 503 | The storage could not be read, the access check gave no usable answer, or uploads or large answers are waiting for room. With `Retry-After` |
 
 Fields of a `consumers` request:
 
@@ -38,10 +38,13 @@ Fields of a `consumers` request:
 - `packages` are the asker's own packages. They give the version each consumer requires, also where
   the key and the manifest name the package differently (Java, Python).
 - `refs` asks for a branch other than the default one, per repository.
+- `folded: true` (v2.26) says that the asker reads `also`: a heavily used symbol is then sent as it is
+  stored, one site per file with its other lines in `also`. Without it each line is a site of its own.
 
 In the answer, `searched` counts the readable repositories examined. That tells "nobody uses it"
 (`searched` above 0, no repositories) apart from "nothing uploaded" (`searched` 0). `unreadable` counts
-the repositories the token may not read. Each repository carries its upload's `format`. An answer to a
+the repositories that were not searched: the token may not read them or, counted in `damaged` too (v2.26),
+the storage lacks what they uploaded. Each repository carries its upload's `format`. An answer to a
 service key also has `"boundaries":{"without":N}`: how many searched uploads are too old to hold that
 kind of call.
 

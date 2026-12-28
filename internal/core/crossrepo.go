@@ -270,7 +270,7 @@ func (h *Handler) crossFromServer(ctx context.Context, server string, self links
 		}
 	}
 	seen := map[string]bool{}
-	searched, unreadable, sites := 0, 0, 0
+	searched, unreadable, damaged, sites := 0, 0, 0, 0
 	const batch = 2000
 	for i := 0; i < len(keys); i += batch {
 		j := i + batch
@@ -287,6 +287,7 @@ func (h *Handler) crossFromServer(ctx context.Context, server string, self links
 		if resp.Unreadable > unreadable {
 			unreadable = resp.Unreadable
 		}
+		damaged = max(damaged, resp.Damaged)
 		for _, r := range resp.Repos {
 			r.Repo, r.SHA, r.Ref = linkserver.CleanName(r.Repo, 256), linkserver.CleanName(r.SHA, 128), linkserver.CleanName(r.Ref, 256)
 			id := r.Repo + "@" + shortCommit(r.SHA)
@@ -307,8 +308,11 @@ func (h *Handler) crossFromServer(ctx context.Context, server string, self links
 		}
 	}
 	part := fmt.Sprintf("link server: %d site(s) from %d of %d uploaded repositories", sites, len(seen), searched)
-	if unreadable > 0 {
-		part += fmt.Sprintf(", %d NOT READABLE with this token", unreadable)
+	if unreadable > damaged {
+		part += fmt.Sprintf(", %d NOT READABLE with this token", unreadable-damaged)
+	}
+	if damaged > 0 {
+		part += fmt.Sprintf(", %d NOT SEARCHED: the server has lost their upload, push them again", damaged)
 	}
 	return part
 }

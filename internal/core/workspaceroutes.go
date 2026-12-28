@@ -822,9 +822,7 @@ func (h *Handler) routeCallers(ctx context.Context, server string, routes []serv
 	if resp.Boundaries.Without > 0 {
 		scope += fmt.Sprintf("; %d of them uploaded without %s calls (an older prism), not searched", resp.Boundaries.Without, proto)
 	}
-	if resp.Unreadable > 0 {
-		scope += fmt.Sprintf("; %d uploaded repositories NOT READABLE with this token, not searched", resp.Unreadable)
-	}
+	scope += notSearched(resp.Unreadable, resp.Damaged)
 	return lines, repos, scope
 }
 

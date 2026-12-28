@@ -210,10 +210,7 @@ func (h *Handler) serverDeclarations(ctx context.Context, q lookupQuery) string 
 	if err != nil {
 		return fmt.Sprintf("Link server %s not reached (%v): repositories only it knows were not searched.", h.Cfg.WorkspaceServer, err)
 	}
-	hidden := ""
-	if ans.Unreadable > 0 {
-		hidden = fmt.Sprintf(" %d uploaded repositories are not readable with this token and were not searched.", ans.Unreadable)
-	}
+	hidden := leftOut(ans.Unreadable, ans.Damaged)
 	var parts []string
 	for _, r := range ans.Repos {
 		sha := r.SHA
@@ -298,14 +295,14 @@ func (h *Handler) serverRoute(ctx context.Context, name string) string {
 	defer cancel()
 	self := linkbundle.LocalRepoName(h.Root)
 	var lines []string
-	hidden := 0
+	hidden, damaged := 0, 0
 	var defErr error
 	define := cachedDefine(rctx, h.Cfg.WorkspaceServer, &defErr)
 	served := func(key, service string) (found bool) {
 		var repos []linkserver.RepoDefs
 		for _, k := range append(keysServing(key), newSettingResolver(define).otherNames(key)...) {
 			ans := define(k)
-			hidden = max(hidden, ans.Unreadable)
+			hidden, damaged = max(hidden, ans.Unreadable), max(damaged, ans.Damaged)
 			repos = append(repos, ans.Repos...)
 		}
 		for _, r := range repos {
@@ -387,7 +384,7 @@ func (h *Handler) serverRoute(ctx context.Context, name string) string {
 	}
 	tail := ""
 	if hidden > 0 {
-		tail = fmt.Sprintf(" %d uploaded repositories are not readable with this token and were not searched.", hidden)
+		tail = leftOut(hidden, damaged)
 	}
 	if len(lines) == 0 && !sure {
 		return ""
@@ -439,4 +436,15 @@ func shortReason(why string) string {
 		return why[:i]
 	}
 	return why
+}
+
+// leftOut is notSearched as sentences.
+func leftOut(unreadable, damaged int) (s string) {
+	if n := unreadable - damaged; n > 0 {
+		s += fmt.Sprintf(" %d uploaded repositories are not readable with this token and were not searched.", n)
+	}
+	if damaged > 0 {
+		s += fmt.Sprintf(" %d uploaded repositories were not searched: the server has lost their upload, push them again.", damaged)
+	}
+	return s
 }

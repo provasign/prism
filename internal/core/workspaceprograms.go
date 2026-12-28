@@ -71,9 +71,7 @@ func (h *Handler) namedUses(ctx context.Context, server string, r servedRoute, o
 		lines = append([]string{fmt.Sprintf("// %s%s, matched by the %s, not resolved by a compiler:", what, r.Name, matchedBy(r.Key))}, lines...)
 	}
 	scope = fmt.Sprintf("%s%s: %d in %d of %d uploaded repositories", what, r.Name, sites, len(repos), resp.Searched)
-	if resp.Unreadable > 0 {
-		scope += fmt.Sprintf("; %d uploaded repositories NOT READABLE with this token, not searched", resp.Unreadable)
-	}
+	scope += notSearched(resp.Unreadable, resp.Damaged)
 	return lines, repos, scope
 }
 

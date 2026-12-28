@@ -4,7 +4,6 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"strconv"
@@ -66,16 +65,27 @@ func (s *Store) Refresh(ctx context.Context) error {
 		seen[sl] = true
 		slugs = append(slugs, sl)
 	}
-	if err := s.reread(ctx, slugs, false); err != nil {
+	if err := s.reread(ctx, slugs); err != nil {
 		return err
 	}
-	s.mu.Lock()
+	// One that was not listed is gone, or was uploaded since the listing.
+	var unlisted []string
+	s.mu.RLock()
 	for sl := range s.repos {
 		if !seen[sl] {
-			s.dropEntryLocked(sl)
+			unlisted = append(unlisted, sl)
 		}
 	}
-	s.mu.Unlock()
+	s.mu.RUnlock()
+	s.badRefs.Range(func(sl, _ any) bool {
+		if !seen[sl.(string)] {
+			unlisted = append(unlisted, sl.(string))
+		}
+		return true
+	})
+	if err := s.reread(ctx, unlisted); err != nil {
+		return err
+	}
 	s.logMu.Lock()
 	s.lastFull = time.Now()
 	s.logMu.Unlock()
@@ -83,8 +93,10 @@ func (s *Store) Refresh(ctx context.Context) error {
 }
 
 // reread reads the refs of the named repositories and updates the catalog.
-// With dropMissing, a repository whose refs are gone is removed.
-func (s *Store) reread(ctx context.Context, slugs []string, dropMissing bool) error {
+// A repository whose refs are gone is removed from it. Each is read and
+// replaced under lockRefs: an upload of this process between the two would
+// be undone, for as long as nothing else changes the repository.
+func (s *Store) reread(ctx context.Context, slugs []string) error {
 	sem := make(chan struct{}, 64)
 	var wg sync.WaitGroup
 	var mu sync.Mutex
@@ -97,39 +109,13 @@ func (s *Store) reread(ctx context.Context, slugs []string, dropMissing bool) er
 		wg.Add(1)
 		go func(sl string) {
 			defer func() { <-sem; wg.Done() }()
-			s.mu.RLock()
-			old := s.repos[sl]
-			s.mu.RUnlock()
-			tag := ""
-			if old != nil {
-				tag = old.etag
-			}
-			data, etag, err := s.blob.Get(ctx, sl+"/refs.json", tag)
-			switch {
-			case errors.Is(err, ErrNotModified):
-				return
-			case errors.Is(err, ErrNotFound):
-				if dropMissing {
-					s.mu.Lock()
-					s.dropEntryLocked(sl)
-					s.mu.Unlock()
-				}
-				return
-			case err != nil:
+			if err := s.rereadOne(ctx, sl); err != nil {
 				mu.Lock()
 				if first == nil {
 					first = err
 				}
 				mu.Unlock()
-				return
 			}
-			var r refsFile
-			if json.Unmarshal(data, &r) != nil {
-				return
-			}
-			s.mu.Lock()
-			s.setEntryLocked(sl, r, etag, true)
-			s.mu.Unlock()
 		}(sl)
 	}
 	wg.Wait()
@@ -137,6 +123,45 @@ func (s *Store) reread(ctx context.Context, slugs []string, dropMissing bool) er
 		first = ctx.Err()
 	}
 	return first
+}
+
+func (s *Store) rereadOne(ctx context.Context, sl string) error {
+	defer s.lockRefs(sl)()
+	tag := ""
+	old := s.entry(sl)
+	if old != nil {
+		tag = old.etag
+	}
+	data, etag, err := s.blob.Get(ctx, refsKey(sl), tag)
+	switch {
+	case errors.Is(err, ErrNotModified):
+		return nil
+	case errors.Is(err, ErrNotFound):
+		s.badRefs.Delete(sl)
+		if old == nil {
+			return nil
+		}
+		if err := s.present(ctx); err != nil {
+			return err // not the repository is gone, but the storage
+		}
+		s.mu.Lock()
+		s.dropEntryLocked(sl)
+		s.mu.Unlock()
+		return nil
+	case err != nil:
+		return err
+	}
+	r, ok := parseRefs(data)
+	if ok {
+		s.badRefs.Delete(sl)
+		s.catalogue(sl, r, etag)
+		return nil
+	}
+	s.noteDamaged(refsKey(sl))
+	if old == nil {
+		s.badRefs.Store(sl, true) // else it is answered from as it was
+	}
+	return nil
 }
 
 // RefreshChanges re-reads the repositories named by change markers this
@@ -181,7 +206,7 @@ func (s *Store) RefreshChanges(ctx context.Context) error {
 	for sl := range changed {
 		slugs = append(slugs, sl)
 	}
-	if err := s.reread(ctx, slugs, true); err != nil {
+	if err := s.reread(ctx, slugs); err != nil {
 		return err
 	}
 	// Seen only once the repositories were re-read, so a failed read is

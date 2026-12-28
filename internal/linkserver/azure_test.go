@@ -27,16 +27,9 @@ func TestAzureBlobAgainstARealServer(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	blobContract(t, b)
-	s1, err := OpenStore(ctx, b, Options{Keep: 5})
-	if err != nil {
-		t.Fatal(err)
-	}
-	s2, err := OpenStore(ctx, b, Options{Keep: 5})
-	if err != nil {
-		t.Fatal(err)
-	}
-	replicaContract(t, s1, s2)
+	gone := *b
+	gone.container = "prism-no-such-container"
+	serverContract(t, b, &gone)
 }
 
 // ensureAzureContainer creates the container (an existing one is fine).

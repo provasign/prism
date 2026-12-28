@@ -22,13 +22,13 @@ brew install provasign/tap/prism
 **macOS or Linux**
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/provasign/prism/v2.25.2/install.sh | VERSION=v2.25.2 bash
+curl -fsSL https://raw.githubusercontent.com/provasign/prism/v2.26.0/install.sh | VERSION=v2.26.0 bash
 ```
 
 **Windows PowerShell**
 
 ```powershell
-$env:VERSION="v2.25.2"; irm https://raw.githubusercontent.com/provasign/prism/v2.25.2/install.ps1 | iex
+$env:VERSION="v2.26.0"; irm https://raw.githubusercontent.com/provasign/prism/v2.26.0/install.ps1 | iex
 ```
 
 See [installer checks and options](docs/SETUP.md#standalone-installer) for checksum verification, provenance and install paths.

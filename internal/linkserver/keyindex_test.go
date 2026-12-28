@@ -123,7 +123,7 @@ func scanCurrent(t *testing.T, s *Store, want map[string]string, allow Allow, hi
 		if sha == "" {
 			continue
 		}
-		bd, _, err := s.blob.Get(ctx, bundleKey(refs.Repo, sha), "")
+		bd, _, err := s.blob.Get(ctx, bundleKey(slug(refs.Repo), sha), "")
 		if err != nil {
 			continue
 		}
@@ -191,7 +191,7 @@ func checkAgainstScan(t *testing.T, s *Store, step string) {
 			for _, q := range [][2]string{
 				{fmt.Sprintf("go:example.org/r%02d#T%d.M%d", d, d%3, d), ""},
 				{"", fmt.Sprintf("T%d.M%d", d%3, d)}, {"", fmt.Sprintf("M%d", d)}} {
-				got, gh := s.DefineFor(ctx, q[0], q[1], allow)
+				got, gh, _ := s.DefineFor(ctx, q[0], q[1], allow)
 				want, wh := scanDefine(t, s, q[0], q[1], allow)
 				if !reflect.DeepEqual(got, want) || gh != wh {
 					g, _ := json.Marshal(got)
@@ -380,7 +380,7 @@ func TestQueryReadsOnlyRepositoriesWithHits(t *testing.T) {
 	if n, bytes := blob.ranges.Load(), blob.rangeBytes.Load(); n != 4 || bytes > 2000 {
 		t.Fatalf("the query made %d ranged reads of %d bytes; want 4 (sites and head of 2 repositories), small", n, bytes)
 	}
-	defs, _ := s.DefineFor(ctx, "", "F17", nil)
+	defs, _, _ := s.DefineFor(ctx, "", "F17", nil)
 	if len(defs) != 200 {
 		t.Fatalf("define by name: %d repositories, want 200", len(defs))
 	}

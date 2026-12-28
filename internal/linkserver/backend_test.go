@@ -87,7 +87,6 @@ func blobContract(t *testing.T, b Blob) {
 	if got, _, _ := b.Get(ctx, "r/refs.json", ""); string(got) != "3" {
 		t.Fatalf("after the lost swap: %q", got)
 	}
-	_ = t2
 	keys, err := b.List(ctx, "r/")
 	if err != nil || fmt.Sprint(keys) != "[r/a.json r/refs.json]" {
 		t.Fatalf("list: %v %v", keys, err)
@@ -101,7 +100,12 @@ func blobContract(t *testing.T, b Blob) {
 	if keys, _ := b.List(ctx, "r/"); fmt.Sprint(keys) != "[r/refs.json]" {
 		t.Fatalf("list after delete: %v", keys)
 	}
-	_ = b.Delete(ctx, "r/refs.json")
+	if err := b.Delete(ctx, "r/refs.json"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := b.PutIf(ctx, "r/refs.json", []byte(`5`), t2); !errors.Is(err, ErrConflict) {
+		t.Fatalf("swap of a deleted object: %v", err)
+	}
 }
 
 // replicaContract: two stores on one backend.

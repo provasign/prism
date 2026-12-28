@@ -56,12 +56,12 @@ func keyHash(kind uint64, v string) uint64 {
 	return h ^ kind
 }
 
-func keysKey(repo, sha, digest string) string {
+func keysKey(sl, sha, digest string) string {
 	d := strings.Trim(digest, `"`)
 	if len(d) > 16 {
 		d = d[:16]
 	}
-	return slug(repo) + "/" + slug(sha) + "." + slug(d) + ".keys"
+	return sl + "/" + slug(sha) + "." + slug(d) + ".keys"
 }
 
 // keysOfCommit reports whether an object name (within a repository) is a
@@ -132,7 +132,7 @@ func buildKeys(ix *indexed) ([]byte, *keyTable) {
 
 	head := ix.bundle
 	head.Refs, head.Defs = nil, nil
-	headJSON, err := json.Marshal(head)
+	headJSON, err := plainJSON(head)
 	if err != nil {
 		return nil, nil
 	}
@@ -176,7 +176,7 @@ func buildKeys(ix *indexed) ([]byte, *keyTable) {
 					text = cache[p]
 				}
 				if text == nil {
-					text, _ = json.Marshal(item(p))
+					text, _ = plainJSON(item(p))
 					if cache != nil {
 						cache[p] = text
 					}
@@ -281,6 +281,9 @@ func (c *rangeCache) get(key string) ([]byte, bool) {
 func (c *rangeCache) put(key string, data []byte) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	if c.max > 0 && len(data) > c.max {
+		return // it would push out everything and still not fit
+	}
 	if c.items == nil {
 		c.items = map[string]*cachedRange{}
 	}
@@ -455,6 +458,13 @@ func (s *Store) keyedSummary(ctx context.Context, keys string) *summary {
 
 // keyedHead reads the bundle's fields other than refs and defs.
 func (s *Store) keyedHead(ctx context.Context, sm *summary) (*Bundle, bool) {
+	if sm.tab.headLen > smallObject {
+		leave, err := s.bigLoads.enter(ctx, 1)
+		if err != nil {
+			return nil, false
+		}
+		defer leave()
+	}
 	data, err := s.readRange(ctx, sm.keys, int64(sm.tab.headOff), int64(sm.tab.headLen))
 	if err != nil {
 		return nil, false

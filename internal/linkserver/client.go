@@ -14,6 +14,7 @@ import (
 	"net/url"
 	"os"
 	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
@@ -306,8 +307,77 @@ var acceptsUpTo = regexp.MustCompile(`\(up to (\d+)\)`)
 // AskConsumers asks a server who references keys.
 func AskConsumers(ctx context.Context, server string, req ConsumersRequest) (ConsumersResponse, error) {
 	var resp ConsumersResponse
+	req.Folded = true
 	err := post(ctx, server, "/link/consumers", req, &resp)
+	if n := len(req.Keys); n > 1 && tooLarge(err) {
+		// The answer to all of them is: ask for half at a time.
+		one, two := req, req
+		one.Keys, two.Keys = req.Keys[:n/2], req.Keys[n/2:]
+		a, err := AskConsumers(ctx, server, one)
+		if err != nil {
+			return a, err
+		}
+		b, err := AskConsumers(ctx, server, two)
+		if err != nil {
+			return b, err
+		}
+		return a.with(b), nil
+	}
+	for i := range resp.Repos {
+		resp.Repos[i].expand()
+	}
 	return resp, err
+}
+
+func tooLarge(err error) bool {
+	var st *statusError
+	return errors.As(err, &st) && st.code == http.StatusRequestEntityTooLarge
+}
+
+// with is the answer to the keys of both.
+func (r ConsumersResponse) with(o ConsumersResponse) ConsumersResponse {
+	r.Searched, r.Unreadable, r.Damaged = max(r.Searched, o.Searched), max(r.Unreadable, o.Unreadable), max(r.Damaged, o.Damaged)
+	if r.Boundaries == nil {
+		r.Boundaries = o.Boundaries
+	} else if o.Boundaries != nil {
+		r.Boundaries = &BoundaryCoverage{Without: max(r.Boundaries.Without, o.Boundaries.Without)}
+	}
+	at := map[string]int{}
+	for i := range r.Repos {
+		at[r.Repos[i].Repo+"\x00"+r.Repos[i].SHA] = i
+	}
+	for _, rs := range o.Repos {
+		i, met := at[rs.Repo+"\x00"+rs.SHA]
+		if !met {
+			r.Repos = append(r.Repos, rs)
+			continue
+		}
+		have := &r.Repos[i]
+		pos := make([]int, len(rs.Dependencies)+1) // of its dependencies in the joined list, from 1
+		for j, d := range rs.Dependencies {
+			for k := range have.Dependencies {
+				if have.Dependencies[k] == d {
+					pos[j+1] = k + 1
+				}
+			}
+			if pos[j+1] == 0 {
+				have.Dependencies = append(have.Dependencies, d)
+				pos[j+1] = len(have.Dependencies)
+			}
+		}
+		for _, st := range rs.Sites {
+			if st.Dep > 0 && st.Dep < len(pos) {
+				st.Dep = pos[st.Dep]
+			}
+			have.Sites = append(have.Sites, st)
+		}
+		if have.Requires == "" {
+			have.Requires = rs.Requires
+		}
+		sortSites(have.Sites)
+	}
+	sort.SliceStable(r.Repos, func(i, j int) bool { return r.Repos[i].Repo < r.Repos[j].Repo })
+	return r
 }
 
 // DefineAnswer is a define reply: the declaring repositories, and how many
@@ -315,6 +385,7 @@ func AskConsumers(ctx context.Context, server string, req ConsumersRequest) (Con
 type DefineAnswer struct {
 	Repos      []RepoDefs `json:"repos"`
 	Unreadable int        `json:"unreadable,omitempty"`
+	Damaged    int        `json:"damaged,omitempty"` // of these, how many the server's storage has lost
 }
 
 // AskDefine asks a server where key is declared.
@@ -323,6 +394,10 @@ func AskDefine(ctx context.Context, server, key string) (DefineAnswer, error) {
 	err := post(ctx, server, "/link/define", map[string]string{"key": key}, &resp)
 	return resp, err
 }
+
+// MaxConsumerKeys is how many keys one consumers request may name; Prism
+// sends at most 2,000.
+const MaxConsumerKeys = 20000
 
 // MaxDefineKeys is how many keys one define request may name.
 const MaxDefineKeys = 200
@@ -334,7 +409,21 @@ func AskDefineMany(ctx context.Context, server string, keys []string) (answers m
 	var resp struct {
 		Answers map[string]DefineAnswer `json:"answers"`
 	}
-	if err := post(ctx, server, "/link/define", map[string][]string{"keys": keys}, &resp); err != nil {
+	err = post(ctx, server, "/link/define", map[string][]string{"keys": keys}, &resp)
+	if n := len(keys); n > 1 && tooLarge(err) {
+		answers = map[string]DefineAnswer{}
+		for _, half := range [][]string{keys[:n/2], keys[n/2:]} {
+			part, many, err := AskDefineMany(ctx, server, half)
+			if err != nil || !many {
+				return nil, many, err
+			}
+			for k, a := range part {
+				answers[k] = a
+			}
+		}
+		return answers, true, nil
+	}
+	if err != nil {
 		return nil, true, err
 	}
 	return resp.Answers, resp.Answers != nil, nil

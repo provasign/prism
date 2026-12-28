@@ -189,6 +189,10 @@ own accepts it, so an image.repository set to either works.
 - {{ .Values.server.auditLog | quote }}
 {{- if .Values.server.trustProxy }}
 - --trust-proxy
+{{- if ne (toString .Values.server.proxyHops) "" }}
+- --proxy-hops
+- {{ .Values.server.proxyHops | quote }}
+{{- end }}
 {{- end }}
 {{- range .Values.server.extraArgs }}
 - {{ . | quote }}

@@ -1,7 +1,9 @@
 package linkserver
 
 import (
+	"context"
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -33,6 +35,10 @@ type ServerOptions struct {
 	ServiceMap string
 	// TrustProxy takes the client address from X-Forwarded-For.
 	TrustProxy bool
+	// ProxyHops is how many proxies of yours a request passes; 0 means one.
+	// Each adds the address it was called from at the end of the header;
+	// what is before those is the caller's own word.
+	ProxyHops int
 	// AccessChecks, when an access webhook is in use, reports its counts
 	// for /metrics (WebhookAuth.AccessChecks).
 	AccessChecks func() (allowed, denied, failed, cached int64)
@@ -43,7 +49,13 @@ type Server struct {
 	store   *Store
 	opt     ServerOptions
 	limiter *limiter
-	uploads gate // by uncompressed size, in the works at once
+	bodies  gate   // uploads received, by their size on the wire
+	uploads gate   // by uncompressed size, in the works at once
+	asking  gate   // large question bodies, by size
+	sending gate   // encoded answers not yet taken by their askers, by size
+	senders shares // of bodies, for each token
+	readers shares // of sending
+	good    knownGood
 	Metrics *Metrics
 	auditMu sync.Mutex
 }
@@ -59,7 +71,10 @@ func NewServer(s *Store, o ServerOptions) *Server {
 	if o.Log == nil {
 		o.Log = slog.New(slog.NewTextHandler(io.Discard, nil))
 	}
-	srv := &Server{store: s, opt: o, Metrics: newMetrics(s), uploads: gate{max: max(o.MaxBundleBytes, 64<<20)}}
+	srv := &Server{store: s, opt: o, Metrics: newMetrics(s), uploads: gate{max: max(o.MaxBundleBytes, 64<<20)}, bodies: gate{max: 4 * max(o.MaxBundleBytes, 64<<20)}, asking: gate{max: maxQuestion}, sending: gate{max: sendingRoom}}
+	if s.Log == nil {
+		s.Log = o.Log
+	}
 	srv.Metrics.access = o.AccessChecks
 	if o.Rate > 0 {
 		srv.limiter = newLimiter(o.Rate, math.Max(1, 2*o.Rate))
@@ -105,6 +120,14 @@ type call struct {
 	repos, unreadable int
 	bytesIn           int64
 	note              string
+	release           []func() // the room the request holds
+}
+
+func (c *call) done() {
+	for _, f := range c.release {
+		f()
+	}
+	c.release = nil
 }
 
 type apiFunc func(w http.ResponseWriter, r *http.Request, c *call)
@@ -131,9 +154,14 @@ func (r *recorder) Write(b []byte) (int, error) {
 
 func (srv *Server) clientAddr(r *http.Request) string {
 	if srv.opt.TrustProxy {
-		if f := r.Header.Get("X-Forwarded-For"); f != "" {
-			first, _, _ := strings.Cut(f, ",")
-			return strings.TrimSpace(first)
+		hops := strings.Split(strings.Join(r.Header.Values("X-Forwarded-For"), ","), ",")
+		if i := len(hops) - max(srv.opt.ProxyHops, 1); i >= 0 {
+			if a := strings.TrimSpace(hops[i]); a != "" && len(a) <= 64 {
+				if host, _, err := net.SplitHostPort(a); err == nil {
+					a = host // some proxies add the port, another one each time
+				}
+				return strings.Trim(a, "[]")
+			}
 		}
 	}
 	host, _, err := net.SplitHostPort(r.RemoteAddr)
@@ -169,25 +197,24 @@ func (srv *Server) api(endpoint string, h apiFunc) http.Handler {
 					reply(rec, http.StatusInternalServerError, map[string]string{"error": "internal error", "request": id})
 				}
 			}
+			c.done()
 			srv.finish(endpoint, id, addr, r, rec, c, time.Since(start))
 		}()
-		p, err := srv.opt.Auth.Authenticate(r)
-		if errors.Is(err, ErrAccessCheck) {
+		p, err := srv.authenticate(r, addr)
+		switch {
+		case errors.Is(err, errTooManyGuesses):
+			srv.Metrics.authFailure()
+			srv.rateLimited(rec)
+			return
+		case errors.Is(err, ErrAccessCheck):
 			// The platform that decides access did not answer: refuse,
 			// and say it is not the caller's credential that failed.
 			c.note = "access check failed"
 			rec.Header().Set("Retry-After", "5")
 			reply(rec, http.StatusServiceUnavailable, map[string]string{"error": err.Error()})
 			return
-		}
-		if err != nil {
+		case err != nil:
 			srv.Metrics.authFailure()
-			// Unauthenticated callers share one bucket per address, so
-			// guessing tokens is rate limited too.
-			if srv.limiter != nil && !srv.limiter.allow("addr:"+addr) {
-				srv.rateLimited(rec)
-				return
-			}
 			reply(rec, http.StatusUnauthorized, map[string]string{"error": err.Error()})
 			return
 		}
@@ -198,6 +225,83 @@ func (srv *Server) api(endpoint string, h apiFunc) http.Handler {
 		}
 		h(rec, r, c)
 	})
+}
+
+var errTooManyGuesses = errors.New("too many requests with a bad token from this address")
+
+// authenticate checks a request's credential. Bad ones use up a bucket the
+// callers of one address share, and once it is empty a credential is refused
+// without being looked at: an answer that told the right one from the wrong
+// ones would leave guessing as fast as before. One that was good lately is
+// still taken, so that a neighbour's bad token does not lock others out.
+func (srv *Server) authenticate(r *http.Request, addr string) (*Principal, error) {
+	if srv.limiter == nil {
+		return srv.opt.Auth.Authenticate(r)
+	}
+	cred, bucket := sha256.Sum256([]byte(bearer(r))), "addr:"+addr
+	known := srv.good.has(cred)
+	if !known {
+		if !srv.limiter.begin(r.Context(), bucket) {
+			return nil, errTooManyGuesses
+		}
+	}
+	bad := false
+	if !known {
+		defer func() { srv.limiter.end(bucket, bad) }()
+	}
+	p, err := srv.opt.Auth.Authenticate(r)
+	bad = err != nil && !errors.Is(err, ErrAccessCheck)
+	switch {
+	case err == nil:
+		srv.good.add(cred)
+	case known && bad: // revoked or expired
+		srv.good.drop(cred)
+		if !srv.limiter.allow(bucket) {
+			return nil, errTooManyGuesses
+		}
+	}
+	return p, err
+}
+
+// knownGood remembers the credentials that were accepted lately, as hashes.
+// It only spares them the limit on bad ones; each is checked all the same.
+type knownGood struct {
+	mu sync.Mutex
+	at map[[32]byte]time.Time
+}
+
+const (
+	goodFor  = time.Hour
+	goodMost = 50000
+)
+
+func (g *knownGood) has(c [32]byte) bool {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	at, ok := g.at[c]
+	return ok && time.Since(at) < goodFor
+}
+
+func (g *knownGood) add(c [32]byte) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	if g.at == nil {
+		g.at = map[[32]byte]time.Time{}
+	}
+	if _, ok := g.at[c]; !ok && len(g.at) >= goodMost {
+		for k, at := range g.at {
+			if time.Since(at) >= goodFor || len(g.at) > goodMost*9/10 {
+				delete(g.at, k)
+			}
+		}
+	}
+	g.at[c] = time.Now()
+}
+
+func (g *knownGood) drop(c [32]byte) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	delete(g.at, c)
 }
 
 func (srv *Server) rateLimited(w http.ResponseWriter) {
@@ -282,6 +386,11 @@ func decode(w http.ResponseWriter, r *http.Request, limit int64, c *call, v any)
 }
 
 func (srv *Server) handleUpload(w http.ResponseWriter, r *http.Request, c *call) {
+	if !c.p.uploads() {
+		// Before anything is read: the body is the caller's to choose.
+		reply(w, http.StatusForbidden, map[string]string{"error": fmt.Sprintf("token %q may not upload", c.p.Name)})
+		return
+	}
 	var b Bundle
 	leave, ok := srv.readUpload(w, r, c, &b)
 	if !ok {
@@ -306,6 +415,10 @@ func (srv *Server) handleUpload(w http.ResponseWriter, r *http.Request, c *call)
 			reply(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
 			return
 		}
+		if errors.Is(err, errBusy) {
+			busy(w, err)
+			return
+		}
 		srv.storageFailed(w, c, "upload", err)
 		return
 	}
@@ -322,18 +435,27 @@ func (srv *Server) storageFailed(w http.ResponseWriter, c *call, what string, er
 	reply(w, http.StatusInternalServerError, map[string]string{"error": what + " failed: the server's storage did not take it; its log says why"})
 }
 
-func (srv *Server) deleteFailed(w http.ResponseWriter, c *call, err error) {
+func busy(w http.ResponseWriter, err error) {
+	w.Header().Set("Retry-After", "5")
+	reply(w, http.StatusServiceUnavailable, map[string]string{"error": err.Error()})
+}
+
+func (srv *Server) deleteFailed(w http.ResponseWriter, c *call, what string, err error) {
+	if errors.Is(err, errBusy) {
+		busy(w, err)
+		return
+	}
 	if msg := err.Error(); strings.HasPrefix(msg, "no repository ") || strings.HasPrefix(msg, "no commit ") {
 		reply(w, http.StatusNotFound, map[string]string{"error": msg})
 		return
 	}
-	srv.storageFailed(w, c, "delete", err)
+	srv.storageFailed(w, c, what, err)
 }
 
 // isClientError tells a bad bundle (400) from a storage failure (500).
 func isClientError(err error) bool {
 	msg := err.Error()
-	for _, s := range []string{"bundle needs", "uncommitted changes", "newer than this server", "stored under the same key", "bundle field"} {
+	for _, s := range []string{"bundle needs", "uncommitted changes", "newer than this server", "bundle field"} {
 		if strings.Contains(msg, s) {
 			return true
 		}
@@ -341,18 +463,44 @@ func isClientError(err error) bool {
 	return false
 }
 
+// maxQuestion is the size of the largest question; those over smallQuestion
+// go one after another, from their first byte to their answer.
+const (
+	maxQuestion   = 8 << 20
+	smallQuestion = 512 << 10
+	questionTime  = 20 * time.Second // for a large one to arrive
+)
+
 func (srv *Server) handleConsumers(w http.ResponseWriter, r *http.Request, c *call) {
+	limit := int64(smallQuestion)
+	if r.ContentLength < 0 || r.ContentLength > smallQuestion {
+		limit = maxQuestion
+		ctx, cancel := context.WithTimeout(r.Context(), answerWait)
+		leave, err := srv.asking.enter(ctx, maxQuestion)
+		cancel()
+		if err != nil {
+			busy(w, errAnswersBusy)
+			return
+		}
+		c.release = append(c.release, leave)
+		_ = http.NewResponseController(w).SetReadDeadline(time.Now().Add(questionTime))
+	}
 	var req ConsumersRequest
-	if !decode(w, r, 8<<20, c, &req) {
+	if !decode(w, r, limit, c, &req) {
 		return
 	}
-	ctx, unread := collectReadErrors(r.Context())
+	if len(req.Keys) > MaxConsumerKeys {
+		reply(w, http.StatusBadRequest, map[string]string{"error": fmt.Sprintf("a request may name %d keys; this one has %d", MaxConsumerKeys, len(req.Keys))})
+		return
+	}
+	ctx, unread, done := startReading(r.Context())
+	c.release = append(c.release, done)
 	resp := srv.store.ConsumersFor(ctx, req, c.p.CanRead)
 	if srv.failed(w, c, unread) {
 		return
 	}
 	c.repos, c.unreadable = len(resp.Repos), resp.Unreadable
-	reply(w, http.StatusOK, resp)
+	srv.answer(w, r, c, resp)
 }
 
 func (srv *Server) handleDefine(w http.ResponseWriter, r *http.Request, c *call) {
@@ -364,22 +512,18 @@ func (srv *Server) handleDefine(w http.ResponseWriter, r *http.Request, c *call)
 	if !decode(w, r, 1<<20, c, &req) {
 		return
 	}
-	ctx, unread := collectReadErrors(r.Context())
+	ctx, unread, done := startReading(r.Context())
+	c.release = append(c.release, done)
 	if len(req.Keys) > 0 {
 		if len(req.Keys) > MaxDefineKeys {
 			reply(w, http.StatusBadRequest, map[string]string{"error": fmt.Sprintf("a request may name %d keys; this one has %d", MaxDefineKeys, len(req.Keys))})
 			return
 		}
-		answers := make(map[string]DefineAnswer, len(req.Keys))
+		answers := srv.store.DefineMany(ctx, req.Keys, c.p.CanRead)
 		found := map[string]bool{}
-		for _, k := range req.Keys {
-			if r.Context().Err() != nil {
-				return
-			}
-			repos, hidden := srv.store.DefineFor(ctx, k, "", c.p.CanRead)
-			answers[k] = DefineAnswer{Repos: repos, Unreadable: hidden}
-			c.unreadable = max(c.unreadable, hidden)
-			for _, x := range repos {
+		for _, a := range answers {
+			c.unreadable = max(c.unreadable, a.Unreadable)
+			for _, x := range a.Repos {
 				found[x.Repo] = true
 			}
 		}
@@ -387,10 +531,10 @@ func (srv *Server) handleDefine(w http.ResponseWriter, r *http.Request, c *call)
 			return
 		}
 		c.repos = len(found)
-		reply(w, http.StatusOK, map[string]any{"answers": answers})
+		srv.answer(w, r, c, map[string]any{"answers": answers})
 		return
 	}
-	repos, hidden := srv.store.DefineFor(ctx, req.Key, req.Name, c.p.CanRead)
+	repos, hidden, damaged := srv.store.DefineFor(ctx, req.Key, req.Name, c.p.CanRead)
 	if srv.failed(w, c, unread) {
 		return
 	}
@@ -399,7 +543,10 @@ func (srv *Server) handleDefine(w http.ResponseWriter, r *http.Request, c *call)
 	if hidden > 0 {
 		out["unreadable"] = hidden
 	}
-	reply(w, http.StatusOK, out)
+	if damaged > 0 {
+		out["damaged"] = damaged
+	}
+	srv.answer(w, r, c, out)
 }
 
 // RepoSummary is one row of GET /link/repos.
@@ -436,7 +583,7 @@ func (srv *Server) handleDelete(w http.ResponseWriter, r *http.Request, c *call)
 	}
 	if req.SHA != "" {
 		if err := srv.store.DeleteCommit(r.Context(), req.Repo, req.SHA); err != nil {
-			srv.deleteFailed(w, c, err)
+			srv.deleteFailed(w, c, "delete", err)
 			return
 		}
 		reply(w, http.StatusOK, map[string]any{"deleted": req.Repo + "@" + req.SHA})
@@ -444,7 +591,7 @@ func (srv *Server) handleDelete(w http.ResponseWriter, r *http.Request, c *call)
 	}
 	n, err := srv.store.DeleteRepo(r.Context(), req.Repo)
 	if err != nil {
-		srv.deleteFailed(w, c, err)
+		srv.deleteFailed(w, c, "delete", err)
 		return
 	}
 	reply(w, http.StatusOK, map[string]any{"deleted": req.Repo, "objects": n})
@@ -467,23 +614,19 @@ func (srv *Server) handlePrune(w http.ResponseWriter, r *http.Request, c *call) 
 		reply(w, http.StatusBadRequest, map[string]string{"error": "keep must be at least 1"})
 		return
 	}
-	repos := []string{req.Repo}
+	deleted := map[string][]string{}
+	var err error
 	if req.Repo == "" {
-		repos = nil
-		for _, s := range srv.store.Repos() {
-			repos = append(repos, s.Repo)
+		deleted, err = srv.store.PruneAll(r.Context(), req.Keep)
+	} else {
+		var gone []string
+		if gone, err = srv.store.Prune(r.Context(), req.Repo, req.Keep); len(gone) > 0 {
+			deleted[req.Repo] = gone
 		}
 	}
-	deleted := map[string][]string{}
-	for _, repo := range repos {
-		d, err := srv.store.Prune(r.Context(), repo, req.Keep)
-		if err != nil {
-			srv.storageFailed(w, c, "prune", err)
-			return
-		}
-		if len(d) > 0 {
-			deleted[repo] = d
-		}
+	if err != nil {
+		srv.deleteFailed(w, c, "prune", err)
+		return
 	}
 	c.note = "pruned " + strconv.Itoa(len(deleted)) + " repositories"
 	reply(w, http.StatusOK, map[string]any{"deleted": deleted})
@@ -519,8 +662,9 @@ type limiter struct {
 }
 
 type bucket struct {
-	tokens float64
-	last   time.Time
+	tokens  float64
+	last    time.Time
+	pending int // begun and not ended
 }
 
 func newLimiter(rate, burst float64) *limiter {
@@ -530,10 +674,54 @@ func newLimiter(rate, burst float64) *limiter {
 func (l *limiter) allow(key string) bool {
 	l.mu.Lock()
 	defer l.mu.Unlock()
+	b := l.fill(key)
+	if b.tokens < 1 {
+		return false
+	}
+	b.tokens--
+	return true
+}
+
+// beginWait is how long a check waits for those before it from its address.
+const beginWait = 10 * time.Second
+
+// begin is for something that costs a token only if it fails, which end
+// says. No more are let begin at a time than could all fail; the others wait
+// for them. false when the tokens are gone.
+func (l *limiter) begin(ctx context.Context, key string) bool {
+	for deadline := time.Now().Add(beginWait); ; {
+		l.mu.Lock()
+		b := l.fill(key)
+		empty, free := b.tokens < 1, b.tokens-float64(b.pending) >= 1
+		if free {
+			b.pending++
+		}
+		l.mu.Unlock()
+		if free {
+			return true
+		}
+		if empty || time.Now().After(deadline) || !sleep(ctx, 10*time.Millisecond) {
+			return false
+		}
+	}
+}
+
+func (l *limiter) end(key string, failed bool) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	b := l.fill(key)
+	b.pending--
+	if failed {
+		b.tokens--
+	}
+}
+
+// fill returns a key's bucket as it is now. The caller holds mu.
+func (l *limiter) fill(key string) *bucket {
 	now := time.Now()
 	if now.Sub(l.swept) > time.Minute {
 		for k, b := range l.buckets {
-			if now.Sub(b.last) > 10*time.Minute {
+			if now.Sub(b.last) > 10*time.Minute && b.pending == 0 {
 				delete(l.buckets, k)
 			}
 		}
@@ -546,11 +734,7 @@ func (l *limiter) allow(key string) bool {
 	}
 	b.tokens = math.Min(l.burst, b.tokens+now.Sub(b.last).Seconds()*l.rate)
 	b.last = now
-	if b.tokens < 1 {
-		return false
-	}
-	b.tokens--
-	return true
+	return b
 }
 
 // ReopenFile is an audit destination that reopens its file on Reopen (call

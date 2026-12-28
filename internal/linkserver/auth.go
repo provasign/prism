@@ -83,6 +83,9 @@ func (p *Principal) CanUpload(repo string) bool {
 	return p != nil && matchAny(p.Upload, repo)
 }
 
+// uploads reports whether p may store anything at all.
+func (p *Principal) uploads() bool { return p != nil && len(p.Upload) > 0 }
+
 // CanRead reports whether p may read repo's sites and declarations.
 func (p *Principal) CanRead(repo string) bool {
 	if p != nil && p.readSet != nil {

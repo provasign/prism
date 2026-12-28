@@ -333,7 +333,7 @@ func TestDeleteCheckBackupRestore(t *testing.T) {
 		t.Fatalf("check of the restore: %d %d %+v %v", repos, bundles, problems, err)
 	}
 	// Check finds a ref pointing at a missing commit.
-	_ = restored.Delete(ctx, bundleKey("example.org/svc", "s1"))
+	_ = restored.Delete(ctx, bundleKey(slug("example.org/svc"), "s1"))
 	if _, _, problems, _ := r.Check(ctx); len(problems) == 0 || !strings.Contains(problems[0].Issue, "missing commit") {
 		t.Fatalf("check missed a dangling ref: %+v", problems)
 	}
@@ -490,7 +490,7 @@ func TestFormat4DowngradesAndCoverageArePerKind(t *testing.T) {
 		return s.ConsumersFor(context.Background(), ConsumersRequest{Keys: []string{key}}, func(string) bool { return true })
 	}
 	// The contract comes back with the route, cleaned of control characters.
-	defs, _ := s.DefineFor(context.Background(), "http:POST /y", "", func(string) bool { return true })
+	defs, _, _ := s.DefineFor(context.Background(), "http:POST /y", "", func(string) bool { return true })
 	withContract := 0
 	for _, rd := range defs {
 		for _, d := range rd.Defs {

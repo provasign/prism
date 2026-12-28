@@ -946,10 +946,23 @@ func (h *Handler) serverConsumers(ctx context.Context, server string, keys []str
 	if resp.Unreadable > 0 {
 		// The token may not read every uploaded repository: those were
 		// not searched, so the answer cannot claim completeness.
-		scope += fmt.Sprintf("; %d uploaded repositories NOT READABLE with this token, not searched", resp.Unreadable)
+		scope += notSearched(resp.Unreadable, resp.Damaged)
 		return lines, repos, scope, sites, production, false
 	}
 	return lines, repos, scope, sites, production, true
+}
+
+// notSearched says how many uploaded repositories an answer leaves out: the
+// token may not read them, or the server's storage has lost what they
+// uploaded (damaged, counted in unreadable too).
+func notSearched(unreadable, damaged int) (s string) {
+	if n := unreadable - damaged; n > 0 {
+		s += fmt.Sprintf("; %d uploaded repositories NOT READABLE with this token, not searched", n)
+	}
+	if damaged > 0 {
+		s += fmt.Sprintf("; %d uploaded repositories NOT SEARCHED: the server has lost their upload, push them again", damaged)
+	}
+	return s
 }
 
 func rootPaths(roots []workspace.Root) []string {
