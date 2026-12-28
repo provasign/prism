@@ -26,6 +26,9 @@ type Shape struct {
 type Type struct {
 	Name   string
 	Fields []string // "String customerId", "repeated CartItem items", "id: integer(int64)"
+	// How many more fields it has, and on the last type of a shape how many
+	// more types belong to that.
+	MoreFields, MoreTypes int
 }
 
 const (
@@ -57,10 +60,11 @@ func (s *Shape) Carries(name string) (takes, gives bool) {
 // fields name, each with the fields fieldsOf knows.
 func collectTypes(roots []string, fieldsOf func(name string) ([]string, bool)) []Type {
 	var out []Type
+	more := 0
 	seen := map[string]bool{}
 	add := func(expr string) {
 		for _, name := range word.FindAllString(expr, -1) {
-			if seen[name] || len(out) == maxShapeTypes {
+			if seen[name] {
 				continue
 			}
 			fields, ok := fieldsOf(name)
@@ -68,15 +72,20 @@ func collectTypes(roots []string, fieldsOf func(name string) ([]string, bool)) [
 				continue
 			}
 			seen[name] = true
-			if len(fields) > maxTypeFields {
-				fields = fields[:maxTypeFields]
+			if len(out) == maxShapeTypes {
+				more++
+				continue
+			}
+			left := 0
+			if n := len(fields) - maxTypeFields; n > 0 {
+				fields, left = fields[:maxTypeFields], n
 			}
 			for i, f := range fields {
 				if len(f) > maxFieldLen {
 					fields[i] = f[:maxFieldLen]
 				}
 			}
-			out = append(out, Type{Name: name, Fields: fields})
+			out = append(out, Type{Name: name, Fields: fields, MoreFields: left})
 		}
 	}
 	for _, r := range roots {
@@ -86,6 +95,9 @@ func collectTypes(roots []string, fieldsOf func(name string) ([]string, bool)) [
 		for _, f := range t.Fields {
 			add(fieldType(f))
 		}
+	}
+	if len(out) > 0 {
+		out[len(out)-1].MoreTypes = more
 	}
 	return out
 }

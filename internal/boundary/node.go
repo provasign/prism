@@ -231,7 +231,7 @@ func NodePartial(files []string, others, packages func() []string, syms []Symbol
 		if !ReadsNode(file) {
 			continue
 		}
-		if lines := read(file); lines != nil && len(lines) < 20000 {
+		if lines := read(file); lines != nil && !n.res.tooLong(file, lines, 20000) {
 			n.files[file] = newJSFile(file, lines)
 			n.order = append(n.order, file)
 		}
@@ -252,7 +252,7 @@ func NodePartial(files []string, others, packages func() []string, syms []Symbol
 			if n.files[file] != nil || !ReadsNode(file) {
 				continue
 			}
-			if lines := read(file); lines != nil && len(lines) < 20000 {
+			if lines := read(file); lines != nil && !n.res.tooLong(file, lines, 20000) {
 				n.files[file] = newJSFile(file, lines)
 				all = append(all, file)
 			}

@@ -8,6 +8,7 @@ import (
 	"path"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -32,6 +33,9 @@ type SBOMComponent struct {
 	Name      string `json:"name"`
 	Version   string `json:"version,omitempty"`
 	PURL      string `json:"purl,omitempty"`
+	// Replaces: Go module paths the code imports and a replace directive
+	// builds with this module.
+	Replaces []string `json:"replaces,omitempty"`
 	// Evidence: how the version is known (locked, declared, observed,
 	// unknown), the weakest of the instances.
 	Evidence string `json:"evidence"`
@@ -384,6 +388,38 @@ func hasJVMCode(cov []DepsCoverage) bool {
 	return false
 }
 
+// asFetched names Go modules as the build fetches them: with a replace
+// directive that is another module than the one the code imports, and the
+// imported path at the replacement's version is no module at all. A build
+// unit has its own replacements: another may use the module itself.
+func asFetched(deps []grove.ResolvedDependency, g *DepGraph) ([]grove.ResolvedDependency, map[string][]string) {
+	fetched := map[[3]string]string{} // unit, imported path, version
+	replaces := map[string][]string{} // fetched path@version -> the paths imported
+	out := slices.Clone(deps)
+	for i := range out {
+		if d := &out[i]; d.Fetched != "" {
+			fetched[[3]string{d.Scope, d.Name, d.Version}] = d.Fetched
+			at := d.Fetched + "@" + d.Version
+			replaces[at] = appendUnique(replaces[at], d.Name)
+			d.Note = "in place of " + d.Name + ", which the code imports (replace)"
+			d.Name = d.Fetched
+		}
+	}
+	if len(fetched) == 0 {
+		return deps, nil
+	}
+	edges := slices.Clone(g.Edges)
+	for i := range edges {
+		for _, n := range []*grove.DependencyGraphNode{&edges[i].From, &edges[i].To} {
+			if f := fetched[[3]string{edges[i].Scope, n.Name, n.Version}]; f != "" && n.Ecosystem == "go" {
+				n.Name = f
+			}
+		}
+	}
+	g.Edges = edges
+	return out, replaces
+}
+
 // SBOM lists the repository's resolved third-party packages.
 func SBOM(ctx context.Context, root string, opts SBOMOptions) (SBOMReport, error) {
 	rep := SBOMReport{Components: []SBOMComponent{}}
@@ -447,6 +483,7 @@ func SBOM(ctx context.Context, root string, opts SBOMOptions) (SBOMReport, error
 		lr.resolved = res.licenses
 		lr.npmPublic = res.npmPublic
 	}
+	deps, replaces := asFetched(deps, &g)
 	if opts.FetchLicenses || opts.Vulnerabilities {
 		if lr.npmPublic == nil {
 			lr.npmPublic = make(map[string]bool)
@@ -495,6 +532,9 @@ func SBOM(ctx context.Context, root string, opts SBOMOptions) (SBOMReport, error
 		}
 	}
 	for _, c := range byRef {
+		if c.Ecosystem == "go" {
+			c.Replaces = replaces[c.Name+"@"+c.Version]
+		}
 		rep.Components = append(rep.Components, *c)
 	}
 	gaps = append(gaps, unpinnedGaps(rep.Components)...)
@@ -946,6 +986,9 @@ func CycloneDXSBOM(rep SBOMReport, name, toolVersion string) CDXBOM {
 			}
 		}
 		prop("evidence", c.Evidence)
+		for _, r := range c.Replaces {
+			prop("replaces", r)
+		}
 		if c.Direct {
 			prop("direct", "true")
 			direct = append(direct, c.Ref)

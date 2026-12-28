@@ -5,6 +5,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"unicode/utf8"
 )
 
 // The extractors that search a file as text must not take what is only
@@ -338,15 +339,28 @@ func (r *codeReader) str(i, to int) (open, end int) {
 		}
 		return i + 1, r.closed(i+1, to, "`", false, true)
 	case quote == '\'' && r.lang != "python" && r.lang != "js": // a character, or a lifetime of Rust
-		n := 0
 		if i+1 < to && r.src[i+1] == '\\' {
-			n = 12
-		} else {
-			n = 5 // one of up to four bytes
+			if end := r.closed(i+1, min(to, i+13), "'", true, false); end > 0 {
+				return i + 1, end
+			}
+			return 0, 0
 		}
-		if end := r.closed(i+1, min(to, i+1+n), "'", true, false); end > i+2 {
-			return i + 1, end
+		// One character and no more: <'a, 'b> is none.
+		_, n := utf8.DecodeRune(r.src[i+1 : to])
+		if n > 0 && r.src[i+1] != '\'' && r.has(i+1+n, to, "'") {
+			return i + 1, i + n + 2
 		}
+		return 0, 0
+	case r.lang == "csharp" && i > 0 && (r.src[i-1] == '@' || r.src[i-1] == '$' && i > 1 && r.src[i-2] == '@'):
+		for j := i + 1; j < to && !r.noEnd["@"]; j++ { // @"…", where "" is a quote
+			if r.src[j] == '"' {
+				if j+1 >= to || r.src[j+1] != '"' {
+					return i + 1, j + 1
+				}
+				j++
+			}
+		}
+		r.never("@")
 		return 0, 0
 	case r.has(i, to, triple) && (r.lang == "python" || quote == '"' && (r.lang == "java" || r.lang == "kotlin" || r.lang == "csharp")):
 		n := 3
@@ -363,17 +377,6 @@ func (r *codeReader) str(i, to int) (open, end int) {
 			return i + 1, r.closed(i+1, to, `"`+strings.Repeat("#", i-j), false, true)
 		}
 		return i + 1, r.closed(i+1, to, `"`, true, true)
-	case r.lang == "csharp" && i > 0 && (r.src[i-1] == '@' || r.src[i-1] == '$' && i > 1 && r.src[i-2] == '@'):
-		for j := i + 1; j < to && !r.noEnd["@"]; j++ { // @"…", where "" is a quote
-			if r.src[j] == '"' {
-				if j+1 >= to || r.src[j+1] != '"' {
-					return i + 1, j + 1
-				}
-				j++
-			}
-		}
-		r.never("@")
-		return 0, 0
 	}
 	return i + 1, r.closed(i+1, to, string(quote), true, false)
 }

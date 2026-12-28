@@ -91,6 +91,7 @@ func (s *verifyState) verifyCheckSeeds(ctx context.Context, changedFiles, delete
 		}
 		s.verifyCheckContractSeed(ctx, sd, bc, baseSites)
 	}
+	s.unverifiedSeeds = append(s.unverifiedSeeds, s.notCompiled(ctx)...)
 	// The same sentence for every function of a Python change is one line.
 	for _, note := range slices.Sorted(maps.Keys(s.partial)) {
 		s.unverifiedSeeds = append(s.unverifiedSeeds, namesUpTo(uniqueSorted(s.partial[note]), 10)+": "+note)
@@ -105,6 +106,40 @@ func (s *verifyState) verifyCheckSeeds(ctx context.Context, changedFiles, delete
 		}
 		return s.missed[i].Line < s.missed[j].Line
 	})
+}
+
+// notCompiled names the languages of the changed contracts whose compiler
+// pass did not run: a caller that only the compiler finds (crate::f(1) in
+// Rust) is then on no list, and an empty one is no proof.
+func (s *verifyState) notCompiled(ctx context.Context) (out []string) {
+	of := map[string][]string{}
+	for _, sd := range s.seeds {
+		lang := sd.sym.Language
+		if lang == "tsx" || lang == "javascript" {
+			lang = "typescript"
+		}
+		of[lang] = append(of[lang], displayQN(sd.sym))
+	}
+	if len(of) == 0 {
+		return nil
+	}
+	st, err := s.h.Grove.QuickStatus(ctx)
+	if err != nil || st == nil {
+		return nil
+	}
+	said := map[string]bool{}
+	for _, ri := range st.Readiness {
+		lang := ri.Language
+		if lang == "tsx" || lang == "javascript" || lang == "js-ts" {
+			lang = "typescript"
+		}
+		if len(of[lang]) == 0 || said[lang] || ri.Problem == "" {
+			continue
+		}
+		said[lang] = true
+		out = append(out, fmt.Sprintf("%s: the %s compiler pass did not run (%s), so callers that only it finds are not looked for", namesUpTo(uniqueSorted(of[lang]), 10), lang, ri.Problem))
+	}
+	return out
 }
 
 // verifyBaseImpacts reconstructs the base graph once, restoring every

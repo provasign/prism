@@ -66,6 +66,9 @@ var routeMarks = map[string][2]string{
 	"rust":   {"*.rs", `\.route\(|#\[(get|post|put|delete|patch)\(|scope\(|\.nest\(|\.mount\(|\.service\(|\.configure\(`},
 }
 
+// maxRouteFiles is how many files are read for who registers a handler.
+const maxRouteFiles = 2000
+
 // RouteFiles lists the files of a checkout that may register the routes of
 // a handler in file: those of its language with a registration in them. A
 // handler is often registered in another file than its own.
@@ -77,12 +80,22 @@ func RouteFiles(root, file string) []string {
 	var out []string
 	if text, err := exec.Command("git", "-C", root, "grep", "-l", "-z", "-E", "-e", mark[1], "--", mark[0]).Output(); err == nil {
 		for _, f := range strings.Split(string(text), "\x00") {
-			if ReadsRoutes(f) && len(out) < 400 {
+			if ReadsRoutes(f) {
 				out = append(out, f)
 			}
 		}
 	}
-	return out
+	// The nearest first: a handler is registered in its own part of the code.
+	near := func(f string) int {
+		a, b := strings.Split(path.Dir(f), "/"), strings.Split(path.Dir(file), "/")
+		n := 0
+		for n < len(a) && n < len(b) && a[n] == b[n] {
+			n++
+		}
+		return n
+	}
+	sort.SliceStable(out, func(i, j int) bool { return near(out[i]) > near(out[j]) })
+	return out[:min(len(out), maxRouteFiles)]
 }
 
 // TakesRequest reports whether a function may be the handler of a route,
@@ -237,7 +250,7 @@ func newTextScan(files []string, syms []Symbol, read func(string) []string) *tex
 		if routeLang(file) == "" || t.files[file] != nil {
 			continue
 		}
-		if lines := read(file); lines != nil && len(lines) < 30000 {
+		if lines := read(file); lines != nil && !t.res.tooLong(file, lines, 30000) {
 			t.files[file] = newTextFile(file, routeLang(file), lines)
 			t.order = append(t.order, file)
 		}

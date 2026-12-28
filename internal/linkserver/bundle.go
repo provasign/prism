@@ -200,7 +200,7 @@ func (b *Bundle) Downgrade(format int) bool {
 			r.Target, r.Via, r.Route = "", "", ""
 		}
 		if format < ReachFormat && len(r.Reached) > 0 {
-			r.Reached, removed = nil, true
+			r.Reached, r.MoreReached, removed = nil, 0, true
 		}
 		refs = append(refs, r)
 	}
@@ -217,7 +217,7 @@ func (b *Bundle) Downgrade(format int) bool {
 		}
 		if format < ReachFormat {
 			removed = removed || len(d.Reaches) > 0
-			d.Service, d.Reaches = "", nil
+			d.Service, d.Reaches, d.MoreReaches, d.MoreTables = "", nil, 0, 0
 		}
 		defs = append(defs, d)
 	}
@@ -344,6 +344,9 @@ type Site struct {
 	// rpcs this repository serves whose handlers lead to the call through
 	// its own call graph. At most boundary.MaxReachedFrom.
 	Reached []string `json:"reached,omitempty"`
+	// MoreReached is how many further routes lead to it, -1 when that is
+	// not known. A server older than v2.28 does not keep it.
+	MoreReached int `json:"moreReached,omitempty"`
 	// Format 7: the other lines of File that reference Key, ascending, of a
 	// symbol with so many uses that they are kept by file.
 	Also []int `json:"also,omitempty"`
@@ -391,6 +394,11 @@ type Def struct {
 	// services its handler leads to, at most boundary.MaxReaches.
 	Service string  `json:"service,omitempty"`
 	Reaches []Reach `json:"reaches,omitempty"`
+	// MoreReaches and MoreTables are how many further calls and tables it
+	// leads to, and MoreTypes how many more types belong to Types.
+	MoreReaches int `json:"moreReaches,omitempty"`
+	MoreTables  int `json:"moreTables,omitempty"`
+	MoreTypes   int `json:"moreTypes,omitempty"`
 	// Format 6, on a gateway's rule (kind "http-forward").
 	Forward *Forward `json:"forward,omitempty"`
 	// Format 8, on a served route with no Service: what it is likely
@@ -430,6 +438,7 @@ type Forward struct {
 type DefType struct {
 	Name   string   `json:"name"`
 	Fields []string `json:"fields,omitempty"` // at most MaxTypeFields
+	More   int      `json:"more,omitempty"`   // fields left out
 }
 
 const (

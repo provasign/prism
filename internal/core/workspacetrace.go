@@ -69,6 +69,9 @@ type TraceNode struct {
 	Note     string       `json:"note,omitempty"`
 	Calls    []*TraceNode `json:"calls,omitempty"`
 	CalledBy []*TraceNode `json:"calledBy,omitempty"`
+	// More says what else it calls, or on a caller which other routes lead
+	// to the call, when there are more than an upload records.
+	More string `json:"more,omitempty"`
 
 	def    linkserver.Def
 	format int
@@ -119,7 +122,10 @@ type tracer struct {
 	err      error
 	settings *settingResolver
 	ways     *gateways
-	oneByOne bool // the server is one that answers one key at a time
+	// moreSettings: settings that lead to a service of the trace and were
+	// not asked about.
+	moreSettings int
+	oneByOne     bool // the server is one that answers one key at a time
 }
 
 // TraceRoute follows name ("POST /api/orders", "/api/orders",
@@ -218,6 +224,9 @@ func (t *tracer) scope(depth int) string {
 		s += "; uploaded before this was recorded, so not followed through: " + strings.Join(names, ", ") + " (push them again with this prism)"
 	}
 	s += notSearched(t.hidden, t.damaged)
+	if t.moreSettings > 0 {
+		s += fmt.Sprintf("; %d more settings lead to a service here, and calls through them were not searched for", t.moreSettings)
+	}
 	if t.nodes >= traceMaxNodes {
 		s += fmt.Sprintf("; stopped after %d routes: ask again from a route further along", traceMaxNodes)
 	}
@@ -471,6 +480,7 @@ func (t *tracer) down(n *TraceNode, depth int, seen map[string]bool) {
 	if depth == 0 {
 		return
 	}
+	n.More = moreReached(n.def.MoreReaches, n.def.MoreTables, t.tables)
 	var keys []string
 	for _, c := range n.def.Reaches {
 		if !boundary.IsTableKey(c.Key) || t.tables {
@@ -595,7 +605,9 @@ func (t *tracer) up(n *TraceNode, depth int, seen map[string]bool) {
 	}
 	settings := t.settingValues()
 	if !route.GRPC && !boundary.IsNamedKey(n.Key) {
-		req.Keys = append(req.Keys, settings.keysTo(route.Service)...)
+		keys, more := settings.keysTo(route.Service)
+		req.Keys = append(req.Keys, keys...)
+		t.moreSettings = max(t.moreSettings, more)
 	}
 	public := map[string][]passage{}
 	if !route.GRPC && !boundary.IsNamedKey(n.Key) {
@@ -679,16 +691,22 @@ func (t *tracer) up(n *TraceNode, depth int, seen map[string]bool) {
 			}
 			if len(from) == 0 {
 				note := "no route recorded for " + name + " leads to it"
+				if st.MoreReached != 0 {
+					note = moreRoutes(st.MoreReached)
+				}
 				if repo.Format < linkserver.ReachFormat {
 					note = ""
 				}
 				n.CalledBy = append(n.CalledBy, &TraceNode{Call: call, Match: how, Note: note})
 				continue
 			}
-			for _, s := range from {
+			for i, s := range from {
 				t.nodes++
 				parent := *s
 				parent.Call, parent.Match = call, how
+				if i == len(from)-1 {
+					parent.More = moreRoutes(st.MoreReached)
+				}
 				n.CalledBy = append(n.CalledBy, &parent)
 				id := parent.Repo + "\x00" + parent.Key
 				if seen[id] {
@@ -758,6 +776,9 @@ func (r *TraceResult) Text() string {
 		default:
 			b.WriteString("  calls:\n")
 			printDown(&b, n.Calls, "    ")
+		}
+		if r.Down && n.More != "" {
+			fmt.Fprintf(&b, "    %s\n", n.More)
 		}
 		switch {
 		case !r.Up:
@@ -830,7 +851,37 @@ func printDown(b *strings.Builder, nodes []*TraceNode, indent string) {
 		}
 		fmt.Fprintf(b, "%s   %s by %s%s\n", indent, n.served(), n.where(), tail)
 		printDown(b, n.Calls, indent+"   ")
+		if n.More != "" {
+			fmt.Fprintf(b, "%s   %s\n", indent, n.More)
+		}
 	}
+}
+
+// moreReached says what a route calls beyond what its upload records. The
+// tables count only when they were asked for.
+func moreReached(calls, tables int, asked bool) string {
+	var parts []string
+	if calls > 0 {
+		parts = append(parts, fmt.Sprintf("%d more calls", calls))
+	}
+	if tables > 0 && asked {
+		parts = append(parts, fmt.Sprintf("%d more tables", tables))
+	}
+	if len(parts) == 0 {
+		return ""
+	}
+	return "and " + strings.Join(parts, " and ") + ", not recorded: an upload keeps the first " + strconv.Itoa(boundary.MaxReaches) + " for each route"
+}
+
+// moreRoutes says that further routes lead to a call.
+func moreRoutes(n int) string {
+	switch {
+	case n > 0:
+		return fmt.Sprintf("and %d more routes lead to this call, not recorded: an upload keeps the first %d for each call", n, boundary.MaxReachedFrom)
+	case n < 0:
+		return "more routes may lead to this call: so much code does that not all of it was followed"
+	}
+	return ""
 }
 
 func printUp(b *strings.Builder, nodes []*TraceNode, indent string) {
@@ -852,5 +903,8 @@ func printUp(b *strings.Builder, nodes []*TraceNode, indent string) {
 		}
 		fmt.Fprintf(b, "%s   inside %s  %s by %s%s\n", indent, n.Route, n.served(), n.where(), tail)
 		printUp(b, n.CalledBy, indent+"   ")
+		if n.More != "" {
+			fmt.Fprintf(b, "%s%s\n", indent, n.More)
+		}
 	}
 }

@@ -114,9 +114,9 @@ read in which language is in [Calls between services](SERVICES.md#what-is-found)
 | Field | What it holds |
 |---|---|
 | `symbol`, `via` | The handler, and the framework it was read from |
-| `request`, `response`, `types` | The types a route takes and gives, with field names and types: at most 6 types and 40 fields each. No values, no validation rules |
+| `request`, `response`, `types` | The types a route takes and gives, with field names and types: at most 6 types and 40 fields each; `moreTypes` and a type's `more` count the rest (v2.28). No values, no validation rules |
 | `target` | What the calling code calls the other side: a client's name, a host, or a `${setting}` |
-| `reaches`, `reached` | Which calls a route leads to, and which routes lead to a call: at most 64 and 32 |
+| `reaches`, `reached` | Which calls a route leads to, and which routes lead to a call: at most 256 each (64 and 32 before v2.28). `moreReaches`, `moreTables` and `moreReached` count the rest; `moreReached` is -1 when it is not known |
 | `forward` | A gateway's rule: the public path, the path behind it, the service; since v2.27 also `hosts` when it is only for some, and `some` when a header or a share decides |
 
 ## Keys

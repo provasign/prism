@@ -198,3 +198,14 @@ func TestAPIDiffAdditionsOnly(t *testing.T) {
 		t.Fatalf("got %+v", res)
 	}
 }
+
+// What the text of a signature does not show is breaking too.
+func TestAPIDiffOutsideTheSignature(t *testing.T) {
+	res := apiDiffFixture(t, map[string]string{"a.ts": "export function f() {}\n", "A.cs": "public class A {\n    public event Action<int> E;\n    private int n;\n}\n",
+		"B.kt": "object B {\n    @JvmStatic fun f(x: Int) {}\n}\n"},
+		map[string]string{"a.ts": "function f() {}\n", "A.cs": "public class A {\n    public event Action<string> E;\n    private long n;\n}\n",
+			"B.kt": "object B {\n    fun f(x: Int) {}\n}\n"})
+	if len(res.Breaking) != 3 {
+		t.Errorf("%+v", res)
+	}
+}

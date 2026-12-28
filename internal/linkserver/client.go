@@ -285,6 +285,7 @@ func PushAny(ctx context.Context, server string, b Bundle) (format int, err erro
 func PushMap(ctx context.Context, server string, b Bundle, notify func(string)) (format, ignored int, err error) {
 	var ack struct {
 		MapIgnored int `json:"mapIgnored"`
+		Reach      int `json:"reach"`
 	}
 	plain := false
 	err = upload(ctx, server, b, &ack, notify, &plain)
@@ -299,7 +300,28 @@ func PushMap(ctx context.Context, server string, b Bundle, notify func(string)) 
 		b.Downgrade(accepted)
 		err = upload(ctx, server, b, &ack, notify, &plain)
 	}
+	if err == nil && notify != nil && ack.Reach == 0 {
+		if n := b.beyondOldReach(); n > 0 {
+			notify(fmt.Sprintf("this link server is older than v2.28 and keeps the first 64 calls of a route and 32 routes of a call, so %d of them are not whole in its answers; upgrade it", n))
+		}
+	}
 	return b.Format, ack.MapIgnored, err
+}
+
+// beyondOldReach counts the routes and calls that a server before v2.28
+// cuts without a word.
+func (b *Bundle) beyondOldReach() (n int) {
+	for i := range b.Defs {
+		if len(b.Defs[i].Reaches) > 64 {
+			n++
+		}
+	}
+	for i := range b.Refs {
+		if len(b.Refs[i].Reached) > 32 {
+			n++
+		}
+	}
+	return n
 }
 
 var acceptsUpTo = regexp.MustCompile(`\(up to (\d+)\)`)

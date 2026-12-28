@@ -181,7 +181,7 @@ func Tables(files, others []string, syms []Symbol, read func(file string) []stri
 	}
 	for _, name := range others {
 		lines := read(name)
-		if lines == nil || len(lines) > 60000 {
+		if lines == nil || m.res.tooLong(name, lines, 60000) {
 			continue
 		}
 		s.document(name, strings.Join(lines, "\n"))

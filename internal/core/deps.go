@@ -241,7 +241,10 @@ func depsListed(inst map[instKey]*DepsDependency, instKeys map[instKey]map[strin
 		if a.Name != b.Name {
 			return a.Name < b.Name
 		}
-		return a.Path < b.Path
+		if a.Path != b.Path {
+			return a.Path < b.Path
+		}
+		return a.Version < b.Version
 	})
 	return out
 }

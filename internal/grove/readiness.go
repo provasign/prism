@@ -129,6 +129,14 @@ func Readiness(root string, native []string) []ReadinessIssue {
 				add("rust", "rust-analyzer analysis did not complete: "+reason,
 					"check that `cargo check` succeeds in "+root+", then `prism index`")
 			}
+		case strings.HasPrefix(d, "rust: ") && strings.Contains(d, "cargo executable not found"):
+			add("rust", "cargo is not on PATH, so paths between crates and modules are not resolved",
+				"install Rust (https://rustup.rs) or put cargo on PATH, then `prism index`")
+		case strings.HasPrefix(d, "rust: cargo metadata ") && strings.Contains(d, "failed"):
+			// Without it no path between crates and modules is resolved, and
+			// crate::f(1) has no caller.
+			add("rust", strings.TrimPrefix(d, "rust: "),
+				"check that `cargo metadata` succeeds in "+root+", then `prism index`")
 		case strings.HasPrefix(d, "go: "):
 			reason := strings.TrimPrefix(d, "go: ")
 			if m := goPartialPackage.FindStringSubmatch(reason); m != nil && goOutsideMainBuild(root, m[1]) {

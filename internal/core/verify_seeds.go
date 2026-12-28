@@ -218,6 +218,10 @@ func (s *verifyState) verifyAddSeed(sym grove.SymbolRecord, before *grove.Symbol
 	if isSyntheticAnonymousJavaSymbol(sym) {
 		return
 	}
+	if sym.Language == "csharp" && strings.HasPrefix(sym.Name, "operator") {
+		s.unverifiedSeeds = append(s.unverifiedSeeds, fmt.Sprintf("%s (%s) — the uses of an operator are not looked for; build what uses the type", displayQN(sym), reason))
+		return
+	}
 	switch sym.Kind {
 	case "function", "method", "constructor":
 		s.seeds = append(s.seeds, verifySeed{sym: sym, before: before, reason: reason})
@@ -267,6 +271,13 @@ func (s *verifyState) verifySeedChangedFile(ctx context.Context, f string) {
 	for _, c := range fd.Changed {
 		s.verifySeedChange(ctx, f, c)
 	}
+	if strings.HasSuffix(f, ".cs") && !isTestFilePath(f) {
+		if now, err := h.Grove.FileSymbols(ctx, f); err == nil {
+			for _, c := range csFieldsRetyped(string(base.content), base.syms, s.fileText(f), now) {
+				s.unverifiedSeeds = append(s.unverifiedSeeds, fmt.Sprintf("%s:%d %s — its declared type or access changed: build what uses it", f, c.After.Span.Start, displayQN(*c.After)))
+			}
+		}
+	}
 	s.verifyTestCoverageFor(ctx, f, fd.Changed)
 	for _, c := range fd.Renamed {
 		if c.After == nil {
@@ -298,6 +309,11 @@ func (s *verifyState) verifySeedChange(ctx context.Context, f string, c grove.Sy
 			fmt.Sprintf("%s:%d %s — string content changed; verify does not assess its behavior; run relevant tests",
 				c.After.FilePath, c.After.Span.Start, displayQN(*c.After)))
 		return
+	}
+	if c.Before != nil && c.After != nil && !isTestFilePath(c.After.FilePath) {
+		if why := changeBesideTheCalls(c.Before, c.After); why != "" {
+			s.unverifiedSeeds = append(s.unverifiedSeeds, fmt.Sprintf("%s:%d %s — %s", c.After.FilePath, c.After.Span.Start, displayQN(*c.After), why))
+		}
 	}
 	if signatureChanged(c) && c.After != nil {
 		s.verifySeedSignatureChange(ctx, f, c)
@@ -345,7 +361,7 @@ func (s *verifyState) verifySeedSignatureChange(ctx context.Context, f string, c
 		beforeBlock := splitInlineBody(blockText(c.Before, s.baseText(ctx, f)))
 		afterBlock := splitInlineBody(blockText(c.After, s.fileText(f)))
 		added, removed := memberAdditionsRemovals(beforeBlock, afterBlock)
-		if len(added) > 0 && len(removed) == 0 && len(memberContractChanges(beforeBlock, afterBlock)) == 0 {
+		if len(added) > 0 && len(removed) == 0 && len(memberContractChanges(c.After.Language, beforeBlock, afterBlock)) == 0 {
 			for _, name := range added {
 				s.addedMembers = append(s.addedMembers, verifyAddedMember{iface: *c.After, name: name})
 			}
@@ -380,7 +396,7 @@ func (s *verifyState) verifySeedSignatureChange(ctx context.Context, f string, c
 func (s *verifyState) verifySeedDeclarationBlock(ctx context.Context, f string, c grove.SymbolChange) {
 	beforeBlock := blockText(c.Before, s.baseText(ctx, f))
 	afterBlock := blockText(c.After, s.fileText(f))
-	members := memberContractChanges(beforeBlock, afterBlock)
+	members := memberContractChanges(c.After.Language, beforeBlock, afterBlock)
 	added, removed := memberAdditionsRemovals(beforeBlock, afterBlock)
 	if !isTestFilePath(c.After.FilePath) && c.After.Kind == "interface" {
 		for _, name := range added {

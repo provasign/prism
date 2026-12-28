@@ -579,3 +579,44 @@ func TestHostsOfAnUploadedRule(t *testing.T) {
 		}
 	}
 }
+
+// A server that cuts long lists without a word is named to who uploads.
+func TestPushToAnOlderServer(t *testing.T) {
+	b := someBundle("example.org/app", 1)
+	b.Refs[0].Reached = make([]string, 40)
+	for i := range b.Refs[0].Reached {
+		b.Refs[0].Reached[i] = fmt.Sprint("http:GET /", i)
+	}
+	h := mustStore(t, mustFS(t), Options{}).Handler("")
+	for _, old := range []bool{false, true} {
+		hs := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if !old {
+				h.ServeHTTP(w, r)
+				return
+			}
+			_, _ = io.Copy(io.Discard, r.Body)
+			_, _ = io.WriteString(w, `{"stored":"x"}`)
+		}))
+		var notes []string
+		_, _, err := PushMap(context.Background(), hs.URL, b, func(n string) { notes = append(notes, n) })
+		hs.Close()
+		if err != nil || old != (len(notes) == 1 && strings.Contains(notes[0], "older than v2.28")) || !old && len(notes) > 0 {
+			t.Errorf("old %v: %v %q", old, err, notes)
+		}
+	}
+}
+
+func TestWhatTheServerCutsIsCounted(t *testing.T) {
+	b := someBundle("example.org/app", 1)
+	d := Def{Key: "http:GET /x", Name: "GET /x", File: "a.go", Line: 1, Request: "T0", MoreTypes: 1}
+	for i := range MaxDefTypes + 3 {
+		d.Types = append(d.Types, DefType{Name: fmt.Sprint("T", i), Fields: make([]string, MaxTypeFields+i), More: 2})
+	}
+	b.Defs = []Def{d}
+	if err := b.validate(); err != nil {
+		t.Fatal(err)
+	}
+	if d := b.Defs[0]; len(d.Types) != MaxDefTypes || d.MoreTypes != 4 || len(d.Types[1].Fields) != MaxTypeFields || d.Types[0].More != 2 || d.Types[1].More != 3 {
+		t.Errorf("%d types, %d more; the second has %d fields, %d more", len(d.Types), d.MoreTypes, len(d.Types[1].Fields), d.Types[1].More)
+	}
+}

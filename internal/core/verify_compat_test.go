@@ -246,6 +246,10 @@ func TestGoCallDiscards(t *testing.T) {
 		"\tpicks, _, _, hidden, _ := s.other(ctx)":                                         false,
 		"\treturn s.candidates(ctx)":                                                       false,
 		"\tuse(s.candidates(ctx))":                                                         false,
+		"\t_, _, _, _, _ = candidates(ctx).x":                                              false,
+		"\t_, _, _, _, _ = candidates(f(\")\"), b) // c":                                   true,
+		"\tif _, _, _, _, _ = candidates(ctx); candidates(ctx) > 60 {":                     false,
+		"\t_, _, _, _, _ = candidates(1,":                                                  false, // the rest is not seen
 		"\tok := a == candidates(ctx)":                                                     false,
 		"":                                                                                 false,
 	} {

@@ -62,6 +62,10 @@ type CryptoAsset struct {
 	Unresolved bool `json:"unresolved,omitempty"`
 }
 
+// lastArg is the argument that names the algorithm when it comes last,
+// after a number of others that varies.
+const lastArg = -1
+
 type cryptoRule struct {
 	Prefix string
 	Kind   cryptoKind
@@ -70,7 +74,8 @@ type cryptoRule struct {
 	Asset CryptoAsset
 	// Fn: the CycloneDX cryptoFunction the call performs (keygen, sign).
 	Fn string
-	// Arg: for cryptoByArg, the argument (0-based) and how to read it.
+	// Arg: for cryptoByArg, the argument (0-based, or lastArg) and how to
+	// read it.
 	Arg   int
 	Parse func(string) (CryptoAsset, bool)
 	// Why: for cryptoOperation and cryptoNotAsset, the reason, as a user
@@ -853,7 +858,8 @@ func jvmCryptoCatalog(named namedFn, byArg byArgFn, op, none whyFn) {
 	}
 	op("jvm:javax.crypto.interfaces#", whyMethod)
 	sc := "jvm:javax.crypto.spec#"
-	byArg(sc+"SecretKeySpec.SecretKeySpec", 1, parseJCAAlgorithm, unresolved("other"), "")
+	// (key, algorithm) and (key, offset, length, algorithm).
+	byArg(sc+"SecretKeySpec.SecretKeySpec", lastArg, parseJCAAlgorithm, unresolved("other"), "")
 	op(sc+"SecretKeySpec.", whyMethod)
 	named(sc+"IvParameterSpec.", material("initialization vector", "initialization-vector"), "")
 	named(sc+"GCMParameterSpec.", CryptoAsset{Type: "algorithm", Name: "GCM", Primitive: "ae", Mode: "gcm", Unresolved: true}, "")

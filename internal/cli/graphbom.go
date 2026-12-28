@@ -78,6 +78,11 @@ func sbomData(rep core.SBOMReport, doc []byte) *graphui.SBOMData {
 			}
 		}
 		d.Libraries[graphui.LibraryKey(c.Ecosystem, graphName(c), c.Version)] = li
+		for _, r := range c.Replaces { // the graph draws a module by the path the code imports
+			if k := graphui.LibraryKey(c.Ecosystem, r, c.Version); d.Libraries[k] == nil {
+				d.Libraries[k] = li
+			}
+		}
 	}
 	return d
 }

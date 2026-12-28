@@ -6,6 +6,7 @@ package linkbundle
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"os/exec"
 	"path"
@@ -310,6 +311,7 @@ func addBoundaries(b *linkserver.Bundle, res boundary.Result, read func(file str
 			for _, o := range e.Reaches {
 				d.Reaches = append(d.Reaches, linkserver.Reach{Key: boundary.MaskKey(o.Target, o.Key), Target: o.Target, File: o.File, Line: o.Line, Own: o.Own, Path: o.Path, Setting: o.Setting, SetIn: o.SetIn})
 			}
+			d.MoreReaches, d.MoreTables = e.MoreReaches, e.MoreTables
 			if message {
 				d.Kind, d.Name = "message-consumer", e.Path
 				if boundary.IsTableKey(e.Key) {
@@ -329,7 +331,8 @@ func addBoundaries(b *linkserver.Bundle, res boundary.Result, read func(file str
 			if s := e.Shape; s != nil {
 				d.Request, d.Response = s.Request, s.Response
 				for _, t := range s.Types {
-					d.Types = append(d.Types, linkserver.DefType{Name: t.Name, Fields: t.Fields})
+					d.Types = append(d.Types, linkserver.DefType{Name: t.Name, Fields: t.Fields, More: t.MoreFields})
+					d.MoreTypes += t.MoreTypes
 				}
 			}
 			b.Defs = append(b.Defs, d)
@@ -340,7 +343,7 @@ func addBoundaries(b *linkserver.Bundle, res boundary.Result, read func(file str
 		}
 		e.Key = boundary.MaskKey(e.Target, e.Key)
 		site := linkserver.Site{Key: e.Key, File: e.File, From: e.From, Line: e.Line, Text: text, Test: boundary.IsTestPath(e.File),
-			Target: e.Target, Via: e.Framework, Reached: e.ReachedFrom, Own: own(e), Setting: e.Setting, SetIn: e.SetIn}
+			Target: e.Target, Via: e.Framework, Reached: e.ReachedFrom, MoreReached: e.MoreReachedFrom, Own: own(e), Setting: e.Setting, SetIn: e.SetIn}
 		b.Refs = append(b.Refs, site)
 		if name := boundary.ServiceName(e.Target); name != "" && !grpc && !message {
 			site.Key, site.Route = boundary.ServiceKey(name), e.Key
@@ -361,7 +364,20 @@ func addBoundaries(b *linkserver.Bundle, res boundary.Result, read func(file str
 		b.Defs = append(b.Defs, linkserver.Def{Key: boundary.ServiceKey(svc.Name), Kind: "http-service", Name: svc.Name, Signature: text,
 			File: svc.File, Line: svc.Line, Via: "spring-boot"})
 	}
+	gaps := res.Gaps
+	beyond := func(file string, line, n, most int, what string) {
+		gaps = append([]boundary.Gap{{File: file, Line: line, Why: fmt.Sprintf("%d %s from here on are not recorded: there is room for %d", n-most, what, most)}}, gaps...)
+	}
 	sum.Forwards = AddForwards(b, res.Forwards, read)
+	if n := len(res.Forwards); n > linkserver.MaxForwards {
+		beyond(res.Forwards[linkserver.MaxForwards].File, res.Forwards[linkserver.MaxForwards].Line, n, linkserver.MaxForwards, "gateway rules")
+	}
+	if n := len(res.Settings); n > linkserver.MaxSettings {
+		beyond(res.Settings[linkserver.MaxSettings].File, res.Settings[linkserver.MaxSettings].Line, n, linkserver.MaxSettings, "addresses in settings")
+	}
+	if n := len(res.Map); n > linkserver.MaxMapped {
+		beyond(boundary.ServiceMapFile, res.Map[linkserver.MaxMapped].Line, n, linkserver.MaxMapped, "entries of the service map")
+	}
 	for _, x := range res.Settings {
 		if sum.Settings == linkserver.MaxSettings {
 			break
@@ -386,9 +402,15 @@ func addBoundaries(b *linkserver.Bundle, res boundary.Result, read func(file str
 		sum.Mapped++
 		b.Defs = append(b.Defs, linkserver.Def{Key: m.Key, Kind: "map", Name: m.Name, Service: m.To, File: boundary.ServiceMapFile, Line: m.Line, Via: boundary.ServiceMapVia})
 	}
-	for i, g := range res.Gaps {
-		if i == linkserver.MaxBoundaryGaps {
-			break
+	seen := map[boundary.Gap]bool{} // two extractors may skip one file
+	sum.GapCount = 0
+	for _, g := range gaps {
+		if seen[g] {
+			continue
+		}
+		seen[g] = true
+		if sum.GapCount++; len(sum.Gaps) == linkserver.MaxBoundaryGaps {
+			continue
 		}
 		sum.Gaps = append(sum.Gaps, linkserver.BoundaryGap{File: g.File, Line: g.Line, Why: g.Why})
 	}

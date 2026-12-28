@@ -361,3 +361,31 @@ func TestManyGatewayRules(t *testing.T) {
 		t.Log(d)
 	}
 }
+
+// A trace says that a route calls more, and that more routes lead to a call,
+// than an upload records.
+func TestTraceSaysWhatIsNotRecorded(t *testing.T) {
+	const page, out = "http:GET /page", "http:GET /out"
+	d := route(page, "GET /page", "page.js", "web", linkserver.Reach{Key: out, Target: "other", File: "page.js", Line: 5})
+	d.MoreReaches, d.MoreTables = 7, 3
+	site := linkserver.Site{Key: out, File: "page.js", Line: 5, Text: "x", Via: "fetch", Target: "other", Reached: []string{page}, MoreReached: 9}
+	far := linkserver.Site{Key: out, File: "job.js", Line: 5, Text: "y", Via: "fetch", Target: "other", MoreReached: -1}
+	server := traceServer(t, linkserver.Bundle{Repo: "example.org/web", Defs: []linkserver.Def{d}, Refs: []linkserver.Site{site, far}},
+		linkserver.Bundle{Repo: "example.org/other", Defs: []linkserver.Def{route(out, "GET /out", "o.js", "other")}})
+	if text := traced(t, server, "GET /page", TraceOptions{Down: true}); !strings.Contains(text, "\n    and 7 more calls, not recorded:") {
+		t.Errorf("%s", text)
+	}
+	if text := traced(t, server, "GET /page", TraceOptions{Down: true, Tables: true}); !strings.Contains(text, "and 7 more calls and 3 more tables, not recorded:") {
+		t.Errorf("%s", text)
+	}
+	if text := traced(t, server, "GET /out", TraceOptions{Up: true}); !strings.Contains(text, "and 9 more routes lead to this call, not recorded:") || !strings.Contains(text, "more routes may lead to this call") {
+		t.Errorf("%s", text)
+	}
+}
+
+func TestContractSaysWhatItLeavesOut(t *testing.T) {
+	got := strings.Join(contractLines(linkserver.Def{Request: "A", MoreTypes: 2, Types: []linkserver.DefType{{Name: "A", Fields: []string{"int x"}, More: 7}}}), "\n")
+	if want := "  takes A\n  A { int x; and 7 more fields }\n  and 2 more types these name"; got != want {
+		t.Errorf("%q", got)
+	}
+}

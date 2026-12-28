@@ -256,9 +256,20 @@ func (d *apiDiffer) file(ctx context.Context, f string) {
 		case signatureChanged(c):
 			ch.Kind = "signature"
 		default:
+			if why := changeBesideTheCalls(c.Before, c.After); why != "" {
+				res.Unverified = append(res.Unverified, fmt.Sprintf("%s:%d %s: %s", f, ch.Line, ch.Symbol, why))
+			}
 			continue
 		}
 		res.Breaking = append(res.Breaking, ch)
+	}
+	if strings.HasSuffix(f, ".cs") {
+		for _, c := range csFieldsRetyped(string(baseContent), before, string(content), after) {
+			if was := c.Before.Signature; strings.HasPrefix(was, "public ") || strings.HasPrefix(was, "protected ") {
+				res.Breaking = append(res.Breaking, APIChange{Kind: "signature", Symbol: displayQN(*c.After), File: f, Line: c.After.Span.Start,
+					Before: was + " " + c.Before.Name, After: c.After.Signature + " " + c.After.Name})
+			}
+		}
 	}
 	for _, s := range fd.Added {
 		if !s.Exports && !interfaces[s.ParentSymbol] {

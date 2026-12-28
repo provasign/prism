@@ -737,11 +737,14 @@ func (h *Handler) routeCallers(ctx context.Context, server string, routes []serv
 			}
 		}
 	}
+	moreSettings := 0
 	for _, r := range routes {
 		if r.GRPC || boundary.IsNamedKey(r.Key) {
 			continue
 		}
-		for _, k := range settings.keysTo(r.Service) {
+		keys, more := settings.keysTo(r.Service)
+		moreSettings += more
+		for _, k := range keys {
 			if !seen[k] {
 				seen[k] = true
 				req.Keys = append(req.Keys, k)
@@ -815,20 +818,39 @@ func (h *Handler) routeCallers(ctx context.Context, server string, routes []serv
 		lines = append(lines, body...)
 	}
 	scope = fmt.Sprintf("%s%s: %d call(s) in %d of %d uploaded repositories, %s; %s", what, names, calls, with, resp.Searched, how, limit)
-	if defErr != nil {
-		scope += fmt.Sprintf("; gateway rules: server NOT REACHED (%v), so callers through a gateway are not listed", defErr)
-	}
-	if len(rules) > 0 {
-		scope += fmt.Sprintf("; also asked for by the path of %d gateway rule(s) that lead here", len(rules))
-	}
-	if elsewhere > 0 {
-		scope += fmt.Sprintf("; %d call(s) of the same method and path name another service that serves it, not listed", elsewhere)
-	}
-	if resp.Boundaries.Without > 0 {
-		scope += fmt.Sprintf("; %d of them uploaded without %s calls (an older prism), not searched", resp.Boundaries.Without, proto)
-	}
+	scope += routeScope{defErr, len(rules), moreSettings, elsewhere, resp.Boundaries.Without, proto}.String()
 	scope += notSearched(resp.Unreadable, resp.Damaged)
 	return lines, repos, scope
+}
+
+// routeScope is what a list of a route's callers does not cover, or says
+// beside it.
+type routeScope struct {
+	defErr       error // the server did not say what gateways there are
+	rules        int   // gateway rules that lead to the routes
+	moreSettings int   // settings that were not asked about
+	elsewhere    int   // calls that are to another service
+	without      int   // repositories uploaded before calls were recorded
+	proto        string
+}
+
+func (r routeScope) String() (out string) {
+	if r.defErr != nil {
+		out += fmt.Sprintf("; gateway rules: server NOT REACHED (%v), so callers through a gateway are not listed", r.defErr)
+	}
+	if r.rules > 0 {
+		out += fmt.Sprintf("; also asked for by the path of %d gateway rule(s) that lead here", r.rules)
+	}
+	if r.moreSettings > 0 {
+		out += fmt.Sprintf("; %d more settings lead to this service, and calls through them were not searched for", r.moreSettings)
+	}
+	if r.elsewhere > 0 {
+		out += fmt.Sprintf("; %d call(s) of the same method and path name another service that serves it, not listed", r.elsewhere)
+	}
+	if r.without > 0 {
+		out += fmt.Sprintf("; %d of them uploaded without %s calls (an older prism), not searched", r.without, r.proto)
+	}
+	return out
 }
 
 // httpVerbs are the methods a call names.

@@ -22,7 +22,7 @@ import (
 // (its workload is named as the caller is), or when the setting is named
 // after the service it leads to.
 
-const maxSettingsAsked = 40
+const maxSettingsAsked = 1000
 
 type settingResolver struct {
 	define definer
@@ -340,7 +340,17 @@ func namedAfter(x boundary.Setting) bool {
 
 // keysTo are the keys of the calls made through a setting that leads to a
 // service.
-func (s *settingResolver) keysTo(service string) []string {
+//
+// more is how many further settings lead to it than are asked about.
+func (s *settingResolver) keysTo(service string) (keys []string, more int) {
+	keys = s.allKeysTo(service)
+	if more = len(keys) - maxSettingsAsked; more > 0 {
+		return keys[:maxSettingsAsked], more
+	}
+	return keys, 0
+}
+
+func (s *settingResolver) allKeysTo(service string) []string {
 	if service == "" {
 		return nil
 	}
@@ -349,7 +359,7 @@ func (s *settingResolver) keysTo(service string) []string {
 	for _, r := range s.define(boundary.SettingToKey(service)).Repos {
 		for _, d := range r.Defs {
 			name, _, _ := strings.Cut(d.Name, " ")
-			if key := boundary.CallBySettingKey(name); d.Kind == "setting" && !seen[key] && len(out) < maxSettingsAsked {
+			if key := boundary.CallBySettingKey(name); d.Kind == "setting" && !seen[key] {
 				seen[key] = true
 				out = append(out, key)
 			}
@@ -362,7 +372,7 @@ func (s *settingResolver) keysTo(service string) []string {
 		// The settings that lead to the host lead to the service.
 		for _, r := range s.define(boundary.SettingToKey(host)).Repos {
 			for _, x := range r.Defs {
-				if key := boundary.CallBySettingKey(x.Name); x.Kind == "setting" && !seen[key] && len(out) < maxSettingsAsked {
+				if key := boundary.CallBySettingKey(x.Name); x.Kind == "setting" && !seen[key] {
 					seen[key] = true
 					out = append(out, key)
 				}

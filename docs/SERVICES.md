@@ -95,6 +95,7 @@ When a trace stops, the line says why:
 | `outside the organisation: <host>, as <file> says` | The [service map](#service-map) lists the host as external |
 | `no route recorded for <repo> leads to it` | A job, a start-up hook, a test or a page makes the call, or the call graph does not connect a handler to it |
 | `(shown above)` | The route is already in this trace |
+| `and <n> more calls, not recorded: …` | An upload keeps the first 256 calls of a route, and the first 256 routes that lead to a call. Before v2.28 it kept 64 and 32 and did not say so: upload the repository again |
 | `calls: none recorded`, `called by: none recorded` | Nothing uploaded says otherwise. That is not proof |
 | `uploaded before this was recorded, so not followed through: <repos>` | Upload those repositories again with a current Prism |
 | `not known: the link server did not answer` | The answer is incomplete, and the exit code is 1 |
@@ -102,7 +103,8 @@ When a trace stops, the line says why:
 ## What is found
 
 Routes and calls are read from source when `prism workspace push` runs, never by `prism index`. What
-was seen and not understood is uploaded as a gap, with its file, line and reason. Routes, consumers
+was seen and not understood is uploaded as a gap, with its file, line and reason, and so is a file too
+long to read. Routes, consumers
 and tables that only tests declare are left out. Calls made by tests are kept and marked `[test]`.
 A route or a call in a comment, a docstring or a string is none.
 

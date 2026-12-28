@@ -64,13 +64,21 @@ type CallEdge struct {
 }
 
 // Limits. A call keeps at most MaxReachedFrom served routes, a served route
-// at most MaxReaches calls, each the first by key or position. The walk
-// back from one call stops after reachSymbols symbols.
+// at most MaxReaches calls, each the first by key or position, and says how
+// many more there are. The walk back from one call stops after reachSymbols
+// symbols; what leads to the call from further away is then not known.
 const (
-	MaxReachedFrom = 32
-	MaxReaches     = 64
-	reachSymbols   = 4000
-	inlineLines    = 400
+	MaxReachedFrom = 256
+	MaxReaches     = 256
+	reachSymbols   = 60000
+	// Once the walks together have been over reachWork symbols, each further
+	// one stops after nearSymbols.
+	reachWork   = 20_000_000
+	nearSymbols = 4000
+	inlineLines = 400
+
+	// Uncounted is a number of further items that is not known.
+	Uncounted = -1
 )
 
 // Reach sets ReachedFrom on the calls of res and Reaches on its served
@@ -119,7 +127,7 @@ func Reach(res *Result, syms []Symbol, read func(file string) []string, callersO
 	reaches := map[int][]int{} // served endpoint -> calls
 	for _, c := range calls {
 		e := &res.Endpoints[c]
-		routes := w.routesReaching(e.File, e.Line)
+		routes, whole := w.routesReaching(e.File, e.Line)
 		keys := map[string]bool{}
 		for r := range routes {
 			reaches[r] = append(reaches[r], c)
@@ -129,8 +137,12 @@ func Reach(res *Result, syms []Symbol, read func(file string) []string, callersO
 			e.ReachedFrom = append(e.ReachedFrom, k)
 		}
 		sort.Strings(e.ReachedFrom)
-		if len(e.ReachedFrom) > MaxReachedFrom {
-			e.ReachedFrom = e.ReachedFrom[:MaxReachedFrom]
+		if more := len(e.ReachedFrom) - MaxReachedFrom; more > 0 {
+			e.ReachedFrom, e.MoreReachedFrom = e.ReachedFrom[:MaxReachedFrom], more
+		}
+		if !whole {
+			e.MoreReachedFrom = Uncounted
+			res.Gaps = append(res.Gaps, Gap{File: e.File, Line: e.Line, Why: "a call that so much code leads to that not all of its routes were looked for"})
 		}
 	}
 	for r, cs := range reaches {
@@ -159,6 +171,13 @@ func Reach(res *Result, syms []Symbol, read func(file string) []string, callersO
 			return a.Key < b.Key
 		})
 		if len(e.Reaches) > MaxReaches {
+			for _, o := range e.Reaches[MaxReaches:] {
+				if IsTableKey(o.Key) {
+					e.MoreTables++
+				} else {
+					e.MoreReaches++
+				}
+			}
 			e.Reaches = e.Reaches[:MaxReaches]
 		}
 	}
@@ -177,6 +196,7 @@ type reachWalk struct {
 	funcs     map[string][]*Symbol      // file -> functions and methods
 	fileOf    map[string]string         // symbol -> file
 	into      map[string][]CallEdge     // symbol -> the calls into it, once asked
+	work      int                       // symbols walked over so far
 }
 
 // handlers are the functions a served endpoint names as its handler. The
@@ -221,7 +241,7 @@ func (w *reachWalk) fetch(res *Result, calls []int) {
 			}
 		}
 	}
-	for total := 0; len(frontier) > 0 && total < 20*reachSymbols; {
+	for total := 0; len(frontier) > 0 && total < 4*reachSymbols; {
 		total += len(frontier)
 		var next []string
 		for i := 0; i < len(frontier); i += 500 {
@@ -233,7 +253,7 @@ func (w *reachWalk) fetch(res *Result, calls []int) {
 				}
 			}
 		}
-		if total+len(next) >= 20*reachSymbols {
+		if total+len(next) >= 4*reachSymbols {
 			for _, id := range next { // not asked after all
 				delete(w.into, id)
 			}
@@ -266,24 +286,29 @@ func (w *reachWalk) enclosing(file string, line int) *Symbol {
 }
 
 // routesReaching walks back from a call site to the served endpoints
-// whose handlers reach it.
-func (w *reachWalk) routesReaching(file string, line int) map[int]bool {
-	out := map[int]bool{}
+// whose handlers reach it. whole is false when it stopped before the end.
+func (w *reachWalk) routesReaching(file string, line int) (out map[int]bool, whole bool) {
+	out = map[int]bool{}
 	// Written inside a handler: that handler makes the call, not the
 	// function that registers it.
 	if in := w.inlineAt(file, line); len(in) > 0 {
 		for _, r := range in {
 			out[r] = true
 		}
-		return out
+		return out, true
 	}
 	start := w.enclosing(file, line)
 	if start == nil {
-		return out
+		return out, true
 	}
 	seen := map[string]bool{start.ID: true}
 	frontier := []string{start.ID}
-	for len(frontier) > 0 && len(seen) <= reachSymbols {
+	most := reachSymbols
+	if w.work > reachWork {
+		most = nearSymbols
+	}
+	defer func() { w.work += len(seen) }()
+	for len(frontier) > 0 && len(seen) <= most {
 		var ask []string
 		for _, id := range frontier {
 			for _, r := range w.bySym[id] {
@@ -324,7 +349,12 @@ func (w *reachWalk) routesReaching(file string, line int) map[int]bool {
 		}
 		frontier = next
 	}
-	return out
+	for _, id := range frontier { // found, and not looked behind
+		for _, r := range w.bySym[id] {
+			out[r] = true
+		}
+	}
+	return out, len(frontier) == 0
 }
 
 // statementEnd is the last line of the call that opens on a line: where

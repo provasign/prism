@@ -610,6 +610,13 @@ func (b *cbomBuild) outcomes(i int) []cbomOutcome {
 	if !w.known || (w.rule.Kind != cryptoNamed && w.rule.Kind != cryptoByArg) {
 		return nil
 	}
+	if w.rule.Kind == cryptoByArg && w.rule.Arg == lastArg {
+		n := b.argCount(i)
+		if n < 1 {
+			n = max(len(w.args), 2)
+		}
+		w.rule.Arg = n - 1
+	}
 	var outs []cbomOutcome
 	if w.rule.Kind == cryptoNamed {
 		outs = []cbomOutcome{{asset: b.fromReceiver(i, w.rule.Asset)}}

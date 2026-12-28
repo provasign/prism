@@ -159,8 +159,12 @@ func (b *Bundle) validate() error {
 		r.From = CleanName(r.From, 512)
 		r.Setting, r.SetIn = CleanName(r.Setting, 256), CleanName(r.SetIn, 1024)
 		r.Target, r.Via, r.Route = CleanName(r.Target, 256), CleanName(r.Via, 64), CleanName(r.Route, 1024)
-		if len(r.Reached) > boundary.MaxReachedFrom {
+		r.MoreReached = max(r.MoreReached, boundary.Uncounted)
+		if n := len(r.Reached) - boundary.MaxReachedFrom; n > 0 {
 			r.Reached = r.Reached[:boundary.MaxReachedFrom]
+			if r.MoreReached != boundary.Uncounted {
+				r.MoreReached += n
+			}
 		}
 		for j := range r.Reached {
 			r.Reached[j] = CleanName(r.Reached[j], 1024)
@@ -177,8 +181,10 @@ func (b *Bundle) validate() error {
 		d.Symbol, d.Via = CleanName(d.Symbol, 1024), CleanName(d.Via, 64)
 		d.Request, d.Response = CleanName(d.Request, 256), CleanName(d.Response, 256)
 		d.Service, d.Called = CleanName(d.Service, 256), CleanName(d.Called, 256)
-		if len(d.Reaches) > boundary.MaxReaches {
+		d.MoreReaches, d.MoreTables, d.MoreTypes = max(d.MoreReaches, 0), max(d.MoreTables, 0), max(d.MoreTypes, 0)
+		if n := len(d.Reaches) - boundary.MaxReaches; n > 0 {
 			d.Reaches = d.Reaches[:boundary.MaxReaches]
+			d.MoreReaches += n
 		}
 		for j := range d.Reaches {
 			o := &d.Reaches[j]
@@ -204,14 +210,17 @@ func (b *Bundle) validate() error {
 				f.Hosts[j] = CleanName(f.Hosts[j], 256)
 			}
 		}
-		if len(d.Types) > MaxDefTypes {
+		if n := len(d.Types) - MaxDefTypes; n > 0 {
 			d.Types = d.Types[:MaxDefTypes]
+			d.MoreTypes += n
 		}
 		for j := range d.Types {
 			t := &d.Types[j]
 			t.Name = CleanName(t.Name, 256)
-			if len(t.Fields) > MaxTypeFields {
+			t.More = max(t.More, 0)
+			if n := len(t.Fields) - MaxTypeFields; n > 0 {
 				t.Fields = t.Fields[:MaxTypeFields]
+				t.More += n
 			}
 			for k := range t.Fields {
 				t.Fields[k] = CleanName(t.Fields[k], 160)

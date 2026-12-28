@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/provasign/prism/v2/internal/boundary"
 	"io"
 	"log/slog"
 	"math"
@@ -409,7 +410,7 @@ func (srv *Server) handleUpload(w http.ResponseWriter, r *http.Request, c *call)
 	if srv.opt.ServiceMap == "" || !strings.EqualFold(b.Repo, srv.opt.ServiceMap) {
 		ignored = b.DropMap()
 	}
-	out := map[string]any{"stored": b.Repo + "@" + b.SHA, "refs": len(b.Refs), "defs": len(b.Defs)}
+	out := map[string]any{"stored": b.Repo + "@" + b.SHA, "refs": len(b.Refs), "defs": len(b.Defs), "reach": boundary.MaxReaches}
 	if err := srv.store.PutContext(r.Context(), b); err != nil {
 		if isClientError(err) {
 			reply(w, http.StatusBadRequest, map[string]string{"error": err.Error()})

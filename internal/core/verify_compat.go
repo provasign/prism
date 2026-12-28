@@ -9,6 +9,7 @@ import (
 	"path"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/provasign/prism/v2/internal/grove"
@@ -83,6 +84,15 @@ func goCallDiscards(line, name string, changed []int, total int) bool {
 	if m == nil || m[2] != name {
 		return false
 	}
+	// All of the right side: `_ = Limit() > 60` looks at the result.
+	call := line[strings.LastIndex(m[0], name+"(")+len(name):]
+	end := closing(call, 0)
+	if call[end-1] != ')' {
+		return false // it goes on in the next line
+	}
+	if rest := strings.TrimSpace(call[end:]); rest != "" && !strings.HasPrefix(rest, "//") && (rest[0] != ';' || strings.Contains(rest, name+"(")) {
+		return false
+	}
 	left := strings.Split(m[1], ",")
 	if len(left) != total {
 		return false
@@ -101,12 +111,215 @@ func goCallDiscards(line, name string, changed []int, total int) bool {
 // arguments: two Go signatures with the same name, receiver type, type
 // parameters, parameter types and result types are the same contract.
 // Other languages keep the text comparison: Python, Kotlin, Swift, C# and
-// PHP callers can pass arguments by name.
+// PHP callers can pass arguments by name. What makes no difference to a
+// caller is left out of it (callerContract).
 func signatureChanged(c grove.SymbolChange) bool {
-	if !c.SignatureChanged || c.Before == nil || c.After == nil || c.After.Language != "go" {
+	if c.Before == nil || c.After == nil {
 		return c.SignatureChanged
 	}
+	if c.Before.Exports && !c.After.Exports || accessChanged(c.Before, c.After) {
+		return true
+	}
+	if c.After.Language == "csharp" && (c.After.Kind == "property" || c.After.Kind == "field") {
+		if changed, isProperty := csPropertyChanged(c.Before, c.After); isProperty {
+			return changed
+		}
+	}
+	if !c.SignatureChanged {
+		return false
+	}
+	if c.After.Language != "go" {
+		return !sameCallerContract(c.Before.Language, c.Before.Kind, c.Before.Signature, c.After.Signature)
+	}
 	return !sameGoSignatureTypes(c.Before.Signature, c.After.Signature)
+}
+
+// accessChanged reports whether a Python function is reached in another way:
+// a.x of a property is a.x() without the decorator, and a static or class
+// method takes one argument more.
+func accessChanged(before, after *grove.SymbolRecord) bool {
+	if after.Language != "python" {
+		return false
+	}
+	kind := func(s *grove.SymbolRecord) (out string) {
+		for _, a := range s.Annotations {
+			a = strings.TrimPrefix(strings.TrimSpace(a), "@")
+			switch leaf := a[strings.LastIndexByte(a, '.')+1:]; leaf {
+			case "property", "cached_property", "staticmethod", "classmethod", "setter", "deleter", "getter", "contextmanager", "asynccontextmanager":
+				out += leaf + " "
+			}
+		}
+		return out
+	}
+	return kind(before) != kind(after)
+}
+
+// csPropertyChanged compares two properties by their whole text: written over
+// several lines, the signature does not hold the accessors. isProperty is
+// false for a field, which has none.
+func csPropertyChanged(before, after *grove.SymbolRecord) (changed, isProperty bool) {
+	text := func(s *grove.SymbolRecord) string {
+		if s.RawText != "" {
+			return s.RawText
+		}
+		return s.Signature
+	}
+	was, is := text(before), text(after)
+	_, _, ok1 := csAccessors(was)
+	_, _, ok2 := csAccessors(is)
+	return callerContract("csharp", "property", was) != callerContract("csharp", "property", is), ok1 || ok2
+}
+
+// goStandardMethods are methods that the standard library calls through an
+// interface it looks for at run time: with other types the method is only no
+// longer called, and nothing fails to compile.
+var goStandardMethods = map[string]bool{
+	"MarshalJSON": true, "UnmarshalJSON": true, "MarshalText": true, "UnmarshalText": true, "MarshalBinary": true, "UnmarshalBinary": true,
+	"MarshalXML": true, "UnmarshalXML": true, "MarshalYAML": true, "UnmarshalYAML": true, "GobEncode": true, "GobDecode": true,
+	"String": true, "GoString": true, "Format": true, "Error": true, "Unwrap": true, "Is": true, "As": true, "Scan": true, "Value": true,
+	"WriteTo": true, "ReadFrom": true, "Flush": true, "Hijack": true, "LogValue": true, "IsZero": true,
+}
+
+// jvmNames are the Kotlin annotations that change what Java sees of a
+// function and nothing for Kotlin.
+var jvmNames = []string{"JvmStatic", "JvmOverloads", "JvmName", "JvmField", "Throws", "JvmSynthetic"}
+
+// changeBesideTheCalls says what changed in a declaration that no list of
+// its callers can settle, or "".
+func changeBesideTheCalls(before, after *grove.SymbolRecord) string {
+	switch after.Language {
+	case "go":
+		if goParamsSwapped(before.Signature, after.Signature) {
+			return "its parameters or results are named in another order and have the same types, so every call still compiles: check that its callers use the new order"
+		}
+		if after.Kind == "method" && goStandardMethods[after.Name] && signatureChanged(grove.SymbolChange{Before: before, After: after, SignatureChanged: before.Signature != after.Signature}) {
+			return "the standard library calls a method of this name through an interface: check that the new types still match it (go vet)"
+		}
+	case "kotlin":
+		if was, is := annotated(before, jvmNames), annotated(after, jvmNames); was != is {
+			return "what Java code sees of it changed (" + strings.TrimSpace(was) + " -> " + strings.TrimSpace(is) + "): build the Java code that calls it"
+		}
+	case "csharp":
+		if is := csObsoleteError(after); is && !csObsoleteError(before) {
+			return "it is marked obsolete as an error, so whatever uses it no longer compiles"
+		}
+		if n := csOptionalParams(before); n > csOptionalParams(after) {
+			return "a parameter is no longer [Optional]: check the calls that leave it out"
+		}
+	}
+	return ""
+}
+
+// annotated lists the annotations of s that are named, with their arguments.
+func annotated(s *grove.SymbolRecord, names []string) (out string) {
+	for _, a := range s.Annotations {
+		name, _, _ := strings.Cut(strings.TrimPrefix(strings.TrimSpace(a), "@"), "(")
+		if slices.Contains(names, strings.TrimSpace(name[strings.LastIndexByte(name, '.')+1:])) {
+			out += strings.TrimSpace(a) + " "
+		}
+	}
+	return out
+}
+
+var (
+	csObsolete = regexp.MustCompile(`\bObsolete(?:Attribute)?\s*\(.*\btrue\s*\)`)
+	csOptional = regexp.MustCompile(`\[\s*(?:[\w.]+\.)?Optional(?:Attribute)?\s*[\],]`)
+)
+
+func csObsoleteError(s *grove.SymbolRecord) bool {
+	return slices.ContainsFunc(s.Annotations, csObsolete.MatchString)
+}
+
+func csOptionalParams(s *grove.SymbolRecord) int {
+	text, _, _ := strings.Cut(s.RawText, "{")
+	return len(csOptional.FindAllString(text, -1))
+}
+
+// csFieldTypes gives the declared type, with its modifiers, of each C# field
+// and event in a file. The index holds only their names and values.
+func csFieldTypes(text string, syms []grove.SymbolRecord) map[string]grove.SymbolRecord {
+	lines := strings.SplitAfter(text, "\n")
+	starts := make([]int, len(lines)+1)
+	for i, l := range lines {
+		starts[i+1] = starts[i] + len(l)
+	}
+	out := map[string]grove.SymbolRecord{}
+	for _, s := range syms {
+		if s.Kind != "field" || s.Span.Start < 1 || s.Span.Start > len(lines) {
+			continue
+		}
+		at := regexp.MustCompile(`\b` + regexp.QuoteMeta(s.Name) + `\s*(?:[=;,]|$)`).FindStringIndex(lines[s.Span.Start-1])
+		if at == nil {
+			continue
+		}
+		// Comments go first: one can hold a ";".
+		before := csComment.ReplaceAllString(text[:starts[s.Span.Start-1]+at[0]], " ")
+		before = before[strings.LastIndexAny(before, ";{}")+1:]
+		for csLeadingAttribute.MatchString(before) {
+			before = csLeadingAttribute.ReplaceAllString(before, "")
+		}
+		s.Signature = squeeze(dropWords(before, "new", "readonly", "volatile"))
+		out[s.QualifiedName] = s
+	}
+	return out
+}
+
+var (
+	csComment          = regexp.MustCompile(`(?s)//[^\n]*|/\*.*?\*/`)
+	csLeadingAttribute = regexp.MustCompile(`^\s*\[[^\]]*\]`)
+)
+
+var csSeenOutside = regexp.MustCompile(`\b(?:public|internal|protected)\b`)
+
+// csFieldsRetyped lists the fields that other classes can use and whose type
+// is another one now.
+func csFieldsRetyped(before string, was []grove.SymbolRecord, after string, is []grove.SymbolRecord) (out []grove.SymbolChange) {
+	old := csFieldTypes(before, was)
+	for name, now := range csFieldTypes(after, is) {
+		if b, ok := old[name]; ok && b.Signature != now.Signature && csSeenOutside.MatchString(b.Signature) {
+			out = append(out, grove.SymbolChange{Before: &b, After: &now, SignatureChanged: true})
+		}
+	}
+	slices.SortFunc(out, func(a, b grove.SymbolChange) int { return a.After.Span.Start - b.After.Span.Start })
+	return out
+}
+
+// goParamsSwapped reports whether two Go signatures of the same types have
+// the names of parameters or results in another order: Copy(dst, src string)
+// and Copy(src, dst string). Every call compiles with both.
+func goParamsSwapped(before, after string) bool {
+	old, now := parseGoSignature(before), parseGoSignature(after)
+	if old == nil || now == nil {
+		return false
+	}
+	names := func(list *ast.FieldList) (out []string) {
+		if list == nil {
+			return nil
+		}
+		for _, f := range list.List {
+			for _, n := range f.Names {
+				out = append(out, n.Name)
+			}
+		}
+		return out
+	}
+	moved := func(before, after *ast.FieldList) bool {
+		was, is := names(before), names(after)
+		if len(was) != len(is) {
+			return false
+		}
+		at := map[string]int{}
+		for i, n := range was {
+			at[n] = i
+		}
+		for i, n := range is {
+			if j, ok := at[n]; ok && j != i && n != "_" {
+				return true
+			}
+		}
+		return false
+	}
+	return moved(old.Type.Params, now.Type.Params) || moved(old.Type.Results, now.Type.Results)
 }
 
 // sameGoSignatureTypes compares two Go function signatures by everything

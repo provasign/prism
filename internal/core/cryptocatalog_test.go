@@ -171,7 +171,11 @@ func TestCryptoCatalogCorpusKeys(t *testing.T) {
 		case cryptoNamed:
 			d = "asset " + r.Asset.Name
 		case cryptoByArg:
-			d = fmt.Sprintf("asset from argument %d, else %s", r.Arg, r.Asset.Name)
+			at := fmt.Sprintf("argument %d", r.Arg)
+			if r.Arg == lastArg {
+				at = "the last argument"
+			}
+			d = fmt.Sprintf("asset from %s, else %s", at, r.Asset.Name)
 		case cryptoOperation:
 			d = "operation: " + r.Why
 		case cryptoNotAsset:

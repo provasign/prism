@@ -1,9 +1,14 @@
 package core
 
 import (
+	"regexp"
 	"strconv"
 	"strings"
 )
+
+// curveBits is the size in the name of an elliptic curve: secp192r1, P-192,
+// prime192v1, sect163k1, brainpoolP160r1, B-163.
+var curveBits = regexp.MustCompile(`(?i)(?:^|[^a-z0-9])(?:secp|sect|prime|brainpoolp|nistp|nistk|nistb|c2pnb|c2tnb|p-|b-|k-)(\d{3})(?:$|[^0-9])`)
 
 // CryptoWeakness says why a CBOM asset is weak: a broken or deprecated
 // algorithm, a short key, a small curve, ECB mode or an old protocol
@@ -62,7 +67,7 @@ func CryptoWeakness(a CryptoAsset) string {
 		}
 	}
 	for i, t := range toks {
-		if t != "RSA" && t != "DSA" && t != "DH" {
+		if t != "RSA" && t != "DSA" && t != "DH" && t != "FFDH" {
 			continue
 		}
 		size := 0
@@ -79,13 +84,24 @@ func CryptoWeakness(a CryptoAsset) string {
 				size = v
 			}
 		}
+		if j < len(toks) && (t == "DH" || t == "FFDH") {
+			// The groups of RFC 2409 and 3526 by Node's names.
+			if v := map[string]int{"MODP1": 768, "MODP2": 1024, "MODP5": 1536}[toks[j]]; v > 0 {
+				size = v
+			}
+		}
+		if t == "FFDH" {
+			t = "Diffie-Hellman"
+		}
 		if size > 0 && size < 2048 {
 			return t + " keys shorter than 2048 bits are too weak"
 		}
 	}
-	for _, c := range []string{"P-192", "SECP192R1", "PRIME192V1", "SECP160R1", "SECP112R1"} {
-		if strings.Contains(strings.ToUpper(name), c) || strings.EqualFold(a.Curve, c) {
-			return "curves under 224 bits are too weak"
+	for _, s := range []string{name, a.Curve} {
+		if m := curveBits.FindStringSubmatch(s); m != nil {
+			if bits, _ := strconv.Atoi(m[1]); bits < 224 {
+				return "curves under 224 bits are too weak"
+			}
 		}
 	}
 	return ""

@@ -674,7 +674,7 @@ func sbomProviderComponent(comps []SBOMComponent, pk providerKey, file string) (
 			if pk.group == "" && c.Group != "" {
 				continue // jsonwebtoken, not @types/jsonwebtoken
 			}
-			if name != "" && norm(c.Name) != norm(name) {
+			if name != "" && norm(c.Name) != norm(name) && !slices.Contains(c.Replaces, name) {
 				continue
 			}
 			if name == "" && (pk.group == "" || len(pk.names) > 0) {

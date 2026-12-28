@@ -363,7 +363,7 @@ func memberAdditionsRemovals(beforeText, afterText string) (added, removed []str
 // signature ("ident(") that appear on one side but not the other, paired by
 // leaf name. Additions and removals without a pair are ignored — a NEW
 // member has no dependents yet, and a REMOVED one is a rename_plan concern.
-func memberContractChanges(beforeText, afterText string) []memberChange {
+func memberContractChanges(language, beforeText, afterText string) []memberChange {
 	if beforeText == "" || afterText == "" {
 		return nil
 	}
@@ -392,7 +392,7 @@ func memberContractChanges(beforeText, afterText string) []memberChange {
 	var out []memberChange
 	for leaf, bl := range b {
 		al, ok := a[leaf]
-		if !ok || bl == al {
+		if !ok || bl == al || language != "go" && sameCallerContract(language, "method", bl, al) {
 			continue
 		}
 		bp, ap := paramListNamed(bl, leaf), paramListNamed(al, leaf)

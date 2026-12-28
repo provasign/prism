@@ -213,7 +213,7 @@ jvm:javax.crypto#Mac.init	operation: a method of an object whose algorithm was c
 jvm:javax.crypto#Mac.reset	operation: a method of an object whose algorithm was chosen where it was made
 jvm:javax.crypto#Mac.update	operation: a method of an object whose algorithm was chosen where it was made
 jvm:javax.crypto.spec#IvParameterSpec.IvParameterSpec	asset initialization vector
-jvm:javax.crypto.spec#SecretKeySpec.SecretKeySpec	asset from argument 1, else unspecified algorithm
+jvm:javax.crypto.spec#SecretKeySpec.SecretKeySpec	asset from the last argument, else unspecified algorithm
 jvm:javax.net.ssl#HostnameVerifier.verify	operation: checks a host name against the peer's certificate; the certificate is the TLS session's
 jvm:javax.net.ssl#SSLContext.getInstance	asset from argument 0, else TLS
 jvm:javax.net.ssl#SSLContext.getServerSocketFactory	operation: a method of an object whose algorithm was chosen where it was made

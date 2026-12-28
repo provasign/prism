@@ -149,7 +149,7 @@ func newMsgScan(files []string, syms []Symbol, read func(file string) []string) 
 			continue
 		}
 		lines := read(file)
-		if lines == nil || len(lines) > 30000 {
+		if lines == nil || t.res.tooLong(file, lines, 30000) {
 			continue
 		}
 		t.files[file] = newTextFile(file, lang, lines)

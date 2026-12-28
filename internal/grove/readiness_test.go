@@ -50,6 +50,20 @@ func TestReadinessIgnoresCompletedAndCarriedPasses(t *testing.T) {
 	}
 }
 
+func TestReadinessRustWithoutCargo(t *testing.T) {
+	for diag, problem := range map[string]string{
+		"rust: skipped: cargo executable not found (no native edges yet)": "cargo is not on PATH",
+		"rust: cargo metadata failed: exit status 1":                      "cargo metadata failed",
+	} {
+		if got := Readiness(t.TempDir(), []string{diag, "rust: no edges produced — previous native edges carried forward"}); len(got) != 1 || got[0].Language != "rust" || !strings.Contains(got[0].Problem, problem) {
+			t.Errorf("%q: %+v", diag, got)
+		}
+	}
+	if got := Readiness(t.TempDir(), []string{"rust: cargo metadata resolved 3 package(s)", "rust: skipped: no Cargo.toml (no native edges yet)"}); len(got) != 0 {
+		t.Errorf("%+v", got)
+	}
+}
+
 func TestReadinessJavaClasspath(t *testing.T) {
 	root := t.TempDir()
 	cases := map[string]string{

@@ -10,6 +10,7 @@
 package boundary
 
 import (
+	"fmt"
 	"regexp"
 	"sort"
 	"strings"
@@ -87,7 +88,11 @@ type Endpoint struct {
 	// its handler reaches.
 	ReachedFrom []string
 	Reaches     []Outcall
-	home        string // the file whose module serves it, when that is not File (a route read from a document)
+	// How many more there are than the limits keep: routes that reach a
+	// call (Uncounted when the walk back from it was not finished), and
+	// calls and tables that a route reaches.
+	MoreReachedFrom, MoreReaches, MoreTables int
+	home                                     string // the file whose module serves it, when that is not File (a route read from a document)
 }
 
 // Gap is a route or call the extractor saw and could not turn into a key.
@@ -105,6 +110,15 @@ type Result struct {
 	Forwards  []Forward // the rules of a gateway this repository configures
 	Settings  []Setting // the addresses this repository gives settings
 	Map       []MapEntry
+}
+
+// tooLong reports whether a file has more lines than are read, and notes it.
+func (r *Result) tooLong(file string, lines []string, most int) bool {
+	if len(lines) <= most {
+		return false
+	}
+	r.Gaps = append(r.Gaps, Gap{File: file, Line: 1, Why: fmt.Sprintf("a file of more than %d lines, not read", most)})
+	return true
 }
 
 func (r *Result) sort() {

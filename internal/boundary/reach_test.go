@@ -2,6 +2,7 @@ package boundary
 
 import (
 	"fmt"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -135,6 +136,56 @@ func TestStatementEnd(t *testing.T) {
 	for line, want := range map[int]int{1: 1, 2: 6, 7: 7, 8: 8, 99: 99} {
 		if got := statementEnd(src, line); got != want {
 			t.Errorf("statementEnd(line %d) = %d, want %d", line, got, want)
+		}
+	}
+}
+
+// A call that many routes lead to, and one that is too deep in the code to
+// look for all of them.
+func TestReachSaysWhatItLeavesOut(t *testing.T) {
+	run := func(routes, helpers int) Result {
+		var res Result
+		syms := []Symbol{{ID: "c", Kind: "function", Name: "c", Qualified: "c", File: "c.go", Line: 1, End: 9}}
+		into := map[string][]CallEdge{}
+		for i := range routes {
+			id := "r" + strconv.Itoa(i)
+			syms = append(syms, Symbol{ID: id, Kind: "function", Name: id, Qualified: id, File: "r.go", Line: i*10 + 1, End: i*10 + 5})
+			res.Endpoints = append(res.Endpoints, Endpoint{Role: Serves, Key: "http:GET /" + id, File: "r.go", Line: i*10 + 1, From: id})
+			into["c"] = append(into["c"], CallEdge{From: id, To: "c", Lines: []int{i*10 + 2}})
+		}
+		for i := range helpers {
+			into["c"] = append(into["c"], CallEdge{From: "h" + strconv.Itoa(i), To: "c"})
+			into["h"+strconv.Itoa(i)] = []CallEdge{{From: "far" + strconv.Itoa(i), To: "h" + strconv.Itoa(i)}}
+		}
+		res.Endpoints = append(res.Endpoints, Endpoint{Role: Calls, Key: "http:GET /out", File: "c.go", Line: 2})
+		Reach(&res, syms, func(string) []string { return nil }, func(ids []string) (out []CallEdge) {
+			for _, id := range ids {
+				out = append(out, into[id]...)
+			}
+			return out
+		})
+		return res
+	}
+	last := func(r Result) Endpoint { return r.Endpoints[len(r.Endpoints)-1] }
+	if r := run(MaxReachedFrom+2, 0); len(last(r).ReachedFrom) != MaxReachedFrom || last(r).MoreReachedFrom != 2 || len(r.Gaps) != 0 {
+		t.Errorf("%d routes, %d more, gaps %v", len(last(r).ReachedFrom), last(r).MoreReachedFrom, r.Gaps)
+	}
+	if r := run(3, reachSymbols+1); last(r).MoreReachedFrom != Uncounted || len(r.Gaps) != 1 || len(last(r).ReachedFrom) != 3 {
+		t.Errorf("%d routes, %d more, gaps %v", len(last(r).ReachedFrom), last(r).MoreReachedFrom, r.Gaps)
+	}
+	if r := run(3, 5); last(r).MoreReachedFrom != 0 || len(r.Gaps) != 0 {
+		t.Errorf("a small one: %d more, gaps %v", last(r).MoreReachedFrom, r.Gaps)
+	}
+}
+
+// A file of more lines than are read is a gap.
+func TestLongFilesAreGaps(t *testing.T) {
+	src := strings.Split(strings.Repeat("\n", 30001)+"fetch('/x')", "\n")
+	read := func(string) []string { return src }
+	none := func() []string { return nil }
+	for name, res := range map[string]Result{"js": Node([]string{"a.js"}, none, nil, read), "go": Scripts([]string{"a.go"}, none, nil, read), "queue": Messages([]string{"A.java"}, nil, read)} {
+		if len(res.Gaps) != 1 || !strings.Contains(res.Gaps[0].Why, "lines, not read") {
+			t.Errorf("%s: %+v", name, res)
 		}
 	}
 }

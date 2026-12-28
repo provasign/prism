@@ -556,7 +556,7 @@ func TestFormat5DowngradeDropsOnlyReach(t *testing.T) {
 	big := full
 	big.Refs = []Site{full.Refs[0]}
 	big.Defs = []Def{full.Defs[0]}
-	for i := 0; i < 200; i++ {
+	for i := 0; i < 300; i++ {
 		big.Refs[0].Reached = append(big.Refs[0].Reached, "http:GET /r\x07"+strconv.Itoa(i))
 		big.Defs[0].Reaches = append(big.Defs[0].Reaches, Reach{Key: "http:GET /c" + strconv.Itoa(i), File: "a.js", Line: i})
 	}
@@ -568,12 +568,12 @@ func TestFormat5DowngradeDropsOnlyReach(t *testing.T) {
 		t.Fatal(err)
 	}
 	resp := s.Consumers(ConsumersRequest{Keys: []string{"http:GET /api/accounts/{}"}})
-	if len(resp.Repos) != 1 || resp.Repos[0].Format != 5 || len(resp.Repos[0].Sites) != 1 || len(resp.Repos[0].Sites[0].Reached) != boundary.MaxReachedFrom ||
+	if len(resp.Repos) != 1 || resp.Repos[0].Format != 5 || len(resp.Repos[0].Sites) != 1 || len(resp.Repos[0].Sites[0].Reached) != boundary.MaxReachedFrom || resp.Repos[0].Sites[0].MoreReached != 301-boundary.MaxReachedFrom ||
 		strings.ContainsRune(strings.Join(resp.Repos[0].Sites[0].Reached, ""), '\x07') {
 		t.Fatalf("stored call: %+v", resp.Repos)
 	}
 	defs := s.Define("http:GET /api/orders/{}")
-	if len(defs) != 1 || defs[0].Format != 5 || len(defs[0].Defs) != 1 || len(defs[0].Defs[0].Reaches) != boundary.MaxReaches || defs[0].Defs[0].Service != "orders" {
+	if len(defs) != 1 || defs[0].Format != 5 || len(defs[0].Defs) != 1 || len(defs[0].Defs[0].Reaches) != boundary.MaxReaches || defs[0].Defs[0].MoreReaches != 301-boundary.MaxReaches || defs[0].Defs[0].Service != "orders" {
 		t.Fatalf("stored route: %+v", defs)
 	}
 }

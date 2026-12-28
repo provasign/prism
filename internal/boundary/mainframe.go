@@ -139,7 +139,7 @@ func Mainframe(files []string, read func(string) []string) Result {
 			continue
 		}
 		lines := read(f)
-		if lines == nil || len(lines) > 200000 {
+		if lines == nil || m.res.tooLong(f, lines, 200000) {
 			continue
 		}
 		switch kind {
@@ -370,9 +370,15 @@ func (m *mainframeScan) program(p *cobolProgram) {
 			}
 			if len(e.ReachedFrom) < MaxReachedFrom {
 				e.ReachedFrom = append(e.ReachedFrom, s.Key)
+			} else {
+				e.MoreReachedFrom++
 			}
 			if len(s.Reaches) < MaxReaches {
 				s.Reaches = append(s.Reaches, Outcall{Key: e.Key, Target: e.Target, File: e.File, Line: e.Line})
+			} else if IsTableKey(e.Key) {
+				s.MoreTables++
+			} else {
+				s.MoreReaches++
 			}
 		}
 	}

@@ -295,7 +295,7 @@ func (h *Handler) serverRoute(ctx context.Context, name string) string {
 	defer cancel()
 	self := linkbundle.LocalRepoName(h.Root)
 	var lines []string
-	hidden, damaged := 0, 0
+	hidden, damaged, unlisted := 0, 0, 0
 	var defErr error
 	define := cachedDefine(rctx, h.Cfg.WorkspaceServer, &defErr)
 	served := func(key, service string) (found bool) {
@@ -311,13 +311,14 @@ func (h *Handler) serverRoute(ctx context.Context, name string) string {
 				sha = sha[:8]
 			}
 			for _, d := range r.Defs {
-				if len(lines) >= 40 {
-					break
-				}
 				if service != "" && !strings.EqualFold(d.Service, service) {
 					continue
 				}
 				found = true
+				if len(lines) >= 40 {
+					unlisted++
+					continue
+				}
 				where := "not checked out here"
 				if r.Repo == self {
 					where = "this repository, as uploaded"
@@ -383,8 +384,11 @@ func (h *Handler) serverRoute(ctx context.Context, name string) string {
 		}
 	}
 	tail := ""
+	if unlisted > 0 {
+		tail = fmt.Sprintf(" %d more places serve it and are not listed.", unlisted)
+	}
 	if hidden > 0 {
-		tail = leftOut(hidden, damaged)
+		tail += leftOut(hidden, damaged)
 	}
 	if len(lines) == 0 && !sure {
 		return ""
@@ -425,7 +429,13 @@ func contractLines(d linkserver.Def) []string {
 		for _, f := range fields {
 			clean = append(clean, linkserver.CleanName(f, 160))
 		}
+		if t.More > 0 {
+			clean = append(clean, fmt.Sprintf("and %d more fields", t.More))
+		}
 		out = append(out, fmt.Sprintf("  %s { %s }", linkserver.CleanName(t.Name, 256), strings.Join(clean, "; ")))
+	}
+	if d.MoreTypes > 0 {
+		out = append(out, fmt.Sprintf("  and %d more types these name", d.MoreTypes))
 	}
 	return out
 }

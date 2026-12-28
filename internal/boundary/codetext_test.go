@@ -160,6 +160,8 @@ app.MapGet("/yes2", h);
 		{"i.py", "import requests\nprint(f\"{n:#x}\"); requests.get(\"http://orders/yes1\")\nprint(f\"{n!r:>{w}}\", f\"{(lambda x: '#')(1)}\"); requests.get(\"http://orders/yes2\")", "/yes1 /yes2"},
 		{"i.py", "import requests\nx = f\"{ # broken\nrequests.get(\"http://orders/yes1\") # requests.get(\"http://orders/no1\")", "/yes1"},
 		{"I.cs", "class A { async Task F(HttpClient c) { log($\"{d:dd//MM}\"); await c.GetAsync(\"https://orders/yes1\"); log($\"{global::A.B}//\"); await c.GetAsync(\"https://orders/yes2\"); } }", "/yes1 /yes2"},
+		{"j.rs", "fn f(x: Foo<'_, '_>, y: &'a str, z: &'a str) { let c = '\\''; let d = '\\u{1F600}'; let e = 'é'; let q = '\"'; Router::new().route(\"/yes1\", get(h)); }", "/yes1"},
+		{"J.cs", "class A { async Task F(HttpClient c) { var s = @\"\"\"Price\"\" / 10\"; await c.GetAsync(\"https://orders/yes1\"); var t = @\"\"\"\"; await c.GetAsync(\"https://orders/yes2\"); } }", "/yes1 /yes2"},
 		{"i.vue", "<script lang=\"tsx\">\nconst A = () => <p>Can't <a onClick={() => fetch('/yes1')}>x</a></p>\n</script>", "/yes1"},
 	} {
 		if got := routesIn(t, tc.name, tc.src); got != tc.want {
