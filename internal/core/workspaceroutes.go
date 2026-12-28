@@ -721,13 +721,14 @@ func (h *Handler) routeCallers(ctx context.Context, server string, routes []serv
 			}
 		}
 	}
+	ways := newGateways(define)
 	public := map[string][]passage{} // served key -> its public ones
 	rules := map[string]bool{}
 	for _, r := range routes {
 		if _, done := public[r.Key]; done || r.GRPC {
 			continue
 		}
-		public[r.Key] = publicRoutes(define, r.Service, r.Key)
+		public[r.Key] = ways.publicRoutes(r.Service, r.Key)
 		for _, p := range public[r.Key] {
 			rules[p.rule.at()] = true
 			if !seen[p.key] {
@@ -760,14 +761,15 @@ func (h *Handler) routeCallers(ctx context.Context, server string, routes []serv
 		return nil, nil, fmt.Sprintf("%s%s: not searched, this link server does not record %s (upgrade it)", what, names, records)
 	}
 	self := linkbundle.LocalRepoName(h.Root)
-	calls, with := 0, 0
+	calls, with, elsewhere := 0, 0, 0
 	printed := map[string]bool{}
 	matched := make([]map[string][]routeCall, len(resp.Repos))
 	for i, repo := range resp.Repos {
 		if repo.Repo != self {
 			sites := settings.settle(repo.Repo, callsOut(repo.Sites))
 			matched[i] = matchRouteCalls(sites, routes)
-			addGatewayCalls(define, matched[i], sites, routes, public)
+			addGatewayCalls(ways, matched[i], sites, routes, public)
+			elsewhere += dropOthers(ways, matched[i], routes, self)
 			if len(matched[i]) > 0 {
 				with++
 			}
@@ -818,6 +820,9 @@ func (h *Handler) routeCallers(ctx context.Context, server string, routes []serv
 	}
 	if len(rules) > 0 {
 		scope += fmt.Sprintf("; also asked for by the path of %d gateway rule(s) that lead here", len(rules))
+	}
+	if elsewhere > 0 {
+		scope += fmt.Sprintf("; %d call(s) of the same method and path name another service that serves it, not listed", elsewhere)
 	}
 	if resp.Boundaries.Without > 0 {
 		scope += fmt.Sprintf("; %d of them uploaded without %s calls (an older prism), not searched", resp.Boundaries.Without, proto)
@@ -950,7 +955,7 @@ func matchRouteCalls(sites []linkserver.Site, routes []servedRoute) map[string][
 // addGatewayCalls adds to one repository's matched calls those that ask for
 // a route by a gateway's path. A call that names a service which serves
 // that very path is to that service, not through the gateway.
-func addGatewayCalls(define definer, matched map[string][]routeCall, sites []linkserver.Site, routes []servedRoute, public map[string][]passage) {
+func addGatewayCalls(ways *gateways, matched map[string][]routeCall, sites []linkserver.Site, routes []servedRoute, public map[string][]passage) {
 	// What matched by a gateway's path alone is not a call to that path here.
 	asked := map[string]bool{}
 	for _, r := range routes {
@@ -967,7 +972,7 @@ func addGatewayCalls(define definer, matched map[string][]routeCall, sites []lin
 			p := public[r.Key][i]
 			for _, st := range sites {
 				id := r.Key + "\x00" + st.File + "\x00" + fmt.Sprint(st.Line)
-				if st.Key != p.key || done[id] || servedAs(define, p.key, st.Target) {
+				if st.Key != p.key || done[id] || !ways.takes(p, st.Target) || servedAs(ways.define, p.key, st.Target, "") {
 					continue
 				}
 				done[id] = true
@@ -977,14 +982,71 @@ func addGatewayCalls(define definer, matched map[string][]routeCall, sites []lin
 	}
 }
 
-// servedAs reports whether an uploaded repository serves key under the
-// service name a call names.
-func servedAs(define definer, key, target string) bool {
+// dropOthers takes out the calls that name another service which serves
+// the same method and path: they are to that one. A name that no other
+// upload serves the route under decides nothing, and the call stays. So do
+// all calls when it is not known which upload is this repository (self), or
+// what this service is called: the other one may be this one.
+func dropOthers(ways *gateways, matched map[string][]routeCall, routes []servedRoute, self string) (dropped int) {
+	for key, calls := range matched {
+		if !strings.HasPrefix(key, "http:") || !slices.ContainsFunc(ways.define(key).Repos, func(r linkserver.RepoDefs) bool { return r.Repo == self && len(r.Defs) > 0 }) {
+			continue
+		}
+		own := map[string]bool{}
+		for _, r := range routes {
+			if r.Key == key {
+				own[strings.ToLower(r.Service)] = true
+			}
+		}
+		for _, r := range ways.define(key).Repos {
+			for _, d := range r.Defs {
+				if r.Repo == self {
+					own[strings.ToLower(deployedAs(d))] = true
+				}
+			}
+		}
+		if own[""] {
+			continue
+		}
+		kept := slices.DeleteFunc(calls, func(c routeCall) bool {
+			if c.named || c.via != nil || own[boundary.ServiceName(c.site.Target)] {
+				return false
+			}
+			return hostOfAnother(ways, c.site, own) ||
+				slices.ContainsFunc(keysServing(c.site.Key), func(k string) bool { return servedAs(ways.define, k, c.site.Target, self) })
+		})
+		dropped += len(calls) - len(kept)
+		if matched[key] = kept; len(kept) == 0 {
+			delete(matched, key)
+		}
+	}
+	return dropped
+}
+
+// hostOfAnother reports whether a call names a host for which a gateway has
+// rules, and those lead to other services that are uploaded and serve it.
+func hostOfAnother(ways *gateways, st linkserver.Site, own map[string]bool) bool {
+	through := ways.services(st.Key, st.Target)
+	for _, p := range through {
+		to := boundary.ServiceName(p.rule.Target)
+		if !p.sure || to == "" || own[to] || !servedAs(ways.define, p.key, to, "") {
+			return false
+		}
+	}
+	return len(through) > 0
+}
+
+// servedAs reports whether an uploaded repository other than except serves
+// key under the service name a call names.
+func servedAs(define definer, key, target, except string) bool {
 	name := boundary.ServiceName(target)
 	if name == "" {
 		return false
 	}
 	for _, r := range define(key).Repos {
+		if except != "" && r.Repo == except {
+			continue
+		}
 		for _, d := range r.Defs {
 			if strings.EqualFold(d.Service, name) {
 				return true

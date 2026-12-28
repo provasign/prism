@@ -104,7 +104,7 @@ public class OrderDomainEvent : INotification { }`,
     void Pay() {
         var evt = new OrderPaidIntegrationEvent(1);
         _log.Add(evt); smtp.Queue(new MailMessage("a"));
-        var sender = serviceBusClient.CreateSender("invoices"); // ServiceBus
+        ServiceBusSender sender = serviceBusClient.CreateSender("invoices");
     }
 }
 class InvoiceConsumer : IConsumer<SubmitInvoice>

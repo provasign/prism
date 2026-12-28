@@ -5,6 +5,7 @@ import (
 	"path"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -25,6 +26,106 @@ type Forward struct {
 	Via      string   // "spring-cloud-gateway", "zuul", "yarp", "ocelot", "ingress", ...
 	File     string
 	Line     int
+	Hosts    []string // the hosts it is for ("*.example.com" for all below), empty for any
+	// Some is set when it takes only some of the requests for its host, path
+	// and method: a header decides, or a share goes to a new version.
+	Some bool
+}
+
+// MaxHosts is how many hosts of one rule are kept. One for more is taken
+// as a rule for any host.
+const MaxHosts = 50
+
+// A Host is a host as rules and calls are compared by it.
+type Host struct {
+	name   string
+	below  string // of "*.example.com" ".example.com"
+	public bool   // and not localhost, or a name inside a cluster
+	plain  string // without the environment it names
+}
+
+func AsHost(name string) Host {
+	h := Host{name: strings.ToLower(strings.TrimSpace(name))}
+	bare := h.name
+	if rest, ok := strings.CutPrefix(h.name, "*"); ok {
+		h.below, bare = rest, strings.TrimPrefix(rest, ".")
+	}
+	if _, h.public = PublicHost(bare); h.public && h.below == "" {
+		h.plain = withoutEnvironment(h.name)
+	}
+	return h
+}
+
+// RuleHosts are the hosts of a rule.
+func (f Forward) RuleHosts() []Host {
+	out := make([]Host, len(f.Hosts))
+	for i, h := range f.Hosts {
+		out[i] = AsHost(h)
+	}
+	return out
+}
+
+// Fits says how well a rule for hosts fits a call to h: more the closer, 1
+// when one of the two names no host, and 0 when both do and they are not
+// known to be one. That is no proof that they are not: a table in a
+// repository often has a host that is replaced when it is deployed.
+func (h Host) Fits(hosts []Host) int {
+	fit, named := 0, false
+	for _, r := range hosts {
+		named = named || r.public
+		switch {
+		case r.name == h.name:
+			return 4
+		case !h.public:
+		case r.below != "" && strings.HasSuffix(h.name, r.below):
+			fit = max(fit, 3)
+		case r.plain == h.plain && differInEnvironment(h.name, r.name, h.plain):
+			fit = max(fit, 2)
+		}
+	}
+	if fit == 0 && (!named || !h.public) {
+		return 1
+	}
+	return fit
+}
+
+// forHosts sets the hosts of a rule as a table writes them. One that is
+// filled in when it is deployed may be any.
+func (f *Forward) forHosts(written ...string) {
+	var out []string
+	for i := 0; i < len(written); i++ {
+		h := strings.ToLower(strings.TrimSpace(written[i]))
+		if rest, ok := strings.CutPrefix(h, "**."); ok { // Spring: the domain and all below it
+			h = "*." + rest
+			written = append(written, rest)
+		}
+		if name, port, ok := strings.Cut(h, ":"); ok && strings.Trim(port, "0123456789*{}port") == "" {
+			h = name
+		}
+		if h == "" {
+			continue
+		}
+		if !plainHost.MatchString(strings.TrimPrefix(h, "*.")) {
+			f.Hosts = nil
+			return
+		}
+		if !slices.Contains(out, h) {
+			out = append(out, h)
+		}
+		if len(out) > MaxHosts {
+			f.Hosts = nil
+			return
+		}
+	}
+	sort.Strings(out)
+	f.Hosts = out
+}
+
+func texts(n []*confNode) (out []string) {
+	for _, x := range n {
+		out = append(out, x.text)
+	}
+	return out
 }
 
 // To the service: the path a request for a public path arrives with.
@@ -249,7 +350,7 @@ type gatewayScan struct {
 	read func(string) []string
 	out  []Forward
 	gaps []Gap
-	seen map[string]bool
+	seen map[string]int // a rule -> where it is in out, from 1
 	// aspire: C# variable -> the service it was registered as.
 	aspire map[string]string
 }
@@ -258,7 +359,7 @@ type gatewayScan struct {
 // configuration files (GatewayFiles), sources its source files, for the
 // tables written in Java and C#.
 func Gateways(files, sources []string, read func(string) []string) Result {
-	g := &gatewayScan{read: read, seen: map[string]bool{}}
+	g := &gatewayScan{read: read, seen: map[string]int{}}
 	for _, file := range files {
 		lines := read(file)
 		if lines == nil {
@@ -307,11 +408,22 @@ func (g *gatewayScan) add(f Forward) {
 		f.To = "/"
 	}
 	sort.Strings(f.Methods)
-	// One rule per environment is one rule.
+	// One rule per environment is one rule, for the hosts of all.
 	id := strings.ToLower(f.From + "\x00" + f.To + "\x00" + f.Target + "\x00" + strings.Join(f.Methods, ",") + "\x00" + strconv.FormatBool(f.Rest))
-	if !g.seen[id] {
-		g.seen[id] = true
+	at := g.seen[id]
+	if at == 0 {
 		g.out = append(g.out, f)
+		g.seen[id] = len(g.out)
+		return
+	}
+	have := &g.out[at-1]
+	have.Some = have.Some && f.Some
+	if len(have.Hosts) > 0 {
+		if len(f.Hosts) == 0 {
+			have.Hosts = nil
+		} else {
+			have.forHosts(append(have.Hosts, f.Hosts...)...)
+		}
 	}
 }
 
@@ -333,8 +445,9 @@ func (g *gatewayScan) document(file string, n *confNode) {
 	}
 	for _, at := range []string{"spring.cloud.gateway", "spring.cloud.gateway.server.webflux", "spring.cloud.gateway.server.webmvc", "spring.cloud.gateway.mvc"} {
 		if gw := n.get(at); gw != nil {
+			every := springSteps(gw.get("default-filters").items())
 			for _, r := range gw.get("routes").items() {
-				g.springRoute(file, r)
+				g.springRoute(file, r, every)
 			}
 		}
 	}
@@ -400,12 +513,24 @@ func springStep(n *confNode) (name string, args []string) {
 	return name, args
 }
 
-func (g *gatewayScan) springRoute(file string, r *confNode) {
+func springSteps(filters []*confNode) (steps [][]string) {
+	for _, s := range filters {
+		name, args := springStep(s)
+		steps = append(steps, append([]string{name}, args...))
+	}
+	return steps
+}
+
+// springRoute reads one route. every are the filters all routes have: the
+// gateway runs the first of them, the route's first, the second of them,
+// and so on.
+func (g *gatewayScan) springRoute(file string, r *confNode, every [][]string) {
 	target, _ := SplitURL(r.str("uri"))
 	if r.str("uri") == "" || strings.HasPrefix(r.str("uri"), "forward:") || strings.HasPrefix(r.str("uri"), "no:") {
 		return
 	}
-	var paths, methods []string
+	var paths, methods, hosts []string
+	some := false
 	for _, p := range r.get("predicates").items() {
 		switch name, args := springStep(p); name {
 		case "Path":
@@ -418,27 +543,37 @@ func (g *gatewayScan) springRoute(file string, r *confNode) {
 			for _, a := range args {
 				methods = append(methods, strings.ToUpper(strings.TrimSpace(a)))
 			}
+		case "Host":
+			hosts = append(hosts, args...)
+		default:
+			some = true // Weight, Header, Query, After, ...
 		}
 	}
+	own := springSteps(r.get("filters").items())
 	var steps [][]string
-	for _, s := range r.get("filters").items() {
-		name, args := springStep(s)
-		steps = append(steps, append([]string{name}, args...))
+	for i := range max(len(every), len(own)) {
+		if i < len(every) {
+			steps = append(steps, every[i])
+		}
+		if i < len(own) {
+			steps = append(steps, own[i])
+		}
 	}
-	g.springRule(file, r.line, target, paths, methods, steps)
+	g.springRule(file, r.line, target, some, paths, methods, hosts, steps)
 }
 
 // springRule makes the rules of one Spring Cloud Gateway route, written in
 // configuration or in code.
-func (g *gatewayScan) springRule(file string, line int, target string, paths, methods []string, steps [][]string) {
+func (g *gatewayScan) springRule(file string, line int, target string, some bool, paths, methods, hosts []string, steps [][]string) {
 	for _, p := range paths {
 		from, rest, ok := pattern(p)
 		if !ok {
 			g.gap(file, line, "a gateway route with a wildcard inside its path")
 			continue
 		}
-		f := Forward{From: from, To: from, Rest: rest, Methods: append([]string{}, methods...), Target: target, Via: "spring-cloud-gateway", File: file, Line: line}
-		known := true
+		f := Forward{From: from, To: from, Rest: rest, Methods: append([]string{}, methods...), Target: target, Via: "spring-cloud-gateway", File: file, Line: line, Some: some}
+		f.forHosts(hosts...)
+		known, narrowed := true, false
 		for _, s := range steps {
 			arg := func(i int) string {
 				if i < len(s) {
@@ -462,7 +597,9 @@ func (g *gatewayScan) springRule(file string, line int, target string, paths, me
 					f.To = to
 				}
 			case "rewritepath":
+				was := f.From
 				known = known && f.rewrite(arg(1), arg(2))
+				narrowed = narrowed || f.From != was
 			}
 		}
 		if !known {
@@ -470,6 +607,11 @@ func (g *gatewayScan) springRule(file string, line int, target string, paths, me
 			continue
 		}
 		g.add(f)
+		if narrowed {
+			// The rewrite is for a part of what the route takes. The rest
+			// goes on without it.
+			g.springRule(file, line, target, some, []string{p}, methods, hosts, slices.DeleteFunc(slices.Clone(steps), func(s []string) bool { return strings.EqualFold(s[0], "rewritepath") }))
+		}
 	}
 }
 
@@ -542,6 +684,8 @@ func (g *gatewayScan) yarp(file string, y *confNode) {
 		}
 		target, base := SplitURL(address[strings.ToLower(r.str("ClusterId"))])
 		f := Forward{From: from, To: from, Rest: rest, Target: target, Via: "yarp", File: file, Line: r.line}
+		f.forHosts(texts(r.get("Match", "Hosts").items())...)
+		f.Some = len(r.get("Match", "Headers").items())+len(r.get("Match", "QueryParameters").items()) > 0
 		for _, m := range r.get("Match", "Methods").items() {
 			f.Methods = append(f.Methods, strings.ToUpper(m.text))
 		}
@@ -584,6 +728,8 @@ func (g *gatewayScan) ocelot(file string, r *confNode) {
 		}
 	}
 	f := Forward{From: from, To: to, Rest: rest, Target: target, Via: "ocelot", File: file, Line: r.line}
+	f.forHosts(r.str("UpstreamHost"))
+	f.Some = r.get("UpstreamHeaderTemplates") != nil
 	for _, m := range r.get("UpstreamHttpMethod").items() {
 		if m.text != "" {
 			f.Methods = append(f.Methods, strings.ToUpper(m.text))
@@ -612,6 +758,8 @@ func (g *gatewayScan) ingress(file string, n *confNode) {
 			}
 			path := p.str("path")
 			f := Forward{Rest: p.str("pathType") != "Exact", Target: target, Via: "ingress", File: file, Line: p.line}
+			f.forHosts(rule.str("host"))
+			f.Some = note("nginx.ingress.kubernetes.io/canary") == "true"
 			switch i := strings.IndexByte(path, '('); {
 			case i >= 0 && strings.HasPrefix(path, "/"):
 				// "/orders(/|$)(.*)", rewritten to "/$2"
@@ -648,13 +796,8 @@ func (g *gatewayScan) ingress(file string, n *confNode) {
 
 func (g *gatewayScan) httpRoute(file string, n *confNode) {
 	for _, rule := range n.get("spec", "rules").items() {
-		target := ""
-		if b := rule.get("backendRefs").items(); len(b) > 0 {
-			target = b[0].str("name")
-		}
-		if target == "" {
-			continue // a redirect
-		}
+		// None is a redirect; several share the requests.
+		targets := named(rule.get("backendRefs").items(), "name")
 		matches := rule.get("matches").items()
 		if len(matches) == 0 {
 			matches = []*confNode{{line: rule.line}}
@@ -665,11 +808,13 @@ func (g *gatewayScan) httpRoute(file string, n *confNode) {
 				path = "/"
 			}
 			kind := m.str("path", "type")
-			if kind == "RegularExpression" {
+			if kind == "RegularExpression" && len(targets) > 0 {
 				g.gap(file, m.line, "a gateway route with a wildcard inside its path")
 				continue
 			}
-			f := Forward{From: NormalPath(path), To: NormalPath(path), Rest: kind != "Exact", Target: target, Via: "gateway-api", File: file, Line: m.line}
+			f := Forward{From: NormalPath(path), To: NormalPath(path), Rest: kind != "Exact", Via: "gateway-api", File: file, Line: m.line}
+			f.forHosts(texts(n.get("spec", "hostnames").items())...)
+			f.Some = len(m.get("headers").items())+len(m.get("queryParams").items()) > 0
 			if v := m.str("method"); v != "" {
 				f.Methods = []string{strings.ToUpper(v)}
 			}
@@ -682,18 +827,34 @@ func (g *gatewayScan) httpRoute(file string, n *confNode) {
 					}
 				}
 			}
-			g.add(f)
+			g.addEach(f, targets)
 		}
+	}
+}
+
+// named are the different values the nodes have under a key.
+func named(list []*confNode, key ...string) (out []string) {
+	for _, n := range list {
+		if v := n.str(key...); v != "" && !slices.Contains(out, v) {
+			out = append(out, v)
+		}
+	}
+	return out
+}
+
+// addEach adds a rule once for each service that shares its requests.
+func (g *gatewayScan) addEach(f Forward, targets []string) {
+	for _, t := range targets {
+		f.Target = t
+		f.Methods = slices.Clone(f.Methods)
+		g.add(f)
 	}
 }
 
 func (g *gatewayScan) virtualService(file string, n *confNode) {
 	for _, h := range n.get("spec", "http").items() {
-		target := ""
-		if r := h.get("route").items(); len(r) > 0 {
-			target = r[0].str("destination", "host")
-		}
-		if target == "" {
+		targets := named(h.get("route").items(), "destination", "host")
+		if len(targets) == 0 {
 			continue
 		}
 		matches := h.get("match").items()
@@ -701,7 +862,13 @@ func (g *gatewayScan) virtualService(file string, n *confNode) {
 			matches = []*confNode{{line: h.line}}
 		}
 		for _, m := range matches {
-			f := Forward{From: "/", To: "/", Rest: true, Target: target, Via: "istio", File: file, Line: m.line}
+			f := Forward{From: "/", To: "/", Rest: true, Via: "istio", File: file, Line: m.line}
+			f.forHosts(texts(n.get("spec", "hosts").items())...)
+			for _, k := range m.keys {
+				if k = strings.ToLower(k); k != "uri" && k != "method" && k != "name" && k != "ignoreuricase" {
+					f.Some = true // headers, queryParams, sourceLabels, ...
+				}
+			}
 			switch u := m.get("uri"); {
 			case u == nil:
 			case u.str("prefix") != "":
@@ -720,7 +887,7 @@ func (g *gatewayScan) virtualService(file string, n *confNode) {
 			if v := h.str("rewrite", "uri"); v != "" {
 				f.replacePrefix(v)
 			}
-			g.add(f)
+			g.addEach(f, targets)
 		}
 	}
 }
@@ -735,6 +902,77 @@ var (
 	nginxRewrite  = regexp.MustCompile(`\brewrite\s+(\S+)\s+(\S+)\s+break`)
 )
 
+var (
+	nginxServer = regexp.MustCompile(`\bserver\s*\{`)
+	nginxNames  = regexp.MustCompile(`\bserver_name\s+([^;{}]+);`)
+)
+
+type nginxHost struct {
+	from, to int
+	names    []string // as Forward.Hosts
+}
+
+// blockEnds is, for each brace that opens a block, where the block ends; the
+// end of the text when it does not.
+func blockEnds(text string) map[int]int {
+	ends := map[int]int{}
+	var open []int
+	for i := 0; i < len(text); i++ {
+		switch text[i] {
+		case '\\':
+			i++
+		case '"', '\'': // a value with a brace in it; none goes over a line
+			for j := i + 1; j < len(text) && text[j] != '\n'; j++ {
+				if text[j] == '\\' {
+					j++
+				} else if text[j] == text[i] {
+					i = j
+					break
+				}
+			}
+		case '{':
+			open = append(open, i)
+		case '}':
+			if n := len(open); n > 0 {
+				ends[open[n-1]], open = i, open[:n-1]
+			}
+		}
+	}
+	for _, i := range open {
+		ends[i] = len(text)
+	}
+	return ends
+}
+
+// nginxServers are the server blocks of a file and the hosts each is for, in
+// order.
+func nginxServers(text string, ends map[int]int) (out []nginxHost) {
+	names := nginxNames.FindAllStringSubmatchIndex(text, -1)
+	for _, loc := range nginxServer.FindAllStringIndex(text, -1) {
+		s := nginxHost{from: loc[0], to: ends[loc[1]-1]}
+		if n := len(out); n > 0 && s.from < out[n-1].to {
+			continue // a server in a server is none, and the outer one has no end
+		}
+		for len(names) > 0 && names[0][0] < s.from {
+			names = names[1:]
+		}
+		for ; len(names) > 0 && names[0][0] < s.to; names = names[1:] {
+			for _, name := range strings.Fields(text[names[0][2]:names[0][3]]) {
+				if below, ok := strings.CutPrefix(name, "."); ok { // the domain and all below it
+					s.names = append(s.names, below, "*."+below)
+				} else {
+					s.names = append(s.names, name)
+				}
+			}
+		}
+		var f Forward
+		f.forHosts(s.names...)
+		s.names = f.Hosts
+		out = append(out, s)
+	}
+	return out
+}
+
 func (g *gatewayScan) nginx(file string, lines []string) {
 	kept := make([]string, len(lines))
 	for i, l := range lines {
@@ -748,74 +986,79 @@ func (g *gatewayScan) nginx(file string, lines []string) {
 	for _, m := range nginxUpstream.FindAllStringSubmatch(text, -1) {
 		upstream[m[1]] = hostOf(m[2])
 	}
+	ends := blockEnds(text)
+	servers := nginxServers(text, ends)
+	counted, lineNow := 0, 1
 	for _, m := range nginxLocation.FindAllStringSubmatchIndex(text, -1) {
-		body := text[m[1]:]
-		depth := 1
-		for i := 0; i < len(body); i++ {
-			if body[i] == '{' && (i == 0 || body[i-1] != '$') {
-				depth++
-			} else if body[i] == '}' {
-				if depth--; depth == 0 {
-					body = body[:i]
-					break
-				}
-			}
+		var hosts []string
+		if i := sort.Search(len(servers), func(i int) bool { return servers[i].from > m[0] }) - 1; i >= 0 && m[0] < servers[i].to {
+			hosts = servers[i].names
 		}
+		body := text[m[1]:max(m[1], ends[m[1]-1])]
 		if i := strings.Index(body, "location "); i >= 0 {
 			body = body[:i] // a nested location is its own rule
 		}
-		pass := nginxPass.FindStringSubmatchIndex(body)
-		if pass == nil {
+		passes := nginxPass.FindAllStringSubmatchIndex(body, -1)
+		if passes == nil {
 			continue
 		}
-		line := 1 + strings.Count(text[:m[0]], "\n")
+		lineNow += strings.Count(text[counted:m[0]], "\n")
+		counted = m[0]
 		mod, path := "", text[m[4]:m[5]]
 		if m[2] >= 0 {
 			mod = text[m[2]:m[3]]
 		}
-		url := body[pass[2]:pass[3]]
-		host := strings.SplitN(strings.SplitN(url, "://", 2)[1], "/", 2)
-		if m := nginxOneGroup.FindStringSubmatch(path); m != nil && strings.HasPrefix(mod, "~") && len(host) == 2 && rewriteTail.MatchString("/"+host[1]) {
-			// location ~ ^/api/orders/(?<id>\w+) { proxy_pass http://orders/order/$id; }
-			g.add(Forward{From: joinPath(NormalPath(m[1]), "{}"), To: joinPath(NormalPath(rewriteTail.ReplaceAllString("/"+host[1], "")), "{}"),
-				Target: orUnknown(upstream[hostOf(host[0])], hostOf(host[0])), Via: "nginx", File: file, Line: line})
-			continue
+		// Several: if ($http_x_beta) { proxy_pass http://beta; } proxy_pass http://main;
+		depth, at := 0, 0
+		for _, pass := range passes {
+			depth += strings.Count(body[at:pass[0]], "{") - strings.Count(body[at:pass[0]], "}")
+			at = pass[0]
+			g.nginxPass(Forward{Via: "nginx", File: file, Line: lineNow, Hosts: hosts, Some: depth > 0}, mod, path, body[pass[2]:pass[3]], body, upstream)
 		}
-		if strings.HasPrefix(mod, "~") || !strings.HasPrefix(path, "/") || strings.Contains(host[0], "$") {
-			g.gap(file, line, "a gateway route with a pattern or a variable not read")
-			continue
-		}
-		target := hostOf(host[0])
-		if up := upstream[target]; up != "" {
-			target = up
-		}
-		from := NormalPath(path)
-		f := Forward{From: from, To: from, Rest: mod != "=", Target: target, Via: "nginx", File: file, Line: line}
-		if rws := nginxRewrite.FindAllStringSubmatch(body, -1); rws != nil {
-			// Often two: "^/api/x$ /" for the path itself, "^/api/x(/.*)$ $1"
-			// for what is below it.
-			read := false
-			for _, rw := range rws {
-				if read = f.rewrite(rw[1], rw[2]); read {
-					break
-				}
-			}
-			if !read {
-				g.gap(file, line, "a gateway route that rewrites the path in a way not read")
-				continue
-			}
-		} else if len(host) == 2 { // a path after the host replaces the location's
-			f.replacePrefix("/" + host[1])
-		}
-		g.add(f)
 	}
+}
+
+// nginxPass adds the rule of one proxy_pass to url in the location of path.
+func (g *gatewayScan) nginxPass(f Forward, mod, path, url, body string, upstream map[string]string) {
+	host := strings.SplitN(strings.SplitN(url, "://", 2)[1], "/", 2)
+	f.Target = orUnknown(upstream[hostOf(host[0])], hostOf(host[0]))
+	if m := nginxOneGroup.FindStringSubmatch(path); m != nil && strings.HasPrefix(mod, "~") && len(host) == 2 && rewriteTail.MatchString("/"+host[1]) {
+		// location ~ ^/api/orders/(?<id>\w+) { proxy_pass http://orders/order/$id; }
+		f.From, f.To = joinPath(NormalPath(m[1]), "{}"), joinPath(NormalPath(rewriteTail.ReplaceAllString("/"+host[1], "")), "{}")
+		g.add(f)
+		return
+	}
+	if strings.HasPrefix(mod, "~") || !strings.HasPrefix(path, "/") || strings.Contains(host[0], "$") {
+		g.gap(f.File, f.Line, "a gateway route with a pattern or a variable not read")
+		return
+	}
+	f.From, f.Rest = NormalPath(path), mod != "="
+	f.To = f.From
+	if rws := nginxRewrite.FindAllStringSubmatch(body, -1); rws != nil {
+		// Often two: "^/api/x$ /" for the path itself, "^/api/x(/.*)$ $1"
+		// for what is below it.
+		read := false
+		for _, rw := range rws {
+			if read = f.rewrite(rw[1], rw[2]); read {
+				break
+			}
+		}
+		if !read {
+			g.gap(f.File, f.Line, "a gateway route that rewrites the path in a way not read")
+			return
+		}
+	} else if len(host) == 2 { // a path after the host replaces the location's
+		f.replacePrefix("/" + host[1])
+	}
+	g.add(f)
 }
 
 // --- tables written in code ---------------------------------------------
 
 var (
 	springDSLRoute = regexp.MustCompile(`\.\s*route\s*\(`)
-	springDSLCall  = regexp.MustCompile(`\.\s*(path|method|stripPrefix|rewritePath|prefixPath|setPath|uri)\s*\(`)
+	springDSLCall  = regexp.MustCompile(`\.\s*(path|method|host|stripPrefix|rewritePath|prefixPath|setPath|uri)\s*\(`)
+	springDSLSome  = regexp.MustCompile(`\.\s*(?:weight|header|query|cookie|after|before|between|remoteAddr|readBody|predicate|asyncPredicate|not|negate|or)\s*\(`)
 	javaMethodName = regexp.MustCompile(`\b(GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS)\b`)
 )
 
@@ -833,7 +1076,7 @@ func (g *gatewayScan) springCode(file string) {
 			continue
 		}
 		body := args[len(args)-1]
-		var paths, methods []string
+		var paths, methods, hosts []string
 		var steps [][]string
 		target := ""
 		for _, c := range springDSLCall.FindAllStringSubmatchIndex(body, -1) {
@@ -856,6 +1099,8 @@ func (g *gatewayScan) springCode(file string) {
 						paths = append(paths, v)
 					}
 				}
+			case "host":
+				hosts = append(hosts, vals...)
 			case "method":
 				methods = append(methods, javaMethodName.FindAllString(strings.Join(raw, " "), -1)...)
 			case "uri":
@@ -865,7 +1110,7 @@ func (g *gatewayScan) springCode(file string) {
 			}
 		}
 		if len(paths) > 0 {
-			g.springRule(file, 1+strings.Count(text[:loc[0]], "\n"), target, paths, methods, steps)
+			g.springRule(file, 1+strings.Count(text[:loc[0]], "\n"), target, springDSLSome.MatchString(body), paths, methods, hosts, steps)
 		}
 	}
 }

@@ -143,10 +143,9 @@ func jsString(s string, i int) (value string, holes []string, end int, ok bool) 
 }
 
 type jsFile struct {
-	name    string
-	lines   []string
-	text    string
-	starts  []int
+	name  string
+	lines []string
+	codeText
 	imports map[string]string // local name -> the module it is bound to, as written
 	named   map[string]string // local name -> its name in that module, when it is one of the module's names
 	// Read when asked for: see nodemount.go.
@@ -169,16 +168,7 @@ func (f *jsFile) given(param string) {
 }
 
 func newJSFile(name string, lines []string) *jsFile {
-	f := &jsFile{name: name, lines: lines, imports: map[string]string{}, named: map[string]string{}}
-	var b strings.Builder
-	for _, l := range lines {
-		f.starts = append(f.starts, b.Len())
-		if t := strings.TrimSpace(l); !strings.HasPrefix(t, "//") && !strings.HasPrefix(t, "* ") && len(l) < 2000 {
-			b.WriteString(l)
-		}
-		b.WriteByte('\n')
-	}
-	f.text = b.String()
+	f := &jsFile{name: name, lines: lines, codeText: readCode(name, "js", lines, 2000), imports: map[string]string{}, named: map[string]string{}}
 	for _, m := range jsRequire.FindAllStringSubmatch(f.text, -1) {
 		f.imports[m[1]] = m[2]
 	}
@@ -291,7 +281,7 @@ func (n *nodeScan) unmounted() bool {
 	for _, name := range n.order {
 		f := n.files[name]
 		servers := f.servers()
-		for _, loc := range jsRoute.FindAllStringSubmatchIndex(f.text, -1) {
+		for _, loc := range f.code(jsRoute) {
 			recv := f.text[loc[2]:loc[3]]
 			if !servers[recv] {
 				continue
@@ -848,7 +838,7 @@ func (n *nodeScan) routes(f *jsFile) {
 			n.serve(f, method, joinPath(base, v), "node", line, h, h == nil || h == n.enclosing(f.name, line))
 		}
 	}
-	for _, loc := range jsRoute.FindAllStringSubmatchIndex(f.text, -1) {
+	for _, loc := range f.code(jsRoute) {
 		args, _ := callArgs(f.text, loc[1]-1, 6, jsString) // from the opening quote
 		if len(args) >= 2 {                                // one argument: a lookup (app.get("env")), not a route
 			record(f.text[loc[2]:loc[3]], strings.ToUpper(f.text[loc[4]:loc[5]]), args[0], args[1:], loc[0])
@@ -873,7 +863,7 @@ func (n *nodeScan) routes(f *jsFile) {
 		}
 	}
 	// fastify.route({ method: "GET", url: "/x", handler })
-	for _, loc := range jsRouteObj.FindAllStringSubmatchIndex(f.text, -1) {
+	for _, loc := range f.code(jsRouteObj) {
 		args, _ := callArgs(f.text, loc[1]-1, 1, jsString)
 		if len(args) == 0 {
 			continue
@@ -895,7 +885,7 @@ func (n *nodeScan) routes(f *jsFile) {
 		record(f.text[loc[2]:loc[3]], method, "'"+url+"'", rest, loc[0])
 	}
 	// router.route("/x").get(a).post(b)
-	for _, loc := range jsRouteChain.FindAllStringSubmatchIndex(f.text, -1) {
+	for _, loc := range f.code(jsRouteChain) {
 		args, end := callArgs(f.text, loc[1]-1, 1, jsString)
 		if len(args) == 0 {
 			continue
@@ -1305,14 +1295,14 @@ func httpVerb(v string) bool {
 
 func (n *nodeScan) calls(f *jsFile) {
 	if strings.Contains(f.text, "fetch") {
-		for _, loc := range jsFetch.FindAllStringIndex(f.text, -1) {
+		for _, loc := range f.code(jsFetch) {
 			args, _ := callArgs(f.text, loc[1], 2, jsString)
 			n.request(f, args, "", "", "fetch", loc[1]-1)
 		}
 	}
 	n.clientCalls(f)
 	if strings.Contains(f.text, "$.") || strings.Contains(f.text, "jQuery") {
-		for _, loc := range jsJQuery.FindAllStringSubmatchIndex(f.text, -1) {
+		for _, loc := range f.code(jsJQuery) {
 			if from := f.imports[f.text[loc[2]:loc[3]]]; from != "" && from != "jquery" {
 				continue
 			}

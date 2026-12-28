@@ -237,6 +237,35 @@ func BoundaryInherited(list []groveeng.InheritedMapping) []boundary.Inherited {
 	return out
 }
 
+// AddForwards records the rules of a gateway, each under its public path and
+// under the service it leads to, and returns how many.
+func AddForwards(b *linkserver.Bundle, list []boundary.Forward, read func(file string) []string) (n int) {
+	for _, f := range list {
+		if n == linkserver.MaxForwards {
+			break
+		}
+		n++
+		text := ""
+		if codeFile(f.File) {
+			// A route in a deployment file is described by its name; the
+			// line may hold more (uri: http://user:password@orders).
+			text = lineText(read, f.File, f.Line)
+		}
+		public, inside := f.From, f.To
+		if f.Rest {
+			public, inside = strings.TrimRight(public, "/")+"/**", strings.TrimRight(inside, "/")+"/**"
+		}
+		d := linkserver.Def{Key: boundary.GatewayKey(f.GatewayPrefix()), Kind: "http-forward", Name: public + " -> " + f.Target + " " + inside, Signature: text,
+			File: f.File, Line: f.Line, Via: f.Via, Forward: &linkserver.Forward{From: f.From, To: f.To, Rest: f.Rest, Methods: f.Methods, Target: f.Target, Hosts: f.Hosts, Some: f.Some}}
+		b.Defs = append(b.Defs, d)
+		if name := boundary.ServiceName(f.Target); name != "" {
+			d.Key = boundary.GatewayToKey(name)
+			b.Defs = append(b.Defs, d)
+		}
+	}
+	return n
+}
+
 // addBoundaries records what the boundary extraction found: a served route
 // as a declaration under its boundary key, a call as a reference to it.
 func addBoundaries(b *linkserver.Bundle, res boundary.Result, read func(file string) []string) {
@@ -332,29 +361,7 @@ func addBoundaries(b *linkserver.Bundle, res boundary.Result, read func(file str
 		b.Defs = append(b.Defs, linkserver.Def{Key: boundary.ServiceKey(svc.Name), Kind: "http-service", Name: svc.Name, Signature: text,
 			File: svc.File, Line: svc.Line, Via: "spring-boot"})
 	}
-	for _, f := range res.Forwards {
-		if sum.Forwards == linkserver.MaxForwards {
-			break
-		}
-		sum.Forwards++
-		text := ""
-		if codeFile(f.File) {
-			// A route in a deployment file is described by its name; the
-			// line may hold more (uri: http://user:password@orders).
-			text = lineText(read, f.File, f.Line)
-		}
-		public, inside := f.From, f.To
-		if f.Rest {
-			public, inside = strings.TrimRight(public, "/")+"/**", strings.TrimRight(inside, "/")+"/**"
-		}
-		d := linkserver.Def{Key: boundary.GatewayKey(f.GatewayPrefix()), Kind: "http-forward", Name: public + " -> " + f.Target + " " + inside, Signature: text,
-			File: f.File, Line: f.Line, Via: f.Via, Forward: &linkserver.Forward{From: f.From, To: f.To, Rest: f.Rest, Methods: f.Methods, Target: f.Target}}
-		b.Defs = append(b.Defs, d)
-		if name := boundary.ServiceName(f.Target); name != "" {
-			d.Key = boundary.GatewayToKey(name)
-			b.Defs = append(b.Defs, d)
-		}
-	}
+	sum.Forwards = AddForwards(b, res.Forwards, read)
 	for _, x := range res.Settings {
 		if sum.Settings == linkserver.MaxSettings {
 			break

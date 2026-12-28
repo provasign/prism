@@ -128,7 +128,7 @@ func (r *Result) sort() {
 }
 
 var (
-	pathVar    = regexp.MustCompile(`\{[^{}/]*\}|\$\{[^{}/]*\}|:[A-Za-z_][A-Za-z0-9_]*|\*+(?:[A-Za-z_][A-Za-z0-9_]*)?`)
+	pathName   = regexp.MustCompile(`^(?::[A-Za-z_]|\*+[A-Za-z_]?)[A-Za-z0-9_]*`)
 	manySlash  = regexp.MustCompile(`/{2,}`)
 	httpMethod = map[string]bool{"GET": true, "POST": true, "PUT": true, "DELETE": true, "PATCH": true, "HEAD": true, "OPTIONS": true, "*": true}
 )
@@ -150,7 +150,7 @@ func Key(method, path string) string {
 // NormalPath is the path part of a key.
 func NormalPath(path string) string {
 	// Variables first: the "?" of an optional one ("{id?}") starts no query.
-	path = pathVar.ReplaceAllString(strings.TrimSpace(path), "{}")
+	path = plainVars(strings.TrimSpace(path))
 	if i := strings.IndexAny(path, "?#"); i >= 0 {
 		path = path[:i]
 	}
@@ -159,6 +159,72 @@ func NormalPath(path string) string {
 		path = strings.TrimRight(path, "/")
 	}
 	return path
+}
+
+// plainVars writes each variable of a path as "{}", with the pattern a
+// framework lets it have: {id}, ${id}, {id:[0-9]{4}}, {name:[^/]+}, :id,
+// :id(\\d+), :id{[0-9]+}, <int:id>, *rest.
+func plainVars(path string) string {
+	var b strings.Builder
+	for i := 0; i < len(path); {
+		rest := path[i:]
+		n := 0
+		switch rest[0] {
+		case '{', '<':
+			n = enclosed(rest)
+		case '$':
+			if n = enclosed(rest[1:]); n > 0 && rest[1] == '{' {
+				n++
+			} else {
+				n = 0
+			}
+		case ':', '*':
+			if n = len(pathName.FindString(rest)); n > 0 && rest[0] == ':' && n < len(rest) {
+				n += enclosed(rest[n:])
+				// :id? and :path* of Express: no query starts here.
+				if n < len(rest) && strings.IndexByte("?*+", rest[n]) >= 0 && (n+1 == len(rest) || rest[n+1] == '/') {
+					n++
+				}
+			}
+		}
+		if n == 0 {
+			b.WriteByte(rest[0])
+			i++
+			continue
+		}
+		b.WriteString("{}")
+		i += n
+	}
+	return b.String()
+}
+
+// maxVariable is the longest variable of a path that is read, in bytes.
+const maxVariable = 500
+
+// enclosed is the length of the bracketed part s starts with, 0 when it
+// starts with none or that does not end.
+func enclosed(s string) int {
+	if s == "" {
+		return 0
+	}
+	end := map[byte]byte{'{': '}', '(': ')', '<': '>'}[s[0]]
+	if end == 0 {
+		return 0
+	}
+	depth := 0
+	for i := 0; i < min(len(s), maxVariable); i++ {
+		switch s[i] {
+		case '\\':
+			i++
+		case s[0]:
+			depth++
+		case end:
+			if depth--; depth == 0 {
+				return i + 1
+			}
+		}
+	}
+	return 0
 }
 
 // joinPath joins a prefix and a path as frameworks do: exactly one slash

@@ -75,6 +75,8 @@ type TraceNode struct {
 	// unasked is why the server did not answer who calls it, "" when it
 	// did: an empty CalledBy then says nothing.
 	unasked string
+	// passed is the gateway's rule that leads to it, when one does.
+	passed string
 }
 
 // notAnswered is the note of a node the server did not answer about.
@@ -116,6 +118,7 @@ type tracer struct {
 	older    map[string]bool // repositories uploaded before reach was recorded
 	err      error
 	settings *settingResolver
+	ways     *gateways
 	oneByOne bool // the server is one that answers one key at a time
 }
 
@@ -156,10 +159,9 @@ func TraceRoute(ctx context.Context, server, name string, opts TraceOptions) (*T
 		roots := t.serving(key, "")
 		if len(roots) == 0 {
 			// A gateway's public path: start from the route it leads to.
-			var how string
-			roots, how = t.behindGateway(key)
+			roots, _ = t.behindGateway(key, "")
 			for _, n := range roots {
-				n.Note = "asked for as " + routeOfKey(key) + ", " + how
+				n.Note = "asked for as " + routeOfKey(key) + ", " + n.passed
 			}
 		}
 		if t.err != nil {
@@ -390,7 +392,7 @@ func (t *tracer) servers(from string, c linkserver.Reach) (nodes []*TraceNode, h
 				return exact, "method and path"
 			}
 		}
-		if nodes, how = t.behindGateway(c.Key); len(nodes) > 0 {
+		if nodes, how = t.behindGateway(c.Key, c.Target); len(nodes) > 0 {
 			return nodes, how
 		}
 		return exact, "method and path"
@@ -425,16 +427,24 @@ func (t *tracer) servers(from string, c linkserver.Reach) (nodes []*TraceNode, h
 		}
 	}
 	// The service named may be a gateway, which serves nothing itself.
-	if nodes, how = t.behindGateway(c.Key); len(nodes) > 0 {
+	if nodes, how = t.behindGateway(c.Key, c.Target); len(nodes) > 0 {
 		return nodes, how
 	}
 	return unnamed, "method and path"
 }
 
-// behindGateway are the routes a gateway's rule sends a request for key to.
-func (t *tracer) behindGateway(key string) (nodes []*TraceNode, how string) {
+func (t *tracer) gateways() *gateways {
+	if t.ways == nil {
+		t.ways = newGateways(t.define)
+	}
+	return t.ways
+}
+
+// behindGateway are the routes a gateway's rule sends a request for key to,
+// asked of host.
+func (t *tracer) behindGateway(key, host string) (nodes []*TraceNode, how string) {
 	seen := map[string]bool{}
-	for _, p := range servicesBehind(t.define, key) {
+	for _, p := range t.gateways().behind(key, host) {
 		to := boundary.ServiceName(p.rule.Target)
 		if to == "" {
 			continue // an address outside: nothing uploaded answers to it
@@ -442,8 +452,10 @@ func (t *tracer) behindGateway(key string) (nodes []*TraceNode, how string) {
 		for _, n := range t.serving(p.key, "") {
 			if id := n.Repo + "\x00" + n.Key; strings.EqualFold(n.def.Service, to) && !seen[id] {
 				seen[id] = true
-				nodes = append(nodes, n)
 				how = p.how() + ", to service " + to
+				behind := *n
+				behind.passed = how
+				nodes = append(nodes, &behind)
 			}
 		}
 	}
@@ -499,7 +511,15 @@ func (t *tracer) down(n *TraceNode, depth int, seen map[string]bool) {
 		if how == "method and path" && boundary.OfEveryService(c.Key) {
 			servers = slices.DeleteFunc(slices.Clone(servers), func(s *TraceNode) bool { return s.Repo != n.Repo })
 		}
+		if host, public := boundary.PublicHost(c.Target); public && how == "method and path" {
+			how += "; it asks " + linkserver.CleanName(host, 256)
+		}
 		how += by
+		if by == "" && how == "method and path" {
+			if places := t.settingValues().places(n.Repo, c.File, c.Target); places != "" {
+				how += "; " + places
+			}
+		}
 		if len(servers) == 0 {
 			note := notServed(call.Key)
 			at, out := t.settingValues().external(c.Target)
@@ -523,6 +543,9 @@ func (t *tracer) down(n *TraceNode, depth int, seen map[string]bool) {
 			t.nodes++
 			child := *s
 			child.Call, child.Match = call, how
+			if s.passed != "" {
+				child.Match = s.passed + by
+			}
 			n.Calls = append(n.Calls, &child)
 			id := child.Repo + "\x00" + child.Key
 			if seen[id] {
@@ -576,7 +599,7 @@ func (t *tracer) up(n *TraceNode, depth int, seen map[string]bool) {
 	}
 	public := map[string][]passage{}
 	if !route.GRPC && !boundary.IsNamedKey(n.Key) {
-		public[n.Key] = publicRoutes(t.define, route.Service, n.Key)
+		public[n.Key] = t.gateways().publicRoutes(route.Service, n.Key)
 		for _, p := range public[n.Key] {
 			req.Keys = append(req.Keys, p.key)
 		}
@@ -609,7 +632,7 @@ func (t *tracer) up(n *TraceNode, depth int, seen map[string]bool) {
 		}
 		sites = settings.settle(name, sites)
 		matched := matchRouteCalls(sites, []servedRoute{route})
-		addGatewayCalls(t.define, matched, sites, []servedRoute{route}, public)
+		addGatewayCalls(t.gateways(), matched, sites, []servedRoute{route}, public)
 		for _, c := range matched[n.Key] {
 			if t.nodes >= traceMaxNodes || t.ctx.Err() != nil {
 				return
@@ -618,6 +641,9 @@ func (t *tracer) up(n *TraceNode, depth int, seen map[string]bool) {
 			// A call that names another service is not a call to this
 			// one, though both serve the same method and path.
 			if other := boundary.ServiceName(st.Target); !route.GRPC && !c.named && c.via == nil && other != "" && n.def.Service != "" && other != strings.ToLower(route.Service) && !boundary.NamedByDirectory(n.def.Via) {
+				continue
+			}
+			if !c.named && c.via == nil && strings.HasPrefix(n.Key, "http:") && route.Service != "" && hostOfAnother(t.gateways(), st, map[string]bool{strings.ToLower(route.Service): true}) {
 				continue
 			}
 			if boundary.IsTableKey(n.Key) && !boundary.SameDatabase(n.def.Service, st.Target) {

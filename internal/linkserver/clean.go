@@ -197,6 +197,12 @@ func (b *Bundle) validate() error {
 			for j := range f.Methods {
 				f.Methods[j] = CleanName(f.Methods[j], 16)
 			}
+			if len(f.Hosts) > boundary.MaxHosts {
+				f.Hosts = nil // as Prism uploads it: for any host
+			}
+			for j := range f.Hosts {
+				f.Hosts[j] = CleanName(f.Hosts[j], 256)
+			}
 		}
 		if len(d.Types) > MaxDefTypes {
 			d.Types = d.Types[:MaxDefTypes]

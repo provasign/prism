@@ -12,16 +12,16 @@ import (
 // text, the functions in them, and the reading of a URL written in code.
 
 type textFile struct {
-	name   string
-	lang   string // "go", "python", "rust"
-	lines  []string
-	text   string // with comment lines blanked
-	starts []int
-	found  map[*regexp.Regexp][][]int // what find has looked for
-	holds  map[int]*Symbol            // line -> the function around it
+	name  string
+	lang  string // "go", "python", "rust"
+	lines []string
+	codeText
+	found map[*regexp.Regexp][][]int // what find has looked for
+	holds map[int]*Symbol            // line -> the function around it
 }
 
-// find is FindAllStringSubmatchIndex over the file, done once.
+// find is FindAllStringSubmatchIndex over the file, done once. code leaves
+// out what is inside strings; this does not: a key of a table is a string.
 func (f *textFile) find(re *regexp.Regexp) [][]int {
 	if at, ok := f.found[re]; ok {
 		return at
@@ -91,25 +91,8 @@ func TakesRequest(file, signature string) bool {
 	return routeLang(file) != "" && (routeLang(file) != "go" || signature == "" || goHandles.MatchString(signature))
 }
 
-func newTextFile(name string, lines []string) *textFile {
-	f := &textFile{name: name, lang: routeLang(name), lines: lines, found: map[*regexp.Regexp][][]int{}, holds: map[int]*Symbol{}}
-	mark := "//"
-	if f.lang == "python" {
-		mark = "#"
-	}
-	var b strings.Builder
-	for i, l := range lines {
-		if i == 0 {
-			l = strings.TrimPrefix(l, "\xef\xbb\xbf")
-		}
-		f.starts = append(f.starts, b.Len())
-		if t := strings.TrimSpace(l); !strings.HasPrefix(t, mark) && len(l) < 4000 {
-			b.WriteString(strings.TrimSuffix(l, "\r"))
-		}
-		b.WriteByte('\n')
-	}
-	f.text = b.String()
-	return f
+func newTextFile(name, lang string, lines []string) *textFile {
+	return &textFile{name: name, lang: lang, lines: lines, codeText: readCode(name, lang, lines, 4000), found: map[*regexp.Regexp][][]int{}, holds: map[int]*Symbol{}}
 }
 
 func (f *textFile) line(offset int) int {
@@ -189,6 +172,9 @@ func pyString(s string, i int) (value string, holes []string, end int, ok bool) 
 		case format && s[k] == '{' && k+1 < len(s) && s[k+1] == '{':
 			b.WriteByte('{')
 			k++
+		case format && strings.HasPrefix(s[k:], "}}"):
+			b.WriteByte('}')
+			k++
 		case format && s[k] == '{':
 			e := strings.IndexByte(s[k:], '}')
 			if e < 0 {
@@ -252,7 +238,7 @@ func newTextScan(files []string, syms []Symbol, read func(string) []string) *tex
 			continue
 		}
 		if lines := read(file); lines != nil && len(lines) < 30000 {
-			t.files[file] = newTextFile(file, lines)
+			t.files[file] = newTextFile(file, routeLang(file), lines)
 			t.order = append(t.order, file)
 		}
 	}

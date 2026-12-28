@@ -418,6 +418,11 @@ type Forward struct {
 	Rest    bool     `json:"rest,omitempty"` // false: From is one whole path
 	Methods []string `json:"methods,omitempty"`
 	Target  string   `json:"target"`
+	// Hosts are the hosts the rule is for, none for any, and Some says that
+	// it takes only some of the requests: a header decides, or a share. A
+	// server older than v2.27 does not keep them.
+	Hosts []string `json:"hosts,omitempty"`
+	Some  bool     `json:"some,omitempty"`
 }
 
 // DefType is a data type of a served boundary's contract: its name and

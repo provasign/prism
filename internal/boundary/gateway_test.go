@@ -110,7 +110,8 @@ spring:
     - RewritePath=/odd/(?<a>\d+)/(?<b>.*), /$\{b}/$\{a}
 `, `/red/** -> a / :3
 /blue/{} -> b /internal/blue/{} :9
-/api/things/** -> c /things/v2 :15`},
+/api/things/** -> c /things/v2 :15
+/api/** -> c /api :15`},
 		{"spring properties", "application.properties", `spring.cloud.gateway.routes[0].id=users
 spring.cloud.gateway.routes[0].uri=lb://users
 spring.cloud.gateway.routes[0].predicates[0]=Path=/u/**

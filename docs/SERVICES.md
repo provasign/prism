@@ -104,6 +104,7 @@ When a trace stops, the line says why:
 Routes and calls are read from source when `prism workspace push` runs, never by `prism index`. What
 was seen and not understood is uploaded as a gap, with its file, line and reason. Routes, consumers
 and tables that only tests declare are left out. Calls made by tests are kept and marked `[test]`.
+A route or a call in a comment, a docstring or a string is none.
 
 ### HTTP
 
@@ -129,6 +130,13 @@ and tables that only tests declare are left out. Calls made by tests are kept an
 Ingress, Gateway API, Istio and nginx, so a call to `/api/customer/owners/7` is matched to
 `/owners/{ownerId}` in the service behind it, and the answer names the rule. Not read: Envoy, Kong,
 API Management, proxies written in JavaScript, and routes from service discovery.
+
+**Hosts.** When a table has rules for the host a call names (`host`, `hostnames`, `server_name`,
+`Host=`), or for the same host in another environment (`orders-uat.example.com`), only those count.
+When it has none, or the call's host is not known, the rules for other hosts count too: the host in a
+table is often replaced when it is deployed. The answer names the rule's host, so you can compare. A
+canary, a share of the requests or a condition on a header leads to each of the services. This needs a
+link server of v2.27, and the gateway's repository uploaded again.
 
 ### gRPC
 
@@ -184,14 +192,17 @@ The tag on each line says how strong the match is:
 |---|---|
 | `to accounts, this service` | The service's name, the method and the path |
 | `…, this service, under /statistics` | The same, below a prefix the serving code does not show |
-| `through the gateway rule at …` | A gateway's rule, named with its file and line |
+| `through the gateway rule at …` | A gateway's rule, named with its file and line, and `for <host>` when it is for one |
 | `to localhost`, `to ${inventory.url}`, no `to` | The method and path alone. The answer names any other repository that serves the same ones |
 | `this contract` (gRPC) | Both sides hold the contract, and it names the same package and service |
 | `by service and method name` (gRPC) | One side has no contract in its repository |
 
 - **Service names** come from `spring.application.name`, the `.csproj` name, `package.json`, or for
   Go, Python and Rust the module's directory.
-- A call that names one service is never matched to another service's route.
+- A call that names another service, or a host whose gateway rules lead to one, is not listed as a
+  caller when that service serves the same method and path.
+  The scope line counts those. `change-impact` lists such a call all the same when the repository you
+  are in is not uploaded, or its service has no name: it may then be a call to this one.
 - `/` and `/health`, which every service has, are matched only when the call names the service.
 
 ## Addresses kept in settings
@@ -224,6 +235,8 @@ the deployment files can live in a repository of their own:
   and path.
 - **One value for each environment** (`env/PROD.properties`, `values-dr.yaml`): when they all lead to
   one service, the call goes there. When they do not, a trace lists each with the line that sets it.
+  An address named as a stub (`orders-stub`, `wiremock`) does not count beside a real one that is as
+  near to production.
 - **What is uploaded:** the setting's name, the host, the path, the workload, and the file and line.
   Never the line itself, credentials or queries in a URL, a setting named as a secret, or anything of
   a Kubernetes `Secret`. A path segment that may be a secret, as in a webhook's URL, is recorded as

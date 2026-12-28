@@ -362,10 +362,10 @@ func (h *Handler) serverRoute(ctx context.Context, name string) string {
 			continue
 		}
 		// A public path of a gateway: what it leads to.
-		passages := servicesBehind(define, key)
+		passages := newGateways(define).behind(key, "")
 		for _, p := range passages {
 			to := boundary.ServiceName(p.rule.Target)
-			line := fmt.Sprintf("%s goes through a gateway to %s as %s (rule at %s [%s])", routeOfKey(key), p.rule.Target, routeOfKey(p.key), p.rule.at(), p.rule.Via)
+			line := fmt.Sprintf("%s goes through a gateway to %s as %s (rule at %s [%s]%s)", routeOfKey(key), p.rule.Target, routeOfKey(p.key), p.rule.at(), p.rule.Via, p.rule.forHosts())
 			if p.rule.Via == boundary.BasePathVia {
 				line = fmt.Sprintf("%s is %s of %s, %s", routeOfKey(key), routeOfKey(p.key), p.rule.Target, p.how())
 			}

@@ -152,9 +152,7 @@ func newMsgScan(files []string, syms []Symbol, read func(file string) []string) 
 		if lines == nil || len(lines) > 30000 {
 			continue
 		}
-		f := newTextFile(file, lines)
-		f.lang = lang
-		t.files[file] = f
+		t.files[file] = newTextFile(file, lang, lines)
 		t.order = append(t.order, file)
 	}
 	byClass := map[string][]*Symbol{}
@@ -204,7 +202,7 @@ type msgScan struct {
 }
 
 func (m *msgScan) form(f *textFile, x msgForm) {
-	for _, loc := range x.re.FindAllStringIndex(f.text, -1) {
+	for _, loc := range f.code(x.re) {
 		args, _ := f.args(loc[1], 16)
 		var exprs []string
 		for i, a := range args {
@@ -485,12 +483,12 @@ func (m *msgScan) events() {
 			continue
 		}
 		files = append(files, f)
-		for _, x := range f.find(busTypes) {
+		for _, x := range f.outside(f.find(busTypes)) {
 			types[f.text[x[2]:x[3]]] = true
 		}
 	}
 	for _, f := range files {
-		for _, x := range f.find(busHandler) {
+		for _, x := range f.outside(f.find(busHandler)) {
 			class, event := f.text[x[2]:x[3]], f.text[x[4]:x[5]]
 			if len(event) < 3 || strings.HasPrefix(event, "T") && len(event) > 1 && strings.ToUpper(event[1:2]) == event[1:2] {
 				continue // a type parameter
@@ -526,7 +524,7 @@ func (m *msgScan) events() {
 			}
 		}
 		// An event is made to be sent, wherever the bus is.
-		for _, x := range f.find(busNew) {
+		for _, x := range f.outside(f.find(busNew)) {
 			if typ := f.text[x[2]:x[3]]; types[typ] && (strings.HasSuffix(typ, "IntegrationEvent") || strings.HasSuffix(typ, "Message")) {
 				send(x[0], typ)
 			}
@@ -549,7 +547,7 @@ var (
 // Java calls.
 func (m *msgScan) host(f *textFile) {
 	if (f.lang == "java" || f.lang == "csharp") && (strings.Contains(f.text, "MQ") || strings.Contains(f.text, "jms") || strings.Contains(f.text, "NMS")) {
-		for _, loc := range f.find(mqClass) {
+		for _, loc := range f.outside(f.find(mqClass)) {
 			args, end := f.args(loc[1], 6)
 			line := f.line(loc[1] - 1)
 			var names []string
@@ -604,7 +602,7 @@ func (m *msgScan) host(f *textFile) {
 		}
 	}
 	if strings.Contains(f.text, "com.ibm.cics.server") {
-		for _, loc := range f.find(jcicsName) {
+		for _, loc := range f.outside(f.find(jcicsName)) {
 			if !regexp.MustCompile(`\bProgram\s+` + regexp.QuoteMeta(f.text[loc[2]:loc[3]]) + `\b|\b` + regexp.QuoteMeta(f.text[loc[2]:loc[3]]) + `\s*=\s*new\s+Program\b`).MatchString(f.text) {
 				continue
 			}
@@ -613,7 +611,7 @@ func (m *msgScan) host(f *textFile) {
 			}
 		}
 	}
-	for _, loc := range f.find(ctgRequest) {
+	for _, loc := range f.outside(f.find(ctgRequest)) {
 		args, _ := f.args(loc[1], 12)
 		if len(args) > 4 { // (type, server, user, password, program, …)
 			program(args[4], loc[0]+1, "cics-gateway")

@@ -553,3 +553,29 @@ func TestALargeQuestionIsAskedInParts(t *testing.T) {
 		t.Errorf("declarations: %d keys, %v", len(defs), err)
 	}
 }
+
+// The hosts of an uploaded gateway rule are cleaned and counted like the rest.
+func TestHostsOfAnUploadedRule(t *testing.T) {
+	s := mustStore(t, mustFS(t), Options{})
+	rule := func(key string, hosts ...string) Def {
+		return Def{Key: key, Kind: "http-forward", Name: "r", File: "a.yml", Line: 1, Forward: &Forward{From: "/", To: "/", Rest: true, Target: "x", Hosts: hosts, Some: true}}
+	}
+	mustPut(t, s, Bundle{Format: FormatVersion, Repo: "x/app", SHA: "c1", Ref: "main", Defs: []Def{
+		rule("httpgw:/a", "a.example.com\x1b[31m\n", strings.Repeat("h", 5000)), rule("httpgw:/b", strings.Split(strings.Repeat("h ", 60), " ")...)}})
+	for key, want := range map[string]int{"httpgw:/a": 2, "httpgw:/b": 0} {
+		_, out := ask(s.Handler(""), "", "/link/define", `{"key":"`+key+`"}`)
+		var got DefineAnswer
+		if err := json.Unmarshal([]byte(out), &got); err != nil || len(got.Repos) != 1 {
+			t.Fatalf("%v %s", err, out)
+		}
+		f := got.Repos[0].Defs[0].Forward
+		if len(f.Hosts) != want || !f.Some {
+			t.Errorf("%s: %d hosts, want %d", key, len(f.Hosts), want)
+		}
+		for _, h := range f.Hosts {
+			if len(h) > 300 || strings.ContainsAny(h, "\x1b\n") {
+				t.Errorf("%s: %.80q", key, h)
+			}
+		}
+	}
+}

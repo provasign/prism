@@ -279,7 +279,7 @@ func (g *goScan) prefix(f *textFile, recv string, at, depth int) []string {
 	}
 	// A group made in this function, below the block it is in.
 	var decl []int
-	for _, loc := range f.find(goGroupVar) {
+	for _, loc := range f.outside(f.find(goGroupVar)) {
 		if f.text[loc[2]:loc[3]] == recv && loc[0] < at && loc[0] >= from {
 			decl = loc
 		}
@@ -312,7 +312,7 @@ func (g *goScan) prefix(f *textFile, recv string, at, depth int) []string {
 			}
 			return []string{""}
 		}
-		for _, loc := range f.find(goNewRouter) {
+		for _, loc := range f.outside(f.find(goNewRouter)) {
 			if f.text[loc[2]:loc[3]] == recv && loc[0] >= from && loc[0] < at {
 				if p := g.mounted[f.name+"\x00"+recv]; p != nil {
 					return p
@@ -355,7 +355,7 @@ func (g *goScan) passed(f *textFile, ext, mounted map[string][]string) {
 			closures[r.closure] = r
 		}
 	}
-	for _, loc := range f.find(goAnyCall) {
+	for _, loc := range f.outside(f.find(goAnyCall)) {
 		name := f.text[loc[2]:loc[3]]
 		if strings.HasSuffix(strings.TrimRight(f.text[max(0, loc[0]-6):loc[0]], " "), "func") || strings.HasPrefix(name, "func") {
 			continue
@@ -376,7 +376,7 @@ func (g *goScan) passed(f *textFile, ext, mounted map[string][]string) {
 		hand(fnKey(fn), g.routers[fn], args, loc[0])
 	}
 	// The block of a group, given by name: r.Route("/users", users.Routes).
-	for _, loc := range f.find(goNested) {
+	for _, loc := range f.outside(f.find(goNested)) {
 		args, _ := f.args(loc[1], 4)
 		if len(args) < 2 || !txtIdent.MatchString(args[1]) {
 			continue
@@ -398,7 +398,7 @@ func (g *goScan) passed(f *textFile, ext, mounted map[string][]string) {
 			}
 		}
 	}
-	for _, loc := range f.find(goMount) {
+	for _, loc := range f.outside(f.find(goMount)) {
 		args, _ := f.args(loc[1], 2)
 		if len(args) < 2 {
 			continue
@@ -437,7 +437,7 @@ var goGroupIn = regexp.MustCompile(`^([A-Za-z_][\w.]*)\s*\.\s*(?:Group|Party)\s*
 func (g *goScan) routes(f *textFile) {
 	lib := goRouterLib.MatchString(f.text)
 	{
-		for _, loc := range goVerbRoute.FindAllStringSubmatchIndex(f.text, -1) {
+		for _, loc := range f.code(goVerbRoute) {
 			recv, verb := f.text[loc[2]:loc[3]], strings.ToUpper(f.text[loc[4]:loc[5]])
 			args, _ := f.args(loc[1], 12)
 			if len(args) < 2 || recv == "http" {
@@ -458,14 +458,14 @@ func (g *goScan) routes(f *textFile) {
 			g.route(f, recv, verb, args[0], args[len(args)-1], loc[0], false)
 		}
 	}
-	for _, loc := range goMatch.FindAllStringSubmatchIndex(f.text, -1) { // g.Match([]string{"GET"}, "/x", h)
+	for _, loc := range f.code(goMatch) { // g.Match([]string{"GET"}, "/x", h)
 		if args, _ := f.args(loc[1], 12); len(args) > 2 {
 			for _, v := range goVerbs(args[0]) {
 				g.route(f, f.text[loc[2]:loc[3]], v, args[1], args[len(args)-1], loc[0], false)
 			}
 		}
 	}
-	for _, loc := range goHandle.FindAllStringSubmatchIndex(f.text, -1) {
+	for _, loc := range f.code(goHandle) {
 		recv, form := f.text[loc[2]:loc[3]], f.text[loc[4]:loc[5]]
 		args, end := f.args(loc[1], 5)
 		switch {
@@ -489,7 +489,7 @@ func (g *goScan) routes(f *textFile) {
 		}
 	}
 	// g.Group("/x").Use(auth).POST("/y", h): the router has no name.
-	for _, loc := range f.find(goGroupOf) {
+	for _, loc := range f.outside(f.find(goGroupOf)) {
 		args, end := f.args(loc[1], 8)
 		if len(args) == 0 || strings.HasPrefix(args[len(args)-1], "func") {
 			continue
@@ -519,7 +519,7 @@ func (g *goScan) routes(f *textFile) {
 		}
 	}
 	// One path, then a handler for each method: m.Combo("/x").Get(a).Post(b).
-	for _, loc := range goCombo.FindAllStringSubmatchIndex(f.text, -1) {
+	for _, loc := range f.code(goCombo) {
 		args, end := f.args(loc[1], 8)
 		if len(args) == 0 || strings.HasPrefix(args[len(args)-1], "func") {
 			continue
@@ -540,7 +540,7 @@ func (g *goScan) routes(f *textFile) {
 	}
 	// gorilla: r.Methods("GET").Path("/x").Handler(h), in any order.
 	if strings.Contains(f.text, "gorilla/mux") {
-		for _, loc := range goPath.FindAllStringSubmatchIndex(f.text, -1) {
+		for _, loc := range f.code(goPath) {
 			start, stop := chainAround(f.text, loc[0], f.str)
 			chain := f.text[start:stop]
 			if strings.Contains(chain, ".Subrouter(") {
@@ -822,7 +822,7 @@ func (g *goScan) requests(f *textFile) {
 	for _, m := range goClientVar.FindAllStringSubmatch(f.text, -1) {
 		clients[m[1]] = true
 	}
-	for _, loc := range goHTTPCall.FindAllStringSubmatchIndex(f.text, -1) {
+	for _, loc := range f.code(goHTTPCall) {
 		recv, verb := f.text[loc[2]:loc[3]], strings.ToUpper(f.text[loc[4]:loc[5]])
 		last := recv
 		if i := strings.LastIndexByte(recv, '.'); i >= 0 {
@@ -843,7 +843,7 @@ func (g *goScan) requests(f *textFile) {
 		}
 		g.send(f, verb, "", args[0], "", "net/http", loc[0])
 	}
-	for _, loc := range goNewReq.FindAllStringSubmatchIndex(f.text, -1) {
+	for _, loc := range f.code(goNewReq) {
 		args, _ := f.args(loc[1], 4)
 		if loc[2] >= 0 && len(args) > 0 {
 			args = args[1:]

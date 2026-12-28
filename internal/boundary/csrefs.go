@@ -183,8 +183,7 @@ func CSharpRefs(files []string, projects func() []string, syms []Symbol, read fu
 		if isGeneratedCS(file, lines) {
 			continue
 		}
-		f := newTextFile(file, lines)
-		f.lang = "csharp"
+		f := newTextFile(file, "csharp", lines)
 		s := &csSource{textFile: f, code: csCode(f.text), alias: map[string]string{}}
 		for _, m := range csNamespace.FindAllStringSubmatch(s.code, -1) {
 			s.namespaces = append(s.namespaces, m[1])

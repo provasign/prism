@@ -595,7 +595,7 @@ func (n *nodeScan) mountsIn(f *jsFile, mount map[jsScope][]string, unsure map[js
 	var inside [][2]int // the arguments of mounts
 	if strings.Contains(f.text, ".use") || strings.Contains(f.text, ".register") || strings.Contains(f.text, ".route") {
 		recv := ""
-		for _, loc := range jsMountCall.FindAllStringSubmatchIndex(f.text, -1) {
+		for _, loc := range f.code(jsMountCall) {
 			if loc[2] >= 0 {
 				recv = f.text[loc[2]:loc[3]] // else app.use(…).use(…): the same one
 			}
@@ -657,7 +657,7 @@ func (n *nodeScan) mountsIn(f *jsFile, mount map[jsScope][]string, unsure map[js
 			}
 		}
 	}
-	for _, loc := range jsReqCall.FindAllStringSubmatchIndex(f.text, -1) {
+	for _, loc := range f.code(jsReqCall) {
 		spec := f.text[loc[2]:loc[3]]
 		given(loc[1], func() []jsScope {
 			if mod := n.module(f, spec); mod != "" && mod != f.name {
@@ -666,7 +666,7 @@ func (n *nodeScan) mountsIn(f *jsFile, mount map[jsScope][]string, unsure map[js
 			return nil
 		})
 	}
-	for _, loc := range jsAnyCall.FindAllStringSubmatchIndex(f.text, -1) {
+	for _, loc := range f.code(jsAnyCall) {
 		callee := f.text[loc[2]:loc[3]]
 		if callee == "require" || callee == "function" || strings.HasSuffix(strings.TrimRight(f.text[:loc[2]], " \t"), "function") {
 			continue

@@ -117,7 +117,7 @@ read in which language is in [Calls between services](SERVICES.md#what-is-found)
 | `request`, `response`, `types` | The types a route takes and gives, with field names and types: at most 6 types and 40 fields each. No values, no validation rules |
 | `target` | What the calling code calls the other side: a client's name, a host, or a `${setting}` |
 | `reaches`, `reached` | Which calls a route leads to, and which routes lead to a call: at most 64 and 32 |
-| `forward` | A gateway's rule: the public path, the path behind it and the service |
+| `forward` | A gateway's rule: the public path, the path behind it, the service; since v2.27 also `hosts` when it is only for some, and `some` when a header or a share decides |
 
 ## Keys
 

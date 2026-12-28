@@ -57,23 +57,11 @@ func ReadsDotNet(file string) bool {
 type csFile struct {
 	name  string
 	lines []string
-	text  string // the file, comment lines blanked
-	// starts[i] is the offset of line i+1 in text.
-	starts []int
+	codeText
 }
 
 func newCSFile(name string, lines []string) *csFile {
-	f := &csFile{name: name, lines: lines}
-	var b strings.Builder
-	for _, l := range lines {
-		f.starts = append(f.starts, b.Len())
-		if !strings.HasPrefix(strings.TrimSpace(l), "//") {
-			b.WriteString(l)
-		}
-		b.WriteByte('\n')
-	}
-	f.text = b.String()
-	return f
+	return &csFile{name: name, lines: lines, codeText: readCode(name, "csharp", lines, 0)}
 }
 
 func (f *csFile) line(offset int) int {
@@ -664,7 +652,7 @@ func (d *dotnetScan) enclosing(file string, line int, kinds ...string) *Symbol {
 // address of each typed HttpClient, and the route group each mapping
 // extension method is called under.
 func (d *dotnetScan) registrations(f *csFile) {
-	for _, loc := range csTypedClient.FindAllStringSubmatchIndex(f.text, -1) {
+	for _, loc := range f.code(csTypedClient) {
 		v := f.baseIn(loc[1], csStatementEnd(f.text, loc[1]))
 		if v == "" {
 			continue
@@ -675,7 +663,7 @@ func (d *dotnetScan) registrations(f *csFile) {
 		}
 	}
 	// AddHttpClient("orders", c => { c.BaseAddress = …; })
-	for _, loc := range csNamedClient.FindAllStringSubmatchIndex(f.text, -1) {
+	for _, loc := range f.code(csNamedClient) {
 		if v := f.baseIn(loc[1], csStatementEnd(f.text, loc[1])); v != "" {
 			d.named[f.text[loc[2]:loc[3]]] = v
 		}
@@ -750,7 +738,7 @@ func (d *dotnetScan) groups(f *csFile) map[string]string {
 		alias, read bool
 	}
 	var decls []decl
-	for _, loc := range csGroupVar.FindAllStringSubmatchIndex(f.text, -1) {
+	for _, loc := range f.code(csGroupVar) {
 		args, _ := csArgs(f.text, loc[1], 1)
 		x := decl{at: loc[0], name: f.text[loc[2]:loc[3]], recv: f.text[loc[4]:loc[5]]}
 		if len(args) > 0 {
@@ -805,7 +793,7 @@ func (d *dotnetScan) minimal(f *csFile) {
 		return
 	}
 	groups := d.groups(f)
-	for _, loc := range csMap.FindAllStringSubmatchIndex(f.text, -1) {
+	for _, loc := range f.code(csMap) {
 		method := strings.ToUpper(f.text[loc[2]:loc[3]])
 		line := f.line(loc[0])
 		args, _ := csArgs(f.text, loc[1], 2)
@@ -934,7 +922,7 @@ func (d *dotnetScan) calls(f *csFile) {
 	for _, m := range csCreatedAs.FindAllStringSubmatch(f.text, -1) {
 		created[m[1]] = m[2]
 	}
-	for _, loc := range csHTTPCall.FindAllStringSubmatchIndex(f.text, -1) {
+	for _, loc := range f.code(csHTTPCall) {
 		recv, verb, form := f.text[loc[2]:loc[3]], f.text[loc[4]:loc[5]], f.text[loc[6]:loc[7]]
 		// GetAsync is what a repository or a cache also has: the receiver
 		// must be an HttpClient of this file. The JSON forms are its own.
@@ -956,7 +944,7 @@ func (d *dotnetScan) calls(f *csFile) {
 			asIs()
 		}
 	}
-	for _, loc := range csRequest.FindAllStringSubmatchIndex(f.text, -1) {
+	for _, loc := range f.code(csRequest) {
 		args, _ := csArgs(f.text, loc[1], 1)
 		if len(args) == 0 || args[0] == "" {
 			continue

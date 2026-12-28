@@ -655,6 +655,28 @@ func addressOf(name string, caller []string, find func(name string) []Setting, d
 	return Address{}, false
 }
 
+// standsIn is the name of something that takes the place of a service in
+// development or in tests: orders-stub, wiremock. "mock-exams" may be a
+// service as good as any.
+var standsIn = regexp.MustCompile(`(?i)[-_](?:stub|mock|fake)s?$|^(?:wiremock|mock-?server)$`)
+
+// withoutStandIns leaves out the places that only stand in for another. all
+// has production's first: a stub is one when a place that is none is as near
+// to production. When the setting or that place is named so itself
+// (MOCK_EXAM_URL), it is no stub.
+func withoutStandIns(setting string, all []Address) []Address {
+	stub := func(a Address) bool { return standsIn.MatchString(a.Target) }
+	real := slices.IndexFunc(all, func(a Address) bool { return !stub(a) })
+	if real < 0 || stubWord.MatchString(setting) || stubWord.MatchString(all[real].Target) {
+		return all
+	}
+	return slices.DeleteFunc(all, func(a Address) bool {
+		return stub(a) && environment(a.From.File) >= environment(all[real].From.File)
+	})
+}
+
+var stubWord = regexp.MustCompile(`(?i)stub|mock|fake`)
+
 // AddressesOf are the places a setting leads for one caller, production's
 // first: one for each environment, when each has a file of its own.
 func AddressesOf(name string, caller []string, find func(name string) []Setting) []Address {
@@ -696,7 +718,7 @@ func addressesOf(name string, caller []string, find func(name string) []Setting,
 			}
 		}
 		if len(got) > 0 {
-			return got
+			return withoutStandIns(name, got)
 		}
 	}
 	return nil
@@ -728,24 +750,31 @@ func environment(file string) int {
 // SameButForEnvironment reports whether two hosts differ only in the
 // environment they name: orders.example.com, orders-uat.example.com.
 func SameButForEnvironment(a, b string) bool {
-	plain := func(host string) string {
-		var out []string
-		for _, label := range strings.Split(notProd.ReplaceAllString(strings.ToLower(host), "${1}prod"), ".") {
-			var keep []string
-			for _, w := range strings.Split(label, "-") {
-				if _, env := environments[strings.TrimRight(w, "0123456789")]; !env {
-					keep = append(keep, w)
-				}
-			}
-			if len(keep) > 0 {
-				out = append(out, strings.Join(keep, "-"))
+	p := withoutEnvironment(a)
+	return p == withoutEnvironment(b) && differInEnvironment(a, b, p)
+}
+
+// differInEnvironment: of a company's own name (uat.example.com) nothing
+// would be left, so plain, what two hosts have in common, must be more.
+func differInEnvironment(a, b, plain string) bool {
+	return plain != "" && (strings.Count(plain, ".") >= 2 || !strings.Contains(a, ".") && !strings.Contains(b, "."))
+}
+
+// withoutEnvironment is a host without the words for an environment.
+func withoutEnvironment(host string) string {
+	var out []string
+	for _, label := range strings.Split(notProd.ReplaceAllString(strings.ToLower(host), "${1}prod"), ".") {
+		var keep []string
+		for _, w := range strings.Split(label, "-") {
+			if _, env := environments[strings.TrimRight(w, "0123456789")]; !env {
+				keep = append(keep, w)
 			}
 		}
-		return strings.Join(out, ".")
+		if len(keep) > 0 {
+			out = append(out, strings.Join(keep, "-"))
+		}
 	}
-	p := plain(a)
-	// Of a company's own name (uat.example.com) nothing would be left.
-	return p != "" && p == plain(b) && (strings.Count(p, ".") >= 2 || !strings.Contains(a, ".") && !strings.Contains(b, "."))
+	return strings.Join(out, ".")
 }
 
 // ApplySettings gives each call whose address is a setting the service the

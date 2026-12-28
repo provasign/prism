@@ -71,7 +71,7 @@ func (t *textScan) python() {
 		}
 	}
 	for _, f := range files {
-		for _, loc := range pyRouter.FindAllStringSubmatchIndex(f.text, -1) {
+		for _, loc := range f.code(pyRouter) {
 			args, _ := f.args(loc[1], 20)
 			kind := f.text[loc[4]:loc[5]]
 			p.part[f.name+"\x00"+f.text[loc[2]:loc[3]]] = strings.HasSuffix(kind, "Router") || strings.HasSuffix(kind, "Blueprint")
@@ -230,7 +230,7 @@ func (p *pyScan) includes(f *textFile, next map[string][]string) {
 		}
 		return s
 	}
-	for _, loc := range f.find(pyInclude) {
+	for _, loc := range f.outside(f.find(pyInclude)) {
 		args, _ := f.args(loc[1], 20)
 		flask := f.text[loc[4]:loc[5]] == "register_blueprint"
 		child := argNamed(args, "router", 0)
@@ -246,7 +246,7 @@ func (p *pyScan) includes(f *textFile, next map[string][]string) {
 		}
 		place(loc[0], f.text[loc[2]:loc[3]], child, prefix, replaces)
 	}
-	for _, loc := range f.find(pyMount) { // app.mount("/admin", admin_app)
+	for _, loc := range f.outside(f.find(pyMount)) { // app.mount("/admin", admin_app)
 		args, _ := f.args(loc[1], 3)
 		if len(args) > 1 && strings.HasPrefix(strings.TrimLeft(args[0], "fr"), `"/`) {
 			place(loc[0], f.text[loc[2]:loc[3]], argNamed(args, "app", 1), text(args[0], loc[0]), false)
@@ -322,7 +322,7 @@ func (p *pyScan) decoratorsReach(file string, from, to int) bool {
 }
 
 func (p *pyScan) decorated(f *textFile) {
-	for _, loc := range pyRoute.FindAllStringSubmatchIndex(f.text, -1) {
+	for _, loc := range f.code(pyRoute) {
 		recv, form := f.text[loc[2]:loc[3]], f.text[loc[4]:loc[5]]
 		line := f.line(loc[4])
 		args, _ := f.args(loc[1], 30)
@@ -381,7 +381,7 @@ func (p *pyScan) djangoPrefix(files []*textFile, f *textFile, depth int) []strin
 		if g == f || !strings.Contains(g.text, "include(") {
 			continue
 		}
-		for _, loc := range pyURL.FindAllStringIndex(g.text, -1) {
+		for _, loc := range g.code(pyURL) {
 			args, _ := g.args(loc[1], 4)
 			if len(args) < 2 {
 				continue
@@ -417,7 +417,7 @@ func (p *pyScan) djangoPrefix(files []*textFile, f *textFile, depth int) []strin
 }
 
 func (p *pyScan) django(f *textFile, prefixes []string) {
-	for _, loc := range pyURL.FindAllStringIndex(f.text, -1) {
+	for _, loc := range f.code(pyURL) {
 		args, _ := f.args(loc[1], 4)
 		if len(args) < 2 || pyInc.MatchString(args[1]) {
 			continue
@@ -510,7 +510,7 @@ func (p *pyScan) requests(f *textFile) {
 			clients[m[1]] = ""
 		}
 	}
-	for _, loc := range pyHTTPCall.FindAllStringSubmatchIndex(f.text, -1) {
+	for _, loc := range f.code(pyHTTPCall) {
 		b, ok := clients[lastSegment(f.text[loc[2]:loc[3]])]
 		if !ok {
 			continue

@@ -74,14 +74,7 @@ func (x *javaFiles) text(file string) string {
 	if x.texts == nil {
 		x.texts = map[string]string{}
 	}
-	lines := x.file(file)
-	out := make([]string, len(lines))
-	for i, l := range lines {
-		if t := strings.TrimSpace(l); !strings.HasPrefix(t, "//") && !strings.HasPrefix(t, "*") {
-			out[i] = l
-		}
-	}
-	x.texts[file] = strings.Join(out, "\n")
+	x.texts[file] = readCode(file, "java", x.file(file), 0).text
 	return x.texts[file]
 }
 

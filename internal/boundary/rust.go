@@ -85,7 +85,7 @@ func (t *textScan) rust() {
 }
 
 func (r *rsScan) scopes(f *textFile) {
-	for _, loc := range rsScope.FindAllStringIndex(f.text, -1) {
+	for _, loc := range f.code(rsScope) {
 		args, end := f.args(loc[1], 1)
 		if v, _, _, ok := f.str(first(args), 0); ok {
 			// The scope is an argument of .service( … ): what is chained to it
@@ -93,7 +93,7 @@ func (r *rsScan) scopes(f *textFile) {
 			r.areas[f.name] = append(r.areas[f.name], rsArea{end, blockEnd(f.text, min(end+1, len(f.text)), f.str), v})
 		}
 	}
-	for _, loc := range rsNest.FindAllStringIndex(f.text, -1) {
+	for _, loc := range f.code(rsNest) {
 		args, _ := f.args(loc[1], 2)
 		if v, _, _, ok := f.str(first(args), 0); ok {
 			r.areas[f.name] = append(r.areas[f.name], rsArea{loc[1], blockEnd(f.text, loc[1], f.str), v})
@@ -125,13 +125,13 @@ func (r *rsScan) at(f *textFile, offset int) string {
 // registered learns the prefix of what is registered by name: .service(list),
 // .configure(routes), .nest("/api", users::router()), mount("/api", routes![list]).
 func (r *rsScan) registered(f *textFile) {
-	for _, loc := range rsService.FindAllStringSubmatchIndex(f.text, -1) {
+	for _, loc := range f.code(rsService) {
 		name := f.text[loc[4]:loc[5]]
 		if p := r.at(f, loc[0]); p != "" && name != "web::scope" && name != "scope" {
 			r.under[name[strings.LastIndexByte(name, ':')+1:]] = p
 		}
 	}
-	for _, loc := range rsNest.FindAllStringIndex(f.text, -1) {
+	for _, loc := range f.code(rsNest) {
 		args, _ := f.args(loc[1], 2)
 		if len(args) == 2 {
 			if m := rsCallee.FindStringSubmatch(args[1]); m != nil && !strings.HasPrefix(args[1], "Router") {
@@ -139,7 +139,7 @@ func (r *rsScan) registered(f *textFile) {
 			}
 		}
 	}
-	for _, loc := range rsMount.FindAllStringIndex(f.text, -1) {
+	for _, loc := range f.code(rsMount) {
 		args, _ := f.args(loc[1], 2)
 		if len(args) != 2 {
 			continue
@@ -195,7 +195,7 @@ func (r *rsScan) mountFrom(fn *Symbol, p string, depth int) {
 }
 
 func (r *rsScan) routes(f *textFile) {
-	for _, loc := range rsAttr.FindAllStringSubmatchIndex(f.text, -1) {
+	for _, loc := range f.code(rsAttr) {
 		line := f.line(loc[2])
 		var h *Symbol
 		for _, s := range r.byFile[f.name] {
@@ -220,7 +220,7 @@ func (r *rsScan) routes(f *textFile) {
 		}
 		r.serve(f, f.text[loc[2]:loc[3]], joinPath(prefix, p), "rust-http", line, h)
 	}
-	for _, loc := range rsRoute.FindAllStringIndex(f.text, -1) {
+	for _, loc := range f.code(rsRoute) {
 		args, _ := f.args(loc[1], 3)
 		if len(args) < 2 {
 			continue // resource("/x").route(web::get().to(h))
@@ -236,7 +236,7 @@ func (r *rsScan) routes(f *textFile) {
 		}
 		r.methods(f, args[1], joinPath(r.at(f, loc[0]), p), line)
 	}
-	for _, loc := range rsResource.FindAllStringIndex(f.text, -1) {
+	for _, loc := range f.code(rsResource) {
 		args, end := f.args(loc[1], 1)
 		if p, _, _, ok := f.str(first(args), 0); ok {
 			stop := blockEnd(f.text, min(end+1, len(f.text)), f.str)
@@ -272,7 +272,7 @@ func (r *rsScan) requests(f *textFile) {
 	if !strings.Contains(f.text, "reqwest") && !strings.Contains(f.text, "http_client") {
 		return
 	}
-	for _, loc := range rsCall.FindAllStringSubmatchIndex(f.text, -1) {
+	for _, loc := range f.code(rsCall) {
 		args, end := f.args(loc[1], 2)
 		if len(args) != 1 || args[0] == "" {
 			continue
@@ -287,7 +287,7 @@ func (r *rsScan) requests(f *textFile) {
 		}
 		r.send(f, strings.ToUpper(f.text[loc[4]:loc[5]]), "", args[0], "", "reqwest", loc[0])
 	}
-	for _, loc := range rsRequest.FindAllStringSubmatchIndex(f.text, -1) {
+	for _, loc := range f.code(rsRequest) {
 		args, _ := f.args(loc[1], 1)
 		if len(args) > 0 {
 			r.send(f, strings.ToUpper(f.text[loc[2]:loc[3]]), "", args[0], "", "reqwest", loc[0])

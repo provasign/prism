@@ -641,14 +641,14 @@ func (n *nodeScan) clientCalls(f *jsFile) {
 		n.request(f, args, verb, c.base, c.lib, loc[1]-1)
 	}
 	if strings.Contains(f.text, "this") {
-		for _, loc := range jsFieldCall.FindAllStringSubmatchIndex(f.text, -1) {
+		for _, loc := range f.code(jsFieldCall) {
 			if c, ok := n.client(f, f.text[loc[2]:loc[3]], loc[0], true); ok {
 				send(c, loc)
 			}
 		}
 	}
 	if len(clients) > 0 {
-		for _, loc := range jsLibCall.FindAllStringSubmatchIndex(f.text, -1) {
+		for _, loc := range f.code(jsLibCall) {
 			recv := f.text[loc[2]:loc[3]]
 			if spec := f.imports[recv]; spec == "node-fetch" || spec == "cross-fetch" || spec == "isomorphic-fetch" {
 				continue // read as fetch
@@ -662,7 +662,7 @@ func (n *nodeScan) clientCalls(f *jsFile) {
 	}
 	// Angular: this.http.get<User[]>(url)
 	if strings.Contains(f.text, "HttpClient") {
-		for _, loc := range jsThisHTTP.FindAllStringSubmatchIndex(f.text, -1) {
+		for _, loc := range f.code(jsThisHTTP) {
 			if !done[loc[1]] {
 				done[loc[1]] = true
 				args, _ := callArgs(f.text, loc[1], 1, jsString)
