@@ -496,7 +496,7 @@ func (srv *Server) handleConsumers(w http.ResponseWriter, r *http.Request, c *ca
 	ctx, unread, done := startReading(r.Context())
 	c.release = append(c.release, done)
 	resp := srv.store.ConsumersFor(ctx, req, c.p.CanRead)
-	if srv.failed(w, c, unread) {
+	if srv.couldNotRead(w, c, unread) {
 		return
 	}
 	c.repos, c.unreadable = len(resp.Repos), resp.Unreadable
@@ -527,7 +527,7 @@ func (srv *Server) handleDefine(w http.ResponseWriter, r *http.Request, c *call)
 				found[x.Repo] = true
 			}
 		}
-		if srv.failed(w, c, unread) {
+		if srv.couldNotRead(w, c, unread) {
 			return
 		}
 		c.repos = len(found)
@@ -535,7 +535,7 @@ func (srv *Server) handleDefine(w http.ResponseWriter, r *http.Request, c *call)
 		return
 	}
 	repos, hidden, damaged := srv.store.DefineFor(ctx, req.Key, req.Name, c.p.CanRead)
-	if srv.failed(w, c, unread) {
+	if srv.couldNotRead(w, c, unread) {
 		return
 	}
 	c.repos, c.unreadable = len(repos), hidden

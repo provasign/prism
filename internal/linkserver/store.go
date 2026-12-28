@@ -523,7 +523,7 @@ direct:
 		return resp
 	}
 	answers := make([]repoAnswer, len(picks))
-	inParallel(len(picks), func(i int) { answers[i] = s.repoSites(ctx, picks[i], req) })
+	inParallel(len(picks), func(i int) { answers[i] = s.sitesIn(ctx, picks[i], req) })
 	for _, a := range answers {
 		if a.lost {
 			resp.Searched-- // counted by its summary, and then not there
@@ -546,10 +546,10 @@ type repoAnswer struct {
 	lost  bool // the bundle could not be read
 }
 
-// repoSites reads one repository's answer to req: the matching ranges of
+// sitesIn reads one repository's answer to req: the matching ranges of
 // the bundle's keyed object, or the bundle when that is not possible. What it
 // returns holds on to neither.
-func (s *Store) repoSites(ctx context.Context, p pick, req ConsumersRequest) repoAnswer {
+func (s *Store) sitesIn(ctx context.Context, p pick, req ConsumersRequest) repoAnswer {
 	sites, keyed := s.keyedSites(ctx, p.sm, req.Keys)
 	if keyed && len(sites) == 0 {
 		return repoAnswer{} // the hash matched another key

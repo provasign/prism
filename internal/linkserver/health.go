@@ -140,8 +140,8 @@ func (s *Store) noteDamaged(key string) {
 	}
 }
 
-// failed answers the request when something could not be read.
-func (srv *Server) failed(w http.ResponseWriter, c *call, r *reading) bool {
+// couldNotRead answers the request when something could not be read.
+func (srv *Server) couldNotRead(w http.ResponseWriter, c *call, r *reading) bool {
 	err := r.first.Load()
 	if err == nil {
 		return false
