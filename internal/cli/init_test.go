@@ -316,28 +316,10 @@ func TestCmdInit_InstallAlias(t *testing.T) {
 	}
 }
 
-func TestStripPrismTOMLBlock_NonMatchingBlock(t *testing.T) {
-	lines := []string{
-		"[[mcp_servers]]",
-		`name = "other-tool"`,
-		`command = "/usr/bin/other"`,
-	}
-	out := stripPrismTOMLBlock(lines, "mcp_servers", "prism")
-	if len(out) != len(lines) {
-		t.Errorf("expected %d lines preserved, got %d: %v", len(lines), len(out), out)
-	}
-}
-
-func TestStripPrismTOMLBlock_EmptyInput(t *testing.T) {
-	if out := stripPrismTOMLBlock(nil, "mcp_servers", "prism"); len(out) != 0 {
-		t.Errorf("expected empty, got %v", out)
-	}
-}
-
 func TestWritePrismCodexConfig_ExistingOtherContent(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "config.toml")
-	existing := "model = \"gpt-4\"\n\n[[mcp_servers]]\nname = \"other\"\ncommand = \"/usr/bin/other\"\n"
+	existing := "model = \"gpt-4\"\n\n[mcp_servers.other]\ncommand = \"/usr/bin/other\"\n"
 	if err := os.WriteFile(path, []byte(existing), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -349,7 +331,7 @@ func TestWritePrismCodexConfig_ExistingOtherContent(t *testing.T) {
 	if !strings.Contains(s, `model = "gpt-4"`) {
 		t.Error("existing model key lost")
 	}
-	if !strings.Contains(s, `name = "other"`) {
+	if !strings.Contains(s, `[mcp_servers.other]`) {
 		t.Error("other mcp_servers block lost")
 	}
 	if !strings.Contains(s, `[mcp_servers.prism]`) {

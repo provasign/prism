@@ -13,28 +13,6 @@ import (
 	"time"
 )
 
-// codexPrismCommand returns command = "..." from [mcp_servers.prism], or "".
-func codexPrismCommand(path string) string {
-	raw, err := os.ReadFile(path)
-	if err != nil {
-		return ""
-	}
-	in := false
-	for _, line := range strings.Split(string(raw), "\n") {
-		t := strings.TrimSpace(line)
-		if strings.HasPrefix(t, "[") {
-			in = t == "[mcp_servers.prism]"
-			continue
-		}
-		if in && strings.HasPrefix(t, "command") {
-			if _, v, ok := strings.Cut(t, "="); ok {
-				return strings.Trim(strings.TrimSpace(v), `"'`)
-			}
-		}
-	}
-	return ""
-}
-
 // initWriteFailures counts config files init meant to write and could not;
 // cmdInit exits 1 when it is non-zero (CON-07: these used to return
 // silently, so init reported success over a file it never wrote).
@@ -379,116 +357,6 @@ func buildVSCodeConfig(prismBin, projectDir string) []byte {
 	return b
 }
 
-// writePrismCodexConfig writes a prism [mcp_servers.prism] entry to Codex CLI's
-// config.toml (~/.codex/config.toml). The file is created if absent.
-// Existing legacy and map-style prism entries are removed idempotently.
-func writePrismCodexConfig(path, prismBin string, args []string) error {
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-		return fmt.Errorf("mkdir codex config dir: %w", err)
-	}
-	var lines []string
-	if raw, err := os.ReadFile(path); err == nil {
-		lines = strings.Split(strings.TrimRight(string(raw), "\n"), "\n")
-	} else if !errors.Is(err, os.ErrNotExist) {
-		return fmt.Errorf("read %s: %w", path, err)
-	}
-	lines = stripPrismTOMLBlock(lines, "mcp_servers", "prism")
-	lines = stripPrismNamedTable(lines, "mcp_servers", "prism")
-	if len(lines) > 0 && lines[len(lines)-1] != "" {
-		lines = append(lines, "")
-	}
-	lines = append(lines,
-		"[mcp_servers.prism]",
-		fmt.Sprintf("command = %q", prismBin),
-		prismTOMLStringArray("args", args),
-	)
-	for _, arg := range args {
-		if arg == "--compact" {
-			// The compact gateway is read-only. Without explicit approval,
-			// Codex rejects even its lookup/search calls under policy=never.
-			lines = append(lines, "", "[mcp_servers.prism.tools.prism]", `approval_mode = "approve"`)
-			break
-		}
-	}
-	return os.WriteFile(path, []byte(strings.Join(lines, "\n")+"\n"), 0o644)
-}
-
-// stripPrismTOMLBlock removes all [[section]] array-of-tables blocks whose
-// "name" field equals targetName, preserving everything else.
-func stripPrismTOMLBlock(lines []string, section, targetName string) []string {
-	header := "[[" + section + "]]"
-	nameKV := `name = "` + targetName + `"`
-	var out []string
-	i := 0
-	for i < len(lines) {
-		if strings.TrimSpace(lines[i]) != header {
-			out = append(out, lines[i])
-			i++
-			continue
-		}
-		start := i
-		i++
-		isMatch := false
-		for i < len(lines) && !strings.HasPrefix(strings.TrimSpace(lines[i]), "[") {
-			if strings.TrimSpace(lines[i]) == nameKV {
-				isMatch = true
-			}
-			i++
-		}
-		if !isMatch {
-			out = append(out, lines[start:i]...)
-		}
-	}
-	return out
-}
-
-// stripPrismNamedTable removes a [section.target] table and its complete
-// subtree. Older Codex configs can contain only child tables such as
-// [mcp_servers.prism.tools.search]; leaving those behind makes TOML recreate
-// an implicit prism server with no transport and breaks Codex startup.
-func stripPrismNamedTable(lines []string, section, targetName string) []string {
-	prefixes := []string{
-		"[" + section + "." + targetName + "]",
-		"[" + section + "." + targetName + ".",
-		"[" + section + ".\"" + targetName + "\"]",
-		"[" + section + ".\"" + targetName + "\".",
-		"[" + section + ".'" + targetName + "']",
-		"[" + section + ".'" + targetName + "'.",
-	}
-	isPrismHeader := func(line string) bool {
-		trimmed := strings.TrimSpace(line)
-		for _, prefix := range prefixes {
-			if trimmed == prefix || (strings.HasSuffix(prefix, ".") && strings.HasPrefix(trimmed, prefix)) {
-				return true
-			}
-		}
-		return false
-	}
-	var out []string
-	i := 0
-	for i < len(lines) {
-		if !isPrismHeader(lines[i]) {
-			out = append(out, lines[i])
-			i++
-			continue
-		}
-		i++
-		for i < len(lines) && !strings.HasPrefix(strings.TrimSpace(lines[i]), "[") {
-			i++
-		}
-	}
-	return out
-}
-
-// prismTOMLStringArray formats a TOML key = ["v1", "v2"] line.
-func prismTOMLStringArray(key string, vals []string) string {
-	quoted := make([]string, len(vals))
-	for i, v := range vals {
-		quoted[i] = fmt.Sprintf("%q", v)
-	}
-	return key + " = [" + strings.Join(quoted, ", ") + "]"
-}
-
 // mergeOrCreate reads the existing JSON at path, removes Prism from every
 // historical server-map location, and deep-merges the current entry. Invalid
 // user JSON is never overwritten: it is backed up and returned as an error.
@@ -745,30 +613,6 @@ func removeJSONMapEntry(path string, keys []string, entry string) (bool, error) 
 	out, err := encodeJSONFile(doc, raw)
 	if err != nil || os.WriteFile(path, append(out, '\n'), 0o644) != nil {
 		return false, fmt.Errorf("could not remove legacy Prism registration from %s", path)
-	}
-	return true, nil
-}
-
-func removePrismCodexConfig(path string) (bool, error) {
-	raw, err := os.ReadFile(path)
-	if err != nil {
-		if errors.Is(err, os.ErrNotExist) {
-			return false, nil
-		}
-		return false, fmt.Errorf("read %s: %w", path, err)
-	}
-	before := strings.Split(strings.TrimRight(string(raw), "\n"), "\n")
-	after := stripPrismTOMLBlock(before, "mcp_servers", "prism")
-	after = stripPrismNamedTable(after, "mcp_servers", "prism")
-	if strings.Join(before, "\n") == strings.Join(after, "\n") {
-		return false, nil
-	}
-	content := strings.TrimRight(strings.Join(after, "\n"), "\n")
-	if content != "" {
-		content += "\n"
-	}
-	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
-		return false, fmt.Errorf("remove legacy Prism registration from %s: %w", path, err)
 	}
 	return true, nil
 }

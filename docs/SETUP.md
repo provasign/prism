@@ -103,7 +103,7 @@ Review the diff, then omit `--dry-run` to apply the configuration.
 - Agent ids: `claude`, `codex`, `cursor`, `windsurf`, `vscode`, `gemini`, `opencode`, `copilot` (GitHub Copilot CLI), `kiro`.
 - A first-time non-interactive init never assumes all agents, and defaults to CLI.
 - **Windsurf** gets `AGENTS.md` steering only: its MCP configuration is user-global, which Prism does not modify.
-- **Codex** loads the generated `.codex/config.toml` once the repository is trusted. Accept Codex's project-trust prompt, then restart or reload the session.
+- **Codex** loads the generated `.codex/config.toml` once the repository is trusted. Accept Codex's project-trust prompt, then restart or reload the session. Your own settings for Prism in that file (`enabled`, `env`, time limits) and your comments stay when `prism init` runs again. A file it cannot add to safely is left as it is, and it says why.
 
 ### What gets indexed
 
