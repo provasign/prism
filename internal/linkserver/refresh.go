@@ -233,10 +233,33 @@ func (s *Store) RefreshChanges(ctx context.Context) error {
 // every repository instead. Errors are passed to onErr (a log) and the next
 // tick retries.
 func (s *Store) Run(ctx context.Context, every time.Duration, onErr func(error)) {
-	s.Warm(ctx)
 	if every <= 0 {
+		s.Warm(ctx)
 		return
 	}
+	// Keep refreshing other replicas' refs while a large old store heals.
+	wake := make(chan struct{}, 1)
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-wake:
+				s.repairPending(ctx)
+			}
+		}
+	}()
+	defer func() { <-done }()
+	warm := func() {
+		s.warmSummaries(ctx)
+		select {
+		case wake <- struct{}{}:
+		default:
+		}
+	}
+	warm()
 	full := s.fullEvery
 	if full <= 0 {
 		full = defaultFullRefresh
@@ -262,7 +285,7 @@ func (s *Store) Run(ctx context.Context, every time.Duration, onErr func(error))
 			if err != nil && onErr != nil && ctx.Err() == nil {
 				onErr(err)
 			}
-			s.Warm(ctx)
+			warm()
 		}
 	}
 }

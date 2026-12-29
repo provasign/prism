@@ -275,12 +275,12 @@ func TestRetentionKeepsBranchesAndTheNewest(t *testing.T) {
 	}
 	keys, _ := s.blob.List(context.Background(), slug("example.org/app")+"/")
 	got := strings.Join(keys, " ")
-	for _, want := range []string{"c1.json", "c6.json", "c5.json"} {
+	for _, want := range []string{"c1=", "c6=", "c5="} {
 		if !strings.Contains(got, want) {
 			t.Fatalf("retention dropped %s: %s", want, got)
 		}
 	}
-	for _, gone := range []string{"c2.json", "c3.json", "c4.json"} {
+	for _, gone := range []string{"c2=", "c3=", "c4="} {
 		if strings.Contains(got, gone) {
 			t.Fatalf("retention kept %s: %s", gone, got)
 		}
@@ -333,7 +333,7 @@ func TestDeleteCheckBackupRestore(t *testing.T) {
 		t.Fatalf("check of the restore: %d %d %+v %v", repos, bundles, problems, err)
 	}
 	// Check finds a ref pointing at a missing commit.
-	_ = restored.Delete(ctx, bundleKey(slug("example.org/svc"), "s1"))
+	_ = restored.Delete(ctx, r.refsOf("example.org/svc").bundle(slug("example.org/svc"), "s1"))
 	if _, _, problems, _ := r.Check(ctx); len(problems) == 0 || !strings.Contains(problems[0].Issue, "missing commit") {
 		t.Fatalf("check missed a dangling ref: %+v", problems)
 	}

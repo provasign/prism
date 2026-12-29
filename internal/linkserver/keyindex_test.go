@@ -123,7 +123,7 @@ func scanCurrent(t *testing.T, s *Store, want map[string]string, allow Allow, hi
 		if sha == "" {
 			continue
 		}
-		bd, _, err := s.blob.Get(ctx, bundleKey(slug(refs.Repo), sha), "")
+		bd, _, err := s.blob.Get(ctx, refs.bundle(slug(refs.Repo), sha), "")
 		if err != nil {
 			continue
 		}
@@ -474,7 +474,7 @@ func TestRepositoryPatterns(t *testing.T) {
 }
 
 // A keyed object that is gone or damaged is not an error: the answer comes
-// from the bundle, and a restart writes the keyed object again.
+// from the bundle, including after a restart.
 func TestAnswersSurviveALostKeyedObject(t *testing.T) {
 	ctx := context.Background()
 	fs, _ := OpenFS(t.TempDir())

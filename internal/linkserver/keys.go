@@ -58,7 +58,7 @@ func keyHash(kind uint64, v string) uint64 {
 
 func keysKey(sl, sha, digest string) string {
 	d := strings.Trim(digest, `"`)
-	if len(d) > 16 {
+	if len(d) > 16 && len(d) != 64 {
 		d = d[:16]
 	}
 	return sl + "/" + slug(sha) + "." + slug(d) + ".keys"
@@ -324,6 +324,11 @@ func (c *rangeCache) stats() (n, size int) {
 
 var errStaleKeys = errors.New("keyed object is missing or shorter than its table says")
 
+// Storage failures and cancelled requests tell us nothing about the index.
+func badIndex(err error) bool {
+	return errors.Is(err, ErrNotFound) || errors.Is(err, errStaleKeys) || errors.Is(err, errNotKeys)
+}
+
 // readRange reads one range of a keyed object, from the cache when it is
 // there.
 func (s *Store) readRange(ctx context.Context, key string, off, n int64) ([]byte, error) {
@@ -385,8 +390,14 @@ func (s *Store) keyedSites(ctx context.Context, sm *summary, keys []string) (sit
 	failed := make([]bool, len(spans))
 	inParallel(len(spans), func(i int) {
 		data, err := s.readRange(ctx, sm.keys, spans[i].off, spans[i].n)
-		if err != nil || json.Unmarshal(data, &parts[i]) != nil {
+		if err == nil && json.Unmarshal(data, &parts[i]) != nil {
+			err = errNotKeys
+		}
+		if err != nil {
 			failed[i] = true
+			if badIndex(err) {
+				s.requestRepair(sm.keys, sm.sha)
+			}
 		}
 	})
 	for i, sp := range spans {
@@ -403,57 +414,55 @@ func (s *Store) keyedSites(ctx context.Context, sm *summary, keys []string) (sit
 }
 
 // keysStart reads the table and head of a keyed object, which are at its
-// start: one read for most, a second when they pass keysGuess. nil when the
-// object is missing or is not a keyed object.
-func (s *Store) keysStart(ctx context.Context, keys string) (*keyTable, *Bundle) {
+// start: one read for most, a second when they pass keysGuess.
+func (s *Store) keysStart(ctx context.Context, keys string) (*keyTable, *Bundle, error) {
 	start, err := s.blob.GetRange(ctx, keys, 0, keysGuess)
 	if err != nil {
-		return nil, nil
+		return nil, nil, err
 	}
 	rest, _, err := keysPrefix(start)
 	if err != nil {
-		return nil, nil
+		return nil, nil, err
 	}
 	if need := keysHeader + rest; int64(len(start)) < need {
 		more, err := s.blob.GetRange(ctx, keys, int64(len(start)), need-int64(len(start)))
-		if err != nil || int64(len(start)+len(more)) != need {
-			return nil, nil
+		if err != nil {
+			return nil, nil, err
+		}
+		if int64(len(start)+len(more)) != need {
+			return nil, nil, errStaleKeys
 		}
 		start = append(start, more...)
 	} else {
 		start = start[:need]
 	}
-	tab, head, err := readKeys(start)
-	if err != nil {
-		return nil, nil
-	}
-	return tab, head
+	return readKeys(start)
 }
 
 // keyedSummary describes a stored bundle from the start of its keyed
 // object, without reading the bundle: for a commit the server does not
 // index, such as another branch's. nil when it has no keyed object.
-func (s *Store) keyedSummary(ctx context.Context, keys string) *summary {
+func (s *Store) keyedSummary(ctx context.Context, keys string) (*summary, error) {
 	if keys == "" {
-		return nil
+		return nil, errNotKeys
 	}
 	hdr, err := s.readRange(ctx, keys, 0, keysHeader)
 	if err != nil {
-		return nil
+		return nil, err
 	}
 	rest, _, err := keysPrefix(hdr)
 	if err != nil {
-		return nil
+		return nil, err
 	}
 	body, err := s.readRange(ctx, keys, keysHeader, rest)
 	if err != nil {
-		return nil
+		return nil, err
 	}
 	tab, head, err := readKeys(append(append(make([]byte, 0, keysHeader+len(body)), hdr...), body...))
 	if err != nil {
-		return nil
+		return nil, err
 	}
-	return summarise(head, tab, keys, nil)
+	return summarise(head, tab, keys, nil), nil
 }
 
 // keyedHead reads the bundle's fields other than refs and defs.
@@ -467,10 +476,14 @@ func (s *Store) keyedHead(ctx context.Context, sm *summary) (*Bundle, bool) {
 	}
 	data, err := s.readRange(ctx, sm.keys, int64(sm.tab.headOff), int64(sm.tab.headLen))
 	if err != nil {
+		if badIndex(err) {
+			s.requestRepair(sm.keys, sm.sha)
+		}
 		return nil, false
 	}
 	var head Bundle
 	if json.Unmarshal(data, &head) != nil {
+		s.requestRepair(sm.keys, sm.sha)
 		return nil, false
 	}
 	return &head, true
@@ -491,10 +504,14 @@ func (s *Store) keyedDefs(ctx context.Context, sm *summary, key, name string) (d
 	}
 	data, err := s.readRange(ctx, sm.keys, off, n)
 	if err != nil {
+		if badIndex(err) {
+			s.requestRepair(sm.keys, sm.sha)
+		}
 		return nil, false
 	}
 	var got []Def
 	if json.Unmarshal(data, &got) != nil {
+		s.requestRepair(sm.keys, sm.sha)
 		return nil, false
 	}
 	for _, d := range got {

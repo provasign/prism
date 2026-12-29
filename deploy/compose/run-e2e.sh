@@ -276,10 +276,10 @@ check "5 more commits of app pushed via the proxy" test $ok = 1
 HEAD_SHA=$(cd "$R/app" && G rev-parse HEAD)
 keys=$(s3 "$S3_URL/$BUCKET?list-type=2&prefix=link/" | python3 -c '
 import re,sys; print("\n".join(re.findall(r"<Key>([^<]+)</Key>", sys.stdin.read())))')
-app_bundles=$(echo "$keys" | grep -c '^link/example.com~acme~app/[0-9a-f]\{40\}\.json$')
+app_bundles=$(echo "$keys" | grep -c '^link/example.com~acme~app/[0-9a-f]\{40\}=[0-9a-f]\{64\}\.json$')
 echo "  S3 objects under link/:"; echo "$keys" | sed 's/^/    /'
 check "app keeps 2 bundles in S3 after 6 uploads" test "$app_bundles" = 2
-check "the branch head's bundle is kept" bash -c "echo '$keys' | grep -q 'link/example.com~acme~app/$HEAD_SHA.json'"
+check "the branch head's bundle is kept" bash -c "echo '$keys' | grep -q 'link/example.com~acme~app/$HEAD_SHA=[0-9a-f]*\.json'"
 out=$(AWS_ACCESS_KEY_ID=$S3_ACCESS_KEY AWS_SECRET_ACCESS_KEY=$S3_SECRET_KEY "$S" check --s3 "s3://$BUCKET/link" --s3-endpoint "$S3_URL" --s3-path-style 2>&1 </dev/null)
 rc=$?
 echo "  check: $out"
@@ -332,7 +332,8 @@ log "metrics"
 ma=$(curl -s "$LSA_OPS/metrics"); mb=$(curl -s "$LSB_OPS/metrics")
 sum() { echo "$1$2" | awk -v pat="$3" 'index($0, pat) == 1 {s += $NF} END {print s + 0}'; }
 up200=$(sum "$ma" $'\n'"$mb" 'prism_link_requests_total{endpoint="upload",code="200"}')
-up403=$(sum "$ma" $'\n'"$mb" 'prism_link_requests_total{endpoint="upload",code="403"}')
+# A push of a branch is refused at its first question, before the bundle is sent.
+up403=$(sum "$ma" $'\n'"$mb" 'prism_link_requests_total{endpoint="branch_check",code="403"}')
 authf=$(sum "$ma" $'\n'"$mb" 'prism_link_auth_failures_total')
 echo "  uploads 200=$up200 403=$up403 auth failures=$authf"
 check "/metrics on both ops ports counts the 7 accepted uploads" test "$up200" -ge 7

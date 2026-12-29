@@ -2,6 +2,11 @@
 
 # Link server
 
+> **Upgrade order for digest-based storage.** Back up the store, stop every
+> old replica and maintenance job, then start the upgraded servers together.
+> Old and new servers cannot safely share a live store. Upgrade every server
+> **before updating CI clients**. A new client's named push fails against an old server.
+
 [Quick start](#quick-start-on-one-machine) · [Access](#credentials-and-access) · [Storage](#storage-and-replicas) · [Deploying](#deploying) · [CI](#uploading-from-ci) · [Asking](#asking-the-server) · [Sizing](#sizing-and-performance) · [Security](#security-model) · [Troubleshooting](#troubleshooting)
 
 Your coding agent is about to change a shared function or a route. Who else uses it? A link server
@@ -254,13 +259,48 @@ SIGINT or SIGTERM shuts down gracefully, letting requests in flight finish (up t
 <store>/
   github.com~acme~app/
     refs.json                                     branch -> commit, latest, upload history
-    68ba972628e85f3d795ba927a43260357fa9148d.json one bundle per uploaded commit
-    68ba9726…9148d.3f1c9a2b7d104e55.keys          the same bundle arranged by key
+    <commit>=<sha256>.json                       immutable bundle
+    <commit>.<sha256>.keys                       the same bundle arranged by key
   github.com~acme~svc/
     ...
   ~log/
     1798150000000-3f9a1c2b7d10                    change markers, kept for an hour
 ```
+
+The digest is the full SHA-256 of the stored JSON. A writer reserves its commit in
+`refs.json`, creates the objects, then changes the selected digest in one conditional
+update. Identical retries reuse the bundle and rebuild its replaceable `.keys` index.
+If the search index is missing or unreadable, the query falls back to the
+bundle. The server repairs the stored index in the background.
+A different bundle under the same digest is an error. If publication fails, readers keep
+seeing the previous upload. A lost reply can also mean publication succeeded.
+
+**Upgrading from v2.28.1 or earlier** requires stopping all old replicas and maintenance
+jobs before starting any new ones. Take a backup first. Existing `<commit>.json` files
+remain readable without migration. Mixing versions is unsafe. An old reader may return
+the previous file or report a missing bundle, and an old writer can discard upload
+reservations or change refs back to the old layout. To roll back, restore the pre-upgrade
+backup to a separate empty store.
+
+**Older uploads and missing search files.** No bulk re-upload is needed for
+readable legacy bundles, including uploads from before v2.16. At startup the
+server checks the default branch of each repository. Other branches are checked
+when queried. Missing or damaged indexes detected during queries are queued for
+the next refresh. With periodic refresh disabled, only the startup pass runs.
+Enable refresh to repair indexes discovered later, or repeat the upload.
+Repair reads the original bundle, verifies any recorded
+digest and writes a new `.keys` file. For legacy bundles without a digest it also
+records a short digest in refs without moving the bundle or changing branches.
+
+Queries can be slower and use more memory during recovery, especially if many
+indexes are missing. Each server runs at most four repairs at a time. Repairs
+need write access to the store. A cancelled query or temporary storage error
+does not trigger a repair. If a repair fails, the server logs the first failure
+and waits 30 seconds before retrying on a refresh. The wait doubles after each
+failure up to one hour. Each replica tracks retries in memory for that bundle.
+Queries continue using the bundle when readable. A damaged bundle itself needs
+a fresh upload or a restore. A concurrent delete can report that the repository
+is busy while the index is being written. Retry the delete after repair finishes.
 
 - Writes are atomic (a temporary file, fsync, rename), and `refs.json` changes under a lock file.
 - One host only. Two processes on one machine are safe; machines sharing a network file system
@@ -296,8 +336,8 @@ updates, so it is safe, as long as no second replica ever shares the store. Loca
 product, check its documentation for `If-Match` and `If-None-Match: *` on PUT. Or test it: the backend
 contract test (`PRISM_TEST_S3=s3://bucket PRISM_TEST_S3_ENDPOINT=https://… go test -run
 S3BlobAgainstARealServer ./internal/linkserver/`) checks conditional writes and two replicas with
-concurrent uploads against any endpoint. VersityGW and SeaweedFS passed it here; AWS S3 and MinIO
-document conditional writes; the others were not tested.
+concurrent uploads against any endpoint. VersityGW and SeaweedFS passed it here. AWS S3 and MinIO
+document conditional writes, but neither they nor the others were tested.
 
 All backends store the same objects under the same keys, so `backup` and `restore` move a store
 between any two of them.
@@ -461,7 +501,7 @@ it to a private address.
 |---|---|---|
 | `prism_link_requests_total{endpoint,code}` | counter | Requests by endpoint and HTTP status |
 | `prism_link_request_seconds{endpoint}` | histogram | Latency (5 ms to 10 s buckets) |
-| `prism_link_uploads_total{result}` | counter | Uploads: `ok`, `rejected` (4xx), `error` (5xx) |
+| `prism_link_uploads_total{result}` | counter | Bundle writes only, with results `ok`, `rejected` (4xx), `error` (5xx). The preceding check has its own `branch_check` label in request metrics and audit records. |
 | `prism_link_auth_failures_total` | counter | Missing, unknown, revoked or expired tokens |
 | `prism_link_rate_limited_total` | counter | Requests refused with 429 |
 | `prism_link_access_checks_total{result}` | counter | With `--authz-url`: requests `allowed` or `denied` by your endpoint, `failed` (no usable answer; refused with 503), `cached` (an earlier answer reused) |
@@ -539,6 +579,17 @@ object with unique, exact field names. Delete requires `repo` and accepts `sha`.
 requires a positive integer `keep` and accepts `repo`. Omit an optional selector to
 widen the scope. An empty, blank or null selector is an error (HTTP 400).
 
+Replacing a commit automatically removes superseded bundles and key files, even
+with `--keep 0`. Cleanup waits for overlapping uploads of that commit. A reader or
+backup that loses an old file rechecks refs and retries with the published version.
+A writer that loses a branch race schedules its unused files for removal.
+Uploads renew their reservation during writes. Retention or manual prune can
+collect abandoned uploads after their five-minute reservation expires.
+
+If a push reports `stored, but retention failed`, the new bundle is already
+published. The next retention pass retries unfinished cleanup. With retention
+disabled, run a manual prune with the desired history limit to retry cleanup.
+
 Deleting the commit a branch points at removes that branch, so answers fall back to the
 repository's other branches or its latest remaining upload.
 
@@ -548,7 +599,8 @@ repository's other branches or its latest remaining upload.
 prism-link-server check --dir <store> [--json]
 ```
 
-It reads every object. It reports unreadable refs or bundles, bundles stored under the wrong
+It checks published bundles against the selected digests, including retained history.
+It reports unreadable refs or bundles, bundles stored under the wrong
 repository, branches or `latest` pointing at missing commits, and deletions that did not
 finish. It exits 1 when it finds any. An answer says how many repositories it could not cover because
 their upload is missing or unreadable, and the server's log names the object, once.
@@ -562,9 +614,15 @@ prism-link-server restore --dir /var/lib/prism-links --from /backups/links-2026-
 prism-link-server check   --dir /var/lib/prism-links
 ```
 
+S3 requests that receive an explicit HTTP 503 `SlowDown` response retry up to
+three times with increasing, randomized delays. Persistent throttling still
+fails the operation. A lost write reply is not treated as a throttle response.
+
 A backup can be taken while the server runs: each repository is copied as it was at one moment.
 Bundles are copied before refs, so an interrupted copy never has refs pointing at commits it
-lacks. What the store itself lacks is reported at the end, with the rest copied. Restore with the
+lacks. If a source bundle is missing or its digest is wrong, the backup skips that
+repository and preserves its previous backup. It copies the remaining repositories,
+reports the affected paths at the end and exits 1. Restore into an empty destination with the
 server stopped. On S3 you can rely on bucket versioning and replication instead. A store is cheap to
 rebuild, too: every consumer's next CI run uploads again.
 
@@ -646,6 +704,42 @@ Run the upload on merges to the default branch. Each consumer needs:
    commit already stored from `main` keeps its branch. Pass `--ref main`.
 4. **Its own upload token**, scoped to the repository, as a CI secret.
 
+### How a named branch moves
+
+`workspace push` reads the branch from server storage using the upload token. It
+uses the same `POST /link/bundle` endpoint for this check and the full upload.
+The server compares the observed head and repository generation again in the
+conditional refs write. The other replicas' refresh interval does not affect this check.
+
+- A new branch can be created and the current commit can be uploaded again.
+  A local Git history that proves a fast-forward is sufficient unless the local
+  origin tracking branch disagrees.
+- For shallow or divergent history, a possible rewind, or conflicting tracking
+  information, Prism asks `git ls-remote` for the exact branch at `origin`.
+  The advertised tip authorizes a force-push, including a deliberate reset to
+  an ancestor. Use the authoritative origin. A lagging mirror can look like a
+  deliberate reset. The server has no copy of the Git history.
+- A superseded job prints a skip message and exits 0 without changing the latest
+  upload. If history is inconclusive and origin advertises a different commit,
+  the job also skips, even when it cannot establish which commit came first.
+  An unreadable or missing origin branch when verification is needed still
+  fails the job with exit 1. An untrusted checkout does not query origin.
+- After a conflict, Prism checks the current branch and tries again up to three
+  times. A disappearing branch, failed retry, missing acknowledgement or exhausted
+  retry budget fails the job. A later, independent push can create a deleted
+  branch again. Deleting a branch at origin does not delete it on the link server.
+
+**Compatibility.** Upgrade every server before enabling named pushes from new clients.
+Both messages omit a usable top-level SHA, so an old server cannot silently publish
+them. New clients fail the job if a replica cannot honor the condition. Old clients
+still use arrival order for a branch until its first conditional upload. After that
+they may resend that commit, but changing the branch requires an upgraded client
+(HTTP 409). A detached upload without `--ref` retains the earlier protocol and can
+change the latest upload. It does not move a named branch.
+
+Set the CI variable `PRISM_VERSION` to the release tag deployed on the server.
+Use a release with conditional uploads on both sides for branch ordering.
+
 GitLab CI:
 
 ```yaml
@@ -656,7 +750,7 @@ prism-links:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   script:
     - mvn -B -q -DskipTests compile          # so that the jars are there
-    - curl -fsSL https://raw.githubusercontent.com/provasign/prism/v2.28.1/install.sh | VERSION=v2.28.1 bash
+    - curl -fsSL "https://raw.githubusercontent.com/provasign/prism/${PRISM_VERSION}/install.sh" | VERSION="$PRISM_VERSION" bash
     - export PATH="$HOME/bin:$PATH"
     - prism index .
     - prism workspace push --server "$PRISM_LINK_SERVER" --ref "$CI_COMMIT_BRANCH"
@@ -668,6 +762,10 @@ prism-links:
 
 GitHub Actions:
 
+Fetch 50 commits so CI can usually prove a fast-forward from the last upload even
+when a later merge has already landed. With only one commit, a busy branch can
+keep overtaking jobs before they push, leaving the link server out of date.
+
 ```yaml
 on:
   push:
@@ -677,10 +775,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 50
       - uses: actions/setup-go@v5        # or setup-node / setup-java: what the build needs
         with: { go-version-file: go.mod }
       - run: go mod download
-      - run: curl -fsSL https://raw.githubusercontent.com/provasign/prism/v2.28.1/install.sh | VERSION=v2.28.1 bash
+      - run: curl -fsSL "https://raw.githubusercontent.com/provasign/prism/${PRISM_VERSION}/install.sh" | VERSION="$PRISM_VERSION" bash
+        env:
+          PRISM_VERSION: ${{ vars.PRISM_VERSION }}
       - run: prism index .
       - run: prism workspace push --server "$PRISM_LINK_SERVER" --ref main
         env:
@@ -708,9 +810,9 @@ See [Maven builds that need arguments or credentials](SETUP.md#maven-builds-that
 | `--repo <name>` | Store under this name instead of the one derived from `origin` (the token must allow it) |
 | `--untrusted`, `--trusted` | Do not run, or run, the repository's build tools when the index is brought up to date. With neither, it follows `prism trust`/`untrust`, then how the repository was last indexed |
 
-Keep `--repo` consistent: a repository uploaded under two names is listed twice. Exit codes: 0
-uploaded; 1 rejected (401, 403, uncommitted changes, unreachable, a format the server does not
-accept); 2 no server given.
+Keep `--repo` consistent. A repository uploaded under two names is listed twice.
+Exit 0 means uploaded or explicitly skipped as superseded. Exit 1 means the push
+failed, including an unresolved branch decision. Exit 2 indicates a usage error.
 
 **When the server is down,** push tries five more times over about 30 seconds, and says so
 on stderr. That covers a restart. It then exits 1. If an outage of the link server must not turn
@@ -805,9 +907,9 @@ are before compression, which takes them to about a tenth:
 
 | What | Storage requests |
 |---|---|
-| Start | One listing, then two per repository, 64 at a time |
+| Start | One listing, then two per healthy repository, 64 at a time. A repair adds bundle and index reads, two conditional refs updates and a write of the index if needed. |
 | A query | One per repository in the answer, 32 at a time, and one more the first time |
-| An upload | Four writes and two reads, for a new repository two and three more; retention adds a listing, two reads, five writes and two deletions |
+| An upload | Five writes and three reads for a new commit on a named branch in an existing repository, before retention. The client's branch check adds one refs read for a repository at its usual path. A first upload, a retry, cleanup of superseded files and retention can add requests. |
 
 With a fixed delay added to every storage request, at 20,000 repositories and about 50 repositories in
 an answer:

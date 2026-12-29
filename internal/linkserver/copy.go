@@ -71,15 +71,29 @@ func Copy(ctx context.Context, src, dst Blob) (int, error) {
 		if len(damaged) > 10 {
 			damaged, more = damaged[:10], fmt.Sprintf(" and %d more", len(damaged)-10)
 		}
-		return n, fmt.Errorf("copied %d objects, but the source lacks what its refs name: %s%s", n, strings.Join(damaged, ", "), more)
+		return n, fmt.Errorf("copied %d objects, skipped repositories with missing or damaged bundles: %s%s", n, strings.Join(damaged, ", "), more)
 	}
 	return n, nil
 }
 
+var errDigestMismatch = errors.New("bundle digest mismatch")
+
 func copyRepo(ctx context.Context, src, dst Blob, sl string, listed []string) (n int, missing []string, err error) {
 	done := map[string]bool{}
-	take := func(name string) (bool, error) {
-		if done[name] {
+	discard := func() error {
+		for name, created := range done {
+			if created {
+				if err := dst.Delete(ctx, sl+"/"+name); err != nil {
+					return err
+				}
+			}
+			delete(done, name)
+		}
+		n = 0
+		return nil
+	}
+	take := func(name, digest string) (bool, error) {
+		if _, ok := done[name]; ok {
 			return true, nil
 		}
 		key := sl + "/" + name
@@ -88,12 +102,23 @@ func copyRepo(ctx context.Context, src, dst Blob, sl string, listed []string) (n
 			return false, nil
 		}
 		if err == nil {
-			err = dst.Put(ctx, key, data)
+			if !matchesDigest(data, digest) {
+				return false, errDigestMismatch
+			}
+			if _, keyed := keysOfCommit(name); keyed {
+				// The destination may already have a locally rebuilt index.
+				_, err = dst.PutIf(ctx, key, data, "")
+				done[name] = err == nil
+				if errors.Is(err, ErrConflict) {
+					err = nil
+				}
+			} else {
+				done[name], err = createObject(ctx, dst, key, data)
+			}
 		}
 		if err != nil {
 			return false, fmt.Errorf("%s: %w", key, err)
 		}
-		done[name] = true
 		n++
 		return true, nil
 	}
@@ -106,17 +131,8 @@ func copyRepo(ctx context.Context, src, dst Blob, sl string, listed []string) (n
 		}
 		r, readable := parseRefs(raw)
 		if !known && has(listed, "refs.json") || readable && r.leaving() {
-			// Deleted since the listing, or being deleted. What was copied of
-			// it goes too, unless an earlier backup's refs still need it.
-			if _, _, err := dst.Get(ctx, refsKey(sl), ""); errors.Is(err, ErrNotFound) {
-				for name := range done {
-					if err := dst.Delete(ctx, sl+"/"+name); err != nil {
-						return n, nil, err
-					}
-				}
-				n = 0
-			}
-			return n, nil, nil
+			err = discard()
+			return n, nil, err
 		}
 		if !known && try < copyLooks {
 			// Objects without refs: left by an upload that was cut short, or
@@ -130,12 +146,14 @@ func copyRepo(ctx context.Context, src, dst Blob, sl string, listed []string) (n
 		if !copied {
 			copied = true
 			for _, name := range listed {
-				commit, keyed := keysOfCommit(name)
-				if !keyed {
-					commit = strings.TrimSuffix(name, ".json")
+				// The listing can include an incomplete upload or an older
+				// generation. Preserve only pre-history legacy extras.
+				commit, object := objectCommit(name)
+				if readable && object && (len(r.History) > 0 || r.names(commit) || strings.Contains(name, "=") || strings.HasSuffix(name, ".keys")) {
+					continue
 				}
 				if _, marked := r.Removing[commit]; name != "refs.json" && !marked {
-					if _, err := take(name); err != nil {
+					if _, err := take(name, ""); err != nil {
 						return n, nil, err
 					}
 				}
@@ -150,7 +168,16 @@ func copyRepo(ctx context.Context, src, dst Blob, sl string, listed []string) (n
 		}
 		missing = missing[:0]
 		for _, name := range r.objects() {
-			ok, err := take(name)
+			var digest string
+			if strings.HasSuffix(name, ".json") {
+				sha, _ := objectCommit(name)
+				digest = r.Digests[sha]
+			}
+			ok, err := take(name, digest)
+			if errors.Is(err, errDigestMismatch) {
+				missing = append(missing, fmt.Sprintf("%s (%s/%s): %v", r.Repo, sl, name, err))
+				break
+			}
 			if err != nil {
 				return n, nil, err
 			}
@@ -160,9 +187,19 @@ func copyRepo(ctx context.Context, src, dst Blob, sl string, listed []string) (n
 		}
 		if len(missing) > 0 && try < copyTries {
 			if again, _, err := src.Get(ctx, refsKey(sl), ""); err != nil || string(again) != string(raw) {
+				if err := discard(); err != nil {
+					return n, nil, err
+				}
+				copied = false
 				continue
 			}
 		}
+		if len(missing) > 0 {
+			err = discard()
+			return n, missing, err
+		}
+		r.Reclaim = nil
+		r.Uploads = nil
 		r.Removing = nil // what is marked was not copied
 		out, err := json.MarshalIndent(r, "", "  ")
 		if err == nil {
@@ -184,7 +221,7 @@ func (r *refsFile) objects() []string {
 			return
 		}
 		seen[sha] = true
-		out = append(out, slug(sha)+".json")
+		out = append(out, strings.TrimPrefix(r.bundle("", sha), "/"))
 		if d := r.Digests[sha]; d != "" {
 			out = append(out, strings.TrimPrefix(keysKey("", sha, d), "/"))
 		}

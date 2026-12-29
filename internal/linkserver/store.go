@@ -65,6 +65,9 @@ type Store struct {
 	// safe even on a store without conditional writes; across replicas,
 	// compare-and-swap on the store does it.
 	refsMu sync.Map // place -> *sync.Mutex; lockRefs
+
+	repairs   sync.Map    // repairTarget -> repairJob
+	repairing atomic.Bool // one bounded repair pass per store
 }
 
 // repoEntry is one repository in the catalog. It is replaced, not edited,
@@ -168,6 +171,11 @@ func (s *Store) Describe() string {
 // refresh do not wait on the backend. It reads the start of each bundle's
 // keyed object; a bundle without one is read whole and gets one.
 func (s *Store) Warm(ctx context.Context) {
+	s.warmSummaries(ctx)
+	s.repairPending(ctx)
+}
+
+func (s *Store) warmSummaries(ctx context.Context) {
 	list, _ := s.entries()
 	sem := make(chan struct{}, 64)
 	var wg sync.WaitGroup
@@ -175,13 +183,18 @@ func (s *Store) Warm(ctx context.Context) {
 		if ctx.Err() != nil {
 			break
 		}
-		if e.cur == "" || e.sum.Load() != nil {
+		sm := e.sum.Load()
+		if e.cur == "" || sm != nil && !sm.retryHeader {
 			continue
 		}
 		sem <- struct{}{}
 		wg.Add(1)
 		go func(e *repoEntry) {
 			defer func() { <-sem; wg.Done() }()
+			if sm != nil {
+				s.retryHeader(ctx, e)
+				return
+			}
 			s.summaryOf(ctx, e)
 		}(e)
 	}
@@ -193,7 +206,7 @@ type Problem struct {
 	Repo, Key, Issue string
 }
 
-// Check reads every stored object and reports refs that point at missing
+// Check reads published bundles and reports refs that point at missing
 // or unreadable bundles, unreadable refs, and bundles stored under the
 // wrong repository.
 func (s *Store) Check(ctx context.Context) (repos, bundles int, problems []Problem, err error) {
@@ -235,8 +248,15 @@ func (s *Store) Check(ctx context.Context) (repos, bundles int, problems []Probl
 			if _, keyed := keysOfCommit(n); keyed || n == "refs.json" {
 				continue
 			}
+			sha, ok := objectCommit(n)
+			if !ok {
+				problems = append(problems, Problem{Repo: r.Repo, Key: sl + "/" + n, Issue: "unknown object"})
+				continue
+			}
+			if r.bundle(sl, sha) != sl+"/"+n || !r.names(sha) && (len(r.History) > 0 || strings.Contains(n, "=")) {
+				continue // staged or superseded
+			}
 			bundles++
-			sha := strings.TrimSuffix(n, ".json")
 			stored[sha] = true
 			bd, _, berr := s.blob.Get(ctx, sl+"/"+n, "")
 			var b Bundle
@@ -245,6 +265,8 @@ func (s *Store) Check(ctx context.Context) (repos, bundles int, problems []Probl
 				problems = append(problems, Problem{Repo: r.Repo, Key: sl + "/" + n, Issue: "bundle unreadable"})
 			case b.Repo != r.Repo || slug(b.SHA) != sha:
 				problems = append(problems, Problem{Repo: r.Repo, Key: sl + "/" + n, Issue: fmt.Sprintf("bundle is %s@%s", b.Repo, b.SHA)})
+			case !matchesDigest(bd, r.Digests[sha]):
+				problems = append(problems, Problem{Repo: r.Repo, Key: sl + "/" + n, Issue: "bundle digest mismatch"})
 			}
 		}
 		for ref, sha := range r.Refs {
@@ -254,6 +276,11 @@ func (s *Store) Check(ctx context.Context) (repos, bundles int, problems []Probl
 		}
 		if r.Latest != "" && !stored[slug(r.Latest)] {
 			problems = append(problems, Problem{Repo: r.Repo, Key: sl + "/refs.json", Issue: "latest points at missing commit " + r.Latest})
+		}
+		for _, sha := range r.History {
+			if !stored[slug(sha)] {
+				problems = append(problems, Problem{Repo: r.Repo, Key: r.bundle(sl, sha), Issue: "history points at missing commit " + sha})
+			}
 		}
 	}
 	sort.Slice(problems, func(i, j int) bool { return problems[i].Key < problems[j].Key })
@@ -294,6 +321,10 @@ func (s *Store) load(ctx context.Context, key string) *indexed {
 	}
 	defer leave()
 	if ix = parseBundle(data); ix == nil {
+		noteReadError(ctx, key, errNotABundle)
+		return nil
+	}
+	if _, name, ok := strings.Cut(key, "/"); ok && strings.Contains(name, "=") && name != strings.TrimPrefix(objectKey("", ix.bundle.SHA, ix.digest), "/") {
 		noteReadError(ctx, key, errNotABundle)
 		return nil
 	}
@@ -347,7 +378,7 @@ func parseBundle(data []byte) *indexed {
 
 // indexBundle is parseBundle for a bundle in hand; data is its JSON.
 func indexBundle(b Bundle, data []byte) *indexed {
-	ix := &indexed{size: len(data), digest: etagOf(data), bundle: b, byKey: map[string][]int32{}, defs: map[string][]int32{}, byName: map[string][]int32{}}
+	ix := &indexed{size: len(data), digest: bundleDigest(data), bundle: b, byKey: map[string][]int32{}, defs: map[string][]int32{}, byName: map[string][]int32{}}
 	// Repeated strings (keys, files, enclosing symbols) share one copy.
 	intern := map[string]string{}
 	in := func(v string) string {
@@ -487,7 +518,11 @@ func (s *Store) consumers(ctx context.Context, req ConsumersRequest, allow Allow
 	// A repository asked about on another branch is not in the index.
 direct:
 	for _, p := range direct {
-		if p.sm = s.keyedSummary(ctx, p.keys); p.sm != nil {
+		var err error
+		p.sm, err = s.keyedSummary(ctx, p.keys)
+		_, name, _ := strings.Cut(p.key, "/")
+		sha, _ := objectCommit(name)
+		if p.sm != nil && p.sm.repo == p.repo && p.sm.sha == sha {
 			if p.sm.excluded(exclude) {
 				continue
 			}
@@ -500,9 +535,13 @@ direct:
 			}
 			continue
 		}
+		p.sm = nil
 		ix := s.load(ctx, p.key)
 		if ix == nil {
 			continue
+		}
+		if err == nil || badIndex(err) {
+			s.requestRepair(p.key, ix.bundle.SHA)
 		}
 		for _, pkg := range ix.bundle.Packages {
 			if exclude[pkg.Ecosystem+":"+pkg.Name] {

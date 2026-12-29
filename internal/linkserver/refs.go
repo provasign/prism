@@ -1,6 +1,7 @@
 package linkserver
 
 import (
+	"bytes"
 	"context"
 	"crypto/rand"
 	"crypto/sha256"
@@ -17,7 +18,7 @@ import (
 // What is stored under which name, and how it is written and removed.
 //
 //	<place>/refs.json                 branches and commits of one repository
-//	<place>/<commit>.json             a bundle
+//	<place>/<commit>=<digest>.json    an immutable bundle (legacy: <commit>.json)
 //	<place>/<commit>.<digest>.keys    its keyed object (keys.go)
 //
 // Refs say whose a place is, and exist before anything else is written to
@@ -65,6 +66,60 @@ func ownSlug(repo string) string {
 func refsKey(sl string) string        { return sl + "/refs.json" }
 func bundleKey(sl, sha string) string { return sl + "/" + slug(sha) + ".json" }
 
+// Earlier stores use a quoted, shortened ETag or no digest at all.
+// '=' cannot occur in a commit id, including one containing dots.
+func objectKey(sl, sha, digest string) string {
+	if len(digest) == sha256.Size*2 {
+		return sl + "/" + slug(sha) + "=" + slug(digest) + ".json"
+	}
+	return bundleKey(sl, sha)
+}
+
+func (r refsFile) bundle(sl, sha string) string {
+	return objectKey(sl, sha, r.Digests[sha])
+}
+
+func bundleDigest(data []byte) string {
+	sum := sha256.Sum256(data)
+	return hex.EncodeToString(sum[:])
+}
+
+func matchesDigest(data []byte, digest string) bool {
+	if digest == "" {
+		return true
+	}
+	if len(digest) == sha256.Size*2 {
+		return digest == bundleDigest(data)
+	}
+	return digest == etagOf(data)
+}
+
+func objectCommit(name string) (string, bool) {
+	if c, ok := keysOfCommit(name); ok {
+		return c, true
+	}
+	base, ok := strings.CutSuffix(name, ".json")
+	commit, _, _ := strings.Cut(base, "=")
+	return commit, ok && name != "refs.json"
+}
+
+// Stored bundles are immutable, even when a retry finds damaged bytes.
+// Report newly created objects so a failed backup can discard only its own writes.
+func createObject(ctx context.Context, b Blob, key string, data []byte) (bool, error) {
+	_, err := b.PutIf(ctx, key, data, "")
+	if !errors.Is(err, ErrConflict) {
+		return err == nil, err
+	}
+	have, _, err := b.Get(ctx, key, "")
+	if err != nil {
+		return false, err
+	}
+	if !bytes.Equal(have, data) {
+		return false, fmt.Errorf("%s: existing object has different content", key)
+	}
+	return false, nil
+}
+
 // place is where a repository is stored, with its refs. With ErrNotFound it
 // is stored nowhere, and the place is one it may take; with errBadRefs the
 // refs there cannot be read, and whose they are is not known.
@@ -107,6 +162,9 @@ type refsFile struct {
 	Repo   string            `json:"repo"`
 	Refs   map[string]string `json:"refs"`   // branch -> sha
 	Latest string            `json:"latest"` // sha of the most recent upload
+	// Ordered branches have been published conditionally. An older client
+	// cannot subsequently move one without an expected head.
+	Ordered map[string]bool `json:"ordered,omitempty"`
 	// History lists uploaded commits, newest first; retention trims it.
 	History []string `json:"history,omitempty"`
 	// Digests holds, per commit in History, a digest of the bundle as last
@@ -114,8 +172,14 @@ type refsFile struct {
 	// pipeline re-run with a newer Prism); the digest is how another
 	// replica learns that the bundle it holds is no longer the stored one.
 	Digests map[string]string `json:"digests,omitempty"`
-	// Generation changes when refs are created and with every removal: an
-	// upload compares it to know whether its objects are still there.
+	// Uploads reserves a commit during object writes. Concurrent uploads
+	// have independent leases, even when writing identical content.
+	Uploads map[string]uploadLease `json:"uploads,omitempty"`
+	// Reclaim lists commits whose superseded objects need cleanup. The
+	// last overlapping writer can finish work deferred by another writer.
+	Reclaim map[string]bool `json:"reclaim,omitempty"`
+	// Generation changes when refs are created or a commit is removed.
+	// Cleaning up unreferenced objects does not invalidate branch checks.
 	Generation int64 `json:"generation,omitempty"`
 	// Removing marks commits (as object names spell them), or wholeRepo,
 	// whose objects are being deleted.
@@ -278,6 +342,9 @@ func (s *Store) Put(b Bundle) error { return s.PutContext(context.Background(), 
 
 // incoming is one bundle on its way into the store.
 type incoming struct {
+	expected  *branchState
+	id        string
+	reclaim   bool
 	sl, key   string
 	repo, sha string
 	ref       string // the branch it moves, "" for none
@@ -291,6 +358,10 @@ type incoming struct {
 
 // PutContext is Put with a context.
 func (s *Store) PutContext(ctx context.Context, b Bundle) error {
+	return s.put(ctx, b, nil)
+}
+
+func (s *Store) put(ctx context.Context, b Bundle, expected *branchState) error {
 	if b.Repo == "" || b.SHA == "" {
 		return errors.New("bundle needs repo and sha")
 	}
@@ -311,30 +382,31 @@ func (s *Store) PutContext(ctx context.Context, b Bundle) error {
 	for try := 0; ; try++ {
 		// Whose place it is comes first: writing the bundle and then finding
 		// that the refs are another repository's would replace its data.
-		sl, before, err := s.claim(ctx, b.Repo, slug(b.SHA))
+		sl, before, err := s.claim(ctx, b.Repo, slug(b.SHA), expected)
 		if err != nil {
 			return err
 		}
 		if u == nil {
-			if u, err = s.prepare(ctx, sl, b); err != nil {
+			if u, err = s.prepare(ctx, sl, b, before); err != nil {
 				return err
 			}
+			u.expected = expected
 			b = Bundle{Repo: b.Repo, SHA: b.SHA}
 		}
 		u.putAt(sl)
-		if err := s.writeObjects(ctx, u); err != nil {
-			return err
-		}
-		sweep, err = s.publish(ctx, u, before)
+		sweep, err = s.stage(ctx, u)
 		if err == nil {
 			break
+		}
+		if expected != nil && errors.Is(err, errMoved) {
+			return errBranchChanged
 		}
 		if !errors.Is(err, errMoved) || try == 5 {
 			return err
 		}
 	}
 	keep := s.keep
-	if keep <= 0 && sweep {
+	if keep <= 0 && (sweep || u.reclaim) {
 		keep = math.MaxInt
 	}
 	if keep > 0 {
@@ -348,17 +420,23 @@ func (s *Store) PutContext(ctx context.Context, b Bundle) error {
 
 // claim finds the repository's place, or takes one, and returns its refs once
 // no removal holds the commit.
-func (s *Store) claim(ctx context.Context, repo, commit string) (string, refsFile, error) {
+func (s *Store) claim(ctx context.Context, repo, commit string, expected *branchState) (string, refsFile, error) {
 	for deadline := time.Now().Add(removalWait); ; {
 		sl, r, err := s.place(ctx, repo)
 		switch {
 		case errors.Is(err, ErrNotFound):
+			if expected != nil && expected.Generation != absentRepo {
+				return "", r, errBranchChanged
+			}
 			// Not stored, or the storage is not there: a first upload to the
 			// directory below a volume would start a second store.
 			if err := s.present(ctx); err != nil {
 				return "", r, err
 			}
 			if r, err = s.take(ctx, sl, repo); err == nil {
+				if expected != nil {
+					expected.Generation = r.Generation
+				}
 				return sl, r, nil
 			}
 			if !errors.Is(err, ErrConflict) {
@@ -401,14 +479,14 @@ func pause(ctx context.Context, d time.Duration) error {
 }
 
 // prepare builds the objects of an upload.
-func (s *Store) prepare(ctx context.Context, sl string, b Bundle) (*incoming, error) {
+func (s *Store) prepare(ctx context.Context, sl string, b Bundle, before refsFile) (*incoming, error) {
 	u := &incoming{repo: b.Repo, sha: b.SHA, ref: b.Ref}
-	if b.Ref == "" {
+	if b.Ref == "" && before.names(slug(b.SHA)) {
 		// A detached-HEAD upload (most CI checkouts) of a commit already
 		// stored from a branch keeps that branch's name: the commit is the
 		// same, and answers name the branch they come from. The branch itself
 		// is not moved: it is at this commit already, or at a newer one.
-		if data, _, err := s.blob.Get(ctx, bundleKey(sl, b.SHA), ""); err == nil {
+		if data, _, err := s.blob.Get(ctx, before.bundle(sl, b.SHA), ""); err == nil && matchesDigest(data, before.Digests[b.SHA]) {
 			var prev struct {
 				Ref string `json:"ref"`
 			}
@@ -435,11 +513,99 @@ func (s *Store) prepare(ctx context.Context, sl string, b Bundle) (*incoming, er
 
 // putAt names the objects of an upload for a place.
 func (u *incoming) putAt(sl string) {
-	u.sl, u.key = sl, bundleKey(sl, u.sha)
+	u.sl, u.key = sl, objectKey(sl, u.sha, u.digest)
 	if u.keyed != nil {
 		u.keys = keysKey(sl, u.sha, u.digest)
 		u.sm.keys = u.keys
 	}
+}
+
+type uploadLease struct {
+	Commit string `json:"commit"`
+	At     int64  `json:"at"`
+}
+
+// retireUpload schedules a sweep of this commit, never a blind delete of
+// its files. Another writer may have published exactly the same bytes.
+func (r *refsFile) retireUpload(id string) {
+	lease := r.Uploads[id]
+	delete(r.Uploads, id)
+	if r.Reclaim == nil {
+		r.Reclaim = make(map[string]bool)
+	}
+	r.Reclaim[lease.Commit] = true
+}
+
+// stage reserves the commit in the same CAS domain as prune, without
+// changing what a reader sees. A crashed writer eventually loses its lease.
+func (s *Store) stage(ctx context.Context, u *incoming) (bool, error) {
+	var id [16]byte
+	_, _ = rand.Read(id[:])
+	u.id = hex.EncodeToString(id[:])
+	var before refsFile
+	reserve := func(renew bool) error {
+		return s.editMarks(ctx, u.sl, func(r *refsFile) error {
+			if err := u.checkBranch(r); err != nil {
+				return err
+			}
+			if r.Repo != u.repo || r.removing(u.sha) || renew && r.Uploads[u.id].Commit != u.sha {
+				return errMoved
+			}
+			if r.Uploads == nil {
+				r.Uploads = make(map[string]uploadLease)
+			}
+			r.Uploads[u.id] = uploadLease{Commit: u.sha, At: time.Now().UnixMilli()}
+			if !renew {
+				before = *r
+			}
+			return nil
+		})
+	}
+	if err := reserve(false); err != nil {
+		if errors.Is(err, ErrNotFound) {
+			return false, errMoved
+		}
+		return false, err
+	}
+	stop, done := make(chan struct{}), make(chan struct{})
+	go func() {
+		defer close(done)
+		tick := time.NewTicker(removalLease / 4)
+		defer tick.Stop()
+		for {
+			select {
+			case <-stop:
+				return
+			case <-tick.C:
+				if reserve(true) != nil {
+					return
+				}
+			}
+		}
+	}()
+	err := s.writeObjects(ctx, u)
+	close(stop)
+	<-done
+	var sweep bool
+	if err == nil {
+		sweep, err = s.publish(ctx, u, before)
+	}
+	if err != nil {
+		// Best effort on a failed write. A lost response to the final
+		// CAS must never undo a publication or remove its objects.
+		cleanup := context.WithoutCancel(ctx)
+		released := s.editMarks(cleanup, u.sl, func(r *refsFile) error {
+			if _, ok := r.Uploads[u.id]; !ok {
+				return errNothingToDo
+			}
+			r.retireUpload(u.id)
+			return nil
+		})
+		if released == nil {
+			_, _ = s.prune(cleanup, u.sl, math.MaxInt, false)
+		}
+	}
+	return sweep, err
 }
 
 // writeObjects writes the bundle and its keyed object together, both before
@@ -451,11 +617,18 @@ func (s *Store) writeObjects(ctx context.Context, u *incoming) error {
 	if u.keyed == nil {
 		keyed <- nil
 	} else {
+		// A keyed object is regenerated from this exact bundle. An older
+		// layout or corrupt bytes must not block an identical retry.
 		go func() { keyed <- s.blob.Put(ctx, u.keys, u.keyed) }()
 	}
-	err := s.blob.Put(ctx, u.key, u.data)
+	_, err := createObject(ctx, s.blob, u.key, u.data)
 	if kerr := <-keyed; err == nil {
 		err = kerr
+	}
+	if errors.Is(err, ErrNotFound) {
+		// A deletion can run between a conditional create reporting
+		// an existing bundle and our read to verify its contents.
+		return errMoved
 	}
 	return err
 }
@@ -475,11 +648,14 @@ func (s *Store) publish(ctx context.Context, u *incoming, before refsFile) (swee
 		if err != nil {
 			return false, err
 		}
+		if err := u.checkBranch(&refs); err != nil {
+			return false, err
+		}
 		held := refs.removing(commit)
-		// Another upload of the commit, with other content, wrote over this
-		// one's bundle or was written over by it.
-		replaced := refs.Digests[u.sha] != before.Digests[u.sha]
-		if held || replaced || refs.Generation != before.Generation {
+		if _, ok := refs.Uploads[u.id]; !ok {
+			return false, errMoved
+		}
+		if held || refs.Generation != before.Generation {
 			if attempt >= swapAttempts {
 				return false, fmt.Errorf("%s is %w", u.repo, errBusy)
 			}
@@ -488,8 +664,6 @@ func (s *Store) publish(ctx context.Context, u *incoming, before refsFile) (swee
 			switch {
 			case held:
 				err = s.waitRemoval(ctx, u.sl, commit)
-			case replaced:
-				err = s.writeObjects(ctx, u)
 			default:
 				err = s.restoreObjects(ctx, u)
 			}
@@ -505,7 +679,7 @@ func (s *Store) publish(ctx context.Context, u *incoming, before refsFile) (swee
 		if refs.leaving() { // a removal that died: this upload starts over
 			refs = refsFile{Sweep: true}
 		}
-		prev := refs.Digests[u.sha]
+		delete(refs.Uploads, u.id)
 		refs.add(u)
 		etag, err := s.swapRefs(ctx, u.sl, refs, tag)
 		if errors.Is(err, ErrConflict) && attempt < swapAttempts {
@@ -515,13 +689,9 @@ func (s *Store) publish(ctx context.Context, u *incoming, before refsFile) (swee
 		if err != nil {
 			return false, err
 		}
+		u.reclaim = len(refs.Reclaim) > 0
 		s.answerFrom(u, refs, etag)
 		s.note(ctx, u.sl)
-		if prev != "" && prev != u.digest {
-			// The commit was uploaded before with other content. A replica
-			// still answering from that keyed object falls back to the bundle.
-			_ = s.blob.Delete(ctx, keysKey(u.sl, u.sha, prev))
-		}
 		return refs.Sweep, nil
 	}
 }
@@ -562,6 +732,15 @@ func (s *Store) restoreObjects(ctx context.Context, u *incoming) error {
 
 // add names an upload in refs.
 func (r *refsFile) add(u *incoming) {
+	// Taking over a failed or expired removal must preserve the obligation
+	// to finish it, even if the commit was already dropped from history.
+	_, unfinished := r.Removing[slug(u.sha)]
+	if unfinished || r.Digests[u.sha] != u.digest && r.names(slug(u.sha)) {
+		if r.Reclaim == nil {
+			r.Reclaim = make(map[string]bool)
+		}
+		r.Reclaim[u.sha] = true
+	}
 	delete(r.Removing, slug(u.sha)) // an expired one: its objects were written since
 	r.Repo = u.repo
 	if r.Refs == nil {
@@ -575,6 +754,12 @@ func (r *refsFile) add(u *incoming) {
 	}
 	if u.ref != "" {
 		r.Refs[u.ref] = u.sha
+		if u.expected != nil {
+			if r.Ordered == nil {
+				r.Ordered = map[string]bool{}
+			}
+			r.Ordered[u.ref] = true
+		}
 	}
 	r.Latest = u.sha
 	r.History = append([]string{u.sha}, without(r.History, u.sha)...)
@@ -629,9 +814,8 @@ func (s *Store) refsOf(repo string) refsFile {
 }
 
 // Prune deletes a repository's commits beyond the newest keep that no
-// branch points at, and returns the commits it deleted. Bundles stored
-// before history was recorded (v1.3.x) are listed from the backend and
-// counted as oldest.
+// branch points at, and returns the commits it deleted. It also sweeps
+// abandoned and superseded objects.
 func (s *Store) Prune(ctx context.Context, repo string, keep int) ([]string, error) {
 	sl, err := s.stored(ctx, repo)
 	if err != nil {
@@ -690,6 +874,7 @@ func (s *Store) stored(ctx context.Context, repo string) (string, error) {
 
 // remover is one removal at work: the marks it holds in a repository's refs.
 type remover struct {
+	keep  map[string]bool // published objects of commits being swept
 	s     *Store
 	sl    string
 	id    string
@@ -708,6 +893,11 @@ func wallClock() time.Time { return time.Now().Round(0) }
 
 // take puts its marks into refs, in the edit that takes out the commits.
 func (rm *remover) take(r *refsFile, marks []string) {
+	rm.mark(r, marks)
+	r.Generation = rm.at.UnixNano()
+}
+
+func (rm *remover) mark(r *refsFile, marks []string) {
 	rm.marks, rm.at = marks, wallClock()
 	if r.Removing == nil {
 		r.Removing = map[string]removal{}
@@ -715,7 +905,6 @@ func (rm *remover) take(r *refsFile, marks []string) {
 	for _, m := range marks {
 		r.Removing[m] = removal{By: rm.id, At: rm.at.UnixMilli()}
 	}
-	r.Generation = rm.at.UnixNano()
 }
 
 // renew keeps the marks from expiring. It fails when they are not there any
@@ -797,42 +986,26 @@ func (rm *remover) commits(ctx context.Context) error {
 		of[c] = true
 	}
 	_, err := rm.run(ctx, func(name string) bool {
-		if c, ok := keysOfCommit(name); ok {
-			return of[c]
-		}
-		c, ok := strings.CutSuffix(name, ".json")
-		return ok && name != "refs.json" && of[c]
+		c, ok := objectCommit(name)
+		return ok && of[c] && !rm.keep[name]
 	})
 	return rm.end(ctx, err)
 }
 
 var errNothingToDo = errors.New("nothing to remove")
 
-// prune is Prune; unlisted says whether bundles the history does not name
-// go too. After an upload they do not: most are of uploads in progress,
-// which would have to be written again. It also finishes removals that were
-// given up.
+// Routine retention takes its work from refs. Only explicit prune and
+// whole-repository recovery search the store for other abandoned objects.
 func (s *Store) prune(ctx context.Context, sl string, keep int, unlisted bool) ([]string, error) {
 	if keep <= 0 {
 		return nil, nil
 	}
-	var loose []string
+	var listed []string
 	if unlisted {
-		keys, err := s.blob.List(ctx, sl+"/")
+		var err error
+		listed, err = s.blob.List(ctx, sl+"/")
 		if err != nil {
 			return nil, err
-		}
-		seen := map[string]bool{}
-		for _, k := range keys {
-			name := strings.TrimPrefix(k, sl+"/")
-			commit, ok := keysOfCommit(name)
-			if !ok {
-				commit, ok = strings.CutSuffix(name, ".json")
-			}
-			if ok && name != "refs.json" && !seen[commit] {
-				seen[commit] = true
-				loose = append(loose, commit)
-			}
 		}
 	}
 	rm := s.newRemover(sl)
@@ -841,32 +1014,77 @@ func (s *Store) prune(ctx context.Context, sl string, keep int, unlisted bool) (
 		if r.leaving() {
 			return ErrNotFound
 		}
-		gone = r.surplus(keep, loose)
-		if r.Sweep { // what refs do not name is what a removal left
-			for _, commit := range loose {
-				if _, marked := r.Removing[commit]; !marked && !r.names(commit) && !has(gone, commit) {
-					gone = append(gone, commit)
-				}
+		active := map[string]bool{}
+		expired := false
+		for id, lease := range r.Uploads {
+			if (removal{At: lease.At}).live() {
+				active[lease.Commit] = true
+			} else {
+				expired = true
+				r.retireUpload(id)
 			}
 		}
-		marks := make([]string, 0, len(gone))
-		for _, sha := range gone {
+		gone = nil
+		var marks []string
+		for _, sha := range r.surplus(keep) {
+			if active[slug(sha)] || r.removing(slug(sha)) {
+				continue
+			}
+			gone = append(gone, sha)
 			r.History = without(r.History, sha)
 			delete(r.Digests, sha)
 			marks = append(marks, slug(sha))
 		}
 		for c, m := range r.Removing {
-			if !m.live() && !has(marks, c) {
+			if !m.live() && !active[c] && !has(marks, c) {
 				marks = append(marks, c)
 			}
 		}
-		if len(marks) == 0 && !(unlisted && r.Sweep) {
+		// Take the same exclusion mark as deletion, but keep every object
+		// still named by these refs. Never delete directly from a writer's
+		// old snapshot: another writer could have republished that digest.
+		for c := range r.Reclaim {
+			if active[c] || r.removing(c) {
+				continue
+			}
+			if !has(marks, c) {
+				marks = append(marks, c)
+			}
+			delete(r.Reclaim, c)
+		}
+		if len(marks) == 0 && len(listed) == 0 && !expired && !(unlisted && r.Sweep) {
+			return errNothingToDo
+		}
+		// Recompute on every CAS retry. A racing writer either reserved
+		// the commit first or will wait for our removal mark.
+		rm.keep = map[string]bool{}
+		for _, name := range r.objects() {
+			rm.keep[name] = true
+		}
+		for _, k := range listed {
+			name := strings.TrimPrefix(k, sl+"/")
+			c, ok := objectCommit(name)
+			if !ok || rm.keep[name] || active[c] || r.removing(c) || has(marks, c) {
+				continue
+			}
+			marks = append(marks, c)
+			if !r.names(c) {
+				gone = append(gone, c)
+			}
+		}
+		if len(marks) == 0 && !expired && !(unlisted && r.Sweep) {
 			return errNothingToDo
 		}
 		if unlisted {
 			r.Sweep = false
 		}
-		rm.take(r, marks)
+		if len(gone) == 0 {
+			// No published commit was removed. The CAS excludes all live
+			// uploads of these commits and expired leases cannot publish.
+			rm.mark(r, marks)
+		} else {
+			rm.take(r, marks)
+		}
 		return nil
 	})
 	if errors.Is(err, errNothingToDo) {
@@ -879,9 +1097,8 @@ func (s *Store) prune(ctx context.Context, sl string, keep int, unlisted bool) (
 }
 
 // surplus lists the commits beyond the newest keep. A commit a branch points
-// at, and the last upload, are kept and counted. loose are stored commits,
-// which count as oldest when refs do not name them.
-func (r *refsFile) surplus(keep int, loose []string) []string {
+// at, and the last upload, are kept and counted.
+func (r *refsFile) surplus(keep int) []string {
 	pinned := map[string]bool{}
 	for _, sha := range r.Refs {
 		pinned[sha] = true
@@ -889,15 +1106,9 @@ func (r *refsFile) surplus(keep int, loose []string) []string {
 	if r.Latest != "" {
 		pinned[r.Latest] = true
 	}
-	order := append([]string{}, r.History...)
-	for _, commit := range loose {
-		if _, marked := r.Removing[commit]; !marked && !r.names(commit) {
-			order = append(order, commit)
-		}
-	}
 	var out []string
 	kept := len(pinned)
-	for _, sha := range order {
+	for _, sha := range r.History {
 		switch {
 		case pinned[sha]:
 		case kept < keep:
@@ -994,6 +1205,9 @@ func (rm *remover) tryRepo(ctx context.Context, repo string) (done bool, err err
 	case r.Repo != repo:
 		return false, noRepository(repo)
 	}
+	if r.repairActive("") {
+		return false, nil
+	}
 	for _, m := range r.Removing {
 		if m.live() {
 			return false, nil
@@ -1052,30 +1266,42 @@ func (s *Store) DeleteCommit(ctx context.Context, repo, sha string) error {
 		return err
 	}
 	commit := slug(sha)
+	if commit != sha {
+		return fmt.Errorf("invalid commit %q", sha)
+	}
 	if err := s.waitRemoval(ctx, sl, commit); err != nil {
 		return err
 	}
 	missing := false
-	if _, err := s.blob.GetRange(ctx, bundleKey(sl, sha), 0, 1); errors.Is(err, ErrNotFound) {
+	current, _, err := s.readRefs(ctx, sl)
+	if errors.Is(err, ErrNotFound) {
+		return noRepository(repo)
+	}
+	if err != nil {
+		return err
+	}
+	if _, err := s.blob.GetRange(ctx, current.bundle(sl, sha), 0, 1); errors.Is(err, ErrNotFound) {
 		missing = true // refs may still name it: then this is how to put them right
 	} else if err != nil {
 		return err
 	}
 	rm := s.newRemover(sl)
 	if err := s.editRefs(ctx, sl, func(r *refsFile) error {
-		if r.leaving() || missing && !r.names(commit) || strings.EqualFold(sha, "refs") {
+		if r.Repo != repo || r.leaving() || missing && !r.names(commit) || strings.EqualFold(sha, "refs") {
 			return fmt.Errorf("no commit %s in %q", sha, repo)
 		}
-		if r.removing(commit) {
+		if r.removing(commit) || r.repairActive(commit) {
 			return fmt.Errorf("%s is %w", repo, errBusy)
 		}
 		for ref, v := range r.Refs {
 			if v == sha {
 				delete(r.Refs, ref)
+				delete(r.Ordered, ref)
 			}
 		}
 		r.History = without(r.History, sha)
 		delete(r.Digests, sha)
+		delete(r.Reclaim, commit)
 		if r.Latest == sha {
 			r.Latest = ""
 			if len(r.History) > 0 {

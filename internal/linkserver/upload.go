@@ -322,7 +322,7 @@ func (g *gate) admit() {
 // readUpload reads the bundle of an upload once there is room for it. ok is
 // false when the request was answered with an error; leave is to be called
 // when the bundle is stored.
-func (srv *Server) readUpload(w http.ResponseWriter, r *http.Request, c *call, b *Bundle) (leave func(), ok bool) {
+func (srv *Server) readUpload(w http.ResponseWriter, r *http.Request, c *call, b *uploadBody) (leave func(), ok bool) {
 	ctl := http.NewResponseController(w)
 	_ = ctl.SetWriteDeadline(time.Now().Add(2 * uploadTime)) // to arrive, and to be stored
 	if r.ContentLength > srv.opt.MaxBundleBytes {

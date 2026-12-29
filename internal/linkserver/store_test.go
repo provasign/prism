@@ -21,7 +21,7 @@ func TestServerDropsLocalPathsFromOlderClients(t *testing.T) {
 	if code, body := postJSON(t, srv.URL+"/link/bundle", "tok", old); code != http.StatusOK {
 		t.Fatalf("upload: %d %s", code, body)
 	}
-	data, _, err := s.blob.Get(context.Background(), bundleKey(slug("example.org/app"), "abc123"), "")
+	data, _, err := s.blob.Get(context.Background(), s.refsOf("example.org/app").bundle(slug("example.org/app"), "abc123"), "")
 	if err != nil {
 		t.Fatal(err)
 	}

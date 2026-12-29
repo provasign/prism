@@ -127,8 +127,9 @@ type summary struct {
 	format   int // the bundle's format: below 3 it has no boundaries
 	// The bundle's keyed object (keys.go), when it has one: tab locates
 	// each hash's items in the object named keys.
-	tab  *keyTable
-	keys string
+	tab         *keyTable
+	keys        string
+	retryHeader bool // using the bundle after a transient index read failure
 }
 
 func (sm *summary) has(h uint64) bool {
@@ -181,29 +182,29 @@ func summarise(head *Bundle, tab *keyTable, keys string, ix *indexed) *summary {
 }
 
 // readSummary builds the summary of e's default bundle: from its keyed
-// object when the refs name one and it is there, else from the bundle,
-// writing the keyed object for the next reader.
+// object when the refs name one and it is there, else from the bundle.
 func (s *Store) readSummary(ctx context.Context, e *repoEntry) *summary {
 	sha := defaultSHA(e.refs)
+	retry := false
 	if dg := e.refs.Digests[sha]; dg != "" {
 		kk := keysKey(e.slug, sha, dg)
-		if tab, head := s.keysStart(ctx, kk); tab != nil {
+		tab, head, err := s.keysStart(ctx, kk)
+		if err == nil && head.Repo == e.refs.Repo && head.SHA == sha {
 			return summarise(head, tab, kk, nil)
 		}
+		retry = err != nil && !badIndex(err)
 	}
 	ix := s.load(ctx, e.cur)
 	if ix == nil {
 		return nil
 	}
-	obj, tab := buildKeys(ix)
-	if obj == nil {
-		return summarise(&ix.bundle, nil, "", ix)
+	// Readers never write storage. Warm repairs the index under a lease.
+	if !retry {
+		s.requestRepair(e.cur, sha)
 	}
-	kk := keysKey(e.slug, sha, ix.digest)
-	if err := s.blob.Put(ctx, kk, obj); err != nil {
-		return summarise(&ix.bundle, nil, "", ix) // answered from the bundle
-	}
-	return summarise(&ix.bundle, tab, kk, nil)
+	sm := summarise(&ix.bundle, nil, "", ix)
+	sm.retryHeader = retry
+	return sm
 }
 
 // defaultKey is the object key of the bundle a query reads for a
@@ -211,7 +212,7 @@ func (s *Store) readSummary(ctx context.Context, e *repoEntry) *summary {
 // recent upload. "" when nothing is uploaded.
 func defaultKey(sl string, refs refsFile) string {
 	if sha := defaultSHA(refs); sha != "" {
-		return bundleKey(sl, sha)
+		return refs.bundle(sl, sha)
 	}
 	return ""
 }
@@ -232,10 +233,10 @@ func defaultSHA(refs refsFile) string {
 func liveKeys(sl string, refs refsFile) map[string]bool {
 	live := map[string]bool{}
 	for _, sha := range refs.Refs {
-		live[bundleKey(sl, sha)] = true
+		live[refs.bundle(sl, sha)] = true
 	}
 	if refs.Latest != "" {
-		live[bundleKey(sl, refs.Latest)] = true
+		live[refs.bundle(sl, refs.Latest)] = true
 	}
 	return live
 }
@@ -376,7 +377,7 @@ func (s *Store) summaryOf(ctx context.Context, e *repoEntry) *summary {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if s.byID[e.id] != e {
+	if s.byID[e.id] != e || e.sum.Load() != nil {
 		return sm
 	}
 	s.indexLocked(e, sm)
@@ -432,7 +433,7 @@ func (s *Store) candidates(ctx context.Context, want map[string]string, allow Al
 			if sha == "" {
 				continue // asked for a branch this repository never uploaded
 			}
-			if k := bundleKey(e.slug, sha); k != e.cur {
+			if k := e.refs.bundle(e.slug, sha); k != e.cur {
 				p := pick{repo: e.refs.Repo, key: k}
 				if dg := e.refs.Digests[sha]; dg != "" {
 					p.keys = keysKey(e.slug, sha, dg)

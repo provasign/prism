@@ -3,6 +3,7 @@ package cli
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -740,11 +741,21 @@ func workspaceExport(push bool, args []string) int {
 		// main/master; an upload with no branch counts only as the latest.
 		fmt.Fprintln(os.Stderr, "workspace push: HEAD is detached, so no branch is recorded and answers keep using the repository's main branch; pass --ref <branch> (for example --ref main in CI)")
 	}
-	sent, ignored, err := linkserver.PushMap(context.Background(), server, b, func(retry string) {
+	return pushWorkspaceBundle(root, server, b)
+}
+
+func pushWorkspaceBundle(root, server string, b linkserver.Bundle) int {
+	advance := func(held string) (bool, error) {
+		return advanceBranch(root, b.Ref, b.SHA, held)
+	}
+	sent, ignored, err := linkserver.PushBranch(context.Background(), server, b, advance, func(retry string) {
 		fmt.Fprintln(os.Stderr, "workspace push:", retry)
 	})
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "workspace push:", err)
+		if errors.Is(err, linkserver.ErrSuperseded) {
+			return 0
+		}
 		if strings.Contains(err.Error(), "request body too large") {
 			fmt.Fprintln(os.Stderr, "workspace push: the link server's upload limit is lower than this repository needs; raise it with --max-bundle-mb on the server (default 64)")
 		}

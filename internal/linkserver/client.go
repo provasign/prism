@@ -75,11 +75,22 @@ var uploadRetries = []time.Duration{time.Second, 2 * time.Second, 4 * time.Secon
 // upload posts a bundle, compressed when the server reads that. notify,
 // when set, is told of every retry; plain is set for a server that does not.
 func upload(ctx context.Context, server string, b Bundle, out any, notify func(string), plain *bool) error {
+	return postUpload(ctx, server, b, out, notify, plain)
+}
+
+// postUpload is upload for a bundle, or for one of the two messages that
+// move a branch (uploadBody).
+func postUpload(ctx context.Context, server string, b, out any, notify func(string), plain *bool) error {
 	body, err := json.Marshal(b)
 	if err != nil {
 		return err
 	}
 	r := request{server: server, path: "/link/bundle", body: body, timeout: uploadTime}
+	// Let the server classify a check even when it refuses the request
+	// before reading the body (authentication, rate limiting).
+	if probe, ok := b.(uploadBody); ok && probe.branchCheck() {
+		r.path += "?check=branch"
+	}
 	if !*plain {
 		r.body, r.gzip = compressed(body), true
 	}

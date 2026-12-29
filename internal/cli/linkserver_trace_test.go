@@ -240,8 +240,8 @@ class Account {}
 	}
 }
 
-// A link server from before format 5 takes the upload without reach, and
-// push says what that costs.
+// A detached upload can still negotiate format 4. Named branches must
+// refuse an old server before sending anything it can store.
 func TestPushToAFormat4ServerSaysReachWasLeftOut(t *testing.T) {
 	testtool.Require(t, "git")
 	base, _ := filepath.EvalSymlinks(t.TempDir())
@@ -282,6 +282,11 @@ app.get('/api/orders/:id', async function (req, res) {
 	}
 	t.Chdir(dir)
 	var rc int
+	if rc := workspaceExport(true, []string{"--server", old.URL, "--repo", "example.org/shop/orders"}); rc != 1 || len(got) != 1 || got[0].SHA != "" {
+		t.Fatalf("old server received a publishable branch upload or reported success: rc=%d", rc)
+	}
+	got = nil
+	gitIn(t, dir, "checkout", "-q", "--detach")
 	errOut := captureStderr(func() {
 		captureStdout(func() { rc = workspaceExport(true, []string{"--server", old.URL, "--repo", "example.org/shop/orders"}) })
 	})

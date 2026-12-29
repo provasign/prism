@@ -116,6 +116,7 @@ func (srv *Server) OpsHandler() http.Handler {
 
 // call is one request in flight, filled in by handlers for the audit line.
 type call struct {
+	branchCheck       bool
 	p                 *Principal
 	repo, sha         string
 	repos, unreadable int
@@ -189,7 +190,7 @@ func (srv *Server) api(endpoint string, h apiFunc) http.Handler {
 		}
 		w.Header().Set("X-Request-Id", id)
 		rec := &recorder{ResponseWriter: w, gzip: takesGzip(r)}
-		c := &call{}
+		c := &call{branchCheck: endpoint == "upload" && r.URL.Query().Get("check") == "branch"}
 		addr := srv.clientAddr(r)
 		defer func() {
 			if v := recover(); v != nil {
@@ -332,6 +333,9 @@ type auditLine struct {
 }
 
 func (srv *Server) finish(endpoint, id, addr string, r *http.Request, rec *recorder, c *call, d time.Duration) {
+	if c.branchCheck {
+		endpoint = "branch_check"
+	}
 	code := rec.code
 	if code == 0 {
 		code = http.StatusOK
@@ -392,26 +396,51 @@ func (srv *Server) handleUpload(w http.ResponseWriter, r *http.Request, c *call)
 		reply(w, http.StatusForbidden, map[string]string{"error": fmt.Sprintf("token %q may not upload", c.p.Name)})
 		return
 	}
-	var b Bundle
-	leave, ok := srv.readUpload(w, r, c, &b)
+	var body uploadBody
+	leave, ok := srv.readUpload(w, r, c, &body)
 	if !ok {
 		return
 	}
 	defer func() {
-		b = Bundle{}
+		body = uploadBody{}
 		leave()
 	}()
+	b := &body.Bundle
+	// Once decoded, trust the actual operation, even if a proxy dropped
+	// the query string or an upload was labelled as a check.
+	c.branchCheck = body.branchCheck()
 	c.repo, c.sha = b.Repo, b.SHA
 	if !c.p.CanUpload(b.Repo) {
 		reply(w, http.StatusForbidden, map[string]string{"error": fmt.Sprintf("token %q may not upload %q", c.p.Name, b.Repo)})
 		return
+	}
+	var expected *branchState
+	if order := body.Order; order != nil {
+		if b.SHA != "" || b.Ref == "" || b.Repo == "" || checkNames(b) != nil {
+			reply(w, http.StatusBadRequest, map[string]string{"error": "invalid conditional upload"})
+			return
+		}
+		if c.branchCheck {
+			srv.branchHead(w, r, c, b)
+			return
+		}
+		expected = order.Expected
+		if expected == nil || order.Target == "" || expected.Repo != b.Repo || expected.Ref != b.Ref || expected.Generation < 0 && expected.Head != "" {
+			reply(w, http.StatusBadRequest, map[string]string{"error": "missing or inconsistent branch condition"})
+			return
+		}
+		b.SHA, c.sha = order.Target, order.Target
 	}
 	ignored := 0
 	if srv.opt.ServiceMap == "" || !strings.EqualFold(b.Repo, srv.opt.ServiceMap) {
 		ignored = b.DropMap()
 	}
 	out := map[string]any{"stored": b.Repo + "@" + b.SHA, "refs": len(b.Refs), "defs": len(b.Defs), "reach": boundary.MaxReaches}
-	if err := srv.store.PutContext(r.Context(), b); err != nil {
+	if err := srv.store.put(r.Context(), *b, expected); err != nil {
+		if errors.Is(err, errBranchChanged) || errors.Is(err, errOrderRequired) {
+			reply(w, http.StatusConflict, map[string]string{"error": err.Error()})
+			return
+		}
 		if isClientError(err) {
 			reply(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
 			return
@@ -422,6 +451,9 @@ func (srv *Server) handleUpload(w http.ResponseWriter, r *http.Request, c *call)
 		}
 		srv.storageFailed(w, c, "upload", err)
 		return
+	}
+	if expected != nil {
+		out["ordered"] = true
 	}
 	if ignored > 0 {
 		out["mapIgnored"] = ignored

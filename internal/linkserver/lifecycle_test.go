@@ -120,7 +120,7 @@ func TestPruneFromAnOldCatalogKeepsTheNewest(t *testing.T) {
 // can meet.
 func TestAnUploadCrossingARemovalIsWhole(t *testing.T) {
 	ctx := context.Background()
-	refs, bundle := refsKey("x~app"), bundleKey("x~app", "old")
+	refs := refsKey("x~app")
 	for _, tc := range []struct{ name, when string }{
 		{"before the upload's swap", "SWAP " + refs},
 		{"while the removal deletes", ""},
@@ -142,6 +142,7 @@ func TestAnUploadCrossingARemovalIsWhole(t *testing.T) {
 			}
 			mustPut(t, up, oneUse("x/app", "old", "main"))
 			mustPut(t, up, oneUse("x/app", "other", "dev"))
+			bundle := up.refsOf("x/app").bundle("x~app", "old")
 			if tc.when != "" {
 				up.blob = hook
 				hook.before[tc.when] = remove
@@ -252,7 +253,7 @@ func TestTwoRemovalsAndAnUpload(t *testing.T) {
 		hook := &onceBlob{Blob: fs, before: map[string]func(){}, after: map[string]func(){}}
 		slow, fast, up := mustStore(t, hook, Options{}), mustStore(t, fs, Options{}), mustStore(t, fs, Options{})
 		at, goOn, done := make(chan bool), make(chan bool), make(chan error, 3)
-		hook.before["DEL "+bundleKey("x~app", "old")] = func() { at <- true; <-goOn }
+		hook.before["DEL "+seed.refsOf("x/app").bundle("x~app", "old")] = func() { at <- true; <-goOn }
 		go func() { done <- slow.DeleteCommit(ctx, "x/app", "old") }()
 		<-at
 		if _, err := fast.Prune(ctx, "x/app", 1); err != nil {
@@ -429,7 +430,7 @@ func TestALostCommitCanBeDeleted(t *testing.T) {
 	s := mustStore(t, mustFS(t), Options{})
 	mustPut(t, s, oneUse("x/app", "c1", "main"))
 	mustPut(t, s, oneUse("x/app", "c2", "main"))
-	_ = s.blob.Delete(ctx, bundleKey("x~app", "c2"))
+	_ = s.blob.Delete(ctx, s.refsOf("x/app").bundle("x~app", "c2"))
 	if err := s.DeleteCommit(ctx, "x/app", "c2"); err != nil {
 		t.Fatal(err)
 	}
@@ -480,7 +481,7 @@ func TestANeighbourWithUnreadableRefs(t *testing.T) {
 	if _, err := s.DeleteRepo(ctx, second); !errors.Is(err, errGone) {
 		t.Errorf("deleting it again: %v", err)
 	}
-	if _, _, err := fs.Get(ctx, bundleKey(slug(first), "c1"), ""); err != nil {
+	if _, _, err := fs.Get(ctx, s.refsOf(first).bundle(slug(first), "c1"), ""); err != nil {
 		t.Fatalf("the bundle of the first: %v", err)
 	}
 	// Deleted and uploaded again, the first is in order at once.
@@ -588,7 +589,7 @@ func TestAPlaceThatIsTaken(t *testing.T) {
 			t.Errorf("%s is at %s, want %s (%v)", name, sl, want, err)
 		}
 	}
-	if data, _, _ := fs.Get(ctx, slug(first)+"/c1.json", ""); !strings.Contains(string(data), first) {
+	if data, _, _ := fs.Get(ctx, s.refsOf(first).bundle(slug(first), "c1"), ""); !strings.Contains(string(data), first) {
 		t.Errorf("the bundle of the first was overwritten: %s", data)
 	}
 	if _, err := s.DeleteRepo(ctx, first); err != nil {
@@ -658,9 +659,9 @@ func TestAnAnswerCountsWhatIsDamaged(t *testing.T) {
 			switch {
 			case strings.HasSuffix(k, ".keys"):
 				_ = fs.Delete(ctx, k)
-			case strings.HasSuffix(k, "/c1.json") && how == "missing":
+			case k == s.refsOf("x/app").bundle("x~app", "c1") && how == "missing":
 				_ = fs.Delete(ctx, k)
-			case strings.HasSuffix(k, "/c1.json"):
+			case k == s.refsOf("x/app").bundle("x~app", "c1"):
 				_ = fs.Put(ctx, k, []byte("{"))
 			}
 		}
@@ -730,9 +731,10 @@ func TestBackupOfAStoreInUse(t *testing.T) {
 		t.Errorf("the backup answers %q", got)
 	}
 	// What the source lacks is said, and the rest is copied.
-	_ = fs.Delete(ctx, bundleKey("x~a", "c5"))
+	missing := s.refsOf("x/a").bundle("x~a", "c5")
+	_ = fs.Delete(ctx, missing)
 	dst = mustFS(t)
-	if _, err := Copy(ctx, fs, dst); err == nil || !strings.Contains(err.Error(), "x~a/c5.json") {
+	if _, err := Copy(ctx, fs, dst); err == nil || !strings.Contains(err.Error(), missing) {
 		t.Errorf("a damaged source: %v", err)
 	}
 	if got := users(mustStore(t, dst, Options{})); !strings.Contains(got, "x/b@c5") {

@@ -750,7 +750,11 @@ func sharedStoreUsable(ctx context.Context, blob linkserver.Blob, singleReplica 
 	if err == nil {
 		return true
 	}
-	if singleReplica && errors.Is(err, linkserver.ErrNoConditionalWrites) {
+	if !errors.Is(err, linkserver.ErrNoConditionalWrites) {
+		fmt.Fprintf(os.Stderr, "link-server: %s: %v\n", blob.Describe(), err)
+		return false
+	}
+	if singleReplica {
 		logger.Warn("store without conditional writes: safe only as the single replica (--single-replica)", "store", blob.Describe())
 		return true
 	}

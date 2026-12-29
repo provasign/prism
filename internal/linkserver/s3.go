@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math/rand/v2"
 	"net/http"
 	"net/url"
 	"os"
@@ -105,6 +106,28 @@ func (b *S3Blob) objectURL(key string, q url.Values) *url.URL {
 }
 
 func (b *S3Blob) do(ctx context.Context, method string, u *url.URL, body []byte, hdr map[string]string) (*http.Response, []byte, error) {
+	for attempt := 0; ; attempt++ {
+		resp, data, err := b.doOnce(ctx, method, u, body, hdr)
+		// Retry only an explicit rejection. A lost reply to a conditional
+		// write can mean it already committed. Conflicts belong to the caller.
+		if err != nil || resp.StatusCode != http.StatusServiceUnavailable || attempt >= 3 {
+			return resp, data, err
+		}
+		var failure struct {
+			Code string `xml:"Code"`
+		}
+		if xml.Unmarshal(data, &failure) != nil || failure.Code != "SlowDown" {
+			return resp, data, nil
+		}
+		delay := (100 * time.Millisecond) << attempt
+		if err := pause(ctx, delay+rand.N(delay)); err != nil {
+			return nil, nil, err
+		}
+	}
+}
+
+// Rebuild the body and sign with fresh credentials for each attempt.
+func (b *S3Blob) doOnce(ctx context.Context, method string, u *url.URL, body []byte, hdr map[string]string) (*http.Response, []byte, error) {
 	req, err := http.NewRequestWithContext(ctx, method, u.String(), bytes.NewReader(body))
 	if err != nil {
 		return nil, nil, err
