@@ -532,6 +532,13 @@ prism-link-server delete --dir <store> --repo github.com/acme/app               
 curl -X POST https://links/link/delete -H "Authorization: Bearer $ADMIN" -d '{"repo":"github.com/acme/app","sha":"<commit>"}'
 ```
 
+Omit `--sha` to delete the whole repository or omit `--repo` on prune to prune every
+repository. Both commands reject positional arguments, repeated flags, unrelated options
+and blank selectors with exit 2 before opening storage. The HTTP calls require one JSON
+object with unique, exact field names. Delete requires `repo` and accepts `sha`. Prune
+requires a positive integer `keep` and accepts `repo`. Omit an optional selector to
+widen the scope. An empty, blank or null selector is an error (HTTP 400).
+
 Deleting the commit a branch points at removes that branch, so answers fall back to the
 repository's other branches or its latest remaining upload.
 
@@ -649,7 +656,7 @@ prism-links:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   script:
     - mvn -B -q -DskipTests compile          # so that the jars are there
-    - curl -fsSL https://raw.githubusercontent.com/provasign/prism/v2.28.0/install.sh | VERSION=v2.28.0 bash
+    - curl -fsSL https://raw.githubusercontent.com/provasign/prism/v2.28.1/install.sh | VERSION=v2.28.1 bash
     - export PATH="$HOME/bin:$PATH"
     - prism index .
     - prism workspace push --server "$PRISM_LINK_SERVER" --ref "$CI_COMMIT_BRANCH"
@@ -673,7 +680,7 @@ jobs:
       - uses: actions/setup-go@v5        # or setup-node / setup-java: what the build needs
         with: { go-version-file: go.mod }
       - run: go mod download
-      - run: curl -fsSL https://raw.githubusercontent.com/provasign/prism/v2.28.0/install.sh | VERSION=v2.28.0 bash
+      - run: curl -fsSL https://raw.githubusercontent.com/provasign/prism/v2.28.1/install.sh | VERSION=v2.28.1 bash
       - run: prism index .
       - run: prism workspace push --server "$PRISM_LINK_SERVER" --ref main
         env:

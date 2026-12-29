@@ -427,7 +427,15 @@ func admin(sub string, args []string) int {
 	keep := linkserver.DefaultKeep
 	asJSON := false
 	it := flagiter.New("link-server "+sub, args)
+	destructive := sub == "delete" || sub == "prune"
+	seen := make(map[string]bool)
 	for it.Next() {
+		if destructive {
+			if seen[it.Flag] {
+				return usageErr("repeated " + it.Flag)
+			}
+			seen[it.Flag] = true
+		}
 		if handled, rc := sf.take(it); handled {
 			if rc >= 0 {
 				return rc
@@ -437,9 +445,15 @@ func admin(sub string, args []string) int {
 		switch it.Flag {
 		case "--repo", "--sha", "--to", "--from", "--keep":
 			flag := it.Flag
+			if destructive && flag != "--repo" && !(sub == "delete" && flag == "--sha") && !(sub == "prune" && flag == "--keep") {
+				return unknown(it)
+			}
 			v, err := it.Value()
 			if err != nil {
 				return flagiter.UsageError(err)
+			}
+			if destructive && strings.TrimSpace(v) == "" {
+				return usageErr(flag + " needs a value")
 			}
 			switch flag {
 			case "--repo":
@@ -458,9 +472,27 @@ func admin(sub string, args []string) int {
 				keep = n
 			}
 		case "--json":
+			if destructive {
+				return unknown(it)
+			}
 			asJSON = true
 		default:
 			return unknown(it)
+		}
+	}
+	if destructive {
+		if len(it.Pos) != 0 {
+			return usageErr(sub + " takes no positional arguments")
+		}
+		if sub == "delete" && repo == "" {
+			return usageErr("delete needs --repo <name>")
+		}
+		if sf.dir != "" && (sf.s3 != "" || sf.azure != "" || sf.gcs != "") {
+			return usageErr("pass just one storage backend")
+		}
+		if sf.s3 == "" && (sf.s3Endpoint != "" || sf.s3Region != "" || sf.s3PathStyle) ||
+			sf.azure == "" && sf.azurePathStyle || sf.gcs == "" && sf.gcsEndpoint != "" {
+			return usageErr("storage options must match the selected backend")
 		}
 	}
 	ctx := context.Background()
@@ -516,27 +548,8 @@ func admin(sub string, args []string) int {
 	}
 	switch sub {
 	case "check":
-		repos, bundles, problems, err := store.Check(ctx)
-		if err != nil {
-			fmt.Fprintln(os.Stderr, "link-server check:", err)
-			return 1
-		}
-		if asJSON {
-			_ = json.NewEncoder(os.Stdout).Encode(map[string]any{"repositories": repos, "bundles": bundles, "problems": problems})
-		} else {
-			fmt.Printf("%d repositories, %d bundles, %d problems in %s\n", repos, bundles, len(problems), blob.Describe())
-			for _, p := range problems {
-				fmt.Printf("  %s: %s\n", p.Key, p.Issue)
-			}
-		}
-		if len(problems) > 0 {
-			return 1
-		}
-		return 0
+		return checkStore(ctx, store, blob.Describe(), asJSON)
 	case "delete":
-		if repo == "" {
-			return usageErr("delete needs --repo <name>")
-		}
 		if sha != "" {
 			if err := store.DeleteCommit(ctx, repo, sha); err != nil {
 				fmt.Fprintln(os.Stderr, "link-server delete:", err)
@@ -556,6 +569,26 @@ func admin(sub string, args []string) int {
 		return prune(ctx, store, repo, keep)
 	}
 	return usageErr("")
+}
+
+func checkStore(ctx context.Context, store *linkserver.Store, description string, asJSON bool) int {
+	repos, bundles, problems, err := store.Check(ctx)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "link-server check:", err)
+		return 1
+	}
+	if asJSON {
+		_ = json.NewEncoder(os.Stdout).Encode(map[string]any{"repositories": repos, "bundles": bundles, "problems": problems})
+	} else {
+		fmt.Printf("%d repositories, %d bundles, %d problems in %s\n", repos, bundles, len(problems), description)
+		for _, p := range problems {
+			fmt.Printf("  %s: %s\n", p.Key, p.Issue)
+		}
+	}
+	if len(problems) > 0 {
+		return 1
+	}
+	return 0
 }
 
 // prune runs retention on one repository, or with repo "" on all.

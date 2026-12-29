@@ -569,15 +569,61 @@ func (srv *Server) handleRepos(w http.ResponseWriter, _ *http.Request, c *call) 
 	reply(w, http.StatusOK, map[string]any{"repos": out})
 }
 
+// Omission widens the scope of these requests. Require exactly one object
+// with exact, unique field names and nonblank selectors when present.
+func decodeAdmin(w http.ResponseWriter, r *http.Request, c *call, fields map[string]any) bool {
+	cr := &countingReader{r: http.MaxBytesReader(w, r.Body, 1<<20)}
+	defer func() { c.bytesIn = cr.n }()
+	bad := func(err error) bool {
+		code := http.StatusBadRequest
+		var large *http.MaxBytesError
+		if errors.As(err, &large) {
+			code = http.StatusRequestEntityTooLarge
+		}
+		reply(w, code, map[string]string{"error": "expected one object with valid, unique fields and nonempty selectors"})
+		return false
+	}
+	d := json.NewDecoder(cr)
+	if tok, err := d.Token(); err != nil || tok != json.Delim('{') {
+		return bad(err)
+	}
+	for d.More() {
+		tok, err := d.Token()
+		name, ok := tok.(string)
+		dst := fields[name]
+		if err != nil || !ok || dst == nil {
+			return bad(err)
+		}
+		delete(fields, name)
+		if err := d.Decode(dst); err != nil {
+			return bad(err)
+		}
+		if p, ok := dst.(*string); ok && strings.TrimSpace(*p) == "" {
+			return bad(nil)
+		}
+	}
+	if tok, err := d.Token(); err != nil || tok != json.Delim('}') {
+		return bad(err)
+	}
+	if _, err := d.Token(); err != io.EOF {
+		return bad(err)
+	}
+	return true
+}
+
 func (srv *Server) handleDelete(w http.ResponseWriter, r *http.Request, c *call) {
 	var req struct {
 		Repo string `json:"repo"`
 		SHA  string `json:"sha"`
 	}
-	if !decode(w, r, 1<<20, c, &req) {
+	if !decodeAdmin(w, r, c, map[string]any{"repo": &req.Repo, "sha": &req.SHA}) {
 		return
 	}
 	c.repo, c.sha = req.Repo, req.SHA
+	if req.Repo == "" {
+		reply(w, http.StatusBadRequest, map[string]string{"error": "repo is required"})
+		return
+	}
 	if !c.p.Admin {
 		reply(w, http.StatusForbidden, map[string]string{"error": "deleting needs an admin token"})
 		return
@@ -600,10 +646,10 @@ func (srv *Server) handleDelete(w http.ResponseWriter, r *http.Request, c *call)
 
 func (srv *Server) handlePrune(w http.ResponseWriter, r *http.Request, c *call) {
 	var req struct {
-		Repo string `json:"repo"` // empty: every repository
+		Repo string `json:"repo"` // omitted: every repository
 		Keep int    `json:"keep"`
 	}
-	if !decode(w, r, 1<<20, c, &req) {
+	if !decodeAdmin(w, r, c, map[string]any{"repo": &req.Repo, "keep": &req.Keep}) {
 		return
 	}
 	c.repo = req.Repo
