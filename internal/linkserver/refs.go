@@ -103,6 +103,8 @@ func objectCommit(name string) (string, bool) {
 	return commit, ok && name != "refs.json"
 }
 
+var errDifferent = errors.New("existing object has different content")
+
 // Stored bundles are immutable, even when a retry finds damaged bytes.
 // Report newly created objects so a failed backup can discard only its own writes.
 func createObject(ctx context.Context, b Blob, key string, data []byte) (bool, error) {
@@ -115,7 +117,7 @@ func createObject(ctx context.Context, b Blob, key string, data []byte) (bool, e
 		return false, err
 	}
 	if !bytes.Equal(have, data) {
-		return false, fmt.Errorf("%s: existing object has different content", key)
+		return false, fmt.Errorf("%s: %w", key, errDifferent)
 	}
 	return false, nil
 }

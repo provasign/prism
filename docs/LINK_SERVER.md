@@ -620,9 +620,12 @@ fails the operation. A lost write reply is not treated as a throttle response.
 
 A backup can be taken while the server runs: each repository is copied as it was at one moment.
 Bundles are copied before refs, so an interrupted copy never has refs pointing at commits it
-lacks. If a source bundle is missing or its digest is wrong, the backup skips that
-repository and preserves its previous backup. It copies the remaining repositories,
-reports the affected paths at the end and exits 1. Restore into an empty destination with the
+lacks. If a source bundle is missing, its digest is wrong, or the backup
+has different content under the same name, the backup skips that repository and preserves its
+previous backup. If the repository's refs cannot be read, a good earlier backup of it is kept as it
+is; without one, the files are copied as they are, for `check` to report. In each case the remaining
+repositories are copied, the affected paths are reported at the end and the exit code is 1. Keep the
+last backup that passed `check` until a newer one has passed too. Restore into an empty destination with the
 server stopped. On S3 you can rely on bucket versioning and replication instead. A store is cheap to
 rebuild, too: every consumer's next CI run uploads again.
 

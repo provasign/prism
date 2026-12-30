@@ -24,8 +24,8 @@ const copyLooks = 5
 // The source may be in use. Each repository is copied as its refs were at
 // one moment: they are read first and written last, and everything they name
 // is copied in between. If retention or a delete took some of that
-// meanwhile, the refs are read again. What the source itself does not have is
-// reported at the end, with the rest copied.
+// meanwhile, the refs are read again. What the source itself does not have,
+// or has damaged, is reported at the end, with the rest copied.
 func Copy(ctx context.Context, src, dst Blob) (int, error) {
 	keys, err := src.List(ctx, "")
 	if err != nil {
@@ -71,7 +71,7 @@ func Copy(ctx context.Context, src, dst Blob) (int, error) {
 		if len(damaged) > 10 {
 			damaged, more = damaged[:10], fmt.Sprintf(" and %d more", len(damaged)-10)
 		}
-		return n, fmt.Errorf("copied %d objects, skipped repositories with missing or damaged bundles: %s%s", n, strings.Join(damaged, ", "), more)
+		return n, fmt.Errorf("copied %d objects; repositories with missing or damaged refs or bundles: %s%s", n, strings.Join(damaged, ", "), more)
 	}
 	return n, nil
 }
@@ -122,6 +122,16 @@ func copyRepo(ctx context.Context, src, dst Blob, sl string, listed []string) (n
 		n++
 		return true, nil
 	}
+	// failed ends the repository, not the copy, where dst has something else
+	// under the name of an object: one of the two is damaged.
+	failed := func(err error) (int, []string, error) {
+		if !errors.Is(err, errDifferent) {
+			return n, nil, err
+		}
+		said := []string{err.Error()}
+		err = discard()
+		return n, said, err
+	}
 	copied := false // what was listed
 	for try := 0; ; try++ {
 		raw, _, err := src.Get(ctx, refsKey(sl), "")
@@ -143,6 +153,9 @@ func copyRepo(ctx context.Context, src, dst Blob, sl string, listed []string) (n
 			}
 			continue
 		}
+		if known && !readable {
+			return copyUnreadable(ctx, src, dst, sl, listed, raw)
+		}
 		if !copied {
 			copied = true
 			for _, name := range listed {
@@ -154,17 +167,13 @@ func copyRepo(ctx context.Context, src, dst Blob, sl string, listed []string) (n
 				}
 				if _, marked := r.Removing[commit]; name != "refs.json" && !marked {
 					if _, err := take(name, ""); err != nil {
-						return n, nil, err
+						return failed(err)
 					}
 				}
 			}
 		}
-		if !readable {
-			if !known { // left by an upload that was cut short
-				return n, nil, nil
-			}
-			// As it is, for check to report.
-			return n + 1, nil, dst.Put(ctx, refsKey(sl), raw)
+		if !known { // left by an upload that was cut short
+			return n, nil, nil
 		}
 		missing = missing[:0]
 		for _, name := range r.objects() {
@@ -179,7 +188,7 @@ func copyRepo(ctx context.Context, src, dst Blob, sl string, listed []string) (n
 				break
 			}
 			if err != nil {
-				return n, nil, err
+				return failed(err)
 			}
 			if !ok && strings.HasSuffix(name, ".json") { // a keyed object is made again when it is not there
 				missing = append(missing, sl+"/"+name)
@@ -210,6 +219,44 @@ func copyRepo(ctx context.Context, src, dst Blob, sl string, listed []string) (n
 		}
 		return n + 1, missing, nil
 	}
+}
+
+// copyUnreadable copies a repository whose refs, raw, cannot be read, and
+// reports it. Where dst has good refs it is left as it is. Elsewhere everything
+// is put beside what is there, for someone to repair and for check to report.
+func copyUnreadable(ctx context.Context, src, dst Blob, sl string, listed []string, raw []byte) (n int, damaged []string, err error) {
+	refs := refsKey(sl)
+	have, _, err := dst.Get(ctx, refs, "")
+	if err != nil && !errors.Is(err, ErrNotFound) {
+		return 0, nil, fmt.Errorf("%s: %w", refs, err)
+	}
+	if _, good := parseRefs(have); err == nil && good {
+		return 0, []string{refs + " (cannot be read; the earlier copy was kept)"}, nil
+	}
+	for _, name := range listed {
+		if name == "refs.json" {
+			continue
+		}
+		key := sl + "/" + name
+		data, _, err := src.Get(ctx, key, "")
+		if errors.Is(err, ErrNotFound) {
+			continue
+		}
+		if err == nil {
+			_, err = dst.PutIf(ctx, key, data, "")
+		}
+		if errors.Is(err, ErrConflict) { // what is there stays
+			err = nil
+		}
+		if err != nil {
+			return n, nil, fmt.Errorf("%s: %w", key, err)
+		}
+		n++
+	}
+	if err := dst.Put(ctx, refs, raw); err != nil {
+		return n, nil, fmt.Errorf("%s: %w", refs, err)
+	}
+	return n + 1, []string{refs + " (cannot be read; copied as it is)"}, nil
 }
 
 // objects lists what refs name, by its name in the repository.
