@@ -118,11 +118,11 @@ func (h *Handler) toolReferences(ctx context.Context, args map[string]any) (any,
 		}
 		cols := word.FindAllStringIndex(text, -1)
 		if len(cols) == 0 {
-			sites = append(sites, fmt.Sprintf("%s:%d: %s", normalizePath(r.File), r.Line, clipRunes(strings.TrimSpace(text), 100)))
+			sites = append(sites, fmt.Sprintf("%s:%d: %s", normalizePath(r.File), r.Line, clipRunes(shownLine(r.File, strings.TrimSpace(text)), 100)))
 			continue
 		}
 		for _, c := range cols {
-			sites = append(sites, fmt.Sprintf("%s:%d:%d: %s", normalizePath(r.File), r.Line, c[0]+1, clipRunes(strings.TrimSpace(text), 100)))
+			sites = append(sites, fmt.Sprintf("%s:%d:%d: %s", normalizePath(r.File), r.Line, c[0]+1, clipRunes(shownLine(r.File, strings.TrimSpace(text)), 100)))
 		}
 	}
 	out := map[string]any{
@@ -300,7 +300,7 @@ func (h *Handler) typeUseRows(ctx context.Context, impact map[string]any) []any 
 				continue
 			}
 			seen[key] = true
-			rows = append(rows, fmt.Sprintf("%s:%d:%d: %s", file, n, loc[0]+1, strings.TrimSpace(text)))
+			rows = append(rows, fmt.Sprintf("%s:%d:%d: %s", file, n, loc[0]+1, shownLine(file, strings.TrimSpace(text))))
 		}
 	}
 	sort.SliceStable(rows, func(i, j int) bool {

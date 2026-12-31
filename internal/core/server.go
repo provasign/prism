@@ -1023,8 +1023,8 @@ func (h *Handler) renderEnclosingSearchBodies(picked []searchSourceRegion) strin
 func (h *Handler) renderCompactSearchBodiesDeferred(picked []ranking.BudgetedSymbol, note ...string) (string, func()) {
 	const budget = 4000
 	for _, item := range picked {
-		if item.Symbol.Span.End-item.Symbol.Span.Start+1 > 160 || len(item.Symbol.RawText) > 10000 {
-			return "", func() {}
+		if item.Symbol.Span.End-item.Symbol.Span.Start+1 > 160 || len(item.Symbol.RawText) > 10000 || sensitive.Match(item.Symbol.FilePath) {
+			return "", func() {} // of a sensitive file a search says only where
 		}
 	}
 	var sections []string

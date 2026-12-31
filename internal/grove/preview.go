@@ -29,7 +29,7 @@ func (c *Client) PreviewChangeImpacts(ctx context.Context, queries [][2]string, 
 	out := make([]*ChangeImpactResult, len(results))
 	for i, r := range results {
 		if failures[i] == "" {
-			out[i] = convertChangeImpact(r)
+			out[i] = convertChangeImpact(r, compared)
 		}
 	}
 	return out, failures, nil

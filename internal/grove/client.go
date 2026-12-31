@@ -209,6 +209,16 @@ func (c *Client) requireEngine() (*groveeng.Engine, error) {
 // FileSymbols returns the symbols currently indexed for one repo-relative
 // file path. Used by file reads and working-set drift checks.
 func (c *Client) FileSymbols(ctx context.Context, relPath string) ([]SymbolRecord, error) {
+	return c.fileSymbols(ctx, relPath, convertSymbol)
+}
+
+// FileSymbolsToCompare is FileSymbols with the text of every file, to compare
+// with another version. It is not for an answer (see WithheldText).
+func (c *Client) FileSymbolsToCompare(ctx context.Context, relPath string) ([]SymbolRecord, error) {
+	return c.fileSymbols(ctx, relPath, compared)
+}
+
+func (c *Client) fileSymbols(ctx context.Context, relPath string, convert func(groveeng.Symbol) SymbolRecord) ([]SymbolRecord, error) {
 	e, err := c.requireEngine()
 	if err != nil {
 		return nil, err
@@ -217,7 +227,7 @@ func (c *Client) FileSymbols(ctx context.Context, relPath string) ([]SymbolRecor
 	if err != nil {
 		return nil, err
 	}
-	return convertSymbols(syms), nil
+	return convertWith(convert, syms), nil
 }
 
 // DiffFileContent diffs the symbols delivered earlier (before) against the
@@ -314,7 +324,7 @@ func (c *Client) PreviewFileSymbols(relPath string, content []byte) ([]SymbolRec
 	if err != nil {
 		return nil, err
 	}
-	return convertSymbols(syms), nil
+	return convertWith(compared, syms), nil
 }
 
 func convertChanges(in []groveeng.SymbolChange) []SymbolChange {
@@ -322,11 +332,11 @@ func convertChanges(in []groveeng.SymbolChange) []SymbolChange {
 	for _, c := range in {
 		sc := SymbolChange{SignatureChanged: c.SignatureChanged, BodyChanged: c.BodyChanged}
 		if c.Before != nil {
-			b := convertSymbol(*c.Before)
+			b := compared(*c.Before)
 			sc.Before = &b
 		}
 		if c.After != nil {
-			a := convertSymbol(*c.After)
+			a := compared(*c.After)
 			sc.After = &a
 		}
 		out = append(out, sc)
@@ -740,17 +750,17 @@ func (c *Client) ChangeImpactScoped(ctx context.Context, query, file string) (*C
 	if err != nil {
 		return nil, err
 	}
-	return convertChangeImpact(r), nil
+	return convertChangeImpact(r, convertSymbol), nil
 }
 
-func convertChangeImpact(r groveeng.ChangeImpactResult) *ChangeImpactResult {
+func convertChangeImpact(r groveeng.ChangeImpactResult, convert func(groveeng.Symbol) SymbolRecord) *ChangeImpactResult {
 	return &ChangeImpactResult{
 		Query:               r.Query,
-		Declarations:        convertSymbols(r.Declarations),
-		Supers:              convertSymbols(r.Supers),
-		Family:              convertSymbols(r.Family),
-		Callers:             convertSymbols(r.Callers),
-		DeclaringTypes:      convertSymbols(r.DeclaringTypes),
+		Declarations:        convertWith(convert, r.Declarations),
+		Supers:              convertWith(convert, r.Supers),
+		Family:              convertWith(convert, r.Family),
+		Callers:             convertWith(convert, r.Callers),
+		DeclaringTypes:      convertWith(convert, r.DeclaringTypes),
 		ExternalSupers:      r.ExternalSupers,
 		OverridesExternal:   r.OverridesExternal,
 		Completeness:        r.Completeness,
@@ -792,7 +802,7 @@ func convertMemberAccesses(in []groveeng.MemberAccess) []MemberAccess {
 		}
 		out = append(out, MemberAccess{
 			FilePath: a.FilePath, Line: a.Line, Enclosing: qn, EnclosingKind: string(a.Enclosing.Kind),
-			Access: a.Access, Evidence: a.Evidence, Text: a.Text, Cols: a.Cols,
+			Access: a.Access, Evidence: a.Evidence, Text: shown(a.FilePath, a.Text), Cols: a.Cols,
 		})
 	}
 	return out
@@ -851,7 +861,7 @@ func (c *Client) RenamePlanScoped(ctx context.Context, query, newName, file stri
 		for _, e := range in {
 			out = append(out, RenameEdit{
 				FilePath: e.FilePath, Line: e.Line,
-				Before: e.Before, After: e.After, Site: e.Site, Reason: e.Reason,
+				Before: shown(e.FilePath, e.Before), After: shown(e.FilePath, e.After), Site: e.Site, Reason: e.Reason,
 			})
 		}
 		return out
@@ -934,26 +944,50 @@ func (c *Client) SnapshotGraph(ctx context.Context) ([]SymbolRecord, []Edge, err
 }
 
 // convertSymbols maps grove engine symbols to Prism's wire-format type.
-func convertSymbols(in []groveeng.Symbol) []SymbolRecord {
+func convertSymbols(in []groveeng.Symbol) []SymbolRecord { return convertWith(convertSymbol, in) }
+
+func convertWith(convert func(groveeng.Symbol) SymbolRecord, in []groveeng.Symbol) []SymbolRecord {
 	out := make([]SymbolRecord, 0, len(in))
 	for _, s := range in {
-		out = append(out, convertSymbol(s))
+		out = append(out, convert(s))
 	}
 	return out
 }
 
 // WithheldText, when set, is what stands in place of a file's text that is
-// not to be shown (a secret file), "" for one that is. core sets it: this
-// package wraps the engine and depends on no other of Prism's.
-var WithheldText func(file string) string
+// not to be shown (a secret file), "" for one that is. code is false for a
+// file kept as prose. core sets it: this package wraps the engine and depends
+// on no other of Prism's.
+var WithheldText func(file string, code bool) string
 
+// convertSymbol gives a record for an answer. compared gives one to compare
+// with another version of the file: a text that is withheld differs from
+// every other.
 func convertSymbol(s groveeng.Symbol) SymbolRecord {
-	if string(s.Kind) == "document" && WithheldText != nil {
-		// The whole text of a prose file is in its record.
-		if text := WithheldText(s.FilePath); text != "" {
-			s.Signature, s.Docstring, s.RawText = text, text, text
+	if WithheldText != nil {
+		code := string(s.Kind) != "document"
+		if text := WithheldText(s.FilePath, code); text != "" {
+			s.Signature, s.Docstring, s.RawText = "", "", text
+			if !code {
+				s.Signature, s.Docstring = text, text
+			}
+			s.Annotations = nil
 		}
 	}
+	return compared(s)
+}
+
+// shown is a line of a file of code for an answer.
+func shown(file, line string) string {
+	if WithheldText != nil && line != "" {
+		if text := WithheldText(file, true); text != "" {
+			return text
+		}
+	}
+	return line
+}
+
+func compared(s groveeng.Symbol) SymbolRecord {
 	calls := make([]CallSite, 0, len(s.CallSites))
 	for _, cs := range s.CallSites {
 		calls = append(calls, CallSite{Callee: cs.Callee, Line: cs.Line, Col: cs.Col, Argc: cs.Argc})

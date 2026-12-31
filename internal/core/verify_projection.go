@@ -83,7 +83,7 @@ func (p *baseSiteProjector) project(ctx context.Context, base *grove.ChangeImpac
 		current, loaded := p.files[old.FilePath]
 		if !loaded {
 			var err error
-			current, err = p.s.h.Grove.FileSymbols(ctx, old.FilePath)
+			current, err = p.s.h.Grove.FileSymbolsToCompare(ctx, old.FilePath)
 			p.files[old.FilePath], p.errors[old.FilePath] = current, err
 		}
 		if err := p.errors[old.FilePath]; err != nil {

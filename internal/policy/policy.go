@@ -40,6 +40,12 @@ type rule struct {
 	all        bool // which files are meant is not known
 }
 
+// names reports whether the settings name the file.
+func (n rule) names(file string) bool {
+	in, ok := strings.CutPrefix(file, n.dir)
+	return ok && (sensitive.MatchAny(n.above+in, n.paths) || sensitive.MatchAny(file, n.paths))
+}
+
 // Add takes the settings of a folder ("" or "a/b/"), nil when they are there
 // and cannot be read.
 func (p *Policy) Add(dir string, c *config.Config) { p.add(dir, "", c) }
@@ -63,10 +69,7 @@ func (p *Policy) Held(file string) bool {
 	if held, ok := p.held.Load(file); ok {
 		return held.(bool)
 	}
-	held := slices.ContainsFunc(p.list, func(n rule) bool {
-		in, ok := strings.CutPrefix(file, n.dir)
-		return ok && (n.all || sensitive.MatchAny(n.above+in, n.paths) || sensitive.MatchAny(file, n.paths))
-	})
+	held := slices.ContainsFunc(p.list, func(n rule) bool { return n.all && strings.HasPrefix(file, n.dir) || n.names(file) })
 	p.held.Store(file, held)
 	return held
 }

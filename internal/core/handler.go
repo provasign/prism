@@ -11,6 +11,7 @@ import (
 	"github.com/provasign/prism/v2/internal/config"
 	"github.com/provasign/prism/v2/internal/grove"
 	"github.com/provasign/prism/v2/internal/lru"
+	"github.com/provasign/prism/v2/internal/policy"
 	"github.com/provasign/prism/v2/internal/sensitive"
 	"github.com/provasign/prism/v2/internal/session"
 	"github.com/provasign/prism/v2/internal/workspace"
@@ -78,8 +79,8 @@ type Handler struct {
 const sessionFileCacheLimit = 4000
 
 func init() {
-	grove.WithheldText = func(file string) string {
-		if sensitive.Match(file) {
+	grove.WithheldText = func(file string, code bool) string {
+		if sensitive.Named(file) || !code && sensitive.ByDefault(file) {
 			return sensitive.Withheld
 		}
 		return ""
@@ -106,6 +107,9 @@ func NewHandlerWithLedger(cfg *config.Config, root string, client *grove.Client,
 	// Here, where every constructor passes: the MCP server and pkg/kit use
 	// the other two, and ignored sensitive_paths.
 	sensitive.Add(cfg.SensitivePaths...)
+	if root != "" {
+		sensitive.AddRepo(root, policy.NewLocal(root).Named)
+	}
 	tr := session.NewTracker(cfg.MaxCacheFiles)
 	if ledger == nil {
 		ledger = session.NewLedger(time.Now().Format("20060102-150405"))
@@ -431,4 +435,12 @@ func sameRoot(dir, root string) bool {
 		b = r
 	}
 	return a == b
+}
+
+// shownLine is a line of a file as an answer gives it.
+func shownLine(file, text string) string {
+	if text != "" && sensitive.Named(file) {
+		return sensitive.Withheld
+	}
+	return text
 }

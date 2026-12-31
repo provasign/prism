@@ -85,7 +85,7 @@ func (c *editCollector) add(path string, line, col int, name string) {
 		return
 	}
 	c.seen[key] = true
-	c.out = append(c.out, editSite{path, line, col, strings.TrimRight(text, "\r")})
+	c.out = append(c.out, editSite{path, line, col, shownLine(path, strings.TrimRight(text, "\r"))})
 }
 
 // addDecl records a declaration's name line.

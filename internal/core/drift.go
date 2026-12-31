@@ -21,6 +21,7 @@ import (
 
 	"github.com/provasign/prism/v2/internal/compression"
 	"github.com/provasign/prism/v2/internal/grove"
+	"github.com/provasign/prism/v2/internal/sensitive"
 	"github.com/provasign/prism/v2/internal/session"
 )
 
@@ -124,7 +125,7 @@ func (h *Handler) fileDrift(ctx context.Context, entry session.Entry, fuseByFile
 		Origin:       driftOrigin(entry.FilePath, fuseByFile),
 		MergeDetails: fuseByFile[entry.FilePath],
 	}
-	if h.Grove == nil {
+	if h.Grove == nil || sensitive.Named(entry.FilePath) {
 		return drift, true
 	}
 

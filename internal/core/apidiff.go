@@ -178,11 +178,11 @@ func (d *apiDiffer) gone(ctx context.Context, f string, s grove.SymbolRecord) {
 		}
 		if c := (grove.SymbolChange{Before: &s, After: &to, SignatureChanged: true}); signatureChanged(c) {
 			d.res.Breaking = append(d.res.Breaking, APIChange{Kind: "signature", Symbol: displayQN(to), File: to.FilePath,
-				Line: to.Span.Start, Before: s.Signature, After: to.Signature})
+				Line: to.Span.Start, Before: shownLine(f, s.Signature), After: shownLine(to.FilePath, to.Signature)})
 		}
 		return
 	}
-	d.res.Breaking = append(d.res.Breaking, APIChange{Kind: "removed", Symbol: displayQN(s), File: f, Before: s.Signature})
+	d.res.Breaking = append(d.res.Breaking, APIChange{Kind: "removed", Symbol: displayQN(s), File: f, Before: shownLine(f, s.Signature)})
 }
 
 func (d *apiDiffer) withoutMoved(in []APIChange) []APIChange {
@@ -249,7 +249,7 @@ func (d *apiDiffer) file(ctx context.Context, f string) {
 		if c.Before == nil || c.After == nil || !c.Before.Exports {
 			continue
 		}
-		ch := APIChange{Symbol: displayQN(*c.After), File: f, Line: c.After.Span.Start, Before: c.Before.Signature, After: c.After.Signature}
+		ch := APIChange{Symbol: displayQN(*c.After), File: f, Line: c.After.Span.Start, Before: shownLine(f, c.Before.Signature), After: shownLine(f, c.After.Signature)}
 		switch {
 		case !c.After.Exports:
 			ch.Kind = "unexported"
@@ -267,7 +267,7 @@ func (d *apiDiffer) file(ctx context.Context, f string) {
 		for _, c := range csFieldsRetyped(string(baseContent), before, string(content), after) {
 			if was := c.Before.Signature; strings.HasPrefix(was, "public ") || strings.HasPrefix(was, "protected ") {
 				res.Breaking = append(res.Breaking, APIChange{Kind: "signature", Symbol: displayQN(*c.After), File: f, Line: c.After.Span.Start,
-					Before: was + " " + c.Before.Name, After: c.After.Signature + " " + c.After.Name})
+					Before: shownLine(f, was+" "+c.Before.Name), After: shownLine(f, c.After.Signature+" "+c.After.Name)})
 			}
 		}
 	}
@@ -275,7 +275,7 @@ func (d *apiDiffer) file(ctx context.Context, f string) {
 		if !s.Exports && !interfaces[s.ParentSymbol] {
 			continue
 		}
-		ch := APIChange{Kind: "added", Symbol: displayQN(s), File: f, Line: s.Span.Start, After: s.Signature}
+		ch := APIChange{Kind: "added", Symbol: displayQN(s), File: f, Line: s.Span.Start, After: shownLine(f, s.Signature)}
 		if s.ParentSymbol != "" && interfaces[s.ParentSymbol] && baseContent != nil {
 			// Every implementation outside the change must add it.
 			ch.Kind = "interface-member"

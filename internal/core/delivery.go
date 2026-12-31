@@ -351,9 +351,8 @@ func allDocuments(syms []ranking.BudgetedSymbol) bool {
 }
 
 func (h *Handler) renderFileSection(fg fileGroup) (string, func(), bool) {
-	if sensitive.Match(fg.path) && allDocuments(fg.symbols) {
-		// Indexed as prose (private/notes.txt under sensitive_paths): the
-		// file is named, its text is not.
+	if sensitive.Named(fg.path) || sensitive.ByDefault(fg.path) && allDocuments(fg.symbols) {
+		// The file is named, its text is not.
 		return fmt.Sprintf("**`%s`**\n%s\n", fg.path, sensitive.Withheld), func() {}, true
 	}
 	abs := filepath.Join(h.Root, filepath.FromSlash(fg.path))

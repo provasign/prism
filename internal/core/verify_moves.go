@@ -64,7 +64,7 @@ func (s *verifyState) newSymbols(ctx context.Context) []grove.SymbolRecord {
 		if languageOfFile(f) == "" {
 			continue
 		}
-		now, err := s.h.Grove.FileSymbols(ctx, f)
+		now, err := s.h.Grove.FileSymbolsToCompare(ctx, f)
 		if err != nil {
 			continue // verifySeedChangedFile reports it
 		}

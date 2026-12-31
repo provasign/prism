@@ -23,6 +23,7 @@ var Defaults = []string{
 var (
 	mu    sync.RWMutex
 	extra []string
+	named = map[string]func(rel string) bool{} // by repository
 )
 
 // Add appends patterns from prism.yaml (sensitive_paths:). Additive only:
@@ -37,11 +38,35 @@ func Add(patterns ...string) {
 	}
 }
 
+// AddRepo adds the files that the settings in the folders of the repository at
+// root name. internal/policy reads those, and depends on this package.
+func AddRepo(root string, names func(rel string) bool) {
+	mu.Lock()
+	defer mu.Unlock()
+	if named[root] == nil {
+		named[root] = names
+	}
+}
+
 // Match reports whether a repository path is sensitive.
-func Match(rel string) bool {
+func Match(rel string) bool { return ByDefault(rel) || Named(rel) }
+
+// Named is Match without the names that are sensitive by themselves. Of a file
+// that somebody names no text is shown, code or not. By its name alone
+// secrets.go is sensitive too, and yet a question about one of its functions
+// is answered with the function.
+func Named(rel string) bool {
 	mu.RLock()
 	defer mu.RUnlock()
-	return ByDefault(rel) || MatchAny(rel, extra)
+	if MatchAny(rel, extra) {
+		return true
+	}
+	for _, names := range named {
+		if names(rel) {
+			return true
+		}
+	}
+	return false
 }
 
 // ByDefault is Match without the patterns of anybody's settings.
@@ -66,4 +91,4 @@ func MatchAny(rel string, patterns []string) bool {
 }
 
 // Withheld is the text that replaces a sensitive line or file.
-const Withheld = "[withheld: sensitive file; --include-sensitive (MCP include_sensitive=true) shows it]"
+const Withheld = "[withheld: sensitive file; read or search with --include-sensitive (MCP include_sensitive=true) shows it]"
