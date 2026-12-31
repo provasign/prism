@@ -212,7 +212,7 @@ func (p *Policy) folder(disk, dir, above string, tracked func(name string) bool)
 	}
 	if hidden != "" {
 		p.add(dir, above, nil)
-		p.problems = append(p.problems, hidden+": these settings cannot be read; until they can, no text of this folder is shown or sent")
+		p.problems = append(p.problems, hidden+": these settings cannot be read; until they can, no text of this folder is uploaded, and commands here hold back only the files it surely names")
 	}
 	if found {
 		c := config.ParseBoth(data[0], data[1])

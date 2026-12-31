@@ -924,8 +924,9 @@ runs. When the settings change and the commit does not, the next push sends the 
 replaces what the server has of it. Earlier commits keep what was sent of them until
 [retention](#retention-deletion-integrity-backup) removes them or they are deleted.
 
-When Prism cannot tell for sure which files are meant, no text of the folder leaves the machine, and
-Prism names the line: a value in a form it does not read (`!tag`, `&anchor`, `|`), a quote, a bracket
+When Prism cannot tell for sure which files are meant, no text of the folder leaves the machine. Commands
+on the machine itself (`search`, `lookup`, `read`) then hold back the files that are named for sure, and show the others. Prism
+names the line: a value in a form it does not read (`!tag`, `&anchor`, `|`), a quote, a bracket
 or a brace that is not closed (`?` stands for one that is in a name), `..` or `~/` in a name, a line that may be meant as this setting and is written another way, or
 settings that cannot be read. The `sensitive_paths` of a `prism.yml` count, though Prism reads nothing
 else of a file with that name.

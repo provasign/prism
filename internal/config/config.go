@@ -459,7 +459,7 @@ func (c *Config) mayBeSensitive(line string, n int) {
 	key = unquoted(strings.TrimSpace(key))
 	if likeSensitive.MatchString(line) || nearestKey(strings.ToLower(key)) == "sensitive_paths" || strings.HasPrefix(line, `"`) && strings.Contains(key, `\`) {
 		c.SensitiveUnclear = true
-		c.Problems = append(c.Problems, fmt.Sprintf("line %d: this may be meant as sensitive_paths, and is not written as \"sensitive_paths: a, b\"; until then no text of this folder is shown or sent", n))
+		c.Problems = append(c.Problems, fmt.Sprintf("line %d: this may be meant as sensitive_paths, and is not written as \"sensitive_paths: a, b\"; until then no text of this folder is uploaded, and commands here hold back only the files it surely names", n))
 	}
 }
 
@@ -486,7 +486,7 @@ func (c *Config) addSensitive(lines []string, n int) int {
 			}
 			c.SensitivePaths = append(c.SensitivePaths, listed(v)...)
 		}
-		c.Problems = append(c.Problems, fmt.Sprintf("line %d: sensitive_paths cannot be read for sure (%s); until then no text of this folder is shown or sent", n+1, unclear))
+		c.Problems = append(c.Problems, fmt.Sprintf("line %d: sensitive_paths cannot be read for sure (%s); until then no text of this folder is uploaded, and commands here hold back only the files it surely names", n+1, unclear))
 	}
 	return used
 }
@@ -517,7 +517,7 @@ func (c *Config) plainText(data []byte) string {
 	text := plainText(data)
 	if strings.Contains(text, "\x00") {
 		c.SensitiveUnclear = true
-		c.Problems = append(c.Problems, "this is not text in UTF-8, and may name files in sensitive_paths; until it can be read no text of this folder is shown or sent")
+		c.Problems = append(c.Problems, "this is not text in UTF-8, and may name files in sensitive_paths; until it can be read no text of this folder is uploaded, and commands here hold back only the files it surely names")
 	}
 	return text
 }
