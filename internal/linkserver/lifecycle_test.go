@@ -299,8 +299,9 @@ func shortLease(t *testing.T, lease, wait time.Duration) {
 // what was uploaded since.
 func TestARemovalThatWakesUpLate(t *testing.T) {
 	ctx := context.Background()
-	shortLease(t, 200*time.Millisecond, 100*time.Millisecond)
 	for _, whole := range []bool{false, true} {
+		// No step here waits for time to pass: a slow machine changes nothing.
+		shortLease(t, time.Hour, 100*time.Millisecond)
 		fs := mustFS(t)
 		hook := &onceBlob{Blob: fs, before: map[string]func(){}, after: map[string]func(){}}
 		late, s := mustStore(t, hook, Options{}), mustStore(t, fs, Options{})
@@ -309,8 +310,20 @@ func TestARemovalThatWakesUpLate(t *testing.T) {
 			if err := s.Put(oneUse("x/app", "c1", "main")); !errors.Is(err, errBusy) {
 				t.Errorf("an upload while the mark counts: %v", err)
 			}
-			time.Sleep(250 * time.Millisecond)
+			if err := s.editMarks(ctx, "x~app", func(r *refsFile) error {
+				if len(r.Removing) == 0 {
+					t.Error("no mark to let expire")
+				}
+				for k, m := range r.Removing {
+					m.At -= 2 * removalLease.Milliseconds()
+					r.Removing[k] = m
+				}
+				return nil
+			}); err != nil {
+				t.Error(err)
+			}
 			mustPut(t, s, oneUse("x/app", "c1", "main"))
+			removalLease = time.Nanosecond // the removal finds that it is late
 		}
 		var err error
 		if whole {
