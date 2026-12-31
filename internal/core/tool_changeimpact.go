@@ -355,6 +355,10 @@ func (h *Handler) addDegradedNote(ctx context.Context, out map[string]any, r *gr
 		}
 	}
 	for _, issue := range st.Readiness {
+		if issue.Language == lang && issue.Stale {
+			out["degradedAnalysis"] = "this index is not up to date for " + lang + ": " + issue.Problem + ". Fix: " + issue.Fix
+			return
+		}
 		if issue.Language == lang {
 			out["degradedAnalysis"] = lang + " compiler-backed analysis did not run on this index (" + issue.Problem +
 				"); these sites are name-matched and may be incomplete. Fix: " + issue.Fix

@@ -137,7 +137,7 @@ func (s *verifyState) notCompiled(ctx context.Context) (out []string) {
 			continue
 		}
 		said[lang] = true
-		out = append(out, fmt.Sprintf("%s: the %s compiler pass did not run (%s), so callers that only it finds are not looked for", namesUpTo(uniqueSorted(of[lang]), 10), lang, ri.Problem))
+		out = append(out, fmt.Sprintf("%s: the %s compiler pass did not run to its end (%s), so callers that only it finds are not looked for", namesUpTo(uniqueSorted(of[lang]), 10), lang, ri.Problem))
 	}
 	return out
 }

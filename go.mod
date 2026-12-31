@@ -7,7 +7,7 @@ require (
 	github.com/BurntSushi/toml v1.6.0
 	github.com/fsnotify/fsnotify v1.10.1
 	github.com/google/licensecheck v0.3.1
-	github.com/provasign/grove v0.75.0
+	github.com/provasign/grove v0.75.1
 	golang.org/x/mod v0.44.0
 	modernc.org/sqlite v1.64.0
 )

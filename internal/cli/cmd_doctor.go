@@ -97,6 +97,10 @@ func cmdDoctor(args []string) int {
 	}
 	for _, r := range graph.Readiness {
 		state = "warning"
+		if r.Stale {
+			warnings = append(warnings, r.Language+": "+r.Problem+". Fix: "+r.Fix)
+			continue
+		}
 		warnings = append(warnings, r.Language+": compiler-backed analysis missing ("+r.Problem+"); results are name-based. Fix: "+r.Fix)
 	}
 	untracked := largeUntrackedWarnings(root)

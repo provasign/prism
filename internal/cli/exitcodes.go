@@ -15,7 +15,7 @@ const (
 	exitOK        = 0  // answered
 	exitFinding   = 1  // a finding: verify incomplete, arch violation, rename collision
 	exitUsage     = 2  // usage error
-	exitDegraded  = 3  // answered, but compiler-backed analysis did not run
+	exitDegraded  = 3  // answered, but compiler-backed analysis did not run or finish
 	exitNotFound  = 4  // the symbol, file or component has no match
 	exitAmbiguous = 5  // ambiguous: a choice was returned
 	exitInternal  = 70 // the tool failed
@@ -26,7 +26,8 @@ const exitCodesHelp = `prism exit codes
   1   finding: verify incomplete, arch violation, rename-plan collision
   2   usage error (bad flag, missing argument, not a git repository,
       an invalid search --regex pattern)
-  3   degraded: answered, but compiler-backed analysis did not run (index, ci),
+  3   degraded: answered, but compiler-backed analysis did not run or did
+      not finish (index, ci),
       or part of the change could not be compared (api-diff)
   4   not found: no symbol, file or component by that name
       (lookup, node, resolve, edges, references, read, change-impact,

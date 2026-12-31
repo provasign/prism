@@ -1,10 +1,13 @@
 package grove
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"regexp"
 	"strings"
+
+	groveeng "github.com/provasign/grove/pkg/grove"
 )
 
 // ReadinessIssue is a language whose compiler-backed (native) analysis did
@@ -16,6 +19,9 @@ type ReadinessIssue struct {
 	Language string `json:"language"`
 	Problem  string `json:"problem"`
 	Fix      string `json:"fix"`
+	// Stale: the pass ran before and has not got through the files changed
+	// since, so what the index holds for them is old, not name-based.
+	Stale bool `json:"stale,omitempty"`
 }
 
 var goMissingModule = regexp.MustCompile(`could not import ([A-Za-z0-9._-]+\.[A-Za-z0-9._/-]+) \(`)
@@ -44,8 +50,60 @@ func clipReadiness(s string, n int) string {
 // Readiness reads grove's native-analyzer diagnostics for one index run and
 // names each language that fell back to name-based resolution, with the
 // command that fixes it. Benign skips (nothing changed, previous compiler
-// results carried forward) are not issues.
-func Readiness(root string, native []string) []ReadinessIssue {
+// results carried forward) are not issues. pending is what the index records
+// as still to be analyzed: it holds for every analyzer, whatever its messages
+// say, and also when the run at hand had nothing to do.
+func Readiness(root string, native []string, pending ...groveeng.PendingAnalysis) []ReadinessIssue {
+	out := pendingIssues(pending)
+	named := map[string]bool{}
+	for _, issue := range out {
+		named[issue.Language] = true
+	}
+	for _, issue := range nativeIssues(root, native) {
+		if !named[issue.Language] {
+			out = append(out, issue)
+			continue
+		}
+		// What stopped the pass has a better remedy than running it again.
+		for i := range out {
+			if out[i].Language == issue.Language && !strings.Contains(issue.Problem, "timed out") {
+				out[i].Problem += ": " + issue.Problem
+				out[i].Fix = issue.Fix
+				break
+			}
+		}
+	}
+	return out
+}
+
+func pendingIssues(pending []groveeng.PendingAnalysis) []ReadinessIssue {
+	var out []ReadinessIssue
+	for _, p := range pending {
+		languages := p.Languages
+		if p.Analyzer == "js-ts" {
+			languages = []string{"typescript"}
+		}
+		files := "the changed files"
+		if p.Files > 0 {
+			files = fmt.Sprintf("%d changed file(s)", p.Files)
+		}
+		for _, lang := range languages {
+			issue := ReadinessIssue{Language: lang, Stale: p.Stale,
+				Problem: "the " + p.Analyzer + " pass did not finish (" + clipReadiness(p.Reason, 200) + ")",
+				Fix:     "run `prism index` again"}
+			if p.Stale {
+				issue.Problem = "the " + p.Analyzer + " pass has not got through " + files + " (" + clipReadiness(p.Reason, 200) + "), so relationships there are missing or from before the change"
+			}
+			if p.TimedOut {
+				issue.Fix += "; the pass gets more time on each try"
+			}
+			out = append(out, issue)
+		}
+	}
+	return out
+}
+
+func nativeIssues(root string, native []string) []ReadinessIssue {
 	var out []ReadinessIssue
 	seen := map[string]bool{}
 	addKey := func(key, lang, problem, fix string) {

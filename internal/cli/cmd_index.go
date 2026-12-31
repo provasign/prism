@@ -123,9 +123,17 @@ func cmdIndex(args []string) int {
 	// The baseline index must come from a project that compiles: without
 	// the compiler pass, call and reference resolution for these languages
 	// is name-based. The index is written either way; say so loudly.
-	fmt.Fprintln(os.Stderr, "\nprism: compiler-backed analysis is missing for:")
+	fmt.Fprintln(os.Stderr, "\nprism: compiler-backed analysis is missing or incomplete for:")
+	stale := false
 	for _, r := range res.Readiness {
 		fmt.Fprintf(os.Stderr, "  - %s: %s\n    fix: %s\n", r.Language, r.Problem, r.Fix)
+		stale = stale || r.Stale
+	}
+	if stale {
+		// Not what --allow-heuristic accepts: old relationships are wrong,
+		// not less certain.
+		fmt.Fprintln(os.Stderr, "prism: the index was written, but it is not up to date for the changed files. Do not publish it before a run that exits 0.")
+		return exitDegraded
 	}
 	if allowHeuristic {
 		fmt.Fprintln(os.Stderr, "prism: continuing with name-based resolution (--allow-heuristic); accuracy for these languages is lower.")

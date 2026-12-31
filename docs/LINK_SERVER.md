@@ -699,7 +699,10 @@ Run the upload on merges to the default branch. Each consumer needs:
 1. **An index built the way the repository builds.** Install dependencies first (`go mod download`,
    `npm ci`, a warm Maven cache), so references are resolved by the compiler. Without them,
    `prism index` exits 3 and its references are name-based. Fix the build step, or pass
-   `--allow-heuristic` to accept name-based results.
+   `--allow-heuristic` to accept name-based results. It also exits 3 when a compiler pass ran out of time or
+   failed on the changed files; what the index holds for them is then from before the change, and
+   `--allow-heuristic` does not accept that. Do not publish such an index. Run `prism index` again:
+   it does only the work that is left, with more time.
 2. **A committed tree.** Push refuses uncommitted changes to tracked files, because the commit
    would not describe what was uploaded. Untracked files don't block it.
 3. **A branch name.** A detached HEAD, which most CI checkouts use, records no branch. Push warns
