@@ -139,13 +139,19 @@ func isOf(ctx context.Context, dir, repo string, hosts map[string]string) (is, s
 		}
 		host, path, _ := strings.Cut(name, "/")
 		_, wanted, _ := strings.Cut(want, "/")
-		is = is || path == wanted && !strings.ContainsAny(host, ".") && hosts[host] == "" && host != "localhost" && !filepath.IsAbs(url)
+		is = is || path == wanted && !strings.ContainsAny(host, ".") && hosts[host] == "" && host != "localhost" && !isFolder(url)
 	}
 	if names == 0 {
 		same := normal(linkbundle.LocalRepoName(dir), hosts) == want
 		return same, same
 	}
 	return is, false
+}
+
+// isFolder reports whether a remote is a folder and no host: /srv/shop, also
+// on Windows, where filepath.IsAbs wants a drive, and C:/srv/shop.
+func isFolder(url string) bool {
+	return strings.HasPrefix(url, "/") || strings.HasPrefix(url, `\`) || len(url) > 2 && url[1] == ':' && (url[2] == '/' || url[2] == '\\')
 }
 
 // normal is the name of a repository without what differs between two ways

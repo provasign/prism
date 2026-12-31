@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"testing"
@@ -169,7 +170,11 @@ func TestReadLines(t *testing.T) {
 	b.write("a/empty.go", "")
 	b.write("a/min.js", strings.Repeat("x", 1<<20)+"\nshort\n")
 	b.write("a/wide.go", strings.Repeat(strings.Repeat("y", 1500)+"\n", 100))
-	b.write("a/b c [x]*.go", "odd\n")
+	odd := "a/b c [x]*.go"
+	if runtime.GOOS == "windows" {
+		odd = "a/b c [x].go" // no * in a name there
+	}
+	b.write(odd, "odd\n")
 	b.write("a/latin.txt", "caf\xe9\n")
 	b.write("a/key.go", "x\n-----BEGIN PRIVATE KEY-----\n"+strings.Repeat("QUJDREVGR0hJSktMTU5PUFFS\n", 9)+"-----END PRIVATE KEY-----\ny\nt = \"ghp_"+strings.Repeat("a1B2", 9)+"\"\n")
 	sha := b.commit()
@@ -188,7 +193,7 @@ func TestReadLines(t *testing.T) {
 		{"a/empty.go", "", 0, 0, 0, ""},
 		{"a/min.js", "", 1, 2, 0, strings.Repeat("x", 2000) + " [1046576 more bytes in this line]\nshort\n"},
 		{"a/wide.go", "", 1, 26, 27, ""},
-		{"a/b c [x]*.go", "1", 1, 1, 0, "odd\n"},
+		{odd, "1", 1, 1, 0, "odd\n"},
 		{"a/latin.txt", "", 1, 1, 0, "caf\uFFFD\n"},
 	} {
 		a, err := b.both(sha, c.file, c.lines)
@@ -699,6 +704,8 @@ func TestCheckoutWithoutTheCommitIsAskedToo(t *testing.T) {
 		"an alias of another":  {remote("git@home:acme/shop.git"), ""},
 		"a server of one word": {remote("git@inhouse:acme/shop.git"), ""},
 		"a folder of the name": {remote("/somewhere/acme/shop"), ""},
+		"a folder at the top":  {remote("/acme/shop"), ""},
+		"a folder of a drive":  {remote("C:/acme/shop"), ""},
 	} {
 		local := newBed(t)
 		local.dir = filepath.Join(local.dir, "clone") // for settings above it
