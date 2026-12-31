@@ -3,6 +3,7 @@ package core
 import (
 	"archive/zip"
 	"context"
+	"encoding/json"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -15,6 +16,7 @@ import (
 	"github.com/provasign/prism/v2/internal/grove"
 	"github.com/provasign/prism/v2/internal/linkbundle"
 	"github.com/provasign/prism/v2/internal/linkserver"
+	"github.com/provasign/prism/v2/internal/testtool"
 )
 
 // fixtureJavac finds a working javac: $JAVA_HOME, macOS java_home, then
@@ -156,7 +158,7 @@ func TestMixedVersionUploadMatchesLocal(t *testing.T) {
 		t.Fatalf("local sites = %v", localSites)
 	}
 
-	b, err := linkbundle.BuildAttributed(ctx, app, "example.org/app", "main", BundleAttribution)
+	b, err := linkbundle.BuildAttributed(ctx, app, "example.org/app", "main", TrackedAttribution)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -201,6 +203,56 @@ func TestMixedVersionUploadMatchesLocal(t *testing.T) {
 		if i >= len(r.Coverage) || r.Coverage[i].Language != c.Language || r.Coverage[i].State != c.State || r.Coverage[i].Detail != c.Detail {
 			t.Errorf("coverage: server %+v, local %+v", r.Coverage, rep.Coverage)
 			break
+		}
+	}
+}
+
+// What only untracked build files say is in no part of a bundle: not in the
+// names, not in the keys, not in the dependencies.
+func TestBundleSaysNothingOfUntrackedBuildFiles(t *testing.T) {
+	testtool.Require(t, "git")
+	root, _ := filepath.EvalSymlinks(t.TempDir())
+	depsWrite(t, root, "app.js", "import { left } from 'left';\nimport { b } from './web/b.js';\nexport function info() { return left(b()); }\n")
+	depsWrite(t, root, "web/b.js", "export function b() { return 1; }\n")
+	for _, args := range [][]string{{"init", "-q"}, {"add", "."}} {
+		if out, err := exec.Command("git", append([]string{"-C", root}, args...)...).CombinedOutput(); err != nil {
+			t.Fatalf("%v %s", err, out)
+		}
+	}
+	depsWrite(t, root, "package.json", `{"name":"onlyhere","version":"7.7.7","dependencies":{"onlyhere-dep":"1.0.0","left":"npm:onlyhere-fork@1.0.0"}}`)
+	depsWrite(t, root, "package-lock.json", `{"name":"onlyhere","lockfileVersion":3,"packages":{"":{"name":"onlyhere","dependencies":{"onlyhere-dep":"1.0.0"}},"node_modules/onlyhere-dep":{"version":"1.0.0"},"node_modules/left":{"name":"onlyhere-fork","version":"1.0.0"}}}`)
+	depsWrite(t, root, "web/package.json", `{"name":"onlyhere-web"}`)
+	depsWrite(t, root, "mine.js", "import x from 'onlyhere-import';\nexport function onlyhereFn() { return x(); }\n")
+	bundle := func() string {
+		t.Helper()
+		gc := grove.NewClient().WithTokenFromDir(root)
+		if err := gc.EnsureRunning(t.Context()); err != nil {
+			t.Fatalf("grove ensure: %v", err)
+		}
+		defer gc.Shutdown()
+		if _, err := gc.Index(t.Context(), root); err != nil {
+			t.Fatalf("index: %v", err)
+		}
+		b, err := linkbundle.BuildAttributed(t.Context(), root, "example.org/app", "main", TrackedAttribution)
+		if err != nil {
+			t.Fatal(err)
+		}
+		data, err := json.Marshal(b)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(data)
+	}
+	if s := bundle(); strings.Contains(s, "onlyhere") {
+		t.Errorf("bundle: %s", s)
+	}
+	if out, err := exec.Command("git", "-C", root, "add", ".").CombinedOutput(); err != nil {
+		t.Fatalf("%v %s", err, out)
+	}
+	s := bundle()
+	for _, want := range []string{`"npm:onlyhere#info"`, `"npm:onlyhere-web#b"`, `"npm:onlyhere#onlyhereFn"`, `"name":"onlyhere-dep"`} {
+		if !strings.Contains(s, want) {
+			t.Errorf("tracked, and no %s in %s", want, s)
 		}
 	}
 }

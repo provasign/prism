@@ -107,6 +107,8 @@ was seen and not understood is uploaded as a gap, with its file, line and reason
 long to read. Routes, consumers
 and tables that only tests declare are left out. Calls made by tests are kept and marked `[test]`.
 A route or a call in a comment, a docstring or a string is none.
+A link in the repository to a file outside it, or to a file git does not track, is not followed. That is
+a gap too.
 
 ### HTTP
 
@@ -119,6 +121,7 @@ A route or a call in a comment, a docstring or a string is none.
 | Python | Flask, FastAPI, Django `urls.py` | `requests`, `httpx`, `aiohttp` |
 | Rust | actix-web, axum, Rocket | `reqwest` |
 | Any | OpenAPI and Swagger documents, for handlers generated from them | |
+| Java | RAML documents, for classes that implement the interfaces generated from them (raml-for-jax-rs, as in FOLIO's RAML Module Builder). Methods from a resource type count too; when its file is not in the checkout, only public handlers show them, and a gap says so | |
 
 - **Prefixes are followed:** class-level paths, mounted routers, groups, `setGlobalPrefix`, a Spring
   context path. A prefix that is seen and not understood makes the route a gap, not a guess.

@@ -20,6 +20,8 @@ import (
 //	<place>/refs.json                 branches and commits of one repository
 //	<place>/<commit>=<digest>.json    an immutable bundle (legacy: <commit>.json)
 //	<place>/<commit>.<digest>.keys    its keyed object (keys.go)
+//	<place>/<commit>.<digest>.parts   the fingerprints of its parts, when it
+//	                                  was put together from parts (parts.go)
 //
 // Refs say whose a place is, and exist before anything else is written to
 // it. An upload writes its objects and names them in refs last. A removal
@@ -95,7 +97,7 @@ func matchesDigest(data []byte, digest string) bool {
 }
 
 func objectCommit(name string) (string, bool) {
-	if c, ok := keysOfCommit(name); ok {
+	if c, ok := besideCommit(name); ok {
 		return c, true
 	}
 	base, ok := strings.CutSuffix(name, ".json")
@@ -356,28 +358,37 @@ type incoming struct {
 	keyed     []byte
 	sm        *summary
 	ix        *indexed // kept only when there is no keyed object
+
+	// Of an upload in parts (partsstore.go): the fingerprints and their object.
+	manifest *PartsManifest
+	parts    string
+	partsObj []byte
+	limit    int64 // the size the bundle may have, 0 for any
 }
 
 // PutContext is Put with a context.
 func (s *Store) PutContext(ctx context.Context, b Bundle) error {
-	return s.put(ctx, b, nil)
+	_, err := s.put(ctx, b, nil, nil)
+	return err
 }
 
-func (s *Store) put(ctx context.Context, b Bundle, expected *branchState) error {
+// put stores a bundle. expected, when set, is the state its branch must
+// still be in. with, when set, carries what an upload in parts adds.
+func (s *Store) put(ctx context.Context, b Bundle, expected *branchState, with *incoming) (*incoming, error) {
 	if b.Repo == "" || b.SHA == "" {
-		return errors.New("bundle needs repo and sha")
+		return nil, errors.New("bundle needs repo and sha")
 	}
 	if b.Dirty {
-		return errors.New("bundle was exported from a tree with uncommitted changes; its sha does not describe it")
+		return nil, errors.New("bundle was exported from a tree with uncommitted changes; its sha does not describe it")
 	}
 	if b.Format > FormatVersion {
-		return fmt.Errorf("bundle format %d is newer than this server accepts (up to %d); upgrade the link server", b.Format, FormatVersion)
+		return nil, fmt.Errorf("bundle format %d is newer than this server accepts (up to %d); upgrade the link server", b.Format, FormatVersion)
 	}
 	if err := b.validate(); err != nil {
-		return err
+		return nil, err
 	}
 	if err := checkNames(&b); err != nil {
-		return err
+		return nil, err
 	}
 	var u *incoming
 	sweep := false
@@ -386,14 +397,17 @@ func (s *Store) put(ctx context.Context, b Bundle, expected *branchState) error 
 		// that the refs are another repository's would replace its data.
 		sl, before, err := s.claim(ctx, b.Repo, slug(b.SHA), expected)
 		if err != nil {
-			return err
+			return nil, err
 		}
 		if u == nil {
 			if u, err = s.prepare(ctx, sl, b, before); err != nil {
-				return err
+				return nil, err
 			}
 			u.expected = expected
 			b = Bundle{Repo: b.Repo, SHA: b.SHA}
+			if err := u.take(with); err != nil {
+				return nil, err
+			}
 		}
 		u.putAt(sl)
 		sweep, err = s.stage(ctx, u)
@@ -401,10 +415,10 @@ func (s *Store) put(ctx context.Context, b Bundle, expected *branchState) error 
 			break
 		}
 		if expected != nil && errors.Is(err, errMoved) {
-			return errBranchChanged
+			return nil, errBranchChanged
 		}
 		if !errors.Is(err, errMoved) || try == 5 {
-			return err
+			return nil, err
 		}
 	}
 	keep := s.keep
@@ -414,10 +428,10 @@ func (s *Store) put(ctx context.Context, b Bundle, expected *branchState) error 
 	if keep > 0 {
 		// Removed by somebody since: then there is nothing to retain.
 		if _, err := s.prune(ctx, u.sl, keep, sweep); err != nil && !errors.Is(err, ErrNotFound) {
-			return fmt.Errorf("stored, but retention failed: %w", err)
+			return u, fmt.Errorf("stored, but retention failed: %w", err)
 		}
 	}
-	return nil
+	return u, nil
 }
 
 // claim finds the repository's place, or takes one, and returns its refs once
@@ -519,6 +533,9 @@ func (u *incoming) putAt(sl string) {
 	if u.keyed != nil {
 		u.keys = keysKey(sl, u.sha, u.digest)
 		u.sm.keys = u.keys
+	}
+	if u.partsObj != nil {
+		u.parts = partsKey(sl, u.sha, u.digest)
 	}
 }
 
@@ -627,6 +644,9 @@ func (s *Store) writeObjects(ctx context.Context, u *incoming) error {
 	if kerr := <-keyed; err == nil {
 		err = kerr
 	}
+	if err == nil && u.parts != "" {
+		err = s.blob.Put(ctx, u.parts, u.partsObj)
+	}
 	if errors.Is(err, ErrNotFound) {
 		// A deletion can run between a conditional create reporting
 		// an existing bundle and our read to verify its contents.
@@ -719,7 +739,7 @@ func (s *Store) waitRemoval(ctx context.Context, sl, commit string) error {
 
 // restoreObjects writes an upload's objects again if a removal took them.
 func (s *Store) restoreObjects(ctx context.Context, u *incoming) error {
-	for _, key := range []string{u.key, u.keys} {
+	for _, key := range []string{u.key, u.keys, u.parts} {
 		if key == "" {
 			continue
 		}

@@ -74,6 +74,32 @@ func (u *incoming) checkBranch(r *refsFile) error {
 	return nil
 }
 
+// order says whether target may be published on the branch in the state the
+// server gave: nil for yes, ErrSuperseded for a commit that is behind. last
+// is the state before a lost race.
+func (current *branchState) order(repo, ref, target string, last *branchState, advance func(string) (bool, error)) error {
+	if current == nil || current.Repo != repo || current.Ref != ref || current.Generation < 0 && (current.Generation != absentRepo || current.Head != "") {
+		return errors.New("invalid branch response, upgrade the link server")
+	}
+	if last != nil && current.Head == "" && (last.Head != "" || last.Generation != current.Generation) {
+		return fmt.Errorf("branch %s disappeared or was removed during upload", ref)
+	}
+	if current.Head == "" || current.Head == target {
+		return nil
+	}
+	if advance == nil {
+		return errors.New("cannot establish branch order without Git history")
+	}
+	ok, err := advance(current.Head)
+	if err != nil {
+		return fmt.Errorf("cannot order %s against %s: %w", ref, current.Head, err)
+	}
+	if !ok {
+		return fmt.Errorf("%w: the link server still holds %s at %s", ErrSuperseded, ref, current.Head)
+	}
+	return nil
+}
+
 // PushBranch calls advance with the currently published commit whenever
 // a decision is needed. It never downgrades a conditional write to PushMap.
 func PushBranch(ctx context.Context, server string, b Bundle, advance func(string) (bool, error), notify func(string)) (format, ignored int, err error) {
@@ -96,23 +122,8 @@ func PushBranch(ctx context.Context, server string, b Bundle, advance func(strin
 			return 0, 0, fmt.Errorf("cannot check branch %s (all link servers must support conditional uploads): %w", b.Ref, err)
 		}
 		current := reply.Branch
-		if current == nil || current.Repo != b.Repo || current.Ref != b.Ref || current.Generation < 0 && (current.Generation != absentRepo || current.Head != "") {
-			return 0, 0, errors.New("invalid branch response, upgrade the link server")
-		}
-		if last != nil && current.Head == "" && (last.Head != "" || last.Generation != current.Generation) {
-			return 0, 0, fmt.Errorf("branch %s disappeared or was removed during upload", b.Ref)
-		}
-		if current.Head != "" && current.Head != target {
-			if advance == nil {
-				return 0, 0, errors.New("cannot establish branch order without Git history")
-			}
-			ok, err := advance(current.Head)
-			if err != nil {
-				return 0, 0, fmt.Errorf("cannot order %s against %s: %w", b.Ref, current.Head, err)
-			}
-			if !ok {
-				return 0, 0, fmt.Errorf("%w: the link server still holds %s at %s", ErrSuperseded, b.Ref, current.Head)
-			}
+		if err := current.order(b.Repo, b.Ref, target, last, advance); err != nil {
+			return 0, 0, err
 		}
 		body := uploadBody{Bundle: b, Order: &branchOrder{Expected: current, Target: target}}
 		var ack struct {

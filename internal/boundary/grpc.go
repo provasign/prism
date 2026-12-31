@@ -67,8 +67,8 @@ func GRPCKey(service, method string) string { return "grpc:" + service + "/" + u
 
 // ProtoFiles lists a checkout's contracts: its .proto files, and the gRPC
 // code generated from them where that is checked in.
-func ProtoFiles(root string) []string {
-	return trackedFiles(root, ".proto", ".pb.go", "_pb2_grpc.py", "Grpc.java", "Grpc.cs", "_grpc_pb.js")
+func ProtoFiles(tree *Checkout) []string {
+	return tree.Files(".proto", ".pb.go", "_pb2_grpc.py", "Grpc.java", "Grpc.cs", "_grpc_pb.js")
 }
 
 var (
@@ -268,6 +268,7 @@ func javaStubOwn(name string) bool {
 // grpcScan is one run of the extractor.
 type grpcScan struct {
 	services map[string]*protoService // by simple name
+	said     map[string]*protoService // the same, as far as the text may be shown: for what an rpc takes and gives
 	syms     []Symbol
 	byFile   map[string][]*Symbol
 	read     func(string) []string
@@ -306,9 +307,11 @@ func (g *grpcScan) clientRE(pattern string) *regexp.Regexp {
 // its .proto files (ProtoFiles); files are the source files to read.
 // partial says files is not the whole repository (one file, on a laptop):
 // a Go handler is then taken without looking for the line that registers
-// its service.
-func GRPC(protos func() []string, files []string, syms []Symbol, refs []Ref, read func(file string) []string, partial bool) Result {
-	g := &grpcScan{services: map[string]*protoService{}, syms: syms, byFile: map[string][]*Symbol{}, read: read, partial: partial, seen: map[string]bool{}}
+// its service. text reads a file whose text may be shown: what an rpc takes
+// and gives comes from it alone, so that a contract which is kept back
+// still says which methods there are, and no more.
+func GRPC(protos func() []string, files []string, syms []Symbol, refs []Ref, read, text func(file string) []string, partial bool) Result {
+	g := &grpcScan{services: map[string]*protoService{}, said: map[string]*protoService{}, syms: syms, byFile: map[string][]*Symbol{}, read: read, partial: partial, seen: map[string]bool{}}
 	for i := range syms {
 		g.byFile[syms[i].File] = append(g.byFile[syms[i].File], &syms[i])
 	}
@@ -324,14 +327,14 @@ func GRPC(protos func() []string, files []string, syms []Symbol, refs []Ref, rea
 		return g.res
 	}
 	contracts := protos()
-	declare := func(found []protoService) {
+	declare := func(services map[string]*protoService, found []protoService) {
 		for _, s := range found {
 			if infraProto(s.pkg) {
 				continue
 			}
 			s := s
-			if have := g.services[s.name]; have == nil {
-				g.services[s.name] = &s
+			if have := services[s.name]; have == nil {
+				services[s.name] = &s
 			} else if have.contract() == s.contract() {
 				for _, r := range s.rpcs { // a second copy of the contract
 					if have.rpc(r.name) == nil {
@@ -344,8 +347,11 @@ func GRPC(protos func() []string, files []string, syms []Symbol, refs []Ref, rea
 	g.messages = map[string][]string{}
 	for _, file := range contracts {
 		if strings.HasSuffix(file, ".proto") {
-			lines := read(file)
-			declare(readProto(file, lines))
+			declare(g.services, readProto(file, read(file)))
+			// What an rpc takes and gives, and the fields of the messages,
+			// are read a second time, from the text alone.
+			lines := text(file)
+			declare(g.said, readProto(file, lines))
 			for name, fields := range protoMessages(lines) {
 				if len(g.messages[name]) == 0 {
 					g.messages[name] = fields
@@ -359,7 +365,7 @@ func GRPC(protos func() []string, files []string, syms []Symbol, refs []Ref, rea
 	if !partial || len(g.services) == 0 {
 		for _, file := range contracts {
 			if !strings.HasSuffix(file, ".proto") {
-				declare(readGenerated(file, read(file)))
+				declare(g.services, readGenerated(file, read(file)))
 			}
 		}
 	}
@@ -456,7 +462,7 @@ func (g *grpcScan) contract(service string) string {
 func (g *grpcScan) serve(service, method, framework, file string, line int, h *Symbol) {
 	e := Endpoint{Role: Serves, Method: upperFirst(method), Path: service + "/" + upperFirst(method), Key: GRPCKey(service, method),
 		Framework: framework, File: file, Line: line, Contract: g.contract(service)}
-	if svc := g.services[service]; svc != nil {
+	if svc := g.said[service]; svc != nil && g.contract(service) == svc.contract() {
 		e.Shape = protoShape(svc.rpc(method), g.messages)
 	}
 	if h != nil {

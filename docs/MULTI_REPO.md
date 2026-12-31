@@ -46,6 +46,8 @@ prism workspace discover [--link]   related checkouts found in manifests, with t
 prism workspace fetch               re-resolve cache clones' branches
 prism workspace prune               delete cache clones nothing links to
 prism workspace export | push       write or upload this repository's link bundle
+prism workspace read <repo>@<commit> <file> [<from>-<to>]  lines of a file there
+                                    lines of a file there, from a checkout or your Git host
 prism workspace trace <route>       follow a request across services (needs a link server)
 ```
 
@@ -91,8 +93,18 @@ Gradle files are read by pattern: computed dependencies are not seen. `.csproj` 
 - `read ../grove/pkg/x.go` — reads a file in a linked repository.
   `read pkg/x.go --repo grove` also selects that repository, supports line ranges and file
   batches, and keeps output paths relative to the current project. Text reads do not need an index.
-- `search term` — ends with one line counting matches in each linked repository. `--repo <id>`
-  lists them; `--repo all` appends every linked repository.
+- `search term` counts matches and previews up to five source lines per linked
+  repository. Word and case flags apply to linked searches too. Each term counts
+  once per matching line. A file matching several terms counts as one file in
+  the summary. Several lines of one file stand under its path. Repositories that
+  were searched in full without a match are named once, together. Use `--repo <id>`
+  for one repository or `--repo all` for all.
+  `--files-only` lists paths without source text (by default five per linked
+  repository in the preview or 100 per repository and term in explicit listings).
+  Add `--exhaustive` to raise listing limits and include test lines.
+  `INCOMPLETE` warns about coverage gaps such as unreadable files, skipped
+  large files or timeouts. To search a file over 2 MB directly, use
+  `--repo <id> --path <file>` with its repository-relative path.
 - `change-impact Name` — leads with the sites in other repositories, then this repository's.
   `--repo <id>` anchors the query in that repository's graph. Up to ten names can be batched
   in one invocation, sharing one graph client and handler, with a separate result or error

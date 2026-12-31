@@ -321,18 +321,17 @@ var gatewaySkip = regexp.MustCompile(`/(?:node_modules|testdata|tests?)/`)
 
 // GatewayFiles lists the configuration files that may hold a gateway's
 // table: by extension, then by a word every such table has.
-func GatewayFiles(root string) []string {
+func GatewayFiles(tree *Checkout) []string {
 	var out []string
-	for _, rel := range trackedFiles(root, ".yml", ".yaml", ".json", ".properties", ".conf", ".template", ".tpl") {
+	for _, rel := range tree.Files(".yml", ".yaml", ".json", ".properties", ".conf", ".template", ".tpl") {
 		base := strings.ToLower(filepath.Base(rel))
 		if strings.HasSuffix(base, "lock.json") || strings.HasSuffix(base, "lock.yaml") || isTestFile(rel) || gatewaySkip.MatchString("/"+rel) {
 			continue
 		}
-		full := filepath.Join(root, filepath.FromSlash(rel))
-		if st, err := os.Stat(full); err != nil || st.Size() > 1<<20 {
+		if st, err := os.Stat(filepath.Join(tree.root, filepath.FromSlash(rel))); err != nil || st.Size() > 1<<20 {
 			continue
 		}
-		data, err := os.ReadFile(full)
+		data, err := tree.ReadFile(rel)
 		if err != nil {
 			continue
 		}

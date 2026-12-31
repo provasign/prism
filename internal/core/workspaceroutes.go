@@ -87,6 +87,7 @@ func (h *Handler) carrierFiles(ctx context.Context, types map[string]bool) []str
 		names = append(names, name)
 	}
 	sort.Strings(names)
+	tree := boundary.OpenCheckout(h.Root)
 	for _, name := range names {
 		res := textsearch.Search(ctx, h.Root, `(^|[^\w$])`+regexp.QuoteMeta(name)+`($|[^\w$])`,
 			textsearch.Options{Regex: true, CaseSensitive: true, MaxHits: 5000, MaxPerFile: 1, Timeout: 5 * time.Second})
@@ -101,7 +102,7 @@ func (h *Handler) carrierFiles(ctx context.Context, types map[string]bool) []str
 				continue
 			}
 			seen[file] = true
-			if data, err := os.ReadFile(filepath.Join(h.Root, filepath.FromSlash(file))); err == nil && routeMarker.Match(data) {
+			if data, err := tree.ReadFile(file); err == nil && routeMarker.Match(data) {
 				out = append(out, file)
 			}
 		}
@@ -204,8 +205,8 @@ func (h *Handler) changedTypes(ctx context.Context, syms []grove.SymbolRecord) c
 type routeLists struct {
 	root                                string
 	specs, protos, projects, packages   []string
-	web                                 []string
-	gotWeb                              bool
+	web, raml                           []string
+	gotWeb, gotRAML                     bool
 	gotSpecs, gotProtos, gotProj, gotPk bool
 	// inherited: by symbol, the mappings Java code takes from libraries.
 	inherited    map[string][]boundary.Inherited
@@ -236,35 +237,42 @@ func (l *routeLists) readInherited(ctx context.Context) {
 
 func (l *routeLists) Specs() []string {
 	if !l.gotSpecs {
-		l.specs, l.gotSpecs = boundary.SpecFiles(l.root), true
+		l.specs, l.gotSpecs = boundary.SpecFiles(boundary.OpenCheckout(l.root)), true
 	}
 	return l.specs
 }
 
+func (l *routeLists) RAML() []string {
+	if !l.gotRAML {
+		l.raml, l.gotRAML = boundary.RAMLFiles(boundary.OpenCheckout(l.root)), true
+	}
+	return l.raml
+}
+
 func (l *routeLists) Protos() []string {
 	if !l.gotProtos {
-		l.protos, l.gotProtos = boundary.ProtoFiles(l.root), true
+		l.protos, l.gotProtos = boundary.ProtoFiles(boundary.OpenCheckout(l.root)), true
 	}
 	return l.protos
 }
 
 func (l *routeLists) Projects() []string {
 	if !l.gotProj {
-		l.projects, l.gotProj = boundary.ProjectFiles(l.root), true
+		l.projects, l.gotProj = boundary.ProjectFiles(boundary.OpenCheckout(l.root)), true
 	}
 	return l.projects
 }
 
 func (l *routeLists) Web() []string {
 	if !l.gotWeb {
-		l.web, l.gotWeb = boundary.WebFiles(l.root), true
+		l.web, l.gotWeb = boundary.WebFiles(boundary.OpenCheckout(l.root)), true
 	}
 	return l.web
 }
 
 func (l *routeLists) Packages() []string {
 	if !l.gotPk {
-		l.packages, l.gotPk = boundary.PackageFiles(l.root), true
+		l.packages, l.gotPk = boundary.PackageFiles(boundary.OpenCheckout(l.root)), true
 	}
 	return l.packages
 }
@@ -349,8 +357,9 @@ func (h *Handler) routesOfFile(ctx context.Context, file string, referring []str
 	if err != nil {
 		return found
 	}
+	tree := boundary.OpenCheckout(h.Root)
 	read := func(file string) []string {
-		data, err := os.ReadFile(filepath.Join(h.Root, filepath.FromSlash(file)))
+		data, err := tree.ReadFile(file)
 		if err != nil {
 			return nil
 		}
@@ -379,6 +388,9 @@ func (h *Handler) routesOfFile(ctx context.Context, file string, referring []str
 				offered = append(offered, s)
 			}
 		}
+		of := boundary.RAML(lists.RAML, offered, read, read)
+		of.OfFile(file)
+		found.Merge(of)
 		if boundary.MayHandleAPI(offered, read) {
 			// Which of an operation's handlers this file has depends on the
 			// others: the controllers of an API's other versions.
@@ -395,18 +407,18 @@ func (h *Handler) routesOfFile(ctx context.Context, file string, referring []str
 				nodeFiles = append(nodeFiles, f)
 			}
 		}
-		found.Merge(boundary.NodePartial(nodeFiles, func() []string { return boundary.NodeFiles(h.Root) }, lists.Packages, bsyms, read))
+		found.Merge(boundary.NodePartial(nodeFiles, func() []string { return boundary.NodeFiles(boundary.OpenCheckout(h.Root)) }, lists.Packages, bsyms, read))
 	}
 	if boundary.ReadsRoutes(file) {
 		found.Merge(h.scriptRoutes(ctx, file, bsyms, recs, changed, read))
 	}
 	if boundary.ReadsDotNet(file) {
-		found.Merge(boundary.DotNetPartial([]string{file}, func() []string { return boundary.CSharpFiles(h.Root) }, lists.Projects, bsyms, read))
+		found.Merge(boundary.DotNetPartial([]string{file}, func() []string { return boundary.CSharpFiles(boundary.OpenCheckout(h.Root)) }, lists.Projects, bsyms, read))
 	}
 	if boundary.ReadsMessages(file) {
 		found.Merge(boundary.Messages([]string{file}, bsyms, read))
 	}
-	found.Merge(boundary.GRPC(lists.Protos, h.withGoPackage(file), bsyms, nil, read, true))
+	found.Merge(boundary.GRPC(lists.Protos, h.withGoPackage(file), bsyms, nil, read, read, true))
 	if java {
 		found.Merge(boundary.Servlets(lists.Web, bsyms, read))
 		found.PlaceServlets(lists.Web, h.applicationPaths(ctx, found, bsyms, symbol), read)
@@ -542,7 +554,7 @@ func (h *Handler) scriptRoutes(ctx context.Context, file string, bsyms []boundar
 		}
 		add(same)
 	}
-	found := boundary.Scripts(files, func() []string { return boundary.ModuleFiles(h.Root) }, syms, read)
+	found := boundary.Scripts(files, func() []string { return boundary.ModuleFiles(boundary.OpenCheckout(h.Root)) }, syms, read)
 	repo := linkbundle.LocalRepoName(h.Root)
 	for i := range found.Endpoints {
 		if e := &found.Endpoints[i]; e.Role == boundary.Serves && e.Service == "" {

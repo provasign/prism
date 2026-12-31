@@ -64,13 +64,16 @@ func keysKey(sl, sha, digest string) string {
 	return sl + "/" + slug(sha) + "." + slug(d) + ".keys"
 }
 
-// keysOfCommit reports whether an object name (within a repository) is a
-// keyed object, and the slug of its commit.
-func keysOfCommit(name string) (string, bool) {
-	if !strings.HasSuffix(name, ".keys") {
-		return "", false
+// besideCommit reports whether an object name (within a repository) is of
+// an object kept beside a commit's bundle, its keyed object or the
+// fingerprints of its parts, and the slug of its commit.
+func besideCommit(name string) (string, bool) {
+	base, ok := strings.CutSuffix(name, ".keys")
+	if !ok {
+		if base, ok = strings.CutSuffix(name, partsSuffix); !ok {
+			return "", false
+		}
 	}
-	base := strings.TrimSuffix(name, ".keys")
 	if i := strings.LastIndexByte(base, '.'); i > 0 {
 		return base[:i], true
 	}

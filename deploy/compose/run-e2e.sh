@@ -320,7 +320,8 @@ leak=0
 alllogs=$( { docker logs prism-e2e-lsa; docker logs prism-e2e-lsb; docker logs prism-e2e-proxy; } 2>&1)
 for s in "${SECRETS[@]}"; do
 	echo "$alllogs" | grep -qF "$s" && leak=1
-	echo "$alllogs" | grep -qF "${s##*_}" && leak=1
+	rest=${s#plk_*_} # the secret alone; it can have a "_" of its own
+	[ ${#rest} -ge 20 ] && ! echo "$alllogs" | grep -qF "$rest" || leak=1
 done
 check "no token secret in any container log" test $leak = 0
 proxy_ip=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' prism-e2e-proxy)

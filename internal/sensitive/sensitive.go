@@ -9,6 +9,8 @@ import (
 	"slices"
 	"strings"
 	"sync"
+
+	"github.com/provasign/prism/v2/internal/config"
 )
 
 // Defaults are matched against the base name, case-insensitively.
@@ -35,29 +37,32 @@ func Add(patterns ...string) {
 	}
 }
 
-// Match reports whether a repository path is sensitive. Patterns without
-// a slash match the base name; patterns with one match the whole path.
+// Match reports whether a repository path is sensitive.
 func Match(rel string) bool {
-	rel = strings.ToLower(strings.TrimPrefix(path.Clean("/"+strings.ReplaceAll(rel, "\\", "/")), "/"))
-	base := path.Base(rel)
-	if base == ".env.example" || base == ".env.sample" || base == ".env.template" {
-		return false // templates carry no secrets by convention
-	}
 	mu.RLock()
 	defer mu.RUnlock()
-	for _, list := range [][]string{Defaults, extra} {
-		for _, p := range list {
-			p = strings.ToLower(p)
-			target := base
-			if strings.Contains(p, "/") {
-				target = rel
-			}
-			if ok, _ := path.Match(p, target); ok {
-				return true
-			}
-		}
+	return ByDefault(rel) || MatchAny(rel, extra)
+}
+
+// ByDefault is Match without the patterns of anybody's settings.
+func ByDefault(rel string) bool {
+	base := strings.ToLower(path.Base(strings.ReplaceAll(rel, "\\", "/")))
+	switch base {
+	case ".env.example", ".env.sample", ".env.template":
+		return false // templates carry no secrets by convention
 	}
-	return false
+	return slices.ContainsFunc(Defaults, func(p string) bool { ok, _ := path.Match(p, base); return ok })
+}
+
+// MatchAny is Match with patterns of one's own, which mean what they mean in
+// a .gitignore (see config.MatchPathPattern). What somebody names is sensitive, a template
+// too.
+func MatchAny(rel string, patterns []string) bool {
+	if len(patterns) == 0 {
+		return false
+	}
+	rel = strings.TrimPrefix(path.Clean("/"+strings.ReplaceAll(rel, "\\", "/")), "/")
+	return slices.ContainsFunc(patterns, func(text string) bool { return config.MatchPathPattern(text, rel) })
 }
 
 // Withheld is the text that replaces a sensitive line or file.

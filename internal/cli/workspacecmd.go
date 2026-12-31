@@ -18,6 +18,7 @@ import (
 	"github.com/provasign/prism/v2/internal/grove"
 	"github.com/provasign/prism/v2/internal/linkbundle"
 	"github.com/provasign/prism/v2/internal/linkserver"
+	"github.com/provasign/prism/v2/internal/policy"
 	"github.com/provasign/prism/v2/internal/trust"
 	"github.com/provasign/prism/v2/internal/workspace"
 )
@@ -43,6 +44,8 @@ func cmdWorkspace(args []string) int {
 			return workspaceFetch(args[1:])
 		case "export", "push":
 			return workspaceExport(args[0] == "push", args[1:])
+		case "read":
+			return workspaceRead(args[1:])
 		case "trace":
 			return workspaceTrace(args[1:])
 		case "prune":
@@ -51,7 +54,7 @@ func cmdWorkspace(args []string) int {
 			}
 			return 0
 		default:
-			fmt.Fprintln(os.Stderr, "usage: prism workspace [add <path|git-url[@ref]> [--id <name>] | remove <id> | discover [--link] | fetch | prune | export [-o <file>] | push [--server <url>] | trace <route> [--depth <n>] [--up|--down]]")
+			fmt.Fprintln(os.Stderr, "usage: prism workspace [add <path|git-url[@ref]> [--id <name>] | remove <id> | discover [--link] | fetch | prune | export [-o <file>] | push [--server <url>] [--missing-only] | read <repository>@<commit> <file> [<from>-<to>] | trace <route> [--depth <n>] [--up|--down]]")
 			return 2
 		}
 	}
@@ -650,6 +653,7 @@ func workspaceTrace(args []string) int {
 
 func workspaceExport(push bool, args []string) int {
 	var outFile, server, repo, ref string
+	missingOnly := false
 	name := "workspace export"
 	if push {
 		name = "workspace push"
@@ -663,6 +667,12 @@ func workspaceExport(push bool, args []string) int {
 			continue
 		case "--untrusted":
 			trust.SetOverride(trust.Untrusted)
+			continue
+		case "--missing-only":
+			if !push {
+				return it.unknown()
+			}
+			missingOnly = true
 			continue
 		case "-o", "--output":
 			dst = &outFile
@@ -695,12 +705,59 @@ func workspaceExport(push bool, args []string) int {
 		root = top
 	}
 	noteUntrustedIndex(root)
+	if push && server == "" {
+		if cfg, err := config.LoadFromDir(root); err == nil {
+			server = cfg.WorkspaceServer
+		}
+	}
+	return exportLinks(root, push, missingOnly, outFile, server, repo, ref)
+}
+
+// policyOf reads what the repository keeps to itself, and says what of its
+// settings could not be read.
+func policyOf(root string) (*policy.Policy, error) {
+	may, err := policy.Of(root)
+	if err != nil {
+		return nil, err
+	}
+	for _, problem := range may.Problems() {
+		if !toldProblems[problem] && !config.QuietProblems {
+			toldProblems[problem] = true
+			fmt.Fprintln(os.Stderr, problem)
+		}
+	}
+	return may, nil
+}
+
+var toldProblems = map[string]bool{}
+
+// exportLinks writes the link bundle of the checkout to a file, or uploads
+// it.
+func exportLinks(root string, push, missingOnly bool, outFile, server, repo, ref string) int {
+	var how *linkserver.PartsPush
+	if missingOnly {
+		if server == "" {
+			fmt.Fprintln(os.Stderr, "workspace push: no server; pass --server <url> or set workspace_server in prism.yaml")
+			return 2
+		}
+		// Before anything is read: a commit whose files the server holds
+		// already needs no reading.
+		var done bool
+		var code int
+		if how, done, code = pushSameTree(root, server, repo, ref); done {
+			return code
+		}
+	}
 	// The bundle must describe the tree on disk: bring the index up to date.
 	if err := grove.RefreshIndex(context.Background(), root); err != nil {
 		fmt.Fprintln(os.Stderr, "workspace: index:", err)
 		return 1
 	}
-	b, err := linkbundle.BuildAttributed(context.Background(), root, repo, ref, core.BundleAttribution)
+	if _, err := policyOf(root); err != nil { // says what of the settings cannot be read
+		fmt.Fprintln(os.Stderr, "workspace:", err)
+		return 1
+	}
+	b, err := linkbundle.BuildAttributed(context.Background(), root, repo, ref, core.TrackedAttribution)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "workspace:", err)
 		return 1
@@ -719,11 +776,12 @@ func workspaceExport(push bool, args []string) int {
 		fmt.Printf("wrote %s: %s@%s, %d reference(s), %d declaration(s)\n", outFile, b.Repo, shortSHA(b.SHA), b.RefCount(), len(b.Defs))
 		return 0
 	}
-	if server == "" {
-		if cfg, err := config.LoadFromDir(root); err == nil {
-			server = cfg.WorkspaceServer
-		}
-	}
+	return pushBundle(root, server, b, how)
+}
+
+// pushBundle uploads a bundle to the link server, whole or, with how, as
+// the parts the server lacks, and says what was uploaded.
+func pushBundle(root, server string, b linkserver.Bundle, how *linkserver.PartsPush) int {
 	if server == "" {
 		fmt.Fprintln(os.Stderr, "workspace push: no server; pass --server <url> or set workspace_server in prism.yaml")
 		return 2
@@ -741,16 +799,33 @@ func workspaceExport(push bool, args []string) int {
 		// main/master; an upload with no branch counts only as the latest.
 		fmt.Fprintln(os.Stderr, "workspace push: HEAD is detached, so no branch is recorded and answers keep using the repository's main branch; pass --ref <branch> (for example --ref main in CI)")
 	}
-	return pushWorkspaceBundle(root, server, b)
+	return pushWorkspaceBundle(root, server, b, how)
 }
 
-func pushWorkspaceBundle(root, server string, b linkserver.Bundle) int {
-	advance := func(held string) (bool, error) {
-		return advanceBranch(root, b.Ref, b.SHA, held)
+func pushWorkspaceBundle(root, server string, b linkserver.Bundle, how *linkserver.PartsPush) int {
+	var sent, ignored int
+	var parts *linkserver.PartsResult
+	var err error
+	if how != nil {
+		res, perr := linkserver.PushParts(context.Background(), server, b, *how)
+		switch {
+		case perr == nil:
+			sent, ignored, parts = b.Format, res.MapIgnored, &res
+		case errors.Is(perr, linkserver.ErrNoParts) || strings.Contains(perr.Error(), "is newer than this server accepts"):
+			// The whole bundle goes in a format the server takes.
+			fmt.Fprintln(os.Stderr, "workspace push: this link server does not take this upload in parts, so the whole bundle is sent; upgrade it for --missing-only")
+		default:
+			err = perr
+		}
 	}
-	sent, ignored, err := linkserver.PushBranch(context.Background(), server, b, advance, func(retry string) {
-		fmt.Fprintln(os.Stderr, "workspace push:", retry)
-	})
+	if parts == nil && err == nil {
+		advance := func(held string) (bool, error) {
+			return advanceBranch(root, b.Ref, b.SHA, held)
+		}
+		sent, ignored, err = linkserver.PushBranch(context.Background(), server, b, advance, func(retry string) {
+			fmt.Fprintln(os.Stderr, "workspace push:", retry)
+		})
+	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "workspace push:", err)
 		if errors.Is(err, linkserver.ErrSuperseded) {
@@ -805,6 +880,9 @@ func pushWorkspaceBundle(root, server string, b linkserver.Bundle) int {
 		branch = "no branch"
 	}
 	routes := uploadedBoundaries(b.Boundaries, ignored)
+	if parts != nil {
+		routes += fmt.Sprintf("; sent %d of %d file(s) with records, the server had the rest", parts.Sent, parts.Sent+parts.Kept)
+	}
 	fmt.Printf("pushed %s@%s (%s) to %s: %d reference(s), %d declaration(s)%s\n", b.Repo, shortSHA(b.SHA), branch, server, b.RefCount(), len(b.Defs), routes)
 	return 0
 }

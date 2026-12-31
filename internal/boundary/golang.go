@@ -18,7 +18,7 @@ var (
 	goMethods   = regexp.MustCompile(`\.\s*Methods\s*\(`)
 	goVerbName  = regexp.MustCompile(`(?:http\.Method|["'` + "`" + `])(GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS|Get|Post|Put|Delete|Patch|Head|Options)\b`)
 	goFuncDecl  = regexp.MustCompile(`(?m)^func\s+(?:\([^)]*\)\s*)?(\w+)\s*(?:\[[^\]]*\])?\(`)
-	goRouterArg = regexp.MustCompile(`(\w+)\s+\*?(?:\w+\.)?(?:\w*Router\w*|\w*RouterGroup|IRoutes|Engine|\w*Mux|Group|Echo|App)$`)
+	goRouterArg = regexp.MustCompile(`(\w+)\s+\*?(?:\w+\.)?(?:\w*Router\w*|\w*RouterGroup|\w*RouteRegist(?:er|rar)|IRoutes|Engine|\w*Mux|Group|Echo|App)$`)
 	goClosure   = regexp.MustCompile(`\b(\w+)\s*:?=\s*func\s*\(`)
 	goImports   = regexp.MustCompile(`(?m)^\s*(?:import\s+)?(?:(\w+)\s+)?"([\w.\-/]+)"\s*$`)
 	goGroupVar  = regexp.MustCompile(`\b(\w+)\s*:?=\s*([A-Za-z_][\w.]*)\s*\.\s*(Group|Party|PathPrefix)\s*\(`)
@@ -51,6 +51,7 @@ type goRegion struct {
 	closure  string // for a function in a variable: its key in ext, without the argument
 	args     map[string]int
 	outer    bool // it takes no router and uses the one around it
+	given    bool // param is an argument of the block, and there is a path
 }
 
 type goScan struct {
@@ -203,7 +204,7 @@ func (g *goScan) nested(f *textFile) {
 		}
 		r := goRegion{from: loc[1], to: blockEnd(f.text, loc[1], f.str), recv: f.text[loc[2]:loc[3]]}
 		if m := goInner.FindStringSubmatch(args[at]); m != nil {
-			r.param = m[1]
+			r.param, r.given = m[1], at == 1
 		} else {
 			r.param = r.recv // the block uses the router it is given to
 		}
@@ -444,9 +445,10 @@ func (g *goScan) routes(f *textFile) {
 				continue
 			}
 			// A router of the project's own: r.GET("/x", h) is a route by its
-			// form, r.Get("/x", h) when h takes a request.
-			if !lib && f.text[loc[4]:loc[5]] != verb {
-				if last := args[len(args)-1]; !strings.HasPrefix(last, "func(") {
+			// form, r.Get("/x", h) when h takes a request, or r is what a
+			// group gives to its block.
+			if !lib && f.text[loc[4]:loc[5]] != verb && !g.ofGroup(f, recv, loc[0]) {
+				if last := g.within(f, args[len(args)-1]); !strings.HasPrefix(last, "func(") {
 					if h := g.goHandler(f, last); h == nil || !g.handles(h) {
 						continue
 					}
@@ -666,21 +668,7 @@ func (g *goScan) route(f *textFile, recv, verb, pathExpr, handler string, at int
 		fulls = append(fulls, joinPath(prefix, p))
 	}
 	var h *Symbol
-	handler = strings.TrimSpace(handler)
-	// http.HandlerFunc(h), auth(h): the function inside.
-	for i := 0; i < 3 && !strings.HasPrefix(handler, "func"); i++ {
-		m := goCallName.FindStringIndex(handler)
-		if m == nil {
-			break
-		}
-		in, _ := callArgs(handler, m[1], 3, f.str)
-		if len(in) == 0 || in[len(in)-1] == "" || (len(in) > 1 && !txtIdent.MatchString(in[len(in)-1])) {
-			break
-		}
-		handler = in[len(in)-1]
-	}
-	// s.handleOrders() makes the handler.
-	handler = strings.TrimSuffix(handler, "()")
+	handler = g.within(f, handler)
 	if txtIdent.MatchString(handler) {
 		if h = g.goHandler(f, handler); h == nil {
 			h = unnamed
@@ -700,6 +688,35 @@ func (g *goScan) route(f *textFile, recv, verb, pathExpr, handler string, at int
 			}
 		}
 	}
+}
+
+// within gives the function in http.HandlerFunc(h) or auth(h), and
+// s.handleOrders for s.handleOrders(), which makes the handler.
+func (g *goScan) within(f *textFile, handler string) string {
+	handler = strings.TrimSpace(handler)
+	for i := 0; i < 3 && !strings.HasPrefix(handler, "func"); i++ {
+		m := goCallName.FindStringIndex(handler)
+		if m == nil {
+			break
+		}
+		in, _ := callArgs(handler, m[1], 3, f.str)
+		if len(in) == 0 || in[len(in)-1] == "" || (len(in) > 1 && !txtIdent.MatchString(in[len(in)-1])) {
+			break
+		}
+		handler = in[len(in)-1]
+	}
+	return strings.TrimSuffix(handler, "()")
+}
+
+// ofGroup reports whether a name is the router that a group with a path gives
+// to its block: x.Group("/api", func(r Router) { r.Get(…) }).
+func (g *goScan) ofGroup(f *textFile, recv string, at int) bool {
+	for i := range g.regions[f.name] {
+		if r := &g.regions[f.name][i]; r.given && r.param == recv && r.from <= at && at < r.to {
+			return true
+		}
+	}
+	return false
 }
 
 // goHandler is the function a route names: a package's through the import,

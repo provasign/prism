@@ -150,9 +150,9 @@ func follows(before string, words ...string) bool {
 
 // TableFiles lists a checkout's files outside its source that name tables:
 // SQL scripts, MyBatis mappers, Liquibase change logs, Prisma schemas.
-func TableFiles(root string) []string {
+func TableFiles(tree *Checkout) []string {
 	var out []string
-	for _, f := range trackedFiles(root, ".sql", ".ddl", ".xml", ".prisma") {
+	for _, f := range tree.Files(".sql", ".ddl", ".xml", ".prisma") {
 		if !testDir.MatchString("/"+f) && !isTestFile(f) && filepath.Base(f) != "pom.xml" {
 			out = append(out, f)
 		}

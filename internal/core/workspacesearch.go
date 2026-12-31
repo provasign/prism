@@ -6,6 +6,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -16,38 +17,31 @@ import (
 	"github.com/provasign/prism/v2/internal/workspace"
 )
 
-// linkedSearchBudget bounds the count pass over one linked repository that
-// follows an ordinary search. The primary answer is already assembled; a
-// slow sibling must not hold it, and a timeout is reported, not hidden.
+// Bound the count, preview and skipped-file check for each linked repository.
 const linkedSearchBudget = 1500 * time.Millisecond
 
-// linkedSearchArgs reads the search arguments that apply to a text pass in
-// another repository.
-func linkedSearchArgs(args map[string]any) (terms []string, opts textsearch.Options, filesOnly bool) {
-	switch q := args["query"].(type) {
-	case string:
-		terms = []string{q}
-	case []string:
-		terms = q
-	case []any:
-		for _, v := range q {
-			if s, ok := v.(string); ok {
-				terms = append(terms, s)
-			}
-		}
-	}
-	opts = textsearch.Options{
-		Regex:      boolArg(args, "regex"),
-		Paths:      stringsArg(args, "path"),
-		Glob:       stringsArg(args, "glob"),
-		Exhaustive: boolArg(args, "exhaustive"),
+type linkedQuery struct {
+	terms     []string
+	scope     searchScope
+	regex     bool
+	limit     int
+	sizeScans chan struct{}
+}
 
-		ShowSensitive: boolArg(args, "include_sensitive"),
+func linkedSearchArgs(args map[string]any) linkedQuery {
+	return linkedQuery{
+		terms: stringsArg(args, "query"), scope: searchShape{}.scope(args),
+		regex: boolArg(args, "regex"), limit: intArg(args, "limit", 0),
 	}
-	if n := intArg(args, "limit", 0); n > 0 {
-		opts.MaxHits = n
+}
+
+func (q linkedQuery) options(term string) textsearch.Options {
+	sc := q.scope
+	return textsearch.Options{
+		Paths: sc.paths, Glob: sc.glob, Regex: q.regex, MaxHits: q.limit,
+		Exhaustive: sc.exhaustive, Word: sc.word, CaseSensitive: sc.caseSensitive(term, q.regex),
+		NoDefaultExcludes: sc.noDefaultExcludes, ShowSensitive: sc.includeSensitive,
 	}
-	return terms, opts, boolArg(args, "files_only")
 }
 
 // linkedSearchRoots resolves the repo argument: a linked repository's id,
@@ -83,67 +77,144 @@ func (h *Handler) linkedSearchRoots(repo string) ([]workspace.Root, error) {
 // linkedSearchListing lists text matches in the given linked repositories,
 // with paths relative to the primary root.
 func (h *Handler) linkedSearchListing(ctx context.Context, roots []workspace.Root, args map[string]any) string {
-	terms, opts, filesOnly := linkedSearchArgs(args)
+	q := linkedSearchArgs(args)
 	var b strings.Builder
+	none := map[string][]string{} // term -> repositories searched in full without a match
 	for _, r := range roots {
 		rel := h.Workspace.RelPath(r.Path)
-		for _, t := range terms {
+		for _, t := range q.terms {
+			opts := q.options(t)
 			if len(opts.Paths) > 0 || len(opts.Glob) > 0 {
-				// A scope that names no file of the repository tested no term.
-				// "0 match(es)" there read as "not in boxo" (kubo-ipns, 11-15).
 				if miss := scopeFilterCheck(r.Path, opts.Paths, opts.Glob, true); miss.noFiles {
 					fmt.Fprintf(&b, "// repo %s  %s  %q: %s\n", r.ID, rel, t, miss.note)
 					continue
 				}
 			}
+			head := fmt.Sprintf("// repo %s  %s  %q: ", r.ID, rel, t)
+			if ctx.Err() != nil {
+				b.WriteString(head + "NOT SEARCHED: INCOMPLETE (cancelled)\n")
+				continue
+			}
+			if q.scope.filesOnly {
+				// Count has no internal deadline. Match the text search default.
+				cctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+				c := textsearch.Count(cctx, r.Path, t, opts)
+				large, listed := textsearch.LargeFiles(cctx, r.Path, t, opts)
+				sort.Strings(c.Unreadable)
+				status := linkedStatus(c.TotalHits, !c.Complete || c.TimedOut, false, gapsText(large, listed, c.Unreadable), c.RejectedPaths)
+				cancel()
+				if status == linkedNoMatch && len(roots) > 1 {
+					none[t] = append(none[t], r.ID)
+					continue
+				}
+				b.WriteString(head + status)
+				paths := make([]string, len(c.Files))
+				for i, f := range c.Files {
+					paths[i] = f.File
+				}
+				writeLinkedPaths(&b, rel, paths, q.fileLimit(100))
+				continue
+			}
+			// A per-file cap in the backend can otherwise look like a complete
+			// listing. Fetch one extra line to detect that case.
+			const perFile = 20
+			opts.MaxPerFile = perFile + 1
 			res := textsearch.Search(ctx, r.Path, t, opts)
-			total := res.TotalHits
-			if total < len(res.Hits) {
-				total = len(res.Hits)
+			if !opts.Exhaustive {
+				counts := map[string]int{}
+				res.Hits = slices.DeleteFunc(res.Hits, func(hit textsearch.Hit) bool {
+					counts[hit.File]++
+					if counts[hit.File] <= perFile {
+						return false
+					}
+					res.Truncated = true
+					return true
+				})
 			}
-			state := fmt.Sprintf("%d match(es)", total)
-			switch {
-			case res.TimedOut:
-				state += ", search timed out: INCOMPLETE"
-			case res.Truncated:
-				state = fmt.Sprintf("at least %d match(es), first %d shown (exhaustive lists all)", total, len(res.Hits))
+			large, listed := textsearch.LargeFiles(ctx, r.Path, t, opts)
+			sort.Strings(res.Unreadable)
+			status := linkedStatus(max(res.TotalHits, len(res.Hits)), res.TimedOut, res.Truncated, gapsText(large, listed, res.Unreadable), res.RejectedPaths)
+			if status == linkedNoMatch && len(roots) > 1 {
+				none[t] = append(none[t], r.ID)
+				continue
 			}
-			fmt.Fprintf(&b, "// repo %s  %s  %q: %s\n", r.ID, rel, t, state)
-			for _, p := range res.RejectedPaths {
-				fmt.Fprintf(&b, "// path %q is not inside %s; ignored\n", p, r.ID)
-			}
-			seen := map[string]bool{}
-			// Test-file lines are counted per file, not listed, as in a local
-			// search: they were 40% of linked-repo lines in the 11-15/11-16
-			// runs. exhaustive and files_only still list everything.
+			b.WriteString(head + status)
 			testHits, testFiles := 0, map[string]bool{}
+			var shown []textsearch.Hit
 			for _, hit := range res.Hits {
-				if !filesOnly && !opts.Exhaustive && view.IsTestPath(hit.File) {
+				if !opts.Exhaustive && view.IsTestPath(hit.File) {
 					testHits++
 					testFiles[hit.File] = true
 					continue
 				}
-				if filesOnly {
-					if !seen[hit.File] {
-						seen[hit.File] = true
-						fmt.Fprintf(&b, "%s/%s\n", rel, hit.File)
-					}
-					continue
-				}
-				fmt.Fprintf(&b, "%s/%s:%d: %s\n", rel, hit.File, hit.Line, hit.Text)
+				shown = append(shown, hit)
 			}
+			writeLinkedHits(&b, rel, shown)
 			if testHits > 0 {
 				fmt.Fprintf(&b, "// test files: %d hit(s) in %d file(s) of %s, lines omitted (--exhaustive lists them)\n", testHits, len(testFiles), r.ID)
 			}
 		}
 	}
+	for _, t := range q.terms {
+		if ids := none[t]; len(ids) > 0 {
+			fmt.Fprintf(&b, "// %q: no matches in %s\n", t, strings.Join(ids, ", "))
+		}
+	}
 	return b.String()
 }
 
-// LinkedSearchTail is what an ordinary text-format search ends with when
-// repositories are linked: with repo=all the matches in each, otherwise one
-// line with how many each holds. It keeps the answer the size it was while
-// saying the other repositories were not listed. "" without a workspace.
+// linkedNoMatch is the status of a repository that was searched in full and
+// has no match.
+const linkedNoMatch = "0 match(es)\n"
+
+func linkedStatus(total int, timeout, truncated bool, gap string, rejected []string) string {
+	var b strings.Builder
+	if truncated {
+		b.WriteString("at least ")
+	}
+	fmt.Fprintf(&b, "%d match(es)", total)
+	if truncated {
+		b.WriteString(", sample shown (--exhaustive raises the limit)")
+	}
+	if timeout {
+		b.WriteString(", search timed out")
+	}
+	if timeout || gap != "" || len(rejected) > 0 {
+		b.WriteString(": INCOMPLETE")
+	}
+	b.WriteByte('\n')
+	if gap != "" {
+		fmt.Fprintf(&b, "// %s\n", gap)
+	}
+	for _, p := range rejected {
+		fmt.Fprintf(&b, "// path %q is outside the repository; ignored\n", p)
+	}
+	return b.String()
+}
+
+// writeLinkedHits writes matching lines as the search of this repository
+// does: a file's only line on one row, several under its path. The order
+// stays, so a definition ranked first is still first.
+func writeLinkedHits(b *strings.Builder, rel string, hits []textsearch.Hit) {
+	for i := 0; i < len(hits); {
+		n := i + 1
+		for n < len(hits) && hits[n].File == hits[i].File {
+			n++
+		}
+		if n == i+1 {
+			fmt.Fprintf(b, "%s/%s:%d: %s\n", rel, hits[i].File, hits[i].Line, hits[i].Text)
+		} else {
+			fmt.Fprintf(b, "%s/%s:\n", rel, hits[i].File)
+			for _, hit := range hits[i:n] {
+				fmt.Fprintf(b, "  %d: %s\n", hit.Line, hit.Text)
+			}
+		}
+		i = n
+	}
+}
+
+// LinkedSearchTail appends a bounded preview of linked matches or, for
+// repo=all, a listing of each repository in workspace order.
 func (h *Handler) LinkedSearchTail(ctx context.Context, args map[string]any) string {
 	if h.Workspace == nil {
 		return ""
@@ -165,91 +236,199 @@ func (h *Handler) LinkedSearchTail(ctx context.Context, args map[string]any) str
 		}
 		return out
 	}
-	terms, opts, _ := linkedSearchArgs(args)
+	q := linkedSearchArgs(args)
 	how := "--repo <id> lists them"
 	if h.toolSurface {
 		how = "repo=<id> lists them"
 	}
-	if len(opts.Paths) > 0 {
-		// A path filter names files of this repository. Applied to another
-		// one it matches nothing, and "0" would read as "not there".
+	if len(q.scope.paths) > 0 {
 		return "// linked repositories not counted: the path filter applies to this repository (" + how + ", with paths of that repository)\n"
 	}
-	parts := make([]string, 0, len(linked)+len(absent))
+	// Count each root independently. A slow preview must not discard a
+	// completed count or take another repository's time budget.
+	// Bound the extra filesystem walks so they cannot all compete with
+	// counts still running in larger checkouts.
+	q.sizeScans = make(chan struct{}, 4)
 	counts := make([]string, len(linked))
-	// The first few matching lines of each linked repository, so an answer
-	// that is there does not take a second call: in the 22-task multi-repo
-	// bench (2026-11-14) 38 of 153 prism calls were --repo reruns.
-	previews := make([][]string, len(linked))
+	previews := make([]string, len(linked))
 	var wg sync.WaitGroup
 	for i, r := range linked {
-		wg.Add(1)
-		go func(i int, r workspace.Root) {
-			defer wg.Done()
+		wg.Go(func() {
 			cctx, cancel := context.WithTimeout(ctx, linkedSearchBudget)
 			defer cancel()
-			hits, files, timedOut := 0, 0, false
-			for _, t := range terms {
-				c := textsearch.Count(cctx, r.Path, t, opts)
-				hits += c.TotalHits
-				files += c.FilesMatched
-				timedOut = timedOut || c.TimedOut || cctx.Err() != nil
-			}
-			switch {
-			case timedOut:
-				counts[i] = r.ID + " not counted (timed out)"
-			case hits == 0:
-				counts[i] = r.ID + " 0"
-			default:
-				counts[i] = fmt.Sprintf("%s %d in %d file(s)", r.ID, hits, files)
-				previews[i] = h.linkedPreview(cctx, r, terms, opts, hits)
-			}
-		}(i, r)
+			counts[i], previews[i] = h.linkedPreview(cctx, r, q)
+		})
 	}
 	wg.Wait()
-	parts = append(parts, counts...)
-	parts = append(parts, absent...)
-	out := "// linked repositories, text matches not listed above (" + how + "): " + strings.Join(parts, "; ") + "\n"
+	var out strings.Builder
+	fmt.Fprintf(&out, "// linked repositories, text matches not listed above (%s): %s\n", how, strings.Join(append(namedOnce(counts), absent...), "; "))
 	for _, p := range previews {
-		out += strings.Join(p, "")
+		out.WriteString(p)
+	}
+	return out.String()
+}
+
+// In the 22-task multi-repo bench 38 of 153 calls were --repo reruns.
+// Keep a separate preview for each repository, including later definitions.
+const linkedPreviewLines = 5
+
+func (h *Handler) linkedPreview(ctx context.Context, r workspace.Root, q linkedQuery) (string, string) {
+	files := map[string]bool{}
+	var hits int
+	var unreadable []string
+	for _, t := range q.terms {
+		c := textsearch.Count(ctx, r.Path, t, q.options(t))
+		if !c.Complete || c.TimedOut || ctx.Err() != nil {
+			return r.ID + " not counted (timed out, INCOMPLETE)", ""
+		}
+		hits += c.TotalHits
+		unreadable = append(unreadable, c.Unreadable...)
+		for _, f := range c.Files {
+			files[f.File] = true
+		}
+	}
+	return h.previewCounted(ctx, r, q, hits, files, unreadable)
+}
+
+// Once all terms were counted the result stands, even if the preview
+// runs out of time. Check large files alongside it under the same deadline.
+func (h *Handler) previewCounted(ctx context.Context, r workspace.Root, q linkedQuery, hits int, files map[string]bool, unreadable []string) (string, string) {
+	var large []textsearch.LargeFile
+	var listed bool
+	var wg sync.WaitGroup
+	wg.Go(func() { large, listed = q.largeFiles(ctx, r.Path, q.terms) })
+	status := r.ID + " 0"
+	var lines strings.Builder
+	if hits > 0 {
+		status = fmt.Sprintf("%s %d in %d file(s)", r.ID, hits, len(files))
+		rel := h.Workspace.RelPath(r.Path)
+		// When the count identified a small set of matches, the preview can
+		// read exactly those files. A second full walk can lose a definition
+		// to the deadline on a large checkout. Keep the normal ranking depth.
+		var paths []string
+		if q.scope.filesOnly || len(files) <= 200 {
+			for p := range files {
+				if !q.scope.filesOnly && strings.TrimSpace(p) != p {
+					// Explicit path operands are trimmed by the text backend.
+					paths = nil
+					break
+				}
+				paths = append(paths, p)
+			}
+			sort.Slice(paths, func(i, j int) bool { return textsearch.PathLess(paths[i], paths[j]) })
+		}
+		if q.scope.filesOnly {
+			writeLinkedPaths(&lines, rel, paths, q.fileLimit(linkedPreviewLines))
+		} else {
+			var shown []textsearch.Hit
+			for _, t := range q.terms {
+				if len(shown) >= linkedPreviewLines || ctx.Err() != nil {
+					break
+				}
+				opts := q.options(t)
+				opts.MaxHits, opts.Exhaustive = linkedPreviewLines, false
+				if len(paths) > 0 {
+					opts.Paths, opts.Glob = paths, nil
+				}
+				res := textsearch.Search(ctx, r.Path, t, opts)
+				unreadable = append(unreadable, res.Unreadable...)
+				for _, hit := range res.Hits {
+					if len(shown) >= linkedPreviewLines {
+						break
+					}
+					if view.IsTestPath(hit.File) {
+						continue
+					}
+					hit.Text = strings.TrimSpace(hit.Text)
+					shown = append(shown, hit)
+				}
+			}
+			writeLinkedHits(&lines, rel, shown)
+			if more := hits - len(shown); more > 0 {
+				how := "--repo " + r.ID + " --exhaustive"
+				if h.toolSurface {
+					how = "repo=" + r.ID + " exhaustive=true"
+				}
+				fmt.Fprintf(&lines, "// %s: %d more match(es) not shown (%s lists them)\n", r.ID, more, how)
+			}
+		}
+	}
+	wg.Wait()
+	sort.Strings(unreadable)
+	if gap := gapsText(large, listed, slices.Compact(unreadable)); gap != "" {
+		status += " INCOMPLETE (" + gap + ")"
+	}
+	return status, lines.String()
+}
+
+// namedOnce puts the repositories without a match ("lib 0") behind the
+// others under one heading. Every other state keeps its own entry.
+func namedOnce(counts []string) []string {
+	var out, none []string
+	for _, c := range counts {
+		if id, ok := strings.CutSuffix(c, " 0"); ok && !strings.Contains(id, " ") {
+			none = append(none, id)
+		} else {
+			out = append(out, c)
+		}
+	}
+	switch len(none) {
+	case 0:
+	case 1:
+		out = append(out, none[0]+" 0")
+	default:
+		out = append(out, "no matches in "+strings.Join(none, ", "))
 	}
 	return out
 }
 
-// linkedPreviewLines caps the lines LinkedSearchTail shows per linked repository.
-const linkedPreviewLines = 5
+func (q linkedQuery) fileLimit(fallback int) int {
+	if q.scope.exhaustive {
+		return 100000
+	}
+	if q.limit > 0 {
+		return q.limit
+	}
+	return fallback
+}
 
-// linkedPreview lists up to linkedPreviewLines matching lines of one linked
-// repository (paths relative to the primary root), and how many it left out.
-func (h *Handler) linkedPreview(ctx context.Context, r workspace.Root, terms []string, opts textsearch.Options, hits int) []string {
-	rel := h.Workspace.RelPath(r.Path)
-	opts.MaxHits, opts.Exhaustive = linkedPreviewLines, false
-	var lines []string
-	for _, t := range terms {
-		if len(lines) >= linkedPreviewLines || ctx.Err() != nil {
+func writeLinkedPaths(b *strings.Builder, rel string, paths []string, limit int) {
+	for _, p := range paths[:min(limit, len(paths))] {
+		fmt.Fprintf(b, "%s/%s\n", rel, p)
+	}
+	if more := len(paths) - limit; more > 0 {
+		fmt.Fprintf(b, "// %d more file(s) not shown (--exhaustive lists all)\n", more)
+	}
+}
+
+// Combine gaps across terms before limiting the number of names shown.
+func (q linkedQuery) largeFiles(ctx context.Context, root string, terms []string) ([]textsearch.LargeFile, bool) {
+	if q.sizeScans != nil {
+		select {
+		case q.sizeScans <- struct{}{}:
+			defer func() { <-q.sizeScans }()
+		case <-ctx.Done():
+			return nil, false
+		}
+	}
+	var large []textsearch.LargeFile
+	seen := map[string]bool{}
+	listed := true
+	for _, term := range terms {
+		if ctx.Err() != nil {
+			listed = false
 			break
 		}
-		for _, hit := range textsearch.Search(ctx, r.Path, t, opts).Hits {
-			if len(lines) >= linkedPreviewLines {
-				break
+		files, ok := textsearch.LargeFiles(ctx, root, term, q.options(term))
+		listed = listed && ok
+		for _, f := range files {
+			if !seen[f.File] {
+				large = append(large, f)
+				seen[f.File] = true
 			}
-			if view.IsTestPath(hit.File) {
-				continue
-			}
-			lines = append(lines, fmt.Sprintf("%s/%s:%d: %s\n", rel, hit.File, hit.Line, strings.TrimSpace(hit.Text)))
 		}
 	}
-	if len(lines) == 0 {
-		return nil
-	}
-	if more := hits - len(lines); more > 0 {
-		how := "--repo " + r.ID
-		if h.toolSurface {
-			how = "repo=" + r.ID
-		}
-		lines = append(lines, fmt.Sprintf("// %s: %d more match(es) not shown (%s lists them)\n", r.ID, more, how))
-	}
-	return lines
+	return large, listed
 }
 
 // linkedPathRepo reports whether every path argument of a search with no

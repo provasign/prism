@@ -306,89 +306,25 @@ func TestShapesFromProto(t *testing.T) {
 	  GetCartRequest { string user_id }
 	  Cart { string user_id; repeated CartItem items; map<string, string> labels; string email; int64 account }
 	  CartItem { string product_id; optional int32 quantity }`)
+	// A contract that is kept back says which methods there are, and not
+	// what they take and give.
+	f.kept = map[string]bool{"protos/cart.proto": true}
+	checkShapes(t, f.run(false), `
+	grpc:CartService/AddItem: not read
+	grpc:CartService/GetCart: not read`)
 }
 
-func TestShapesFromOpenAPI(t *testing.T) {
-	yaml := `openapi: 3.0.3
-paths:
-  /pets:
-    post:
-      operationId: addPet
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/NewPet'
-      responses:
-        '400':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '201':
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Pet"
-    get:
-      operationId: listPets
-      parameters:
-        - $ref: '#/components/parameters/limit'
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Pet'
-components:
-  schemas:
-    NewPet:
-      type: object
-      required: [name]
-      properties:
-        name:
-          type: string
-        tag:
-          type: string
-    Pet:
-      type: object
-      properties:
-        id:
-          type: integer
-          format: int64
-        name:
-          type: string
-        owner:
-          $ref: '#/components/schemas/Owner'
-        tags:
-          type: array
-          items:
-            type: string
-    Owner:
-      properties:
-        email:
-          type: string
-    Error:
-      properties:
-        code:
-          type: integer
-`
-	ops, schemas := specShapes(strings.Split(yaml, "\n"))
-	if got := fmt.Sprint(ops[[2]string{"POST", "/pets"}], ops[[2]string{"GET", "/pets"}]); got != "[NewPet Pet] [ array of Pet]" {
-		t.Fatalf("operations: %s", got)
-	}
-	if got := strings.Join(schemas["Pet"], "; "); got != "id: integer(int64); name: string; owner: Owner; tags: array of string" {
-		t.Fatalf("Pet: %s", got)
-	}
-	json := `{"swagger": "2.0", "paths": {"/entries": {"post": {"operationId": "postEntry",
-	  "parameters": [{"in": "body", "name": "body", "schema": {"$ref": "#/definitions/Entry"}}],
-	  "responses": {"200": {"schema": {"$ref": "#/definitions/Receipt"}}}}}},
-	  "definitions": {"Entry": {"properties": {"amount": {"type": "number", "format": "double"}, "account": {"$ref": "#/definitions/Account"}}},
-	    "Receipt": {"properties": {"id": {"type": "string"}}}}}`
-	ops, schemas = specShapes(strings.Split(json, "\n"))
-	if got := fmt.Sprint(ops[[2]string{"POST", "/entries"}], schemas["Entry"], schemas["Receipt"]); got != "[Entry Receipt] [account: Account amount: number(double)] [id: string]" {
-		t.Fatalf("swagger 2: %s", got)
-	}
+// Of two contracts with one name, the one that is kept back does not get
+// what the other says its methods take.
+func TestShapesAreOfTheSameContract(t *testing.T) {
+	var f grpcFixture
+	f.file("a/cart.proto", cartProto)
+	f.file("b/cart.proto", "syntax = \"proto3\";\npackage other.v1;\nservice CartService {\n  rpc AddItem(OtherRequest) returns (Empty);\n}\nmessage OtherRequest { string other = 1; }\nmessage Empty {}\n")
+	f.file("src/cart/CartService.cs", `public class CartService : Shop.V1.CartService.CartServiceBase
+{
+    public override Task<Empty> AddItem(AddItemRequest request, ServerCallContext context) { return null; }
+}`, "class CartService 1 4", "method CartService.AddItem 3 3")
+	f.kept = map[string]bool{"a/cart.proto": true}
+	checkShapes(t, f.run(false), `
+	grpc:CartService/AddItem: not read`)
 }

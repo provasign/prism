@@ -68,7 +68,7 @@ func TestLinkedSearchFoldsTestsAndReportsMissingPath(t *testing.T) {
 	if !strings.Contains(got, "lib.go:3:") || strings.Contains(got, "lib_test.go:") || !strings.Contains(got, "test files: 2 hit(s) in 1 file(s) of lib") {
 		t.Fatalf("listing:\n%s", got)
 	}
-	all := h.linkedSearchListing(t.Context(), roots, map[string]any{"query": "Needle", "exhaustive": true})
+	all := flatLinked(h.linkedSearchListing(t.Context(), roots, map[string]any{"query": "Needle", "exhaustive": true}))
 	if !strings.Contains(all, "lib_test.go:3:") {
 		t.Fatalf("exhaustive must list test lines:\n%s", all)
 	}

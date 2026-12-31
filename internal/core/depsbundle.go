@@ -3,8 +3,10 @@ package core
 import (
 	"context"
 	"fmt"
+	"maps"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 
@@ -13,15 +15,18 @@ import (
 	"github.com/provasign/prism/v2/internal/linkserver"
 )
 
-// BundleAttribution is the dependency attribution a format 2 bundle
+// TrackedAttribution is the dependency attribution a format 2 bundle
 // carries (linkbundle.Attributor): the same as `prism deps` gives for the
 // index under root, so a server answers with the versions the repository
-// builds against without its jars, environments or lockfiles.
-func BundleAttribution(ctx context.Context, root string) (linkbundle.Attribution, error) {
+// builds against without its jars, environments or lockfiles. Files that
+// tracked does not accept are left out.
+func TrackedAttribution(ctx context.Context, root string, tracked func(file string) bool) (linkbundle.Attribution, error) {
 	refs, imports, err := grove.ReadAllExternalRefs(ctx, root)
 	if err != nil {
 		return linkbundle.Attribution{}, err
 	}
+	refs = slices.DeleteFunc(refs, func(r grove.ExternalRef) bool { return !tracked(r.File) })
+	maps.DeleteFunc(imports, func(file string, _ []string) bool { return !tracked(file) })
 	var out linkbundle.Attribution
 	cov, _ := depsCoverageOf(ctx, root, imports)
 	for _, c := range cov {

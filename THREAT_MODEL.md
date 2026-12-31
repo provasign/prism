@@ -28,7 +28,10 @@ buttons and does neither until one is pressed.
 - A link server holds each uploaded repository's uses of other repositories'
   code (one source line per use), its signatures, the fields of the types its
   routes take and give, and the addresses its deployment files give settings
-  (host and path only); no bodies, secrets or machine paths.
+  (host and path only); no bodies, secrets or machine paths. Of a file that
+  the repository names in `sensitive_paths`, or that is sensitive by its name,
+  it holds the places and the names, and no line, signature or field
+  ([LINK_SERVER.md, keeping files back](docs/LINK_SERVER.md#keeping-files-back)).
 
 ## Primary threats and controls
 

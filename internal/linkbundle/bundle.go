@@ -7,10 +7,10 @@ package linkbundle
 import (
 	"context"
 	"fmt"
-	"os"
 	"os/exec"
 	"path"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -18,6 +18,7 @@ import (
 	groveeng "github.com/provasign/grove/pkg/grove"
 	"github.com/provasign/prism/v2/internal/boundary"
 	"github.com/provasign/prism/v2/internal/linkserver"
+	"github.com/provasign/prism/v2/internal/policy"
 )
 
 // Attribution is what a format 2 bundle adds from the dependency analysis.
@@ -29,8 +30,9 @@ type Attribution struct {
 	Site         func(key, file string, line, col int) (dep int, own bool)
 }
 
-// Attributor computes the Attribution for the index under root.
-type Attributor func(ctx context.Context, root string) (Attribution, error)
+// Attributor computes the Attribution for the index under root, from the
+// files of the index that tracked accepts.
+type Attributor func(ctx context.Context, root string, tracked func(file string) bool) (Attribution, error)
 
 // uploadPackages is the packages a repository provides, as uploaded.
 func uploadPackages(pkgs []groveeng.ManifestPackage) []linkserver.Package {
@@ -73,45 +75,60 @@ func BuildAttributed(ctx context.Context, root, repo, ref string, attr Attributo
 		return linkserver.Bundle{}, err
 	}
 	defer r.Close()
-	manifests := groveeng.ScanManifests(root)
+	tree, published, err := publishedTree(root)
+	if err != nil {
+		return linkserver.Bundle{}, err
+	}
+	own, err := namesOf(root, tree, published)
+	if err != nil {
+		return linkserver.Bundle{}, err
+	}
+	defer own.close()
 	b := linkserver.Bundle{
 		Format: linkserver.FormatVersion, Repo: repo, Ref: ref, Created: time.Now().UTC().Format(time.RFC3339),
-		Packages: uploadPackages(manifests.Packages), Requires: uploadRequires(manifests.Requires),
+		Packages: uploadPackages(own.Packages), Requires: uploadRequires(own.Requires),
 	}
 	b.SHA = gitOut(root, "rev-parse", "HEAD")
 	if b.Ref == "" {
 		b.Ref = gitOut(root, "symbolic-ref", "--quiet", "--short", "HEAD")
 	}
-	b.Dirty = gitOut(root, "status", "--porcelain", "--untracked-files=no") != ""
+	b.Dirty = b.SHA != "" && changed(root)
 	if b.Repo == "" {
 		b.Repo = LocalRepoName(root)
 	}
 	st := r.State(ctx)
 	b.Index = &linkserver.IndexIdentity{Head: st.Head, Ref: st.Ref, Built: st.Finished, Resolver: st.Resolver,
 		Stale: st.Unfinished || st.Head != "" && b.SHA != "" && st.Head != b.SHA}
-	var a Attribution
-	if attr != nil {
-		if a, err = attr(ctx, root); err != nil {
-			return linkserver.Bundle{}, err
-		}
-		b.Coverage, b.Dependencies = a.Coverage, a.Dependencies
-	}
-	refs, err := r.AllExternalRefs(ctx)
+	untracked := map[string]bool{} // in the index, and not in the commit
+	refs, syms, err := indexed(ctx, r, tree, own, untracked)
 	if err != nil {
 		return linkserver.Bundle{}, err
 	}
+	a, err := attribution(ctx, attr, root, tree, refs)
+	if err != nil {
+		return linkserver.Bundle{}, err
+	}
+	b.Coverage, b.Dependencies = a.Coverage, a.Dependencies
 	files := map[string][]string{}
+	read := func(file string) []string {
+		src, ok := files[file]
+		if !ok {
+			if data, err := tree.ReadFile(file); err == nil {
+				src = strings.Split(string(data), "\n")
+			}
+			files[file] = src
+		}
+		return src
+	}
+	may := policy.For(root, tree)
+	// shown is for what goes from one file into the record of another: the
+	// fields of a type. A record's text of its own file is taken out at the end.
+	shown := shownLines(may, read)
 	for _, ref := range refs {
 		if strings.HasPrefix(ref.Key, "cs:") {
 			continue // the index has few of C#'s: boundary.CSharpRefs reads them below
 		}
-		src, ok := files[ref.File]
-		if !ok {
-			if data, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(ref.File))); err == nil {
-				src = strings.Split(string(data), "\n")
-			}
-			files[ref.File] = src
-		}
+		src := read(ref.File)
 		s := linkserver.Site{Key: ref.Key, File: ref.File, From: ref.From, Line: ref.Line, Col: ref.Col, Test: boundary.IsTestPath(ref.File)}
 		if a.Site != nil {
 			s.Dep, s.Own = a.Site(ref.Key, ref.File, ref.Line, ref.Col)
@@ -121,10 +138,6 @@ func BuildAttributed(ctx context.Context, root, repo, ref string, attr Attributo
 		}
 		b.Refs = append(b.Refs, s)
 	}
-	syms, err := r.AllSymbols(ctx)
-	if err != nil {
-		return linkserver.Bundle{}, err
-	}
 	inherited, err := r.InheritedMappings(ctx)
 	if err != nil {
 		return linkserver.Bundle{}, err
@@ -133,7 +146,7 @@ func BuildAttributed(ctx context.Context, root, repo, ref string, attr Attributo
 	seenFile := map[string]bool{}
 	var sourceFiles []string
 	for _, s := range syms {
-		key, ok := groveeng.SymbolKey(root, s)
+		key, ok := own.key(s)
 		if ok {
 			b.Defs = append(b.Defs, linkserver.Def{Key: key, Kind: string(s.Kind), Name: s.QualifiedName,
 				Signature: linkserver.CleanSignature(s.Signature), File: s.FilePath, Line: s.Span.Start})
@@ -148,45 +161,33 @@ func BuildAttributed(ctx context.Context, root, repo, ref string, attr Attributo
 				File: s.FilePath, Line: s.Span.Start, End: s.Span.End, Annotations: s.Annotations, Key: key, ID: s.ID, Inherited: BoundaryInherited(inherited[s.ID])})
 		}
 	}
-	brefs := make([]boundary.Ref, len(refs))
-	for i, ref := range refs {
-		brefs[i] = boundary.Ref{Key: ref.Key, File: ref.File, From: ref.From, Line: ref.Line}
-	}
-	read := func(file string) []string {
-		src, ok := files[file]
-		if !ok {
-			if data, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(file))); err == nil {
-				src = strings.Split(string(data), "\n")
-			}
-			files[file] = src
-		}
-		return src
-	}
+	brefs := boundaryRefs(refs)
 	found := boundary.Java(bsyms, brefs, read)
-	found.Merge(boundary.OpenAPI(func() []string { return boundary.SpecFiles(root) }, bsyms, read))
-	found.Merge(boundary.GRPC(func() []string { return boundary.ProtoFiles(root) }, sourceFiles, bsyms, brefs, read, false))
-	found.Merge(boundary.DotNet(sourceFiles, func() []string { return boundary.ProjectFiles(root) }, bsyms, read))
+	found.Merge(boundary.OpenAPI(func() []string { return boundary.SpecFiles(tree) }, bsyms, read))
+	found.Merge(boundary.RAML(func() []string { return boundary.RAMLFiles(tree) }, bsyms, read, shown))
+	found.Merge(boundary.GRPC(func() []string { return boundary.ProtoFiles(tree) }, sourceFiles, bsyms, brefs, read, shown, false))
+	found.Merge(boundary.DotNet(sourceFiles, func() []string { return boundary.ProjectFiles(tree) }, bsyms, read))
 	// JavaScript: every tracked source file, not only the indexed ones. A
 	// .vue file has calls and no symbols.
 	nodeFiles, msgFiles := sourceFiles, sourceFiles
 	for _, f := range sourceFiles {
 		if boundary.ReadsNode(f) {
-			nodeFiles = boundary.NodeFiles(root)
+			nodeFiles = boundary.NodeFiles(tree)
 			break
 		}
 	}
-	found.Merge(boundary.Node(nodeFiles, func() []string { return boundary.PackageFiles(root) }, bsyms, read))
-	found.Merge(boundary.Scripts(sourceFiles, func() []string { return boundary.ModuleFiles(root) }, bsyms, read))
+	found.Merge(boundary.Node(nodeFiles, func() []string { return boundary.PackageFiles(tree) }, bsyms, read))
+	found.Merge(boundary.Scripts(sourceFiles, func() []string { return boundary.ModuleFiles(tree) }, bsyms, read))
 	found.Merge(boundary.Messages(msgFiles, bsyms, read))
-	found.Merge(boundary.Tables(msgFiles, boundary.TableFiles(root), bsyms, read))
-	found.Merge(boundary.Mainframe(boundary.MainframeFiles(root), read))
-	found.Merge(boundary.Gateways(boundary.GatewayFiles(root), sourceFiles, read))
-	webFiles := func() []string { return boundary.WebFiles(root) }
+	found.Merge(boundary.Tables(msgFiles, boundary.TableFiles(tree), bsyms, read))
+	found.Merge(boundary.Mainframe(boundary.MainframeFiles(tree), read))
+	found.Merge(boundary.Gateways(boundary.GatewayFiles(tree), sourceFiles, read))
+	webFiles := func() []string { return boundary.WebFiles(tree) }
 	found.Merge(boundary.Servlets(webFiles, bsyms, read))
 	found.PlaceServlets(webFiles, bsyms, read)
 	found.DropTests()
-	readSettings(&found, root, read)
-	boundary.Shapes(&found, bsyms, read)
+	readSettings(&found, tree, read)
+	boundary.Shapes(&found, bsyms, shown) // no fields of a type in a file that is kept back
 	boundary.Reach(&found, bsyms, read, func(ids []string) []boundary.CallEdge {
 		edges, err := r.CallersInto(ctx, ids)
 		if err != nil {
@@ -198,29 +199,115 @@ func BuildAttributed(ctx context.Context, root, repo, ref string, attr Attributo
 		}
 		return out
 	})
+	found.Gaps = append(append(found.Gaps, own.gap()...), notRead(tree, len(untracked))...)
 	addBoundaries(&b, found, read)
 	var csharp []string // with the files that only import: global usings
 	for _, f := range sourceFiles {
 		if boundary.ReadsDotNet(f) {
-			csharp = boundary.CSharpFiles(root)
+			csharp = boundary.CSharpFiles(tree)
 			break
 		}
 	}
-	for _, ref := range boundary.CSharpRefs(csharp, func() []string { return boundary.ProjectFiles(root) }, bsyms, read) {
+	for _, ref := range boundary.CSharpRefs(csharp, func() []string { return boundary.ProjectFiles(tree) }, bsyms, read) {
 		s := linkserver.Site{Key: ref.Key, File: ref.File, From: ref.From, Line: ref.Line, Test: boundary.IsTestPath(ref.File)}
-		if src := read(ref.File); ref.Line >= 1 && ref.Line <= len(src) && !strings.HasPrefix(ref.Key, "csns:") && !s.Test {
+		if src := shown(ref.File); ref.Line >= 1 && ref.Line <= len(src) && !strings.HasPrefix(ref.Key, "csns:") && !s.Test {
 			s.Text = linkserver.CleanLine(boundary.MaskCryptoCall(ref.Key, strings.TrimSpace(strings.TrimRight(src[ref.Line-1], "\r"))), linkserver.KeyLeaf(ref.Key))
 		}
 		b.Refs = append(b.Refs, s)
 	}
 	sort.SliceStable(b.Defs, func(i, j int) bool { return b.Defs[i].Key < b.Defs[j].Key })
+	withhold(&b, may)
 	return b, nil
+}
+
+// changed reports whether the files git tracks differ from the commit, or
+// git cannot say so.
+func changed(root string) bool {
+	out, err := exec.Command("git", "-C", root, "status", "--porcelain", "--untracked-files=no").Output()
+	return err != nil || len(out) > 0
+}
+
+// publishedTree opens the checkout for an export. A directory outside git
+// has no commit, and no server takes its bundle; it is read for a look at
+// what one would hold.
+func publishedTree(root string) (tree *boundary.Checkout, published bool, err error) {
+	tree, err = boundary.OpenPublished(root)
+	if err != nil && !boundary.InGit(root) {
+		return boundary.OpenCheckout(root), false, nil
+	}
+	return tree, true, err
+}
+
+// indexed gives the references and declarations of the index in the files
+// git tracks. The files of the others are added to untracked.
+func indexed(ctx context.Context, r *groveeng.Reader, tree *boundary.Checkout, own *names, untracked map[string]bool) ([]groveeng.ExternalRef, []groveeng.Symbol, error) {
+	refs, err := r.AllExternalRefs(ctx)
+	if err != nil {
+		return nil, nil, err
+	}
+	syms, err := r.AllSymbols(ctx)
+	if err != nil {
+		return nil, nil, err
+	}
+	if own.dir != own.root {
+		for i := range refs {
+			own.see(refs[i].File)
+		}
+		for i := range syms {
+			own.see(syms[i].FilePath)
+		}
+		refs = own.drop(refs)
+	}
+	refs = tracked(refs, func(i int) string { return refs[i].File }, tree, untracked)
+	return refs, tracked(syms, func(i int) string { return syms[i].FilePath }, tree, untracked), nil
+}
+
+func boundaryRefs(refs []groveeng.ExternalRef) []boundary.Ref {
+	out := make([]boundary.Ref, len(refs))
+	for i, ref := range refs {
+		out[i] = boundary.Ref{Key: ref.Key, File: ref.File, From: ref.From, Line: ref.Line}
+	}
+	return out
+}
+
+// tracked are the records of a list whose file git tracks. The files of the
+// others are added to untracked.
+func tracked[T any](list []T, file func(i int) string, tree *boundary.Checkout, untracked map[string]bool) []T {
+	out := make([]T, 0, len(list))
+	for i := range list {
+		if f := file(i); tree.Tracked(f) {
+			out = append(out, list[i])
+		} else {
+			untracked[f] = true
+		}
+	}
+	return out
+}
+
+// notRead are the documents that were asked for and are no files of the
+// repository: a link that leads out of it, an include git does not track.
+// untracked is how many files of the index the same goes for.
+func notRead(tree *boundary.Checkout, untracked int) []boundary.Gap {
+	documents := []string{".yaml", ".yml", ".json", ".raml", ".xsd", ".schema", ".properties", ".proto", ".env", ".conf"}
+	tree.CheckLinks(documents...)
+	var out []boundary.Gap
+	for file, why := range tree.Refused() {
+		if !slices.ContainsFunc(documents, func(e string) bool { return strings.HasSuffix(strings.ToLower(file), e) }) {
+			continue
+		}
+		out = append(out, boundary.Gap{File: file, Line: 1, Why: "not read: " + why.Error()})
+	}
+	if untracked > 0 {
+		out = append(out, boundary.Gap{File: ".", Line: 1, Why: fmt.Sprintf("%d file(s) of the index are not tracked by git, so they are not in this upload", untracked)})
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].File < out[j].File })
+	return out
 }
 
 // readSettings gives the calls made through a setting the address the
 // repository's files give it, and reads its service map, when it has one.
-func readSettings(found *boundary.Result, root string, read func(string) []string) {
-	settings := boundary.Settings(boundary.SettingFiles(root), read)
+func readSettings(found *boundary.Result, tree *boundary.Checkout, read func(string) []string) {
+	settings := boundary.Settings(boundary.SettingFiles(tree), read)
 	found.ApplySettings(settings)
 	if lines := read(boundary.ServiceMapFile); lines != nil {
 		entries, mapped, gaps := boundary.ServiceMap(lines)

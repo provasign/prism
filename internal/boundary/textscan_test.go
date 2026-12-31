@@ -229,6 +229,23 @@ func own() {
 		})
 	}, auth())
 	cache.Get("/not/a/route", key)
+	cache.Get("/not/a/route/either", wrap(key))
+	m.Get("/wrapped", signedIn, routing.Wrap(list))
+	m.Group("/given", func(r routing.RouteRegister) {
+		r.Get("/{id}", signedIn, routing.Wrap(hs.Elsewhere))
+		r.Group("/deep", func(d routing.RouteRegister) {
+			d.Put("/:id", signedIn, bind(Form{}), routing.Wrap(edit))
+		})
+		foldersOf(r, signedIn)
+		cache.Get("/not/a/route/here", wrap(key))
+	})
+	g.Group(func(tx Tx) { tx.Get("/not/a/row", row) })
+}
+func notGiven(r *Cache) { r.Get("/not/a/route/again", wrap(key)) }
+func foldersOf(routes routing.RouteRegister, auth web.Handler) {
+	routes.Group("/folders", func(f routing.RouteRegister) {
+		f.Get("/", auth, routing.Wrap(list))
+	})
 }
 func list(ctx *context.APIContext) {}
 func edit(ctx *context.APIContext) {}
@@ -243,7 +260,11 @@ GET /repos list
 GET /repos/{} list
 PATCH /repos/{} edit
 GET /repos/extra/more list
-DELETE /repos/deep/{} edit`)
+DELETE /repos/deep/{} edit
+GET /wrapped list
+GET /given/{} 
+PUT /given/deep/{} edit
+GET /given/folders list`)
 }
 
 func TestPythonRoutes(t *testing.T) {

@@ -44,9 +44,9 @@ const settingLine = `(url|uri|addr|address|host|hostname|endpoint|baseaddress|se
 
 // SettingFiles lists the files of a checkout that may give settings an
 // address.
-func SettingFiles(root string) []string {
+func SettingFiles(tree *Checkout) []string {
 	var out []string
-	for _, rel := range trackedFiles(root, ".yml", ".yaml", ".json", ".properties", ".env", "Dockerfile", ".env.*") {
+	for _, rel := range tree.Files(".yml", ".yaml", ".json", ".properties", ".env", "Dockerfile", ".env.*") {
 		base := strings.ToLower(path.Base(rel))
 		if IsTestPath(rel) || strings.HasSuffix(base, "lock.json") || strings.HasSuffix(base, "lock.yaml") || gatewaySkip.MatchString("/"+rel) {
 			continue
@@ -60,11 +60,11 @@ func SettingFiles(root string) []string {
 		if settingKind(rel) == "env-file" && (strings.Contains(base, "example") || strings.Contains(base, "sample") || strings.Contains(base, "template")) {
 			continue
 		}
-		st, err := os.Stat(filepath.Join(root, filepath.FromSlash(rel)))
+		st, err := os.Stat(filepath.Join(tree.root, filepath.FromSlash(rel)))
 		if err != nil || st.Size() > 1<<20 || st.IsDir() {
 			continue
 		}
-		data, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(rel)))
+		data, err := tree.ReadFile(rel)
 		if err == nil && maySet.Match(data) {
 			out = append(out, rel)
 		}

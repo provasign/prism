@@ -2,12 +2,17 @@
 package config
 
 import (
+	"bytes"
+	"encoding/binary"
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
+	"unicode/utf16"
 )
 
 // Config holds the resolved Prism configuration. It is the one parser of
@@ -48,6 +53,9 @@ type Config struct {
 	// SensitivePaths adds patterns to the files whose text is withheld from
 	// search and read, from `sensitive_paths: a, b` (additive only).
 	SensitivePaths []string
+	// SensitiveUnclear: a line may be meant as sensitive_paths and is not
+	// understood, so that which files it names is not known.
+	SensitiveUnclear bool
 	// BOMExclude lists paths the SBOM and CBOM leave out, from
 	// `bom_exclude: a, b` (repeatable). As in .gitignore, a pattern with
 	// no slash matches a file or directory name anywhere; one with a
@@ -111,14 +119,35 @@ func LoadFromDir(dir string) (*Config, error) {
 	c := Default()
 	path := filepath.Join(dir, "prism.yaml")
 	data, err := os.ReadFile(path)
-	if err != nil {
-		if os.IsNotExist(err) {
-			return c, nil
-		}
+	if err != nil && !os.IsNotExist(err) {
 		return c, err
 	}
-	parseInto(c, data)
+	if err == nil {
+		parseInto(c, data)
+	}
+	if data, err := os.ReadFile(filepath.Join(dir, "prism.yml")); err == nil {
+		c.misnamed(data)
+	}
 	return c, nil
+}
+
+// misnamed takes a prism.yml. It is not a file that Prism reads; somebody may
+// think it is.
+func (c *Config) misnamed(data []byte) {
+	if text := plainText(data); likeSensitive.MatchString(text) {
+		o := Parse(data)
+		c.SensitivePaths = append(c.SensitivePaths, o.SensitivePaths...)
+		c.SensitiveUnclear = c.SensitiveUnclear || o.SensitiveUnclear
+		c.Problems = append(c.Problems, "prism.yml is not read, the name is prism.yaml; the files its sensitive_paths names are kept back all the same")
+	}
+}
+
+// ParseBoth is LoadFromDir for a folder of another revision: what its
+// prism.yaml and its prism.yml have, nil for none.
+func ParseBoth(yaml, yml []byte) *Config {
+	c := Parse(yaml)
+	c.misnamed(yml)
+	return c
 }
 
 // LoadFile parses one prism.yaml path; a missing file gives the defaults.
@@ -227,17 +256,21 @@ func parseInto(c *Config, data []byte) {
 		c.Sources = map[string]string{}
 	}
 	fileSet := map[string]bool{}
-	for n, line := range strings.Split(string(data), "\n") {
-		line = strings.TrimSpace(line)
+	lines := strings.Split(c.plainText(data), "\n")
+	for n := 0; n < len(lines); n++ {
+		line := strings.TrimSpace(lines[n])
 		if line == "" || strings.HasPrefix(line, "#") {
 			continue
 		}
 		i := strings.IndexByte(line, ':')
+		if i < 0 || !slices.Contains(knownKeys, unquoted(strings.TrimSpace(line[:i]))) {
+			c.mayBeSensitive(line, n+1)
+		}
 		if i < 0 {
 			c.Problems = append(c.Problems, fmt.Sprintf("line %d: not a key: value line: %q", n+1, line))
 			continue
 		}
-		k := strings.TrimSpace(line[:i])
+		k := unquoted(strings.TrimSpace(line[:i]))
 		v := strings.Trim(strings.TrimSpace(line[i+1:]), `"'`)
 		if _, retired := retiredKeys[k]; !retired && !fileSet[k] {
 			// A repeatable key (arch_deny, workspace_repo) names its first line.
@@ -310,21 +343,9 @@ func parseInto(c *Config, data []byte) {
 				c.CIFailOn = []string{}
 			}
 		case "sensitive_paths":
-			if j := strings.IndexByte(v, '#'); j >= 0 {
-				v = v[:j]
-			}
-			for _, k := range strings.FieldsFunc(v, func(r rune) bool { return r == ',' || r == ' ' || r == '[' || r == ']' }) {
-				c.SensitivePaths = append(c.SensitivePaths, strings.Trim(k, `"'`))
-			}
+			n += c.addSensitive(lines, n)
 		case "bom_exclude":
-			if j := strings.IndexByte(v, '#'); j >= 0 {
-				v = v[:j]
-			}
-			for _, k := range strings.FieldsFunc(v, func(r rune) bool { return r == ',' || r == ' ' || r == '[' || r == ']' }) {
-				if k = strings.Trim(k, `"'`); k != "" {
-					c.BOMExclude = append(c.BOMExclude, k)
-				}
-			}
+			c.BOMExclude = append(c.BOMExclude, listed(v)...)
 		case "maven_args":
 			// The value may hold quotes of its own, and v has lost a last one.
 			raw := strings.TrimSpace(line[i+1:])
@@ -425,4 +446,99 @@ func envOr(k, def string) string {
 		return v
 	}
 	return def
+}
+
+// likeSensitive finds sensitive_paths where it was not read.
+var likeSensitive = regexp.MustCompile(`(?i)sensitiv[a-z]*[-_. ]*(?:path|file)|(?:path|file)s?[-_. ]*sensitiv`)
+
+// mayBeSensitive looks at a line that no setting was read from. Somebody may
+// have wanted to keep files back with it; which ones is not known then.
+func (c *Config) mayBeSensitive(line string, n int) {
+	line, _, _ = strings.Cut(line, " #")
+	key, _, _ := strings.Cut(line, ":")
+	key = unquoted(strings.TrimSpace(key))
+	if likeSensitive.MatchString(line) || nearestKey(strings.ToLower(key)) == "sensitive_paths" || strings.HasPrefix(line, `"`) && strings.Contains(key, `\`) {
+		c.SensitiveUnclear = true
+		c.Problems = append(c.Problems, fmt.Sprintf("line %d: this may be meant as sensitive_paths, and is not written as \"sensitive_paths: a, b\"; until then no text of this folder is shown or sent", n))
+	}
+}
+
+// addSensitive takes the value of sensitive_paths in lines[n], and says how
+// many of the lines below belong to it.
+func (c *Config) addSensitive(lines []string, n int) int {
+	paths, used, notes, unclear := pathList(lines, n, strings.IndexByte(lines[n], ':'))
+	c.SensitivePaths = append(c.SensitivePaths, paths...)
+	for _, note := range notes {
+		c.Problems = append(c.Problems, fmt.Sprintf("line %d: sensitive_paths: %s", n+1, note))
+	}
+	for _, p := range paths {
+		if why := CheckPathPattern(p); why != "" && unclear == "" {
+			unclear = p + ": " + why
+		}
+	}
+	if unclear != "" {
+		c.SensitiveUnclear = true
+		// A search here knows names only: no fewer than there may be.
+		for _, line := range lines[n : n+used+1] {
+			_, v, ok := strings.Cut(line, ":")
+			if !ok {
+				v = strings.TrimPrefix(strings.TrimSpace(line), "-")
+			}
+			c.SensitivePaths = append(c.SensitivePaths, listed(v)...)
+		}
+		c.Problems = append(c.Problems, fmt.Sprintf("line %d: sensitive_paths cannot be read for sure (%s); until then no text of this folder is shown or sent", n+1, unclear))
+	}
+	return used
+}
+
+func listed(v string) (out []string) {
+	if v, _, _ = strings.Cut(v, " #"); strings.HasPrefix(v, "#") {
+		return nil
+	}
+	for _, k := range strings.FieldsFunc(v, func(r rune) bool { return strings.ContainsRune(", \t[]", r) }) {
+		if k = strings.Trim(k, `"'`); k != "" {
+			out = append(out, k)
+		}
+	}
+	return out
+}
+
+// unquoted is a key without the quotes that YAML allows around it.
+func unquoted(k string) string {
+	if n := len(k); n > 1 && (k[0] == '"' || k[0] == '\'') && k[n-1] == k[0] {
+		return k[1 : n-1]
+	}
+	return k
+}
+
+// plainText is the text of the settings. What is not text may say anything
+// about sensitive files.
+func (c *Config) plainText(data []byte) string {
+	text := plainText(data)
+	if strings.Contains(text, "\x00") {
+		c.SensitiveUnclear = true
+		c.Problems = append(c.Problems, "this is not text in UTF-8, and may name files in sensitive_paths; until it can be read no text of this folder is shown or sent")
+	}
+	return text
+}
+
+// plainText is the text of a file with a byte order mark or in UTF-16, as
+// Windows programs write it, with "\n" at the end of each line.
+func plainText(data []byte) string {
+	order := binary.ByteOrder(nil)
+	switch {
+	case bytes.HasPrefix(data, []byte("\xff\xfe")):
+		order = binary.LittleEndian
+	case bytes.HasPrefix(data, []byte("\xfe\xff")):
+		order = binary.BigEndian
+	}
+	text := strings.TrimPrefix(string(data), "\ufeff")
+	if order != nil {
+		var units []uint16
+		for i := 2; i+1 < len(data); i += 2 {
+			units = append(units, order.Uint16(data[i:]))
+		}
+		text = string(utf16.Decode(units))
+	}
+	return strings.NewReplacer("\r\n", "\n", "\r", "\n", "\u0085", "\n", "\u2028", "\n", "\u2029", "\n").Replace(text)
 }

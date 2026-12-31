@@ -253,7 +253,7 @@ To resolve library types, indexing asks Maven for the project's classpath. Some 
 
 A Maven or Gradle run gets no other variable of yours. `PRISM_BUILD_ENV` is read from the environment only, never from `prism.yaml`: a repository must not choose which of your secrets its build can read. It applies to Gradle as well. Options that would hide Maven's output (`-q`, `-l`, `-T`) and goals are left out.
 
-Text search and `read` withhold the contents of `.env`, key and credential files unless you pass `--include-sensitive`; `sensitive_paths:` in `prism.yaml` adds patterns. See [SECURITY.md](../SECURITY.md) and [THREAT_MODEL.md](../THREAT_MODEL.md) for reporting and trust-boundary details.
+Text search and `read` withhold the contents of `.env`, key and credential files unless you pass `--include-sensitive`; `sensitive_paths:` in `prism.yaml` adds patterns (written [as in a `.gitignore`](LINK_SERVER.md#keeping-files-back); a name with a blank or a comma goes in quotes; a pattern you add wins over the exception for `.env.example`). See [SECURITY.md](../SECURITY.md) and [THREAT_MODEL.md](../THREAT_MODEL.md) for reporting and trust-boundary details.
 
 ## Upgrading from 1.x
 

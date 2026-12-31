@@ -1031,6 +1031,6 @@ var plainDir = map[string]bool{"src": true, "app": true, "cmd": true, "server": 
 
 // ModuleFiles lists what marks the directory of a Go, Python or Rust
 // module or of a deployed service.
-func ModuleFiles(root string) []string {
-	return trackedFiles(root, "go.mod", "src/main.rs", "pyproject.toml", "requirements.txt", "Dockerfile")
+func ModuleFiles(tree *Checkout) []string {
+	return tree.Files("go.mod", "src/main.rs", "pyproject.toml", "requirements.txt", "Dockerfile")
 }

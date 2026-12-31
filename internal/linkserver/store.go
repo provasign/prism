@@ -245,7 +245,7 @@ func (s *Store) Check(ctx context.Context) (repos, bundles int, problems []Probl
 		repos++
 		stored := map[string]bool{}
 		for _, n := range names {
-			if _, keyed := keysOfCommit(n); keyed || n == "refs.json" {
+			if _, beside := besideCommit(n); beside || n == "refs.json" {
 				continue
 			}
 			sha, ok := objectCommit(n)

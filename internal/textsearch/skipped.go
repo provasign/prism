@@ -103,10 +103,14 @@ var largeLists struct {
 func listLarge(ctx context.Context, root string, opts Options) ([]LargeFile, bool) {
 	key := strings.Join(append(append([]string{root, strings.Join(searchExcludes(opts), ",")}, opts.Paths...), append([]string{"\x00"}, opts.Glob...)...), "\x00")
 	largeLists.Lock()
-	defer largeLists.Unlock()
 	if largeLists.key == key && time.Since(largeLists.at) < 5*time.Second {
+		defer largeLists.Unlock()
 		return append([]LargeFile(nil), largeLists.files...), largeLists.complete
 	}
+	// Linked repositories have independent deadlines. Never hold the
+	// cache lock while walking another repository or waiting for a child.
+	largeLists.Unlock()
+	caller := ctx
 	ctx, cancel := context.WithTimeout(ctx, largeListBudget)
 	defer cancel()
 	var files []LargeFile
@@ -117,7 +121,13 @@ func listLarge(ctx context.Context, root string, opts Options) ([]LargeFile, boo
 		_, files, _ = walkFiles(ctx, root, opts)
 		complete = ctx.Err() == nil
 	}
-	largeLists.key, largeLists.at, largeLists.files, largeLists.complete = key, time.Now(), files, complete
+	// A listing that used up its own budget would do so again for the next
+	// term. One the caller cut short says nothing about the next.
+	if complete || caller.Err() == nil {
+		largeLists.Lock()
+		largeLists.key, largeLists.at, largeLists.files, largeLists.complete = key, time.Now(), files, complete
+		largeLists.Unlock()
+	}
 	return append([]LargeFile(nil), files...), complete
 }
 

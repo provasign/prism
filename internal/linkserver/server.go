@@ -97,6 +97,8 @@ func (srv *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", srv.health)
 	mux.Handle("POST /link/bundle", srv.api("upload", srv.handleUpload))
+	mux.Handle("POST /link/parts/query", srv.api("parts-query", srv.handlePartsQuery))
+	mux.Handle("POST /link/parts", srv.api("parts", srv.handleParts))
 	mux.Handle("POST /link/consumers", srv.api("consumers", srv.handleConsumers))
 	mux.Handle("POST /link/define", srv.api("define", srv.handleDefine))
 	mux.Handle("GET /link/repos", srv.api("repos", srv.handleRepos))
@@ -341,7 +343,7 @@ func (srv *Server) finish(endpoint, id, addr string, r *http.Request, rec *recor
 		code = http.StatusOK
 	}
 	srv.Metrics.observe(endpoint, code, d)
-	if endpoint == "upload" {
+	if endpoint == "upload" || endpoint == "parts" && c.note != partsLacking {
 		srv.Metrics.upload(code)
 	}
 	if srv.opt.Audit == nil {
@@ -397,7 +399,7 @@ func (srv *Server) handleUpload(w http.ResponseWriter, r *http.Request, c *call)
 		return
 	}
 	var body uploadBody
-	leave, ok := srv.readUpload(w, r, c, &body)
+	leave, ok := srv.readPosted(w, r, c, &body)
 	if !ok {
 		return
 	}
@@ -436,7 +438,7 @@ func (srv *Server) handleUpload(w http.ResponseWriter, r *http.Request, c *call)
 		ignored = b.DropMap()
 	}
 	out := map[string]any{"stored": b.Repo + "@" + b.SHA, "refs": len(b.Refs), "defs": len(b.Defs), "reach": boundary.MaxReaches}
-	if err := srv.store.put(r.Context(), *b, expected); err != nil {
+	if _, err := srv.store.put(r.Context(), *b, expected, nil); err != nil {
 		if errors.Is(err, errBranchChanged) || errors.Is(err, errOrderRequired) {
 			reply(w, http.StatusConflict, map[string]string{"error": err.Error()})
 			return
@@ -488,7 +490,7 @@ func (srv *Server) deleteFailed(w http.ResponseWriter, c *call, what string, err
 // isClientError tells a bad bundle (400) from a storage failure (500).
 func isClientError(err error) bool {
 	msg := err.Error()
-	for _, s := range []string{"bundle needs", "uncommitted changes", "newer than this server", "bundle field"} {
+	for _, s := range []string{"bundle needs", "uncommitted changes", "newer than this server", "bundle field", "parts upload"} {
 		if strings.Contains(msg, s) {
 			return true
 		}

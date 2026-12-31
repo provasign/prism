@@ -3,8 +3,6 @@ package core
 import (
 	"context"
 	"fmt"
-	"os"
-	"path/filepath"
 	"sort"
 	"strings"
 	"time"
@@ -42,8 +40,9 @@ func (h *Handler) mappedTables(ctx context.Context, syms []grove.SymbolRecord) [
 		files = append(files, f)
 	}
 	sort.Strings(files)
+	tree := boundary.OpenCheckout(h.Root)
 	read := func(file string) []string {
-		data, err := os.ReadFile(filepath.Join(h.Root, filepath.FromSlash(file)))
+		data, err := tree.ReadFile(file)
 		if err != nil {
 			return nil
 		}

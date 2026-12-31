@@ -46,7 +46,7 @@ var (
 )
 
 // ProjectFiles lists a checkout's .NET project files.
-func ProjectFiles(root string) []string { return trackedFiles(root, ".csproj") }
+func ProjectFiles(tree *Checkout) []string { return tree.Files(".csproj") }
 
 // ReadsDotNet reports whether the ASP.NET extractor reads a file.
 func ReadsDotNet(file string) bool {
@@ -87,9 +87,9 @@ type dotnetScan struct {
 }
 
 // CSharpFiles lists a checkout's C# source files.
-func CSharpFiles(root string) []string {
+func CSharpFiles(tree *Checkout) []string {
 	var out []string
-	for _, f := range trackedFiles(root, ".cs") {
+	for _, f := range tree.Files(".cs") {
 		if ReadsDotNet(f) {
 			out = append(out, f)
 		}

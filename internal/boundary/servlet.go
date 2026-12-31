@@ -24,9 +24,9 @@ import (
 // it.
 
 // WebFiles lists a checkout's web.xml and Struts configuration files.
-func WebFiles(root string) []string {
+func WebFiles(tree *Checkout) []string {
 	var out []string
-	for _, f := range trackedFiles(root, ".xml") {
+	for _, f := range tree.Files(".xml") {
 		if isWebXML(f) || isStrutsXML(f) {
 			out = append(out, f)
 		}
@@ -142,14 +142,14 @@ func servletMappings(file string, lines []string) []servletMapping {
 // framework names of the endpoints under them.
 var frameworkServlets = map[string][]string{
 	"org.springframework.web.servlet.DispatcherServlet":                 {"spring-mvc", "openapi"},
-	"org.glassfish.jersey.servlet.ServletContainer":                     {"jax-rs"},
-	"com.sun.jersey.spi.container.servlet.ServletContainer":             {"jax-rs"},
-	"com.sun.jersey.spi.spring.container.servlet.SpringServlet":         {"jax-rs"},
-	"org.apache.cxf.transport.servlet.CXFServlet":                       {"jax-rs"},
-	"org.apache.cxf.jaxrs.servlet.CXFNonSpringJaxrsServlet":             {"jax-rs"},
-	"org.jboss.resteasy.plugins.server.servlet.HttpServletDispatcher":   {"jax-rs"},
-	"org.jboss.resteasy.plugins.server.servlet.HttpServlet30Dispatcher": {"jax-rs"},
-	"org.apache.wink.server.internal.servlet.RestServlet":               {"jax-rs"},
+	"org.glassfish.jersey.servlet.ServletContainer":                     {"jax-rs", "raml"},
+	"com.sun.jersey.spi.container.servlet.ServletContainer":             {"jax-rs", "raml"},
+	"com.sun.jersey.spi.spring.container.servlet.SpringServlet":         {"jax-rs", "raml"},
+	"org.apache.cxf.transport.servlet.CXFServlet":                       {"jax-rs", "raml"},
+	"org.apache.cxf.jaxrs.servlet.CXFNonSpringJaxrsServlet":             {"jax-rs", "raml"},
+	"org.jboss.resteasy.plugins.server.servlet.HttpServletDispatcher":   {"jax-rs", "raml"},
+	"org.jboss.resteasy.plugins.server.servlet.HttpServlet30Dispatcher": {"jax-rs", "raml"},
+	"org.apache.wink.server.internal.servlet.RestServlet":               {"jax-rs", "raml"},
 	"org.restlet.ext.servlet.ServerServlet":                             nil,
 	"org.apache.struts.action.ActionServlet":                            nil,
 	"javax.faces.webapp.FacesServlet":                                   nil,
@@ -451,7 +451,7 @@ func (r *Result) PlaceServlets(files func() []string, syms []Symbol, read func(s
 	framed := false
 	for i := range r.Endpoints {
 		f := r.Endpoints[i].Framework
-		framed = framed || r.Endpoints[i].Role == Serves && (f == "spring-mvc" || f == "jax-rs" || f == "openapi")
+		framed = framed || r.Endpoints[i].Role == Serves && (f == "spring-mvc" || f == "jax-rs" || f == "openapi" || f == "raml")
 	}
 	if !framed {
 		return
@@ -487,6 +487,7 @@ func (r *Result) PlaceServlets(files func() []string, syms []Symbol, read func(s
 				if v, ok := x.strings(syms[i].File, attributes(args)["value"]); ok && len(v) == 1 {
 					dir, _ := moduleOf(syms[i].File)
 					add(dir, "jax-rs", "/"+strings.Trim(v[0], "/")+"/*")
+					add(dir, "raml", "/"+strings.Trim(v[0], "/")+"/*")
 				}
 			}
 		}

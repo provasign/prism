@@ -86,10 +86,10 @@ func TestOrderedCleanupKeepsUnrelatedObservation(t *testing.T) {
 	hook := &atPublication{Blob: fs}
 	writer := mustStore(t, hook, Options{})
 	hook.before = func() { mustPut(t, other, oneUse("app", "winner", "main")) }
-	if err := writer.put(ctx, oneUse("app", "loser", "main"), main); !errors.Is(err, errBranchChanged) {
+	if _, err := writer.put(ctx, oneUse("app", "loser", "main"), main, nil); !errors.Is(err, errBranchChanged) {
 		t.Fatal(err)
 	}
-	if err := other.put(ctx, oneUse("app", "next", "topic"), topic); err != nil {
+	if _, err := other.put(ctx, oneUse("app", "next", "topic"), topic, nil); err != nil {
 		t.Fatalf("unrelated cleanup invalidated topic: %v", err)
 	}
 	if files, err := fs.List(ctx, "app/"); err != nil || len(files) != 9 {

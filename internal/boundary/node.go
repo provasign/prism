@@ -58,9 +58,9 @@ var (
 )
 
 // PackageFiles lists a checkout's package.json files.
-func PackageFiles(root string) []string {
+func PackageFiles(tree *Checkout) []string {
 	var out []string
-	for _, f := range trackedFiles(root, ".json") {
+	for _, f := range tree.Files(".json") {
 		if (f == "package.json" || strings.HasSuffix(f, "/package.json")) && !strings.Contains("/"+f, "/node_modules/") {
 			out = append(out, f)
 		}
@@ -69,9 +69,9 @@ func PackageFiles(root string) []string {
 }
 
 // NodeFiles lists a checkout's JavaScript and TypeScript source files.
-func NodeFiles(root string) []string {
+func NodeFiles(tree *Checkout) []string {
 	var out []string
-	for _, f := range trackedFiles(root, ".js", ".ts", ".mjs", ".cjs", ".jsx", ".tsx", ".vue") {
+	for _, f := range tree.Files(".js", ".ts", ".mjs", ".cjs", ".jsx", ".tsx", ".vue") {
 		if ReadsNode(f) {
 			out = append(out, f)
 		}

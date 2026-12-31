@@ -75,6 +75,10 @@ workspaceScope: server http://127.0.0.1:8890: 1 site(s) in 1 of 1 uploaded repos
 A consumer that builds the library from a local directory (a Go `replace => ../lib`) shows
 `requires github.com/acme/lib v0.1.0, built against a local checkout when uploaded`.
 
+An upload has what the files git tracks say, and nothing from a directory next to the repository. When a
+build file names such a directory without the package in it (Gradle's `includeBuild("../lib")`, pip's
+`-e ../lib`), the upload counts these places and does not name the packages.
+
 ## Who runs it
 
 You do, inside your organization, like an internal package registry. Provasign does not host one.
@@ -89,6 +93,8 @@ You do, inside your organization, like an internal package registry. Provasign d
 
 - each use of another repository's code: the file, the position and **that one source line**
 - each declaration's signature
+- of a file that the repository [keeps back](#keeping-files-back), or that is sensitive by its name: the same
+  places and names, without the line, the signature and the fields of its types
 - what the build files declare and require, with versions
 - routes, calls, messages and tables shared between services, with the field names of the types a route
   takes and gives
@@ -704,7 +710,9 @@ Run the upload on merges to the default branch. Each consumer needs:
    `--allow-heuristic` does not accept that. Do not publish such an index. Run `prism index` again:
    it does only the work that is left, with more time.
 2. **A committed tree.** Push refuses uncommitted changes to tracked files, because the commit
-   would not describe what was uploaded. Untracked files don't block it.
+   would not describe what was uploaded. Untracked files don't block it, and
+   nothing of them is uploaded: no declaration in them, and no package or dependency that only an
+   untracked `package.json` or other build file names. The upload lists what it left out.
 3. **A branch name.** A detached HEAD, which most CI checkouts use, records no branch. Push warns
    `HEAD is detached, so no branch is recorded`, and the upload counts only as the latest one. A
    commit already stored from `main` keeps its branch. Pass `--ref main`.
@@ -815,6 +823,7 @@ See [Maven builds that need arguments or credentials](SETUP.md#maven-builds-that
 | `--ref <branch>` | Record this branch instead of the checked-out one |
 | `--repo <name>` | Store under this name instead of the one derived from `origin` (the token must allow it) |
 | `--untrusted`, `--trusted` | Do not run, or run, the repository's build tools when the index is brought up to date. With neither, it follows `prism trust`/`untrust`, then how the repository was last indexed |
+| `--missing-only` | Send only the records of the files the server lacks. See below |
 
 Keep `--repo` consistent. A repository uploaded under two names is listed twice.
 Exit 0 means uploaded or explicitly skipped as superseded. Exit 1 means the push
@@ -827,6 +836,157 @@ GitHub Actions): the next merge uploads again. A refused token or a certificate 
 is reported at once.
 
 Uploads are compressed to about a tenth of their size.
+
+### Sending only what the server lacks
+
+`prism workspace push --missing-only` sends the records of the files whose records differ from
+what the server holds, and nothing for the rest. The server puts the commit together from what was
+sent and from the commit it already holds, and stores what a whole upload stores. It is off unless
+you pass the flag.
+
+```sh
+prism workspace push --missing-only --server "$PRISM_LINK_SERVER" --ref main
+# pushed github.com/acme/app@4c1d9e07 (main) to https://links: 16658 reference(s), 1203 declaration(s);
+#   sent 9 of 1034 file(s) with records, the server had the rest
+```
+
+How it goes:
+
+1. Push asks the server which commit it holds for the branch.
+2. **The same files.** When that commit has the git tree of the checked-out commit and was read by
+   the same Prism, nothing is read and nothing is sent: the server stores the commit under the
+   records it has. The same commit pushed again is always read again.
+3. Otherwise the checkout is read as for any push, and each file's records get a fingerprint. Push
+   sends the fingerprints, the server names the files whose fingerprints differ from its own, and
+   push sends the records of those.
+
+A fingerprint is of a file's records, not of its text. A change in one file can alter the records
+of another: a route gets its prefix where the router is mounted, a call gets its address from a
+settings file. Those files are sent too, though git shows no change in them.
+
+**Commit order.** The same rules as for a push without the flag: the branch moves only to a newer
+commit, and a commit that was overtaken is skipped with exit 0. That holds for a commit whose files
+the server has already, too.
+
+What else to know:
+
+- **A dropped upload needs no repair.** Push compares with what the server holds now, not with the
+  commit before this one.
+- **The first push of a repository sends everything**, and so does the first push after the
+  commit the server held was deleted, or was uploaded again without the flag.
+- **A server before v2.30** does not take parts. Push says so and sends the whole bundle.
+- **Storage.** The server keeps one more small object beside each such commit, the fingerprints
+  (`<commit>.<digest>.parts`). Retention, `delete`, `check`, `backup` and `restore` treat it as
+  part of the commit.
+- **Rights.** The two requests (`POST /link/parts/query`, `POST /link/parts`) take the right to
+  upload the repository, as `POST /link/bundle` does.
+- **Audit and metrics.** The requests are logged with the endpoints `parts-query` and `parts`.
+  A stored upload counts in `prism_link_uploads_total` as a whole one does.
+- **Size.** The commit the server puts together may be as large as a whole upload may be
+  (`--max-bundle-mb`).
+
+### Keeping files back
+
+`sensitive_paths` in `prism.yaml` names files that stay on the machine:
+
+```yaml
+sensitive_paths: internal/notes.md, *.secret.yaml, private/, "**/drafts/*.md"
+```
+
+The links say that such a file declares or uses something, and where:
+the name, the kind, the file and the line, the route, the address that a setting names, the package of a
+build file and what it requires. Links between repositories are made of these. The links have no line of
+such a file, no signature, and not the fields of a type, also where a route of another file takes the type.
+
+A list in brackets or on the following lines (`- private/`) is read too. A name in quotes is one name,
+with its blanks and commas: `"my notes.md"`, `'a,b.txt'`. Without quotes, a name with a blank counts as
+one name and as several, and Prism says so.
+
+A name means what it means in a `.gitignore`:
+
+| Written | Files that stay back |
+|---|---|
+| `notes.md`, `*.pem` | of this name, in any folder |
+| `private`, `private/` | all in folders of this name, wherever they are |
+| `/private`, `docs/private` | all in this one folder, from the folder of the `prism.yaml` |
+| `docs/*.md`, `**/drafts/*.md` | `*` and `?` stop at a slash; `**` is any number of folders |
+| `"draft[12].md"`, `"draft[!1].md"` | one character of these, or none of these |
+
+It differs in this: the case of letters does not matter, `"*.{pem,key}"` is either ending, and there are no
+exceptions with `!`. Where a name can be read in two ways, both count. Brackets also stand for themselves:
+`"data[1].json"` keeps back `data1.json` and the file that is called `data[1].json`, and
+`"src/[id]/"` the folder `src/[id]`. A `\` parts folders and also escapes. What is named stays back whatever
+Prism does by itself, `.env.example` too.
+
+The `prism.yaml` of every folder counts for what is in it, and so does one in a folder above the
+repository. It counts as it is on the disk, committed or not, and from whichever folder the command
+runs. When the settings change and the commit does not, the next push sends the commit again and
+replaces what the server has of it. Earlier commits keep what was sent of them until
+[retention](#retention-deletion-integrity-backup) removes them or they are deleted.
+
+When Prism cannot tell for sure which files are meant, no text of the folder leaves the machine, and
+Prism names the line: a value in a form it does not read (`!tag`, `&anchor`, `|`), a quote, a bracket
+or a brace that is not closed (`?` stands for one that is in a name), `..` or `~/` in a name, a line that may be meant as this setting and is written another way, or
+settings that cannot be read. The `sensitive_paths` of a `prism.yml` count, though Prism reads nothing
+else of a file with that name.
+
+**Files that are sensitive by their name** are `.env`, `*.pem`, `*.key`, `credentials.*`, `secrets.*`
+and the others whose contents `read` withholds. The links have of them what they have of a file that is
+named above. `.env.example`, `.env.sample` and `.env.template` are read as any file.
+
+### Reading a file of another repository
+
+The links say where something is. What a function does is in its lines. This command reads them, at the
+commit that the link server answered from:
+
+```
+prism workspace read github.com/acme/orders@<commit> src/api/orders.go 40-95
+```
+
+**The link server has no part in this.** It holds no source, is not asked, and does not hear of it.
+The lines come from one of two places, in this order:
+
+1. **A checkout on this machine** that has the commit: this repository, one linked to it, or another
+   that Prism has indexed here and that has a package manifest (`go.mod`, `pom.xml`, ...). It is read from Git's objects. What is checked out or changed there
+   does not count.
+2. **GitHub**, or a GitHub Enterprise server, with the developer's own access. This is off until the
+   machine allows the host:
+
+   ```sh
+   export PRISM_SOURCE_HOSTS=github.com                    # or: github.com, git.example.org
+   export PRISM_SOURCE_HOSTS=work=github.com               # where remotes use an SSH alias, git@work:...
+   ```
+
+   The access is that of `gh auth login`, or `GH_TOKEN` (`GH_ENTERPRISE_TOKEN` for a server of your
+   own). It is sent to the hosts in this list and to no other: neither `prism.yaml` nor an answer of
+   the link server can add one, and redirects are not followed. Someone who may not read a repository
+   on GitHub does not get its lines here. Other Git hosts are not supported yet.
+
+What it gives:
+
+- **The commit, or nothing.** The whole commit is needed. If it is gone, the command says so, and does
+  not take the branch instead. The content is checked against the hash that Git has for it.
+- **One file, up to 400 lines or 40,000 bytes**, and where to go on. The host sends whole files, so one
+  of more than 4 MB is not read. Binary files, symbolic links and submodules are not shown.
+- **What the repository keeps to itself stays there.** Sensitive files are refused (`.env`, keys, and the
+  `sensitive_paths` of your own `prism.yaml`). So is what the other repository names in its
+  [`sensitive_paths`](#keeping-files-back) at that commit. Its settings count in each folder from the root to the file, and are read before the file is fetched.
+- **What a checkout keeps to itself today counts for every commit.** Every checkout of the repository that
+  Prism knows on this machine is asked for the settings it has on the disk, committed or not. That is so
+  when it does not have the commit and the lines would come from GitHub: a file that it keeps back is
+  refused before GitHub is asked for anything. One checkout is enough, and the message names it. A checkout
+  is found by any of its remotes, whatever the user, the port or the letters. A remote with an SSH alias
+  that `PRISM_SOURCE_HOSTS` does not explain counts when owner and name are the same. A checkout that Prism
+  has never indexed and that is not linked is not known.
+- **Secrets are taken out** of the lines: a recognised token becomes `[REDACTED]`, and a line that may
+  hold a secret is replaced by a note. It does not find a password in a plain
+  sentence without a label ("the password is orchard until May"). A value below
+  its label (`Password:` and the value two lines further down) is found also when you ask for the value's line alone.
+
+What is printed goes to whoever ran the command. When that is a coding agent, the lines go to its model,
+as with a file it opens itself.
+
+It does not work in a repository you have not trusted (`prism untrust`, `PRISM_UNTRUSTED=1`).
 
 ## Asking the server
 

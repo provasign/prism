@@ -33,8 +33,8 @@ func IsProgramKey(key string) bool {
 
 // MainframeFiles lists a checkout's COBOL, copybook, JCL and CICS
 // definition files.
-func MainframeFiles(root string) []string {
-	return trackedFiles(root, ".cbl", ".CBL", ".cob", ".COB", ".cobol", ".cpy", ".CPY", ".dcl", ".DCL", ".jcl", ".JCL", ".prc", ".csd", ".CSD", ".mqsc", ".MQSC", ".ddl", ".DDL")
+func MainframeFiles(tree *Checkout) []string {
+	return tree.Files(".cbl", ".CBL", ".cob", ".COB", ".cobol", ".cpy", ".CPY", ".dcl", ".DCL", ".jcl", ".JCL", ".prc", ".csd", ".CSD", ".mqsc", ".MQSC", ".ddl", ".DDL")
 }
 
 func mainframeKind(file string) string {

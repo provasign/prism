@@ -105,8 +105,9 @@ func copyRepo(ctx context.Context, src, dst Blob, sl string, listed []string) (n
 			if !matchesDigest(data, digest) {
 				return false, errDigestMismatch
 			}
-			if _, keyed := keysOfCommit(name); keyed {
-				// The destination may already have a locally rebuilt index.
+			if _, beside := besideCommit(name); beside {
+				// The destination may already have a locally rebuilt index,
+				// or the fingerprints of another reader of the same content.
 				_, err = dst.PutIf(ctx, key, data, "")
 				done[name] = err == nil
 				if errors.Is(err, ErrConflict) {
@@ -162,7 +163,7 @@ func copyRepo(ctx context.Context, src, dst Blob, sl string, listed []string) (n
 				// The listing can include an incomplete upload or an older
 				// generation. Preserve only pre-history legacy extras.
 				commit, object := objectCommit(name)
-				if readable && object && (len(r.History) > 0 || r.names(commit) || strings.Contains(name, "=") || strings.HasSuffix(name, ".keys")) {
+				if readable && object && (len(r.History) > 0 || r.names(commit) || strings.Contains(name, "=") || strings.HasSuffix(name, ".keys") || strings.HasSuffix(name, partsSuffix)) {
 					continue
 				}
 				if _, marked := r.Removing[commit]; name != "refs.json" && !marked {
@@ -271,6 +272,7 @@ func (r *refsFile) objects() []string {
 		out = append(out, strings.TrimPrefix(r.bundle("", sha), "/"))
 		if d := r.Digests[sha]; d != "" {
 			out = append(out, strings.TrimPrefix(keysKey("", sha, d), "/"))
+			out = append(out, strings.TrimPrefix(partsKey("", sha, d), "/"))
 		}
 	}
 	for _, sha := range r.History {

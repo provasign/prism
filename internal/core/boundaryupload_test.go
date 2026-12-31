@@ -34,7 +34,7 @@ func TestUploadCarriesHTTPBoundaries(t *testing.T) {
 			t.Fatalf("index: %v", err)
 		}
 		gc.Shutdown()
-		b, err := linkbundle.BuildAttributed(ctx, root, "gitlab.example.com/pay/"+name, "main", BundleAttribution)
+		b, err := linkbundle.BuildAttributed(ctx, root, "gitlab.example.com/pay/"+name, "main", TrackedAttribution)
 		if err != nil {
 			t.Fatal(err)
 		}

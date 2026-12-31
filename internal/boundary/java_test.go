@@ -293,3 +293,5 @@ func TestKeysAgreeAcrossSpellings(t *testing.T) {
 		}
 	}
 }
+
+func (f *fixture) read(file string) []string { return f.files[file] }

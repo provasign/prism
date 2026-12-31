@@ -2,6 +2,7 @@ package boundary
 
 import (
 	"fmt"
+	"sort"
 	"strings"
 	"testing"
 )
@@ -49,6 +50,7 @@ func TestProtoServicesAreRead(t *testing.T) {
 // would hold for them written by hand: "kind Qualified line end".
 type grpcFixture struct {
 	files map[string][]string
+	kept  map[string]bool // the text of these is not shown
 	syms  []Symbol
 	refs  []Ref
 }
@@ -81,15 +83,23 @@ func (f *grpcFixture) run(partial bool, only ...string) Result {
 			files = append(files, name)
 		}
 	}
-	return GRPC(func() []string {
-		var protos []string
+	protos := func() (protos []string) {
 		for name := range f.files {
 			if contract(name) {
 				protos = append(protos, name)
 			}
 		}
+		sort.Strings(protos)
 		return protos
-	}, files, f.syms, f.refs, func(file string) []string { return f.files[file] }, partial)
+	}
+	read := func(file string) []string { return f.files[file] }
+	text := func(file string) []string {
+		if f.kept[file] {
+			return nil
+		}
+		return f.files[file]
+	}
+	return GRPC(protos, files, f.syms, f.refs, read, text, partial)
 }
 
 func showGRPC(r Result) string {

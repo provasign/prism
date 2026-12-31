@@ -311,7 +311,7 @@ func TestGatewaysOf(t *testing.T) {
 	if root == "" {
 		t.Skip("set PRISM_GATEWAY_DIR")
 	}
-	res := Gateways(GatewayFiles(root), trackedFiles(root, ".java", ".cs"), func(f string) []string {
+	res := Gateways(GatewayFiles(OpenCheckout(root)), OpenCheckout(root).Files(".java", ".cs"), func(f string) []string {
 		b, err := os.ReadFile(filepath.Join(root, f))
 		if err != nil {
 			return nil
@@ -350,7 +350,7 @@ func TestBasePathOfAnotherService(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if files := GatewayFiles(root); len(files) != 1 || files[0] != "shared/account-service.yml" {
+	if files := GatewayFiles(OpenCheckout(root)); len(files) != 1 || files[0] != "shared/account-service.yml" {
 		t.Fatalf("files read: %v", files)
 	}
 	if want := "/accounts/** -> account-service / :3\n/ledger/** -> ledger-service / :1\n/live/** -> reactive-service / :1"; got != want || len(gaps) != 0 {
