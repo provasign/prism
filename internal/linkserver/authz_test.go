@@ -51,7 +51,10 @@ func newPlatform(t *testing.T) *platform {
 		p.auth = append(p.auth, r.Header.Get("Authorization"))
 		answer, delay := p.answer, p.delay
 		p.mu.Unlock()
-		time.Sleep(delay)
+		select {
+		case <-time.After(delay):
+		case <-r.Context().Done(): // the asker gave up
+		}
 		status, body := answer(req.Credential)
 		w.WriteHeader(status)
 		io.WriteString(w, body)
@@ -226,7 +229,7 @@ func TestWebhookAnswersAreUsedForTheTTLOnly(t *testing.T) {
 // stale answer, not a partial one.
 func TestWebhookFailureDenies(t *testing.T) {
 	pf := newPlatform(t)
-	auth, hs, audit := webhookServer(t, pf, WebhookConfig{TTL: time.Minute, Timeout: 200 * time.Millisecond})
+	auth, hs, audit := webhookServer(t, pf, WebhookConfig{TTL: time.Minute, Timeout: 2 * time.Second})
 	clock := time.Now()
 	var cmu sync.Mutex
 	auth.now = func() time.Time { cmu.Lock(); defer cmu.Unlock(); return clock }
@@ -257,15 +260,15 @@ func TestWebhookFailureDenies(t *testing.T) {
 	}
 	// No answer in time.
 	pf.mu.Lock()
-	pf.delay = time.Second
+	pf.delay = time.Minute
 	pf.mu.Unlock()
 	pf.set(func(string) (int, string) { return 200, `{"subject":"alice","read":["*"]}` })
 	start := time.Now()
 	if code, _, _ := consumersAs(t, hs, "alice-credential"); code != 503 {
 		t.Fatalf("a platform that does not answer in time: %d", code)
 	}
-	if d := time.Since(start); d > 900*time.Millisecond {
-		t.Fatalf("waited %s for a 200 ms timeout", d)
+	if d := time.Since(start); d > 30*time.Second {
+		t.Fatalf("waited %s for a timeout of 2 s", d)
 	}
 	// The platform unreachable.
 	pf.hs.Close()

@@ -33,8 +33,11 @@ func TestS3SlowDown(t *testing.T) {
 					w.WriteHeader(503)
 					io.WriteString(w, "<Error><Code>Other</Code></Error>")
 				case mode == "cancel":
+					// Whether this answer or the end of the request is seen
+					// first, there is no second attempt.
 					cancel()
 					w.WriteHeader(503)
+					io.WriteString(w, "<Error><Code>SlowDown</Code></Error>")
 				case n == 1 || mode == "exhausted":
 					w.WriteHeader(503)
 					io.WriteString(w, "<Error><Code>SlowDown</Code></Error>")
