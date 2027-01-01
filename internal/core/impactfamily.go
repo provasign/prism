@@ -49,12 +49,7 @@ func (h *Handler) pickAmbiguousByFamily(ctx context.Context, err error) (*grove.
 		if cerr != nil || r == nil {
 			continue
 		}
-		have := map[string]bool{}
-		for _, group := range [][]grove.SymbolRecord{r.Declarations, r.Family, r.Supers} {
-			for _, s := range group {
-				have[normalizePath(s.FilePath)+":"+strconv.Itoa(s.Span.Start)] = true
-			}
-		}
+		have := familyMembers(r)
 		for _, o := range cands {
 			union[normalizePath(o.file)+":"+strconv.Itoa(o.line)] = true
 		}
@@ -86,6 +81,21 @@ func (h *Handler) pickAmbiguousByFamily(ctx context.Context, err error) (*grove.
 	}
 	return best, fmt.Sprintf("the name matched %d declarations (%s); they are one override family, so this is the change set of %s, which includes all of them",
 		len(cands), strings.Join(names, ", "), bestQN), true
+}
+
+// familyMembers names what a change set holds for picking one family: its
+// declarations and overrides, by file and line. Supers do not count: a set
+// holds what is above its anchor, not the rest of what is below those supers.
+// Counted, one module's copy of a class passed for the base of the other's and
+// that module's overrides were dropped (guava and android/guava, 2027-01-01).
+func familyMembers(r *grove.ChangeImpactResult) map[string]bool {
+	have := map[string]bool{}
+	for _, group := range [][]grove.SymbolRecord{r.Declarations, r.Family} {
+		for _, s := range group {
+			have[normalizePath(s.FilePath)+":"+strconv.Itoa(s.Span.Start)] = true
+		}
+	}
+	return have
 }
 
 // nominalFamilyLanguages declare overriding explicitly (extends/implements,
