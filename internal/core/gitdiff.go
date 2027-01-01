@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/provasign/prism/v2/internal/trust"
 	"io"
 	"os"
 	"os/exec"
@@ -130,7 +131,9 @@ func gitRevision(ctx context.Context, root, name string) (string, error) {
 
 // gitOutput runs git in root; the error carries git's own first line.
 func gitOutput(ctx context.Context, root string, args ...string) ([]byte, error) {
-	out, err := exec.CommandContext(ctx, "git", append([]string{"-C", root}, args...)...).Output()
+	cmd := exec.CommandContext(ctx, "git", append([]string{"-C", root}, args...)...)
+	cmd.Env = trust.GitEnv(root)
+	out, err := cmd.Output()
 	if err != nil {
 		what := args[0]
 		for i := 0; what == "-c" && i+2 < len(args); i += 2 {
@@ -319,6 +322,7 @@ func holdsNUL(path string) bool {
 func (b *gitBase) addHunks(ctx context.Context, c *gitChanges, paths []string, extra ...string) error {
 	args := diffArgs(b.rev, append([]string{"--unified=0", "--inter-hunk-context=0", "--src-prefix=a/", "--dst-prefix=b/"}, extra...)...)
 	cmd := exec.CommandContext(ctx, "git", append(append([]string{"-C", b.root}, args...), paths...)...)
+	cmd.Env = trust.GitEnv(b.root)
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
 	stdout, err := cmd.StdoutPipe()

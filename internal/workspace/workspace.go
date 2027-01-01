@@ -308,7 +308,7 @@ func Inspect(r Root) Status {
 	if ref := git(r.Path, "symbolic-ref", "--quiet", "--short", "HEAD"); ref != "" {
 		s.Ref = ref
 	}
-	s.Dirty = git(r.Path, "status", "--porcelain", "--untracked-files=no") != ""
+	s.Dirty = git(r.Path, "status", "--porcelain", "--untracked-files=no", "--ignore-submodules=dirty") != ""
 	if fi, err := os.Stat(filepath.Join(r.Path, ".grove", "grove.db")); err == nil {
 		s.Indexed, s.IndexedAt = true, fi.ModTime()
 	}
@@ -317,6 +317,7 @@ func Inspect(r Root) Status {
 
 func git(dir string, args ...string) string {
 	cmd := exec.Command("git", append([]string{"-C", dir}, args...)...)
+	cmd.Env = trust.GitEnv(dir)
 	out, err := cmd.Output()
 	if err != nil {
 		return ""
@@ -367,7 +368,7 @@ func CurrentTree(root string) TreeState {
 		return t
 	}
 	t.Ref = git(root, "symbolic-ref", "--quiet", "--short", "HEAD")
-	for _, line := range strings.Split(git(root, "status", "--porcelain", "--untracked-files=all"), "\n") {
+	for _, line := range strings.Split(git(root, "status", "--porcelain", "--untracked-files=all", "--ignore-submodules=dirty"), "\n") {
 		if len(line) < 4 {
 			continue
 		}

@@ -45,7 +45,9 @@ func gitRun(dir string, wait time.Duration, args ...string) (out string, code in
 	ctx, cancel := context.WithTimeout(context.Background(), wait)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, "git", append([]string{"-C", dir}, args...)...)
-	cmd.Env = append(os.Environ(), "GIT_TERMINAL_PROMPT=0")
+	if cmd.Env = trust.GitEnv(dir); cmd.Env == nil {
+		cmd.Env = append(os.Environ(), "GIT_TERMINAL_PROMPT=0")
+	}
 	data, err := cmd.Output()
 	var exit *exec.ExitError
 	switch {
@@ -72,7 +74,7 @@ func pushSameTree(root, server, repo, ref string) (how *linkserver.PartsPush, do
 	if head == "" || tree == "" {
 		return fail("--missing-only needs a git commit to compare with what the server holds")
 	}
-	if out, _ := gitRun(root, 60*time.Second, "status", "--porcelain", "--untracked-files=no"); out != "" {
+	if out, _ := gitRun(root, 60*time.Second, "status", "--porcelain", "--untracked-files=no", "--ignore-submodules=dirty"); out != "" {
 		return fail("the tree has uncommitted changes, so its commit does not describe it; commit first")
 	}
 	if repo == "" {

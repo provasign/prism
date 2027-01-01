@@ -19,6 +19,7 @@ import (
 	"github.com/provasign/prism/v2/internal/boundary"
 	"github.com/provasign/prism/v2/internal/linkserver"
 	"github.com/provasign/prism/v2/internal/policy"
+	"github.com/provasign/prism/v2/internal/trust"
 )
 
 // Attribution is what a format 2 bundle adds from the dependency analysis.
@@ -223,7 +224,9 @@ func BuildAttributed(ctx context.Context, root, repo, ref string, attr Attributo
 // changed reports whether the files git tracks differ from the commit, or
 // git cannot say so.
 func changed(root string) bool {
-	out, err := exec.Command("git", "-C", root, "status", "--porcelain", "--untracked-files=no").Output()
+	cmd := exec.Command("git", "-C", root, "status", "--porcelain", "--untracked-files=no", "--ignore-submodules=dirty")
+	cmd.Env = trust.GitEnv(root)
+	out, err := cmd.Output()
 	return err != nil || len(out) > 0
 }
 
@@ -530,7 +533,9 @@ func RepoName(remote, root string) string {
 }
 
 func gitOut(dir string, args ...string) string {
-	out, err := exec.Command("git", append([]string{"-C", dir}, args...)...).Output()
+	cmd := exec.Command("git", append([]string{"-C", dir}, args...)...)
+	cmd.Env = trust.GitEnv(dir)
+	out, err := cmd.Output()
 	if err != nil {
 		return ""
 	}

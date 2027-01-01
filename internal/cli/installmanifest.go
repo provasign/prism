@@ -352,7 +352,7 @@ func printDryRunDiff(root, mirror string, before, after map[string][]byte) int {
 			_ = os.WriteFile(oldPath, old, 0o644)
 		}
 		newPath := filepath.Join(mirror, filepath.FromSlash(rel))
-		out, _ := exec.Command("git", "diff", "--no-index", "--no-color", "--src-prefix=a/", "--dst-prefix=b/", oldPath, newPath).Output()
+		out, _ := exec.Command("git", "diff", "--no-index", "--no-color", "--no-ext-diff", "--no-textconv", "--src-prefix=a/", "--dst-prefix=b/", oldPath, newPath).Output()
 		if len(out) == 0 {
 			fmt.Printf("would write %s\n", rel)
 			continue
