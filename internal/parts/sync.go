@@ -14,7 +14,7 @@ import (
 // for upgrades, but cannot seed, extend or serve as the base of a replica.
 func checkPublication(m Manifest) error {
 	name := strings.TrimSuffix(m.Engine, typedEngine)
-	if m.Java != nil && name != javaEngine && name != previousEngine753+";javac-calls/v2" && name != previousEngine757+";javac-calls/v2" {
+	if m.Java != nil && !strings.HasSuffix(name, ";javac-calls/v2") {
 		return errors.New("legacy Java snapshot may contain bytecode, reindex and seed a fresh replica with -checkpoint")
 	}
 	return nil

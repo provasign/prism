@@ -10,9 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
-	"strings"
 
-	"github.com/provasign/grove/pkg/backend"
 	"github.com/provasign/prism/v2/internal/parts/budget"
 )
 
@@ -46,6 +44,12 @@ func (c *CIBase) inventory(repository, base string, reused map[string]bool) erro
 	m := c.Manifest
 	if !valid(base) || c.Snapshot != base || m.Repository != repository || m.Format != format {
 		return errors.New("wrong CI recovery repository or snapshot")
+	}
+	if err := m.validateNative(); err != nil {
+		return err
+	}
+	if err := checkPublication(m); err != nil {
+		return err
 	}
 	id, err := encodeManifest(m, func(data []byte) (string, error) {
 		key := digest(data)
@@ -207,18 +211,12 @@ func (s *Store) ciCopy(ctx context.Context, dst *Store, r receipt, restore bool,
 	if err != nil {
 		return err
 	}
-	expected := backend.Version
-	if m.Java != nil {
-		expected = javaEngine
+	// Only restore older snapshots as parents. Never restore accelerators.
+	if err := checkPublication(m); err != nil {
+		return err
 	}
-	if m.Native != nil {
-		expected += typedEngine
-	}
-	// Restore the last screened generation solely as a publication parent.
-	// The writer must rebuild it from source with the original model kinds.
-	suffix := strings.TrimPrefix(expected, backend.Version)
-	upgrade := restore && (m.Engine == previousEngine753+suffix || m.Engine == previousEngine757+suffix)
-	if (!upgrade && m.Engine != expected) || !filepath.IsAbs(m.Repository) || m.Policy != r.Policy {
+	upgrade := restore && m.needsEngineUpgrade()
+	if m.Engine != m.currentEngine() && !upgrade || !filepath.IsAbs(m.Repository) || m.Policy != r.Policy {
 		return errors.New("incompatible CI checkpoint engine, repository or policy")
 	}
 	refs, err := objectKinds(&m)

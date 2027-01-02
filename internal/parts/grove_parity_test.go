@@ -1,6 +1,7 @@
 package parts
 
 import (
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -102,6 +103,80 @@ func TestGrove753Upgrade(t *testing.T) {
 		m.Engine = previousEngine753 + suffix
 		if !m.needsEngineUpgrade() {
 			t.Fatal(m.Engine)
+		}
+	}
+}
+
+// Exercise actual compiler-backed calls on both paths. The structural test
+// above deliberately disables native analysis. A same-named decoy makes a
+// spurious target visible even if the expected call is also present.
+func TestGroveNativeParity(t *testing.T) {
+	t.Setenv("GOWORK", "off")
+	ctx := t.Context()
+	db, root := setup(t)
+	laptop := t.TempDir()
+	lib := nativeTask{Name: "lib", Language: "go", Package: "example.test/parity/lib", Files: []string{"lib/lib.go"}}
+	app := nativeTask{Name: "app", Language: "go", Package: "example.test/parity/app", Files: []string{"app/app.go"}, Depends: []string{"lib"}}
+	opt := compilerOptions(t, lib, app)
+	for _, dir := range []string{root, laptop} {
+		write(t, dir, "go.mod", "module example.test/parity\n\ngo 1.23\n")
+		write(t, dir, "lib/lib.go", `package lib
+type Number int
+func (n Number) Value() int { return int(n) }
+type Decoy int
+func (n Decoy) Value() int { return -1 }
+func First() Number { return 1 }
+func Second() Number { return 2 }
+`)
+	}
+	enabled := true
+	sqlite, err := grove.Open(ctx, grove.Config{RepoRoot: laptop, NativeAnalyzers: &enabled, OneShot: true})
+	must(t, err)
+	defer func() { must(t, sqlite.Close()) }()
+	type pair struct{ from, to string }
+	calls := func(edges []backend.Edge) map[pair]string {
+		out := map[pair]string{}
+		for _, e := range edges {
+			if e.Type == "calls" {
+				out[pair{e.From, e.To}] = string(e.Source)
+			}
+		}
+		return out
+	}
+	for _, fn := range []string{"First", "Second"} {
+		for _, dir := range []string{root, laptop} {
+			write(t, dir, "app/app.go", `package app
+import alias "example.test/parity/lib"
+func Run() int { return alias.`+fn+`().Value() }
+`)
+		}
+		result, err := sqlite.Index(ctx, laptop)
+		must(t, err)
+		if len(result.Errors) > 0 {
+			t.Fatal(result.Errors)
+		}
+		_, edges, err := sqlite.SnapshotGraph(ctx)
+		must(t, err)
+		want := calls(edges)
+		if len(want) != 2 {
+			t.Fatalf("%s laptop calls: %v", fn, want)
+		}
+		for key, src := range want {
+			if src != "native" {
+				t.Fatalf("laptop analyzer did not resolve %v: %s", key, src)
+			}
+		}
+		r := update(t, db, root, opt)
+		_, m, err := db.Snapshot(r.Snapshot)
+		must(t, err)
+		st, err := db.load(ctx, m, 2)
+		must(t, err)
+		_, dict, err := st.symbols()
+		must(t, err)
+		links, err := st.edges(dict)
+		must(t, err)
+		if got := calls(links); !maps.Equal(got, want) {
+			t.Fatalf("%s CI calls %v, laptop calls %v", fn, got, want)
 		}
 	}
 }

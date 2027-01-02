@@ -20,6 +20,8 @@ import (
 	"github.com/provasign/prism/v2/internal/parts/budget"
 )
 
+const structuralEngine = backend.Version
+
 type Result struct {
 	Native                                        *NativeUpdate `json:",omitempty"`
 	Snapshot                                      string
@@ -450,7 +452,7 @@ func (s *Store) index(ctx context.Context, dir string, opt Options, ciParent *st
 	inv.autoPartition(old.Parts)
 	r.Skipped = inv.Skipped
 	r.Excluded = inv.excluded
-	m := Manifest{Format: format, Policy: inv.Policy, Engine: backend.Version, Repository: dir, Parent: parent, Inventory: inv.fingerprint()}
+	m := Manifest{Format: format, Policy: inv.Policy, Engine: structuralEngine, Repository: dir, Parent: parent, Inventory: inv.fingerprint()}
 	model, err := readJavaModel(ctx, dir, opt.JavaContext, inv)
 	if err != nil {
 		return r, err

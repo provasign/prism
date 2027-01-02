@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"reflect"
 	"slices"
-	"strings"
 
 	"github.com/provasign/grove/pkg/backend"
 	"github.com/provasign/prism/v2/internal/parts/budget"
@@ -204,7 +203,8 @@ func (s *Store) Verify(ctx context.Context, key, dir string, opt Options) error 
 	if err != nil {
 		return err
 	}
-	if !strings.HasPrefix(m.Engine, previousEngine) && !strings.HasPrefix(m.Engine, previousEngine752) {
+	// The first two formats predate automatic partitioning.
+	if base := m.engineBase(); base != previousEngine && base != previousEngine752 {
 		inv.autoPartition(m.Parts)
 	}
 	if inv.Policy != m.Policy || inv.fingerprint() != m.Inventory {

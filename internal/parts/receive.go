@@ -265,6 +265,10 @@ func (s *Store) receive(ctx context.Context, dir, repository string, jobs int, s
 	if err != nil {
 		return tr, err
 	}
+	// Ancestors can predate the receiver. A new offer or upload cannot.
+	if m.Engine != m.currentEngine() {
+		return tr, errors.New("upload requires the current engine")
+	}
 	if m.Parent != pub.Parent || prior.Java != nil && m.Java == nil || prior.Native != nil && m.Native == nil {
 		return tr, errors.New("invalid public history or dropped compiler model")
 	}

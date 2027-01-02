@@ -19,30 +19,62 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/provasign/prism/v2/internal/parts/budget"
-
-	"github.com/provasign/grove/pkg/backend"
 )
 
 //go:embed internal/javac/PartsCompiler.java
 var javaSource []byte
 
-const javaEngine = backend.Version + ";javac-calls/v2"
-const legacyJavaEngine = backend.Version + ";javac-calls/v1"
+const javaEngine = structuralEngine + ";javac-calls/v2"
+const legacyJavaEngine = structuralEngine + ";javac-calls/v1"
 
 const previousEngine = "grove/v0.75.0;structural/v1"
 const previousEngine752 = "grove/v0.75.2;structural/v1"
 const previousEngine757 = "grove/v0.75.7;structural/v1"
 const previousEngine753 = "grove/v0.75.3;structural/v1"
 
-func (m Manifest) needsEngineUpgrade() bool {
-	base, _, _ := strings.Cut(m.Engine, ";javac-calls/")
-	switch strings.TrimSuffix(base, typedEngine) {
-	case previousEngine, previousEngine752, previousEngine753, previousEngine757:
+// Engine epochs identify opaque extractor and resolver builds. Their labels
+// are not ordered. Only the exact running pair is eligible for reuse. The
+// structural and compiler wire formats are checked independently.
+var groveEpochs = regexp.MustCompile(`^grove/extractor=(\d{4}-\d{2}-\d{2})\.[0-9]+;resolver=(\d{4}-\d{2}-\d{2})-language-graph-v[0-9]+(?:-[a-zA-Z0-9]+)*;structural/v1$`)
+
+func validGroveEngine(base string) bool {
+	switch base {
+	case structuralEngine, previousEngine, previousEngine752, previousEngine753, previousEngine757:
 		return true
 	}
-	return false
+	dates := groveEpochs.FindStringSubmatch(base)
+	if dates == nil {
+		return false
+	}
+	for _, date := range dates[1:] {
+		if _, err := time.Parse(time.DateOnly, date); err != nil {
+			return false
+		}
+	}
+	return true
+}
+
+func (m Manifest) engineBase() string {
+	base, _, _ := strings.Cut(m.Engine, ";javac-calls/")
+	return strings.TrimSuffix(base, typedEngine)
+}
+
+func (m Manifest) needsEngineUpgrade() bool {
+	return m.Engine != "" && m.engineBase() != structuralEngine
+}
+
+func (m Manifest) currentEngine() string {
+	name := structuralEngine
+	if m.Java != nil {
+		name = javaEngine
+	}
+	if m.Native != nil {
+		name += typedEngine
+	}
+	return name
 }
 
 // JavaSnapshot holds only immutable object references and coverage metadata.
@@ -80,16 +112,15 @@ func (j *JavaSnapshot) reused() *JavaUpdate {
 
 func (m Manifest) validateEngine() error {
 	j := m.Java
-	if (m.Engine == backend.Version || m.Engine == previousEngine || m.Engine == previousEngine752 || m.Engine == previousEngine753 || m.Engine == previousEngine757) && j == nil {
-		return nil
-	}
-	switch m.Engine {
-	case javaEngine, legacyJavaEngine, previousEngine + ";javac-calls/v1", previousEngine752 + ";javac-calls/v1",
-		previousEngine753 + ";javac-calls/v1", previousEngine753 + ";javac-calls/v2", previousEngine757 + ";javac-calls/v1", previousEngine757 + ";javac-calls/v2":
-	default:
+	base, version, java := strings.Cut(m.Engine, ";javac-calls/")
+	if !validGroveEngine(base) || java != (j != nil) || java && version != "v1" && version != "v2" ||
+		version == "v2" && (base == previousEngine || base == previousEngine752) {
 		return errors.New("incompatible or malformed engine or compiler metadata")
 	}
-	if j == nil || !valid(j.Context) || j.Toolchain == "" || len(j.Targets) == 0 {
+	if j == nil {
+		return nil
+	}
+	if !valid(j.Context) || j.Toolchain == "" || len(j.Targets) == 0 {
 		return errors.New("incompatible or malformed engine or compiler metadata")
 	}
 	seen := map[string]bool{}

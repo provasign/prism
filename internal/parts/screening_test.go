@@ -124,3 +124,37 @@ func TestScreeningSourceContexts(t *testing.T) {
 		t.Fatal("ignored unrelated card number")
 	}
 }
+
+func TestScreeningCredentialContexts(t *testing.T) {
+	for _, tc := range []struct{ name, body string }{
+		{"x.go", `os.Setenv("DB_PASSWORD", "hunter2horse")`},
+		{"x.go", `[]string{"password", "hunter2horse"}`},
+		{"x.go", `flag.String("api-key", "9f8a7b6c5d4e3f2a", "key")`},
+		{"x.go", `login(user, password, "hunter2horse")`},
+		{"x.go", `// staging password = hunter2horse`},
+		{"x.go", `// password: hunter2horse for the staging box`},
+		{"x.py", `os.environ.setdefault('SECRET_KEY', 'hunter2horse')`},
+		{"X.java", `props.setProperty("db.password", "hunter2horse")`},
+		{"x.go", "data := \x60" + `{"kind": "Secret", "data": {"p":"aHVudGVyMg=="}}` + "\x60"},
+		{"x.html", `<p>password: hunter2horse</p>`},
+		{"x.go", `data := "{\"kind\":\"Secret\",\"data\":{\"p\":\"aHVudGVyMg==\"}}"`},
+	} {
+		if !unsafeContent(tc.name, []byte(tc.body)) {
+			t.Errorf("missed %s fixture %q", tc.name, tc.body)
+		}
+	}
+	for _, body := range []string{
+		`os.Setenv("DB_PASSWORD", os.Getenv("OTHER"))`,
+		`flag.String("api-key", "", "read from environment")`,
+		`[]string{"password", "token", "secret"}`,
+		`props.setProperty("db.password", supplied)`,
+		`{"kind":"SecretRef"}`,
+		`[]string{"password", "salt", "method"}`,
+		`// stored under a password: the value is read at runtime`,
+		`strings.ReplaceAll(text, password, "***")`,
+	} {
+		if unsafeContent("x.go", []byte(body)) {
+			t.Errorf("false positive %q", body)
+		}
+	}
+}
