@@ -31,6 +31,11 @@ The first test compares the receiver's cold, warm and recovered snapshots
 with a fresh laptop index. The second requires compiler export data for every
 production package in the roster.
 
+A laptop has a filled dependency cache and a new CI runner has none. Compare
+with an empty one on the CI side (`GRADLE_USER_HOME`, Maven's
+`maven.repo.local`, `GOMODCACHE`): with a shared cache a download that never
+happens goes unnoticed.
+
 Without trust the two sides agree when the laptop is untrusted too
 (`prism untrust`). Against a trusted laptop, calls that depend on build-tool
 classpaths or cgo packages can be missing in CI. `Incomplete` and `Partial`
@@ -43,4 +48,3 @@ name the languages.
 - A change rebuilds the whole graph when compiler passes are on. Reusing the
   passes' results for unchanged packages needs Grove's own incremental state
   in the private checkpoint.
-- No project with a Gradle build has been compared.

@@ -85,6 +85,10 @@ touches withheld files. Maven, Gradle and compiler plugins run any code they
 like, so the choice belongs to whoever writes the pipeline. No file in a
 repository can turn it on. `GROVE_UNTRUSTED=1` turns it off.
 
+Maven, Gradle and Go download what the runner's cache lacks. Prism installs
+no npm, Python or NuGet packages: do that earlier in the job, or calls that
+depend on their types can be missing.
+
 | Job | `-trust-build` |
 | --- | --- |
 | Your own repository, protected branch | yes |
