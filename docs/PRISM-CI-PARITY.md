@@ -11,9 +11,11 @@ Every directed call between files that both sides hold: the pair, its call
 positions, and the source and reason of the evidence. Calls that touch a
 withheld file are left out. A missing symbol counts as a difference.
 
-One difference is meant. CI does not parse a withheld file, so a call found
-from source text alone can be lost when its type is declared in one. Languages
-whose compiler pass resolves calls do not have this gap.
+One difference is meant. CI does not parse a withheld file, so a call that
+only the parser finds can be lost, or stay a guess among several methods of
+that name, when its type is declared in one. Calls that a compiler resolves
+do not have this gap. A large repository has some of each: packages that the
+build tags leave out, or that do not type-check, have the parser's calls only.
 
 `TestTrustedBuildParity` and the `TestGroveScreened` tests run with the
 ordinary suite. For a pinned Go checkout, set `PRISM_PARITY_ROOT`,

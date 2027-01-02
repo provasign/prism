@@ -96,7 +96,10 @@ right to write to the receiver, and should not have it.
 
 Trust changes nothing else. Withheld files stay out of the index: the
 compilers may read them, and what they say about them is dropped before it
-is stored. Screening runs, and the receiver checks every upload and runs no
+is stored. That covers names too. Code can use a withheld type without
+writing its name, which the compiler knows. A word that only withheld files
+contain becomes a numbered stand-in such as `_withheld1`, and a constant's
+value is kept only when admitted code spells it out. Screening runs, and the receiver checks every upload and runs no
 build. The snapshot records the choice, and a store keeps it until a fresh
 checkpoint replaces its history.
 
@@ -126,6 +129,12 @@ removed before parsing and text packing. The settings themselves stay
 private. Configure `.prismignore` on both the builder and receiver for
 additional repository-wide exclusions the receiver must enforce independently.
 The receiver also applies its own root Prism settings during admission.
+
+Some names are private by themselves. Source code is withheld by name only
+where the laptop calls the name sensitive (`credentials.py`, `secrets.go`,
+`id_rsa*`), so `secret.go` and `serviceaccount/types.go` are judged by what
+they contain. Any other file is withheld when its name or a folder above it
+says secret, credential, password, private key, service account and the like.
 
 The content screen is heuristic. It excludes a whole file when a value is
 bound to a name such as `password`, `dbPass` or `api_key`, is passed where a

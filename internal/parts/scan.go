@@ -239,7 +239,7 @@ func scanSelected(ctx context.Context, dir string, opt Options, prior cache, pro
 		if local[parent] == nil {
 			local[parent] = policy.Along(dir, rel, untrackedSetting)
 		}
-		if rules.deny(rel) || !local[parent].Text(rel) || d.Type()&os.ModeSymlink != 0 {
+		if rules.deny(rel, d.IsDir()) || !local[parent].Text(rel) || d.Type()&os.ModeSymlink != 0 {
 			v.denied[rel] = true
 			v.excluded++
 			if d.IsDir() {

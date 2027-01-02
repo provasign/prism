@@ -11,11 +11,12 @@ import (
 	"unicode/utf8"
 
 	"github.com/provasign/prism/v2/internal/policy"
+	"github.com/provasign/prism/v2/internal/sensitive"
 )
 
 // Changes to the built-in screening rules require a new screening version.
 // An old cache must never vouch for input under a different policy.
-const screeningVersion = "screen-8"
+const screeningVersion = "screen-9"
 
 type exclusions struct {
 	settings *policy.Policy
@@ -50,7 +51,7 @@ func screenedInput(root *os.Root, name string) ([]byte, error) {
 		return nil, blocked
 	}
 	for p := name; p != "."; p = path.Dir(p) {
-		if rules.deny(p) {
+		if rules.deny(p, p != name) {
 			return nil, blocked
 		}
 		st, e := root.Lstat(p)
@@ -102,7 +103,8 @@ func readExclusions(root *os.Root) (exclusions, error) {
 
 var privateName = regexp.MustCompile(`(?i)(^|[_.-])(secrets?|credentials?|passwords?|passwd|private[-_]?keys?|api[-_]?keys?|access[-_]?tokens?|service[-_]?accounts?|kubeconfig|id_rsa|id_dsa|id_ecdsa|id_ed25519|keychain|keystore|shadow|confidential|pii)([_.-]|$)`)
 
-func (x exclusions) deny(rel string) bool {
+// deny judges a path by its name. Call it for each directory above a file too.
+func (x exclusions) deny(rel string, dir bool) bool {
 	if !x.settings.Text(rel) || knownToken.MatchString(rel) {
 		return true
 	}
@@ -112,7 +114,7 @@ func (x exclusions) deny(rel string) bool {
 	case "prism.yaml", "prism.yml", ".prismignore", ".aws", ".ssh", ".gnupg", ".kube", ".docker", ".azure", ".config", ".netrc", "_netrc", ".npmrc", ".pypirc", ".envrc", "auth.json", "gradle.properties", "local.properties", "settings.xml", "terraform.tfstate", "terraform.tfvars":
 		return true
 	}
-	if base == ".env" || strings.HasPrefix(base, ".env.") || strings.HasPrefix(base, ".env-") || privateFileName(rel) {
+	if base == ".env" || strings.HasPrefix(base, ".env.") || strings.HasPrefix(base, ".env-") || !dir && privateFileName(rel) {
 		return true
 	}
 	switch path.Ext(base) {
@@ -211,6 +213,9 @@ func unsafeContent(name string, data []byte) bool {
 func unsafeText(name string, near, tokens, digits [][]byte) bool {
 	source := sourceCode(name)
 	for _, text := range near {
+		if source {
+			text = withoutLabels(text)
+		}
 		if source && (sourceSecret(text) || typedLiteral.Match(text)) ||
 			!source && (credentials.Match(text) || assignedValue(text)) || credentialIn(text) {
 			return true
@@ -315,7 +320,7 @@ func sourceSecret(data []byte) bool {
 			continue
 		}
 		// "bearer authentication" is prose. A quote after the word makes it a value.
-		if word, ok := strings.CutPrefix(string(value), "bearer "); ok && strings.Trim(word, "abcdefghijklmnopqrstuvwxyz") == "" &&
+		if word, ok := strings.CutPrefix(lower, "bearer "); ok && strings.Trim(strings.TrimRight(word, "."), "abcdefghijklmnopqrstuvwxyz") == "" &&
 			(hit[1] == len(data) || strings.IndexByte("\"'`", data[hit[1]]) < 0) {
 			continue
 		}
@@ -373,9 +378,18 @@ func sourceLine(data []byte, offset int) []byte {
 // such a directory. Explicit holds always apply to source too.
 var sensitiveName = regexp.MustCompile(`(?i)(^|[/_.-])sensitive([/_.-]|$)`)
 
+// Source code is judged by what it contains, as on the laptop: secret.go and
+// serviceaccount/types.go implement something. Only the names that the laptop
+// calls sensitive too (credentials.py, secrets.go) are enough by themselves.
+// Anything else is private when its name, or a directory above it, says so.
 func privateFileName(rel string) bool {
-	if privateName.MatchString(path.Base(rel)) {
-		return true
+	if ext := strings.ToLower(path.Ext(rel)); sourceCode(rel) && ext != ".html" && ext != ".htm" {
+		return sensitive.ByDefault(rel)
+	}
+	for dir := range strings.SplitSeq(rel, "/") {
+		if privateName.MatchString(dir) {
+			return true
+		}
 	}
 	return sensitiveName.MatchString(rel) && path.Ext(rel) != "" && !sourceCode(rel)
 }

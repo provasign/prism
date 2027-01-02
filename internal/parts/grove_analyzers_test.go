@@ -246,10 +246,12 @@ func TestTrustedBuildParity(t *testing.T) {
 	nativeFixture(t, root)
 	// Both helpers are withheld, one by policy and one for its contents.
 	// Their callers keep their types, and the helpers leave no trace.
-	write(t, root, "payroll/withheld.go", "package payroll\nimport \"example.test/app/lib\"\nfunc ZQPolicy() lib.B { return lib.B{} }\n")
+	// Use of a withheld type does not show its name, which the compiler knows.
+	const holder = "type ZQHolder struct{ ZQRun func() }\nfunc (*ZQHolder) Do(f func()) { f() }\nfunc Hold() *ZQHolder { return nil }\n"
+	write(t, root, "payroll/withheld.go", "package payroll\nimport \"example.test/app/lib\"\nfunc ZQPolicy() lib.B { return lib.B{} }\n"+holder)
 	write(t, root, "lib/lib.go", "package lib\ntype A struct{}\nfunc (A) Hit(){}\ntype B struct{}\nfunc (B) Hit(){}\nfunc New() A{return A{}}\n")
 	write(t, root, "zqsecret.go", "package app\nimport \"example.test/app/lib\"\nconst password = \"hunter2horse9\"\nfunc zqContent() lib.A { type zqInner struct{}; return lib.A{} }\n")
-	write(t, root, "use.go", "package app\nimport \"example.test/app/payroll\"\nfunc One(){ payroll.ZQPolicy().Hit() }\nfunc Two(){ zqContent().Hit() }\n")
+	write(t, root, "use.go", "package app\nimport \"example.test/app/payroll\"\nfunc One(){ payroll.ZQPolicy().Hit() }\nfunc Two(){ zqContent().Hit() }\nfunc back() {}\nfunc Three(){ payroll.Hold().Do(back) }\n")
 	opt := Options{Analyzers: allAnalyzers, TrustBuild: true, Check: true}
 	server := newReceiver(t, "demo", "")
 	dir := ciOutput(t)
@@ -278,7 +280,7 @@ func TestTrustedBuildParity(t *testing.T) {
 	must(t, err)
 	published, err := json.Marshal(st)
 	must(t, err)
-	for _, secret := range []string{"withheld.go", "zqsecret", "zqInner", "::ZQPolicy", "::zqContent", "hunter2"} {
+	for _, secret := range []string{"withheld.go", "zqsecret", "zqInner", "::ZQPolicy", "::zqContent", "hunter2", "ZQHolder", "ZQRun"} {
 		if strings.Contains(string(published), secret) {
 			t.Errorf("published %s", secret)
 		}
@@ -291,7 +293,7 @@ func TestTrustedBuildParity(t *testing.T) {
 	}
 	// A withheld file changes the graph of the others without being in the
 	// inventory. An exact inventory match must not hide that.
-	write(t, root, "payroll/withheld.go", "package payroll\nimport \"example.test/app/lib\"\nfunc ZQPolicy() lib.A { return lib.A{} }\n")
+	write(t, root, "payroll/withheld.go", "package payroll\nimport \"example.test/app/lib\"\nfunc ZQPolicy() lib.A { return lib.A{} }\n"+holder)
 	changed, err := cache.CI(ctx, root, ciOutput(t), CIOptions{Repository: "demo", Base: first.Snapshot, Options: opt})
 	must(t, err)
 	if changed.Unchanged {

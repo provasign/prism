@@ -252,11 +252,11 @@ func TestIgnorePathsAndScreening(t *testing.T) {
 	rules, e := readExclusions(root)
 	must(t, e)
 	for _, name := range []string{"HR/Private.txt", "finance/HR/private.txt", "source/raw", "cases/a.RESTRICTED.md", "nested/.env.local"} {
-		if !rules.deny(name) {
+		if !rules.deny(name, false) {
 			t.Fatal("rule missed", name)
 		}
 	}
-	if rules.deny("hr/public.txt") {
+	if rules.deny("hr/public.txt", false) {
 		t.Fatal("unrelated file excluded")
 	}
 	if unsafeContent("Parser.java", []byte("Token token = parser.nextToken();")) {

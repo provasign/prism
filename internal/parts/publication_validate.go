@@ -19,7 +19,7 @@ func (v *publicationView) allowed(name string) bool {
 		return false
 	}
 	for p := name; p != "."; p = path.Dir(p) {
-		if v.rules.deny(p) {
+		if v.rules.deny(p, p != name) {
 			return false
 		}
 	}
