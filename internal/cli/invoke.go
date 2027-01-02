@@ -131,6 +131,7 @@ func invokeToolText(dir string, r core.Request) (out any, text string, rendered 
 	if err != nil {
 		return nil, "", false, err
 	}
+	h.AnswerBudget = impactAnswerBudget()
 	text, rendered = h.RenderToolText(true, tool, args, out)
 	return out, text, rendered, nil
 }

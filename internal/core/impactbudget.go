@@ -3,6 +3,7 @@ package core
 import (
 	"fmt"
 	"regexp"
+	"strconv"
 	"strings"
 )
 
@@ -44,11 +45,22 @@ func dropImpactEvidence(text string) []string {
 	return kept
 }
 
-func compactImpactText(text string) string { return CompactImpactTextTo(text, impactTextBudget) }
+// compactImpact shortens a change_impact answer once, from the full text, to
+// what the reader's host shows. Once only: the shortened forms are not input
+// for these steps. Until v2.30.4 the CLI shortened to impactTextBudget and then
+// again to the limit of Claude Code's shell; the second time took the files
+// under each folder for evidence and dropped them, and the answer still said
+// that every site is listed (guava ForwardingObject.delegate: 517 sites, 8 left).
+func (h *Handler) compactImpact(text string) string {
+	if h.AnswerBudget > 0 && h.AnswerBudget < impactTextBudget {
+		return compactImpactTextTo(text, h.AnswerBudget)
+	}
+	return compactImpactTextTo(text, impactTextBudget)
+}
 
-// CompactImpactTextTo applies the same site-preserving steps against a caller's
-// budget: the CLI uses a smaller one under hosts that cut shell output sooner.
-func CompactImpactTextTo(text string, budget int) string {
+// compactImpactTextTo gives the longest form that fits. A form that keeps the
+// names is given only when its lists hold as many sites as the headers say.
+func compactImpactTextTo(text string, budget int) string {
 	if len(text) <= budget {
 		return text
 	}
@@ -66,7 +78,8 @@ func CompactImpactTextTo(text string, budget int) string {
 	kept := dropImpactEvidence(text)
 	step1 := strings.Join(kept, "\n")
 	note1 := "// evidence lines omitted to fit one answer; every site is listed\n"
-	if len(step1)+len(note1) <= budget {
+	fits := func(form string) bool { return len(form) <= budget && impactListsWhole(text, form) }
+	if fits(note1 + step1) {
 		return note1 + step1
 	}
 	// Step 1b: the resolved call positions beside each caller repeat editSites.
@@ -78,14 +91,14 @@ func CompactImpactTextTo(text string, budget int) string {
 		}
 		step1 = strings.Join(kept, "\n")
 		note1 = "// evidence lines and the call positions beside callers omitted to fit one answer; every site is listed, every position is in editSites\n"
-		if len(step1)+len(note1) <= budget {
+		if fits(note1 + step1) {
 			return note1 + step1
 		}
 	}
 	// Step 2: group sites per file (path: Name:line ...).
 	grouped := groupImpactSites(kept, siteNames)
 	note2 := "// evidence omitted and sites grouped per file (path: Name:line ...) to fit one answer\n"
-	if len(grouped)+len(note2) <= budget {
+	if fits(note2 + grouped) {
 		return note2 + grouped
 	}
 	// Step 2b: the same rows with each folder written once. A deep package path
@@ -93,23 +106,37 @@ func CompactImpactTextTo(text string, budget int) string {
 	// (jackson JsonSerializer.serialize: 110 files under one 45-character prefix).
 	folders := groupImpactFolders(grouped)
 	note2b := "// evidence omitted and sites grouped per folder, then file (folder/ then file: Name:line ...) to fit one answer\n"
-	if len(folders)+len(note2b) <= budget {
+	if fits(note2b + folders) {
 		return note2b + folders
 	}
+	// Step 2c: and each class once per file: "Forwarding.{size:107 stats:112}".
+	classes := groupImpactFolders(groupImpactClasses(grouped))
+	note2c := "// evidence omitted and sites grouped per folder, file and class (folder/ then file: Class.{name:line ...} ...) to fit one answer\n"
+	if fits(note2c + classes) {
+		return note2c + classes
+	}
+	// Step 2d: a position in editSites without its column. The line finds the
+	// place to edit; a name that is left out costs a search.
+	classes = dropEditColumns(classes)
+	note2d := "// evidence and the columns in editSites omitted and sites grouped per folder, file and class (folder/ then file: Class.{name:line ...} ...) to fit one answer\n"
+	if fits(note2d + classes) {
+		return note2d + classes
+	}
 	// Step 3: per file, line numbers only (path (n): line line ...).
-	lines := groupImpactSites(kept, siteLines)
+	lines := groupImpactFolders(groupImpactSites(kept, siteLines))
 	note3 := "// evidence and caller names omitted to fit one answer: per file, the site count and line numbers\n"
 	if len(lines)+len(note3) <= budget {
 		return note3 + lines
 	}
 	// Step 4: per-file counts.
 	return "// too many sites for one answer: per-file site counts only; change_impact on one name, or search with paths, lists a file's sites\n" +
-		groupImpactSites(kept, siteCounts)
+		groupImpactFolders(groupImpactSites(kept, siteCounts))
 }
 
 // impactFileRow is one file's row in the grouped forms, in editSites
-// ("  dir/F.java (2): 4:9 9:9") or a caller list ("  dir/F.java: A.one:3").
-var impactFileRow = regexp.MustCompile(`^  ([^\s:]+/)([^\s/:]+(?: \(\d+\))?: .*)$`)
+// ("  dir/F.java (2): 4:9 9:9"), a caller list ("  dir/F.java: A.one:3") or
+// counts alone ("  dir/F.java (2)").
+var impactFileRow = regexp.MustCompile(`^  ([^\s:]+/)([^\s/:]+(?:(?: \(\d+\))?: .*| \(\d+\)))$`)
 
 // groupImpactFolders writes a folder shared by several file rows of one list
 // once, with its files indented under it, the layout search answers use. A
@@ -143,6 +170,141 @@ func groupImpactFolders(text string) string {
 	}
 	flush()
 	return strings.Join(out, "\n")
+}
+
+// impactNamedRow is a file's row in the lists that name their sites.
+var impactNamedRow = regexp.MustCompile(`^(  [^\s:]+: )(\S+:\d+.*)$`)
+
+// impactNamedSite is one site of such a row: its name, its line, its notes.
+var impactNamedSite = regexp.MustCompile(`(\S+):(\d+)((?: \(via [^)]*\))?(?: \[[^\]]*\])*)(?: |$)`)
+
+// groupImpactClasses writes the class of sites that follow each other in a
+// file once, and a note that all of them have, like [test], once behind them. A
+// site without a class, or alone in its class, stays as it is.
+func groupImpactClasses(text string) string {
+	lines := strings.Split(text, "\n")
+	for i, l := range lines {
+		row := impactNamedRow.FindStringSubmatch(l)
+		if row == nil {
+			continue
+		}
+		var out []string
+		var held [][2]string // "name:line" and its notes
+		class := ""
+		flush := func() {
+			if len(held) > 0 {
+				out = append(out, class+"."+impactClassSites(held))
+			}
+			class, held = "", nil
+		}
+		for _, m := range impactNamedSite.FindAllStringSubmatch(row[2], -1) {
+			dot := strings.LastIndexByte(m[1], '.')
+			if dot <= 0 || strings.HasSuffix(m[1], ">") { // <anonymous@a.b> and <lambda>
+				flush()
+				out = append(out, m[1]+":"+m[2]+m[3])
+				continue
+			}
+			if c := m[1][:dot]; c != class {
+				flush()
+				class = c
+			}
+			held = append(held, [2]string{m[1][dot+1:] + ":" + m[2], m[3]})
+		}
+		flush()
+		lines[i] = row[1] + strings.Join(out, " ")
+	}
+	return strings.Join(lines, "\n")
+}
+
+func impactClassSites(held [][2]string) string {
+	if len(held) == 1 {
+		return held[0][0] + held[0][1]
+	}
+	shared := held[0][1]
+	for _, h := range held {
+		if h[1] != shared {
+			shared = ""
+		}
+	}
+	parts := make([]string, len(held))
+	for i, h := range held {
+		if parts[i] = h[0]; shared == "" {
+			parts[i] += h[1]
+		}
+	}
+	return "{" + strings.Join(parts, " ") + "}" + shared
+}
+
+var (
+	impactEditPositions = regexp.MustCompile(`^( +[^\s:]+ \(\d+\): )(\d+:\d+(?: \d+:\d+)*)$`)
+	impactColumn        = regexp.MustCompile(`:\d+`)
+)
+
+// dropEditColumns leaves "45 72 77" of "45:40 72:12 77:12" in editSites.
+func dropEditColumns(text string) string {
+	lines := strings.Split(text, "\n")
+	for i, l := range lines {
+		if m := impactEditPositions.FindStringSubmatch(l); m != nil {
+			lines[i] = m[1] + impactColumn.ReplaceAllString(m[2], "")
+		}
+	}
+	return strings.Join(lines, "\n")
+}
+
+var (
+	// impactListHeader is a list's first line, with how many sites it has.
+	impactListHeader = regexp.MustCompile(`^(editSites|declarations|family|callers|supers|declaringTypes) \((\d+)\b`)
+	impactEditRow    = regexp.MustCompile(`^(?:  \S+:|   )\d+:\d+: `) // editSites with the code beside them
+	impactListRow    = regexp.MustCompile(`^ +[^\s:]+(?: \(\d+\))?: (.*)$`)
+	impactRowSite    = regexp.MustCompile(`(?:^| )(?:[^\s\[(]*:)?\d+`)
+	impactSiteNotes  = regexp.MustCompile(` \[[^\]]*\]| \(via [^)]*\)`)
+)
+
+// impactListsWhole reports whether form lists every site that the headers of
+// its lists count. It reads the form as its reader does and knows nothing of
+// how it was made. A list that is short in full already is not form's fault.
+func impactListsWhole(full, form string) bool {
+	was := impactListCounts(full)
+	for name, c := range impactListCounts(form) {
+		if c[1] < c[0] && (was[name][1] == 0 || c[1] < was[name][1]) {
+			return false
+		}
+	}
+	return true
+}
+
+// impactListCounts gives, for each list, the sites its header counts and the
+// sites on the lines below it.
+func impactListCounts(text string) map[string][2]int {
+	out := map[string][2]int{}
+	list, folder := "", false
+	for _, l := range strings.Split(text, "\n") {
+		// Rows are indented twice as far under a folder; elsewhere a line
+		// that far in is evidence.
+		if !strings.HasPrefix(l, "    ") {
+			folder = strings.HasPrefix(l, "  ") && strings.HasSuffix(l, "/")
+		}
+		if !strings.HasPrefix(l, " ") {
+			list = ""
+			if m := impactListHeader.FindStringSubmatch(l); m != nil {
+				list = m[1]
+				n, _ := strconv.Atoi(m[2])
+				out[list] = [2]int{n, 0}
+			}
+			continue
+		}
+		if list == "" {
+			continue
+		}
+		c := out[list]
+		if impactSiteLine.MatchString(l) || impactGroupedSite.MatchString(l) || impactEditRow.MatchString(l) {
+			c[1]++
+		} else if m := impactListRow.FindStringSubmatch(l); m != nil && (folder || !strings.HasPrefix(l, "    ")) {
+			c[1] += len(impactRowSite.FindAllString(impactSiteNotes.ReplaceAllString(m[1], ""), -1))
+		}
+		out[list] = c
+	}
+	return out
 }
 
 type siteForm int

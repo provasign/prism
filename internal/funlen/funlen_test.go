@@ -24,7 +24,6 @@ const maxLines = 150
 var overLimit = map[string]int{
 	"internal/cli.cmdSearch":                              156,
 	"internal/core.Handler.compactSearchBodiesLegacyWith": 171,
-	"internal/core.Handler.impactOtherMentions":           153,
 	"internal/core.Handler.partitionLocalFamiliesCapped":  189,
 	"internal/core.Handler.readRanges":                    174,
 	"internal/core.Handler.rootConsumers":                 165,

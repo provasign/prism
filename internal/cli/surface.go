@@ -365,10 +365,20 @@ func ignoreLocally(projectDir, local string) {
 // (2026-10-18). MCP results have a far higher limit, so only the CLI fits.
 const claudeShellOutputBudget = 28000
 
-// fitShellOutput shortens a text answer for the host shell. change-impact
-// uses the same site-preserving steps as MCP's own budget; other answers are
-// cut at a line boundary with a note saying how much was left out and how to
-// narrow the request.
+// impactAnswerBudget is what a change-impact answer may take under Claude
+// Code, or 0. The renderer shortens to it, keeping every site it can; what the
+// CLI adds afterwards (a repository line, a hint) has the rest of the room.
+func impactAnswerBudget() int {
+	if os.Getenv("CLAUDECODE") == "" {
+		return 0
+	}
+	return claudeShellOutputBudget - 500
+}
+
+// fitShellOutput cuts a text answer for the host shell at a line boundary,
+// with a note saying how much was left out and how to narrow the request.
+// A change-impact answer has been shortened already (impactAnswerBudget) and is
+// cut only when its per-file counts alone are too long.
 func fitShellOutput(op, text string) string {
 	if op == "test-plan" {
 		// An inventory must not silently lose targets or gaps.
@@ -376,9 +386,6 @@ func fitShellOutput(op, text string) string {
 	}
 	if os.Getenv("CLAUDECODE") == "" || len(text) <= claudeShellOutputBudget {
 		return text
-	}
-	if op == "change-impact" {
-		return core.CompactImpactTextTo(text, claudeShellOutputBudget)
 	}
 	note := "\n// prism: answer cut here to stay under Claude Code's 30 KB shell-output limit; %d more bytes not shown — narrow it (fewer terms, --path, or a line range)\n"
 	cut := claudeShellOutputBudget - len(note) - 10

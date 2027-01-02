@@ -71,8 +71,9 @@ func (h *Handler) impactOtherMentions(ctx context.Context, r *grove.ChangeImpact
 	// Other declarations sharing the name: a hit on one of their lines
 	// is labelled with the symbol.
 	otherDecl, otherDecls, resolved := h.otherDeclarations(ctx, leaf, inSet, editKeys)
-	blocks := map[string]map[int]bool{}
-	read := 0
+	undecided := h.undecidedCall(r, leaf, otherDecl, partial)
+	var open []mentionLine
+	kinds := mentionKinds{root: h.Root, blocks: map[string]map[int]bool{}}
 	var code, comments, strs, unconfirmed, related []mentionLine
 	edits := 0
 	for _, hit := range res.Hits {
@@ -97,25 +98,7 @@ func (h *Handler) impactOtherMentions(ctx context.Context, r *grove.ChangeImpact
 			unconfirmed = append(unconfirmed, m)
 			continue
 		}
-		kind := ""
-		switch {
-		case docFileExts[ext], isCommentLineExt(hit.Text, ext):
-			kind = "comment"
-		default:
-			if _, ok := blocks[file]; !ok && read < 1000 {
-				read++
-				blocks[file] = blockCommentLines(filepath.Join(h.Root, file), ext)
-			}
-			t := strings.TrimSpace(hit.Text)
-			switch {
-			case blocks[file] != nil && blocks[file][hit.Line]:
-				kind = "comment"
-			case (ext == ".py" || ext == ".pyi") && (strings.HasPrefix(t, `"""`) || strings.HasPrefix(t, `'''`)):
-				kind = "comment" // a one-line docstring
-			default:
-				kind = mentionKind(hit.Text, leaf, ext)
-			}
-		}
+		kind := kinds.of(hit, file, leaf, ext)
 		switch kind {
 		case "comment":
 			comments = append(comments, m)
@@ -126,10 +109,14 @@ func (h *Handler) impactOtherMentions(ctx context.Context, r *grove.ChangeImpact
 			// is never filed as "something else".
 			strs = append(strs, m)
 		default:
+			if undecided(file, hit.Line, hit.Text) {
+				open = append(open, m)
+				continue
+			}
 			code = append(code, m)
 		}
 	}
-	total := edits + len(unconfirmed) + len(code) + len(strs) + len(comments) + len(related)
+	total := edits + len(open) + len(unconfirmed) + len(code) + len(strs) + len(comments) + len(related)
 	inTests := func(ls []mentionLine) int {
 		n := 0
 		for _, l := range ls {
@@ -163,6 +150,10 @@ func (h *Handler) impactOtherMentions(ctx context.Context, r *grove.ChangeImpact
 			leaf, total, edits, len(unconfirmed), len(code), codeKind, len(strs), len(comments), editTests, inTests(unconfirmed), inTests(code), inTests(strs), inTests(comments)))
 	}
 	out[0] += h.mentionGaps(ctx, leaf, res.Unreadable)
+	if len(open) > 0 {
+		out[0] += fmt.Sprintf(" %d more call it in code the compiler did not resolve, listed below.", len(open))
+		out = append(out, renderMentionGroup(undecidedCallPrefix+leaf+" here, and the compiler did not resolve which one (a use of this one or of another; decide per line)", open, nil)...)
+	}
 	if len(related) > 0 {
 		out[0] += fmt.Sprintf(" %d of them declare a super contract of the queried symbol, listed as related below.", len(related))
 	}
@@ -193,6 +184,81 @@ func (h *Handler) impactOtherMentions(ctx context.Context, r *grove.ChangeImpact
 	out = append(out, renderMentionGroup("string literals naming "+leaf+" (a string may be a use the graph cannot see: generated code, getattr, reflection; decide per line)", strs, nil)...)
 	out = append(out, renderMentionGroup("comments/docs naming "+leaf, comments, nil)...)
 	return out
+}
+
+// mentionKinds tells comments, strings and code apart, reading each file once.
+type mentionKinds struct {
+	root   string
+	blocks map[string]map[int]bool // file -> lines in block comments
+}
+
+func (k *mentionKinds) of(hit textsearch.Hit, file, leaf, ext string) string {
+	if docFileExts[ext] || isCommentLineExt(hit.Text, ext) {
+		return "comment"
+	}
+	if _, ok := k.blocks[file]; !ok && len(k.blocks) < 1000 {
+		k.blocks[file] = blockCommentLines(filepath.Join(k.root, file), ext)
+	}
+	t := strings.TrimSpace(hit.Text)
+	switch {
+	case k.blocks[file] != nil && k.blocks[file][hit.Line]:
+		return "comment"
+	case (ext == ".py" || ext == ".pyi") && (strings.HasPrefix(t, `"""`) || strings.HasPrefix(t, `'''`)):
+		return "comment" // a one-line docstring
+	}
+	return mentionKind(hit.Text, leaf, ext)
+}
+
+const undecidedCallPrefix = "undecided: code calls "
+
+// undecidedScopeBoundary stands for compilerScopeBoundary where such calls are.
+const undecidedScopeBoundary = "Every call the compiler resolved is listed. The calls listed as undecided below are in code it could not resolve: look at those lines, no other search is needed. Not covered: reflection/runtime dispatch and consumers outside this repository."
+
+// undecidedCall tells the lines that call leaf and that nothing decided. The
+// compiler notes each call it resolves, whatever the target. A call it did
+// not get to (code that does not compile, a declaration the index lacks) used
+// to be listed as "naming another" one, beside a claim that every caller is
+// listed (guava Multimap.asMap: FilteredEntryMultimap's own iterator).
+func (h *Handler) undecidedCall(r *grove.ChangeImpactResult, leaf string, otherDecl map[string]string, partial bool) func(file string, line int, text string) bool {
+	never := func(string, int, string) bool { return false }
+	if partial || h.Grove == nil || len(r.Declarations) == 0 || r.Declarations[0].Language != "java" || r.Declarations[0].Kind != "method" {
+		return never
+	}
+	resolved, err := h.Grove.ResolvedCallLines(leaf)
+	if err != nil || len(resolved) == 0 {
+		return never
+	}
+	call := regexp.MustCompile(`(^|[^\pL\pN_$])` + regexp.QuoteMeta(leaf) + `\s*\(|::\s*` + regexp.QuoteMeta(leaf) + `($|[^\pL\pN_$])`)
+	return func(file string, line int, text string) bool {
+		if !strings.HasSuffix(file, ".java") || resolved[file][line] || otherDecl[fmt.Sprintf("%s:%d", file, line)] != "" {
+			return false
+		}
+		return callsNotDeclares(call, text)
+	}
+}
+
+// javaDeclares is what stands before a name that is declared: its type. The
+// index has a declaration at the line of its first annotation, which is not
+// the line that names it.
+var javaDeclares = regexp.MustCompile(`([\pL\pN_$]|[^\s-]>|\])\s+$`)
+
+var javaBeforeCall = regexp.MustCompile(`(^|[^\pL\pN_$])(return|throw|else|do|yield|assert|case|instanceof)\s+$`)
+
+// callsNotDeclares: one of the places where call matches is not a
+// declaration.
+func callsNotDeclares(call *regexp.Regexp, text string) bool {
+	for _, at := range call.FindAllStringIndex(text, -1) {
+		// The match has the character before the name in it.
+		end := at[0]
+		if end < len(text) && end < at[1] && strings.ContainsAny(text[end:end+1], " \t") {
+			end++
+		}
+		before := text[:end]
+		if !javaDeclares.MatchString(before) || javaBeforeCall.MatchString(before) {
+			return true
+		}
+	}
+	return false
 }
 
 func mentionText(text string) string {

@@ -739,6 +739,16 @@ func (c *Client) ChangeImpact(ctx context.Context, query string) (*ChangeImpactR
 	return c.ChangeImpactScoped(ctx, query, "")
 }
 
+// ResolvedCallLines lists, by file, the lines on which a compiler resolved a
+// call of name, to whatever declaration.
+func (c *Client) ResolvedCallLines(name string) (map[string]map[int]bool, error) {
+	e, err := c.requireEngine()
+	if err != nil {
+		return nil, err
+	}
+	return e.ResolvedCallLines(name)
+}
+
 // ChangeImpactScoped is ChangeImpact with an optional declaring-file filter
 // for same-named types in distinct packages.
 func (c *Client) ChangeImpactScoped(ctx context.Context, query, file string) (*ChangeImpactResult, error) {

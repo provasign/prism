@@ -320,9 +320,13 @@ func (h *Handler) attachEditSites(ctx context.Context, out map[string]any, r *gr
 	}
 	out["otherMentions"] = other
 	for _, line := range other {
-		if strings.HasPrefix(line, unsupportedMentionPrefix) {
-			// GAP-09: "I did not look" must not read as "not there".
+		if strings.HasPrefix(line, unsupportedMentionPrefix) || strings.HasPrefix(line, undecidedCallPrefix) {
+			// GAP-09: "I did not look" must not read as "not there", nor
+			// "the compiler could not tell" as "it is another one".
 			out["safeToClaimComplete"] = false
+		}
+		if strings.HasPrefix(line, undecidedCallPrefix) && out["scopeBoundary"] == compilerScopeBoundary {
+			out["scopeBoundary"] = undecidedScopeBoundary
 		}
 	}
 	if out["coverageNote"] == dynamicCallerNote && !strings.Contains(other[0], "not checked") {

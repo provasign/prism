@@ -461,7 +461,7 @@ func (h *Handler) RenderToolText(compact bool, tool string, args map[string]any,
 			// repetitive JSON this server emits (graphtext.go).
 			text, rendered = renderChangeImpactAsText(m)
 			if rendered && compact {
-				text = compactImpactText(text)
+				text = h.compactImpact(text)
 			}
 		case "prism_lookup":
 			// 4.8x measured: the JSON form shipped the body twice

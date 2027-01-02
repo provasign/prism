@@ -125,6 +125,7 @@ func (s *repoToolSession) invoke(r core.Request) (out any, text string, rendered
 	if err != nil {
 		return nil, "", false, err
 	}
+	s.handler.AnswerBudget = impactAnswerBudget()
 	text, rendered = s.handler.RenderToolText(true, tool, call, out)
 	if s.repo == "" && tool == "prism_query" && rendered && strings.Contains(text, "no symbols matched") {
 		// On stdout with the miss, not stderr: an agent that pipes or

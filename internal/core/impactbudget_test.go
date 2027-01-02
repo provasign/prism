@@ -3,6 +3,7 @@ package core
 import (
 	"fmt"
 	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -21,14 +22,14 @@ func impactFixtureText(callers, evidenceLen int) string {
 
 func TestCompactImpactTextKeepsSmallAnswers(t *testing.T) {
 	in := impactFixtureText(20, 40)
-	if got := compactImpactText(in); got != in {
+	if got := compactImpactAnswer(in); got != in {
 		t.Error("an answer under budget must be unchanged")
 	}
 }
 
 func TestCompactImpactTextDropsEvidenceFirst(t *testing.T) {
 	in := impactFixtureText(300, 120) // ~60k with evidence, ~25k without
-	got := compactImpactText(in)
+	got := compactImpactAnswer(in)
 	if len(got) > impactTextBudget || !strings.Contains(got, "evidence lines omitted") {
 		t.Fatalf("step 1 expected, got %d chars:\n%.300s", len(got), got)
 	}
@@ -41,7 +42,7 @@ func TestCompactImpactTextDropsEvidenceFirst(t *testing.T) {
 
 func TestCompactImpactTextGroupsThenCounts(t *testing.T) {
 	in := impactFixtureText(900, 0) // ~80k of bare site lines
-	got := compactImpactText(in)
+	got := compactImpactAnswer(in)
 	if len(got) > impactTextBudget || !strings.Contains(got, "grouped per file") {
 		t.Fatalf("step 2 expected, got %d chars:\n%.300s", len(got), got)
 	}
@@ -50,7 +51,7 @@ func TestCompactImpactTextGroupsThenCounts(t *testing.T) {
 			t.Fatalf("site %d lost in grouping", i)
 		}
 	}
-	big := compactImpactText(impactFixtureText(5000, 0))
+	big := compactImpactAnswer(impactFixtureText(5000, 0))
 	if len(big) > impactTextBudget || !strings.Contains(big, "site count and line numbers") {
 		t.Fatalf("line-number form expected, got %d chars", len(big))
 	}
@@ -59,7 +60,7 @@ func TestCompactImpactTextGroupsThenCounts(t *testing.T) {
 			t.Fatalf("line %d missing from line-number form", n)
 		}
 	}
-	huge := compactImpactText(impactFixtureText(40000, 0))
+	huge := compactImpactAnswer(impactFixtureText(40000, 0))
 	if len(huge) > impactTextBudget || !strings.Contains(huge, "per-file site counts only") {
 		t.Fatalf("counts-only expected, got %d chars", len(huge))
 	}
@@ -78,7 +79,7 @@ func TestCompactImpactTextKeepsGroupedLayoutSites(t *testing.T) {
 			fmt.Fprintf(&b, "      %d: %s\n", i+1, strings.Repeat("y", 60))
 		}
 	}
-	got := compactImpactText(b.String())
+	got := compactImpactAnswer(b.String())
 	if len(got) > impactTextBudget {
 		t.Fatalf("over budget: %d", len(got))
 	}
@@ -105,7 +106,7 @@ func TestCompactImpactShrinksPartitionFirst(t *testing.T) {
 		b.WriteString(fmt.Sprintf("  docs/f.md:%d: %s\n", i+1, strings.Repeat("value ", 10)))
 	}
 	b.WriteString("related (1; NOT in the change set):\n")
-	got := compactImpactText(b.String())
+	got := compactImpactAnswer(b.String())
 	for _, want := range []string{"    a/B.java: 1:2, 3:4", "comments/docs naming value (899): not listed, to fit one answer", "related (1;", "Every line naming value"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("missing %q:\n%s", want, got)
@@ -148,7 +149,7 @@ func TestShortenedImpactKeepsEveryCallerName(t *testing.T) {
 	}
 	grouped := false
 	for budget := len(full) - 1; ; budget -= 50 {
-		got := CompactImpactTextTo(full, budget)
+		got := compactImpactTextTo(full, budget)
 		if strings.Contains(got, "caller names omitted") || strings.Contains(got, "per-file site counts only") {
 			break
 		}
@@ -172,7 +173,7 @@ func TestShortenedImpactKeepsEveryCallerName(t *testing.T) {
 func TestShortenedImpactKeepsTrustNotes(t *testing.T) {
 	text := "editSites (3 in 1 files; every occurrence this change touches, by file as path (count): line:col ...):\n  a.py (3): 4:9 9:9 12:3\n" +
 		"callers (3):\n  a.py:\n    A.one  line 3  [at 4:9]\n    A.two  line 8  [by name at 9:9]\n    A.three  line 11  [test]  [itself calls the change set at 12:3]\n      evidence(" + strings.Repeat("x", 400) + ")\n"
-	got := CompactImpactTextTo(text, len(text)-300)
+	got := compactImpactTextTo(text, len(text)-300)
 	for _, want := range []string{"A.one  line 3", "A.two  line 8  [by name at 9:9]", "A.three  line 11  [test]  [itself calls the change set at 12:3]"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("lost %q:\n%s", want, got)
@@ -201,7 +202,7 @@ func TestShortenedImpactGroupsFoldersBeforeDroppingNames(t *testing.T) {
 	b.WriteString("  One.go  other/One.java:7\nfamilyCompleteness: closed\n")
 	perFile := groupImpactSites(strings.Split(b.String(), "\n"), siteNames)
 
-	got := CompactImpactTextTo(b.String(), len(perFile)-500)
+	got := compactImpactTextTo(b.String(), len(perFile)-500)
 	if !strings.Contains(got, "grouped per folder") || len(got) > len(perFile)-500 {
 		t.Fatalf("folder form expected within budget, got %d characters:\n%.400s", len(got), got)
 	}
@@ -222,5 +223,134 @@ func TestShortenedImpactGroupsFoldersBeforeDroppingNames(t *testing.T) {
 	}
 	if !strings.Contains(got, "  other/One.java (1): 7:3") {
 		t.Error("a folder with one file should keep its full path")
+	}
+}
+
+func compactImpactAnswer(text string) string { return new(Handler).compactImpact(text) }
+
+// whatever the limit, an answer that says it lists the sites lists all of
+// them: read back from each form, the names and lines are those of the full one.
+func TestShortenedImpactListsEverySiteAtEveryBudget(t *testing.T) {
+	const a, c = "src/main/java/com/example/one/", "src/main/java/com/example/two/"
+	type site struct{ file, name, line, notes string }
+	var sites []site
+	for f := 0; f < 30; f++ {
+		dir, class := []string{a, c}[f%2], fmt.Sprintf("Forwarding%d", f)
+		file := dir + class + ".java"
+		for i, name := range []string{class + ".size", class + ".get", class + ".Inner.get", class + ".<anonymous@9:3>.run", class + ".Inner.<lambda@4:1.2>", class, class + ".size"} {
+			s := site{file, name, strconv.Itoa(10 + i*7), ""}
+			if i%3 == 1 {
+				s.notes = "  (via " + class + ")  [test]  [at 4:9, 5:1]"
+			}
+			sites = append(sites, s)
+		}
+	}
+	var b strings.Builder
+	fmt.Fprintf(&b, "// T.m: %d edit site(s)\neditSites (%d in 30 files; every occurrence this change touches, by file as path (count): line:col ...):\n", len(sites), len(sites))
+	for i := 0; i < len(sites); i += 7 {
+		fmt.Fprintf(&b, "  %s (7): 1:1 2:1 3:1 4:1 5:1 6:1 7:1\n", sites[i].file)
+	}
+	fmt.Fprintf(&b, "callers (%d):\n", len(sites))
+	for _, s := range sites {
+		fmt.Fprintf(&b, "  %s  %s:%s%s\n    evidence(%s: x:1)\n", s.name, s.file, s.line, s.notes, strings.Repeat("y", 60))
+	}
+	b.WriteString("familyCompleteness: closed\n")
+	full := b.String()
+	forms := map[string]bool{}
+	for budget := len(full); budget > 500; budget -= 97 {
+		got := compactImpactTextTo(full, budget)
+		note, _, _ := strings.Cut(got, "\n")
+		if budget == len(full) {
+			note = "full"
+		}
+		forms[note] = true
+		if strings.Contains(note, "site counts only") {
+			continue
+		}
+		if strings.Contains(note, "caller names omitted") {
+			// No names, and still every line number ("t" marks a test).
+			nums := regexp.MustCompile(` \d+t?\b`).FindAllString(got[strings.Index(got, "callers (")+10:], -1)
+			if len(nums) != len(sites) || len(got) > budget {
+				t.Fatalf("limit %d: %d line numbers of %d, %d characters", budget, len(nums), len(sites), len(got))
+			}
+			continue
+		}
+		if len(got) > budget {
+			t.Fatalf("limit %d: %d characters", budget, len(got))
+		}
+		if c := impactListCounts(got); c["callers"] != [2]int{len(sites), len(sites)} || c["editSites"] != [2]int{len(sites), len(sites)} {
+			t.Fatalf("limit %d, %s: lists hold %v", budget, note, c)
+		}
+		back := map[string]int{}
+		folder, file := "", ""
+		_, callers, _ := strings.Cut(got, "callers (")
+		for _, l := range strings.Split(callers, "\n")[1:] {
+			if m := impactSiteLine.FindStringSubmatch(l); m != nil {
+				back[m[2]+" "+m[1]+" "+m[3]]++
+				continue
+			}
+			if strings.HasPrefix(l, "  ") && strings.HasSuffix(l, "/") {
+				folder = strings.TrimSpace(l)
+				continue
+			}
+			m := regexp.MustCompile(`^(  (?:  )?)([^\s:]+): (.*)$`).FindStringSubmatch(l)
+			if m == nil {
+				continue
+			}
+			if file = m[2]; len(m[1]) == 4 {
+				file = folder + file
+			}
+			class := ""
+			for _, w := range strings.Fields(impactSiteNotes.ReplaceAllString(m[3], "")) {
+				if i := strings.Index(w, ".{"); i > 0 {
+					class, w = w[:i+1], w[i+2:]
+				}
+				end := strings.HasSuffix(w, "}")
+				w = strings.TrimSuffix(w, "}")
+				i := strings.LastIndexByte(w, ':')
+				back[file+" "+class+w[:i]+" "+w[i+1:]]++
+				if end {
+					class = ""
+				}
+			}
+		}
+		for _, s := range sites {
+			if back[s.file+" "+s.name+" "+s.line] != 1 {
+				t.Fatalf("limit %d, %s: %v is there %d times\n%s", budget, note, s, back[s.file+" "+s.name+" "+s.line], got)
+			}
+		}
+	}
+	if len(forms) < 9 {
+		t.Errorf("forms seen: %v", forms)
+	}
+}
+
+// A form that lost sites is not given with the words that every site is there.
+func TestImpactListsWhole(t *testing.T) {
+	full := "callers (3):\n  A.a  x/A.java:1\n  A.b  x/A.java:2  [test]\n  B.c  x/B.java:3\n"
+	for form, want := range map[string]bool{
+		full: true,
+		"callers (3):\n  x/\n    A.java: A.{a:1 b:2 [test]}\n    B.java: B.c:3\n": true,
+		"callers (3):\n  x/\n": false,
+		"callers (3):\n  x/A.java: A.a:1 A.b:2 [by name at 7:7, 8:8]\n": false,
+	} {
+		if got := impactListsWhole(full, form); got != want {
+			t.Errorf("%v, want %v:\n%s", got, want, form)
+		}
+	}
+}
+
+// The reader's limit is applied to the full answer, once. Shortened to one
+// limit and then to a smaller one, files under a folder were lost.
+func TestImpactIsShortenedOnceToTheReadersLimit(t *testing.T) {
+	text := impactFixtureText(900, 1)
+	for _, limit := range []int{0, 27500, impactTextBudget, 90000} {
+		want := limit
+		if limit == 0 || limit > impactTextBudget {
+			want = impactTextBudget
+		}
+		if got := (&Handler{AnswerBudget: limit}).compactImpact(text); got != compactImpactTextTo(text, want) || strings.Count(got, "to fit one answer") > 1 {
+			t.Errorf("limit %d: %.300s", limit, got)
+		}
 	}
 }

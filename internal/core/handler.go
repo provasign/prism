@@ -29,6 +29,9 @@ type Handler struct {
 	// toolSurface is true when answers go to an MCP client, false for the
 	// CLI: a hint must name the argument the reader can actually pass.
 	toolSurface bool
+	// AnswerBudget is what the host shows of one answer, in characters, when
+	// that is less than the limits of MCP hosts; 0 otherwise.
+	AnswerBudget int
 	// wsStamp is workspace.Stamp when Workspace was loaded. A server runs
 	// for hours; a link added or removed meanwhile must take effect without
 	// a restart.
