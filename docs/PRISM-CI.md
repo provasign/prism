@@ -75,27 +75,23 @@ link fewer calls and do not give the laptop's graph.
 
 ### Trust
 
-By default no build tool of the repository runs. The passes see a private
-copy of the screened files, module downloads are off and no C compiler runs.
-Calls which depend on types from Maven, Gradle or cgo packages can be missing.
-
-`-trust-build` runs the passes in the checkout with its own build tools, as
-Prism does on a laptop. The call graph is then the laptop's, less what
-touches withheld files. Maven, Gradle and compiler plugins run any code they
-like, so the choice belongs to whoever writes the pipeline. No file in a
-repository can turn it on. `GROVE_UNTRUSTED=1` turns it off.
+The repository is trusted, as on a laptop. The passes run in the checkout
+with its own build tools, and the call graph is the laptop's, less what
+touches withheld files. This is the build your pipeline already runs after a
+merge. Run the index job after the merge too: a repository has one index, and
+each upload moves it for everyone.
 
 Maven, Gradle and Go download what the runner's cache lacks. Prism installs
 no npm, Python or NuGet packages: do that earlier in the job, or calls that
 depend on their types can be missing.
 
-| Code | `-trust-build` |
-| --- | --- |
-| Your company's own repositories | yes |
-| Outside code: forks, vendored or imported | no |
-
-Set it once in the shared pipeline template. Run the job after a merge: a
-repository has one index, and each upload moves it for everyone.
+Give `-untrusted` for outside code, such as an imported project that nobody
+in the company reviewed. Maven, Gradle and compiler plugins run any code they
+like. With the flag no build tool of the repository runs, the passes see a
+private copy of the screened files, module downloads are off and no C compiler
+runs. Calls that depend on types from Maven, Gradle or cgo packages can then
+be missing. `GROVE_UNTRUSTED=1` does the same for every job on a runner. No
+file in a repository can change the choice.
 
 Run `ci` and `receive` as two jobs. The job that runs the build needs no
 right to write to the receiver, and should not have it.
@@ -105,8 +101,8 @@ compilers may read them, and what they say about them is dropped before it
 is stored. That covers names too. Code can use a withheld type without
 writing its name, which the compiler knows. A word that only withheld files
 contain becomes a numbered stand-in such as `_withheld1`, and a constant's
-value is kept only when admitted code spells it out. Screening runs, and the receiver checks every upload and runs no
-build. The snapshot records the choice, and a store keeps it until a fresh
+value is kept only when admitted code spells it out. Screening runs, and the
+receiver checks every upload and runs no build. The snapshot records the choice, and a store keeps it until a fresh
 checkpoint replaces its history.
 
 ### Results
@@ -121,7 +117,7 @@ that every target was covered.
 The job prints the reason for each to its error output. A reason can quote
 paths and compiler messages, so it is never stored or uploaded.
 
-Without trust, an exact match of inputs and tools reuses the last graph. A
+With `-untrusted`, an exact match of inputs and tools reuses the last graph. A
 trusted build also depends on installed packages, generated files and
 withheld sources, so it runs every time. If it finds the same graph the job
 still reports `Unchanged` and uploads nothing. Any other change rebuilds the

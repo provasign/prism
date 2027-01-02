@@ -199,7 +199,7 @@ func (s *Store) Verify(ctx context.Context, key, dir string, opt Options) error 
 		return err
 	}
 	if dir != "" && opt.selection() != m.Analyzers {
-		return errors.New("source verification requires the snapshot's -analyzers and -trust-build selection")
+		return errors.New("source verification requires the snapshot's -analyzers and -untrusted selection")
 	}
 	if dir == "" {
 		if opt.Analyzers != "" {

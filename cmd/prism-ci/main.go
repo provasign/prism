@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/signal"
 	"strconv"
+	"strings"
 	"syscall"
 
 	"github.com/provasign/prism/v2/internal/parts"
@@ -21,7 +22,7 @@ const usage = `prism-ci <command> -store DIR [options]
   ci      -repo TREE -repository ID -to NEW_DIR (-plan FILE | -checkpoint | -base PUBLIC_ID) [-recover-from FILE] [index options]
   ci-plan -repository ID [-from OFFER_DIR | -reset-policy]
   ci-base -repository ID
-  index   -repo TREE [-module DIR ...] [-buckets N] [-jobs N] [-check] [-analyzers LIST [-trust-build] | -java-context FILE -native-context FILE] [-resolver] [-memory-mib N]
+  index   -repo TREE [-module DIR ...] [-buckets N] [-jobs N] [-check] [-analyzers LIST [-untrusted] | -java-context FILE -native-context FILE] [-resolver] [-memory-mib N]
   status  [-snapshot ID] [-freshness]
   sync    -to SECOND_STORE [-snapshot ID] [-checkpoint]
   stage   -to NEW_DIR -repository ID [-snapshot LOCAL_ID] [-base PUBLIC_ID]
@@ -31,7 +32,7 @@ const usage = `prism-ci <command> -store DIR [options]
   search  [-snapshot ID] [-path FILE_OR_DIR] [-limit N] TEXT
   callers [-snapshot ID] NAME
   refs    [-snapshot ID] [-kind EDGE] NAME
-  verify  [-snapshot ID] [-repo TREE] [-module DIR ...] [-buckets N] [-analyzers LIST [-trust-build] | -java-context FILE -native-context FILE] [-memory-mib N]
+  verify  [-snapshot ID] [-repo TREE] [-module DIR ...] [-buckets N] [-analyzers LIST [-untrusted] | -java-context FILE -native-context FILE] [-memory-mib N]
 
 Use -repository ID with read commands for an authorized published snapshot.
 Use an external, dedicated store directory. -java-context runs local javac on
@@ -94,6 +95,7 @@ func run(ctx context.Context, args []string) (result error) {
 }
 
 func (c *workerCommand) parse(cmd string, args []string) error {
+	untrusted := false
 	f := flag.NewFlagSet(cmd, flag.ContinueOnError)
 	if cmd == "ci" {
 		c.store = os.Getenv("PRISM_CACHE_DIR")
@@ -147,7 +149,7 @@ func (c *workerCommand) parse(cmd string, args []string) error {
 	if cmd == "index" || cmd == "verify" || cmd == "ci" {
 		f.StringVar(&c.repo, "repo", "", "source checkout")
 		f.StringVar(&c.opt.Analyzers, "analyzers", "", "run Grove's compiler passes: all, or a list such as go,java")
-		f.BoolVar(&c.opt.TrustBuild, "trust-build", false, "let -analyzers run this repository's own build tools, for reviewed code only")
+		f.BoolVar(&untrusted, "untrusted", envTrue("GROVE_UNTRUSTED"), "for outside code: -analyzers runs none of the repository's own build tools")
 		f.StringVar(&c.opt.NativeContext, "native-context", "", "trusted compiler targets for Go, TypeScript/JavaScript, Rust, C and C++")
 		f.StringVar(&c.opt.JavaContext, "java-context", "", "trusted Java compile contexts exported by scripts/parts/java-context.gradle")
 		f.IntVar(&c.opt.Buckets, "buckets", 0, "0 sizes modules automatically, 1..1024 selects fixed buckets per module")
@@ -174,6 +176,9 @@ func (c *workerCommand) parse(cmd string, args []string) error {
 	if err := f.Parse(args); err != nil {
 		return err
 	}
+	// As on a laptop, the repository is the operator's own unless they say
+	// otherwise. A file in it has no say.
+	c.opt.TrustBuild = c.opt.Analyzers != "" && !untrusted
 	need := 0
 	if cmd == "lookup" || cmd == "callers" || cmd == "refs" || cmd == "search" {
 		need = 1
@@ -183,6 +188,15 @@ func (c *workerCommand) parse(cmd string, args []string) error {
 	}
 	c.arg = f.Arg(0)
 	return nil
+}
+
+// envTrue reads a switch by Grove's rules for it.
+func envTrue(name string) bool {
+	switch strings.ToLower(strings.TrimSpace(os.Getenv(name))) {
+	case "1", "true", "yes", "on":
+		return true
+	}
+	return false
 }
 
 func readPlan(file, kind string, limit int64, dest any) error {

@@ -68,7 +68,7 @@ func (o Options) selection() string {
 func (o Options) checkAnalyzers() error {
 	switch {
 	case o.Analyzers == "" && o.TrustBuild:
-		return errors.New("-trust-build requires -analyzers")
+		return errors.New("a trusted build requires -analyzers")
 	case o.Analyzers == "":
 		return nil
 	case !supportedAnalyzers(o.Analyzers):

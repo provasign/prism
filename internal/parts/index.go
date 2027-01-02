@@ -457,7 +457,7 @@ func (s *Store) index(ctx context.Context, dir string, opt Options, ciParent *st
 		return r, err
 	}
 	if old.Analyzers != "" && old.Analyzers != opt.selection() {
-		return r, errors.New("this store requires the previous -analyzers and -trust-build selection")
+		return r, errors.New("this store requires the previous -analyzers and -untrusted selection")
 	}
 	// Preserve the parent pointer and require its models. The new engine
 	// must start with clean facts, resolver pages and compiler evidence.

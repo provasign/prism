@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -33,6 +34,33 @@ func command(t *testing.T, args ...string) map[string]any {
 		t.Fatal(err)
 	}
 	return response
+}
+
+// The repository is the operator's own, as on a laptop, unless the job says
+// it is not.
+func TestAnalyzersTrustTheRepositoryUnlessTold(t *testing.T) {
+	for _, c := range []struct {
+		env, args string
+		want      bool
+	}{
+		{"", "-analyzers all", true},
+		{"0", "-analyzers all", true},
+		{"", "-analyzers all -untrusted", false},
+		{"1", "-analyzers all", false},
+		{" On ", "-analyzers go", false},
+		{"", "", false}, // no compiler pass, nothing to trust
+	} {
+		t.Setenv("GROVE_UNTRUSTED", c.env)
+		for _, cmd := range []string{"index", "ci", "verify"} {
+			var w workerCommand
+			if err := w.parse(cmd, strings.Fields(c.args)); err != nil {
+				t.Fatal(err)
+			}
+			if w.opt.TrustBuild != c.want {
+				t.Errorf("GROVE_UNTRUSTED=%q %s %s: trusted %v", c.env, cmd, c.args, w.opt.TrustBuild)
+			}
+		}
+	}
 }
 
 func TestLocalCLI(t *testing.T) {

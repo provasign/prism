@@ -1,9 +1,9 @@
 # The same call graph on a laptop and in CI
 
 Prism and `prism-ci` parse, resolve and merge with the same Grove code. With
-`-analyzers all -trust-build` they also run the same compiler passes, on the
+`-analyzers all` they also run the same compiler passes, on the
 same checkout, and give the same call graph. See
-[Compiler analysis](PRISM-CI.md#compiler-analysis) for when to allow that.
+[Compiler analysis](PRISM-CI.md#compiler-analysis) for when not to trust a repository.
 
 ## What is compared
 
@@ -42,7 +42,7 @@ with an empty one on the CI side (`GRADLE_USER_HOME`, Maven's
 `maven.repo.local`, `GOMODCACHE`): with a shared cache a download that never
 happens goes unnoticed.
 
-Without trust the two sides agree when the laptop is untrusted too
+With `-untrusted` the two sides agree when the laptop is untrusted too
 (`prism untrust`). Against a trusted laptop, calls that depend on build-tool
 classpaths or cgo packages can be missing in CI. `Incomplete` and `Partial`
 name the languages.
