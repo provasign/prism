@@ -89,11 +89,13 @@ Maven, Gradle and Go download what the runner's cache lacks. Prism installs
 no npm, Python or NuGet packages: do that earlier in the job, or calls that
 depend on their types can be missing.
 
-| Job | `-trust-build` |
+| Code | `-trust-build` |
 | --- | --- |
-| Your own repository, protected branch | yes |
-| Your own repository, unmerged pull request | no |
-| Forks, vendored or imported code | no |
+| Your company's own repositories | yes |
+| Outside code: forks, vendored or imported | no |
+
+Set it once in the shared pipeline template. Run the job after a merge: a
+repository has one index, and each upload moves it for everyone.
 
 Run `ci` and `receive` as two jobs. The job that runs the build needs no
 right to write to the receiver, and should not have it.
