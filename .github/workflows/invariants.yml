@@ -18,7 +18,7 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
   GO_VERSION: "1.26.12"
   GOWORK: "off"
-  RESEARCH_SHA: "c6df51e41df776a18158ceb2e669ae5da4ffbb03"
+  RESEARCH_SHA: "a5169f5b5366f5640a9b9cc181c3d0925e49b69a"
   ASTKIT_DECOY_VERSION: "v0.16.9"
 permissions:
   contents: read
