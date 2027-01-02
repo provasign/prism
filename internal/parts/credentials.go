@@ -214,12 +214,62 @@ func assignedValue(data []byte) bool {
 			at++
 		}
 		value := data[at:]
-		if reference.Match(value) || expression.Match(value) || permission.Match(value) && bytes.HasSuffix(bytes.ToLower(text[:key[1]]), []byte("token")) {
+		name := bytes.ToLower(text[:key[1]])
+		if at > hit[0]+key[1] && !valueFollows(data, hit[0], name, data[hit[0]+key[1]:at], value) {
+			continue
+		}
+		if reference.Match(value) || expression.Match(value) || permission.Match(value) && bytes.HasSuffix(name, []byte("token")) {
 			continue
 		}
 		return true
 	}
 	return false
+}
+
+var (
+	typeName   = regexp.MustCompile(`^(?:string|str|number|int|bool|boolean|null|nil|none|undefined|true|false)\b[^\w.-]*(?:\r?\n|$)`)
+	nestedKey  = regexp.MustCompile(`^([\w.-]+):(?:[ \t\r\n]|$)`)
+	scopedName = regexp.MustCompile(`@[\w.-]+/[\w.-]*$`)
+	authScheme = regexp.MustCompile(`(?i)^(?:bearer|basic|token|digest|sharedkey)[ \t]+`)
+	inserted   = regexp.MustCompile(`\$?\{[^{}\r\n]*\}`)
+	longRun    = regexp.MustCompile(`[A-Za-z0-9+/=_-]{6,}`)
+)
+
+// valueFollows weeds out key-like text in configuration and documents which
+// binds no value: a type, an opened object, a package name, the public half
+// of a .NET assembly name.
+func valueFollows(data []byte, start int, name, operator, value []byte) bool {
+	line := data[bytes.LastIndexByte(data[:start], '\n')+1 : start]
+	switch {
+	case typeName.Match(value),
+		len(value) > 0 && value[0] == '{' && (len(value) == 1 || value[1] == '\n' || value[1] == '\r' || value[1] == '}'),
+		scopedName.Match(line),
+		string(name) == "token" && bytes.HasSuffix(bytes.ToLower(line), []byte("publickey")),
+		string(name) == "token" && bytes.Equal(operator, []byte("> ")):
+		return false
+	}
+	if bytes.IndexByte(operator, '\n') >= 0 {
+		// password: followed by the keys of a nested map.
+		nested := nestedKey.FindSubmatch(value)
+		return nested == nil || string(nested[1]) == "value" || string(nested[1]) == "default"
+	}
+	return true
+}
+
+func lastQuoted(text []byte) string {
+	all := anyQuoted.FindAllSubmatch(text, -1)
+	if len(all) == 0 {
+		return ""
+	}
+	return string(bytes.Join(all[len(all)-1][1:], nil))
+}
+
+// filledAtRuntime reports a template such as `Bearer ${token}` whose fixed
+// part is too short to be a secret.
+func filledAtRuntime(v string) bool {
+	v = authScheme.ReplaceAllString(v, "")
+	rest := inserted.ReplaceAllString(v, " ")
+	return rest != v && !longRun.MatchString(rest)
 }
 
 // ordinaryLiteral recognizes matches of the literal rule which hold no
@@ -244,11 +294,16 @@ func ordinaryLiteral(data []byte, start, end int) bool {
 	}
 	key := assignedKey.FindIndex(data[start:end])
 	name := strings.ToLower(string(data[start : start+key[1]]))
-	if len(value) < 3 || environmentName.Match(value) {
+	if len(value) < 3 || environmentName.Match(value) || filledAtRuntime(string(value)) || bytes.HasSuffix(value, []byte("...")) {
 		return true
 	}
 	if strings.HasPrefix(name, "pass") || name == "pwd" {
 		return false
+	}
+	// Selectors, and the words of a parser or a log format. An issued token
+	// has no blanks, braces or leading underscore.
+	if value[0] == '.' || value[0] == '#' || name == "token" && (value[0] == '_' || bytes.ContainsAny(authScheme.ReplaceAll(value, nil), " {}<>()")) {
+		return true
 	}
 	// secret_key="secret-key" names the setting again.
 	plain := strings.NewReplacer("-", "", "_", "", " ", "")

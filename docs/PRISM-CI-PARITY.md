@@ -11,6 +11,10 @@ Every directed call between files that both sides hold: the pair, its call
 positions, and the source and reason of the evidence. Calls that touch a
 withheld file are left out. A missing symbol counts as a difference.
 
+One difference is meant. CI does not parse a withheld file, so a call found
+from source text alone can be lost when its type is declared in one. Languages
+whose compiler pass resolves calls do not have this gap.
+
 `TestTrustedBuildParity` and the `TestGroveScreened` tests run with the
 ordinary suite. For a pinned Go checkout, set `PRISM_PARITY_ROOT`,
 `PRISM_PARITY_MODEL` (an independent version-1 target roster),
@@ -36,5 +40,4 @@ classpaths or cgo packages can be missing in CI, and `Incomplete` says so.
 - A change rebuilds the whole graph when compiler passes are on. Reusing the
   passes' results for unchanged packages needs Grove's own incremental state
   in the private checkpoint.
-- No C# project has been compared.
-- Gradle and Kotlin projects have not been compared.
+- No project with a Gradle build has been compared.

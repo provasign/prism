@@ -15,7 +15,7 @@ import (
 
 // Changes to the built-in screening rules require a new screening version.
 // An old cache must never vouch for input under a different policy.
-const screeningVersion = "screen-6"
+const screeningVersion = "screen-7"
 
 type exclusions struct {
 	settings *policy.Policy
@@ -237,7 +237,9 @@ func unsafeContent(name string, data []byte) bool {
 			sum += n
 			doubled = !doubled
 		}
-		if nonzero && sum%10 == 0 {
+		// Issuers number their cards from 2 to 6. Limits of integer types and
+		// counting digits also pass the checksum now and then.
+		if nonzero && sum%10 == 0 && v[0] >= '2' && v[0] <= '6' {
 			return true
 		}
 	}
@@ -266,7 +268,12 @@ var userPrefix = regexp.MustCompile(`^[a-zA-Z0-9._-]+@["']`)
 var docURL = regexp.MustCompile(`(?i)^://[a-z0-9_-]+:(?:password|token|passwd|secret)@$`)
 
 func sourceSecret(data []byte) bool {
-	if secretObject.Match(data) || setterLiteral.Match(data) || indexedLiteral.Match(data) ||
+	for _, hit := range setterLiteral.FindAll(data, -1) {
+		if !filledAtRuntime(lastQuoted(hit)) {
+			return true
+		}
+	}
+	if secretObject.Match(data) || indexedLiteral.Match(data) ||
 		goStringLiteral.Match(data) || loginLiteral.Match(data) || passwordProse.Match(data) {
 		return true
 	}
@@ -296,6 +303,11 @@ func sourceSecret(data []byte) bool {
 		if hit[1] < len(data) && data[hit[1]] == '>' && lower == "bearer credential" {
 			continue
 		}
+		// "bearer authentication" is prose. A quote after the word makes it a value.
+		if word, ok := strings.CutPrefix(string(value), "bearer "); ok && strings.Trim(word, "abcdefghijklmnopqrstuvwxyz") == "" &&
+			(hit[1] == len(data) || strings.IndexByte("\"'`", data[hit[1]]) < 0) {
+			continue
+		}
 		if docURL.Match(value) && bytes.HasPrefix(bytes.TrimSpace(sourceLine(data, hit[0])), []byte("//")) {
 			continue
 		}
@@ -308,6 +320,9 @@ func sourceSecret(data []byte) bool {
 			}
 			start := hit[0]
 			if re == literal && ordinaryLiteral(data, start, hit[1]) {
+				continue
+			}
+			if re == headerLiteral && filledAtRuntime(lastQuoted(data[start:hit[1]])) {
 				continue
 			}
 			line := bytes.TrimSpace(sourceLine(data, start))
