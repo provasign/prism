@@ -22,8 +22,9 @@ const format = 4
 // its parent. Readers resolve CURRENT just once and pin that immutable ID.
 type Manifest struct {
 	Analyzers string `json:",omitempty"`
-	// Incomplete names the analyzers that lacked tools, time or types.
-	Incomplete                            []string `json:",omitempty"`
+	// Incomplete names the analyzers that did not finish: their language has
+	// parsed links only. Partial ones finished without some of the types.
+	Incomplete, Partial                   []string `json:",omitempty"`
 	Format                                int
 	Engine, Repository, Parent, Inventory string
 	Policy                                string

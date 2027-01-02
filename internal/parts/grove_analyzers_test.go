@@ -255,7 +255,7 @@ func TestTrustedBuildParity(t *testing.T) {
 	dir := ciOutput(t)
 	first, err := cache.CI(ctx, root, dir, CIOptions{Repository: "demo", Checkpoint: true, Options: opt})
 	must(t, err)
-	if first.Index.Files == 0 || slices.Contains(first.Index.Incomplete, "go") {
+	if first.Index.Files == 0 || slices.Contains(first.Index.Incomplete, "go") || slices.Contains(first.Index.Partial, "go") {
 		t.Fatalf("%+v", first.Index)
 	}
 	if _, err := os.Lstat(filepath.Join(root, ".grove")); !os.IsNotExist(err) {
@@ -320,7 +320,7 @@ func TestUntrustedByDefault(t *testing.T) {
 	if _, err := os.Lstat(ran); err == nil {
 		t.Fatal("ran a repository build tool without trust")
 	}
-	if !slices.Contains(r.Incomplete, "java") {
+	if !slices.Contains(r.Partial, "java") {
 		t.Fatalf("no warning about the skipped build classpath: %+v", r)
 	}
 	for _, opt := range []Options{{TrustBuild: true}, {Analyzers: "go,go"}, {Analyzers: "cobol"}, {Analyzers: allAnalyzers, JavaContext: "x"}} {
@@ -337,17 +337,26 @@ func TestGroveScreenedPartialGo(t *testing.T) {
 	opt := Options{Analyzers: "go"}
 	for _, mode := range []string{"full", "reuse"} {
 		r := update(t, db, root, opt)
-		if !slices.Equal(r.Incomplete, []string{"go"}) || r.Mode != mode {
+		if !slices.Equal(r.Partial, []string{"go"}) || len(r.Incomplete) > 0 || r.Mode != mode {
 			t.Fatalf("expected partial Go warning on %s: %+v", mode, r)
 		}
 	}
 	write(t, root, "prism.yaml", "sensitive_paths: payroll/**\n")
-	if r := update(t, db, root, opt); len(r.Incomplete) > 0 || r.Mode != "full" {
+	if r := update(t, db, root, opt); len(r.Partial) > 0 || r.Mode != "full" {
 		t.Fatalf("expected restored dependency to clear warning: %+v", r)
 	}
 	t.Setenv("PATH", t.TempDir())
 	if _, err := db.Index(t.Context(), root, opt); err == nil {
 		t.Fatal("reused analyzer output with no Go toolchain")
+	}
+	// With all, a dead pass is a warning. It must not look like a partial one.
+	fresh, _ := setup(t)
+	r := update(t, fresh, root, Options{Analyzers: allAnalyzers})
+	if !slices.Contains(r.Incomplete, "go") || slices.Contains(r.Partial, "go") ||
+		!slices.ContainsFunc(r.Notes, func(n string) bool {
+			return strings.HasPrefix(n, "analyzer go did not finish: go executable not found")
+		}) {
+		t.Fatalf("%+v %q", r, r.Notes)
 	}
 }
 
@@ -357,6 +366,8 @@ func TestGroveScreenedCI(t *testing.T) {
 	nativeFixture(t, root)
 	write(t, root, "lib/service.go", "package lib\ntype Service interface { Run() }\n")
 	write(t, root, "use.go", "package app\nimport \"example.test/app/lib\"\nfunc Use(s lib.Service){ s.Run() }\n")
+	// Interfaces that the parser cannot know as such.
+	write(t, root, "derived.go", "package app\nimport \"example.test/app/lib\"\ntype Derived lib.Service\ntype Box[T any] interface{ Get() T }\ntype Numbers Box[int]\nfunc Via(d Derived, n Numbers) int { d.Run(); return n.Get() }\n")
 	write(t, root, "index.d.ts", "export { run } from 'other';\n")
 	server := newReceiver(t, "demo", "")
 	cfg := CIOptions{Repository: "demo", Checkpoint: true, Options: Options{Analyzers: "go"}}
@@ -470,7 +481,7 @@ func TestScreenedRepositoryParity(t *testing.T) {
 		view, err := server.Published(ctx, "demo", r.Snapshot)
 		must(t, err)
 		must(t, view.Verify(ctx, r.Snapshot, "", Options{}))
-		t.Logf("%s excluded=%d skipped=%d Incomplete=%v", phase, r.Index.Excluded, len(r.Index.Skipped), r.Index.Incomplete)
+		t.Logf("%s excluded=%d skipped=%d Incomplete=%v Partial=%v", phase, r.Index.Excluded, len(r.Index.Skipped), r.Index.Incomplete, r.Index.Partial)
 		if trusted {
 			compareTrusted(t, view, root, r.Snapshot)
 		} else {
@@ -585,4 +596,21 @@ func TestScreenedRepositoryCoverage(t *testing.T) {
 		covered++
 	}
 	t.Logf("independent Go compiler coverage %d/%d targets", covered, len(targets))
+}
+
+func TestNoteScreensReason(t *testing.T) {
+	if got := note("analyzer go lacks some types", "a.go:3:4: undefined: lib.Run"); got != "analyzer go lacks some types: a.go:3:4: undefined: lib.Run" {
+		t.Error(got)
+	}
+	if got := note("x", `a.go:3:16: cannot use "correct \"horse" (untyped string constant) as int value`); got != `x: a.go:3:16: cannot use "…" (untyped string constant) as int value` {
+		t.Error(got)
+	}
+	for _, why := range []string{
+		`a.go:3:16: undefined: AKIA` + `Z7QX2LMN4PRS6TUV`,
+		`a.go:3:16: in const dbPassword = 'x9K!` + `2mQ7vR4p'`,
+	} {
+		if got := note("analyzer go lacks some types", why); got != "analyzer go lacks some types" {
+			t.Error(got)
+		}
+	}
 }

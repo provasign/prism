@@ -31,7 +31,8 @@ production package in the roster.
 
 Without trust the two sides agree when the laptop is untrusted too
 (`prism untrust`). Against a trusted laptop, calls that depend on build-tool
-classpaths or cgo packages can be missing in CI, and `Incomplete` says so.
+classpaths or cgo packages can be missing in CI. `Incomplete` and `Partial`
+name the languages.
 
 ## What is left
 

@@ -25,26 +25,34 @@ const (
 	quoted = `\\?[rRuUbBfFlL@$]{0,2}(?:"""|'''|["'\x60])([^"'\x60\r\n]+)["'\x60]`
 )
 
+// A rule with a name matches what follows it. Names are found once, and
+// each rule is tried from there: matching every rule from every byte of a
+// file is an order of magnitude slower.
+var credentialName = regexp.MustCompile(`(?i)(` + passwordName + `)|` + secretName)
+
 type credentialRule struct {
 	match *regexp.Regexp
-	// any accepts ordinary words as the value.
+	// any accepts ordinary words as the value of a password.
 	any bool
 }
 
-var credentialRules = []credentialRule{
+var namedRules = []credentialRule{
 	// password = "…", let password: String? = "…", const PW: &'static str = "…",
 	// char password[] = "…", string Password { get; } = "…"
-	{regexp.MustCompile(`(?i)` + passwordName + declared + bound + quoted), true},
-	{regexp.MustCompile(`(?i)` + secretName + declared + bound + quoted), false},
-	{regexp.MustCompile(shortName + declared + bound + quoted), false},
+	{regexp.MustCompile(`(?i)^` + declared + bound + quoted), true},
 	// #define DB_PASSWORD "…", password "…" (Gradle)
-	{regexp.MustCompile(`(?i)(?:` + passwordName + `|` + secretName + `)[ \t]+` + quoted), false},
+	{regexp.MustCompile(`(?i)^[ \t]+` + quoted), false},
 	// define('DB_PASSWORD', '…'), entry("db.password", "…")
-	{regexp.MustCompile(`(?i)(?:` + passwordName + `|` + secretName + `)["'\x60][ \t]*,[ \t\r\n]*` + quoted), false},
+	{regexp.MustCompile(`(?i)^["'\x60][ \t]*,[ \t\r\n]*` + quoted), false},
 	// 01 WS-PASSWORD PIC X(8) VALUE '…'.
-	{regexp.MustCompile(`(?i)(?:` + passwordName + `|` + secretName + `|\bpw)[ \t]+(?:pic|picture)\b[^"'\r\n]*?\bvalue[ \t]+(?:is[ \t]+)?` + quoted), false},
+	{regexp.MustCompile(`(?i)^[ \t]+(?:pic|picture)\b[^"'\r\n]*?\bvalue[ \t]+(?:is[ \t]+)?` + quoted), false},
+}
+
+var credentialRules = []credentialRule{
+	{regexp.MustCompile(shortName + declared + bound + quoted), false},
+	{regexp.MustCompile(`(?i)\bpw[ \t]+(?:pic|picture)\b[^"'\r\n]*?\bvalue[ \t]+(?:is[ \t]+)?` + quoted), false},
 	// "host=db password=…" and "Server=db;Password=…;"
-	{regexp.MustCompile(`(?i)["'\x60][^"'\x60\r\n]*?\b(?:password|passwd|pwd|pass|account[-_]?key|shared[-_]?access[-_]?key)[ \t]*=[ \t]*([^\s;,"'\x60&()]+)`), false},
+	{connectionValue, false},
 	// An environment or properties line, also inside a longer string.
 	{regexp.MustCompile(`(?im)^[ \t]*(?:export[ \t]+)?[\w.-]*(?:` + passwordName + `|` + secretName + `|[_.-]pass|[_.-]pw)[ \t]?[=:][ \t]?([^\s;,"'\x60()\[\]]+)[ \t]*\r?$`), false},
 }
@@ -57,57 +65,28 @@ var anyQuoted = regexp.MustCompile(`"([^"\r\n]*)"|'([^'\r\n]*)'|` + "`([^`\r\n]*
 // A connection string that names its user carries a real password even when
 // the password is an ordinary word.
 var connectionUser = regexp.MustCompile(`(?i)\b(?:user|username|user id|uid)[ \t]*=`)
-var connectionValue = credentialRules[6].match
-
-// Every rule needs one of these words, in any case.
-var credentialWords = [][]byte{
-	[]byte("pass"), []byte("pw"), []byte("secret"), []byte("token"), []byte("key"),
-	[]byte("auth"), []byte("credential"), []byte("getconnection"), []byte("mysqli"), []byte("mysql_connect"),
-	[]byte("pg_connect"), []byte("pdo"), []byte("login"), []byte("signin"),
-}
-
-// boundCredential looks at the lines around each credential word. Most text
-// has none, and matching every rule against it costs more than parsing it.
-func boundCredential(data []byte) bool {
-	lower := bytes.ToLower(data)
-	if len(lower) != len(data) {
-		lower = data // a letter changed width; the rules ignore case anyway
-	}
-	marked := map[int]bool{}
-	for _, word := range credentialWords {
-		for at := 0; ; {
-			i := bytes.Index(lower[at:], word)
-			if i < 0 {
-				break
-			}
-			start := bytes.LastIndexByte(data[:at+i], '\n') + 1
-			marked[start] = true
-			next := bytes.IndexByte(data[at+i:], '\n')
-			if next < 0 {
-				break
-			}
-			at += i + next + 1
-		}
-	}
-	for start := range marked {
-		// A value may follow its name on a later line, as call arguments do.
-		end := start
-		for range 5 {
-			next := bytes.IndexByte(data[end:], '\n')
-			if next < 0 {
-				end = len(data)
-				break
-			}
-			end += next + 1
-		}
-		if text := data[start:end]; bytes.ContainsAny(text, "\"'`=:") && credentialIn(text) {
-			return true
-		}
-	}
-	return false
-}
+var connectionValue = regexp.MustCompile(`(?i)["'\x60][^"'\x60\r\n]*?\b(?:password|passwd|pwd|pass|account[-_]?key|shared[-_]?access[-_]?key)[ \t]*=[ \t]*([^\s;,"'\x60&()]+)`)
 
 func credentialIn(data []byte) bool {
+	for at := 0; at < len(data); {
+		name := credentialName.FindSubmatchIndex(data[at:])
+		if name == nil {
+			break
+		}
+		rest, password := data[at+name[1]:], name[2] >= 0
+		for _, rule := range namedRules {
+			hit := rule.match.FindSubmatch(rest)
+			if hit == nil {
+				continue
+			}
+			value := strings.TrimSuffix(string(hit[1]), `\`)
+			if generatedValue(value) || rule.any && password && plainValue(value) {
+				return true
+			}
+		}
+		// A longer name can start inside this one: user_password.
+		at += name[0] + 1
+	}
 	for _, rule := range credentialRules {
 		for _, hit := range rule.match.FindAllSubmatchIndex(data, -1) {
 			value := strings.TrimSuffix(string(data[hit[2]:hit[3]]), `\`)
@@ -159,7 +138,7 @@ func plainValue(v string) bool {
 		return false
 	}
 	switch v[0] {
-	case '$', '%', ':', '?', '/', '.', '-', '#', '&', '@':
+	case '$', '%', ':', '?', '/', '.', '-', '#', '&', '@', '*':
 		return false
 	}
 	if environmentName.MatchString(v) {

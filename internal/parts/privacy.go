@@ -15,7 +15,7 @@ import (
 
 // Changes to the built-in screening rules require a new screening version.
 // An old cache must never vouch for input under a different policy.
-const screeningVersion = "screen-7"
+const screeningVersion = "screen-8"
 
 type exclusions struct {
 	settings *policy.Policy
@@ -203,18 +203,36 @@ func unsafeContent(name string, data []byte) bool {
 	if !utf8.Valid(data) || bytes.IndexByte(data, 0) >= 0 {
 		return true
 	}
-	if sourceCode(name) {
-		if sourceSecret(data) || typedLiteral.Match(data) {
-			return true
-		}
-	} else {
-		if knownToken.Match(data) || credentials.Match(data) || assignedValue(data) {
+	near, tokens, digits := screenedText(data)
+	return unsafeText(name, near, tokens, digits)
+}
+
+// unsafeText applies every rule to the lines that could match it.
+func unsafeText(name string, near, tokens, digits [][]byte) bool {
+	source := sourceCode(name)
+	for _, text := range near {
+		if source && (sourceSecret(text) || typedLiteral.Match(text)) ||
+			!source && (credentials.Match(text) || assignedValue(text)) || credentialIn(text) {
 			return true
 		}
 	}
-	if boundCredential(data) {
-		return true
+	for _, text := range tokens {
+		for _, hit := range knownToken.FindAllIndex(text, -1) {
+			// SSH security key algorithm names share the sk- prefix.
+			if !source || !sshAlgorithm.Match(text[hit[0]:]) {
+				return true
+			}
+		}
 	}
+	for _, text := range digits {
+		if credentials.Match(text) && (!source || sourceSecret(text)) || paymentCard(name, text) {
+			return true
+		}
+	}
+	return false
+}
+
+func paymentCard(name string, data []byte) bool {
 	// Module pseudo-versions contain a 14-digit timestamp. An incidental
 	// checksum match in that field is not a payment card number.
 	if path.Base(name) == "go.mod" || path.Base(name) == "go.sum" {
@@ -283,13 +301,6 @@ func sourceSecret(data []byte) bool {
 				return true
 			}
 		}
-	}
-	for _, hit := range knownToken.FindAllIndex(data, -1) {
-		// SSH security key algorithm names share the sk- prefix.
-		if sshAlgorithm.Match(data[hit[0]:]) {
-			continue
-		}
-		return true
 	}
 	for _, hit := range credentials.FindAllIndex(data, -1) {
 		value := data[hit[0]:hit[1]]

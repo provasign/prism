@@ -77,9 +77,11 @@ func (n *NativeSnapshot) report(rebuilt map[string]bool) *NativeUpdate {
 }
 
 func (m Manifest) validateNative() error {
-	for i, name := range m.Incomplete {
-		if !runsAnalyzer(m.Analyzers, name) || !slices.Contains(backend.Analyzers(), name) || i > 0 && m.Incomplete[i-1] >= name {
-			return errors.New("incomplete analysis by an analyzer that did not run")
+	for _, names := range [][]string{m.Incomplete, m.Partial} {
+		for i, name := range names {
+			if !runsAnalyzer(m.Analyzers, name) || !slices.Contains(backend.Analyzers(), name) || i > 0 && names[i-1] >= name {
+				return errors.New("incomplete analysis by an analyzer that did not run")
+			}
 		}
 	}
 	if m.Analyzers != "" {

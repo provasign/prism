@@ -23,6 +23,11 @@ func TestFreshnessCLI(t *testing.T) {
 	for _, op := range []string{"lookup", "callers", "refs", "search"} {
 		r := command(t, op, "-store", store, "hello")
 		f := r["Freshness"].(map[string]any)
+		// A query gives up on the check rather than wait for a busy machine.
+		for try := 0; try < 20 && f["Reason"] == "check-timeout"; try++ {
+			r = command(t, op, "-store", store, "hello")
+			f = r["Freshness"].(map[string]any)
+		}
 		if r["Snapshot"] != snap || f["State"] != "stale" || f["QueryImpact"] != "direct" || f["Paths"] != nil {
 			t.Fatal(r)
 		}

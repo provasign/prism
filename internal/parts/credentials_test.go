@@ -6,6 +6,7 @@ func TestBoundCredentials(t *testing.T) {
 	for _, tc := range []struct{ name, body string }{
 		{"a.go", `const dbPass = "hunter2horse9"`},
 		{"a.go", `const dbPass = "correcthorse"`},
+		{"a.go", `user_password := "correcthorse"`},
 		{"a.go", `var pw = "hunter2horse9"`},
 		{"a.go", `if pw == "hunter2horse9" {`},
 		{"a.go", `db := sql.Open("postgres", "host=db user=app password=hunter2horse9 dbname=x")`},
@@ -65,6 +66,7 @@ func TestBoundCredentials(t *testing.T) {
 		}
 	}
 	for _, tc := range []struct{ name, body string }{
+		{"a.go", `[]string{"*.secret", ".htpasswd", "*.kdbx"}`},
 		{"a.go", `bypass := "stage1mode"`},
 		{"a.go", `status.Passed = "stage1mode"`},
 		{"a.go", `pass := "analysis"`},

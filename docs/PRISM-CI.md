@@ -102,10 +102,15 @@ checkpoint replaces its history.
 
 ### Results
 
-`Incomplete` lists the analyzers that lacked a tool, project files, time or
-some types. With `all` that is a warning; an analyzer you name must finish or
-the job fails. A name missing from the list does not prove that every target
-was covered.
+`Incomplete` lists the analyzers that did not finish, for want of a tool,
+project files or time. Their languages have parsed links only. With `all`
+that is a warning; an analyzer you name must finish or the job fails.
+`Partial` lists the analyzers that finished without some of the types, so
+part of their calls can be missing. A name on neither list does not prove
+that every target was covered.
+
+The job prints the reason for each to its error output. A reason can quote
+paths and compiler messages, so it is never stored or uploaded.
 
 Without trust, an exact match of inputs and tools reuses the last graph. A
 trusted build also depends on installed packages, generated files and

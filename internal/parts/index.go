@@ -23,8 +23,11 @@ import (
 const structuralEngine = backend.Version
 
 type Result struct {
-	Analyzers                                     string        `json:",omitempty"`
-	Incomplete                                    []string      `json:",omitempty"`
+	Analyzers           string   `json:",omitempty"`
+	Incomplete, Partial []string `json:",omitempty"`
+	// Notes says why, for the builder's own log. It can quote paths and
+	// compiler messages, so it is never part of a result or a snapshot.
+	Notes                                         []string      `json:"-"`
 	Native                                        *NativeUpdate `json:",omitempty"`
 	Snapshot                                      string
 	Mode                                          string
@@ -242,7 +245,7 @@ func summarize(name string, u *unit) Part {
 
 func summarizeResult(m Manifest, r *Result) {
 	r.Analyzers = m.Analyzers
-	r.Incomplete = m.Incomplete
+	r.Incomplete, r.Partial = m.Incomplete, m.Partial
 	r.Parts = len(m.Parts)
 	for _, p := range m.Parts {
 		r.Files += p.Files
@@ -650,7 +653,7 @@ func (j indexJob) rebuild(ctx context.Context, r Result) (Result, error) {
 		if err != nil {
 			return r, err
 		}
-		m.Incomplete = r.Incomplete
+		m.Incomplete, m.Partial = r.Incomplete, r.Partial
 	} else {
 		r.Mode = "rebind"
 	}

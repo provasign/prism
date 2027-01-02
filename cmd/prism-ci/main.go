@@ -221,6 +221,13 @@ func (c workerCommand) receive(ctx context.Context, s *parts.Store) (any, error)
 	}{tr, stats}, err
 }
 
+// printNotes tells the job's log why an analyzer fell short.
+func printNotes(r parts.Result) {
+	for _, note := range r.Notes {
+		fmt.Fprintln(os.Stderr, "prism-ci: "+note)
+	}
+}
+
 func (c workerCommand) execute(ctx context.Context, cmd string, s *parts.Store) error {
 	var err error
 	var data any
@@ -261,7 +268,10 @@ func (c workerCommand) execute(ctx context.Context, cmd string, s *parts.Store) 
 				return err
 			}
 		}
-		data, err = s.CI(ctx, c.repo, c.to, config)
+		var r parts.CIResult
+		r, err = s.CI(ctx, c.repo, c.to, config)
+		data = r
+		printNotes(r.Index)
 	case "stage":
 		data, err = s.Stage(ctx, c.to, c.repository, c.snap, c.base)
 	case "receive":
@@ -282,7 +292,10 @@ func (c workerCommand) execute(ctx context.Context, cmd string, s *parts.Store) 
 		if c.repo == "" {
 			return errors.New("index requires -repo")
 		}
-		data, err = s.Index(ctx, c.repo, c.opt)
+		var r parts.Result
+		r, err = s.Index(ctx, c.repo, c.opt)
+		data = r
+		printNotes(r)
 	case "status", "verify":
 		var m parts.Manifest
 		c.snap, m, err = s.Snapshot(c.snap)

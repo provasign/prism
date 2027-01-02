@@ -130,8 +130,8 @@ func (s *Store) QueryFreshness(ctx context.Context, key string, hits []string, s
 	return s.checkWorkspace(ctx, key, false, hits, scope, text)
 }
 
-func (s *Store) checkWorkspace(ctx context.Context, key string, details bool, hits []string, scope string, text bool) Freshness {
-	f := Freshness{State: "unknown"}
+func (s *Store) checkWorkspace(ctx context.Context, key string, details bool, hits []string, scope string, text bool) (f Freshness) {
+	f.State = "unknown"
 	if !details {
 		f.QueryImpact = "unknown"
 	}
@@ -160,10 +160,15 @@ func (s *Store) checkWorkspace(ctx context.Context, key string, details bool, hi
 		f.Reason = "checkout-unavailable"
 		return f
 	}
-	head := gitRef(ctx, dir)
-	if head != (GitRef{}) && (details || head != rec.Indexed) {
-		f.Head = &head
-	}
+	// The scan below runs git as well. Starting a process is slow on some
+	// systems, and a query waits for both.
+	heads := make(chan GitRef, 1)
+	go func() { heads <- gitRef(ctx, dir) }()
+	defer func() {
+		if head := <-heads; head != (GitRef{}) && (details || head != rec.Indexed) {
+			f.Head = &head
+		}
+	}()
 	cached := s.readScanCache()
 	// A recorded zero stamp forces full rediscovery in changedDirs.
 	_, hasRoot := cached.Watch.Paths["."]

@@ -13,6 +13,7 @@ import (
 	"os/exec"
 	"path"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"slices"
 	"strings"
@@ -210,8 +211,8 @@ func materializeScreened(ctx context.Context, src *os.Root, inv inventory, dir s
 
 // Grove can finish a pass with partial type information. Its diagnostics
 // include local paths and source fragments, so publish only the analyzer's
-// name. Absence of a name does not establish per-target compiler coverage.
-func partialPass(name string, diagnostics []string) bool {
+// name and leave the reason to the builder's log. Absence of a name does not establish per-target compiler coverage.
+func missingTypes(name string, diagnostics []string) string {
 	phrases := map[string][]string{
 		"go":    {"type-checked partially", "not type-checked", "did not fully load", "skipped:", "dependency listing failed", "go list -export failed", "go list resolved 0 package"},
 		"java":  {"external types unresolved", "compile error"},
@@ -222,10 +223,22 @@ func partialPass(name string, diagnostics []string) bool {
 		text, ok := strings.CutPrefix(d, name+": ")
 		text = strings.ReplaceAll(text, "(0 compile error", "(no compile problem")
 		if ok && slices.ContainsFunc(phrases, func(p string) bool { return strings.Contains(text, p) }) {
-			return true
+			return strings.Join(strings.Fields(text), " ")
 		}
 	}
-	return false
+	return ""
+}
+
+var quotedText = regexp.MustCompile(`"(?:[^"\\]|\\.)*"?`)
+
+// note adds a reason to what happened. A compiler can quote a literal of a
+// withheld file, and a job's log has more readers than the file.
+func note(what, why string) string {
+	why = quotedText.ReplaceAllString(why, `"…"`)
+	if why == "" || unsafeContent("note.txt", []byte(why)) || unsafeContent("note.go", []byte(why)) {
+		return what
+	}
+	return what + ": " + why
 }
 
 // analyze runs the selected passes. Without trust they see a private copy of
@@ -270,18 +283,19 @@ func (st state) nativePlan(ctx context.Context, root *os.Root, inv inventory, op
 	if err != nil {
 		return empty, fmt.Errorf("%w (%s)", err, strings.Join(pass.Diagnostics, ", "))
 	}
-	r.Incomplete = nil
-	for _, name := range analyzerList(opt.Analyzers) {
+	r.Incomplete, r.Partial, r.Notes = nil, nil, nil
+	for _, name := range slices.Sorted(slices.Values(analyzerList(opt.Analyzers))) {
 		if slices.Contains(pass.Incomplete, name) {
 			if opt.Analyzers != allAnalyzers {
-				return empty, fmt.Errorf("analyzer %s did not complete (%s)", name, strings.Join(pass.Diagnostics, ", "))
+				return empty, errors.New(note("analyzer "+name+" did not finish", pass.Reasons[name]))
 			}
-		} else if !partialPass(name, pass.Diagnostics) {
-			continue
+			r.Incomplete = append(r.Incomplete, name)
+			r.Notes = append(r.Notes, note("analyzer "+name+" did not finish", pass.Reasons[name]))
+		} else if why := missingTypes(name, pass.Diagnostics); why != "" {
+			r.Partial = append(r.Partial, name)
+			r.Notes = append(r.Notes, note("analyzer "+name+" lacks some types", why))
 		}
-		r.Incomplete = append(r.Incomplete, name)
 	}
-	slices.Sort(r.Incomplete)
 	records := make(map[string]*record, len(inv.Files))
 	for _, u := range st {
 		for i := range u.Files {
@@ -309,6 +323,7 @@ func (st state) nativePlan(ctx context.Context, root *os.Root, inv inventory, op
 // ID, without emitting a separate symbol. Materialize only compiler-owned
 // membership edges, after resolution so these never become parser facts.
 // As in Grove's member lookup, the span identifies the declaring interface.
+// The parser calls a type defined from another interface a plain type.
 func (st state) registerGoMethods(edges []backend.Edge, d dictionary) error {
 	type owner struct {
 		file *record
@@ -320,7 +335,7 @@ func (st state) registerGoMethods(edges []backend.Edge, d dictionary) error {
 			f := &u.Files[i]
 			for j := range f.Symbols {
 				s := &f.Symbols[j]
-				if s.Language == "go" && s.Kind == "interface" {
+				if s.Language == "go" && s.Kind != "function" && s.Kind != "method" {
 					interfaces[s.ID] = owner{f, s}
 				}
 			}
