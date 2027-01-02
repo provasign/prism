@@ -22,6 +22,25 @@ func workspaceStatus(t *testing.T, s *Store, key, state string) Freshness {
 	return f
 }
 
+func TestWorkspaceWithoutStamps(t *testing.T) {
+	s, dir := setup(t)
+	write(t, dir, "app.py", "def one(): pass\n")
+	r := update(t, s, dir, Options{})
+	inv, err := scan(t.Context(), dir, Options{})
+	must(t, err)
+	inv.stamps = nil
+	inv.watch.Paths["."] = stamp{}
+	resolved, err := s.sourceDir(dir)
+	must(t, err)
+	s.saveCache(inv, r.Snapshot, resolved)
+	workspaceStatus(t, s, "", "current")
+	write(t, dir, "app.py", "def two(): pass\n")
+	stale := workspaceStatus(t, s, "", "stale")
+	if !reflect.DeepEqual(stale.Paths, &ChangePaths{Modified: []string{"app.py"}}) {
+		t.Fatal(stale.Paths)
+	}
+}
+
 func TestWorkspaceFreshness(t *testing.T) {
 	ctx := t.Context()
 	s, dir := setup(t)

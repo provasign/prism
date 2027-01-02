@@ -53,9 +53,9 @@ func (s *Store) saveCache(inv inventory, snapshot, dir string) {
 func (v inventory) hints() cache {
 	out := make(cache, len(v.Files))
 	for _, f := range v.Files {
-		if st := v.stamps[f.Path]; st != (stamp{}) {
-			out[f.Path] = cachedFile{st, f.Hash}
-		}
+		// Keep the hash for freshness comparisons even when this platform
+		// has no reliable stat identity. A zero stamp never permits reuse.
+		out[f.Path] = cachedFile{v.stamps[f.Path], f.Hash}
 	}
 	return out
 }

@@ -165,7 +165,9 @@ func (s *Store) checkWorkspace(ctx context.Context, key string, details bool, hi
 		f.Head = &head
 	}
 	cached := s.readScanCache()
-	if cached.Snapshot != key || cached.Repository != dir || cached.Files == nil || cached.Watch.Paths["."] == (stamp{}) {
+	// A recorded zero stamp forces full rediscovery in changedDirs.
+	_, hasRoot := cached.Watch.Paths["."]
+	if cached.Snapshot != key || cached.Repository != dir || cached.Files == nil || !hasRoot {
 		f.Reason = "no-matching-scan"
 		return f
 	}

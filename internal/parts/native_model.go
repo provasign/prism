@@ -77,6 +77,19 @@ func (n *NativeSnapshot) report(rebuilt map[string]bool) *NativeUpdate {
 }
 
 func (m Manifest) validateNative() error {
+	for i, name := range m.Incomplete {
+		if !runsAnalyzer(m.Analyzers, name) || !slices.Contains(backend.Analyzers(), name) || i > 0 && m.Incomplete[i-1] >= name {
+			return errors.New("incomplete analysis by an analyzer that did not run")
+		}
+	}
+	if m.Analyzers != "" {
+		var ok bool
+		m.Engine, ok = strings.CutSuffix(m.Engine, analyzerSuffix(m.Analyzers))
+		if !ok || m.Java != nil || m.Native != nil || !supportedAnalyzers(strings.TrimPrefix(m.Analyzers, trustedBuild)) {
+			return errors.New("invalid Grove analyzer metadata")
+		}
+	}
+
 	n := m.Native
 	if n == nil {
 		return m.validateEngine()

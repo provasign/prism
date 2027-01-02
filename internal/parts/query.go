@@ -2,9 +2,11 @@ package parts
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"reflect"
 	"slices"
+	"strings"
 
 	"github.com/provasign/grove/pkg/backend"
 	"github.com/provasign/prism/v2/internal/parts/budget"
@@ -86,11 +88,25 @@ func (s *Store) Query(ctx context.Context, key, name, relation string) (Matches,
 		return out, err
 	}
 	out.FactsRead += len(candidates)
+	// A Go interface method can have both a parsed declaration (I.Run)
+	// and a compiler dispatch endpoint (I#Run). Route through both IDs
+	// but report the parsed declaration and its more precise line once.
+	aliases := map[string]string{}
 	for _, matches := range defs {
 		for _, d := range matches {
 			targets[d.ID] = true
 		}
-		out.Declarations = append(out.Declarations, matches...)
+		for _, d := range matches {
+			if d.Language == "go" && d.Kind == "method" && runsAnalyzer(m.Analyzers, "go") {
+				owner, member, ok := strings.Cut(d.Name, ".")
+				parsed := "sym:" + d.File + "::" + d.Name
+				if ok && d.ID == "sym:"+d.File+"::"+owner+"#"+member && targets[parsed] {
+					aliases[d.ID] = parsed
+					continue
+				}
+			}
+			out.Declarations = append(out.Declarations, d)
+		}
 	}
 	if relation == "" || len(targets) == 0 {
 		return out, nil
@@ -120,6 +136,9 @@ func (s *Store) Query(ctx context.Context, key, name, relation string) (Matches,
 		}
 		for _, e := range edges {
 			if targets[e.To] && (relation == "*" || string(e.Type) == relation) {
+				if id := aliases[e.To]; id != "" {
+					e.To = id
+				}
 				refs[i] = append(refs[i], Reference{p.Name, e.From, e.To, string(e.Type), e.Lines, string(e.Source), string(e.Reason), e.Confidence})
 			}
 		}
@@ -179,7 +198,13 @@ func (s *Store) Verify(ctx context.Context, key, dir string, opt Options) error 
 	if err = checkEdgeOwners(st, dict, nil); err != nil {
 		return err
 	}
+	if dir != "" && opt.selection() != m.Analyzers {
+		return errors.New("source verification requires the snapshot's -analyzers and -trust-build selection")
+	}
 	if dir == "" {
+		if opt.Analyzers != "" {
+			return errors.New("-analyzers requires -repo")
+		}
 		if opt.NativeContext != "" {
 			return fmt.Errorf("-native-context requires -repo")
 		}

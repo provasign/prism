@@ -98,6 +98,9 @@ func (v *publicationView) validateRecords(out any) error {
 			if strings.HasPrefix(e.To, "raw:") && !strings.HasPrefix(e.To, "raw:import:") && !strings.HasPrefix(e.To, "raw:file:") {
 				return errors.New("invalid raw link target")
 			}
+			if file, ok := strings.CutPrefix(e.To, "raw:file:"); ok && !v.allowed(file) {
+				return errors.New("link to an excluded file")
+			}
 		}
 	case *[]Definition:
 		for _, d := range *data {

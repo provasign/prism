@@ -16,16 +16,18 @@ const sources = new Map(Object.entries(files).map(([file, text]) => [root + file
 for (const [i,t] of targets.entries()) {
   if (t.ambient) sources.set("/ambient/" + i + ".d.ts", t.ambient);
 }
-const lib = path.dirname(process.argv[1]);
+// TypeScript spells host paths with forward slashes even on Windows.
+// Keep the virtual source tree POSIX and compare real library paths natively.
+const lib = path.dirname(path.resolve(ts.getDefaultLibFilePath(options)));
 const dirs = new Set();
 for (const file of sources.keys()) {
-  for (let dir = path.dirname(file); dir !== "/"; dir = path.dirname(dir)) dirs.add(dir);
+  for (let dir = path.posix.dirname(file); dir !== "/"; dir = path.posix.dirname(dir)) dirs.add(dir);
 }
-const library = f => path.dirname(f) === lib && /^lib[\w.-]*\.d\.ts$/.test(path.basename(f));
+const library = f => path.dirname(path.resolve(f)) === lib && /^lib[\w.-]*\.d\.ts$/.test(path.basename(f));
 host.getCurrentDirectory = () => root;
 host.fileExists = f => sources.has(f) || (library(f) && fs.existsSync(f));
 host.readFile = f => sources.get(f) ?? (library(f) ? ts.sys.readFile(f) : undefined);
-host.directoryExists = d => dirs.has(d) || d === lib;
+host.directoryExists = d => dirs.has(d) || path.resolve(d) === lib;
 host.getDirectories = () => [];
 host.realpath = f => f;
 host.getSourceFile = (f, version) => {

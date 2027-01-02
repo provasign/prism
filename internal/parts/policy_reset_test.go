@@ -242,7 +242,7 @@ func TestPolicyResetScreeningVersion(t *testing.T) {
 	must(t, err)
 	overlay := filepath.Join(tmp, "overlay.json")
 	must(t, os.WriteFile(overlay, spec, 0600))
-	old := filepath.Join(tmp, "old-ci")
+	old := filepath.Join(tmp, "old-ci.exe")
 	run := func(exe string, args ...string) {
 		t.Helper()
 		out, e := exec.CommandContext(ctx, exe, args...).CombinedOutput()

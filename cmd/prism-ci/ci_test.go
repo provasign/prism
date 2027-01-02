@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"testing"
@@ -31,6 +32,12 @@ func TestCICLI(t *testing.T) {
 	}
 	write("def f(): return 1\n")
 	put(receiver, "access.json", map[string]any{"Repository": "demo", "Readers": []int{os.Geteuid()}, "Writers": []int{os.Geteuid()}})
+	if os.Geteuid() < 0 {
+		if err := run(t.Context(), []string{"ci-plan", "-store", receiver, "-repository", "demo"}); !errors.Is(err, os.ErrPermission) {
+			t.Fatalf("plan without a POSIX identity: %v", err)
+		}
+		return
+	}
 	server := func(name string, args ...string) map[string]any {
 		return command(t, append([]string{name, "-store", receiver, "-repository", "demo"}, args...)...)
 	}

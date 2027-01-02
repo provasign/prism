@@ -5,6 +5,8 @@ import (
 	"github.com/provasign/prism/v2/internal/parts/budget"
 	"os"
 	"path/filepath"
+	"runtime"
+	"strings"
 	"testing"
 )
 
@@ -21,6 +23,13 @@ func TestMemoryBudgetPrecedence(t *testing.T) {
 	store := filepath.Join(t.TempDir(), "db")
 	args := []string{"index", "-store", store, "-repo", repo}
 	t.Setenv("PRISM_PARTS_MEMORY_MIB", "1")
+	if runtime.GOOS != "linux" && runtime.GOOS != "darwin" {
+		if err := run(t.Context(), args); err == nil || !strings.Contains(err.Error(), "memory accounting requires") {
+			t.Fatalf("unsupported memory accounting: %v", err)
+		}
+		command(t, append(args, "-memory-mib", "0")...)
+		return
+	}
 	initial := command(t, append(args, "-memory-mib", "1024")...)["Snapshot"]
 	write("package example\nfunc B() {}\n")
 	if e := run(t.Context(), args); !errors.Is(e, budget.ErrLimit) {

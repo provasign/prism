@@ -64,6 +64,55 @@ to the absolute path of TypeScript's `lib/typescript.js`. With Go, Node,
 Clang and Rust installed, run `python3 -B scripts/parts/toolchains.py` and
 `python3 -B scripts/parts/polyglot.py --all-components`.
 
+## Compiler analysis
+
+`-analyzers` on `index` and `ci` runs the compiler passes a laptop runs when
+it indexes the repository. Give it `all`, or a list: `go`, `js-ts`, `python`,
+`java`, `kotlin`, `rust`, `c-cpp`, `csharp`, `php`. Use the same selection on
+later jobs and on `verify -repo TREE`. Keep it apart from stores made with
+`-java-context` or `-native-context`. Those older, explicit compiler models
+link fewer calls and do not give the laptop's graph.
+
+### Trust
+
+By default no build tool of the repository runs. The passes see a private
+copy of the screened files, module downloads are off and no C compiler runs.
+Calls which depend on types from Maven, Gradle or cgo packages can be missing.
+
+`-trust-build` runs the passes in the checkout with its own build tools, as
+Prism does on a laptop. The call graph is then the laptop's, less what
+touches withheld files. Maven, Gradle and compiler plugins run any code they
+like, so the choice belongs to whoever writes the pipeline. No file in a
+repository can turn it on. `GROVE_UNTRUSTED=1` turns it off.
+
+| Job | `-trust-build` |
+| --- | --- |
+| Your own repository, protected branch | yes |
+| Your own repository, unmerged pull request | no |
+| Forks, vendored or imported code | no |
+
+Run `ci` and `receive` as two jobs. The job that runs the build needs no
+right to write to the receiver, and should not have it.
+
+Trust changes nothing else. Withheld files stay out of the index: the
+compilers may read them, and what they say about them is dropped before it
+is stored. Screening runs, and the receiver checks every upload and runs no
+build. The snapshot records the choice, and a store keeps it until a fresh
+checkpoint replaces its history.
+
+### Results
+
+`Incomplete` lists the analyzers that lacked a tool, project files, time or
+some types. With `all` that is a warning; an analyzer you name must finish or
+the job fails. A name missing from the list does not prove that every target
+was covered.
+
+Without trust, an exact match of inputs and tools reuses the last graph. A
+trusted build also depends on installed packages, generated files and
+withheld sources, so it runs every time. If it finds the same graph the job
+still reports `Unchanged` and uploads nothing. Any other change rebuilds the
+whole graph, even with `-resolver`.
+
 ## Screening and coverage
 
 The worker applies Prism's `sensitive_paths` rules from `prism.yaml` and
@@ -73,12 +122,14 @@ private. Configure `.prismignore` on both the builder and receiver for
 additional repository-wide exclusions the receiver must enforce independently.
 The receiver also applies its own root Prism settings during admission.
 
-The content screen is heuristic. It still excludes whole files on credential
-matches. Mark sensitive code explicitly, even in packages named `sensitive`.
+The content screen is heuristic. It excludes a whole file when a value is
+bound to a name such as `password`, `dbPass` or `api_key`, is passed where a
+known call takes a password, sits in a connection string, or has the shape of
+a provider's token. References such as `${{ github.token }}` and
+`os.environ.get("KEY")` are not values. A secret under an unusual name passes. Mark sensitive code explicitly, even in packages named `sensitive`.
 If a native target includes excluded source, the report counts that target and
 its dependent targets under `Native.ExcludedTargets`. An entirely excluded
-model fails the job. Partial coverage and structural parity do not establish
-equivalence with a laptop's automatic compiler discovery.
+model fails the job.
 
 ## Replace history after a policy change
 
@@ -149,7 +200,7 @@ an approved operation that rechecks the head, waits for old readers, and
 audits completion for replicas, CI caches and backups. Enforce revocation on
 restore. No purge command is implemented.
 
-See the [shared compiler plan](PRISM-CI-PARITY.md) for proposed analyzer work.
+See [the parity checks](PRISM-CI-PARITY.md) for how the graph is compared with a laptop's.
 
 ## Platform limits
 

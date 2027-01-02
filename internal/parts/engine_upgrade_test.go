@@ -76,7 +76,7 @@ func TestCIEngineUpgrade(t *testing.T) {
 	must(t, err)
 	overlay := filepath.Join(tmp, "overlay.json")
 	must(t, os.WriteFile(overlay, mapping, 0600))
-	old := filepath.Join(tmp, "old-ci")
+	old := filepath.Join(tmp, "old-ci.exe")
 	run("go", "build", "-overlay", overlay, "-o", old, "../../cmd/prism-ci")
 
 	for _, models := range []string{"structural", "go", "java", "both"} {

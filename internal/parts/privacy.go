@@ -15,7 +15,7 @@ import (
 
 // Changes to the built-in screening rules require a new screening version.
 // An old cache must never vouch for input under a different policy.
-const screeningVersion = "screen-5"
+const screeningVersion = "screen-6"
 
 type exclusions struct {
 	settings *policy.Policy
@@ -144,11 +144,15 @@ func (x exclusions) deny(rel string) bool {
 
 // Reject the entire file before any parser, graph, text or compiler cache
 // receives it. Never include a matching value or line in diagnostics.
-var knownToken = regexp.MustCompile(`(AKIA|ASIA)[0-9A-Z]{16}|gh[pousr]_[0-9a-zA-Z_]{16,}|github_pat_[0-9a-zA-Z_]{16,}|glpat-[a-zA-Z0-9_-]{12,}|xox[baprs]-[a-zA-Z0-9-]{10,}|\bsk-(proj-|ant-)?[a-zA-Z0-9_-]{16,}|[rs]k_(live|test)_[a-zA-Z0-9]{12,}|AIza[a-zA-Z0-9_-]{30,}|eyJ[a-zA-Z0-9_-]{8,}\.[a-zA-Z0-9_-]{5,}\.[a-zA-Z0-9_-]{5,}|npm_[a-zA-Z0-9]{20,}`)
+var knownToken = regexp.MustCompile(`(AKIA|ASIA)[0-9A-Z]{16}|gh[pousr]_[0-9a-zA-Z_]{16,}|github_pat_[0-9a-zA-Z_]{16,}|glpat-[a-zA-Z0-9_-]{12,}|xox[baprs]-[a-zA-Z0-9-]{10,}|\bsk-(proj-|ant-)?[a-zA-Z0-9_-]{16,}|[rs]k_(live|test)_[a-zA-Z0-9]{12,}|AIza[a-zA-Z0-9_-]{30,}|eyJ[a-zA-Z0-9_-]{8,}\.[a-zA-Z0-9_-]{5,}\.[a-zA-Z0-9_-]{5,}|npm_[a-zA-Z0-9]{20,}` +
+	`|hooks\.slack\.com/services/T[A-Z0-9]{6,}/B[A-Z0-9]{6,}/[a-zA-Z0-9]{16,}|discord(?:app)?\.com/api/webhooks/[0-9]{10,}/[a-zA-Z0-9_-]{30,}` +
+	`|\bSG\.[a-zA-Z0-9_-]{16,}\.[a-zA-Z0-9_-]{16,}|\b(?:AccountKey|SharedAccessKey)=[a-zA-Z0-9+/]{40,}|\bhv[sb]\.[a-zA-Z0-9_-]{24,}|\bhf_[a-zA-Z0-9]{30,}` +
+	`|\bGOCSPX-[a-zA-Z0-9_-]{20,}|\bya29\.[a-zA-Z0-9_-]{20,}|\bdop_v1_[a-f0-9]{40,}|\bshp(?:at|ca|pa|ss)_[a-fA-F0-9]{32}|\bpypi-AgE[a-zA-Z0-9_-]{30,}` +
+	`|\bdapi[a-f0-9]{32}\b|\bwhsec_[a-zA-Z0-9+/]{24,}|\bATATT3[a-zA-Z0-9_=-]{30,}|\b[0-9]{8,10}:AA[a-zA-Z0-9_-]{32,}|AGE-SECRET-KEY-1[A-Z0-9]{50,}`)
 
 const sensitiveKey = `(?i)(?:password|passwd|passphrase|pwd|api[-_ ]?key|secret(?:[-_ ]?(?:key|access[-_ ]?key))?|token|private[-_ ]?key|access[-_ ]?key(?:[-_ ]?id)?|authorization|client[-_ ]?secret|connectionstring|accountkey|ssn|social[-_ ]?security|credit[-_ ]?card|card[-_ ]?number|date[-_ ]?of[-_ ]?birth)`
 
-var credentials = regexp.MustCompile(`(?i)-----BEGIN [A-Z0-9 ]*(PRIVATE KEY|PGP PRIVATE KEY BLOCK)-----|\bbearer\s+[a-z0-9+/_.=~-]{8,}|\bbasic\s+[a-z0-9+/]{10,}={1,2}|://[^\s/@:]+:[^\s/@]+@|\bkind:\s*["']?secret\b|\b[0-9]{3}-[0-9]{2}-[0-9]{4}\b`)
+var credentials = regexp.MustCompile(`(?i)-----BEGIN [A-Z0-9 ]*(PRIVATE KEY|PGP PRIVATE KEY BLOCK)-----|\bbearer\s+[a-z0-9+/_.=~-]{8,}|\bbasic\s+[a-z0-9+/]{10,}={1,2}|://[^\s/@:]+:[^\s/@]+@|://:[^\s/@:$%{<][^\s/@]*@|\bkind:\s*["']?secret\b|\b[0-9]{3}-[0-9]{2}-[0-9]{4}\b`)
 var assignment = regexp.MustCompile(sensitiveKey + `["'\x60\s]*(?:(?:=>|:?=|:)\s*["'\x60]?[^\s"'<,;}\x60]|>\s*[^<\s])`)
 
 // In source, a variable like "token" often represents a parser token.
@@ -204,9 +208,12 @@ func unsafeContent(name string, data []byte) bool {
 			return true
 		}
 	} else {
-		if knownToken.Match(data) || credentials.Match(data) || assignment.Match(data) {
+		if knownToken.Match(data) || credentials.Match(data) || assignedValue(data) {
 			return true
 		}
+	}
+	if boundCredential(data) {
+		return true
 	}
 	// Module pseudo-versions contain a 14-digit timestamp. An incidental
 	// checksum match in that field is not a payment card number.
@@ -300,6 +307,9 @@ func sourceSecret(data []byte) bool {
 				continue
 			}
 			start := hit[0]
+			if re == literal && ordinaryLiteral(data, start, hit[1]) {
+				continue
+			}
 			line := bytes.TrimSpace(sourceLine(data, start))
 			if bytes.HasPrefix(line, []byte("//")) {
 				// In prose, distinguish examples from actual commented-out assignments.

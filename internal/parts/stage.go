@@ -109,7 +109,7 @@ func (s *Store) stage(ctx context.Context, dir, repository, key, base string, re
 	var prior receipt
 	reused := map[string]bool{}
 	if recovery != nil {
-		if m.Parent != "" || m.Policy != recovery.Manifest.Policy ||
+		if m.Parent != "" || m.Policy != recovery.Manifest.Policy || (recovery.Manifest.Analyzers != "" && m.Analyzers != recovery.Manifest.Analyzers) ||
 			(m.Java == nil && recovery.Manifest.Java != nil) || (m.Native == nil && recovery.Manifest.Native != nil) {
 			return result, errors.New("recovery requires the same policy and retained compiler models")
 		}

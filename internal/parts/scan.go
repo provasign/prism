@@ -34,6 +34,11 @@ type Options struct {
 	JavaContext string
 	// NativeContext selects explicit Go and TypeScript compilation units.
 	NativeContext string
+	// Analyzers runs Grove's compiler passes: a comma-separated list, or all.
+	Analyzers string
+	// TrustBuild lets those passes use the checkout and its own build tools,
+	// as Grove does on a laptop. Only the operator of a job may set it.
+	TrustBuild bool
 	// Resolver enables persistent declaration and dependency caches with make.
 	Resolver bool
 }
@@ -43,7 +48,9 @@ type inventory struct {
 	Files    []source
 	Skipped  []string
 	Policy   string
-	Settings string `json:",omitempty"`
+	Support  []source `json:",omitempty"`
+	Compiler string   `json:",omitempty"`
+	Settings string   `json:",omitempty"`
 	excluded int
 	denied   map[string]bool
 	stamps   map[string]stamp
@@ -186,6 +193,7 @@ func scanSelected(ctx context.Context, dir string, opt Options, prior cache, pro
 	// Ignore rules accumulate in walk order. Only parallelize the
 	// metadata reads after pruning and checking symlink destinations.
 	var entries []scanEntry
+	var candidates []string
 	err = filepath.WalkDir(dir, func(abs string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -263,10 +271,13 @@ func scanSelected(ctx context.Context, dir string, opt Options, prior cache, pro
 			return nil
 		}
 		supported := backend.Supported(abs) || searchableDocument(d.Name())
-		if (!supported && !moduleMarker(d.Name())) || filter.FileIgnored(abs) {
+		if !d.Type().IsRegular() || filter.FileIgnored(abs) {
 			return nil
 		}
-		if !d.Type().IsRegular() {
+		if !supported && opt.Analyzers != "" && !opt.TrustBuild {
+			candidates = append(candidates, rel)
+		}
+		if !supported && !moduleMarker(d.Name()) {
 			return nil
 		}
 		entries = append(entries, scanEntry{rel: rel, file: d, supported: supported})
@@ -275,7 +286,11 @@ func scanSelected(ctx context.Context, dir string, opt Options, prior cache, pro
 	if err != nil {
 		return v, err
 	}
-	return v.screenEntries(ctx, root, entries, roots, opt, prior, screened)
+	v, err = v.screenEntries(ctx, root, entries, roots, opt, prior, screened)
+	if err == nil && len(candidates) > 0 {
+		err = v.buildSupport(ctx, root, candidates)
+	}
+	return v, err
 }
 
 type scanEntry struct {
@@ -370,6 +385,9 @@ func (v inventory) screenEntries(ctx context.Context, root *os.Root, entries []s
 			v.excluded++
 			return true
 		})
+	}
+	if err == nil && opt.Analyzers != "" && !opt.TrustBuild {
+		v.Compiler, err = compilerIdentity(ctx, opt.Analyzers)
 	}
 	return v, err
 }

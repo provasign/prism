@@ -280,7 +280,7 @@ func (s *Store) receive(ctx context.Context, dir, repository string, jobs int, s
 	if m.Engine != m.currentEngine() {
 		return tr, errors.New("upload requires the current engine")
 	}
-	if m.Parent != pub.Parent || prior.Java != nil && m.Java == nil || prior.Native != nil && m.Native == nil {
+	if m.Parent != pub.Parent || prior.Analyzers != "" && m.Analyzers != prior.Analyzers || prior.Java != nil && m.Java == nil || prior.Native != nil && m.Native == nil {
 		return tr, errors.New("invalid public history or dropped compiler model")
 	}
 	if m.Settings != "" && !valid(m.Settings) {

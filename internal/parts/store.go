@@ -21,6 +21,9 @@ const format = 4
 // A snapshot's identity is the digest of its complete manifest, including
 // its parent. Readers resolve CURRENT just once and pin that immutable ID.
 type Manifest struct {
+	Analyzers string `json:",omitempty"`
+	// Incomplete names the analyzers that lacked tools, time or types.
+	Incomplete                            []string `json:",omitempty"`
 	Format                                int
 	Engine, Repository, Parent, Inventory string
 	Policy                                string

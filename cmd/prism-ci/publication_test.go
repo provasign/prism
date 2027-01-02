@@ -39,6 +39,12 @@ func TestPublicCLI(t *testing.T) {
 	result := command(t, "stage", "-store", local, "-to", upload, "-repository", "app")
 	grant(false, true)
 	receive := []string{"receive", "-store", server, "-from", upload, "-repository", "app"}
+	if os.Geteuid() < 0 {
+		if err := run(t.Context(), receive); !errors.Is(err, os.ErrPermission) {
+			t.Fatalf("receive without a POSIX identity: %v", err)
+		}
+		return
+	}
 	if command(t, receive...)["Snapshot"] != result["Snapshot"] {
 		t.Fatal("ID mismatch")
 	}

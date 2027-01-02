@@ -21,7 +21,7 @@ const usage = `prism-ci <command> -store DIR [options]
   ci      -repo TREE -repository ID -to NEW_DIR (-plan FILE | -checkpoint | -base PUBLIC_ID) [-recover-from FILE] [index options]
   ci-plan -repository ID [-from OFFER_DIR | -reset-policy]
   ci-base -repository ID
-  index   -repo TREE [-module DIR ...] [-buckets N] [-jobs N] [-check] [-java-context FILE] [-native-context FILE] [-resolver] [-memory-mib N]
+  index   -repo TREE [-module DIR ...] [-buckets N] [-jobs N] [-check] [-analyzers LIST [-trust-build] | -java-context FILE -native-context FILE] [-resolver] [-memory-mib N]
   status  [-snapshot ID] [-freshness]
   sync    -to SECOND_STORE [-snapshot ID] [-checkpoint]
   stage   -to NEW_DIR -repository ID [-snapshot LOCAL_ID] [-base PUBLIC_ID]
@@ -31,7 +31,7 @@ const usage = `prism-ci <command> -store DIR [options]
   search  [-snapshot ID] [-path FILE_OR_DIR] [-limit N] TEXT
   callers [-snapshot ID] NAME
   refs    [-snapshot ID] [-kind EDGE] NAME
-  verify  [-snapshot ID] [-repo TREE] [-module DIR ...] [-buckets N] [-java-context FILE] [-native-context FILE] [-memory-mib N]
+  verify  [-snapshot ID] [-repo TREE] [-module DIR ...] [-buckets N] [-analyzers LIST [-trust-build] | -java-context FILE -native-context FILE] [-memory-mib N]
 
 Use -repository ID with read commands for an authorized published snapshot.
 Use an external, dedicated store directory. -java-context runs local javac on
@@ -75,7 +75,7 @@ func run(ctx context.Context, args []string) (result error) {
 			return errors.New("memory-mib must be an integer in MiB")
 		}
 		var g *budget.Guard
-		ctx, g, err = budget.Start(ctx, mib, c.opt.JavaContext != "" || c.opt.NativeContext != "", func(e error) {
+		ctx, g, err = budget.Start(ctx, mib, c.opt.JavaContext != "" || c.opt.NativeContext != "" || c.opt.Analyzers != "", func(e error) {
 			fmt.Fprintln(os.Stderr, e)
 			os.Exit(75)
 		})
@@ -146,6 +146,8 @@ func (c *workerCommand) parse(cmd string, args []string) error {
 	}
 	if cmd == "index" || cmd == "verify" || cmd == "ci" {
 		f.StringVar(&c.repo, "repo", "", "source checkout")
+		f.StringVar(&c.opt.Analyzers, "analyzers", "", "run Grove's compiler passes: all, or a list such as go,java")
+		f.BoolVar(&c.opt.TrustBuild, "trust-build", false, "let -analyzers run this repository's own build tools, for reviewed code only")
 		f.StringVar(&c.opt.NativeContext, "native-context", "", "trusted compiler targets for Go, TypeScript/JavaScript, Rust, C and C++")
 		f.StringVar(&c.opt.JavaContext, "java-context", "", "trusted Java compile contexts exported by scripts/parts/java-context.gradle")
 		f.IntVar(&c.opt.Buckets, "buckets", 0, "0 sizes modules automatically, 1..1024 selects fixed buckets per module")
@@ -223,7 +225,7 @@ func (c workerCommand) execute(ctx context.Context, cmd string, s *parts.Store) 
 	var err error
 	var data any
 	if c.repository != "" && cmd != "stage" && cmd != "receive" && cmd != "scrub" && cmd != "ci" && cmd != "ci-base" && cmd != "ci-plan" {
-		if c.repo != "" || c.opt.JavaContext != "" || c.opt.NativeContext != "" {
+		if c.repo != "" || c.opt.JavaContext != "" || c.opt.NativeContext != "" || c.opt.Analyzers != "" {
 			return errors.New("published snapshots support offline verification only")
 		}
 		s, err = s.Published(ctx, c.repository, c.snap)

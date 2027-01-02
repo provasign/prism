@@ -23,6 +23,8 @@ import (
 const structuralEngine = backend.Version
 
 type Result struct {
+	Analyzers                                     string        `json:",omitempty"`
+	Incomplete                                    []string      `json:",omitempty"`
 	Native                                        *NativeUpdate `json:",omitempty"`
 	Snapshot                                      string
 	Mode                                          string
@@ -60,6 +62,18 @@ func (s *Store) loadParts(ctx context.Context, m Manifest, jobs int, links bool)
 		out[p.Name] = &units[i]
 	}
 	return out, nil
+}
+
+// Grove's synthetic JS/TS module has no declaration span. Anchor it at
+// the start of its file for one-based public locations.
+func anchorModule(symbols []backend.Symbol) {
+	for i := range symbols {
+		s := &symbols[i]
+		if s.Kind == "module" && s.Name == "<module>" && s.Span.Start == 0 && s.Span.End == 0 &&
+			(s.Language == "typescript" || s.Language == "javascript") {
+			s.Span.Start, s.Span.End = 1, 1
+		}
+	}
 }
 
 func build(ctx context.Context, dir string, inv inventory, prev state, opt Options, r *Result) (state, error) {
@@ -136,6 +150,7 @@ func build(ctx context.Context, dir string, inv inventory, prev state, opt Optio
 				return nil, fmt.Errorf("parse %s: %w", f.Source.Path, result.Err)
 			}
 			f.Symbols = result.Symbols
+			anchorModule(f.Symbols)
 			f.JavaPackageHint = result.JavaPackageHint
 			if old[f.Source.Path].JavaPackageHint != f.JavaPackageHint || !editPolicy().SameDeclarations(old[f.Source.Path].Symbols, f.Symbols) {
 				delta = false
@@ -168,6 +183,12 @@ func build(ctx context.Context, dir string, inv inventory, prev state, opt Optio
 			return nil, err
 		}
 		plan := &backend.Resolution{Symbols: syms, Files: len(inv.Files)}
+		if opt.Analyzers != "" {
+			dict, err = next.nativePlan(ctx, root, inv, opt, plan, r)
+			if err != nil {
+				return nil, err
+			}
+		}
 		if delta {
 			before, ids, err := prev.symbols()
 			if err != nil {
@@ -184,7 +205,13 @@ func build(ctx context.Context, dir string, inv inventory, prev state, opt Optio
 			if meta != nil {
 				r.Mode = "delta"
 			}
-			return next.install(g.EdgesSnapshot(), dict)
+			edges := g.EdgesSnapshot()
+			if runsAnalyzer(opt.Analyzers, "go") {
+				if err := next.registerGoMethods(edges, dict); err != nil {
+					return err
+				}
+			}
+			return next.install(edges, dict)
 		}
 		return plan, nil
 	}
@@ -214,6 +241,8 @@ func summarize(name string, u *unit) Part {
 }
 
 func summarizeResult(m Manifest, r *Result) {
+	r.Analyzers = m.Analyzers
+	r.Incomplete = m.Incomplete
 	r.Parts = len(m.Parts)
 	for _, p := range m.Parts {
 		r.Files += p.Files
@@ -421,6 +450,12 @@ func (s *Store) index(ctx context.Context, dir string, opt Options, ciParent *st
 			return r, errors.New("store belongs to another repository")
 		}
 	}
+	if err := opt.checkAnalyzers(); err != nil {
+		return r, err
+	}
+	if old.Analyzers != "" && old.Analyzers != opt.selection() {
+		return r, errors.New("this store requires the previous -analyzers and -trust-build selection")
+	}
 	// Preserve the parent pointer and require its models. The new engine
 	// must start with clean facts, resolver pages and compiler evidence.
 	migrating := old.needsEngineUpgrade()
@@ -449,10 +484,16 @@ func (s *Store) index(ctx context.Context, dir string, opt Options, ciParent *st
 	if err != nil {
 		return r, err
 	}
-	inv.autoPartition(old.Parts)
+	if opt.Analyzers != "" {
+		inv.autoPartition(nil)
+	} else {
+		inv.autoPartition(old.Parts)
+	}
 	r.Skipped = inv.Skipped
 	r.Excluded = inv.excluded
 	m := Manifest{Format: format, Policy: inv.Policy, Engine: structuralEngine, Repository: dir, Parent: parent, Inventory: inv.fingerprint()}
+	m.Analyzers = opt.selection()
+	m.Engine = m.currentEngine()
 	if inv.Settings != digest(nil) {
 		m.Settings = inv.Settings
 	}
@@ -463,7 +504,7 @@ func (s *Store) index(ctx context.Context, dir string, opt Options, ciParent *st
 	if old.Java != nil && model == nil {
 		return r, errors.New("this store requires -java-context, refusing to drop compiler bindings")
 	}
-	if opt.Resolver {
+	if opt.Resolver && opt.Analyzers == "" {
 		if migrating {
 			r.Resolver = s.readResolver("")
 		} else {
@@ -489,8 +530,16 @@ func (s *Store) index(ctx context.Context, dir string, opt Options, ciParent *st
 		return r, errors.New("store requires -native-context to preserve compiler bindings")
 	}
 	job := indexJob{store: s, dir: dir, opt: opt, old: old, manifest: m, inv: inv, model: model, native: native, ci: ciParent != nil}
-	if old.Inventory == m.Inventory && (model == nil || old.Java != nil && old.Java.Context == model.ID) && (native == nil || old.Native != nil && old.Native.Mapping == 1 && old.Native.Context == native.ID) {
+	// A trusted build also depends on files and tools outside the inventory:
+	// installed packages, generated code, withheld sources. Run it again and
+	// compare what it found.
+	if !opt.TrustBuild && old.Inventory == m.Inventory && (model == nil || old.Java != nil && old.Java.Context == model.ID) && (native == nil || old.Native != nil && old.Native.Mapping == 1 && old.Native.Context == native.ID) {
 		return job.reuse(ctx, r)
+	}
+	if opt.Analyzers != "" {
+		// Compiler-declared symbols can change in untouched consumers. Never
+		// feed those back as parser facts, or reuse a stale declaration page.
+		job.prior, job.old = old, Manifest{}
 	}
 	return job.rebuild(ctx, r)
 }
@@ -501,6 +550,7 @@ type indexJob struct {
 	dir           string
 	opt           Options
 	old, manifest Manifest
+	prior         Manifest // the previous snapshot when old may not be reused
 	inv           inventory
 	model         *javaModel
 	native        *nativeModel
@@ -600,6 +650,7 @@ func (j indexJob) rebuild(ctx context.Context, r Result) (Result, error) {
 		if err != nil {
 			return r, err
 		}
+		m.Incomplete = r.Incomplete
 	} else {
 		r.Mode = "rebind"
 	}
@@ -700,6 +751,11 @@ func (j indexJob) publish(ctx context.Context, m Manifest, next state, r Result)
 		if again.ID != native.ID {
 			return r, errors.New("native compiler inputs changed during indexing")
 		}
+	}
+	if opt.TrustBuild && m.sameContent(j.prior) {
+		r.Mode, r.Snapshot = "reuse", m.Parent
+		s.saveCache(final, m.Parent, dir)
+		return r, nil
 	}
 	saveCaches := func(id string) {
 		s.saveCache(final, id, dir)

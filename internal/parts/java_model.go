@@ -59,6 +59,7 @@ func validGroveEngine(base string) bool {
 
 func (m Manifest) engineBase() string {
 	base, _, _ := strings.Cut(m.Engine, ";javac-calls/")
+	base, _, _ = strings.Cut(base, ";grove-native/")
 	return strings.TrimSuffix(base, typedEngine)
 }
 
@@ -68,6 +69,9 @@ func (m Manifest) needsEngineUpgrade() bool {
 
 func (m Manifest) currentEngine() string {
 	name := structuralEngine
+	if m.Analyzers != "" {
+		return name + analyzerSuffix(m.Analyzers)
+	}
 	if m.Java != nil {
 		name = javaEngine
 	}
@@ -181,7 +185,10 @@ func javaDigest(v any) string {
 }
 
 func jarDigest(name string) (string, error) {
-	if !filepath.IsAbs(name) || !strings.HasSuffix(name, ".jar") || strings.ContainsAny(name, ":\r\n") {
+	volume := filepath.VolumeName(name)
+	if !filepath.IsAbs(name) || !strings.HasSuffix(name, ".jar") ||
+		volume != "" && (len(volume) != 2 || volume[1] != ':') ||
+		strings.ContainsAny(name[len(volume):], ":\r\n"+string(os.PathListSeparator)) {
 		return "", fmt.Errorf("need an absolute local jar path: %q", name)
 	}
 	f, e := os.Open(name)

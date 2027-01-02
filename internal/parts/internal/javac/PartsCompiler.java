@@ -145,14 +145,27 @@ public final class PartsCompiler {
             var tops = task.analyze();
             failOnErrors(errors);
             for (var top : tops) describe(top, "");
-            for (var u : units) collect(u, inputs.relativize(Path.of(u.getSourceFile().toUri())).toString());
+            for (var u : units) {
+                Path relative = inputs.relativize(Path.of(u.getSourceFile().toUri()));
+                collect(u, relative.toString().replace(File.separatorChar, '/'));
+            }
             task.generate();
             failOnErrors(errors);
         }
         Collections.sort(facts);
         Collections.sort(api);
-        Files.write(out.resolve("facts"), facts);
-        Files.write(out.resolve("api"), api);
+        // Snapshot records always use LF, independent of the build host.
+        writeRecords(out.resolve("facts"), facts);
+        writeRecords(out.resolve("api"), api);
+    }
+
+    private static void writeRecords(Path path, List<String> rows) throws IOException {
+        try (var writer = Files.newBufferedWriter(path)) {
+            for (String row : rows) {
+                writer.write(row);
+                writer.write('\n');
+            }
+        }
     }
 
     private static void failOnErrors(DiagnosticCollector<JavaFileObject> errors) throws IOException {
