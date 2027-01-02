@@ -200,3 +200,19 @@ func TestScreeningChangeInventory(t *testing.T) {
 	slices.Sort(withheld)
 	t.Logf("newly withheld (%d) %q", len(withheld), withheld)
 }
+
+func TestOrdinaryCredentialReferences(t *testing.T) {
+	for _, x := range []struct{ file, code string }{
+		{"a.ts", "const f = () => ({ password: userPassword })"},
+		{"a.ts", "const f = () => ({ token: auth.v2 })"},
+		{"a.php", "$this->password = $password"},
+		{"a.php", "$this->token = $token"},
+		{"a.c", "u->password = newpasswd"},
+		{"a.ts", "// Password: required for login"},
+		{"a.py", "# password: optional"},
+	} {
+		if unsafeContent(x.file, []byte(x.code)) {
+			t.Errorf("excluded %s: %s", x.file, x.code)
+		}
+	}
+}

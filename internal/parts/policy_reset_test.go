@@ -143,6 +143,18 @@ func TestPolicyResetSensitivePaths(t *testing.T) {
 	if _, err = server.Receive(ctx, delta, "demo", 2); err == nil {
 		t.Fatal("ordinary delta changed sensitive policy")
 	}
+	// No manual policy change on the receiver. Reopening it must not
+	// resurrect the previous head or any ancestor.
+	reopened, err := Open(server.dir)
+	must(t, err)
+	for _, key := range []string{"", first.Snapshot, second.Snapshot} {
+		if _, e := reopened.Published(ctx, "demo", key); !errors.Is(e, os.ErrPermission) {
+			t.Fatalf("old ID reachable: %s, %v", key, e)
+		}
+	}
+	if _, e := pinned.Search(ctx, "", "PayrollMarker", "", 10); !errors.Is(e, os.ErrPermission) {
+		t.Fatal("stale reader", e)
+	}
 	// A trusted administrator tightens the receiver independently of CI.
 	write(t, server.dir, "prism.yaml", setting)
 	if _, err = server.CIPlan(ctx, "demo", ""); err == nil {
@@ -271,5 +283,45 @@ func TestPolicyResetScreeningVersion(t *testing.T) {
 	must(t, err)
 	if head.Snapshot != result.Snapshot || head.Manifest.Parent != "" {
 		t.Fatal(head)
+	}
+}
+
+func TestPolicySuspendsOnCIOffer(t *testing.T) {
+	ctx := t.Context()
+	cache, server, seed := seedCI(t)
+	tree := ciTree(t, 1)
+	write(t, tree, "prism.yaml", "sensitive_paths: lib/**\n")
+	cfg, err := server.CIPlan(ctx, "demo", "")
+	must(t, err)
+	dir := ciOutput(t)
+	next, err := cache.CI(ctx, tree, dir, CIOptions{Repository: "demo", Plan: &cfg})
+	must(t, err)
+	offer := t.TempDir()
+	offerFiles(t, dir, offer, next.Offer)
+	if _, e := server.CIPlan(ctx, "demo", offer); e == nil || !strings.Contains(e.Error(), "suspended") {
+		t.Fatal(e)
+	}
+	if _, e := server.Published(ctx, "demo", seed.Snapshot); !errors.Is(e, os.ErrPermission) {
+		t.Fatal(e)
+	}
+	if _, e := server.CIBase(ctx, "demo"); !errors.Is(e, os.ErrPermission) {
+		t.Fatal(e)
+	}
+	old, err := server.ResetBase(ctx, "demo")
+	must(t, err)
+	if old != seed.Snapshot {
+		t.Fatal(old)
+	}
+	full := ciOutput(t)
+	_, err = cache.CI(ctx, tree, full, CIOptions{Repository: "demo", Checkpoint: true})
+	must(t, err)
+	_, err = server.ResetPolicy(ctx, full, "demo", old, 2)
+	must(t, err)
+	db, err := server.Published(ctx, "demo", "")
+	must(t, err)
+	got, err := db.Search(ctx, "", "helper", "", 10)
+	must(t, err)
+	if len(got.Matches) > 0 {
+		t.Fatal("held source returned after reset")
 	}
 }

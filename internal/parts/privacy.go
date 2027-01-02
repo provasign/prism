@@ -15,7 +15,7 @@ import (
 
 // Changes to the built-in screening rules require a new screening version.
 // An old cache must never vouch for input under a different policy.
-const screeningVersion = "screen-4"
+const screeningVersion = "screen-5"
 
 type exclusions struct {
 	settings *policy.Policy
@@ -180,10 +180,14 @@ var adjacentLiteral = regexp.MustCompile(`(?i)\b(?:password|passwd|passphrase|pw
 // evidence for ambiguous pairs than for a setter or explicit assignment.
 var credentialValue = regexp.MustCompile(`[0-9+/!@$%&=]`)
 
-// A longer bare value after an explicit password label can be entirely
-// alphabetic. Short ordinary words following a colon remain ambiguous.
-var passwordProse = regexp.MustCompile(`(?i)(?://|/\*|#|>)[^\r\n<>]*?\b(?:password|passwd|passphrase|pwd)[ \t]*[:=][ \t]*[a-z]{8,}\b`)
-var proseCredential = regexp.MustCompile(`(?i)(?://|/\*|#|>)[^\r\n<>]*?\b(?:password|passwd|passphrase|pwd|api[-_ ]?key|secret[-_ ]?key|client[-_ ]?secret|token)[ \t]*[:=][ \t]*([^\s="':<\x60]{2,})`)
+// Require a real opening tag, not an arrow or comparison operator.
+// Unquoted prose after a colon needs context beyond a single ordinary word.
+const proseStart = `(?i)(?://|/\*|#|<[a-z][a-z0-9-]*(?:[ \t]+[^<>\r\n]*)?>)`
+const passwordLabel = `\b(?:password|passwd|passphrase|pwd)[ \t]*`
+
+var passwordProse = regexp.MustCompile(proseStart + `[^\r\n<>]*?` + passwordLabel + `(?:=[ \t]*[a-z]{8,}\b|:[ \t]*[a-z]{8,}(?:[ \t]*</|[ \t]+for[ \t]+(?:the[ \t]+)?(?:staging|production|dev|test)\b))`)
+var ordinaryLabel = regexp.MustCompile(`(?i):[ \t]*[a-z]+[ \t]*(?:\*/)?$`)
+var proseCredential = regexp.MustCompile(proseStart + `[^\r\n<>]*?\b(?:password|passwd|passphrase|pwd|api[-_ ]?key|secret[-_ ]?key|client[-_ ]?secret|token)[ \t]*[:=][ \t]*([^\s="':<\x60]{2,})`)
 
 // JSON can be embedded as a raw literal or with escaped quotes.
 var secretObject = regexp.MustCompile(`(?i)\\?["']kind\\?["']\s*:\s*\\?["']secret\\?["']`)
@@ -292,6 +296,9 @@ func sourceSecret(data []byte) bool {
 	}
 	for _, re := range []*regexp.Regexp{literal, headerLiteral, commentKey} {
 		for _, hit := range re.FindAllIndex(data, -1) {
+			if re == commentKey && ordinaryLabel.Match(bytes.TrimSpace(data[hit[0]:hit[1]])) {
+				continue
+			}
 			start := hit[0]
 			line := bytes.TrimSpace(sourceLine(data, start))
 			if bytes.HasPrefix(line, []byte("//")) {

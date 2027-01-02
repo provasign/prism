@@ -14,6 +14,9 @@ import (
 
 func newReceiver(t *testing.T, repo, ignore string) *Store {
 	t.Helper()
+	if os.Geteuid() < 0 {
+		t.Skip("the receiver requires POSIX writer and reader identities")
+	}
 	s, err := Open(t.TempDir())
 	must(t, err)
 	b, err := json.Marshal(access{repo, []int{os.Geteuid()}, []int{os.Geteuid()}})
@@ -365,5 +368,21 @@ func TestPublicationJavaIsolation(t *testing.T) {
 	})
 	if _, err := newReceiver(t, "demo", "").Receive(t.Context(), dir.dir, "demo", 1); err == nil || !strings.Contains(err.Error(), "noncanonical") {
 		t.Fatal("expected class field rejection", err)
+	}
+}
+
+func TestReceiverRequiresPOSIXIdentity(t *testing.T) {
+	if os.Geteuid() >= 0 {
+		t.Skip("platform has a POSIX identity")
+	}
+	s, err := Open(t.TempDir())
+	must(t, err)
+	b, err := json.Marshal(access{"demo", []int{-1}, []int{-1}})
+	must(t, err)
+	write(t, s.dir, "access.json", string(b))
+	for _, write := range []bool{false, true} {
+		if _, _, err = s.authorize("demo", write); err != os.ErrPermission {
+			t.Fatal(err)
+		}
 	}
 }

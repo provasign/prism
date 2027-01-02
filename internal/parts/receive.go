@@ -239,6 +239,7 @@ func (s *Store) receive(ctx context.Context, dir, repository string, jobs int, s
 	if err != nil {
 		return tr, err
 	}
+	accepted := state
 	head := state.Head
 	if err = state.advance(pub, resetFrom, rules); err != nil {
 		return tr, err
@@ -279,11 +280,21 @@ func (s *Store) receive(ctx context.Context, dir, repository string, jobs int, s
 	if m.Engine != m.currentEngine() {
 		return tr, errors.New("upload requires the current engine")
 	}
-	if m.Settings != "" && !valid(m.Settings) || pub.Parent != "" && prior.Settings != m.Settings {
-		return tr, errors.New("changed or invalid sensitive path policy, publish a new checkpoint with an explicit policy reset")
-	}
 	if m.Parent != pub.Parent || prior.Java != nil && m.Java == nil || prior.Native != nil && m.Native == nil {
 		return tr, errors.New("invalid public history or dropped compiler model")
+	}
+	if m.Settings != "" && !valid(m.Settings) {
+		return tr, errors.New("invalid sensitive path policy")
+	}
+	// The writer can notify us through a manifest-only offer or a direct
+	// upload. Fence reads before returning the reset requirement, even if
+	// the job never uploads another byte. Do not install the proposed head.
+	if pub.Parent != "" && prior.Settings != m.Settings {
+		accepted.Suspended = true
+		if err := db.commitAcceptance(accepted, repository); err != nil {
+			return tr, err
+		}
+		return tr, errors.New("sensitive paths changed, reads suspended until a fresh policy checkpoint is accepted")
 	}
 	if plan != nil {
 		// Stop before payload validation or publication. Receive repeats the
@@ -437,9 +448,6 @@ func (tmp *Store) acceptUpload(ctx context.Context, head string, prior, m Manife
 		return tr, err
 	}
 	report.Revisions = 1
-	if err := db.sync(); err != nil {
-		return report, err
-	}
 	// A missing or stale acceleration file only costs a full verification.
 	// Write under the lock, after publication. Readers never consult it.
 	db.saveValidation(v.validation)

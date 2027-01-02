@@ -90,14 +90,18 @@ A writer can obtain the old ID for this operation without reading the old
 manifest. The ID is a concurrency check. Authorization comes from the
 receiver's writer grant.
 
-**Install rules on the receiver first.** A checkout edit alone cannot notify
-an offline receiver. Mirror `.prismignore` on both sides. For `sensitive_paths`,
-have a trusted operator deploy the effective rules to the receiver's root
-`prism.yaml`, translating nested settings to repository-relative patterns.
-Until that happens, data already accepted under the old rules can still be
-read. If the effective rules cannot be represented safely, suspend reads.
-A change to the builder's settings digest blocks a normal delta. It does
-not authorize the builder to change the receiver's rules.
+**Automatic suspension.** An authorized CI manifest offer or direct
+delta with a changed sensitive-path digest suspends reads under the writer
+lock before returning an error. This includes already-open pins on their next
+manifest read. The old head remains available as an opaque reset token.
+Resume with a fresh screened checkpoint. An offline checkout edit or failed
+build cannot notify the receiver. For protection before a job reaches the
+receiver, deploy effective rules independently to the receiver root, with
+nested patterns translated to repository-relative paths. Mirror
+`.prismignore` on both sides.
+
+The screen admits unquoted alphabetic comment labels such as
+`# password: optional`. Use explicit path rules for sensitive prose.
 
 The example assumes `receiver`, `repo`, `tree` and `cache` identify the
 configured receiver, repository ID, trusted checkout and private cache.

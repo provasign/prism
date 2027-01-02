@@ -1,0 +1,28 @@
+name: Central index Windows
+on:
+  push:
+    branches: [central-index]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 55
+    env:
+      GOWORK: "off"
+      CGO_ENABLED: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version: "1.26.12"
+      - name: Install compiler test dependency
+        shell: pwsh
+        run: |
+          npm install --prefix "$env:RUNNER_TEMP/ts" --ignore-scripts --no-audit --no-fund typescript@5.9.2
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          "GROVE_TEST_TYPESCRIPT=$env:RUNNER_TEMP/ts/node_modules/typescript" >> $env:GITHUB_ENV
+          "PRISM_PARTS_TYPESCRIPT=$env:RUNNER_TEMP/ts/node_modules/typescript/lib/typescript.js" >> $env:GITHUB_ENV
+      - run: go build ./...
+      - run: go vet ./...
+      - run: go test -timeout 25m -count=1 ./...

@@ -15,6 +15,7 @@ import (
 // Remember retired roots so even a later reset cannot reactivate an old ID.
 type acceptedState struct {
 	Head, Root, Rules string
+	Suspended         bool     `json:",omitempty"`
 	Retired           []string `json:",omitempty"`
 }
 
@@ -44,7 +45,7 @@ func (db *Store) acceptance(allowStale bool) (acceptedState, error) {
 	if canonicalJSON(b, &a) != nil || !valid(a.Head) || !valid(a.Root) || !valid(a.Rules) {
 		return acceptedState{}, errors.New("invalid receiver acceptance record")
 	}
-	if !allowStale && a.Rules != db.view.rules.receiverPolicy() {
+	if !allowStale && (a.Suspended || a.Rules != db.view.rules.receiverPolicy()) {
 		return acceptedState{}, os.ErrPermission
 	}
 	return a, nil
@@ -56,6 +57,7 @@ func (a *acceptedState) advance(pub publication, expected string, rules exclusio
 			pub.Snapshot == a.Root || slices.Contains(a.Retired, pub.Snapshot) {
 			return errors.New("reset requires the current head and a fresh parentless checkpoint")
 		}
+		a.Suspended = false
 		if a.Root != "" {
 			a.Retired = append(a.Retired, a.Root)
 		}
@@ -84,7 +86,10 @@ func (db *Store) commitAcceptance(a acceptedState, repository string) error {
 	if err != nil {
 		return err
 	}
-	return db.atomic("ACCEPTED", b)
+	if err := db.atomic("ACCEPTED", b); err != nil {
+		return err
+	}
+	return db.sync()
 }
 
 // Old pins may survive ordinary fast-forwards. Reauthorize the manifest
