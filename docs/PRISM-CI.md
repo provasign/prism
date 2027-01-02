@@ -5,22 +5,12 @@ existing `prism ci` command runs change checks. The existing link server
 continues to serve cross-repository references. This worker supports local
 staging and receipt of snapshots. It does not deploy a hosted service.
 
-## Build both branches together
+## Build
 
-Use the `central-index` branches of Grove and Prism side by side. Until
-Prism pins a Grove revision that exports `pkg/backend`, use a Go workspace.
-In their parent directory, run `go work init ./grove ./prism` once if there
-is no workspace yet. Then run these commands from the Prism repository.
-
-```sh
-GOWORK="$PWD/../go.work" make build-ci test-ci
-GOWORK="$PWD/../go.work" PRISM_ALLOW_LOCAL_GROVE=1 go test ./...
-bin/prism-ci --help
-```
-
-The ordinary Prism build retains its pinned dependency policy. The worker
-uses Grove's public backend directly, including the scoped resolver. The
-`-resolver` option enables a private catalog for eligible edits.
+From Prism, use `GOWORK=off make build-ci` for the pinned Grove module.
+An optional development workspace can use both modules side by side.
+The worker calls Grove's public backend. The `-resolver` option enables
+a private catalog for eligible edits.
 
 ## Try two jobs on one machine
 
@@ -90,11 +80,72 @@ its dependent targets under `Native.ExcludedTargets`. An entirely excluded
 model fails the job. Partial coverage and structural parity do not establish
 equivalence with a laptop's automatic compiler discovery.
 
-The new screening rules invalidate old screening caches. Seed a new receiver
-with a fresh checkpoint when upgrading from the earlier experimental policy.
-Reindexing does not retract copies of already published data. If held files
-reached an old receiver, restrict access to it and handle its stored snapshots,
-backups and replicas as sensitive.
+## Replace history after a policy change
+
+A receiver accepts ordinary uploads only as a first checkpoint, a direct
+child or an exact retry. A built-in screen change, changed `.prismignore`
+or tightened receiver settings denies reads of the old generation, including
+explicit IDs. An older plain `ACCEPTED` pointer also requires a reset.
+A writer can obtain the old ID for this operation without reading the old
+manifest. The ID is a concurrency check. Authorization comes from the
+receiver's writer grant.
+
+**Install rules on the receiver first.** A checkout edit alone cannot notify
+an offline receiver. Mirror `.prismignore` on both sides. For `sensitive_paths`,
+have a trusted operator deploy the effective rules to the receiver's root
+`prism.yaml`, translating nested settings to repository-relative patterns.
+Until that happens, data already accepted under the old rules can still be
+read. If the effective rules cannot be represented safely, suspend reads.
+A change to the builder's settings digest blocks a normal delta. It does
+not authorize the builder to change the receiver's rules.
+
+The example assumes `receiver`, `repo`, `tree` and `cache` identify the
+configured receiver, repository ID, trusted checkout and private cache.
+Include the usual compiler context flags on the checkpoint build.
+
+```sh
+set -eu
+umask 077
+job=$(mktemp -d)
+prism-ci ci-plan -store "$receiver" -repository "$repo" -reset-policy > "$job/reset.json"
+expected=$(jq -er .Expected "$job/reset.json")
+prism-ci ci -store "$cache" -repo "$tree" -repository "$repo" \
+  -checkpoint -check -to "$job/bundle"
+prism-ci receive -store "$receiver" -repository "$repo" -from "$job/bundle" \
+  -reset-policy -base "$expected"
+prism-ci scrub -store "$receiver" -repository "$repo" -history
+```
+
+Deliver the **entire** checkpoint through the trusted upload channel. No
+objects can be omitted against the previous parent. The receiver verifies
+the bundle under the current rules, syncs the objects and atomically replaces
+the accepted head and root. A losing writer must inspect the current head
+before deciding whether to start over. After an interrupted reset, compare
+the writer's reset token with the intended new snapshot. If the head still
+equals the expected old ID, retry the same bundle. A successful reset
+starts a new chain. Old pins lose access on subsequent manifest reads.
+
+This operation leaves old objects on disk. Restrict access to the store,
+backups, replicas and exported bundles. Previously downloaded copies cannot
+be recalled.
+
+### Proposed policy notification and purge design
+
+A trusted configuration service should publish a per-repository, monotonic
+revision and canonical effective rules over an authenticated channel. Include
+root, nested and inherited rules. Require receiver and replica acknowledgement
+before opening reads under the new revision. Reject stale revisions and bind
+plans, pins and cache keys to that revision. Keep the rules independent of
+untrusted uploads.
+
+A future administrative purge would inventory reachable objects from all
+authorized roots under the writer lock, including shared pages and evidence.
+Provide a dry-run report of unreachable objects and retention holds. Require
+an approved operation that rechecks the head, waits for old readers, and
+audits completion for replicas, CI caches and backups. Enforce revocation on
+restore. No purge command is implemented.
+
+See the [shared compiler plan](PRISM-CI-PARITY.md) for proposed analyzer work.
 
 ## Platform limits
 

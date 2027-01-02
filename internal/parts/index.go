@@ -453,6 +453,9 @@ func (s *Store) index(ctx context.Context, dir string, opt Options, ciParent *st
 	r.Skipped = inv.Skipped
 	r.Excluded = inv.excluded
 	m := Manifest{Format: format, Policy: inv.Policy, Engine: structuralEngine, Repository: dir, Parent: parent, Inventory: inv.fingerprint()}
+	if inv.Settings != digest(nil) {
+		m.Settings = inv.Settings
+	}
 	model, err := readJavaModel(ctx, dir, opt.JavaContext, inv)
 	if err != nil {
 		return r, err

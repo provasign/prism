@@ -15,7 +15,7 @@ import (
 
 // Changes to the built-in screening rules require a new screening version.
 // An old cache must never vouch for input under a different policy.
-const screeningVersion = "screen-3"
+const screeningVersion = "screen-4"
 
 type exclusions struct {
 	settings *policy.Policy
@@ -163,7 +163,14 @@ var commentKey = regexp.MustCompile(`(?im)(?://|/\*|#)[ \t]*` + sensitiveKey + `
 // Setter APIs bind a key to a value even when the key is namespaced
 // (DB_PASSWORD, db.password). Match a complete literal, not a prefix that
 // the program concatenates with a runtime value.
-var setterLiteral = regexp.MustCompile(`(?i)\b(?:setenv|setdefault|setproperty|set|put|string(?:var)?)\s*\(\s*["'\x60](?:[\w.-]+[._-])?` + sensitiveKey + `["'\x60]\s*,\s*["'\x60][^"'\x60\r\n]+["'\x60]\s*[,)]`)
+var setterLiteral = regexp.MustCompile(`(?i)\b(?:setenv|setdefault|setproperty|set|put|string(?:var)?)\s*\(\s*["'\x60][\w.-]*` + sensitiveKey + `["'\x60]\s*,\s*["'\x60][^"'\x60\r\n]+["'\x60]\s*[,)]`)
+
+// Match indexed writes and typed declarations only when the RHS starts
+// with a literal. A look-up or assignment from an environment variable
+// alone carries no credential.
+var indexedLiteral = regexp.MustCompile(`(?i)\[\s*["'\x60][\w.-]*` + sensitiveKey + `["'\x60]\s*\]\s*(?::?=)\s*[rubf]{0,2}["'\x60][^"'\x60\r\n]`)
+var goStringLiteral = regexp.MustCompile(sensitiveKey + `[ \t]+string[ \t]*=[ \t]*["\x60][^"\x60\r\n]`)
+var loginLiteral = regexp.MustCompile(`(?i)\b(?:login|authenticate|signin)\s*\([^()\r\n]*\b(?:password|passwd|passphrase|pwd)\s*,\s*["'\x60][^"'\x60\r\n]+["'\x60]\s*[,)]`)
 
 // A comma also binds adjacent arguments and array entries. Avoid treating
 // lists of field names as secrets or every parser token as a password.
@@ -172,7 +179,11 @@ var adjacentLiteral = regexp.MustCompile(`(?i)\b(?:password|passwd|passphrase|pw
 // Bare words here are frequently field names or prose. Require more
 // evidence for ambiguous pairs than for a setter or explicit assignment.
 var credentialValue = regexp.MustCompile(`[0-9+/!@$%&=]`)
-var proseCredential = regexp.MustCompile(`(?i)(?://|/\*|#|>)[^\r\n<>]*?\b(?:password|passwd|passphrase|pwd|api[-_ ]?key|secret[-_ ]?key|client[-_ ]?secret)[ \t]*[:=][ \t]*([^\s="':<\x60]{2,})`)
+
+// A longer bare value after an explicit password label can be entirely
+// alphabetic. Short ordinary words following a colon remain ambiguous.
+var passwordProse = regexp.MustCompile(`(?i)(?://|/\*|#|>)[^\r\n<>]*?\b(?:password|passwd|passphrase|pwd)[ \t]*[:=][ \t]*[a-z]{8,}\b`)
+var proseCredential = regexp.MustCompile(`(?i)(?://|/\*|#|>)[^\r\n<>]*?\b(?:password|passwd|passphrase|pwd|api[-_ ]?key|secret[-_ ]?key|client[-_ ]?secret|token)[ \t]*[:=][ \t]*([^\s="':<\x60]{2,})`)
 
 // JSON can be embedded as a raw literal or with escaped quotes.
 var secretObject = regexp.MustCompile(`(?i)\\?["']kind\\?["']\s*:\s*\\?["']secret\\?["']`)
@@ -244,7 +255,8 @@ var userPrefix = regexp.MustCompile(`^[a-zA-Z0-9._-]+@["']`)
 var docURL = regexp.MustCompile(`(?i)^://[a-z0-9_-]+:(?:password|token|passwd|secret)@$`)
 
 func sourceSecret(data []byte) bool {
-	if secretObject.Match(data) || setterLiteral.Match(data) {
+	if secretObject.Match(data) || setterLiteral.Match(data) || indexedLiteral.Match(data) ||
+		goStringLiteral.Match(data) || loginLiteral.Match(data) || passwordProse.Match(data) {
 		return true
 	}
 	for _, re := range []*regexp.Regexp{adjacentLiteral, proseCredential} {

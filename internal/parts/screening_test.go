@@ -3,6 +3,7 @@ package parts
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 )
 
@@ -128,6 +129,15 @@ func TestScreeningSourceContexts(t *testing.T) {
 func TestScreeningCredentialContexts(t *testing.T) {
 	for _, tc := range []struct{ name, body string }{
 		{"x.go", `os.Setenv("DB_PASSWORD", "hunter2horse")`},
+		{"x.go", `m["password"] = "hunter2horse"`},
+		{"x.py", `os.environ['DB_PASSWORD'] = 'hunter2horse'`},
+		{"x.go", `var dbPassword string = "hunter2horse"`},
+		{"X.java", `System.setProperty("javax.net.ssl.keyStorePassword", "hunter2horse")`},
+		{"x.go", `// token = 9f8a7b6c5d4e3f2a for staging`},
+		{"x.go", `// staging password = correcthorse`},
+		{"x.go", `// password: correcthorse for the staging box`},
+		{"x.go", `login(user, password, "correcthorse")`},
+		{"x.html", `<p>password: correcthorse</p>`},
 		{"x.go", `[]string{"password", "hunter2horse"}`},
 		{"x.go", `flag.String("api-key", "9f8a7b6c5d4e3f2a", "key")`},
 		{"x.go", `login(user, password, "hunter2horse")`},
@@ -149,6 +159,11 @@ func TestScreeningCredentialContexts(t *testing.T) {
 		`[]string{"password", "token", "secret"}`,
 		`props.setProperty("db.password", supplied)`,
 		`{"kind":"SecretRef"}`,
+		`m["password"] = os.Getenv("PASSWORD")`,
+		`var dbPassword string = getPassword()`,
+		`System.setProperty("javax.net.ssl.keyStorePassword", supplied)`,
+		`login(user, password, next)`,
+		`// token = identifier for parser`,
 		`[]string{"password", "salt", "method"}`,
 		`// stored under a password: the value is read at runtime`,
 		`strings.ReplaceAll(text, password, "***")`,
@@ -157,4 +172,31 @@ func TestScreeningCredentialContexts(t *testing.T) {
 			t.Errorf("false positive %q", body)
 		}
 	}
+}
+
+// Compare an unchanged checkout against a private inventory created by a
+// previous binary. Report paths only, never the matched bytes.
+func TestScreeningChangeInventory(t *testing.T) {
+	dir := os.Getenv("PRISM_PARTS_SCREENING_BASE")
+	if dir == "" {
+		t.Skip("set PRISM_PARTS_SCREENING_BASE to a previous private store")
+	}
+	db, err := Open(dir)
+	must(t, err)
+	_, m, err := db.Snapshot("")
+	must(t, err)
+	inv, err := scan(t.Context(), m.Repository, Options{})
+	must(t, err)
+	var withheld []string
+	for _, part := range m.Parts {
+		var files []textFile
+		must(t, db.unpack(part.Text, &files))
+		for _, f := range files {
+			if inv.excludedSource(f.Path) {
+				withheld = append(withheld, f.Path)
+			}
+		}
+	}
+	slices.Sort(withheld)
+	t.Logf("newly withheld (%d) %q", len(withheld), withheld)
 }

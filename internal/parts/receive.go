@@ -25,6 +25,8 @@ type access struct {
 
 type publicationView struct {
 	pin        string
+	guard      func() error
+	next       acceptedState
 	checking   bool
 	rules      exclusions
 	base       *Store
@@ -63,7 +65,7 @@ func (s *Store) authorize(repository string, write bool) (*Store, exclusions, er
 	}
 	rules, err = readExclusions(root)
 	rules.settings = policy.Along(s.dir, "", untrackedSetting)
-	db := &Store{dir: filepath.Join(s.dir, "objects"), view: &publicationView{}}
+	db := &Store{dir: filepath.Join(s.dir, "objects"), view: &publicationView{rules: rules}}
 	if write {
 		if a.Storage != "" && a.Storage != "strict" && a.Storage != "sealed" {
 			return nil, rules, errors.New("unknown receiver storage mode")
@@ -80,7 +82,8 @@ func (s *Store) Published(ctx context.Context, repository, key string) (*Store, 
 	if err != nil {
 		return nil, err
 	}
-	id, err := db.head()
+	state, err := db.acceptance(false)
+	id := state.Head
 	if err != nil {
 		return nil, err
 	}
@@ -100,7 +103,7 @@ func (s *Store) Published(ctx context.Context, repository, key string) (*Store, 
 			return nil, os.ErrPermission
 		}
 		if key == "" || id == key {
-			db.view = &publicationView{pin: id}
+			db.view = &publicationView{pin: id, guard: s.pinGuard(repository, rules, state.Root)}
 			return db, nil
 		}
 		id = m.Parent
@@ -182,19 +185,19 @@ func (s *Store) inventory(id, repository, policy string) (Manifest, map[string]s
 // Receive validates a frozen copy before updating the receiver's public
 // pointer. A retry must describe the exact same closure as the first attempt.
 func (s *Store) Receive(ctx context.Context, dir, repository string, jobs int) (Transfer, error) {
-	return s.receive(ctx, dir, repository, jobs, nil, nil)
+	return s.receive(ctx, dir, repository, jobs, nil, nil, "")
 }
 
 // ReceiveWithStats reports receiver object I/O separately from upload size.
 func (s *Store) ReceiveWithStats(ctx context.Context, dir, repository string, jobs int) (Transfer, StorageStats, error) {
 	var stats StorageStats
-	tr, err := s.receive(ctx, dir, repository, jobs, &stats, nil)
+	tr, err := s.receive(ctx, dir, repository, jobs, &stats, nil, "")
 	return tr, stats, err
 }
 
-func (s *Store) receive(ctx context.Context, dir, repository string, jobs int, stats *StorageStats, plan *CIPlan) (Transfer, error) {
+func (s *Store) receive(ctx context.Context, dir, repository string, jobs int, stats *StorageStats, plan *CIPlan, resetFrom string) (Transfer, error) {
 	var tr Transfer
-	db, rules, err := s.authorize(repository, true)
+	db, _, err := s.authorize(repository, true)
 	if err != nil {
 		return tr, err
 	}
@@ -226,12 +229,19 @@ func (s *Store) receive(ctx context.Context, dir, repository string, jobs int, s
 		return tr, err
 	}
 	defer unlock()
-	head, err := db.head()
+	// Repeat authorization under the writer lock. The reset request is
+	// supplied by this writer, never by the uploaded envelope.
+	db, rules, err := s.authorize(repository, true)
 	if err != nil {
 		return tr, err
 	}
-	if head != pub.Parent && head != pub.Snapshot {
-		return tr, errors.New("stale public parent")
+	state, err := db.acceptance(resetFrom != "")
+	if err != nil {
+		return tr, err
+	}
+	head := state.Head
+	if err = state.advance(pub, resetFrom, rules); err != nil {
+		return tr, err
 	}
 	if plan == nil {
 		db.startChecks(head, false)
@@ -239,7 +249,7 @@ func (s *Store) receive(ctx context.Context, dir, repository string, jobs int, s
 	if stats != nil {
 		defer func() { *stats = db.view.storage.stats }()
 	}
-	v := &publicationView{pin: pub.Snapshot, checking: true, base: db, rules: rules}
+	v := &publicationView{pin: pub.Snapshot, checking: true, base: db, rules: rules, next: state}
 	var prior Manifest
 	if pub.Parent != "" {
 		prior, v.reuse, err = db.inventory(pub.Parent, repository, rules.id)
@@ -268,6 +278,9 @@ func (s *Store) receive(ctx context.Context, dir, repository string, jobs int, s
 	// Ancestors can predate the receiver. A new offer or upload cannot.
 	if m.Engine != m.currentEngine() {
 		return tr, errors.New("upload requires the current engine")
+	}
+	if m.Settings != "" && !valid(m.Settings) || pub.Parent != "" && prior.Settings != m.Settings {
+		return tr, errors.New("changed or invalid sensitive path policy, publish a new checkpoint with an explicit policy reset")
 	}
 	if m.Parent != pub.Parent || prior.Java != nil && m.Java == nil || prior.Native != nil && m.Native == nil {
 		return tr, errors.New("invalid public history or dropped compiler model")
@@ -420,7 +433,7 @@ func (tmp *Store) acceptUpload(ctx context.Context, head string, prior, m Manife
 	if err := budget.Commit(ctx); err != nil {
 		return tr, err
 	}
-	if err := db.atomic("ACCEPTED", []byte(report.Snapshot+"\n")); err != nil {
+	if err := db.commitAcceptance(v.next, m.Repository); err != nil {
 		return tr, err
 	}
 	report.Revisions = 1

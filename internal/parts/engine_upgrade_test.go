@@ -13,6 +13,12 @@ import (
 )
 
 func TestEngineMetadata(t *testing.T) {
+	// The current version bypasses historical parsing. Check the entire
+	// name directly so it will still be readable after the next upgrade.
+	if !groveEpochs.MatchString(backend.Version) {
+		t.Fatalf("unrecognized Grove engine naming scheme %q", backend.Version)
+	}
+
 	const old = "grove/extractor=2026-12-31.1;resolver=2026-12-31-language-graph-v85-test;structural/v1"
 	_, resolver, ok := strings.Cut(backend.Version, ";resolver=")
 	if !ok {

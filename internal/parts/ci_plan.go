@@ -22,7 +22,7 @@ type CIPlan struct {
 func (s *Store) CIPlan(ctx context.Context, repository, offer string) (CIPlan, error) {
 	var p CIPlan
 	if offer != "" {
-		_, err := s.receive(ctx, offer, repository, 4, nil, &p)
+		_, err := s.receive(ctx, offer, repository, 4, nil, &p, "")
 		return p, err
 	}
 	db, rules, err := s.authorize(repository, true)

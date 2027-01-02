@@ -24,6 +24,7 @@ type Manifest struct {
 	Format                                int
 	Engine, Repository, Parent, Inventory string
 	Policy                                string
+	Settings                              string `json:",omitempty"`
 	Parts                                 []Part
 	Java                                  *JavaSnapshot   `json:",omitempty"`
 	Native                                *NativeSnapshot `json:",omitempty"`
@@ -110,7 +111,8 @@ func (s *Store) lock() (func(), error) {
 func (s *Store) head() (string, error) {
 	name := "CURRENT"
 	if s.view != nil {
-		name = "ACCEPTED"
+		state, err := s.acceptance(false)
+		return state.Head, err
 	}
 	b, err := os.ReadFile(filepath.Join(s.dir, name))
 	if errors.Is(err, os.ErrNotExist) {
@@ -128,6 +130,11 @@ func (s *Store) head() (string, error) {
 func (s *Store) read(k string) ([]byte, error) {
 	if !valid(k) {
 		return nil, fmt.Errorf("invalid object id %q", k)
+	}
+	if v := s.view; v != nil && k == v.pin && v.guard != nil {
+		if err := v.guard(); err != nil {
+			return nil, err
+		}
 	}
 	name := k
 	if s.view != nil && s.view.base != nil && s.view.reuse[k] != "" {

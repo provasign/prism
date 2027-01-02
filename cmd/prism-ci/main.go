@@ -19,13 +19,13 @@ import (
 
 const usage = `prism-ci <command> -store DIR [options]
   ci      -repo TREE -repository ID -to NEW_DIR (-plan FILE | -checkpoint | -base PUBLIC_ID) [-recover-from FILE] [index options]
-  ci-plan -repository ID [-from OFFER_DIR]
+  ci-plan -repository ID [-from OFFER_DIR | -reset-policy]
   ci-base -repository ID
   index   -repo TREE [-module DIR ...] [-buckets N] [-jobs N] [-check] [-java-context FILE] [-native-context FILE] [-resolver] [-memory-mib N]
   status  [-snapshot ID] [-freshness]
   sync    -to SECOND_STORE [-snapshot ID] [-checkpoint]
   stage   -to NEW_DIR -repository ID [-snapshot LOCAL_ID] [-base PUBLIC_ID]
-  receive -from DIR -repository ID [-storage-stats] [-jobs N] [-memory-mib N]
+  receive -from DIR -repository ID [-storage-stats | -reset-policy -base OLD_HEAD] [-jobs N] [-memory-mib N]
   scrub   -repository ID [-history] [-jobs N] [-memory-mib N]
   lookup  [-snapshot ID] NAME
   search  [-snapshot ID] [-path FILE_OR_DIR] [-limit N] TEXT
@@ -43,7 +43,7 @@ Zero disables the guard. Memory reports go to stderr. Successful commands emit J
 type workerCommand struct {
 	store, repo, snap, kind, to, from, repository, base string
 	checkpoint, freshnessOnly                           bool
-	storageStats, history                               bool
+	resetPolicy, storageStats, history                  bool
 	path                                                string
 	limit                                               int
 	opt                                                 parts.Options
@@ -113,6 +113,12 @@ func (c *workerCommand) parse(cmd string, args []string) error {
 		f.BoolVar(&c.checkpoint, "checkpoint", false, "seed an empty receiver")
 		f.StringVar(&c.plan, "plan", "", "initial receiver ci-plan JSON")
 		f.StringVar(&c.recovery, "recover-from", "", "force a fresh build using the ci-base JSON for -base")
+	}
+	if cmd == "ci-plan" || cmd == "receive" {
+		f.BoolVar(&c.resetPolicy, "reset-policy", false, "plan or install a new policy checkpoint, cutting off all previous history")
+	}
+	if cmd == "receive" {
+		f.StringVar(&c.base, "base", "", "expected old head for -reset-policy")
 	}
 	if cmd == "ci-plan" {
 		f.StringVar(&c.from, "from", "", "directory containing only the offered manifest files")
@@ -193,6 +199,26 @@ func readPlan(file, kind string, limit int64, dest any) error {
 	return nil
 }
 
+func (c workerCommand) receive(ctx context.Context, s *parts.Store) (any, error) {
+	if c.resetPolicy {
+		if c.storageStats {
+			return nil, errors.New("-storage-stats is unavailable with -reset-policy")
+		}
+		return s.ResetPolicy(ctx, c.from, c.repository, c.base, c.opt.Jobs)
+	}
+	if c.base != "" {
+		return nil, errors.New("-base requires -reset-policy")
+	}
+	if !c.storageStats {
+		return s.Receive(ctx, c.from, c.repository, c.opt.Jobs)
+	}
+	tr, stats, err := s.ReceiveWithStats(ctx, c.from, c.repository, c.opt.Jobs)
+	return struct {
+		parts.Transfer
+		Storage parts.StorageStats
+	}{tr, stats}, err
+}
+
 func (c workerCommand) execute(ctx context.Context, cmd string, s *parts.Store) error {
 	var err error
 	var data any
@@ -207,7 +233,16 @@ func (c workerCommand) execute(ctx context.Context, cmd string, s *parts.Store) 
 	}
 	switch cmd {
 	case "ci-plan":
-		data, err = s.CIPlan(ctx, c.repository, c.from)
+		if c.resetPolicy {
+			if c.from != "" {
+				return errors.New("policy reset planning cannot accept an offer")
+			}
+			var head string
+			head, err = s.ResetBase(ctx, c.repository)
+			data = struct{ Expected string }{head}
+		} else {
+			data, err = s.CIPlan(ctx, c.repository, c.from)
+		}
 	case "ci-base":
 		data, err = s.CIBase(ctx, c.repository)
 	case "ci":
@@ -228,17 +263,7 @@ func (c workerCommand) execute(ctx context.Context, cmd string, s *parts.Store) 
 	case "stage":
 		data, err = s.Stage(ctx, c.to, c.repository, c.snap, c.base)
 	case "receive":
-		if c.storageStats {
-			var tr parts.Transfer
-			var stats parts.StorageStats
-			tr, stats, err = s.ReceiveWithStats(ctx, c.from, c.repository, c.opt.Jobs)
-			data = struct {
-				parts.Transfer
-				Storage parts.StorageStats
-			}{tr, stats}
-		} else {
-			data, err = s.Receive(ctx, c.from, c.repository, c.opt.Jobs)
-		}
+		data, err = c.receive(ctx, s)
 	case "scrub":
 		data, err = s.Scrub(ctx, c.repository, c.opt.Jobs, c.history)
 	case "sync":
