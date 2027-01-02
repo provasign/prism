@@ -8,6 +8,8 @@
 
 *What happens if we change `parseBOMArgs`? In Prism’s own code, two commands and three tests call it. The outer ring shows what’s one hop further away. Select any screenshot to enlarge it.*
 
+See [the CI indexing worker](docs/PRISM-CI.md) for partitioned snapshots and incremental publication.
+
 ## Install
 
 **Homebrew** on macOS or Linux

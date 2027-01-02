@@ -1,0 +1,20 @@
+{
+  "extends": "../base.json",
+  "compilerOptions": {
+    "outDir": "../out/ui",
+    "rootDir": ".",
+    "paths": {
+      "@demo/core": [
+        "../lib/math.ts"
+      ]
+    }
+  },
+  "references": [
+    {
+      "path": "../lib"
+    }
+  ],
+  "include": [
+    "*.ts"
+  ]
+}

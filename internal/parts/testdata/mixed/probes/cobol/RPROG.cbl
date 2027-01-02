@@ -1,0 +1,6 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RPROG.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           DISPLAY "B".
+           STOP RUN.

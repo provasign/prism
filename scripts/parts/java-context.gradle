@@ -1,0 +1,150 @@
+// Load with -I only in a build you trust. The indexer itself never runs Gradle.
+import groovy.json.JsonOutput
+import java.security.MessageDigest
+import org.gradle.api.tasks.compile.JavaCompile
+
+gradle.projectsEvaluated {
+    def root = gradle.rootProject
+    root.tasks.register('exportPartsJava') {
+        doLast {
+            def output = root.findProperty('partsOutput')
+            if (!output) throw new GradleException('Specify -PpartsOutput=/absolute/path/outside/the/checkout.json')
+            def base = root.rootDir.canonicalFile.toPath()
+            def relative = { File f ->
+                def p = f.canonicalFile.toPath()
+                if (!p.startsWith(base)) throw new GradleException("Source outside repository: $f")
+                base.relativize(p).toString().replace(File.separator, '/')
+            }
+            def dst = new File(output.toString()).canonicalFile
+            if (dst.toPath().startsWith(base)) throw new GradleException('Export outside the source tree')
+            def tasks = [:]
+            def owners = [:]
+            def roots = [:]
+            root.allprojects.each { proj ->
+                def sets = proj.extensions.findByName('sourceSets')
+                sets?.each { ss ->
+                    def t = proj.tasks.findByName(ss.compileJavaTaskName)
+                    if (t instanceof JavaCompile) {
+                        tasks[t.path] = t
+                        owners[t.destinationDirectory.get().asFile.canonicalFile] = t.path
+                        roots[t.path] = ss.java.srcDirs.collect(relative).sort()
+                        // A jar may have filters, relocation or extra contents. Require class directories.
+                    }
+                }
+            }
+            def selected = root.findProperty('partsTasks')?.toString()?.split(',')?.toList()
+            if (!selected) selected = tasks.findAll { k,t -> t.name == 'compileJava' && !t.source.empty }.keySet().toList()
+            // Only opt into partial coverage with an explicit, separate exclusion report.
+            def report = root.findProperty('partsReport')?.toString()
+            def excluded = [:]
+            def targets = [:]
+            def checkedJars = [] as Set
+            def describe = { String name ->
+                def t = tasks[name]
+                if (t == null || !t.enabled) throw new GradleException("Missing or disabled Java task $name")
+                def opts = t.options
+                def args = opts.allCompilerArgs.collect { it.toString() }
+                def paths = args.findAll { it.startsWith('--module-path=') }
+                if (paths.size() > 1) throw new GradleException("Multiple module paths on $name")
+                def mp = paths.collectMany { arg ->
+                    arg.substring('--module-path='.length()).split(java.util.regex.Pattern.quote(File.pathSeparator), -1).collect {
+                        if (!new File(it).absolute) throw new GradleException("Expected absolute module path on $name")
+                        new File(it)
+                    }
+                }
+                def flags = args - paths
+                def allowed = ['-parameters','-proc:none','-Werror','-deprecation','-nowarn','-Xdoclint:all',
+                               '-Xdoclint:-missing','--enable-preview','--add-modules=ALL-MODULE-PATH']
+                if (flags.any { !(it in allowed || it.startsWith('-Xlint') || it ==~ /--module-version=[0-9][a-zA-Z0-9._+-]*/) } ||
+                    (opts.encoding && !opts.encoding.equalsIgnoreCase('UTF-8')) || opts.bootstrapClasspath ||
+                    (!flags.contains('-proc:none') && opts.annotationProcessorPath && !opts.annotationProcessorPath.empty)) {
+                    throw new GradleException("Unsupported Java options or annotation processors on $name ($flags)")
+                }
+                def sources = t.source.files.collect(relative).sort()
+                if (!sources || sources.any { !it.endsWith('.java') }) {
+                    throw new GradleException("Expected nonempty Java sources on $name")
+                }
+                def descriptors = sources.count { it == 'module-info.java' || it.endsWith('/module-info.java') }
+                if (descriptors > 1 || (mp && !descriptors && !flags.contains('--add-modules=ALL-MODULE-PATH'))) {
+                    throw new GradleException("Incompatible module path on $name")
+                }
+                if (descriptors && !paths && !t.classpath.empty && t.modularity.inferModulePath.getOrElse(false)) {
+                    throw new GradleException("Implicit Gradle module path on $name requires an explicit export")
+                }
+                int release = opts.release.orNull ?: JavaVersion.toVersion(t.targetCompatibility).majorVersion.toInteger()
+                if (!opts.release.present && t.sourceCompatibility != t.targetCompatibility) {
+                    throw new GradleException("Source and target differ for $name")
+                }
+                def entry = { f ->
+                    def dep = owners[f.canonicalFile]
+                    if (dep) return [task:dep]
+                    if (!f.isFile() || !f.name.endsWith('.jar')) throw new GradleException("Unknown classpath entry on $name: $f")
+                    if (f.canonicalFile.toPath().startsWith(base) && relative(f).tokenize('/').contains('build')) {
+                        throw new GradleException("Use project class directories in place of built jars: $f")
+                    }
+                    if (!checkedJars.contains(f.canonicalPath)) {
+                        new java.util.jar.JarFile(f, false).withCloseable { jar ->
+                            if (jar.manifest?.mainAttributes?.getValue('Class-Path') != null) {
+                                throw new GradleException("Implicit manifest Class-Path in ${f.name} on $name")
+                            }
+                        }
+                        checkedJars.add(f.canonicalPath)
+                    }
+                    [jar:f.canonicalPath]
+                }
+                def cp = t.classpath.files.collect(entry)
+                cp.addAll(mp.collect { entry(it) + [module:true] })
+                println "Parts target $name files=${sources.size()} classpath=${cp.size()-mp.size()} modulepath=${mp.size()} release=$release"
+                // The ES multi-release plugin normalizes preview minor versions after javac.
+                // Never infer this transformation from --enable-preview alone.
+                def strip = flags.contains('--enable-preview') && t.project.plugins.any {
+                    it.class.name.replaceFirst(/_Decorated$/, '') == 'org.elasticsearch.gradle.internal.MrjarPlugin'
+                }
+                return [task:name, release:release, jdk:t.javaCompiler.get().metadata.languageVersion.asInt(), stripPreview:strip,
+                                 flags:flags, files:sources, roots:roots[name], classpath:cp]
+            }
+            def visiting = [] as Set
+            def visit
+            visit = { String name ->
+                if (targets.containsKey(name)) return
+                if (excluded.containsKey(name)) throw new GradleException("Excluded Java dependency $name")
+                if (!visiting.add(name)) throw new GradleException("Java dependency cycle at $name")
+                try {
+                    def desc = describe(name)
+                    desc.classpath.each { if (it.task) visit(it.task) }
+                    targets[name] = desc
+                } catch (Exception e) {
+                    excluded[name] = (e.message ?: e.class.name).take(500)
+                    throw e
+                } finally {
+                    visiting.remove(name)
+                }
+            }
+            selected.sort().each { name ->
+                try { visit(name) }
+                catch (Exception e) { if (!report) throw e }
+            }
+            if (report) {
+                def file = new File(report).canonicalFile
+                if (file == dst || file.toPath().startsWith(base)) throw new GradleException("Choose a separate report outside the tree")
+                file.parentFile.mkdirs()
+                file.setText(JsonOutput.prettyPrint(JsonOutput.toJson([requested:selected, exported:targets.keySet().sort(), excluded:excluded])) + '\n','UTF-8')
+                println "Excluded ${excluded.size()} Java tasks. Report at $file"
+            }
+            if (!targets) throw new GradleException("No usable Java targets")
+            def inputs = [:]
+            def addFile = { File f ->
+                if (f.isFile()) inputs[relative(f)] = MessageDigest.getInstance('SHA-256').digest(f.bytes).encodeHex().toString()
+            }
+            root.allprojects.each { p ->
+                addFile(p.buildFile)
+                addFile(new File(p.projectDir,'gradle.properties'))
+            }
+            ['settings.gradle', 'settings.gradle.kts','gradle/libs.versions.toml','gradle/wrapper/gradle-wrapper.properties'].each { addFile(root.file(it)) }
+            def data = [version:1, gradle:gradle.gradleVersion, inputs:inputs, targets:targets.values().sort { it.task }]
+            dst.parentFile.mkdirs()
+            dst.setText(JsonOutput.prettyPrint(JsonOutput.toJson(data)) + '\n','UTF-8')
+            println "Exported ${targets.size()} Java compile tasks to $dst"
+        }
+    }
+}

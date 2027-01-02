@@ -1,4 +1,4 @@
-.PHONY: build test lint install bootstrap clean
+.PHONY: build build-ci test-ci test lint install bootstrap clean
 
 # Build and test against the Grove version go.mod pins, not a sibling
 # checkout picked up through a parent go.work (REL-02). To work against a
@@ -14,6 +14,15 @@ build:
 	@mkdir -p bin
 	go build -ldflags "$(LDFLAGS)" -o $(BIN) ./cmd/prism
 	CGO_ENABLED=0 go build -ldflags "$(LDFLAGS)" -o bin/prism-link-server ./cmd/prism-link-server
+
+build-ci:
+	@mkdir -p bin
+	go build -ldflags "$(LDFLAGS)" -o bin/prism-ci ./cmd/prism-ci
+
+test-ci:
+	go test ./internal/parts/... ./cmd/prism-ci
+	python3 -B scripts/parts/test_go_context.py
+	python3 -B scripts/parts/test_ci_transfer.py
 
 test:
 	go test ./... -count=1

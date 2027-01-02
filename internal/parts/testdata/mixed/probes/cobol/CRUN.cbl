@@ -1,0 +1,6 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CRUN.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           CALL "LPROG".
+           STOP RUN.

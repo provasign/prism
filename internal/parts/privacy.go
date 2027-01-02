@@ -1,0 +1,308 @@
+package parts
+
+import (
+	"bytes"
+	"errors"
+	"io/fs"
+	"os"
+	"path"
+	"regexp"
+	"strings"
+	"unicode/utf8"
+
+	"github.com/provasign/prism/v2/internal/policy"
+)
+
+// Changes to the built-in screening rules require a new screening version.
+// An old cache must never vouch for input under a different policy.
+const screeningVersion = "screen-2"
+
+type exclusions struct {
+	settings *policy.Policy
+	rules    []string
+	id       string
+}
+
+// This in-memory set never enters a manifest, cache or CLI report.
+func (v inventory) excludedSource(name string) bool {
+	for name != "." && name != "/" && name != "" {
+		if v.denied[name] {
+			return true
+		}
+		name = path.Dir(name)
+	}
+	return false
+}
+
+// Headers and project configs in explicit native models may be outside
+// Grove's ordinary source inventory. Apply the same privacy boundary.
+func screenedInput(root *os.Root, name string) ([]byte, error) {
+	rules, err := readExclusions(root)
+	if err != nil {
+		return nil, err
+	}
+	blocked := errors.New("compiler input excluded by screening policy")
+	if !fs.ValidPath(name) || name == "." {
+		return nil, blocked
+	}
+	rules.settings, err = policy.Of(root.Name())
+	if err != nil || !policy.Along(root.Name(), name, untrackedSetting).Text(name) {
+		return nil, blocked
+	}
+	for p := name; p != "."; p = path.Dir(p) {
+		if rules.deny(p) {
+			return nil, blocked
+		}
+		st, e := root.Lstat(p)
+		if e != nil || st.Mode()&os.ModeSymlink != 0 {
+			return nil, blocked
+		}
+	}
+	b, err := content(root, name)
+	if err != nil {
+		return nil, err
+	}
+	if unsafeContent(name, b) {
+		return nil, blocked
+	}
+	return b, nil
+}
+
+func readExclusions(root *os.Root) (exclusions, error) {
+	var x exclusions
+	const name = ".prismignore"
+	st, err := root.Lstat(name)
+	var data []byte
+	if !errors.Is(err, fs.ErrNotExist) {
+		if err != nil || !st.Mode().IsRegular() || st.Size() > 64<<10 {
+			return x, errors.New("expected a regular .prismignore up to 64 KiB")
+		}
+		data, err = content(root, name)
+		if err != nil || !utf8.Valid(data) || bytes.IndexByte(data, 0) >= 0 {
+			return x, errors.New("cannot read .prismignore as UTF-8")
+		}
+		for line := range strings.SplitSeq(strings.TrimPrefix(string(data), "\ufeff"), "\n") {
+			line = strings.TrimSpace(line)
+			if line == "" || strings.HasPrefix(line, "#") {
+				continue
+			}
+			rule := strings.ToLower(strings.TrimSuffix(strings.TrimPrefix(line, "/"), "/"))
+			// A trailing /** denies the directory itself. A leading **/
+			// may match any directory depth, including zero.
+			rule = strings.TrimSuffix(rule, "/**")
+			if _, err := path.Match(rule, ""); err != nil || !fs.ValidPath(rule) || rule == "." || strings.HasPrefix(rule, "!") || strings.Contains(rule, "\\") || strings.Contains(strings.TrimPrefix(rule, "**/"), "**") {
+				return x, errors.New("invalid .prismignore rule, use relative paths or filename globs")
+			}
+			x.rules = append(x.rules, rule)
+		}
+	}
+	x.id = digest(append([]byte(screeningVersion+"\n"), data...))
+	return x, nil
+}
+
+var privateName = regexp.MustCompile(`(?i)(^|[_.-])(secrets?|credentials?|passwords?|passwd|private[-_]?keys?|api[-_]?keys?|access[-_]?tokens?|service[-_]?accounts?|kubeconfig|id_rsa|id_dsa|id_ecdsa|id_ed25519|keychain|keystore|shadow|confidential|pii)([_.-]|$)`)
+
+func (x exclusions) deny(rel string) bool {
+	if !x.settings.Text(rel) || knownToken.MatchString(rel) {
+		return true
+	}
+	rel = strings.ToLower(rel)
+	base := path.Base(rel)
+	switch base {
+	case "prism.yaml", "prism.yml", ".prismignore", ".aws", ".ssh", ".gnupg", ".kube", ".docker", ".azure", ".config", ".netrc", "_netrc", ".npmrc", ".pypirc", ".envrc", "auth.json", "gradle.properties", "local.properties", "settings.xml", "terraform.tfstate", "terraform.tfvars":
+		return true
+	}
+	if base == ".env" || strings.HasPrefix(base, ".env.") || strings.HasPrefix(base, ".env-") || privateFileName(rel) {
+		return true
+	}
+	switch path.Ext(base) {
+	case ".env", ".pem", ".key", ".pfx", ".p12", ".jks", ".kdbx", ".der", ".crt", ".cer", ".tfvars", ".tfstate", ".ovpn", ".asc", ".gpg", ".har", ".log", ".bak", ".dump":
+		return true
+	}
+	for _, rule := range x.rules {
+		candidate := rel
+		glob, recursive := strings.CutPrefix(rule, "**/")
+		if !strings.Contains(rule, "/") {
+			candidate = base
+		}
+		for {
+			if match, _ := path.Match(glob, candidate); match {
+				return true
+			}
+			if !recursive {
+				break
+			}
+			var more bool
+			_, candidate, more = strings.Cut(candidate, "/")
+			if !more {
+				break
+			}
+		}
+	}
+	return false
+}
+
+// Reject the entire file before any parser, graph, text or compiler cache
+// receives it. Never include a matching value or line in diagnostics.
+var knownToken = regexp.MustCompile(`(AKIA|ASIA)[0-9A-Z]{16}|gh[pousr]_[0-9a-zA-Z_]{16,}|github_pat_[0-9a-zA-Z_]{16,}|glpat-[a-zA-Z0-9_-]{12,}|xox[baprs]-[a-zA-Z0-9-]{10,}|\bsk-(proj-|ant-)?[a-zA-Z0-9_-]{16,}|[rs]k_(live|test)_[a-zA-Z0-9]{12,}|AIza[a-zA-Z0-9_-]{30,}|eyJ[a-zA-Z0-9_-]{8,}\.[a-zA-Z0-9_-]{5,}\.[a-zA-Z0-9_-]{5,}|npm_[a-zA-Z0-9]{20,}`)
+
+const sensitiveKey = `(?i)(?:password|passwd|passphrase|pwd|api[-_ ]?key|secret(?:[-_ ]?(?:key|access[-_ ]?key))?|token|private[-_ ]?key|access[-_ ]?key(?:[-_ ]?id)?|authorization|client[-_ ]?secret|connectionstring|accountkey|ssn|social[-_ ]?security|credit[-_ ]?card|card[-_ ]?number|date[-_ ]?of[-_ ]?birth)`
+
+var credentials = regexp.MustCompile(`(?i)-----BEGIN [A-Z0-9 ]*(PRIVATE KEY|PGP PRIVATE KEY BLOCK)-----|\bbearer\s+[a-z0-9+/_.=~-]{8,}|\bbasic\s+[a-z0-9+/]{10,}={1,2}|://[^\s/@:]+:[^\s/@]+@|\bkind:\s*["']?secret\b|\b[0-9]{3}-[0-9]{2}-[0-9]{4}\b`)
+var assignment = regexp.MustCompile(sensitiveKey + `["'\x60\s]*(?:(?:=>|:?=|:)\s*["'\x60]?[^\s"'<,;}\x60]|>\s*[^<\s])`)
+
+// In source, a variable like "token" often represents a parser token.
+// Match literal values and explicit assignments in comments.
+// Bind values to their source keys. An identifier in a list, an expression
+// that reads an environment variable, or a rate-limit prefix is not a value.
+var literal = regexp.MustCompile(sensitiveKey + `["'\x60 \t]*(?:=>|:?=|:|\()[ \t\r\n]*[rubf]{0,2}["'\x60][^"'\x60\r\n]`)
+var typedLiteral = regexp.MustCompile(sensitiveKey + `[ \t]*:[ \t]*[a-z0-9_.<>]+[ \t]*=[ \t]*[rubf]{0,2}["'\x60][^"'\x60\r\n]`)
+var headerLiteral = regexp.MustCompile(`(?i)\b(?:set|add|header|put)\s*\(\s*["'\x60](?:x-)?` + sensitiveKey + `["'\x60]\s*,\s*["'\x60][^"'\x60\r\n]+["'\x60]\s*[,)]`)
+var commentKey = regexp.MustCompile(`(?im)(?://|/\*|#)[ \t]*` + sensitiveKey + `[ \t]*[:=][ \t]*(?:[^\s="':<\x60]{2,}[ \t]*(?:$|\*/)|["'\x60][^"'\x60\n])`)
+var pseudoVersion = regexp.MustCompile(`\bv[0-9]+\.[0-9]+\.[0-9]+-(?:[A-Za-z0-9.-]+\.)?[0-9]{14}-[a-f0-9]{12}\b`)
+var cardNumber = regexp.MustCompile(`\b(?:[0-9][ -]?){12,18}[0-9]\b`)
+
+func unsafeContent(name string, data []byte) bool {
+	if !utf8.Valid(data) || bytes.IndexByte(data, 0) >= 0 {
+		return true
+	}
+	if sourceCode(name) {
+		if sourceSecret(data) || typedLiteral.Match(data) {
+			return true
+		}
+	} else {
+		if knownToken.Match(data) || credentials.Match(data) || assignment.Match(data) {
+			return true
+		}
+	}
+	// Module pseudo-versions contain a 14-digit timestamp. An incidental
+	// checksum match in that field is not a payment card number.
+	if path.Base(name) == "go.mod" || path.Base(name) == "go.sum" {
+		data = pseudoVersion.ReplaceAll(data, nil)
+	}
+	for _, v := range cardNumber.FindAll(data, -1) {
+		sum, doubled, nonzero := 0, false, false
+		for i := len(v) - 1; i >= 0; i-- {
+			if v[i] < '0' || v[i] > '9' {
+				continue
+			}
+			n := int(v[i] - '0')
+			nonzero = nonzero || n != 0
+			if doubled {
+				n *= 2
+				if n > 9 {
+					n -= 9
+				}
+			}
+			sum += n
+			doubled = !doubled
+		}
+		if nonzero && sum%10 == 0 {
+			return true
+		}
+	}
+	return false
+}
+
+func searchableDocument(name string) bool {
+	switch strings.ToLower(path.Ext(name)) {
+	case ".rst", ".properties", ".gradle", ".adoc", ".asciidoc", ".mdx":
+		return true
+	}
+	return name == "go.mod" || name == "go.work" || name == "build.gradle.kts"
+}
+
+// For extra directories in a checkout (including untracked build inputs),
+// Along covers settings on disk. Of additionally handles missing tracked
+// settings and the policies of parent directories.
+func untrackedSetting(string) bool { return false }
+
+// Common authentication scheme prefixes are composed with a runtime
+// value. A nonempty literal after the prefix is still screened.
+var sshAlgorithm = regexp.MustCompile(`^sk-(?:ecdsa-sha2-nistp256|ssh-ed25519)@openssh[.]com`)
+var dynamicHeader = regexp.MustCompile(`(?i)^authorization["'\x60 \t]*:[ \t]*["'\x60](?:Bearer|Basic|SharedKey) ["'\x60]\s*\+`)
+var sourceKey = regexp.MustCompile(`(?i)^\s*kind:\s*["']?secret["']?\s*(?:#.*)?$`)
+var userPrefix = regexp.MustCompile(`^[a-zA-Z0-9._-]+@["']`)
+var docURL = regexp.MustCompile(`(?i)^://[a-z0-9_-]+:(?:password|token|passwd|secret)@$`)
+
+func sourceSecret(data []byte) bool {
+	for _, hit := range knownToken.FindAllIndex(data, -1) {
+		// SSH security key algorithm names share the sk- prefix.
+		if sshAlgorithm.Match(data[hit[0]:]) {
+			continue
+		}
+		return true
+	}
+	for _, hit := range credentials.FindAllIndex(data, -1) {
+		value := data[hit[0]:hit[1]]
+		lower := strings.ToLower(string(value))
+		if strings.HasPrefix(lower, "kind:") {
+			if sourceKey.Match(sourceLine(data, hit[0])) {
+				return true
+			}
+			continue
+		}
+		if hit[1] < len(data) && data[hit[1]] == '>' && lower == "bearer credential" {
+			continue
+		}
+		if docURL.Match(value) && bytes.HasPrefix(bytes.TrimSpace(sourceLine(data, hit[0])), []byte("//")) {
+			continue
+		}
+		return true
+	}
+	for _, re := range []*regexp.Regexp{literal, headerLiteral, commentKey} {
+		for _, hit := range re.FindAllIndex(data, -1) {
+			start := hit[0]
+			line := bytes.TrimSpace(sourceLine(data, start))
+			if bytes.HasPrefix(line, []byte("//")) {
+				// In prose, distinguish examples from actual commented-out assignments.
+				if re == literal && bytes.Contains(data[start:hit[1]], []byte(" (")) {
+					continue
+				}
+				if re == literal && bytes.Contains(data[start:hit[1]], []byte(": ")) && userPrefix.Match(data[hit[1]-1:]) {
+					continue
+				}
+				if placeholder.Match(data[start:]) {
+					continue
+				}
+			}
+			if dynamicHeader.Match(data[start:]) {
+				continue
+			}
+			// The quote in "token:" terminates a label, it does not open a value.
+			if start > 0 && strings.ContainsRune("\"'\x60", rune(data[start-1])) && bytes.HasPrefix(data[hit[1]-2:], []byte{data[start-1], '+'}) {
+				continue
+			}
+			return true
+		}
+	}
+	return false
+}
+
+func sourceLine(data []byte, offset int) []byte {
+	start := bytes.LastIndexByte(data[:offset], '\n') + 1
+	line, _, _ := bytes.Cut(data[start:], []byte{'\n'})
+	return line
+}
+
+// "sensitive" is also a common name for packages implementing policy.
+// Keep the conservative path default for data files, including those below
+// such a directory. Explicit holds always apply to source too.
+var sensitiveName = regexp.MustCompile(`(?i)(^|[/_.-])sensitive([/_.-]|$)`)
+
+func privateFileName(rel string) bool {
+	if privateName.MatchString(path.Base(rel)) {
+		return true
+	}
+	return sensitiveName.MatchString(rel) && path.Ext(rel) != "" && !sourceCode(rel)
+}
+
+func sourceCode(name string) bool {
+	switch strings.ToLower(path.Ext(name)) {
+	case ".html", ".htm", ".java", ".kt", ".kts", ".go", ".scala", ".swift", ".js", ".jsx", ".ts", ".tsx", ".py", ".rb", ".rs", ".c", ".cc", ".cpp", ".h", ".hpp", ".cs", ".php", ".m", ".mm":
+		return true
+	}
+	return false
+}
+
+var placeholder = regexp.MustCompile(`(?i)^(?://\s*)?(?:header\s*\(\s*["'](?:x-)?|set)?` + sensitiveKey + `["']?\s*[:=(,]\s*["'](?:x|\.\.\.)["']`)

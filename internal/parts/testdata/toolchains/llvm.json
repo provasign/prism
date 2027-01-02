@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "targets": [
+    {
+      "name": "Rust",
+      "language": "rust",
+      "entry": "rust/lib.rs",
+      "files": [
+        "rust/lib.rs",
+        "rust/util.rs"
+      ]
+    },
+    {
+      "name": "CPP",
+      "language": "cpp",
+      "files": [
+        "cpp/main.cpp"
+      ]
+    },
+    {
+      "name": "Core",
+      "language": "c",
+      "files": [
+        "c/core.c"
+      ]
+    },
+    {
+      "name": "Client",
+      "language": "c",
+      "files": [
+        "c/main.c"
+      ],
+      "depends": [
+        "Core"
+      ]
+    }
+  ]
+}
