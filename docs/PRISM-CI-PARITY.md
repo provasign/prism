@@ -17,6 +17,12 @@ that name, when its type is declared in one. Calls that a compiler resolves
 do not have this gap. A large repository has some of each: packages that the
 build tags leave out, or that do not type-check, have the parser's calls only.
 
+Other kinds of link agree too, library references included, but for three
+things CI leaves out on purpose: a constant argument whose value no admitted
+file spells out (`http.StatusForbidden` is 403), a library name that only
+withheld files write, which becomes a stand-in, and links to files under
+`node_modules`.
+
 `TestTrustedBuildParity` and the `TestGroveScreened` tests run with the
 ordinary suite. For a pinned Go checkout, set `PRISM_PARITY_ROOT`,
 `PRISM_PARITY_MODEL` (an independent version-1 target roster),
